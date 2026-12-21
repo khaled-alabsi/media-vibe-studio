@@ -48,10 +48,14 @@ eye away from the face.
     owner: "some thunder or glass effect or anything that make it more live maybe in the future, explosion or stuff."
   - The ghost dissolve: when the singer's face leaves its place, it falls apart into grains at its edge, flickers,
     drifts up and fades out among white sparks.
-  - The neon city design: her face on a billboard, a wall of TVs and game machines, her half body at a car's wheel and
-    in a train window, her full body in a phone booth, on a glowing grid and on a rooftop, in magenta, cyan and violet
+  - The neon city design: her face on a billboard, a wall of TVs and game machines, her half body in
+    a train window, her full body in a phone booth, on a glowing grid and on a rooftop, in magenta, cyan and violet
     light, with no bottle. The owner, of the neon city clip: "I love this design, very good job."
 - Use no equalizer (bars that jump with the sound).
+- Never use the car scene `drive`: its car is a few flat boxes on wheels. The owner: "never use this car scene again ...
+  the car is very cheap, you need to enhance it for next time." A car comes back only as a new scene with a car that
+  looks real on a full-size frame. Judge every large thing a scene builds the same way, alone and at full size, before
+  the scene goes into a clip.
 
 ## Tools that build its scenes
 
@@ -90,11 +94,15 @@ starts from them instead of from a hand-made page:
 - The scenes are in the page `renderer_web/music_clip/music_clip.html`: the bottle scenes (`show`, `shelf`, `wine`,
   `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`), `space`, her face floating among stars, and the neon city's
   scenes with no bottle (the owner: "Another design / Use all body sizes for our singer in this video", then "No
-  bottels"): `billboard`, `tvwall` and `arcade` show a face clip on a screen, `drive` and `train` a half body clip in a
-  car's and a train's window, `booth`, `grid` and `rooftop` a full body clip standing in the open; `tunnel` shows a face
+  bottels"): `billboard`, `tvwall` and `arcade` show a face clip on a screen, `train` a half body clip in a
+  train's window (`drive`, the car, is never used again), `booth`, `grid` and `rooftop` a full body clip standing in the open; `tunnel` shows a face
   clip at the end of a neon tunnel, `hologram` and `club` a half body clip as a street hologram and on a club's stage with
-  lasers behind her, `highway` a full body clip on a highway with light trails. With these thirteen, no neon scene needs
-  to carry more than about 15 s of a three-minute song. Its drop effects are
+  lasers behind her, `highway` a full body clip on a highway with light trails. With these twelve, no neon scene needs
+  to carry more than about 15 s of a three-minute song. A second world, one storm from its first far lightning to the
+  sun that breaks it, has eleven scenes, each building to an end: `lighthouse`, `heart` and `rose` (a stained-glass
+  window) show a face clip, `ship` and `coils` (two coils throwing lightning) a half body clip, `plain`, `tornado`,
+  `eclipse`, `wings` (wings of embers), `stones` and `dawn` a full body clip; give the half and full body clips their
+  masks. Never mix the two worlds in one clip. Its drop effects are
   `lightning`, `crack` (breaking glass) and `fire` for the solo. The contract
   `renderer_web/music_clip/music_clip.contract.json` lists every scene kind and effect and the plan's format. A scene
   idea this page cannot draw is a tool missing from it: add it to the page, never draw it in another one.
@@ -147,7 +155,8 @@ starts from them instead of from a hand-made page:
 - Refuse, as `major`: a clip that is not tall or far from three minutes; a scene idea that comes twice; a scene with
   one move repeated on every beat; a body size of the singer missing; her face large and plain for long; a mouth that
   moves where no words are sung; a face that pulses with no object around it; the singer back behind fallen glass;
-  an equalizer; a drop or the solo's start with no effect of its own.
+  an equalizer; a drop or the solo's start with no effect of its own; the car scene `drive`; a large thing (a car, a
+  ship, a building close to the camera) that looks cheap on a full-size frame: flat boxes, no detail, no real light.
 - Look at frames every quarter second at each drop and at the solo's start, and at the frame's top and bottom 60 px at
   a second with no effect.
 - Refuse, as `major`: a dark ring or box round her body (look at every full body and half body scene on its brightest

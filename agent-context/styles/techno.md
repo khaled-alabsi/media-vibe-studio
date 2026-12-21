@@ -23,7 +23,8 @@ scene. And maybe we use the avatar a little bit or not at all. It's depend. We c
 - Make every clip tall, 1080 x 1920, about three minutes long: the whole song. Make a wide version of it too,
   1920 x 1080, as the style `avatar-singer` says; its video model shots are made again wide (832 x 480, the shot
   list's `resolution`), since a tall shot fills a wide frame only by losing most of its height.
-- Carry the clip with the program's animated scenes (the neon scenes of `avatar-singer`, and new ones the song needs),
+- Carry the clip with the program's animated scenes (the neon scenes or the storm scenes of `avatar-singer`, one world for
+  the whole clip, and new ones the song needs), prompt the video model's scenes in that same world,
   and cut in short video model scenes of Nova, never the whole clip or most of it from the video model. The owner, of a
   clip joined from fifteen video model shots: "Stop it / It is failure / So we use the model for only short scenes to
   be merged in video". Give the model Nova's picture of the shot's body size as its reference, so she is the same

@@ -21,7 +21,8 @@
   // ghost dissolve on it, among tiny white star dots that move past, as if she flew through space; `ghost` is its old
   // name), and the neon city's scenes with no bottle, where she sings at every size of her: `billboard`, `tvwall` and
   // `arcade` (her face on a screen), `drive` and `train` (her half body), `booth`, `grid` and `rooftop` (her full
-  // body). The drops draw lightning, a full-screen breaking glass or fire over every scene. The page began as a clip of
+  // body), and the storm world's scenes: `lighthouse`, `heart` and `rose` (her face), `ship` and `coils` (her half
+  // body), `plain`, `tornado`, `eclipse`, `wings`, `stones` and `dawn` (her full body). The drops draw lightning, a full-screen breaking glass or fire over every scene. The page began as a clip of
   // a singer inside glass bottles; the owner: "Different scenes mean different idea, different design ... some bottle is
   // rolling, some bottle is showing, some bottle is disappear, some bottle like the Gini [genie] bottle, some bottle
   // broken, some bottle filled with wine." The spec's `scenes` list names each scene's kind and start; a scene lasts
@@ -1541,7 +1542,7 @@
     // `vignette` darkens the picture away from her face, for a face clip shown on a screen: the video model sometimes
     // draws a grey or beige room with a framed picture behind her, which showed on the arcade's screen even under a tint
     const {feather = 0.04, tint = new THREE.Color("#ffffff"), scan = 0, brightness = 1, useMask = false,
-           vignette = 0} = options;
+           vignette = 0, opacity = 1} = options;
     const mask = useMask ? face.mask : null;
     const height = width * face.height / face.width;
     const material = new THREE.ShaderMaterial({
@@ -1550,7 +1551,7 @@
       toneMapped: false,
       uniforms: {map: {value: face.texture}, mask: {value: mask}, hasMask: {value: mask ? 1 : 0},
                  feather: {value: feather}, tint: {value: tint}, scan: {value: scan}, brightness: {value: brightness},
-                 opacity: {value: 1}, glitch: {value: 0}, time: {value: 0}, staticMix: {value: 0},
+                 opacity: {value: opacity}, glitch: {value: 0}, time: {value: 0}, staticMix: {value: 0},
                  vignette: {value: vignette}},
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
@@ -2825,6 +2826,965 @@
     return {scene, camera, update};
   }
 
+  // ---------- the storm scenes ----------
+  // A second world with no bottle and no city, made for the song Never Die ("Storm / Thunder / Light"): one storm from
+  // the first far lightning to the sun that breaks it. Every scene stands under the same rolling clouds, and each builds
+  // to an end of its own. Nothing of the storm passes between the camera and her.
+
+  const STORM_NOISE = `
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 cell = floor(p); vec2 part = fract(p); part = part * part * (3.0 - 2.0 * part);
+      return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x),
+                 mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), part.x), part.y);
+    }
+    float fbm(vec2 p) {
+      float sum = 0.0; float weight = 0.5;
+      for (int octave = 0; octave < 5; octave += 1) { sum += weight * noise(p); p = p * 2.03 + 17.3; weight *= 0.5; }
+      return sum;
+    }`;
+
+  function screenColor(hex) {
+    // a colour a shader writes straight to the screen: its numbers are kept as they are written
+    return new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
+  }
+
+  function strongCount(beat, local) {
+    return beat.strongInScene.filter((strong) => strong <= local).length;
+  }
+
+  function makeStormSky(low, high, horizon) {
+    // rolling storm clouds all round the scene; a flash lights them from inside on every third strong beat, each time at
+    // another place, so the sky never repeats one flash on every beat
+    const uniforms = {time: {value: 0}, flash: {value: 0}, flashAt: {value: new THREE.Vector2(0, 0.35)},
+                      low: {value: screenColor(low)}, high: {value: screenColor(high)},
+                      horizon: {value: screenColor(horizon)}, dawn: {value: 0}};
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 32), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms,
+      vertexShader: `varying vec3 vDirection; void main() { vDirection = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float time; uniform float flash; uniform vec2 flashAt; uniform vec3 low; uniform vec3 high;
+        uniform vec3 horizon; uniform float dawn; varying vec3 vDirection; ${STORM_NOISE}
+        void main() {
+          vec3 direction = normalize(vDirection);
+          float height = max(direction.y, 0.0);
+          vec2 cloudAt = direction.xz / (height + 0.22) * 1.3 + vec2(time * 0.05, time * 0.03);
+          float cloud = fbm(cloudAt + 1.6 * fbm(cloudAt * 0.7 - time * 0.02));
+          vec3 color = mix(low, high, smoothstep(0.25, 0.75, cloud));
+          color = mix(horizon, color, smoothstep(0.0, 0.35, height));
+          vec2 seen = vec2(direction.x, direction.y);
+          float near = exp(-7.0 * dot(seen - flashAt, seen - flashAt));
+          color += flash * near * smoothstep(0.3, 0.8, cloud) * vec3(0.75, 0.85, 1.0);
+          float sunNear = exp(-9.0 * dot(seen - vec2(0.0, 0.12), seen - vec2(0.0, 0.12)));
+          // mixed, never added: light added to an orange sky turned it green
+          color = mix(color, vec3(1.0, 0.78, 0.5), clamp(dawn * (0.85 * sunNear + 0.4 * smoothstep(0.5, 0.25, cloud)), 0.0, 1.0));
+          gl_FragColor = vec4(color, 1.0);
+        }`,
+    }));
+    sky.renderOrder = -3;
+    sky.userData.update = (local, beat) => {
+      const count = strongCount(beat, local);
+      uniforms.time.value = local;
+      uniforms.flash.value = beat.isStrong && count % 3 === 1 ? beat.pulse : 0;
+      uniforms.flashAt.value.set(0.22 * Math.sin(count * 2.4), 0.3 + 0.12 * Math.sin(count * 1.7));
+    };
+    return sky;
+  }
+
+  function makeStormGround(deep, shine, far, waveHeight = 0) {
+    // the wet ground or, with a wave height, the sea: it carries the sky's light in moving streaks and is never plain black
+    const uniforms = {time: {value: 0}, pulse: {value: 0}, waveHeight: {value: waveHeight},
+                      deep: {value: screenColor(deep)}, shine: {value: screenColor(shine)}, far: {value: screenColor(far)}};
+    const geometry = new THREE.PlaneGeometry(320, 320, waveHeight > 0 ? 220 : 1, waveHeight > 0 ? 220 : 1);
+    geometry.rotateX(-Math.PI / 2);
+    const ground = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+      toneMapped: false, uniforms,
+      vertexShader: `uniform float time; uniform float waveHeight; varying vec3 vWorld; varying float vCrest;
+        void main() {
+          vec3 at = position;
+          float wave = 0.5 * sin(at.x * 0.31 + time * 1.1) + 0.35 * sin(at.z * 0.42 - time * 1.4)
+                       + 0.25 * sin((at.x + at.z) * 0.67 + time * 1.9);
+          vCrest = wave;
+          at.y += waveHeight * wave;
+          vec4 world = modelMatrix * vec4(at, 1.0);
+          vWorld = world.xyz;
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }`,
+      fragmentShader: `uniform float time; uniform float pulse; uniform float waveHeight; uniform vec3 deep;
+        uniform vec3 shine; uniform vec3 far; varying vec3 vWorld; varying float vCrest; ${STORM_NOISE}
+        void main() {
+          float streak = fbm(vec2(vWorld.x * 0.8 + time * 0.12, vWorld.z * 2.2 - time * 0.25));
+          float light = smoothstep(0.38, 0.8, streak) * (0.75 + 0.35 * pulse);
+          if (waveHeight > 0.0) { light = max(light, smoothstep(0.55, 1.0, vCrest) * 0.8); }
+          vec3 color = mix(deep, shine, light);
+          color = mix(color, far, smoothstep(18.0, 130.0, distance(vWorld, cameraPosition)));
+          gl_FragColor = vec4(color, 1.0);
+        }`,
+    }));
+    ground.userData.update = (local, beat) => {
+      uniforms.time.value = local;
+      uniforms.pulse.value = beat.pulse;
+    };
+    return ground;
+  }
+
+  function addStormBody(scene, context, sceneSpec, width = 1.35) {
+    // her full body standing on the wet ground, with a faint mirror image of her under her feet
+    const face = context.faces[sceneSpec.face ?? 0];
+    const singer = makeSingerSheet(face, width, {feather: 0.05, useMask: true});
+    singer.position.set(0, singer.userData.height / 2, 0);
+    const mirrored = makeSingerSheet(face, width, {feather: 0.05, brightness: 0.5, useMask: true, opacity: 0.35});
+    mirrored.scale.y = -1;
+    mirrored.position.set(0, -mirrored.userData.height / 2, 0);
+    mirrored.material.depthTest = false;            // it lies in the ground, which would hide it
+    mirrored.renderOrder = -0.5;                    // over the ground, under her
+    scene.add(mirrored, singer);
+    return singer;
+  }
+
+  function addStormRain(scene, seed) {
+    // rain behind her and far to her sides, never between the camera and her
+    const rainList = [makeNeonRain(420, {x: [-7, 7], y: [0, 9], z: [-9, -1.2]}, seed),
+                      makeNeonRain(130, {x: [-7, -2.4], y: [0, 9], z: [-1.2, 3]}, seed + 1),
+                      makeNeonRain(130, {x: [2.4, 7], y: [0, 9], z: [-1.2, 3]}, seed + 2)];
+    rainList.forEach((rain) => scene.add(rain.lines));
+    return (local) => rainList.forEach((rain) => rain.update(local));
+  }
+
+  function makeEmberPoints(count, size, opacity) {
+    // soft glowing points whose places and colours the scene writes itself
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(count * 3).fill(1), 3));
+    const points = new THREE.Points(geometry, new THREE.PointsMaterial({
+      map: softSpot, size, transparent: true, opacity, vertexColors: true, toneMapped: false,
+      blending: THREE.AdditiveBlending, depthWrite: false}));
+    points.frustumCulled = false;
+    return points;
+  }
+
+  function buildPlainScene(context, sceneSpec) {
+    // her full body on a flat wet plain under the rolling storm; the camera circles her and sinks, so the sky grows
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 42);
+    const sky = makeStormSky(0x141c38, 0x5a6fa8, 0x7f92c8);
+    const ground = makeStormGround(0x141a30, 0x5870a8, 0x6476ac);
+    scene.add(sky, ground);
+    addStormBody(scene, context, sceneSpec);
+    const updateRain = addStormRain(scene, 71);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      ground.userData.update(local, beat);
+      updateRain(local);
+      const share = smoothStep(local / length);
+      const turn = -0.5 + share * 0.95;
+      camera.position.set(Math.sin(turn) * 6.4, 2.6 - share * 2.0, Math.cos(turn) * 6.4);
+      camera.lookAt(0, 1.3 + share * 0.9, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildTornadoScene(context, sceneSpec) {
+    // a whirlwind comes over the plain toward her, growing from a far thread to a tower behind her, debris in its spin
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 44);
+    const sky = makeStormSky(0x1a2430, 0x5f7f8c, 0x93b4b0);
+    const ground = makeStormGround(0x182226, 0x587478, 0x7c9c9a);
+    scene.add(sky, ground);
+    const random = seededRandom(83);
+    const count = 7000;
+    const funnel = makeEmberPoints(count, 2.8, 0.13);
+    funnel.material.blending = THREE.NormalBlending;
+    const grainList = Array.from({length: count}, () => [Math.pow(random(), 0.8), random() * Math.PI * 2, 0.75 + random() * 0.4,
+                                                         0.35 + random() * 0.65]);
+    grainList.forEach(([, , , light], index) => funnel.geometry.attributes.color.setXYZ(index, 0.5 * light, 0.62 * light,
+                                                                                         0.66 * light));
+    scene.add(funnel);
+    const debrisList = Array.from({length: 26}, () => {
+      const piece = new THREE.Mesh(new THREE.BoxGeometry(0.2 + random() * 0.7, 0.08, 0.15 + random() * 0.4),
+                                   new THREE.MeshBasicMaterial({color: "#3c4a50", toneMapped: false}));
+      piece.userData = {height: 0.05 + random() * 0.5, angle: random() * Math.PI * 2, reach: 1.2 + random() * 0.7};
+      scene.add(piece);
+      return piece;
+    });
+    addStormBody(scene, context, sceneSpec);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      ground.userData.update(local, beat);
+      const share = smoothStep(local / length);
+      const funnelZ = -78 + share * 52;                       // it stops 26 units behind her
+      const funnelX = 7 * Math.sin(local * 0.35) * (1 - share * 0.6);
+      const place = (height, angle, reach) => {
+        const radius = (0.8 + Math.pow(height, 1.7) * 11) * reach;
+        const sway = 2.2 * Math.sin(height * 3.2 + local * 0.9);
+        return [funnelX + sway * height + Math.cos(angle) * radius, height * 30, funnelZ + Math.sin(angle) * radius];
+      };
+      const positions = funnel.geometry.attributes.position;
+      grainList.forEach(([height, angle, reach], index) => {
+        positions.setXYZ(index, ...place(height, angle + local * (5.5 - 3.4 * height), reach));
+      });
+      positions.needsUpdate = true;
+      debrisList.forEach((piece) => {
+        const {height, angle, reach} = piece.userData;
+        piece.position.set(...place(height, angle + local * 3.1, reach));
+        piece.rotation.set(local * 3 + angle, local * 2, angle);
+      });
+      camera.position.set(-1.1 + share * 1.8, 0.7, 5.2 + share * 2.4);
+      camera.lookAt(0, 1.3 + share * 1.3, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildLighthouseScene(context, sceneSpec) {
+    // her face in the lamp room of a lighthouse on a storm sea; the camera rises from the waves to the light
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 40);
+    const sky = makeStormSky(0x0f1830, 0x3f568c, 0x5a74a8);
+    const sea = makeStormGround(0x101c34, 0x4a6a9c, 0x4c6496, 0.9);
+    scene.add(sky, sea);
+    const towerZ = -30;
+    const random = seededRandom(97);
+    for (let index = 0; index < 9; index += 1) {
+      const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + random() * 1.8, 0),
+                                  new THREE.MeshStandardMaterial({color: "#4a5674", emissive: "#1c2438", flatShading: true}));
+      rock.position.set((index - 4) * 1.5, 0.1 + random() * 0.8, towerZ + 1.5 * random());
+      rock.rotation.set(random() * 3, random() * 3, random() * 3);
+      scene.add(rock);
+    }
+    const stripes = makePaintedTexture((paint, width, height) => {
+      for (let band = 0; band < 6; band += 1) {
+        paint.fillStyle = band % 2 ? "#a03a4c" : "#c8d2e8";
+        paint.fillRect(0, band * height / 6, width, height / 6);
+      }
+      const shade = paint.createLinearGradient(0, 0, width, 0);          // round: dark at its sides, twice round the tower
+      [0, 0.25, 0.5, 0.75, 1].forEach((at, index) => shade.addColorStop(at, index % 2 ? "rgba(8,14,34,0.1)" : "rgba(8,14,34,0.72)"));
+      paint.fillStyle = shade;
+      paint.fillRect(0, 0, width, height);
+    }, 256, 512);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.6, 15, 40), new THREE.MeshBasicMaterial({map: stripes}));
+    tower.position.set(0, 8, towerZ);
+    scene.add(tower);
+    const metal = new THREE.MeshStandardMaterial({color: "#5a6888", emissive: "#222c46", roughness: 0.4, metalness: 0.4});
+    const gallery = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.4, 0.5, 40), metal);
+    gallery.position.set(0, 15.6, towerZ);
+    // the lamp room: a dark back wall her face is lit against, four posts at its sides and a pointed roof
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 4.4), new THREE.MeshBasicMaterial({color: "#2c1c10"}));
+    back.position.set(0, 18, towerZ + 0.2);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.9, 2.2, 40), metal);
+    roof.position.set(0, 21.3, towerZ);
+    scene.add(gallery, back, roof);
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 3.4, {feather: 0.2, scan: 0.6, vignette: 1,
+                                                                           tint: new THREE.Color("#ffe2b0"), brightness: 1.15});
+    face.scale.y = Math.min(1, 4.0 / face.userData.height);
+    face.position.set(0, 18, towerZ + 0.4);
+    scene.add(face);
+    const frame = makeNeonFrame(3.9, 4.4, 0.12, AMBER);
+    frame.position.set(0, 18, towerZ + 0.5);
+    scene.add(frame);
+    const beamTexture = makePaintedTexture((paint, width, height) => {
+      const picture = paint.createImageData(width, height);
+      for (let row = 0; row < height; row += 1) {
+        const along = 1 - row / height;                                    // 0 at the lamp, which is the picture's foot
+        const halfWidth = 0.05 + 0.45 * along;
+        for (let column = 0; column < width; column += 1) {
+          const across = Math.abs(column / width - 0.5) / halfWidth;
+          const light = 255 * Math.pow(Math.max(0, 1 - across), 1.4) * Math.pow(1 - along, 1.3);
+          picture.data.set([light, light, light, 255], (row * width + column) * 4);
+        }
+      }
+      paint.putImageData(picture, 0, 0);
+    }, 128, 256);
+    const beamList = [0, Math.PI].map((offset) => {
+      // a fan of light that fades along its length and at both its edges; a plain cone read as a white board
+      const beam = new THREE.Mesh(new THREE.PlaneGeometry(10, 60), makeGlowMaterial("#ffe0a0", 0.2));
+      beam.material.map = beamTexture;
+      beam.material.side = THREE.DoubleSide;
+      beam.geometry.translate(0, 30, 0);
+      beam.geometry.rotateY(Math.PI / 2);                                 // it stands upright, seen from its side
+      beam.geometry.rotateX(Math.PI / 2);                                 // and runs from the lamp along its own z axis
+      beam.position.set(0, 18, towerZ - 0.5);
+      beam.userData.offset = offset;
+      scene.add(beam);
+      return beam;
+    });
+    const updateRain = addStormRain(scene, 74);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      sea.userData.update(local, beat);
+      updateRain(local);
+      const lit = smoothStep((local - 0.8) / 2.5);                        // the lamp comes on, slowly, and her with it
+      face.material.uniforms.time.value = local;
+      face.material.uniforms.brightness.value = 1.15 * (0.15 + 0.85 * lit);
+      frame.userData.setGlow(lit * (0.8 + 0.3 * beat.pulse));
+      beamList.forEach((beam) => {
+        const angle = local * 0.55 + beam.userData.offset + 1.9;
+        beam.rotation.y = angle;
+        // a beam shines only away from the camera, so it never passes over her face
+        beam.material.opacity = 0.75 * lit * smoothStep((0.1 - Math.cos(angle)) / 0.4);
+      });
+      const share = smoothStep(local / length);
+      camera.position.set(-5 + share * 7, 2.6 + share * 11, 10 - share * 7);
+      camera.lookAt(0, 11 + share * 6, towerZ);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildHeartScene(context, sceneSpec) {
+    // a great neon heart on the dark plain lights up tube by tube round her face; once it is whole, it beats, and rings
+    // of light run out from it into the storm
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 40);
+    const sky = makeStormSky(0x200c2c, 0x7a3468, 0xa04a80);
+    const ground = makeStormGround(0x1e0e2a, 0x9a3c74, 0x86406e);
+    scene.add(sky, ground);
+    const centre = new THREE.Vector3(0, 3.4, 0);
+    const outline = Array.from({length: 49}, (_, index) => {
+      const at = index / 48 * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(at), 3);
+      const y = 13 * Math.cos(at) - 5 * Math.cos(2 * at) - 2 * Math.cos(3 * at) - Math.cos(4 * at);
+      return new THREE.Vector3(x * 0.17, y * 0.17, 0);
+    });
+    const shape = new THREE.Shape(outline.map((point) => new THREE.Vector2(point.x, point.y)));
+    const fill = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({color: "#5c1a4c"}));
+    const heart = new THREE.Group();
+    heart.add(fill);
+    const tubeList = outline.slice(0, -1).map((point, index) => {
+      const tube = makeNeonTube(point.clone().setZ(0.06), outline[index + 1].clone().setZ(0.06), 0.07, MAGENTA);
+      heart.add(tube);
+      return tube;
+    });
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 2.1, {feather: 0.3, scan: 0.6, vignette: 1,
+                                                                           brightness: 1.1});
+    face.material.blending = THREE.AdditiveBlending;        // her picture's black melts into the heart's one dark colour
+    face.position.set(0, -0.45, 0.04);                       // under the heart's cleft, whose tubes would cross her hair
+    heart.add(face);
+    heart.position.copy(centre);
+    scene.add(heart);
+    const ringList = [0, 1, 2, 3].map(() => {
+      const ring = makeStrokes(outline.slice(0, -1).flatMap((point, index) => [...point.toArray(),
+                                                                             ...outline[index + 1].toArray()]), 0.07, "#ff5fc0");
+      ring.position.copy(centre).setZ(-0.4);
+      scene.add(ring);
+      return ring;
+    });
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      ground.userData.update(local, beat);
+      const litShare = Math.min(1, local / (length * 0.45));
+      tubeList.forEach((tube, index) => {
+        // it fills from the heart's foot up both sides to its middle
+        const fromFoot = Math.abs(index + 0.5 - 24) / 24;
+        const on = smoothStep((litShare * 1.1 - fromFoot) / 0.08);
+        tube.userData.glow.material.opacity = 0.05 + on * (0.45 + 0.4 * beat.pulse);
+        tube.userData.core.material.color.copy(MAGENTA).multiplyScalar(0.25 + 0.75 * on).lerp(new THREE.Color("#ffffff"), 0.45 * on);
+      });
+      const isWhole = smoothStep((litShare - 0.95) / 0.05);
+      heart.scale.setScalar(1 + 0.035 * isWhole * beat.pulse);
+      const sinceWhole = Math.max(0, local - length * 0.45);
+      ringList.forEach((ring, index) => {
+        const age = (sinceWhole / 3.6 + index / 4) % 1;
+        const hasStarted = sinceWhole > 3.6 * (1 - index / 4) || (index === 0 && sinceWhole > 0);
+        ring.scale.setScalar(1.05 + age * 1.9);
+        ring.material.opacity = hasStarted ? 0.55 * (1 - age) : 0;
+      });
+      face.material.uniforms.time.value = local;
+      face.material.uniforms.brightness.value = 1.1 * (0.35 + 0.65 * smoothStep(local / 2));
+      const share = smoothStep(local / length);
+      camera.position.set(3.4 - share * 5, 1.1 + share * 1.6, 21 - share * 2.4);
+      camera.lookAt(0, 3.6, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildRoseScene(context, sceneSpec) {
+    // her face in the middle of a round stained-glass window in a ruined hall; pane after pane lights up from the storm
+    // outside, until the whole window burns and paints the floor
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 40);
+    scene.background = new THREE.Color("#1c2036");
+    scene.fog = new THREE.Fog("#232842", 24, 60);
+    scene.add(new THREE.AmbientLight("#8a96c8", 1.1));
+    const stone = makePaintedTexture((paint, width, height) => {
+      const random = seededRandom(131);
+      paint.fillStyle = "#2a2f4a";
+      paint.fillRect(0, 0, width, height);
+      for (let row = 0; row < 16; row += 1) {
+        for (let column = -1; column < 8; column += 1) {
+          const shade = 58 + Math.floor(random() * 26);
+          paint.fillStyle = `rgb(${shade},${shade + 6},${shade + 34})`;
+          paint.fillRect((column + (row % 2) / 2) * width / 8 + 2, row * height / 16 + 2, width / 8 - 4, height / 16 - 4);
+        }
+      }
+    }, 512, 512);
+    stone.wrapS = stone.wrapT = THREE.RepeatWrapping;
+    stone.repeat.set(3, 3);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({map: stone}));
+    wall.position.set(0, 9, -12.2);
+    scene.add(wall);
+    const windowY = 5.6;
+    const lead = new THREE.Mesh(new THREE.CircleGeometry(3.35, 72), new THREE.MeshBasicMaterial({color: "#0d1020"}));
+    lead.position.set(0, windowY, -12.1);
+    scene.add(lead);
+    const colorList = ["#ff3d6e", "#ffb347", "#3dc8ff", "#7a5cff", "#38e0a0", "#ff6ad5"].map((hex) => new THREE.Color(hex));
+    // old glass, brighter in its middle and mottled: panes of one flat colour read as a wheel of fortune
+    const glassTexture = makePaintedTexture((paint, width, height) => {
+      const random = seededRandom(137);
+      const light = paint.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, width * 0.55);
+      light.addColorStop(0, "#ffffff");
+      light.addColorStop(1, "#787878");
+      paint.fillStyle = light;
+      paint.fillRect(0, 0, width, height);
+      for (let spot = 0; spot < 240; spot += 1) {
+        paint.fillStyle = random() < 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.13)";
+        paint.beginPath();
+        paint.arc(random() * width, random() * height, 3 + random() * 14, 0, Math.PI * 2);
+        paint.fill();
+      }
+    }, 256, 256);
+    const paneList = [];
+    // a rose: twelve long petals round her, twelve round panes at their tips, small ones between those and the rim
+    [{radius: 1.86, width: 0.36, height: 0.56, offset: 0}, {radius: 2.78, width: 0.42, height: 0.42, offset: 0},
+     {radius: 2.62, width: 0.17, height: 0.2, offset: 0.5}, {radius: 3.12, width: 0.13, height: 0.13, offset: 0.5}]
+      .forEach(({radius, width, height, offset}, ring) => {
+        for (let index = 0; index < 12; index += 1) {
+          const angle = (index + offset) / 12 * Math.PI * 2;
+          const pane = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({map: glassTexture,
+                                                                                                     toneMapped: false}));
+          pane.scale.set(width, height, 1);
+          pane.rotation.z = -angle;
+          pane.position.set(Math.sin(angle) * radius, windowY + Math.cos(angle) * radius, -12.05);
+          pane.userData = {color: colorList[(index + ring * 2) % colorList.length], order: ((index * 5 + ring * 3) % 12) / 12};
+          scene.add(pane);
+          paneList.push(pane);
+        }
+      });
+    const windowGlow = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), makeGlowMaterial("#8a7cff", 0));
+    windowGlow.material.map = softSpot;
+    windowGlow.position.set(0, windowY, -12.15);
+    scene.add(windowGlow);
+    const middle = new THREE.Mesh(new THREE.CircleGeometry(1.26, 64), new THREE.MeshBasicMaterial({color: "#141a34"}));
+    middle.position.set(0, windowY, -12.04);
+    scene.add(middle);
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 2.1, {feather: 0.3, scan: 0.6, vignette: 1,
+                                                                           brightness: 1.1});
+    face.material.blending = THREE.AdditiveBlending;
+    face.position.set(0, windowY, -12.0);
+    scene.add(face);
+    const stoneMaterial = new THREE.MeshStandardMaterial({color: "#6a7498", emissive: "#20263e", roughness: 0.9});
+    [-10, -5, 0].forEach((z, index) => [-1, 1].forEach((side) => {
+      // the nearest pair is broken off, open to the storm above
+      const height = [13, 11, 5][index];
+      const column = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, height, 24), stoneMaterial);
+      column.position.set(side * (4.4 - index * 0.35), height / 2, z);
+      scene.add(column);
+    }));
+    const floor = makeStormGround(0x1a2038, 0x4a5688, 0x3a4470);
+    scene.add(floor);
+    // the window's colours on the wet floor
+    const poolList = colorList.map((color, index) => {
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 7), makeGlowMaterial(color, 0));
+      pool.material.map = softSpot;
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set((index - 2.5) * 1.05, 0.02, -5.5);
+      scene.add(pool);
+      return pool;
+    });
+
+    function update(local, length, beat) {
+      floor.userData.update(local, beat);
+      const share = smoothStep(local / length);
+      const litShare = Math.min(1, local / (length * 0.75));
+      paneList.forEach((pane) => {
+        const on = smoothStep((litShare * 1.1 - pane.userData.order) / 0.1);
+        pane.material.color.copy(pane.userData.color).multiplyScalar(0.16 + on * (0.62 + 0.38 * beat.pulse));
+      });
+      windowGlow.material.opacity = litShare * (0.4 + 0.25 * beat.pulse);
+      poolList.forEach((pool) => { pool.material.opacity = litShare * (0.28 + 0.2 * beat.pulse); });
+      face.material.uniforms.time.value = local;
+      camera.position.set(-1.8 + share * 2.2, 1.5 + share * 2.4, 9.5 - share * 3.2);
+      camera.lookAt(0, 4.4 + share * 0.8, -12);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildEclipseScene(context, sceneSpec) {
+    // the storm opens on a black sun; her full body stands before it as its ring of light grows whole
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 40);
+    const sky = makeStormSky(0x1c1230, 0x6a3a5c, 0xc86a4a);
+    const ground = makeStormGround(0x1e1426, 0xb0603e, 0x9c5444);
+    scene.add(sky, ground);
+    const corona = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, toneMapped: false,
+      uniforms: {time: {value: 0}, grown: {value: 0}, pulse: {value: 0}},
+      vertexShader: `varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float time; uniform float grown; uniform float pulse; varying vec2 vAt; ${STORM_NOISE}
+        void main() {
+          float radius = length(vAt) / 8.0;
+          float angle = atan(vAt.x, vAt.y);
+          if (radius < 1.0) { gl_FragColor = vec4(0.09, 0.07, 0.15, 1.0); return; }
+          float open = smoothstep(0.0, 0.25, grown * 1.25 - abs(angle) / 3.1416);          // the ring closes from its top down
+          float ray = 0.55 + 0.9 * noise(vec2(angle * 7.0, time * 0.25)) * noise(vec2(angle * 19.0, time * 0.4));
+          float rim = exp(-(radius - 1.0) * 14.0);
+          float halo = exp(-(radius - 1.0) * (3.2 - 0.8 * pulse)) * ray;
+          float light = open * (rim * 1.3 + halo * 0.8) + 0.12 * exp(-(radius - 1.0) * 5.0);
+          gl_FragColor = vec4(mix(vec3(1.0, 0.5, 0.22), vec3(1.0, 0.95, 0.85), rim), clamp(light, 0.0, 1.0));
+        }`,
+    }));
+    corona.position.set(0, 12, -70);
+    corona.renderOrder = -2;
+    scene.add(corona);
+    addStormBody(scene, context, sceneSpec);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      ground.userData.update(local, beat);
+      corona.material.uniforms.time.value = local;
+      corona.material.uniforms.grown.value = Math.min(1, local / (length * 0.8));
+      corona.material.uniforms.pulse.value = beat.pulse;
+      const share = smoothStep(local / length);
+      camera.position.set(0.9 - share * 1.1, 0.75, 5.4 + share * 2.6);
+      camera.lookAt(0, 1.9, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildWingsScene(context, sceneSpec) {
+    // wings of embers open behind her, folded at first, until they are wider than the frame; the camera draws back
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 40);
+    const sky = makeStormSky(0x24101c, 0x7a3830, 0xd0703a);
+    const ground = makeStormGround(0x24121a, 0xc86a34, 0x9a5038);
+    scene.add(sky, ground);
+    const singer = addStormBody(scene, context, sceneSpec);
+    const shoulderY = singer.userData.height * 0.72;
+    const random = seededRandom(149);
+    const featherCount = 15;
+    const grainPerFeather = 260;
+    const wings = makeEmberPoints(2 * featherCount * grainPerFeather, 0.15, 0.6);
+    const grainList = [];
+    [-1, 1].forEach((side) => {
+      for (let feather = 0; feather < featherCount; feather += 1) {
+        for (let grain = 0; grain < grainPerFeather; grain += 1) {
+          grainList.push({side, row: feather / (featherCount - 1), along: Math.pow(random(), 0.75), across: random() - 0.5,
+                          phase: random() * 6.28});
+        }
+      }
+    });
+    grainList.forEach(({along}, index) => {
+      const color = new THREE.Color("#ffe6a0").lerp(new THREE.Color("#ff4a1c"), along);
+      wings.geometry.attributes.color.setXYZ(index, color.r, color.g, color.b);
+    });
+    scene.add(wings);
+    const emberCount = 260;
+    const embers = makeEmberPoints(emberCount, 0.11, 0.9);
+    const emberSeedList = Array.from({length: emberCount}, (_, index) => {
+      embers.geometry.attributes.color.setXYZ(index, 1, 0.55, 0.2);
+      return [random() * 9 - 4.5, random(), -0.8 - random() * 5, 0.5 + random()];
+    });
+    scene.add(embers);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      ground.userData.update(local, beat);
+      const open = smoothStep(local / (length * 0.7));
+      const breath = 0.05 * Math.sin(local * 1.6);
+      const places = wings.geometry.attributes.position;
+      grainList.forEach(({side, row, along, across, phase}, index) => {
+        // each feather's angle from straight up: folded, they all hang down her back; open, they fan from up to down
+        const angle = (2.95 - 0.35 * (1 - row)) * (1 - open) + (0.45 + 1.7 * row + breath) * open;
+        const featherLength = (1.3 + 1.9 * Math.sin((1 - row * 0.75) * 1.7)) * (0.5 + 0.5 * open);
+        const bend = angle + 0.5 * open * along * along;
+        const reach = 0.12 + along * featherLength;
+        const wide = across * 0.17 *Math.sin(Math.PI * Math.min(1, 0.15 + along * 0.85)) + 0.02 * Math.sin(local * 5 + phase);
+        places.setXYZ(index, side * (Math.sin(bend) * reach + Math.cos(bend) * wide),
+                      shoulderY + Math.cos(bend) * reach - Math.sin(bend) * wide, -0.25 - 0.3 * along);
+      });
+      places.needsUpdate = true;
+      wings.material.opacity = (0.4 + 0.25 * beat.pulse) * (0.35 + 0.65 * open);      // folded, the grains lie on each other
+      const emberPlaces = embers.geometry.attributes.position;
+      emberSeedList.forEach(([x, start, z, speed], index) => {
+        emberPlaces.setXYZ(index, x + 0.3 * Math.sin(local * 1.4 + index), ((start + local * speed * 0.13) % 1) * 8, z);
+      });
+      emberPlaces.needsUpdate = true;
+      const share = smoothStep(local / length);
+      camera.position.set(0.7 - share * 0.7, 1.0 + share * 0.3, 6.2 + share * 5.2);
+      camera.lookAt(0, 1.6 + share * 0.3, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildShipScene(context, sceneSpec) {
+    // her half body behind the bulwark of a ship that climbs through a storm sea, lanterns swinging, the ship rolling
+    // harder as the scene goes on
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 40);
+    const sky = makeStormSky(0x12202e, 0x466880, 0x6a90a0);
+    const sea = makeStormGround(0x10222e, 0x5a94a4, 0x54788a, 1.5);
+    sea.position.y = -3.0;
+    scene.add(sky, sea);
+    scene.add(new THREE.AmbientLight("#8aa8c0", 0.7));
+    const skyLight = new THREE.DirectionalLight("#cfe4ff", 1.6);           // from the side, so the sail's folds show
+    skyLight.position.set(-6, 7, 5);
+    scene.add(skyLight);
+    const ship = new THREE.Group();
+    scene.add(ship);
+    const shipFace = context.faces[sceneSpec.face ?? 0];
+    const singer = makeSingerSheet(shipFace, 1.3, {feather: shipFace.mask ? 0.05 : 0.22, useMask: Boolean(shipFace.mask)});
+    singer.position.set(0, 0.4, 0);
+    ship.add(singer);
+    const railTop = singer.position.y - singer.userData.height / 2 + 0.35;
+    const planks = makePaintedTexture((paint, width, height) => {
+      const random = seededRandom(163);
+      for (let row = 0; row < 12; row += 1) {
+        const shade = Math.floor(random() * 18);
+        paint.fillStyle = `rgb(${92 + shade},${62 + shade},${48 + shade})`;
+        paint.fillRect(0, row * height / 12, width, height / 12 - 3);
+        paint.fillStyle = "#33241f";
+        paint.fillRect(0, (row + 1) * height / 12 - 3, width, 3);
+        paint.fillRect(random() * width, row * height / 12, 3, height / 12);
+      }
+    }, 1024, 512);
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(9, 2.6, 0.4), new THREE.MeshBasicMaterial({map: planks}));
+    hull.position.set(0, railTop - 1.3, 0.5);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(9, 0.12, 0.6),
+                                new THREE.MeshStandardMaterial({color: "#b08058", emissive: "#4a3020", roughness: 0.6}));
+    rail.position.set(0, railTop, 0.5);
+    ship.add(hull, rail);
+    [-1.55, 0, 1.55].forEach((x) => {
+      const port = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), new THREE.MeshBasicMaterial({color: "#ffc870", toneMapped: false}));
+      port.position.set(x, railTop - 0.8, 0.72);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 10, 40), rail.material);
+      ring.position.copy(port.position);
+      ship.add(port, ring);
+    });
+    const wood = new THREE.MeshStandardMaterial({color: "#7a5a48", emissive: "#2c1e18", roughness: 0.8});
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 12, 20), wood);
+    mast.position.set(0, 5, -3.5);
+    const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 16), wood);
+    yard.rotation.z = Math.PI / 2;
+    yard.position.set(0, 6.2, -3.4);
+    ship.add(mast, yard);
+    const sail = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.0, 72, 16),
+                                new THREE.MeshStandardMaterial({color: "#9aa8b4", emissive: "#2c3844", side: THREE.DoubleSide, roughness: 1}));
+    sail.position.set(0, 4.6, -3.3);
+    ship.add(sail);
+    const sailBase = Float32Array.from(sail.geometry.attributes.position.array);
+    [-1, 1].forEach((side) => [1.4, 2.0, 2.6].forEach((foot) => {
+      const rope = makeStrokes([side * foot, railTop, 0, side * 0.1, 8.5, 0], 0.03, "#c8b090");
+      rope.material.blending = THREE.NormalBlending;
+      rope.material.opacity = 0.9;
+      rope.position.z = -3.6;
+      ship.add(rope);
+    }));
+    const lanternList = [-1, 1].map((side) => {
+      const lantern = new THREE.Group();
+      const cord = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.9, 0.02), wood);
+      cord.position.y = -0.45;
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.28, 16),
+                                   new THREE.MeshBasicMaterial({color: "#ffd890", toneMapped: false}));
+      glass.position.y = -1.0;
+      const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), makeGlowMaterial("#ffa840", 0.6));
+      halo.material.map = softSpot;
+      halo.position.set(0, -1.0, -0.05);
+      lantern.add(cord, glass, halo);
+      lantern.position.set(side * 1.65, 2.6, -0.6);
+      lantern.userData.halo = halo;
+      ship.add(lantern);
+      return lantern;
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 0.1), wood);
+    beam.position.set(0, 2.62, -0.6);
+    ship.add(beam);
+    const updateRain = addStormRain(scene, 77);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      sea.userData.update(local, beat);
+      updateRain(local);
+      const share = smoothStep(local / length);
+      const force = 0.35 + 0.65 * share;
+      const roll = force * 0.085 * Math.sin(local * 1.15);
+      ship.rotation.z = roll;
+      ship.position.y = force * 0.3 * Math.sin(local * 0.9 + 0.8);
+      lanternList.forEach((lantern, index) => {
+        lantern.rotation.z = -roll * 3.2 + 0.05 * Math.sin(local * 2.3 + index);
+        lantern.userData.halo.material.opacity = 0.45 + 0.3 * beat.pulse;
+      });
+      const cloth = sail.geometry.attributes.position;
+      for (let index = 0; index < cloth.count; index += 1) {
+        const x = sailBase[index * 3];
+        const y = sailBase[index * 3 + 1];
+        const folds = 0.09 * Math.sin(x * 5.5 + 0.8 * Math.sin(y * 2 + local * 1.7)) * (0.5 - y / 3);     // deeper toward its foot
+        cloth.setZ(index, (0.9 + 0.15 * Math.sin(local * 3 + x * 1.5)) * Math.cos(x / 5.4 * Math.PI) * Math.cos(y / 3 * Math.PI * 0.8)
+                          + folds);
+      }
+      cloth.needsUpdate = true;
+      sail.geometry.computeVertexNormals();
+      singer.material.uniforms.time.value = local;
+      camera.position.set(-1.6 + share * 2.6, 0.9, 13 - share * 0.8);
+      camera.lookAt(0, 0.9, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildCoilsScene(context, sceneSpec) {
+    // her half body at a desk between two tall coils that throw lightning to each other high above her; more bolts jump
+    // as the scene goes on
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 40);
+    scene.background = new THREE.Color("#141a34");
+    scene.add(new THREE.AmbientLight("#7a8ad0", 1.0));
+    const wallTexture = makePaintedTexture((paint, width, height) => {
+      paint.fillStyle = "#1e2648";
+      paint.fillRect(0, 0, width, height);
+      const random = seededRandom(181);
+      for (let row = 0; row < 8; row += 1) {
+        for (let column = 0; column < 6; column += 1) {
+          const shade = Math.floor(random() * 16);
+          paint.fillStyle = `rgb(${42 + shade},${52 + shade},${98 + shade})`;
+          paint.fillRect(column * width / 6 + 4, row * height / 8 + 4, width / 6 - 8, height / 8 - 8);
+          paint.fillStyle = random() < 0.3 ? "#6ae8ff" : "#5a68a8";
+          paint.fillRect(column * width / 6 + 14, row * height / 8 + 14, 18, 5);
+        }
+      }
+    }, 768, 1024);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 16), new THREE.MeshBasicMaterial({map: wallTexture}));
+    wall.position.set(0, 4, -5);
+    scene.add(wall);
+    const wallGlow = new THREE.Mesh(new THREE.PlaneGeometry(12, 9), makeGlowMaterial("#6a9cff", 0));
+    wallGlow.material.map = softSpot;
+    wallGlow.position.set(0, 4.0, -4.9);
+    scene.add(wallGlow);
+    const floor = makeStormGround(0x182044, 0x5a78d0, 0x3a4a8c);
+    floor.position.y = -1.9;
+    scene.add(floor);
+    const coilFace = context.faces[sceneSpec.face ?? 0];
+    const singer = makeSingerSheet(coilFace, 1.3, {feather: coilFace.mask ? 0.05 : 0.22, useMask: Boolean(coilFace.mask)});
+    singer.position.set(0, 0.2, 0);
+    scene.add(singer);
+    const deskTop = singer.position.y - singer.userData.height / 2 + 0.35;
+    const metal = new THREE.MeshStandardMaterial({color: "#5a6694", emissive: "#1c2444", roughness: 0.35, metalness: 0.4});
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.3, deskTop + 1.9, 0.6), metal);
+    desk.position.set(0, (deskTop - 1.9) / 2, 0.5);
+    scene.add(desk, makeNeonTube(new THREE.Vector3(-1.15, deskTop, 0.82), new THREE.Vector3(1.15, deskTop, 0.82), 0.03, CYAN));
+    const dialList = Array.from({length: 8}, (_, index) => {
+      const dial = new THREE.Mesh(new THREE.CircleGeometry(0.07, 20), makeGlowMaterial([AMBER, CYAN][index % 2], 0.8));
+      dial.position.set((index - 3.5) * 0.26, deskTop - 0.25, 0.82);
+      scene.add(dial);
+      return dial;
+    });
+    const topY = 3.1;
+    const copper = new THREE.MeshStandardMaterial({color: "#d08850", emissive: "#5a3018", roughness: 0.35, metalness: 0.5});
+    const ballList = [-1, 1].map((side) => {
+      const x = side * 1.75;
+      const column = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, topY + 1.7, 28), metal);
+      column.position.set(x, (topY - 1.9) / 2, -1.2);
+      scene.add(column);
+      for (let turn = 0; turn < 22; turn += 1) {
+        const winding = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.035, 8, 32), copper);
+        winding.rotation.x = Math.PI / 2;
+        winding.position.set(x, -1.0 + turn * 0.165, -1.2);
+        scene.add(winding);
+      }
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 20), metal);
+      ball.position.set(x, topY, -1.2);
+      const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), makeGlowMaterial("#8ab8ff", 0.5));
+      halo.material.map = softSpot;
+      halo.position.set(x, topY, -1.3);
+      scene.add(ball, halo);
+      return {ball, halo};
+    });
+    const random = seededRandom(191);
+    function makeArc(from, to, spread) {
+      // a jagged bolt between two points, all of it high over her head
+      const pointList = [];
+      const stepCount = 14;
+      let last = from;
+      for (let step = 1; step <= stepCount; step += 1) {
+        const at = step / stepCount;
+        const loose = step === stepCount ? 0 : spread * Math.sin(at * Math.PI);
+        const next = [from[0] + (to[0] - from[0]) * at + (random() - 0.5) * loose,
+                      from[1] + (to[1] - from[1]) * at + (random() - 0.15) * loose];
+        pointList.push(last[0], last[1], 0, next[0], next[1], 0);
+        last = next;
+      }
+      const arc = new THREE.Group();
+      arc.add(makeStrokes(pointList, 0.14, "#3a6cff"), makeStrokes(pointList, 0.035, "#eaf4ff"));
+      arc.position.z = -1.1;
+      arc.visible = false;
+      scene.add(arc);
+      return arc;
+    }
+    const acrossList = Array.from({length: 9}, () => makeArc([-1.45, topY + 0.1], [1.45, topY + 0.1], 1.3));
+    const outerList = Array.from({length: 14}, (_, index) => {
+      const side = index % 2 ? 1 : -1;
+      return makeArc([side * 1.9, topY + 0.25], [side * (0.6 + random() * 2.0), topY + 2.2 + random() * 2.0], 0.9);
+    });
+
+    function update(local, length, beat) {
+      floor.userData.update(local, beat);
+      const share = smoothStep(local / length);
+      const moment = Math.floor(local * 11);                               // the bolts change shape eleven times a second
+      const isJumping = beat.pulse > 0.75 - 0.6 * share;
+      acrossList.forEach((arc, index) => {
+        arc.visible = isJumping && (moment * 4) % acrossList.length === index;
+        arc.children.forEach((stroke, layer) => { stroke.material.opacity = layer === 0 ? 0.55 : 1; });
+      });
+      const outerCount = Math.floor(1 + share * 5);
+      outerList.forEach((arc, index) => {
+        arc.visible = (index + moment * 5) % outerList.length < outerCount;
+        arc.children.forEach((stroke, layer) => { stroke.material.opacity = layer === 0 ? 0.4 : 0.85; });
+      });
+      ballList.forEach(({halo}) => { halo.material.opacity = 0.3 + 0.3 * share + 0.35 * beat.pulse; });
+      wallGlow.material.opacity = (0.15 + 0.35 * share) * (0.5 + 0.8 * beat.pulse);
+      dialList.forEach((dial, index) => { dial.material.opacity = (index + beat.index) % 3 === 0 ? 0.95 : 0.35; });
+      singer.material.uniforms.time.value = local;
+      camera.position.set(1.4 - share * 2.2, 0.9, 13.2 - share * 1.0);
+      camera.lookAt(0, 1.3, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildStonesScene(context, sceneSpec) {
+    // her full body inside a ring of standing stones; the carved line in each stone lights up, one more on every strong
+    // beat, until the whole ring burns and a column of light rises behind her
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 42);
+    const sky = makeStormSky(0x0e2430, 0x3a7a80, 0x58a49a);
+    const ground = makeStormGround(0x10262a, 0x3f7f78, 0x44807c);
+    scene.add(sky, ground);
+    scene.add(new THREE.AmbientLight("#6aa0a8", 0.8));
+    const skyLight = new THREE.DirectionalLight("#bff4ec", 1.4);           // from the side, so the stones' faces differ
+    skyLight.position.set(-7, 6, 5);
+    scene.add(skyLight);
+    const random = seededRandom(211);
+    const glowColor = new THREE.Color("#4dffd8");
+    const stoneList = Array.from({length: 9}, (_, index) => {
+      const angle = Math.PI * (1.0 + (index + 0.5) / 9);                    // the half ring behind her
+      const height = 3.0 + random() * 1.8;
+      const stone = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, height, 5),
+                                  new THREE.MeshStandardMaterial({color: "#5c7480", emissive: "#1c2e36", flatShading: true}));
+      body.scale.z = 0.6;
+      body.position.y = height / 2;
+      stone.add(body);
+      const lineList = [];
+      let last = new THREE.Vector3(0, 0.4, 0.44);
+      for (let step = 1; step <= 5; step += 1) {
+        const next = new THREE.Vector3((step % 2 ? 1 : -1) * (0.08 + 0.1 * random()), 0.4 + step * (height - 0.9) / 5, 0.44);
+        const line = makeNeonTube(last, next, 0.035, glowColor);
+        stone.add(line);
+        lineList.push(line);
+        last = next;
+      }
+      stone.position.set(Math.cos(angle) * 4.4, 0, Math.sin(angle) * 4.4);
+      stone.rotation.y = Math.atan2(-stone.position.x, 6 - stone.position.z);
+      scene.add(stone);
+      return {lineList, order: (index * 4) % 9};
+    });
+    const pillar = new THREE.Mesh(new THREE.PlaneGeometry(5, 60), makeGlowMaterial("#7affe0", 0));
+    pillar.material.map = makePaintedTexture((paint, width, height) => {
+      const glow = paint.createLinearGradient(0, 0, width, 0);
+      glow.addColorStop(0, "#000000");
+      glow.addColorStop(0.5, "#ffffff");
+      glow.addColorStop(1, "#000000");
+      paint.fillStyle = glow;
+      paint.fillRect(0, 0, width, height);
+    }, 128, 8);
+    pillar.position.set(0, 30, -9);
+    scene.add(pillar);
+    addStormBody(scene, context, sceneSpec);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      ground.userData.update(local, beat);
+      // all nine stones are lit two thirds into the scene, however many strong beats it has
+      const strongTotal = Math.max(1, beat.strongInScene.filter((strong) => strong <= length * 0.67).length);
+      const litCount = Math.min(9, Math.ceil(9 * strongCount(beat, local) / strongTotal));
+      stoneList.forEach(({lineList, order}) => {
+        const on = order < litCount ? 1 : 0;
+        lineList.forEach((line) => {
+          line.userData.glow.material.opacity = on * (0.45 + 0.45 * beat.pulse);
+          line.userData.core.material.color.copy(glowColor).multiplyScalar(0.12 + 0.88 * on);
+        });
+      });
+      pillar.material.opacity = 0.55 * smoothStep((local / length - 0.62) / 0.15) * (0.75 + 0.35 * beat.pulse);
+      const share = smoothStep(local / length);
+      const turn = 0.45 - share * 0.85;
+      camera.position.set(Math.sin(turn) * 7.4, 1.0 + share * 0.5, Math.cos(turn) * 7.4);
+      camera.lookAt(0, 1.7, 0);
+    }
+    return {scene, camera, update};
+  }
+
+  function buildDawnScene(context, sceneSpec) {
+    // the storm breaks: her full body on a cliff over the sea, the clouds part, the sun comes up behind her and its rays
+    // turn over the sky
+    const scene = new THREE.Scene();
+    const camera = makeNeonCamera(context, 42);
+    const sky = makeStormSky(0x2a2440, 0x8a6a84, 0xe89a62);
+    const sea = makeStormGround(0x3a2a3c, 0xf0a860, 0xd88a5c, 0.5);
+    sea.position.y = -9;
+    scene.add(sky, sea);
+    const sun = new THREE.Mesh(new THREE.CircleGeometry(7, 64), new THREE.MeshBasicMaterial({color: "#fff0c8", toneMapped: false,
+                                                                                            transparent: true}));
+    sun.renderOrder = -2;
+    scene.add(sun);
+    const rayList = Array.from({length: 14}, (_, index) => {
+      const ray = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), makeGlowMaterial("#ff9a70", 0));
+      ray.geometry.setAttribute("position", new THREE.Float32BufferAttribute([-0.4, 6, 0, 0.4, 6, 0, -5, 95, 0, 5, 95, 0], 3));
+      ray.geometry.setIndex([0, 1, 2, 2, 1, 3]);
+      ray.material.side = THREE.DoubleSide;
+      ray.renderOrder = -2;
+      ray.userData.angle = index / 14 * Math.PI * 2;
+      scene.add(ray);
+      return ray;
+    });
+    const random = seededRandom(223);
+    const cliff = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6.5, 9, 9, 3),
+                                 new THREE.MeshStandardMaterial({color: "#8a6a68", emissive: "#3a2630", flatShading: true}));
+    const cliffPlaces = cliff.geometry.attributes.position;
+    for (let index = 0; index < cliffPlaces.count; index += 1) {
+      if (cliffPlaces.getY(index) < 4.4) {                                   // its top stays flat, where she stands
+        cliffPlaces.setX(index, cliffPlaces.getX(index) * (0.92 + 0.16 * random()));
+      }
+    }
+    cliff.geometry.computeVertexNormals();
+    cliff.position.set(0, -4.5, 0.6);
+    scene.add(cliff, new THREE.AmbientLight("#c89a90", 1.2));
+    const sunLight = new THREE.DirectionalLight("#ffc080", 1.5);
+    sunLight.position.set(0, 6, -20);
+    scene.add(sunLight);
+    const face = context.faces[sceneSpec.face ?? 0];
+    const singer = makeSingerSheet(face, 1.35, {feather: 0.05, useMask: true});
+    singer.position.set(0, singer.userData.height / 2, -1.0);
+    scene.add(singer);
+
+    function update(local, length, beat) {
+      sky.userData.update(local, beat);
+      sea.userData.update(local, beat);
+      const dawn = smoothStep(local / (length * 0.8));
+      sky.material.uniforms.dawn.value = dawn * (0.85 + 0.15 * beat.pulse);
+      const sunY = -6 + dawn * 20;
+      sun.position.set(0, sunY, -120);
+      rayList.forEach((ray, index) => {
+        ray.position.set(0, sunY, -121);
+        ray.rotation.z = ray.userData.angle + local * 0.04;
+        ray.material.opacity = dawn * (0.1 + 0.05 * (index % 3) + 0.08 * beat.pulse);
+      });
+      const share = smoothStep(local / length);
+      camera.position.set(-1.5 + share * 1.5, 1.6 - share * 0.6, 4.6 + share * 3.4);
+      camera.lookAt(0, 1.4 + share * 0.5, -1);
+    }
+    return {scene, camera, update};
+  }
+
   function drawGroundFirst(scene) {
     // every see-through thing lying flat (a glowing grid floor, a pool of light, a lane mark) is drawn before the rest:
     // the singer's picture writes no depth, so a see-through floor drawn after her painted over her legs, and her feet
@@ -2863,6 +3823,9 @@
     billboard: buildBillboardScene, drive: buildDriveScene, booth: buildBoothScene, grid: buildGridScene,
     tvwall: buildTvWallScene, train: buildTrainScene, rooftop: buildRooftopScene, arcade: buildArcadeScene,
     tunnel: buildTunnelScene, hologram: buildHologramScene, highway: buildHighwayScene, club: buildClubScene,
+    plain: buildPlainScene, tornado: buildTornadoScene, lighthouse: buildLighthouseScene, heart: buildHeartScene,
+    rose: buildRoseScene, eclipse: buildEclipseScene, wings: buildWingsScene, ship: buildShipScene,
+    coils: buildCoilsScene, stones: buildStonesScene, dawn: buildDawnScene,
     space: buildGhostScene, ghost: buildGhostScene, sea: buildSeaScene, spin: buildSpinScene, rain: buildRainScene,
     show: buildShowScene, shelf: buildShelfScene, bar: (context, sceneSpec) => (context.pictures.bar ? buildRealBarScene(context, sceneSpec) : buildBarScene(context, sceneSpec)), roll: buildRollScene, wine: buildWineScene,
     genie: buildGenieScene, broken: buildBrokenScene, vanish: buildVanishScene,

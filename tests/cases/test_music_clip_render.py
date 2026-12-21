@@ -100,6 +100,9 @@ def test_the_render_spec_has_whole_paths_the_beats_read_in_and_the_sound_fading_
 
 NEON_SCENE_KIND_SET = {"billboard", "drive", "booth", "grid", "tvwall", "train", "arcade", "rooftop",  # the neon city's scenes
                        "tunnel", "hologram", "highway", "club"}
+STORM_KIND_PART_LIST = [("lighthouse", "heart", "rose", "ship", "coils", "plain"),      # the storm world's scenes, in two
+                        ("tornado", "eclipse", "wings", "stones", "dawn")]              # parts that can run side by side
+STORM_SCENE_KIND_SET = {kind for part in STORM_KIND_PART_LIST for kind in part}
 PAGE_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "music_clip" / "music_clip.html"  # the page that draws every scene
 
 
@@ -119,6 +122,8 @@ def test_every_scene_kind_the_contract_offers_has_a_builder_in_the_page_the_neon
     enum_set = set(contract["data_schema"]["properties"]["scenes"]["items"]["properties"]["kind"]["enum"])
     harness.check("the contract offers the neon city's scenes", NEON_SCENE_KIND_SET <= offered_set,
                   str(sorted(NEON_SCENE_KIND_SET - offered_set)))
+    harness.check("the contract offers the storm world's scenes", STORM_SCENE_KIND_SET <= offered_set,
+                  str(sorted(STORM_SCENE_KIND_SET - offered_set)))
     harness.check("a spec may name every offered kind, and `ghost` as the old name of `space`",
                   enum_set == offered_set | {"ghost"}, str(sorted(enum_set ^ (offered_set | {"ghost"}))))
     builder_set = _list_page_builder_kinds()
@@ -392,11 +397,57 @@ def test_every_neon_scene_keeps_its_frame_from_being_mostly_plain_black_defect()
     # defect: the billboard opening was 60% plain black (a dark tower and street), and the club had a black band over the
     # bottom 28% of the frame below its stage; the hologram and the booth were over half black too
     # fix: lit tower faces, a lit haze and glossy floors catching the neon, and a floor in front of the club's stage
+    _check_never_mostly_black(kind_list=sorted(NEON_SCENE_KIND_SET))
+
+
+def test_the_storm_scenes_part_1_draw_and_are_never_mostly_plain_black():
+    _check_never_mostly_black(kind_list=STORM_KIND_PART_LIST[0])
+
+
+def test_the_storm_scenes_part_2_draw_and_are_never_mostly_plain_black():
+    _check_never_mostly_black(kind_list=STORM_KIND_PART_LIST[1])
+
+
+def test_nothing_of_the_storm_lies_over_her_part_1():
+    _check_nothing_lies_over_her(kind_list=("ship", "coils", "plain", "tornado"))        # she is cut out by a mask in these
+
+
+def test_nothing_of_the_storm_lies_over_her_part_2():
+    _check_nothing_lies_over_her(kind_list=("eclipse", "wings", "stones", "dawn"))
+
+
+def _check_nothing_lies_over_her(kind_list: tuple[str, ...]) -> None:
+    """The style: nothing crosses the singer. Her picture is plain green here, so any other colour inside it is a thing in
+    front of her: a beam, a bolt, a raindrop, an ember."""
+
+    folder = _build_green_face_folder()
+    base_spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    for kind in kind_list:
+        spec = copy.deepcopy(base_spec)
+        spec["duration"] = SONG_SECONDS
+        spec["scenes"] = [{"kind": kind, "start": 0, "face": 0}]
+        spec["faces"] = [{"video": "green.mp4", "tint": "#ffffff", "mask": "mask.png"}]
+        spec["drops"] = []
+        spec["windows"] = [{"at": 1.0, "seconds": 0.3, "about": "early"}, {"at": 2.0, "seconds": 0.4, "about": "on a strong beat"},
+                           {"at": 3.0, "seconds": 0.3, "about": "late"}]
+        output_path = folder / f"{kind}.mp4"
+        music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / f"w-{kind}")
+        # from 0.1 s: a clip opens from black, so its first frame shows nothing
+        measure_list = [_measure_show_through(_read_frame(output_path, tenth / 10)) for tenth in range(1, 10)]
+        harness.check(f"{kind}: her picture is found in every frame", min(count for _, count in measure_list) > 200, str(measure_list))
+        harness.check(f"{kind}: nothing lies over her picture", max(share for share, _ in measure_list) < 0.02,
+                      f"{kind}: {[round(share, 3) for share, _ in measure_list]}")
+
+
+def _check_never_mostly_black(kind_list: tuple[str, ...] | list[str]) -> None:
+    """Each scene kind drawn on its own: at its start, middle and end no frame is mostly plain black, and none has a
+    plain black band across it."""
+
     folder = _build_folder()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x404040:s=256x256:r=25:d=4", "-c:v",
                     "libx264", "-pix_fmt", "yuv420p", str(folder / "dim.mp4")], check=True)
     base_spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
-    for kind in sorted(NEON_SCENE_KIND_SET):
+    for kind in kind_list:
         spec = copy.deepcopy(base_spec)
         # 3 s, so its last check (2.5 s) sees the camera's end view and stays clear of the clip's own closing fade
         spec["duration"] = 3.0
