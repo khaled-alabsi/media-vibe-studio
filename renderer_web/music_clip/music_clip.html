@@ -1833,7 +1833,10 @@
 
     // the car: a body, a cabin with its glass, four wheels, head and tail lights and neon under it, facing the camera
     const car = new THREE.Group();
-    const paint = new THREE.MeshStandardMaterial({color: "#3a2a66", roughness: 0.3, metalness: 0.6, envMapIntensity: 0.12});
+    // the paint glows faintly in its own violet: seen head-on at the camera's last stop, the unlit front of the car was a
+    // plain black band across the frame's bottom
+    const paint = new THREE.MeshStandardMaterial({color: "#3a2a66", emissive: "#24183e", roughness: 0.3, metalness: 0.6,
+                                                  envMapIntensity: 0.12});
     // the body is a car's side outline (front bumper, sloping hood, deck, sloping trunk) pushed out to the car's width
     // with rounded edges: a plain box read as a crude block, not a car
     const outline = new THREE.Shape();
@@ -2088,7 +2091,9 @@
           vec2 cell = abs(fract(vec2(vPos.x, vPos.y + offset) * 0.5) - 0.5);
           float line = 1.0 - smoothstep(0.0, 0.04, min(cell.x, cell.y));
           float fade = smoothstep(100.0, 20.0, abs(vPos.y - 0.0) + abs(vPos.x) * 0.3);
-          vec3 color = mix(vec3(0.02, 0.0, 0.06), vec3(1.0, 0.17, 0.84) * glow, line);
+          // the floor between the lines is a dim violet, never black: near the camera the gaps between the lines made a
+          // plain black band across the frame's bottom
+          vec3 color = mix(vec3(0.12, 0.04, 0.2), vec3(1.0, 0.17, 0.84) * glow, line);
           gl_FragColor = vec4(color, 1.0) * vec4(1.0, 1.0, 1.0, max(fade, 0.0));
         }`,
     }));

@@ -344,13 +344,16 @@ def test_every_neon_scene_keeps_its_frame_from_being_mostly_plain_black_defect()
     base_spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
     for kind in sorted(NEON_SCENE_KIND_SET):
         spec = copy.deepcopy(base_spec)
-        spec["duration"] = 2.0
+        # 3 s, so its last check (2.5 s) sees the camera's end view and stays clear of the clip's own closing fade
+        spec["duration"] = 3.0
         spec["scenes"] = [{"kind": kind, "start": 0, "face": 0}]
         spec["faces"] = [{"video": "dim.mp4", "tint": "#ffffff"}]
         spec["drops"] = []
         output_path = folder / f"{kind}.mp4"
         music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / f"w-{kind}")
-        for second in (0.6, 1.4):
+        # the scene's start, middle and last moment: a camera move ends on a new view (the car seen head-on, its dark front
+        # a black band), which the first two never show
+        for second in (0.6, 1.4, 2.5):
             frame = _read_frame(output_path, second)
             black_share = float((frame.max(axis=2) < PLAIN_BLACK_LEVEL).mean())
             harness.check(f"at {second} s the {kind} frame is not mostly plain black", black_share < MOSTLY_BLACK_SHARE,
