@@ -1,0 +1,860 @@
+{
+ "name": "Armero",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "armero-dark-colombian-andes",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "1985-armero-destroyed-by-lahars-aerial-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero destroyed by lahars, aerial, December 1985, USGS Volcano Hazards Program, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-armero-ruined-houses-aerial-usgs-vdap-enlarged.jpg",
+   "prompt": "",
+   "credit": "Ruined houses of Armero from the air, December 1985, USGS / VDAP, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2011-armero-en-ruinas-castellanos.jpg",
+   "prompt": "",
+   "credit": "Armero en ruinas, 2011, Crista Castellanos, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2016-sentinel2-cloudless-ruiz-to-armero-path-70km-wide.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-sentinel2-cloudless-armero-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-sentinel2-cloudless-armero-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2011-ash-fall-deposits-vargas-mann-no-person-enlarged.jpg",
+   "prompt": "",
+   "credit": "Ash fall deposits and debris flow at Nevado del Ruiz, Vargas, Mann and Borrero, CC BY 4.0 (Wikimedia Commons); cut to its left part, without the man climbing it; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2014-crater-origen-de-la-avalancha-montoya-enlarged.jpg",
+   "prompt": "",
+   "credit": "Crater Origen de la Avalancha de Armero, Nevado del Ruiz, Montoya Conde, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-nevado-del-ruiz-summit-marso-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Nevado del Ruiz summit, November 1985, Jeffrey Marso, USGS, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1992-nevado-del-ruiz-hazard-map-armero-no-words-enlarged.jpg",
+   "prompt": "",
+   "credit": "Nevado del Ruiz hazard map, T. L. Wright and T. C. Pierson, USGS, 1992, public domain; cut round Armero, its printed words but Armero removed; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-nevado-del-ruiz-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Nevado del Ruiz, 1985, U.S. Geological Survey, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-armero-aftermath-marso-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero aftermath, November 1985, Jeffrey Marso, USGS, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2013-omayra-sanchez-shrine-rosary-wall-enlarged.jpg",
+   "prompt": "",
+   "credit": "Omayra Sánchez's shrine at Armero, 2013, Flickr user gabinete, CC BY-SA 2.0; cut to its rosary wall and small shrine house; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2013-omayra-sanchez-shrine-rosaries-enlarged.jpg",
+   "prompt": "",
+   "credit": "Omayra Sánchez's shrine at Armero, 2013, Flickr user gabinete, CC BY-SA 2.0; cut to its rosaries, below the sign; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1991-pinatubo-usgs-phivolcs-loading-monitoring-gear-helicopter-usgs.jpg",
+   "prompt": "",
+   "credit": "USGS and PHIVOLCS scientists load monitoring gear into a helicopter, Mount Pinatubo, 1991, USGS, public domain"
+  },
+  {
+   "file": "1991-pinatubo-evacuees-seek-refuge-hoblitt-usgs.jpg",
+   "prompt": "",
+   "credit": "Evacuees seek refuge, Mount Pinatubo, 15 June 1991, Rick Hoblitt, USGS, US government work (public domain)"
+  },
+  {
+   "file": "2015-santos-with-dilma-rousseff-bogota-stuckert-enlarged.jpg",
+   "prompt": "",
+   "credit": "Juan Manuel Santos, Bogotá, 9 October 2015, Roberto Stuckert / Agência Brasil, CC BY 3.0 BR; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2022-paisaje-armero-balaguera-original.jpg",
+   "prompt": "",
+   "credit": "Paisaje de Armero, 2022, Jhonatan Enrique Balaguera Rincón, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2014-armero-cementerio-pamplona-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero cementerio, 2014, Javier Pamplona, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2010-armero-cambao-trujillo-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero - Cambao, 2010, Juan Camilo Trujillo, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "context": "The video opens: a town under volcanic mud seen from the air, the number of its dead, then its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "aerial-mud",
+      "kind": "photo",
+      "src": "resource:1985-armero-destroyed-by-lahars-aerial-usgs-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     },
+     {
+      "id": "aerial-houses",
+      "kind": "photo",
+      "src": "resource:1985-armero-ruined-houses-aerial-usgs-vdap-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.4
+     },
+     {
+      "id": "ruin",
+      "kind": "photo",
+      "src": "resource:2011-armero-en-ruinas-castellanos.jpg",
+      "move": "push_in"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "texts": [
+     {
+      "id": "name",
+      "text": "Armero",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One night in nineteen eighty-five, volcanic mud buried most of a town.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial-mud"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "More than twenty thousand of its people died.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial-houses"
+       ],
+       "how": "fade",
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This was Armero, in Colombia.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruin"
+       ],
+       "how": "fade",
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "musicInPauses": "up",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "context": "The viewer knows the town's name and its dead: how far it lay from the capital, then where, below the volcano.",
+   "template": "place_dive",
+   "data": {
+    "name": "Armero",
+    "lat": 4.9633,
+    "lon": -74.9056,
+    "city": {
+     "name": "Cali",
+     "lat": 3.4516,
+     "lon": -76.532
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "pictures": [
+     {
+      "id": "path70",
+      "width_km": 70,
+      "src": "resource:2016-sentinel2-cloudless-ruiz-to-armero-path-70km-wide.jpg",
+      "x": 0.808,
+      "y": 0.406
+     },
+     {
+      "id": "town24",
+      "width_km": 24,
+      "src": "resource:2016-sentinel2-cloudless-armero-24km.jpg",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "town12",
+      "width_km": 12,
+      "src": "resource:2016-sentinel2-cloudless-armero-12km.jpg",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Armero is two hundred and forty-seven kilometres from the city of Cali.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.6
+      },
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "The town lay in the valley of the Lagunilla River, in the north of Tolima.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "map",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "path70"
+       ],
+       "at": 0.3,
+       "seconds": 1.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "town24"
+       ],
+       "at": 0.6,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "town12"
+       ],
+       "at": 0.85,
+       "seconds": 1.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-story-walk",
+   "title": "The story walk",
+   "context": "After the valley the town lay in: the old mud a volcano sent down that valley, the volcano's sleep, the steam of 1985, the map of the danger and the ash of the last day.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "photos": [
+     {
+      "src": "resource:2011-ash-fall-deposits-vargas-mann-no-person-enlarged.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2014-crater-origen-de-la-avalancha-montoya-enlarged.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1985-nevado-del-ruiz-summit-marso-usgs-enlarged.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1992-nevado-del-ruiz-hazard-map-armero-no-words-enlarged.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1985-nevado-del-ruiz-usgs-enlarged.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "volcano",
+      "x": 0.55,
+      "y": 0.12,
+      "w": 0.3,
+      "h": 0.25,
+      "note": "1916"
+     },
+     {
+      "id": "crater",
+      "x": 0.3,
+      "y": 0.25,
+      "w": 0.4,
+      "h": 0.4,
+      "note": "1985"
+     },
+     {
+      "id": "armero",
+      "x": 0.15,
+      "y": 0.26,
+      "w": 0.7,
+      "h": 0.24
+     },
+     {
+      "id": "plume",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.4,
+      "h": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The town stood on old mud that a volcano had sent down the valley.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "From nineteen sixteen, that volcano, Nevado del Ruiz, slept.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "volcano"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "In September nineteen eighty-five, a blast of steam burst from it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "crater"
+       ],
+       "at": 0.1,
+       "seconds": 2.5
+      },
+      {
+       "action": "label",
+       "targets": [
+        "crater"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Scientists mapped the danger, and their October map put Armero in the mud's path.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "armero"
+       ],
+       "at": 0.6,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "A month after that map, ash began to fall.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "plume"
+       ],
+       "at": 0.6,
+       "seconds": 2.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-turning-point",
+   "title": "The turning point",
+   "context": "After the ash began to fall: the eruption that night and the mud reaching Armero.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:1985-armero-aftermath-marso-usgs-enlarged.jpg",
+    "spots": [
+     {
+      "id": "mud",
+      "x": 0.42,
+      "y": 0.46,
+      "w": 0.16,
+      "h": 0.16
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At nine past nine, the volcano erupted and melted the ice on its summit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Two hours and twenty-one minutes later, the mud reached Armero.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "circle",
+       "targets": [
+        "mud"
+       ],
+       "at": 0.6,
+       "seconds": 1.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-omayra",
+   "title": "Omayra Sánchez",
+   "context": "After the mud reached the town: one girl trapped in its ruins, how long she lived, and the shrine where her house stood.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "shrine",
+      "kind": "photo",
+      "src": "resource:2013-omayra-sanchez-shrine-rosary-wall-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.66,
+      "y": 0.5
+     },
+     {
+      "id": "rosaries",
+      "kind": "photo",
+      "src": "resource:2013-omayra-sanchez-shrine-rosaries-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.62,
+      "y": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "In the ruins of her house, a thirteen-year-old girl, Omayra Sánchez, was trapped.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shrine"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She died there after about sixty hours.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rosaries"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "People hang rosaries at her shrine.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-after-and-today",
+   "title": "What came of it, and the place today",
+   "context": "After the girl's shrine: what the disaster changed for volcano warnings, what a president said of it at the ruins, and the ruins today and how to visit them.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "photos": [
+     {
+      "src": "resource:1991-pinatubo-usgs-phivolcs-loading-monitoring-gear-helicopter-usgs.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1991-pinatubo-evacuees-seek-refuge-hoblitt-usgs.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2015-santos-with-dilma-rousseff-bogota-stuckert-enlarged.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2022-paisaje-armero-balaguera-original.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:2014-armero-cementerio-pamplona-enlarged.jpg",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:2010-armero-cambao-trujillo-enlarged.jpg",
+      "from_animation": 9
+     }
+    ],
+    "spots": [
+     {
+      "id": "team",
+      "x": 0.15,
+      "y": 0.38,
+      "w": 0.47,
+      "h": 0.55
+     },
+     {
+      "id": "heli",
+      "x": 0.5,
+      "y": 0.28,
+      "w": 0.45,
+      "h": 0.45,
+      "note": "1991"
+     },
+     {
+      "id": "santos",
+      "x": 0.15,
+      "y": 0.05,
+      "w": 0.7,
+      "h": 0.55,
+      "note": "2015"
+     },
+     {
+      "id": "tombs",
+      "x": 0.09,
+      "y": 0.05,
+      "w": 0.4,
+      "h": 0.7
+     },
+     {
+      "id": "doorway",
+      "x": 0.4,
+      "y": 0.33,
+      "w": 0.2,
+      "h": 0.4
+     },
+     {
+      "id": "road",
+      "x": 0.5,
+      "y": 0.55,
+      "w": 0.45,
+      "h": 0.42
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In response to Armero, the United States formed a team that helps countries watch volcanoes.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "team"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-one, the team helped move people from Mount Pinatubo before it erupted.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "heli"
+       ],
+       "at": 0.1,
+       "seconds": 2.5
+      },
+      {
+       "action": "label",
+       "targets": [
+        "heli"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "About seventy-five thousand people got away in time, unlike at Armero.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In two thousand fifteen, President Juan Manuel Santos spoke of the warnings at the ruins.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "santos"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "santos"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "He said they had not been heard.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He added that for many it was a catastrophe foretold.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "doorway"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "Today, the ruins are a memorial with symbolic tombs.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "tombs"
+       ],
+       "at": 0.6,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "Anyone may visit the ruins.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "A bus from Ibagué takes about three hours, and entry is free.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "road"
+       ],
+       "at": 0.6,
+       "seconds": 2.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "context": "The viewer has heard what the ruins are today: the camera rises from the old town back up to the earth, while one sentence goes back to the buried town and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "Armero",
+    "country": "Colombia",
+    "lat": 4.9633,
+    "lon": -74.9056,
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "pictures": [
+     {
+      "id": "path70",
+      "width_km": 70,
+      "src": "resource:2016-sentinel2-cloudless-ruiz-to-armero-path-70km-wide.jpg",
+      "x": 0.808,
+      "y": 0.406
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Forty-one years after the mud, trees cover Armero's streets, and its seat is Guayabal.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
