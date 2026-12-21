@@ -8,7 +8,8 @@ Another channel: set YT_CHANNEL=<name> for `login` and for every later command o
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private] [publish time, UTC, 2026-12-07T17:00:00Z]
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
-Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private
+Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private [publish time, UTC]
+  With a publish time the video stays private and YouTube makes it public then: it moves a scheduled video to another day.
 Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <video.mp4>
   Every upload also copies the video, with a metadata.json (id, link, title, description, tags, privacy, publish
   time), to the owner's home share server, one share named <date>-<title words>-<id> (scripts/home_share_upload.py;
@@ -231,14 +232,30 @@ def archive(video_id: str, video: Path) -> None:
     print(f"archived to the home share server: {share_link} ({video.name}, metadata.json)")
 
 
-def set_privacy(video_id: str, privacy: str) -> None:
-    """Make a video public, unlisted or private; its other status fields are kept."""
+def build_privacy_status(status: dict, privacy: str, publish_at: str = "") -> dict:
+    """Give me the video's status with its new privacy, or private with the time YouTube makes it public."""
+
+    new_status = dict(status)
+    if publish_at:
+        new_status["privacyStatus"] = "private"
+        new_status["publishAt"] = publish_at
+    else:
+        new_status["privacyStatus"] = privacy
+
+    return new_status
+
+
+def set_privacy(video_id: str, privacy: str, publish_at: str = "") -> None:
+    """Make a video public, unlisted or private, or private until a publish time; its other status fields are kept."""
 
     youtube = build("youtube", "v3", credentials=read_credentials())
     status = youtube.videos().list(part="status", id=video_id).execute()["items"][0]["status"]
-    status["privacyStatus"] = privacy
-    youtube.videos().update(part="status", body={"id": video_id, "status": status}).execute()
-    print(f"{privacy}: https://www.youtube.com/watch?v={video_id}")
+    new_status = build_privacy_status(status=status,
+                                      privacy=privacy,
+                                      publish_at=publish_at)
+    youtube.videos().update(part="status", body={"id": video_id, "status": new_status}).execute()
+    print(f"{new_status['privacyStatus']}{' until ' + publish_at if publish_at else ''}: "
+          f"https://www.youtube.com/watch?v={video_id}")
 
 
 def set_thumbnail(video_id: str, image: Path) -> None:
@@ -335,7 +352,9 @@ if __name__ == "__main__":
     elif sys.argv[1] == "privacy":
         if sys.argv[3] not in ("public", "unlisted", "private"):
             raise SystemExit(f"privacy is public, unlisted or private, not {sys.argv[3]!r}")
-        set_privacy(sys.argv[2], sys.argv[3])
+        set_privacy(video_id=sys.argv[2],
+                    privacy=sys.argv[3],
+                    publish_at=sys.argv[4] if len(sys.argv) > 4 else "")
     elif sys.argv[1] == "upload":
         upload_privacy = sys.argv[5] if len(sys.argv) > 5 else "private"
         if upload_privacy not in ("public", "unlisted", "private"):
