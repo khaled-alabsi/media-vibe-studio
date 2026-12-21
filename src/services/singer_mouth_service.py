@@ -5,8 +5,8 @@ anyway", since a talking-face model keeps moving the lips over a quiet stretch.
 voice split from a song can hold sound where no words are sung (echo, an instrument leaking in): the owner saw her mouth
 move there, "it's bad when the character should not sings because there is no lyrics". So when the song's score is
 given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`); a score can
-run up to 2 s off the song, so each end of a rest is moved, at most 2.5 s, to where the voice really stops or starts
-(`find_closed_span_list`). `close_mouths`
+run up to 2 s off the song, so each end of a rest is moved, at most 2.5 s, to where the voice really stops or starts,
+and a sung line that runs on into a rest moves its start to the line's end however far (`find_closed_span_list`). `close_mouths`
 lays over each stretch a listening clip of the same face (its mouth closed), played forward and then backward in
 a loop and blended in and out over 0.2 s, into a new singing clip. The clips are read and written frame by frame through
 FFmpeg, so a three-minute clip never sits in memory whole."""
@@ -65,7 +65,7 @@ def _fit_rest_to_voice(start: float,
     sung_steps = int(round(SUNG_SECONDS_MIN / STEP_SECONDS))
     line_steps = int(round(SUNG_LINE_SECONDS_MIN / STEP_SECONDS))
 
-    # 1. the voice's sung stretches near the rest's ends, each at least 0.3 s, so a breath is not taken for an end; the
+    # 1. the voice's sung stretches in and near the rest, each at least 0.3 s, so a breath is not taken for an end; the
     #    reading starts 2.5 s before the rest, so a stretch that runs into it is measured from where it really began
     run_list = []
     run_start = None
@@ -79,14 +79,26 @@ def _fit_rest_to_voice(start: float,
                 run_list.append((run_start, step))
             run_start = None
 
+    # 1b. stretches parted by a gap shorter than 0.6 s are one line with a breath in it: a line sung 10 s into a rest was
+    #     taken only up to its first breath
+    breath_steps = int(round(SILENT_SECONDS_MIN / STEP_SECONDS))
+    line_list: list[tuple[int, int]] = []
+    for run in run_list:
+        if line_list and run[0] - line_list[-1][1] < breath_steps:
+            line_list[-1] = (line_list[-1][0], run[1])
+        else:
+            line_list.append(run)
+    run_list = line_list
+
     # 2. one sound over the whole rest is no singing the score knows of (an echo, an instrument leaking in): keep the rest
     if any(run[0] <= start_step and run[1] >= end_step for run in run_list):
         return start_step * STEP_SECONDS, end_step * STEP_SECONDS
 
-    # 3. a sung line that goes on past the score's start: the rest starts where that stretch ends, within the reach; a
-    #    lone sound shorter than 1 s there (an echo, an ad-lib after the line ended) keeps the score's start
+    # 3. a sung line that goes on past the score's start: the rest starts where that stretch ends, however far, since a
+    #    song's voice sang 10 s past a rest the score began; a lone sound shorter than 1 s there (an echo, an ad-lib after
+    #    the line ended) keeps the score's start
     early_list = [run for run in run_list
-                  if run[0] <= start_step < run[1] <= start_step + reach_steps and run[1] - run[0] >= line_steps]
+                  if run[0] <= start_step < run[1] < end_step and run[1] - run[0] >= line_steps]
     if early_list:
         start_step = early_list[-1][1]
 
