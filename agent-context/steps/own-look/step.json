@@ -1,8 +1,8 @@
 {
-  "short": "one fresh checker lists every rule the built video's words and pictures break, 0 when none",
-  "does": "Has one fresh checker judge the built video: given every spoken sentence, the pictures shown, when each starts and ends and their order, it checks every rule of the constitution, the concept, the style and the taste one by one, the scene review's checks included, and lists each rule broken, 0 when none is, and each rule possibly broken as a warning. A broken rule goes back to the step that owns it.",
+  "short": "you look once through the built video yourself, a still a second, and no helper checks it",
+  "does": "You look once through the built video yourself, a still of every second beside the words spoken then, against the scene review's checks, and fix what a viewer would see is wrong. No subagent checks the built video.",
   "runner": "worker",
   "reads": ["scenes", "narration", "direction"],
-  "writes": ["rule-check"],
-  "parts": ["Scene review", "Rule check"]
+  "writes": ["own-look"],
+  "parts": ["Scene review"]
 }

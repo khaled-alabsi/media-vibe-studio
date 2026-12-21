@@ -23,8 +23,8 @@ from services.ignore_list_service import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
 WHO_IS_STEPS = ["timeline-research", "research-enhancement", "enumerate", "script", "words-rule-check", "narrate",
-                "scene-plan", "words-against-plan", "draw-sketches", "work", "rule-check",
-                "finalize"]  # twelve, in order: the words are checked before the voice, one checker judges the built video
+                "scene-plan", "words-against-plan", "draw-sketches", "work", "own-look",
+                "finalize"]  # twelve, in order: the words are checked before the voice, the maker looks at the built video
 
 
 def _make_context() -> Path:
@@ -448,12 +448,9 @@ def test_who_is_actor_makes_its_twelve_steps_in_order():
                   and "direction" in reads["work"], str(reads))
     harness.check("the sketches are drawn after the plan check that orders them",
                   "sketch-list" in reads["draw-sketches"], str(reads["draw-sketches"]))
-    # the owner: "add a new step after the critic, which is rule check ... The input is the spoken text and the shown
-    # images and the temporal relation and the sequence. And output is a rule that is broken, zero for no broken rule.
-    # Warning for possible broken rule." Then, of a Short that took twenty builds: "make long term fixes ... So we next
-    # time we will be faster for next video": the words are checked before the voice, and one checker judges the video.
-    harness.check("the rule check reads the spoken words and the shown pictures, and assembly reads it",
-                  {"narration", "scenes"} <= set(reads["rule-check"]) and "rule-check" in reads["finalize"], str(reads))
+    # the owner, of the helper that checked the finished video: "Remove this step from flow". The maker looks at it once.
+    harness.check("the maker's own look reads the spoken words and the shown pictures, and assembly reads it",
+                  {"narration", "scenes"} <= set(reads["own-look"]) and "own-look" in reads["finalize"], str(reads))
     harness.check("the words rule check reads the script and the research, and the voice waits for it",
                   {"script", "research-note"} <= set(reads["words-rule-check"])
                   and "words-rule-check" in reads["narrate"], str(reads))
@@ -463,10 +460,11 @@ def test_who_is_actor_makes_its_twelve_steps_in_order():
                   all(text in part_dict["words-against-plan"] for text in ("Part 1, find the issue", "Part 2, enhance it"))
                   and "subagent" not in part_dict["words-against-plan"] and "critic" not in part_dict["words-against-plan"],
                   part_dict["words-against-plan"][:300])
-    harness.check("the scene plan, the sketch step, the words rule check and the rule check are each given their own part, "
-                  "and the rule check holds the scene review's checks",
-                  all(part_dict[step_id] for step_id in ("scene-plan", "draw-sketches", "words-rule-check", "rule-check"))
-                  and "Judge each rendered scene against its words" in part_dict["rule-check"],
+    harness.check("the scene plan, the sketch step, the words rule check and the own look are each given their own part, "
+                  "and the own look holds the scene review's checks and starts no helper",
+                  all(part_dict[step_id] for step_id in ("scene-plan", "draw-sketches", "words-rule-check", "own-look"))
+                  and "Judge each rendered scene against its words" in part_dict["own-look"]
+                  and "Start no subagent" in part_dict["own-look"],
                   str({step_id: bool(text) for step_id, text in part_dict.items()}))
     harness.check("the scriptwriter is told to write only the words", "Write only the words" in part_dict["script"],
                   part_dict["script"][:200])

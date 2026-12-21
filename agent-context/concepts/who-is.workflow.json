@@ -6,14 +6,14 @@
     {"add": "words-against-plan", "after": "scene-plan"},
     {"add": "draw-sketches", "after": "words-against-plan"},
     {"add": "words-rule-check", "after": "script"},
-    {"add": "rule-check", "before": "finalize"}
+    {"add": "own-look", "before": "finalize"}
   ],
   "reads": {
     "enumerate": ["research-note", "usable-media", "gap-list"],
     "script": ["research-note", "usable-media"],
     "narrate": ["words-rule-check"],
     "work": ["usable-media", "sketches"],
-    "finalize": ["rule-check"]
+    "finalize": ["own-look"]
   },
   "settings": {
     "design": {"background_music_required": true, "narrator_without_moods": true,"closing_question_scene": true, "video_style_named": true,

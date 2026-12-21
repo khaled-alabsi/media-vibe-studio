@@ -56,11 +56,11 @@ the parent applies; where this file would contradict it, this file is wrong.
 - **A step loops until its checks and its critic pass.** You redo the step's work with the critic's findings and ask a
   fresh critic again; the program's checks (`mvs build`, `mvs check-tall`, `scripts/check_concepts.py`) are run again
   after each change.
-- **Before a version goes to the user, three critic rounds judge it.** A fresh critic subagent judges the built video
-  (a frame every 4 seconds, the script's words, the constitution, the concept, the style, the taste and the feedback
-  register), you fix every fault it names, and this runs three rounds. Before you send any video, a draft too, a fresh
-  helper checks it against the constitution and the task's quality gate. **Why:** two drafts built with `mvs build`
-  went to the owner with no critic, and both came back "Bad".
+- **Look once through the built video yourself before it goes to the user, a draft too, and start no subagent to check
+  it.** Cut a still of every second, read each beside the words spoken then, against the constitution, the concept's and
+  style's scene review and the user's remarks, and fix what a viewer would see is wrong. The critics of the earlier steps
+  stay: the words before the voice, and each drawing. The owner, of the helper that checked the finished video:
+  "Remove this step from flow".
 - **A draft never speaks the expensive final voice.** Every English draft speaks VelvetVoice's Jane: a draft you build
   with `mvs build` sets the project's voice to `velvet:jane`, and the Studio's preview drafts in it by default
   (`docs/voice-models.md`, "A draft speaks Velvet's Jane, or Kokoro at the final voice's pace"). A draft in another

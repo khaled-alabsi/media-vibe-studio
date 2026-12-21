@@ -65,9 +65,9 @@ text its step is given (the levels' shared parts and the step's own parts), the 
 A step with no graph node (`node` empty in its `step.json`), such as who-is research, is not run by the program yet:
 a run with `--profile harness` lists it in its console as the agent's step before the run, and in program mode the
 run is refused at the start, naming the step. In the skill the agent does every step itself, these included. A workflow that changes the order of the program's own steps is
-refused the same way, since the graph still runs them in the base order. The who-is concept does this: its eleven steps
-(timeline research, research enhancement, planner, scriptwriter, voice, scene plan, words-against-plan check, draw
-sketches, scene designer, scene review, assembly) replace the director's step with the agent's scene plan, so `mvs run`
+refused the same way, since the graph still runs them in the base order. The who-is concept does this: its twelve steps
+(timeline research, research enhancement, planner, scriptwriter, words rule check, voice, scene plan, words-against-plan
+check, draw sketches, scene designer, the maker's own look, assembly) replace the director's step with the agent's scene plan, so `mvs run`
 refuses a who-is video and the skill makes it (`mvs workflow --style who-is-actor`, then `mvs build`). A style adds
 a step of its own the same way: the long actor style (`who-is-actor_long_15`) adds the copyright review after the
 scriptwriter, in which a separate reviewer judges every part of the words about an existing film, series or book.

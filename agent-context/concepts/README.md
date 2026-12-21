@@ -72,7 +72,7 @@ The headings each step reads are in its `step.json` (`parts`): `enumerate` reads
 `Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. The who-is steps read
 `Timeline research`, `Research enhancement` (`research-enhancement`), `Scene plan` (`scene-plan`, which takes the
 place of `direct`), `Words rule check` (`words-rule-check`), `Words against plan` (`words-against-plan`), `Draw
-sketches` (`draw-sketches`), and `Scene review` with `Rule check` (`rule-check`, the one checker of the built video). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
+sketches` (`draw-sketches`), and `Scene review` (`own-look`, the maker's one look at the built video, with no helper). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
 so a concept that replaces `direct` writes `Scene plan`, never `Director and casting`.
 
 `mvs workflow --style <style> [--taste <taste>]` prints a video's compiled workflow, and `mvs run --style <style>
@@ -125,11 +125,11 @@ designs so far; it is read first and kept up to date.
 - `teaching`: styles `language-lesson`, `software-explainer`, `chalkboard-lesson`.
 - `news-report`: style `news`.
 - `who-is`: who an interesting public figure is and how they became that, a short biography; its workflow
-  (`who-is.workflow.json`) makes eleven steps: timeline research, research enhancement, planner, scriptwriter, voice,
-  scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, scene review and
-  assembly; styles `who-is-actor`, `who-is-politician`, `who-is-singer` and `who-is-place` (an interesting place in place of a
+  (`who-is.workflow.json`) makes twelve steps: timeline research, research enhancement, planner, scriptwriter, words
+  rule check, voice, scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, the
+  maker's own look and assembly; styles `who-is-actor`, `who-is-politician`, `who-is-singer` and `who-is-place` (an interesting place in place of a
   person, with the tastes `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place). The long
-  actor style `who-is-actor_long_15` adds a twelfth step after the scriptwriter, the copyright review
+  actor style `who-is-actor_long_15` adds a thirteenth step after the scriptwriter, the copyright review
   (`steps/copyright-review/`, part heading `Copyright review`): a separate reviewer judges every part about an
   existing work, and the whole script, before the voice is made.
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
