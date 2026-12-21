@@ -1154,7 +1154,7 @@ def write_run_folder(project: dict,
     `is_talking` each scene that shows an avatar gets its face speaking the narration, and a face that cannot be made
     stops the video; without it the avatar is the face's still photo."""
 
-    _check_scenes(project)
+    check_project(project)
     output_root = output_file.with_suffix("")
     slug_list = [_build_slug(position, scene["title"]) for position, scene in enumerate(project["scenes"], start=1)]
     avatar_look_dict = {slug: _build_avatar_look(project, scene) for slug, scene in zip(slug_list, project["scenes"])}

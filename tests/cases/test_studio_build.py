@@ -114,7 +114,12 @@ def test_the_build_is_told_the_longest_its_style_allows_defect():
     # Defect: a long place video's build drew on with 1149 s of narration under a 15-minute style, since the build was never
     # told the style's limit. Fix: the Studio writes the style's `longest_video_seconds` into the run's input as `longestSeconds`.
     project, _ = _make_project("long", {"shape": "none", "corner": "top-right", "size": "small"})
-    styled_root, _ = _write_folder({**project, "concept": "who-is", "videoStyle": "who-is-place_long_15"})
+    # a who-is project as the build takes it: every scene with its context and no title, and its background music
+    scene_list = [{**scene, "context": "What the viewer knows when this scene starts.", "titleIsDefault": True}
+                  for scene in project["scenes"]]
+    styled_project = {**project, "concept": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list,
+                      "music": "aral-sea-dark-central-asia.mp3"}
+    styled_root, _ = _write_folder(styled_project)
     plain_root, _ = _write_folder(project)
 
     harness.check("the long place style allows 900 s", run_input_service.read_run_input(styled_root)["longestSeconds"] == 900,
@@ -134,6 +139,20 @@ def test_a_long_project_is_wide_and_each_scenes_avatar_is_kept():
     harness.check("the second scene's circle, corner and face are the owner's",
                   (looks[slug_list[1]]["shape"], looks[slug_list[1]]["corner"], looks[slug_list[1]]["face"],
                    looks[slug_list[1]]["isDefault"]) == ("circle", "bottom-left", "man", False), str(looks[slug_list[1]]))
+
+
+def test_the_build_refuses_a_drawn_picture_no_critic_checked_defect():
+    # Defect: `mvs build` wrote the run folder of a project whose drawn pictures had no critic's words and whose taste its
+    # style does not have, since it checked only the scenes' shape; only `mvs run` read the project's whole check.
+    # Fix: writing the run folder runs the project's whole check first.
+    project, _ = _make_project("short", {"shape": "none", "corner": "top-right", "size": "small"})
+    project["pictures"] = [{"file": "drawn.png", "credit": "Picture made by FLUX.2 klein", "drawn": True, "review": {}}]
+    try:
+        _write_folder(project)
+    except BadTarget as refusal:
+        harness.check("the refusal names the drawn picture", "'drawn.png'" in str(refusal), str(refusal))
+        return
+    harness.check("a drawn picture with no review is refused", False, "the run folder was written")
 
 
 def test_a_scene_whose_avatar_is_a_box_is_refused_by_name_defect():
