@@ -6,7 +6,10 @@ its data, its context, its spoken words and its events, and its `media/` shows w
 
 **The template** is `template/`: 9 scenes with their tools, events and moves, every picture a grey card that names what
 goes there, every spoken line a sentence that says what it tells, and every source, year, place and quote a
-placeholder. Where it differs from the example (no clapperboard, the words said once), the template is right. A new
+placeholder. Where it differs from the example (no clapperboard, the words said once), the template is right; where
+it differs from the style file (the words come back once at the end as a silent `still` card on the opening's photo,
+no quotation card between the opening and the end, no building photo for an institution), the style file is right,
+and the template is made again from the next video the owner approves. A new
 video of this style starts as a copy of `template/` in `output/<name>/`: put the person's photos and the drawings into
 `media/` and write the words. The words open the video in every video; every other scene is guidance and can be
 redesigned to the person's story.
