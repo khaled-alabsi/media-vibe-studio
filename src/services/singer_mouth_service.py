@@ -9,7 +9,7 @@ run far off its song (14.6 s in one), so the whole score is first moved to where
 (`find_score_shift`); then each end of a rest is moved, at most 2.5 s, to where the voice really stops or starts,
 and a sung line that runs on into a rest moves its start to the line's end however far (`find_closed_span_list`). `close_mouths`
 lays over each stretch a listening clip of the same face (its mouth closed), played forward and then backward in
-a loop and blended in and out over 0.2 s, into a new singing clip. The clips are read and written frame by frame through
+a loop, into a new singing clip: her head slides to the other face's place and changes face half way, never both at once. The clips are read and written frame by frame through
 FFmpeg, so a three-minute clip never sits in memory whole."""
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ SCORE_REST_SECONDS_MIN = 1.5                                  # a shorter rest i
 SCORE_FIT_SECONDS = 2.5                                       # a score's rest can run this far off the song: each end is fitted to the voice within it
 SUNG_SECONDS_MIN = 0.3                                        # the voice loud this long is singing, never a click or a breath's edge
 SUNG_LINE_SECONDS_MIN = 1.0                                   # a sung line that runs on past a rest's start has sung this long; a shorter lone sound there is an echo or an ad-lib the score leaves out
-BLEND_SECONDS = 0.2                                           # the listening face fades in and out over this long
+BLEND_SECONDS = 0.2                                           # her head slides from the singing face's place to the listening one's over this long, and changes face half way
 JOIN_GAP_SECONDS = 2 * BLEND_SECONDS                          # two closed stretches nearer than this join: a gap that short only flickers her mouth open
 STEP_SECONDS = 0.05                                           # the voice's loudness is read every 50 ms
 ALIGN_STEP = 4                                                # her head's place in the two clips is compared on a quarter-size copy
@@ -358,8 +358,8 @@ def close_mouths(singing_path: Path,
         raise VideoNotMadeError(f"the listening clip {listening_path} holds no frame")
     loop_list = [*listening_list, *listening_list[::-1]]
 
-    # 3. each frame is the singing face blended with the listening face by its share: (1 - share) * singing + share * listening;
-    #    inside a blend both faces slide onto one place, so two heads at different places never show at once
+    # 3. each frame is one of the two faces, the listening one from half its share on; around the change both slide onto one
+    #    place, so her head does not jump. Never a mix: two faces laid over each other showed four eyes and two mouths
     output_path.parent.mkdir(parents=True, exist_ok=True)
     writer = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
                                "-r", str(frame_rate), "-i", "-", "-c:v", "libx264", "-crf", CRF, "-pix_fmt", "yuv420p",
@@ -374,8 +374,8 @@ def close_mouths(singing_path: Path,
             listening_frame = _shift_frame(frame=listening_frame,
                                            down=round((1 - share) * down),
                                            right=round((1 - share) * right))
-        mixed_frame = singing_frame * (1 - share) + listening_frame * share
-        writer.stdin.write(mixed_frame.astype(np.uint8).tobytes())
+        shown_frame = listening_frame if share >= 0.5 else singing_frame
+        writer.stdin.write(shown_frame.astype(np.uint8).tobytes())
         frame_count += 1
     writer.stdin.close()
     writer.wait()

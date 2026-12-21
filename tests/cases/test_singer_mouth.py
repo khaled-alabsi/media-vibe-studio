@@ -300,3 +300,20 @@ def test_a_singing_clip_shows_the_listening_face_only_in_the_voices_silence():
     harness.check("she is the singing face (red) while the voice sings, the listening face (blue) in its silence, and red again",
                   singing_red > 150 > singing_blue and listening_blue > 150 > listening_red and after_red > 150 > after_blue,
                   str(((singing_red, singing_blue), (listening_red, listening_blue), (after_red, after_blue))))
+
+
+def test_a_change_between_her_two_faces_never_shows_both_in_one_frame_defect():
+    # Defect: where her clip changed from the closed face to the singing one, both were mixed for up to 0.2 s: four eyes and
+    # two mouths over each other, which a reviewer of a music video saw as a blocky patch at every change.
+    # Fix: every frame is one of the two faces; the head slides to the other's place and changes face half way.
+    folder = Path(tempfile.mkdtemp())
+    output_path = folder / "closed.mp4"
+    singer_mouth_service.close_mouths(singing_path=_build_colour_clip(path=folder / "singing.mp4", colour="red", seconds=5.5),
+                                      listening_path=_build_colour_clip(path=folder / "listening.mp4", colour="blue", seconds=2.0),
+                                      voice_path=_build_voice(), output_path=output_path)
+    raw_bytes = subprocess.run(["ffmpeg", "-v", "error", "-i", str(output_path), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                               capture_output=True, check=True).stdout
+    colour_array = np.frombuffer(raw_bytes, dtype=np.uint8).reshape(-1, SIDE, SIDE, 3)[:, SIDE // 2, SIDE // 2].astype(int)
+    is_mixed_array = np.minimum(colour_array[:, 0], colour_array[:, 2]) > 60
+    harness.check("no frame holds both red and blue", len(colour_array) == 55 and not is_mixed_array.any(),
+                  str([(index / FPS, colour_array[index].tolist()) for index in np.flatnonzero(is_mixed_array)]))
