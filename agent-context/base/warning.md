@@ -156,9 +156,9 @@ when it is relevant to your work. The constitution's opening says what this file
   description: "Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0". The owner, shown a 517 px photo
   enlarged to 2,068 px: "Ok it work".
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of
-  height. A cut that takes marks or labels off a picture shrinks it: count the cut's pixels against 540 x 960 before
-  the build, and cut a taller window when it falls short. An Aral Sea cut of 662 x 878 was refused at the drawing,
-  after the voice.
+  height, and about 1000 px (562 x 999) when the camera moves over it. A cut that takes marks or labels off a picture
+  shrinks it: count the cut's pixels against 562 x 999 before the build, and cut a taller window when it falls short.
+  Aral Sea cuts of 662 x 878 and 662 x 965 were each refused at the drawing, after the voice.
 - A dive from space onto a place in open sea can pass through a dark screen of empty water with one pin. It came back
   in a later draft after the drawn map was taken out of the fall, and a sheet of frames 2 seconds apart hid it. Run
   `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it
