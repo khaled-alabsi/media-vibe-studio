@@ -167,6 +167,28 @@ def test_a_score_rest_that_runs_into_the_singing_is_cut_back_to_where_the_voice_
                   abs(breath_span_list[0][1] - 4.0) < 0.1, str(breath_span_list))
 
 
+def test_a_sung_line_that_runs_far_past_a_score_rests_start_keeps_her_mouth_singing_defect():
+    # Defect: a song's voice sang from 148.65 to 162.65 s while its score rested from 152.8 s; a rest's start moved only
+    # 2.5 s toward the voice, so her mouth stayed shut for 10 s of loud singing.
+    # Fix: a sung line that began before the rest and runs on into it moves the rest's start to the line's end, however far.
+    folder = Path(tempfile.mkdtemp())
+    tone = 0.5 * np.sin(2 * np.pi * 220 * np.arange(int(RATE * 8)) / RATE).astype(np.float32)
+    # the line takes a 0.3 s breath at 4 s, as a sung line does
+    samples = np.concatenate([tone[:int(RATE * 4)], np.zeros(int(RATE * 0.3), dtype=np.float32), tone[:int(RATE * 3.7)],
+                              np.zeros(int(RATE * 4), dtype=np.float32)])
+    voice_path = folder / "voice.wav"
+    soundfile.write(voice_path, samples, RATE)
+    # the score sings bar 1 (0 to 2 s) and rests from 2 to 12 s
+    score_text = "\n".join(["X:1", "M:4/4", "L:1/16", "Q:1/4=120", 'V: Vocal name="Vocal Melody"', "K:Am", "V: Vocal",
+                            "d16|z16|z16|z16|z16|z16|"])
+    score_path = folder / "song.abc"
+    score_path.write_text(score_text, encoding="utf-8")
+    span_list = singer_mouth_service.find_closed_span_list(voice_path=voice_path, score_path=score_path)
+    harness.check("one closed stretch, from the line's end at 8 s to 12 s",
+                  len(span_list) == 1 and abs(span_list[0][0] - 8.0) < 0.1 and abs(span_list[0][1] - 12.0) < 0.1,
+                  str(span_list))
+
+
 def test_a_lone_short_sound_at_a_rests_start_does_not_open_her_mouth_defect():
     # Defect: in a song the line ended at 78.6 s, the voice was silent to 79.95 s, then a lone sound of 0.7 s with no
     # words (an echo) came just before the score's rest began at 80.1 s; the tool took it for the line going on and

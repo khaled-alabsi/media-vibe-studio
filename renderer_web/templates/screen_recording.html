@@ -331,6 +331,8 @@
   const LOAD_LIMIT_MS = 20000;
   // the last picture shown is this far before the recording's end: a seek to its very last frames never ended in Chromium
   const LAST_FRAME_MARGIN_S = 0.25;
+  // a scene may run this far past its recording's `clip_end`: footage_mix allows the same 0.05 s
+  const CLIP_END_TOLERANCE_S = 0.05;
   // a seek takes about 0.1 s; in a page the Studio loads beside the shown one, Chromium sometimes never ends the first
   // seek, though the whole recording is loaded, and asking for the same second again ends it at once
   const SEEK_STALL_MS = 600;
@@ -1191,6 +1193,15 @@
     }
     const findRecordingSecond = buildRecordingClock(playChangeList, data.clip_start ?? 0, data.speed ?? 1);
     const lastSecond = Math.max(0, video.duration - LAST_FRAME_MARGIN_S);
+    // a recording whose seconds after `clip_end` show something else (a film that starts over) is refused by name when the
+    // scene would play into them
+    if (typeof data.clip_end === "number") {
+      const reached = findRecordingSecond(timeline.duration);
+      if (reached > data.clip_end + CLIP_END_TOLERANCE_S) {
+        throw new Error(`screen_recording: the recording would reach its second ${reached.toFixed(2)} by the scene's end, past its `
+                        + `\`clip_end\` ${data.clip_end}; start it earlier (\`clip_start\`), slow it (\`speed\`) or end the scene sooner`);
+      }
+    }
     placeLabels();
     kit.onSeek((sceneSecond) => {
       placeLabels();

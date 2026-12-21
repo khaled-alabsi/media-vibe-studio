@@ -930,6 +930,31 @@ def test_the_page_reports_a_wide_film_in_a_tall_video_as_too_small_and_a_cropped
         assert _check_films(layout, code="FILM_TOO_SMALL") == [], f"{name}: no finding: {layout['films']}"
 
 
+def test_a_recording_played_past_its_clip_end_is_refused_by_name_and_one_inside_it_draws_defect() -> None:
+    # The defect: a place film whose file returns to its first year in its last seconds played on into them, so the screen
+    # showed another year than the words. The fix: `clip_end` names the last second the scene may use, and a scene whose
+    # recording would play past it is refused by name.
+    played_past = _read_example()["data"]
+    played_past["clip_end"] = 3.0
+    kept_inside = _read_example()["data"]
+    kept_inside["clip_end"] = 6.6
+    events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "point", "targets": ["title-box"]}]
+
+    with tempfile.TemporaryDirectory() as folder:
+        jobs_path = Path(folder) / "jobs.json"
+        output_path = Path(folder) / "results.json"
+        job_list = [_build_job(data=played_past, events=events, seek=1.0, expression=VIDEO_SECOND),
+                    _build_job(data=kept_inside, events=events, seek=1.0, expression=VIDEO_SECOND)]
+        jobs_path.write_text(json.dumps(job_list), encoding="utf-8")
+        run = subprocess.run(["node", str(PROBE), "--jobs", str(jobs_path), "--output", str(output_path)],
+                             capture_output=True, text=True, timeout=300, cwd=str(config.PLAYBOOK_ROOT))
+        assert run.returncode == 0, run.stderr[-600:]
+        refused, drawn = json.loads(output_path.read_text(encoding="utf-8"))
+
+    assert "clip_end" in str(refused.get("error", "")), f"a recording played past its clip_end is refused by name: {refused}"
+    assert "error" not in drawn, f"a recording that stays inside its clip_end draws: {drawn.get('error')}"
+
+
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
     animation_spec_list = [{"animation": 1, "events": [{"action": "point", "targets": ["nowhere"]}]}]
     spec = {"template": "screen_recording", "header": "A walk", "web_data": _read_example()["data"],
