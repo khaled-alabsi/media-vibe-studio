@@ -89,9 +89,10 @@ and its notes and media go where that file says. Then:
 4. **Pick one quotation and two reserves**, each with the reasons, and write them first in the quote note: the words,
    the source with its place in it, the count of quotation sites, the story in a few sentences, and the recording's
    file and seconds when one exists.
-5. **Send the owner the strongest candidates to pick from** before the script is written, numbered, each with its
-   words, who said it to whom and when, and the story in one line; the video takes his pick, also in non-stop mode. The
-   owner, after a pick made without him: "sent me another quotation suggestion to select from".
+5. **Pick the quotation yourself** by the test of point 3, and write why in the quote note. Send the owner candidates
+   to choose from only when he asks for them ("sent me another quotation suggestion to select from"), and then once;
+   never ask again or ask about the next video. The owner, after the same choice was sent five times and a second
+   video's choice was sent too: "Stop asking. Work."
 
 Never change the person's words to make them shorter or clearer: a cut is marked with "...", and a quotation over
 about 25 words is cut to its strongest sentence.
