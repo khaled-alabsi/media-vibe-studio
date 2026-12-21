@@ -32,7 +32,9 @@ Every video of this style:
 - Is told by one narrator voice over photos; no host on screen. The person's own recordings may play between the
   narrator's lines.
 - Is a tall YouTube Short of about 170 seconds, never 180 or more, in English.
-- Ends on the words again, now heard with all the viewer knows, and one question to the viewer.
+- Shows and says the quotation once, at the start. The end says in one or two sentences that this is why the person said
+  it, then asks one question to the viewer. The owner: "I don't want the quotation to be repeated at the end ... we just
+  say that this is why he said this quotation. That's enough. We don't need to show it again."
 
 A character of a film, a series or a book may be the one who said them: the words are a line of the work, and the
 story is how the line came to be (who wrote it, who said it first, what changed on the day). A line of a work is
@@ -64,9 +66,13 @@ Anti-patterns, never in any video of this style:
      story with a thread, never as a list of facts.
   4. **What came of it** (about 30 seconds): what happened after the words, and what they changed for the person.
   5. **The person in depth** (about 60 seconds): two or three stories of the character the words open (a habit, a
-     fear, a choice), each told whole, each with its year and place.
-  6. **Back to the words** (about 15 seconds): the words once more (`transcript_quote` again, its card written with the
-     same words, `mark` at the end of the one sentence before them, on a photo not used before), then the question to the viewer in its own last scene, as the concept's
+     fear, a choice), each told whole, each with its year and place. Each story belongs to the words: its first sentence
+     says how it follows from what was just told, and its last sentence leads back to the person or the trouble the words
+     speak of. The owner, of a story about the person's mother in a video on his wife's words: "I don't understand the
+     relationship."
+  6. **Why the words were said** (about 8 seconds): one or two sentences that say this is why the person said the words,
+     over a photo not used before (`set_take` with one row that writes the reason, or another tool), never the quotation
+     again, spoken or on a card. Then the question to the viewer in its own last scene, as the concept's
      ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question alone.
 - Each scene says its year and place when the story moves in time.
 
@@ -112,7 +118,7 @@ about 25 words is cut to its strongest sentence.
 - Read the quote note, the research note, the usable media and the gap list yourself and plan from them. Every fact is
   from a note.
 - Plan the six parts above as scenes, in that order: part 1 one scene, part 2 one, parts 3 to 5 two or three each,
-  part 6 two (the words again, then the question's own scene). One tool draws at most two scenes, and two scenes in a
+  part 6 two (why the words were said, then the question's own scene). One tool draws at most two scenes, and two scenes in a
   row never share a tool (constitution rule 37).
 - Beside each scene's year and place, list the events of the notes it tells, by their ids.
 - A scene whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a missing picture
@@ -147,15 +153,24 @@ about 25 words is cut to its strongest sentence.
 - Any other words of the person (a second quote, an interview) come where the story turns, are introduced before they
   play (constitution rule 33), and never only agree with what the narrator just said.
 - Part 5 tells two or three stories of the person's character, each whole: what happened, what the person did, what it
-  shows. Never a list of traits.
-- The words come back in part 6 exactly as in part 1, with one sentence before them that says what they mean now.
-- The ending asks the viewer one question they can answer in a comment, about the words ("Would you have said it?").
+  shows. Never a list of traits. Before you write one, write in one sentence what it has to do with the quotation; when
+  you cannot, leave the story out. Its first sentence says that link aloud, and its last sentence comes back to it.
+  ❌ "Long before his wife, his mother had a heart attack." ✅ "His wife was not the first woman he loved who fell ill.
+  When he was eight, his mother had a heart attack.", and at its end, "Years later, his wife was the one who was afraid."
+- Part 6 says in one or two sentences that this is why the person said the words, with the reason the story gave ("This
+  is why he said those words. He did it for his wife."), and never says the quotation again.
+- The ending asks the viewer one question about their own life, from something the story told ("Do you know which
+  illnesses run in your family?"); `script.md`, "Ask a closing question the viewer understands alone", says how.
 - Tell where the person came from as plain facts with their year and place (the concept's "Never humiliate the
   person").
 
 ## Scene review
 
-- Refuse as `major` an opening or a closing whose quotation a viewer cannot read on the picture itself: look at the
-  stills of the words' scenes, and check that the card writes the person's words large, that each word comes in as it
+- Refuse as `major` a quotation said or shown a second time after the opening, and an ending that does not say why the
+  person said it.
+- Refuse as `major` a story of part 5 whose spoken words do not say what it has to do with the quotation: write that link
+  in one sentence from the words alone, and refuse the scene when you cannot.
+- Refuse as `major` an opening whose quotation a viewer cannot read on the picture itself: look at the
+  stills of the words' scene, and check that the card writes the person's words large, that each word comes in as it
   is spoken, that no subtitle repeats them under the card, and that nothing on the card names a source, a year or a
   place before the voice says it.

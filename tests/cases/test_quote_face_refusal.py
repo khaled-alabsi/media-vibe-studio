@@ -117,6 +117,46 @@ def test_a_face_box_that_ends_above_the_chin_is_refused_before_the_voice_defect(
     harness.check("a tool that lays nothing under the chin is not looked at", other_list == [], str(other_list))
 
 
+def _list_memorial_refusals(face_height: float,
+                            template: str = "memorial_fade") -> list[str]:
+    """Give me the check's refusals of a memorial scene whose face starts at a tenth of a tall photo and is this high."""
+
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        _write_photo(path=media_dir / "portrait.jpg", size=(1080, 1920))
+        data = {"src": "resource:portrait.jpg", "face": {"x": 0.2, "y": 0.1, "w": 0.6, "h": face_height}, "name": "The actor"}
+        project = {"resolution": TALL, "scenes": [{"id": "s07-death", "template": template, "data": data}]}
+
+        return studio_project_service.list_papered_face_refusals(project=project, media_dir=media_dir)
+
+
+def test_a_memorial_whose_paper_hides_the_mouth_is_refused_before_the_voice_defect():
+    # The defect: a memorial scene showed a drawing whose head filled the frame, so the paper that comes up under the name
+    # hid the mouth and the chin, and half a face stood over the name. The fix: the build works out where the chin comes to
+    # rest and refuses a photo whose chin lies in the paper.
+    large_list = _list_memorial_refusals(face_height=0.6)
+    harness.check("a face that reaches into the paper is refused, naming its scene and photo",
+                  len(large_list) == 1 and "'s07-death'" in large_list[0] and "'portrait.jpg'" in large_list[0], str(large_list))
+    small_list = _list_memorial_refusals(face_height=0.3)
+    harness.check("a face that ends above the paper passes", small_list == [], str(small_list))
+    other_list = _list_memorial_refusals(face_height=0.6, template="spotlight_photo")
+    harness.check("a tool with no paper is not looked at", other_list == [], str(other_list))
+
+
+def test_the_memorial_check_measures_with_the_tools_own_numbers():
+    # The check works out the photo's place as the tool does, so both must hold the same numbers.
+    page_text = (config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "memorial_fade.html").read_text(encoding="utf-8")
+    face_middle = float(re.search(r"const FACE_MIDDLE_Y_SHARE = ([\d.]+);", page_text).group(1))
+    paper_start = float(re.search(r"const PAPER_START_SHARE = ([\d.]+);", page_text).group(1))
+    paper_full = float(re.search(r"const PAPER_FULL_SHARE = ([\d.]+);", page_text).group(1))
+
+    harness.check("the face rests where the tool rests it", quote_face_service.MEMORIAL_FACE_MIDDLE_SHARE == face_middle,
+                  f"{quote_face_service.MEMORIAL_FACE_MIDDLE_SHARE} against {face_middle}")
+    harness.check("the lowest chin allowed lies where the paper only starts to show",
+                  paper_start <= quote_face_service.MEMORIAL_LOWEST_CHIN_SHARE < (paper_start + paper_full) / 2,
+                  f"{quote_face_service.MEMORIAL_LOWEST_CHIN_SHARE} against {paper_start} to {paper_full}")
+
+
 def test_the_needed_size_follows_the_card_tool_and_the_page_kit():
     # The size the build asks for is the card's photo part enlarged at most as far as the page kit lets a photo grow;
     # when either number changes in the tool, the build must ask for the new size.

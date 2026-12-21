@@ -1,8 +1,9 @@
-"""Measure the photo a quote card shows of the person who says the words, before the build: that it is large enough, for a
-style whose every quote shows that photo large, and that a card standing under the person's chin does not cover the chin."""
+"""Check a video's quotation and the photo of the person who says it, before the build: that the photo is large enough, for
+a style whose every quote shows it large, that no card or paper covers the person's face, and that the quotation comes once."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -17,6 +18,11 @@ RESOURCE_PREFIX = "resource:"            # a photo of the project, which can be 
 TALL_PHOTO_SHARE = 0.53                  # text_card.html PHOTO_SHARE: the share of a tall frame's height the photo keeps
 SIDE_PHOTO_SHARE = 0.44                  # text_card.html SIDE_PHOTO_SHARE: the share of a wide frame's width it keeps
 MAX_FILL_SCALE = 2.0                     # page_kit.js MAX_FILL_SCALE: the most a photo may be enlarged to fill its part
+QUOTATION_TOOL = "transcript_quote"      # the tool that writes the quotation a video opens on
+QUOTATION_WORD_COUNT = 4                 # a line of fewer words than this may stand in a quotation by chance
+MEMORIAL_TOOL = "memorial_fade"         # the tool whose paper comes up over the photo's lower part, under the name
+MEMORIAL_FACE_MIDDLE_SHARE = 0.26        # memorial_fade.html FACE_MIDDLE_Y_SHARE: where the face's middle rests in the frame
+MEMORIAL_LOWEST_CHIN_SHARE = 0.5         # a chin below this share of the frame's height lies in the paper, which shows from 0.46 and hides all from 0.585
 
 
 def _find_needed_size(frame_width: int,
@@ -95,5 +101,65 @@ def list_covered_chin_refusals(scene_list: list[dict],
             refusal_list.append(f"the scene {scene.get('id')!r}: its face box ends at {box_bottom:.2f} of the height of {name!r} and "
                                 f"the chin stands at about {chin:.2f}, so what comes up under the box would lie over the chin: "
                                 f"look at the photo and end the box at the chin")
+
+    return refusal_list
+
+
+def _read_plain_words(text: str) -> str:
+    """Give me the words of `text` in small letters with one space between them and no marks, so two spellings compare."""
+
+    return " ".join(re.findall(r"[^\W_]+", text.lower()))
+
+
+def list_repeated_quotation_refusals(scene_list: list[dict]) -> list[str]:
+    """Give me every scene that writes or speaks the quotation of an earlier `transcript_quote` scene again, one sentence
+    each."""
+
+    refusal_list = []
+    quotation_list: list[str] = []
+    for scene in scene_list:
+        card_words = _read_plain_words(str((scene.get("data") or {}).get("words") or ""))
+        spoken_list = [_read_plain_words(str(animation.get("words") or "")) for animation in scene.get("animations", [])]
+        said_list = [card_words] + spoken_list
+        is_repeated = any(len(said.split()) >= QUOTATION_WORD_COUNT and said in quotation
+                          for said in said_list for quotation in quotation_list)
+        if is_repeated:
+            refusal_list.append(f"the scene {scene.get('id')!r} shows or says the quotation of the opening again: a quotation is "
+                                "shown and said once; say in one or two sentences that this is why the person said it")
+        if scene.get("template") == QUOTATION_TOOL and card_words:
+            quotation_list.append(card_words)
+
+    return refusal_list
+
+
+def list_papered_face_refusals(scene_list: list[dict],
+                               media_dir: Path,
+                               frame_width: int,
+                               frame_height: int) -> list[str]:
+    """Give me every memorial scene whose paper would hide the lower part of the person's face, one sentence each."""
+
+    refusal_list = []
+    for scene in scene_list:
+        data = scene.get("data") or {}
+        source = str(data.get("src") or "")
+        box = data.get("face")
+        if scene.get("template") != MEMORIAL_TOOL or not box or not source.startswith(RESOURCE_PREFIX):
+            continue
+        name = source.removeprefix(RESOURCE_PREFIX)
+        path = media_dir / name
+        if not path.is_file():
+            continue                                          # the check that names missing files refuses it
+        with Image.open(path) as image:
+            width, height = image.size
+
+        # the photo fills the frame, its face's middle at the tool's height, as far as the photo's edges allow
+        shown_height = height * max(frame_width / width, frame_height / height)
+        wished_top = MEMORIAL_FACE_MIDDLE_SHARE * frame_height - (box["y"] + box["h"] / 2) * shown_height
+        photo_top = min(0, max(frame_height - shown_height, wished_top))
+        chin_share = (photo_top + (box["y"] + box["h"]) * shown_height) / frame_height
+        if chin_share > MEMORIAL_LOWEST_CHIN_SHARE:
+            refusal_list.append(f"the memorial scene {scene.get('id')!r}: the chin on {name!r} comes to rest at {chin_share:.2f} of the "
+                                f"frame's height, where the paper under the name hides it (it must end above {MEMORIAL_LOWEST_CHIN_SHARE}): "
+                                "choose a photo where the person stands further away, or a wider cut of this one")
 
     return refusal_list

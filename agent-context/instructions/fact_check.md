@@ -104,6 +104,14 @@ tickets").
   ("he was the best person", "she was the most important person to me") say nothing a viewer remembers: a
   `wrong_fact`, `major`. The `fix` gives words from the sources that hold a belief, a wish, a lesson or a turning
   point, or takes the quotation out.
+- **Check that the closing question makes sense alone.** Read the last question without the rest of the video and ask:
+  of what, for what, and what is at stake? A question that names no thing ("Would you go public?"), or asks for courage
+  where the video never said what the risk or the cost was, is an `unclear_step` and `major`. The `fix` names the thing and
+  asks about the viewer's own life, from something the video told.
+- **Check that a side story says what it has to do with the video.** When a scene leaves the main story for another person
+  or another time, write in one sentence, from the spoken words alone, what it has to do with the main story. When you
+  cannot, it is a `missing_step` and `major`: the `fix` gives the first sentence that says the link and the last sentence
+  that comes back to it, or takes the story out.
 - **Check that a cause is a cause.** An animation that says one thing makes another happen, where the two only happen
   together, is a `wrong_fact`: "towns with more fire engines have more fires, so fire engines start fires". The fix
   names what links them ("bigger towns have more of both").

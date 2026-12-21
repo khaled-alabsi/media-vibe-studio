@@ -130,8 +130,9 @@ What the narration says and what facts appear.
     said. A scene or a quote that stands alone, with nothing before it that tells why it comes now, is left out. A video
     whose style opens on a person's own words (the `quotation` style) is the one exception: the words come first, over
     the photo of the one who said them, the very next sentence says who said them, when and where, the story they
-    belong to follows at once, and the words come back after that story. The owner: "We always start with the quotation
-    and the image of the one who said it." The program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
+    belong to follows at once, and after that story the narrator says that this is why they were said. The words are said
+    and shown once, never again at the end. The owner: "We always start with the quotation
+    and the image of the one who said it", and "I don't want the quotation to be repeated at the end." The program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
     field that shows the context and quality gate for the context ... Similar cases should be avoided and detected."
     **Why:** a card of the person's words on violence came two scenes after the story they belonged to, with nothing
     before it, and the owner: "It was just out of context ... Help me create a rule against that for all future

@@ -170,6 +170,12 @@ You have no tools. Everything you need is in the message.
   remembers. A verdict on somebody is no quotation. ❌ "He was the best person." ✅ "The night I got the part, I
   sat in the car and could not drive." When the sources hold no such words, search for more, and write no quotation
   when you find none.
+- **Ask a closing question the viewer understands alone.** Name in the question the very thing it asks about, and ask
+  about something the viewer can do or knows from their own life, which the video has just told a story of. When it asks
+  "would you dare", the video has already said what the person risked or what it cost them. ❌ "Would you go public?" (with
+  what, and what is the risk?) ✅ "Do you know which illnesses run in your family?" after a story of an illness that ran in
+  one. Read the question alone, as someone who saw only the last scene. The owner, of such a question: "Going public for
+  what? What is the risk?"
 - **Say the wrong idea, then why it fails, then the right one.** When the outline's goal names a belief many viewers
   hold that is wrong, give it its own animation, said the way a viewer would believe it ("Surely the heavy ball lands
   first?"); the next animation shows why it fails, and only then comes the right idea. Never leave the wrong idea without

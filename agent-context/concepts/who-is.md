@@ -11,9 +11,9 @@ again for every video.
 
 Every video of this concept is made by its workflow (`who-is.workflow.json`), in twelve steps: timeline research,
 research enhancement, the planner, the scriptwriter, the words rule check, the voice, the scene plan, the
-words-against-plan check, drawing the sketches, the scene designer, the rule check and assembly. Every fault is caught
+words-against-plan check, drawing the sketches, the scene designer, your own look and assembly. Every fault is caught
 at the earliest step that can see it: a fault of the words before the voice is made, a picture held too long by the
-build's own scene check, and only what needs the built frames by the rule check at the end. A fault found only on
+build's own scene check, and only what needs the built frames by your own look at the end. A fault found only on
 the built video costs a whole build. The owner, after a Short went through twenty builds: "Why you are so slow ...
 make long term fixes ... So we next time we will be faster for next video." You do every step yourself, one after the other, each
 reading what the steps before it wrote (the step's `reads` in the printed workflow); only the critics are played by a
@@ -333,7 +333,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   whole height and 0.56 of that height across. A box not plainly smaller than that view, or a box on a photo under
   about 2,700 px tall, moves the camera only a few percent: give that sentence another picture instead. The build
   reads every rendered scene each second and refuses one whose picture hardly changes for more than 10 seconds, so a
-  view held 8 or 9 seconds passes it and is found only by the rule check. **Why:** a fountain photo had a move at every
+  view held 8 or 9 seconds passes it and is found only by your own look. **Why:** a fountain photo had a move at every
   sentence and still looked the same for 23 seconds, found only on the built video; later a volcano photo 1,290 px tall
   and a close portrait each looked the same for 8 to 9 seconds under their moves.
 - Before you give a photo its moves, list its boxes in the order the camera visits them, with each box's left-right
@@ -595,21 +595,22 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   nobody would play it: rule 35"), and tell it not to reopen them. A fix that puts back words an earlier round took out
   breaks the rule that took them out. **Why:** fresh critics of singer Shorts put back, round after round, a line the
   round before had cut for saying a fact twice, and a sentence cut as weak came back as a fix.
-- It writes `words-rule-check.md` in the shape the rule check uses (below), `broken` and `warning` lines and the count
-  of rules broken last. The voice is made only at 0. A rule it cannot settle from the words alone (what the picture
-  shows) is left to the rule check on the built video. **Why:** of the 13 rules a Short's built video broke, 7 were in
+- It writes `words-rule-check.md`, one line per finding: `broken · <the rule: its number, or the file and its part> ·
+  <scene> · <the words> · <why they break the rule>`, a `warning` line in the same shape for a rule it cannot settle, and
+  the count of rules broken last. The voice is made only at 0. A rule it cannot settle from the words alone (what the
+  picture shows) is left to your own look at the built video. **Why:** of the 13 rules a Short's built video broke, 7 were in
   its words alone, and each cost a whole build to find.
 
 ## Scene review
 
-These are the checks of the built scenes. One fresh checker runs them together with the rule check below, on the built
-video, never as a second helper.
+These are the checks of the built video. You run them yourself, once, before the video goes to the owner.
+Start no subagent to check the built video: the owner, of the helper that did it, "Remove this step from flow", after
+"hurry up", "Skip steps" and "Save tokens". Fix every `major` fault below that you see, build again only the scenes it
+touches, look at those scenes, and send the video.
 
-- Judge each rendered scene against its words. Give the checker, for every sentence of the scene, a
-  picture taken just after the sentence starts (and a second one in the middle of a sentence longer than about 6
-  seconds) next to the words spoken then, with the constitution, the style and this concept. The reviewer's own
-  instruction is `agent-context/instructions/review.md`.
-- It marks a sentence when its picture shows another person, place or year than the words, shows nothing of what the
+- Judge each rendered scene against its words. Cut a still of every second of the built video, each named by its second
+  (`t036.jpg` is second 36), and read each beside the words spoken then.
+- Mark a sentence when its picture shows another person, place or year than the words, shows nothing of what the
   words name, or has not changed for more than about 6 seconds.
 - Look at every portrait of the person in the media before you pass the opening. An opening photo with the mouth open
   mid-word, the eyes away, or lettering or a busy wall behind the face is a `major` fault when another portrait does
@@ -633,36 +634,5 @@ video, never as a second helper.
   each photo's camera stops in order, left or right, and mark a stop it already made or a turn back (constitution rules
   27 and 32).
 - A fault goes back to the step that owns it: a wrong or missing picture or move to "Scene plan" and "Words against
-  plan", a scene that is not built as planned to the scene designer. Judge again after each fix, at most three rounds.
-
-## Rule check
-
-The owner's words: "add a new step after the critic, which is rule check. Adjust focus on rule check. The input is the
-spoken text and the shown images and the temporal relation and the sequence. And output is a rule that is broken, zero
-for no broken rule. Warning for possible broken rule."
-
-- Run this step on the built video with one fresh subagent that made none of the video, and give it this part and the
-  scene review's part above as its instruction: it is the only checker of the built video. It checks only rules: it
-  reads the constitution, this concept, the style and the taste to their last line, and checks each numbered rule and
-  each rule of those files against the video, one by one, and the scene review's checks with them. It gives no
-  opinion on what is merely weak or could be nicer. Rules the words rule check already passed are read again only
-  where words changed since.
-- Give it four things, all from the built video: every spoken sentence, word for word; the pictures shown, a still at
-  each sentence's start, one every 2 seconds inside it and one at each event of the scene, each cut at its second and
-  named by it (`t036.jpg` is second 36), never numbered in order, since a number in order was read one second off by
-  one checker and the other way by the next; when each sentence and each
-  picture starts and ends; and the order of the sentences and pictures, scene by scene.
-- It checks each rule against all four together. A rule about one sentence (rule 5, rule 6) is read on the words. A
-  rule about what is seen while something is said (rules 3, 12, 25, 40) is read on the stills of that sentence's
-  seconds. A rule about time (rule 18, a picture held too long; rule 36, a hard cut) is read on the start and end
-  times. A rule about the order (rule 35, a fact said twice; rule 5, a jump with no transition; rule 28, a picture
-  shown again) is read on the whole sequence, from the first scene to the last.
-- It writes `rule-check.md` beside the video, one line per finding, and nothing else:
-  `broken · <the rule: its number, or the file and its part> · <scene>, <second> · <the words then> · <what the screen
-  shows then> · <why it breaks the rule>`. A rule it cannot settle from what it was given is a `warning` line in the
-  same shape, saying what it could not see. The last line is the count of rules broken, `0` when none is.
-- A rule broken goes back to the step that owns it. The full check runs once per video and never again on a later
-  build: after a fix, and on the upload builds (another voice take or speed), look yourself only at the full-size
-  stills of the spots that changed. The owner, of the full check on rebuilds: "hurry up / Skip steps / Save tokens",
-  then "Remove this rule from workflow". The video goes to the owner only at 0. Look at every `warning` yourself on the full-size frames and
-  write beside it whether the rule is broken (then fix it) or not, and why.
+  plan", a scene that is not built as planned to the scene designer. After a fix, and on the upload builds (another
+  voice take or speed), look only at the full-size stills of the spots that changed.

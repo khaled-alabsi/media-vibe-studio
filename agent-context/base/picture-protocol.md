@@ -51,7 +51,11 @@ Draw only from the third pass, and keep all three. The owner: "I want the prompt
    sign, a screen, a poster, a label) unless the moment cannot be told without it: a picture model fills every such
    surface with garbled letters, even when the prompt says "blank". Give every person seen from behind a head pose:
    "his head facing straight ahead, away from us"; a head that looks down, aside or at another thing turns and shows
-   a cheek, an ear or a profile. In a square or tall frame, ask for each person whole, from head to feet.
+   a cheek, an ear or a profile. In a square or tall frame, ask for each person whole, from head to feet. When the look
+   draws people as plain shapes of one colour, two people never touch: ask for a wide empty gap between them, each with
+   the arms close to the own body, and tell the touch in the words. Two black arms that meet are drawn as one arm. The
+   owner, of a doctor who held a boy: "the doctor hand and the young boy hand are connected together ... it look like
+   one hand, but it's two hand."
 2. **The people and the time.** Each person's look (part 4 below), and the details of the sentence's year and place:
    clothes, cars, phones, buildings, as they were then. Leave out clothing true to its time that reads otherwise today
    (a 1940s mill worker's headscarf reads today as a religious veil).
@@ -144,6 +148,8 @@ keep the answers as the picture's `self_check`:
    - every surface that could carry print (paper, a sign, a screen, a wall, clothes): marks that read as letters are
      letters, however small;
    - every hand, followed along its arm to the shoulder it belongs to: a hand that belongs to no arm is a part too many;
+   - every place where two people touch: you must see where one person's hand ends and the other's body begins. When both
+     are one shape there, so that one arm seems to run from one person into the other, the answer is no;
    - the clothes and things of the role, piece by piece against the prompt: a costume cut short or swapped (a jersey that
      stops at the ribs, suit trousers for a sports uniform) is "not close";
    - each person whole from head to feet when the prompt asks for it.
@@ -175,7 +181,9 @@ listed.
    colour, head shape, height, body shape and width); is it in the video's look. Any "not close", any "no", or a person
    who could be someone else fails it. This is the `prompt` check.
 3. **Three more checks**, each by a fresh critic that sees the picture and answers one question:
-   - `real`: does it look right, with no bent hands, extra fingers, melted faces or broken letters;
+   - `real`: does it look right, with no bent hands, extra fingers, melted faces or broken letters, and no two people
+     grown together: where they touch, follow each arm from its shoulder to its own hand, and fail the picture when the
+     two arms run into each other as one shape;
    - `story`: does it show the very thing the sentence names, judged against the whole story (a sentence on plastic
      surgery shows a surgeon marking a face, never a man beside an empty bed);
    - `people`: is every real person seen from behind and whole, and does the video's person match the reference
@@ -203,7 +211,7 @@ sixth try."
 3. **When all 6 fail, the try with the best score goes in.** Add its scores (the lowest check counts first, then the
    sum), pick the best yourself, or ask one fresh critic to pick the best of the six and say why. Write in its review
    `"accepted": true` and `"best_of_tries": 6`, with every try's scores beside it. Only a try whose `story` check
-   passed can go in: a picture that reads as another moment shows the sentence wrong whatever its other scores (a
+   passed, and in which no two people are grown together, can go in: a picture that reads as another moment shows the sentence wrong whatever its other scores (a
    mother laughing drawn so she reads as crying). When no try passed `story`, the sentence gets a real photo, a picture
    the scene already shows, or leaves the video.
 

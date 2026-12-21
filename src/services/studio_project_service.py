@@ -450,14 +450,16 @@ def check_project(project: dict) -> None:
     """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
     workflow's scene with no context, a setting (the music) its concept sets otherwise, an opening its style asks for that
-    is missing, a title its concept never shows, a file with no credit, a scene's data its tool cannot take."""
+    is missing, a title its concept never shows, a file with no credit, a scene's data its tool cannot take, the opening's
+    quotation shown or said again."""
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
-        + list_missing_credit_refusals(project) + list_music_refusals(project) + list_scene_data_refusals(project)
+        + list_missing_credit_refusals(project) + list_music_refusals(project) + list_scene_data_refusals(project) \
+        + list_repeated_quotation_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -1113,6 +1115,25 @@ def list_covered_chin_refusals(project: dict,
 
     return quote_face_service.list_covered_chin_refusals(scene_list=project["scenes"],
                                                          media_dir=media_dir)
+
+
+def list_repeated_quotation_refusals(project: dict) -> list[str]:
+    """Give me every scene that writes or speaks the opening's quotation again (constitution rule 43), one sentence each."""
+
+    return quote_face_service.list_repeated_quotation_refusals(scene_list=project["scenes"])
+
+
+def list_papered_face_refusals(project: dict,
+                               media_dir: Path) -> list[str]:
+    """Give me every memorial scene whose paper would hide the lower part of the person's face (constitution rule 12), one
+    sentence each; `media_dir` holds the project's pictures."""
+
+    width, height = project["resolution"]
+
+    return quote_face_service.list_papered_face_refusals(scene_list=project["scenes"],
+                                                         media_dir=media_dir,
+                                                         frame_width=width,
+                                                         frame_height=height)
 
 
 def _read_length_setting(project: dict,

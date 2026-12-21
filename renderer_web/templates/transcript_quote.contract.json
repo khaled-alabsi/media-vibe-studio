@@ -1,7 +1,7 @@
 {
   "template": "transcript_quote",
   "hint": "A person's own words, opened on their photo: a card with a quotation mark and the words, large",
-  "use_for": "the opening of a video that starts on a person's own words, and its closing where the words come back: the photo fills the tall frame and pushes in slowly; at the quote's first word a card of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour (`mark`), and the person's words are written on it large, each word coming in as the voice says it, all of them in before the scene's last line ends. No subtitles are burned over this scene, so the words stand once on the screen, on the card. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, the box of the face, which you read off the photo, and the words as they are spoken",
+  "use_for": "the opening of a video that starts on a person's own words, once in a video: the photo fills the tall frame and pushes in slowly; at the quote's first word a card of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour (`mark`), and the person's words are written on it large, each word coming in as the voice says it, all of them in before the scene's last line ends. No subtitles are burned over this scene, so the words stand once on the screen, on the card. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, the box of the face, which you read off the photo, and the words as they are spoken",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -48,9 +48,9 @@
   "design_notes": [
     "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. Choose a photo with the head in its upper half, so the card has room under the chin.",
     "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it; a quotation that does not fit under the chin at the least size is refused by name: cut it to its strongest sentence, marked with \"...\".",
-    "Give `mark` on the quote's first word. In a closing scene that says one sentence before the words, `mark` stands on the words' own sentence.",
+    "Give `mark` on the quote's first word.",
     "Never write where or when the words were said on this card: the next scene says it, at the sentence that names it.",
-    "Use it at most twice in a video: for the opening on the person's words and for the closing that brings them back."
+    "Use it once in a video. The build refuses a later scene that shows or says the same words again: the ending says why the person said them."
   ],
   "example": {
     "data": {
