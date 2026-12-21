@@ -34,7 +34,7 @@ const card = document.getElementById("card");
 const words = document.getElementById("words");
 const box = card.getBoundingClientRect();
 return {state: window.transcriptQuoteState, isCardShown: getComputedStyle(card).visibility === "visible",
-        card: {top: box.top, bottom: box.bottom}, text: words.textContent.trim(), size: parseFloat(getComputedStyle(words).fontSize)};
+        isWordsShown: getComputedStyle(words).visibility === "visible", card: {top: box.top, bottom: box.bottom}, text: words.textContent.trim(), size: parseFloat(getComputedStyle(words).fontSize)};
 """
 
 
@@ -120,6 +120,14 @@ def test_the_card_writes_the_quotes_words_large_one_by_one_as_they_are_spoken_de
     harness.check("the card stands inside the Short's safe frame", done_value["card"]["bottom"] <= page_probe.TALL[1] - SAFE_BOTTOM_PX + 1,
                   str(done_value["card"]))
     harness.check("the card stands under the chin", done_value["card"]["top"] > done_value["state"]["chinY"], str(done_value))
+
+
+def test_the_words_stay_hidden_while_the_card_rises_from_below_the_frame_defect():
+    # Defect: a closing quote scene was refused as "cut by the frame edge", since the scene check read the card's words
+    # while the card was still rising from below the frame. Fix: the words come in only once the card stands.
+    rising, standing = _read_pages(face=FACE, words=WORDS, time_list=[0.25, 0.9])
+    harness.check("while the card rises, its words are hidden", not rising["value"]["isWordsShown"], str(rising["value"])[:300])
+    harness.check("once the card stands, its words are shown", standing["value"]["isWordsShown"], str(standing["value"])[:300])
 
 
 def test_a_quote_too_long_for_the_room_under_the_chin_is_refused_by_name():

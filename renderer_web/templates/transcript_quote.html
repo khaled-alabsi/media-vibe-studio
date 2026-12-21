@@ -124,7 +124,8 @@
       .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const rise = eventList.find((entry) => entry.event.action === "mark") || null;
     const lastSpokenEnd = Math.max(...timeline.animations.map((one) => one.end));
-    const wordsStart = rise ? rise.start : 0;
+    // the words start once the card stands, so no word is ever below the frame while the card rises
+    const wordsStart = rise ? rise.start + RISE_SECONDS : 0;
     const wordsEnd = Math.max(wordsStart + WORD_FADE_SECONDS, lastSpokenEnd - WORDS_DONE_BEFORE_END_S);
     const letterTotal = wordList.reduce((total, word) => total + word.textContent.length, 0);
     let lettersBefore = 0;
@@ -145,6 +146,8 @@
       const isRisen = Boolean(rise) && time >= rise.start;
       card.style.visibility = isRisen ? "visible" : "hidden";
       card.style.transform = `translateY(${(1 - riseShare) * (SAFE.bottom + card.offsetHeight)}px)`;
+      // the scene check reads the words' block itself: it is hidden while the card is still on its way up
+      wordsBlock.style.visibility = isRisen && time >= wordsStart ? "visible" : "hidden";
       let shownCount = 0;
       wordList.forEach((word, index) => {
         const share = isRisen ? clamp((time - wordStartList[index]) / WORD_FADE_SECONDS, 0, 1) : 0;
