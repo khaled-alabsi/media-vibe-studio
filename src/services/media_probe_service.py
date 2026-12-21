@@ -95,6 +95,23 @@ def measure_brightness_range(picture: Path) -> int:
     return round(brightest - darkest)
 
 
+def measure_edge_brightness(video: Path,
+                            is_last_frame: bool) -> float:
+    """Give me the mean brightness, 0 to 255, of the video's first frame, or of its last frame when `is_last_frame`."""
+
+    # the last tenth of a second holds the last frame; the first frame alone is read, never the whole clip
+    seek_options = ["-sseof", "-0.1"] if is_last_frame else []
+    frame_options = [] if is_last_frame else ["-frames:v", "1"]
+    completed = subprocess.run(["ffmpeg", "-v", "error", *seek_options, "-i", str(video), *frame_options, "-vf",
+                                "signalstats,metadata=mode=print:file=-", "-an", "-f", "null", "-"],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=PROBE_TIMEOUT_S, check=True)
+    mean_list = [float(line.split("=", 1)[1]) for line in completed.stdout.splitlines()
+                 if line.startswith(f"{SIGNAL_PREFIX}YAVG=")]
+
+    return mean_list[-1] if is_last_frame else mean_list[0]
+
+
 def extract_frames(video: Path,
                    seconds: list[float],
                    out_dir: Path,

@@ -46,6 +46,10 @@ ENDING_FADE_S = 2.0                                           # the picture fade
 # renderer_web/kit/page_kit.js, which a test keeps equal to this): the held picture is the last lit frame before that
 # fade, never the black frame at the scene's very end (a place Short held 1.2 s of black, then faded black to black)
 SCENE_TAIL_FADE_S = 0.5
+# a scene that ends on black (a full-screen picture's closing fade) followed by one that starts on a light page jumped from
+# black to pale in one frame (a Short's join measured mean brightness 0 then 226); such a scene fades in from black
+ENDS_ON_BLACK_BELOW = 40                                      # a last frame darker than this on average is black: a half-second fade's last frame at 30 fps measured 31
+STARTS_LIGHT_ABOVE = 96                                       # a first frame brighter than this on average is a light page
 
 
 def _run_ffmpeg(arguments: list[str]) -> None:
@@ -288,6 +292,26 @@ def _build_held_ending_filter(picture_seconds: float,
             f"fade=t=out:st={fade_start:.3f}:d={ENDING_FADE_S}")
 
 
+def _fade_in_after_black(scene_clips: list[dict],
+                         work_dir: Path,
+                         encode_options: list[str]) -> list[dict]:
+    """Give me the clips to join, each clip that starts light right after one that ends on black encoded again so it
+    fades in from black over SCENE_TAIL_FADE_S (constitution rule 36: no picture starts abruptly)."""
+
+    joined_list = [scene_clips[0]] if scene_clips else []
+    for before, clip in zip(scene_clips, scene_clips[1:]):
+        ends_black = media_probe_service.measure_edge_brightness(Path(before["path"]), is_last_frame=True) < ENDS_ON_BLACK_BELOW
+        if not ends_black or media_probe_service.measure_edge_brightness(Path(clip["path"]), is_last_frame=False) <= STARTS_LIGHT_ABOVE:
+            joined_list.append(clip)
+            continue
+        faded = work_dir / f"{clip['slug']}-from-black.mp4"
+        _run_ffmpeg(["-i", str(Path(clip["path"]).resolve()), "-map", "0", "-c:a", "copy",
+                     "-vf", f"fade=t=in:st=0:d={SCENE_TAIL_FADE_S}:color=black", *encode_options, str(faded)])
+        joined_list.append({**clip, "path": str(faded)})
+
+    return joined_list
+
+
 def _join_with_held_ending(scene_clips: list[dict],
                            last_start: float,
                            last_seconds: float,
@@ -352,13 +376,18 @@ def assemble_video(scene_clips: list[dict],
     ending_fade_start = max(0.0, total_seconds - ENDING_FADE_S)
 
     # STEP 2: join the clips, and write the narration track and the subtitle file
+    video = config.settings.video
+    is_tall = video_format_name == video_format.SHORTS
+    encode_options = ["-c:v", "libx264", "-crf", str(video.crf), "-pix_fmt", "yuv420p"]
+    if is_tall:                                               # the feeds re-encode a file above about 15 Mbit/s
+        encode_options += ["-maxrate", video.shorts_max_bitrate, "-bufsize", "20M"]
+    scene_clips = _fade_in_after_black(scene_clips=scene_clips, work_dir=work_dir, encode_options=encode_options)
     list_file = work_dir / "clips.txt"
     list_file.write_text("".join(f"file '{Path(clip['path']).resolve()}'\n" for clip in scene_clips), encoding="utf-8")
     joined = work_dir / "video-only.mp4"
     _run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(list_file), "-c", "copy", str(joined)])
     subtitle_file = output_file.with_suffix(".srt")
     subtitle_file.write_text(srt_utils.render_srt(cues), encoding="utf-8")
-    video = config.settings.video
     language = SUBTITLE_LANGUAGES.get(timing.get("language", "en"), "und")
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -445,10 +474,6 @@ def assemble_video(scene_clips: list[dict],
     subtitle_options = ["-map", f"{len(input_files)}:s", "-c:s", "mov_text", "-metadata:s:s:0",
                         f"language={language}", "-movflags", "+faststart"]
     input_files.append(subtitle_file)
-    is_tall = video_format_name == video_format.SHORTS
-    encode_options = ["-c:v", "libx264", "-crf", str(video.crf), "-pix_fmt", "yuv420p"]
-    if is_tall:                                               # the feeds re-encode a file above about 15 Mbit/s
-        encode_options += ["-maxrate", video.shorts_max_bitrate, "-bufsize", "20M"]
     input_prefix: dict[Path, list[str]] = {}                  # options an input needs before its `-i`
     overlay = None
     # a tall video whose director gave an animation a live layout is drawn by `live_compositor_service`: the picture it writes

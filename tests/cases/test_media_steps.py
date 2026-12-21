@@ -1023,6 +1023,38 @@ def test_the_held_end_holds_the_last_scene_s_lit_picture_not_its_black_tail_defe
         config.settings.video = saved
 
 
+def test_a_scene_after_one_that_ends_on_black_fades_in_from_black_not_from_a_light_page_defect():
+    # Defect: a photo scene of a light-look Short faded to black, as full-screen pictures do, and the next scene began on
+    # the look's pale page: the picture jumped from black to pale in one frame (a hard cut, constitution rule 36). Fix: the
+    # assembly fades such a scene in from black over the scene fade's half second.
+    root = Path(tempfile.mkdtemp())
+    scenes = []
+    for index, (seconds, fade) in enumerate(((1.0, ",fade=t=out:st=0.5:d=0.5"), (2.0, "")), start=1):
+        slug = f"s0{index}-a"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=white:s=320x180:r=30:d={seconds}",
+                        "-vf", f"format=yuv420p{fade}", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                        str(root / f"{slug}.mp4")], check=True)
+        audio_dir = root / "03_audio" / slug
+        audio_dir.mkdir(parents=True)
+        soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * seconds), dtype=np.float32), 24000)
+        scenes.append({"slug": slug, "duration": seconds, "sampleRate": 24000, "audio": f"03_audio/{slug}/scene.wav",
+                       "animations": [{"index": 1, "start": 0.0, "end": seconds - 0.6, "text": f"Scene {index}."}]})
+    clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
+
+    video_assembly_service.assemble_video(clips, {"language": "en", "scenes": scenes}, root, root / "out.mp4",
+                                          AssemblySettings(is_burning_captions=False))
+
+    # the first scene ends at 1.0 s on black; the second is white from its first frame
+    after_cut, later = media_probe_service.extract_frames(root / "out.mp4", [1.04, 1.8], root / "cut", width=160)
+    with Image.open(after_cut) as picture:
+        after_cut_light = max(picture.convert("L").getdata())
+    with Image.open(later) as picture:
+        later_light = min(picture.convert("L").getdata())
+    harness.check("just after the cut the second scene is still dark", after_cut_light < 60, str(after_cut_light))
+    harness.check("half a second later the second scene is fully light", later_light > 200, str(later_light))
+    harness.check("the video decodes cleanly", media_probe_service.decode_whole(root / "out.mp4") == "")
+
+
 def test_an_mp4s_frames_are_read_from_its_container_and_only_a_file_that_stores_none_is_decoded_defect():
     # Defect: joining a 13-minute video spent 95 of its 139 s measuring its 12 scene clips, since each was decoded whole
     # only to count its frames, a number an MP4 already stores. Fix: the stored count is read; a file that stores none (a
