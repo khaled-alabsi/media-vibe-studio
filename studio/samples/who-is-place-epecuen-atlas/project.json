@@ -1,0 +1,1020 @@
+{
+ "name": "Villa Epecuén (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "epecuen-dark-pampas",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "2016-atardecer-en-epecuen-1.jpg",
+   "prompt": "",
+   "credit": "Sunset over the ruins of Epecuén, 2016, Versalles420, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2011-crepusculo-sobre-el-lago-epecuen-buenos-aires-argentina-panoramio.jpg",
+   "prompt": "",
+   "credit": "Dusk over Lake Epecuén, 2011, rodoluca, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2016-el-hotel-1.jpg",
+   "prompt": "",
+   "credit": "A ruined hotel of Villa Epecuén at night, 2016, Versalles420, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-epecuen-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-epecuen-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-epecuen-6km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "1928-minas-epecuen-zorras-decauville-eran-utilizadas-para-llevar-a-los-turi.png",
+   "prompt": "",
+   "credit": "Bathers at Minas Epecuén, 14 January 1928, Fotografía Soiza, Carhué, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1980-costanera-de-villa-epecuen.png",
+   "prompt": "",
+   "credit": "The lake front of Villa Epecuén, 1980, unknown photographer, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-05-23-nasa-landsat5-epecuen-before-the-flood.png",
+   "prompt": "",
+   "credit": "Lake Epecuén, 23 May 1985, NASA Earth Observatory images by Robert Simmon, using Landsat data from the USGS EROS Data Center, public domain"
+  },
+  {
+   "file": "1986-02-03-nasa-landsat5-epecuen-under-water.png",
+   "prompt": "",
+   "credit": "Lake Epecuén, 3 February 1986, NASA Earth Observatory images by Robert Simmon, using Landsat data from the USGS EROS Data Center, public domain"
+  },
+  {
+   "file": "coffins-1985-4x.png",
+   "drawn": true,
+   "prompt": "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. One closed wooden coffin floats on pale grey flood water in a drowned cemetery, a rope tied to its head. The coffin fills the lower half of the picture, seen from the side and a little above: a classic six-sided coffin, wide at the shoulders and narrow at the feet, with a solid closed lid, dark old wood, floating low with water lapping at its sides. A single rope is tied to its narrow head end and runs straight and tight away from us across the water until it leaves the picture at the top edge. Behind it, farther off, two more closed coffins drift on the same water. Around them only the flat tops of sunken stone tomb slabs break the still surface. Far back, a low whitewashed wall half under water and flat grassland under a grey overcast sky. No person, no boat, no house, no letters, no crosses, no numbers.",
+   "credit": "Illustration drawn for this video by FLUX.2 klein 4B (Black Forest Labs) through the model server; no free photo of the floating coffins of 1985 exists; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "review": {
+    "critic_saw": "Three plain wooden coffins floating on flat, still grey water; two farther back joined by a rope, the nearest large with a rope trailing from its end; a pale stone slab at a grassy bank; an ink and grey wash sketch of a flooded cemetery or flood scene.",
+    "accepted": true,
+    "prompt_passes": [
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. Plain wooden coffins float on still flood water that has drowned a small town cemetery: closed wooden coffins, long and narrow, some tilted, one half sunk, a rope tying them in a line, the tops of low tombs and iron railings above the water, a low cemetery wall at the back, a grey overcast sky, seen from a low angle just above the water.",
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. November 1985, a small town of the Argentine pampas: plain closed wooden coffins of the time float on pale grey salt flood water in its cemetery, tied by a rope; a low whitewashed wall half under water, flat open grassland, eucalyptus in spring leaf; no person, no boat, no crosses and no inscriptions.",
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. One closed wooden coffin floats on pale grey flood water in a drowned cemetery, a rope tied to its head. The coffin fills the lower half of the picture, seen from the side and a little above: a classic six-sided coffin, wide at the shoulders and narrow at the feet, with a solid closed lid, dark old wood, floating low with water lapping at its sides. A single rope is tied to its narrow head end and runs straight and tight away from us across the water until it leaves the picture at the top edge. Behind it, farther off, two more closed coffins drift on the same water. Around them only the flat tops of sunken stone tomb slabs break the still surface. Far back, a low whitewashed wall half under water and flat grassland under a grey overcast sky. No person, no boat, no house, no letters, no crosses, no numbers."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "closed wooden coffins afloat in a flooded cemetery, one large in front with a rope at its head, two behind joined by a rope",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the coffins, the rope, the tomb slab, the low wall and the grassland are there; the rope leaves at the bottom left instead of the top, a detail the sentence does not need",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: dark ink with blue-grey washes, plainly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no head, no hand, no face; no surface carries marks that read as letters; the coffins are whole",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: the coffin is straight-sided, the rope is tied at the near end and runs slack toward us; no person, in the look",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "three solid coffins floating believably with ripples and reflections; ropes attached at both ends; no letters or faces; a faint pale streak at the left",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "floating coffins on a rope read at once, the towing told by the rope without a person or boat; the cemetery only hinted; no body or ghost, sober",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, figure, face, hand or body part anywhere, reflections included",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "2009-ruinas-de-epecuen-pcia-buenos-aires.png",
+   "prompt": "",
+   "credit": "The ruins of Epecuén, 2009, Marinka1946, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2011-don-pablo-novak-el-unico-habitante-de-epecuen-panoramio.jpg",
+   "prompt": "",
+   "credit": "Don Pablo Novak, the only inhabitant of Epecuén, 2011, josecarrizo, CC BY 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2024-laguna-epecuen-03.jpg",
+   "prompt": "",
+   "credit": "Dead trees before Lake Epecuén, 2024, KehDon, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2015-decir-adios.jpg",
+   "prompt": "",
+   "credit": "Decir adiós, the dead trees and ruins of Epecuén, 2015, Amjel105, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2022-matadero-en-las-ruinas-de-epecuen-22.jpg",
+   "prompt": "",
+   "credit": "The slaughterhouse of Epecuén, 2022, Gafotos, CC BY-SA 4.0 (Wikimedia Commons)"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the ruins at dusk, dead trees standing in the lake at dusk and a ruined hotel at night, said with the strangest fact of the town and its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "trees",
+      "kind": "photo",
+      "src": "resource:2016-atardecer-en-epecuen-1.jpg",
+      "move": "push_in",
+      "x": 0.8,
+      "y": 0.75
+     },
+     {
+      "id": "path",
+      "kind": "photo",
+      "src": "resource:2011-crepusculo-sobre-el-lago-epecuen-buenos-aires-argentina-panoramio.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "hotel",
+      "kind": "photo",
+      "src": "resource:2016-el-hotel-1.jpg",
+      "move": "pull_out",
+      "x": 0.45,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Villa Epecuén",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "A salt lake flooded a town and kept it under water for about twenty-five years.",
+     "subtitle": "Ein Salzsee überflutete eine Stadt und hielt sie etwa fünfundzwanzig Jahre unter Wasser.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "trees"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "path"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "This is Villa Epecuén.",
+     "subtitle": "Das ist Villa Epecuén.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hotel"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name and that a salt lake drowned it: now where it lies, the nearest big city a viewer may know, and the town's place by the lake from space.",
+   "template": "place_dive",
+   "data": {
+    "name": "Villa Epecuén",
+    "country": "Argentina",
+    "lat": -37.1315,
+    "lon": -62.8101,
+    "city": {
+     "name": "Buenos Aires",
+     "lat": -34.6037,
+     "lon": -58.3816
+    },
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-24km.jpg",
+      "width_km": 24
+     },
+     {
+      "id": "w12",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-12km.jpg",
+      "width_km": 12
+     },
+     {
+      "id": "w6",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-6km.jpg",
+      "width_km": 6
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "It lies in the Argentine province of Buenos Aires.",
+     "subtitle": "Es liegt in der argentinischen Provinz Buenos Aires.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.05,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "Argentina's capital, Buenos Aires, is about seven hours away by car.",
+     "subtitle": "Argentiniens Hauptstadt Buenos Aires ist mit dem Auto etwa sieben Stunden entfernt.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "Its ruins lie on the shore of Lake Epecuén, about seven kilometres from the town of Carhué.",
+     "subtitle": "Die Ruinen liegen am Ufer des Epecuén-Sees, etwa sieben Kilometer von der Stadt Carhué.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w24"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.3
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.55
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w6"
+       ],
+       "at": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-walk",
+   "title": "The story walk",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen where the town lies by its lake: now how a resort became a town, how the rising lake was held back and broke through in 1985, where its people went, and what the water did to its cemetery, with the firefighter's own words.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1928-minas-epecuen-zorras-decauville-eran-utilizadas-para-llevar-a-los-turi.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1980-costanera-de-villa-epecuen.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1985-05-23-nasa-landsat5-epecuen-before-the-flood.png",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:1986-02-03-nasa-landsat5-epecuen-under-water.png",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:coffins-1985-4x.png",
+      "from_animation": 12
+     }
+    ],
+    "spots": [
+     {
+      "id": "sign",
+      "x": 0.18,
+      "y": 0.32,
+      "w": 0.42,
+      "h": 0.32,
+      "note": "1921"
+     },
+     {
+      "id": "pier",
+      "x": 0.55,
+      "y": 0.35,
+      "w": 0.4,
+      "h": 0.3,
+      "note": "1970s"
+     },
+     {
+      "id": "lake",
+      "x": 0.36,
+      "y": 0.4,
+      "w": 0.26,
+      "h": 0.2,
+      "note": "1977"
+     },
+     {
+      "id": "town",
+      "x": 0.5,
+      "y": 0.48,
+      "w": 0.14,
+      "h": 0.12,
+      "note": "1985"
+     },
+     {
+      "id": "far",
+      "x": 0.22,
+      "y": 0.35,
+      "w": 0.42,
+      "h": 0.13
+     },
+     {
+      "id": "near",
+      "x": 0.2,
+      "y": 0.58,
+      "w": 0.5,
+      "h": 0.26
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The town grew from a resort that opened on the lake's shore in nineteen twenty-one.",
+     "subtitle": "Die Stadt wuchs aus einem Badeort, der neunzehnhunderteinundzwanzig am Seeufer eröffnete.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.35,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.7,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "People with rheumatism came to bathe in the lake, whose water is more than seven times saltier than the sea.",
+     "subtitle": "Menschen mit Rheuma badeten im See, dessen Wasser mehr als siebenmal so salzig ist wie das Meer.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "By the nineteen seventies, about fifteen hundred people lived in the town.",
+     "subtitle": "In den Siebzigerjahren lebten etwa fünfzehnhundert Menschen in der Stadt.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "pier"
+       ],
+       "at": 0.15,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "But the lake was rising, and it had no outlet.",
+     "subtitle": "Doch der See stieg, und er hatte keinen Abfluss.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "pier"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "From nineteen seventy-seven, an earth bank was raised against the lake, higher every year.",
+     "subtitle": "Ab neunzehnhundertsiebenundsiebzig wurde ein Erdwall gegen den See gebaut, jedes Jahr höher.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.15,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "The authorities told the town that no overflow would reach ten centimetres.",
+     "subtitle": "Die Behörden sagten der Stadt, dass kein Überlaufen zehn Zentimeter erreichen würde.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "But a storm pushed the lake against the bank.",
+     "subtitle": "Doch ein Sturm drückte den See gegen den Wall.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On the night of the tenth of November, nineteen eighty-five, the bank broke.",
+     "subtitle": "In der Nacht des zehnten November neunzehnhundertfünfundachtzig brach der Wall.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "town"
+       ],
+       "at": 0.4,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "town"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "For about fifteen days, the water kept rising.",
+     "subtitle": "Etwa fünfzehn Tage lang stieg das Wasser weiter.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Most of the townspeople fled to Carhué.",
+     "subtitle": "Die meisten Einwohner flohen nach Carhué.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "The news site Infobae reported that no one died in the flood itself.",
+     "subtitle": "Die Nachrichtenseite Infobae berichtete, dass in der Flut selbst niemand starb.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The water also reached the cemetery, and hundreds of coffins floated up.",
+     "subtitle": "Das Wasser erreichte auch den Friedhof, und Hunderte Särge trieben nach oben.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "far"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "From a boat, a firefighter, Lito Sottovia, towed them in a line.",
+     "subtitle": "Von einem Boot aus schleppte der Feuerwehrmann Lito Sottovia sie in einer Reihe.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In twenty fifteen, he told a writer what the firefighters had called the coffins.",
+     "subtitle": "Zweitausendfünfzehn erzählte er einer Autorin, wie die Feuerwehrleute die Särge genannt hatten.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "near"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "\"We called them the floaters.\"",
+     "subtitle": "„Wir nannten sie die Treibenden.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The dead were taken to three towns.",
+     "subtitle": "Die Toten wurden in drei Städte gebracht.",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-ruins",
+   "title": "The ruins and the last man",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town drowned and its dead were moved: now how the water left and the ruins came back, the one man who lived beside them, his own words, and his death.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:2009-ruinas-de-epecuen-pcia-buenos-aires.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.65,
+      "boxes": [
+       {
+        "id": "ruin",
+        "x": 0.55,
+        "y": 0.7,
+        "w": 0.3,
+        "h": 0.2
+       }
+      ]
+     },
+     {
+      "id": "novak",
+      "kind": "photo",
+      "src": "resource:2011-don-pablo-novak-el-unico-habitante-de-epecuen-panoramio.jpg",
+      "move": "pull_out",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "shore",
+      "kind": "photo",
+      "src": "resource:2024-laguna-epecuen-03.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.55
+     }
+    ],
+    "texts": [
+     {
+      "id": "y2009",
+      "text": "2009",
+      "place": "top_left"
+     },
+     {
+      "id": "pn",
+      "text": "Pablo Novak",
+      "place": "top_left"
+     },
+     {
+      "id": "y2024",
+      "text": "2024",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "A drought came, and from about two thousand nine the lake fell.",
+     "subtitle": "Eine Dürre kam, und ab etwa zweitausendneun sank der See.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2009"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "White with salt, the ruins came back.",
+     "subtitle": "Weiß vom Salz kamen die Ruinen zurück.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ruin"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "One man lived beside them.",
+     "subtitle": "Ein Mann lebte neben ihnen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "novak"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "He was Pablo Novak, born in the town in nineteen thirty.",
+     "subtitle": "Er war Pablo Novak, neunzehnhundertdreißig in der Stadt geboren.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "pn"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "When he was eighty-one, he told a reporter about his days there.",
+     "subtitle": "Mit einundachtzig erzählte er einem Reporter von seinen Tagen dort.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "\"I was totally alone. All day, every day.\"",
+     "subtitle": "„Ich war völlig allein. Den ganzen Tag, jeden Tag.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Pablo Novak died after a stroke in January twenty twenty-four.",
+     "subtitle": "Pablo Novak starb im Januar zweitausendvierundzwanzig nach einem Schlaganfall.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "y2024"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-today",
+   "title": "Today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the last man died: now what protects the ruins, what the province's lawmakers said of the town, who lets visitors in, and what they may not enter and why.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2015-decir-adios.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2022-matadero-en-las-ruinas-de-epecuen-22.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "tree",
+      "x": 0.4,
+      "y": 0.45,
+      "w": 0.24,
+      "h": 0.42,
+      "note": "2014"
+     },
+     {
+      "id": "visitor",
+      "x": 0.66,
+      "y": 0.55,
+      "w": 0.16,
+      "h": 0.3
+     },
+     {
+      "id": "tower",
+      "x": 0.3,
+      "y": 0.05,
+      "w": 0.35,
+      "h": 0.55
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Since twenty fourteen, a provincial law has protected the ruins as a monument.",
+     "subtitle": "Seit zweitausendvierzehn schützt ein Gesetz der Provinz die Ruinen als Denkmal.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "tree"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "tree"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Its story, the province's lawmakers wrote, is known worldwide.",
+     "subtitle": "Ihre Geschichte, schrieben die Abgeordneten der Provinz, sei weltweit bekannt.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Today, the municipality of Adolfo Alsina lets visitors walk the ruins on marked paths.",
+     "subtitle": "Heute lässt die Gemeinde Adolfo Alsina Besucher auf markierten Wegen durch die Ruinen gehen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "visitor"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Visitors may not enter the slaughterhouse or the ruined buildings, where deep wells lie.",
+     "subtitle": "Besucher dürfen weder den Schlachthof noch die zerstörten Gebäude betreten, wo tiefe Brunnen liegen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard what visitors may not enter: the camera rises from the lake back up to the earth, while one sentence goes back to the opening's drowned town and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "Villa Epecuén",
+    "country": "Argentina",
+    "lat": -37.1315,
+    "lon": -62.8101,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-24km.jpg",
+      "width_km": 24
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Forty-one years after the water came, nobody lives in Villa Epecuén.",
+     "subtitle": "Einundvierzig Jahre nachdem das Wasser kam, lebt niemand in Villa Epecuén.",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ]
+}

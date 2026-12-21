@@ -1,0 +1,866 @@
+{
+ "name": "Who is place, horror: Plymouth, Montserrat",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "plymouth-dark-caribbean",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "town-cloud-2003.png",
+   "prompt": "",
+   "credit": "Plymouth and the Soufriere Hills volcano, 11 March 2003, Mike Schinkel, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "street-houses-2007.jpg",
+   "prompt": "",
+   "credit": "Aerial view of Plymouth after the eruption, 22 April 2007, Godot13, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "dome-2012.png",
+   "prompt": "",
+   "credit": "The Soufriere Hills volcano, 4 March 2012, giggel, CC BY 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-6km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "street-1995.png",
+   "prompt": "",
+   "credit": "Plymouth, 20 August 1995, Cynthia Gardner, public domain (Public Domain Mark 1.0); date stamp cut off; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "flow-path-2012.png",
+   "prompt": "",
+   "credit": "The side of the Soufriere Hills volcano showing the path of pyroclastic flows, 24 May 2012, Patrick Hawks, CC BY 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "empty-town-1997.png",
+   "prompt": "",
+   "credit": "Plymouth covered in ash, 12 July 1997, R. P. Hoblitt, U.S. Geological Survey, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "aftermath-04-2007.jpg",
+   "prompt": "",
+   "credit": "Soufrière Hills volcanic aftermath (Aerial views, Montserrat, 2007) 04, 22 April 2007, Godot13, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+   "file": "burned-farmland-1997.png",
+   "prompt": "",
+   "credit": "Vegetation burned by a pyroclastic flow along the Belham stream channel, 12 July 1997, R. P. Hoblitt, U.S. Geological Survey, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "town-centre-2006.jpg",
+   "prompt": "",
+   "credit": "Plymouth from a helicopter, about 2006, Xb-70, CC BY-SA 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "bank-2006.png",
+   "prompt": "",
+   "credit": "Damaged houses in Plymouth, 2006, Wailunip, CC BY-SA 2.5 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "hotel-2012.png",
+   "prompt": "",
+   "credit": "Abandoned hotel near Plymouth, 2012, Pat Hawks, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "empty-houses-2003.png",
+   "prompt": "",
+   "credit": "Plymouth from the sea, 11 March 2003, Mike Schinkel, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "brades-2019.png",
+   "prompt": "",
+   "credit": "Temporary administration building, Brades, 2019, Martin Mergili, CC BY-SA 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "lost-capital-2019.jpg",
+   "prompt": "",
+   "credit": "The lost capital of Montserrat, 16 February 2019, Martin Mergili (distributed via imaggeo.egu.eu), CC BY 3.0"
+  },
+  {
+   "file": "from-hill-2011.png",
+   "prompt": "",
+   "credit": "Plymouth from a hill, 7 June 2011, David Stanley, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the buried town under the volcano's cloud, a street nobody lives in and the steaming dome, said with the town's name and its strangest fact.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cloud",
+      "kind": "photo",
+      "src": "resource:town-cloud-2003.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.62
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:street-houses-2007.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "dome",
+      "kind": "photo",
+      "src": "resource:dome-2012.png",
+      "move": "pull_out",
+      "x": 0.6,
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Plymouth",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "Plymouth, Montserrat's old capital, stood empty for sixteen months before a volcano buried it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cloud"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.4,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "dome"
+       ],
+       "at": 0.78,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name, its island and that a volcano buried it: now where the island lies, a city a viewer may know, and where the town lay on it.",
+   "template": "place_dive",
+   "data": {
+    "name": "Plymouth",
+    "country": "Montserrat",
+    "lat": 16.7064,
+    "lon": -62.2158,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     },
+     {
+      "id": "w6",
+      "src": "resource:dive-6km.jpg",
+      "width_km": 6
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Montserrat is a British territory in the Caribbean.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.05,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "Plymouth lay on its southwest coast, under the Soufrière Hills volcano.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w24"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.05
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w6"
+       ],
+       "at": 0.75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-walk",
+   "title": "The story walk",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the town lie under the volcano: now why people lived there, how the volcano woke, how the town was emptied, the first deaths with what the island's leader said of them, and the flows reaching the town.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:street-1995.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:flow-path-2012.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:empty-town-1997.png",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:burned-farmland-1997.png",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:aftermath-04-2007.jpg",
+      "from_animation": 8
+     },
+     {
+      "src": "resource:town-centre-2006.jpg",
+      "from_animation": 10
+     }
+    ],
+    "spots": [
+     {
+      "id": "hills",
+      "x": 0.35,
+      "y": 0.15,
+      "w": 0.55,
+      "h": 0.4,
+      "note": "1995"
+     },
+     {
+      "id": "track",
+      "x": 0.45,
+      "y": 0.5,
+      "w": 0.4,
+      "h": 0.35,
+      "note": "1996"
+     },
+     {
+      "id": "roofs",
+      "x": 0.1,
+      "y": 0.5,
+      "w": 0.45,
+      "h": 0.35
+     },
+     {
+      "id": "band",
+      "x": 0.4,
+      "y": 0.45,
+      "w": 0.25,
+      "h": 0.45,
+      "note": "1997"
+     },
+     {
+      "id": "blocks",
+      "x": 0.5,
+      "y": 0.45,
+      "w": 0.4,
+      "h": 0.2,
+      "note": "1997"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Plymouth was built on old lava, and people thought the volcano behind it was dead.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In July nineteen ninety-five, the volcano behind the town woke.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "In August, the south of the island was evacuated.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In April nineteen ninety-six, its first flow of burning gas and rock came down.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "track"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "track"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Plymouth was emptied for the last time.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Its people moved to shelters in the north.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "roofs"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The first deaths came in June nineteen ninety-seven, when the volcano's lava dome partly collapsed.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "band"
+       ],
+       "at": 0.25,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "In the next twenty-five minutes, flows swept down its north side.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "band"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Nineteen people died in villages in the east, most of them farmers.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Two days later, the Chief Minister, Bertrand Osborne, spoke to the island in these words.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "\"A number of loved ones died as a result, but tonight numbers are not important.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "track"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "\"The life of any one person is invaluable.\"",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In August, the flows reached Plymouth itself and burned many of its buildings.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "blocks"
+       ],
+       "at": 0.02,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "blocks"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-row",
+   "title": "The row with London",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the flows burn the empty town: now what Britain offered the islanders, how they and their leaders answered, and how many left.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "bank",
+      "kind": "photo",
+      "src": "resource:bank-2006.png",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.6,
+      "boxes": [
+       {
+        "id": "sign",
+        "x": 0.1,
+        "y": 0.6,
+        "w": 0.35,
+        "h": 0.15
+       }
+      ]
+     },
+     {
+      "id": "hotel",
+      "kind": "photo",
+      "src": "resource:hotel-2012.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.45,
+      "boxes": [
+       {
+        "id": "roof",
+        "x": 0.4,
+        "y": 0.05,
+        "w": 0.55,
+        "h": 0.4
+       }
+      ]
+     },
+     {
+      "id": "houses",
+      "kind": "photo",
+      "src": "resource:empty-houses-2003.png",
+      "move": "across",
+      "x": 0.5,
+      "y": 0.45
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "After the flows reached Plymouth, London asked the islanders to leave.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bank"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It offered each adult less than two thousand five hundred pounds.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "The islanders rejected the offer, and Chief Minister Bertrand Osborne resigned.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Days later, the Irish Times quoted Britain's aid minister, Clare Short, on the island's leaders.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hotel"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "\"They will be wanting golden elephants next.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "roof"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "The new Chief Minister, David Brandt, answered in these words.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "\"We are not asking for luxury. Our people have lost everything they have.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "houses"
+       ],
+       "at": 0.45,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "About two thirds of the islanders left Montserrat, most for Britain.",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s05-today",
+   "title": "Today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows most islanders left: now where the government went, what the old capital is today, and how and from where a visitor may see it.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:brades-2019.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:lost-capital-2019.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:from-hill-2011.png",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "offices",
+      "x": 0.05,
+      "y": 0.28,
+      "w": 0.55,
+      "h": 0.16,
+      "note": "Brades"
+     },
+     {
+      "id": "ruins",
+      "x": 0.1,
+      "y": 0.7,
+      "w": 0.6,
+      "h": 0.25
+     },
+     {
+      "id": "town",
+      "x": 0.0,
+      "y": 0.25,
+      "w": 0.6,
+      "h": 0.25
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Without Plymouth, the government moved north to Brades in nineteen ninety-eight.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "offices"
+       ],
+       "at": 0.55,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "In twenty twenty-five, Brades was confirmed as the island's capital.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "offices"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Plymouth lies in a closed zone, where flows can come at any time without warning.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The government lets visitors in only on tours with certified local operators.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The destroyed town can be seen from a hill above it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "town"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the town can be seen only from a hill: the camera rises from the island back up to the earth, while one sentence goes back to the opening's buried, empty town and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "Plymouth",
+    "country": "Montserrat",
+    "lat": 16.7064,
+    "lon": -62.2158,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Twenty-nine years after the volcano buried it, Plymouth still stands empty in its ash.",
+     "mood": "neutral",
+     "events": []
+    }
+   ]
+  }
+ ]
+}
