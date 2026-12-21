@@ -112,20 +112,25 @@ def _read_plain_words(text: str) -> str:
 
 
 def list_repeated_quotation_refusals(scene_list: list[dict]) -> list[str]:
-    """Give me every scene that writes or speaks the quotation of an earlier `transcript_quote` scene again, one sentence
-    each."""
+    """Give me every scene that speaks the quotation of an earlier `transcript_quote` scene again, or writes it again on a
+    card that is not the silent `still` card of the ending, one sentence each."""
 
     refusal_list = []
     quotation_list: list[str] = []
     for scene in scene_list:
         card_words = _read_plain_words(str((scene.get("data") or {}).get("words") or ""))
+        is_still = (scene.get("data") or {}).get("still") is True
         spoken_list = [_read_plain_words(str(animation.get("words") or "")) for animation in scene.get("animations", [])]
-        said_list = [card_words] + spoken_list
+        said_list = spoken_list if is_still else [card_words] + spoken_list
         is_repeated = any(len(said.split()) >= QUOTATION_WORD_COUNT and said in quotation
                           for said in said_list for quotation in quotation_list)
         if is_repeated:
             refusal_list.append(f"the scene {scene.get('id')!r} shows or says the quotation of the opening again: a quotation is "
-                                "shown and said once; say in one or two sentences that this is why the person said it")
+                                "said once, and comes back once at the end as a silent `still` card; say in one or two sentences "
+                                "that this is why the person said it")
+        if is_still and card_words not in quotation_list:
+            refusal_list.append(f"the scene {scene.get('id')!r} is a silent `still` card whose words are not the opening's: "
+                                "it brings the opening's words back, word for word")
         if scene.get("template") == QUOTATION_TOOL and card_words:
             quotation_list.append(card_words)
 

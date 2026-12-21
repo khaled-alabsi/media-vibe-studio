@@ -131,8 +131,10 @@ What the narration says and what facts appear.
     whose style opens on a person's own words (the `quotation` style) is the one exception: the words come first, over
     the photo of the one who said them, the very next sentence says who said them, when and where, the story they
     belong to follows at once, and after that story the narrator says that this is why they were said. The words are said
-    and shown once, never again at the end. The owner: "We always start with the quotation
-    and the image of the one who said it", and "I don't want the quotation to be repeated at the end." The program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
+    once; at the end they come back once more, written on a short still card over the opening's photo, with no voice and no
+    animation. The owner: "We always start with the quotation
+    and the image of the one who said it", first "I don't want the quotation to be repeated at the end", then "we should
+    show the quotation again at the end but without animation, very short, just the same image that we used as the opening." The program refuses to build a workflow's project with a scene whose `context` is empty. The owner's words: "I want a
     field that shows the context and quality gate for the context ... Similar cases should be avoided and detected."
     **Why:** a card of the person's words on violence came two scenes after the story they belonged to, with nothing
     before it, and the owner: "It was just out of context ... Help me create a rule against that for all future

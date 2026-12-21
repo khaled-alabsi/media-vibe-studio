@@ -144,6 +144,17 @@ when it is relevant to your work. The constitution's opening says what this file
   instruction and write the check down, one row for each sentence.
 - The person's own quotation was taken out of a who-is video to fit the length, and the owner asked for it back.
   When the words are too many, cut an event that means least, never the quotation.
+- A building photo that stands for an institution of the story (a hospital, a cancer centre) came back in the quotation
+  Shorts of three people: the owner called it "very generic and random, I don't want it", though the concept's scene plan
+  already refuses a picture of such a thing of anyone. Before the build, look at every photo with no person in it and
+  ask what it shows of this person's story; when it shows only a type of place, the person's own photo carries the
+  sentence.
+- A quotation cut to the style's 25 words by keeping the first words of a long passage loses the sentence the passage
+  leads to: a quotation Short kept "two little kids ... passed from cancer ... I was communicating with them, knowing they
+  were both terminal" and cut away what the boys told him ("they're trying to hold on until this movie comes"), and the
+  owner called the quotation and the whole script meaningless; the same word, "meaningless", he had used for an earlier
+  pick. Before you cut, read the whole passage, write in one sentence what the person says, and keep the sentence that
+  says it.
 - A research note that holds only verdicts ("he was the best person") tempts you to put one on a quote card to have
   a quotation at all; a video went out with two such cards and the owner called both bad. Search interviews for
   words with a belief or a moment before you write the script.

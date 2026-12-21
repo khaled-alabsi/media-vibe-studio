@@ -29,7 +29,8 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
 <script>
-  // data: {src, face: {x, y, w, h}, words}; the face's box is given in shares of the photo's width and height, hairline to chin.
+  // data: {src, face: {x, y, w, h}, words, still?}; the face's box is given in shares of the photo's width and height, hairline to chin.
+  // `still` true: the words come back at the end as a silent card, standing whole on a photo that does not move, with no rise and no word by word.
   // events: mark (none: the card comes up with its quotation mark, and the words start to come in, one by one, as they are spoken).
   const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, as in set_take
   const SAFE = {left: 120, bottom: 420};   // a Short's safe frame, constitution rule 8
@@ -53,6 +54,7 @@
     kit.keepWholeFrame();
     const {width: FRAME_W, height: FRAME_H} = kit.frame();
     const data = timeline.data;
+    const isStill = data.still === true;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     document.documentElement.style.setProperty("--accent", kit.resolveColour("accent", "#e11d2a"));
 
@@ -125,11 +127,13 @@
     const rise = eventList.find((entry) => entry.event.action === "mark") || null;
     const lastSpokenEnd = Math.max(...timeline.animations.map((one) => one.end));
     // the words start once the card stands, so no word is ever below the frame while the card rises
-    const wordsStart = rise ? rise.start + RISE_SECONDS : 0;
+    const wordsStart = rise && !isStill ? rise.start + RISE_SECONDS : 0;
     // The spoken lines that hold the quotation, counted back from the scene's last one: a sentence said before the words is no
     // part of them. A scene whose voice is not made yet has no word counts, and its words share the time from the card's rise.
     let lineList = [];
-    if (timeline.animations.every((one) => one.wordCount !== undefined)) {
+    if (isStill) {
+      lineList = [{start: 0, end: 0, count: wordList.length}];
+    } else if (timeline.animations.every((one) => one.wordCount !== undefined)) {
       let wordsLeft = wordList.length;
       for (const one of [...timeline.animations].reverse()) {
         if (wordsLeft <= 0) break;
@@ -157,19 +161,19 @@
 
     // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {
-      const place = placeAt(baseScale * (1 + PUSH_IN_SHARE * clamp(time / sceneEnd, 0, 1)));
+      const place = placeAt(baseScale * (1 + (isStill ? 0 : PUSH_IN_SHARE) * clamp(time / sceneEnd, 0, 1)));
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, FRAME_W, FRAME_H);
       context.drawImage(image, place.left, place.top, place.width, place.height);
-      const riseShare = rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
-      const isRisen = Boolean(rise) && time >= rise.start;
+      const riseShare = isStill ? 1 : rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
+      const isRisen = isStill || (Boolean(rise) && time >= rise.start);
       card.style.visibility = isRisen ? "visible" : "hidden";
       card.style.transform = `translateY(${(1 - riseShare) * (SAFE.bottom + card.offsetHeight)}px)`;
       // the scene check reads the words' block itself: it is hidden while the card is still on its way up
       wordsBlock.style.visibility = isRisen && time >= wordsStart ? "visible" : "hidden";
       let shownCount = 0;
       wordList.forEach((word, index) => {
-        const share = isRisen ? clamp((time - wordStartList[index]) / WORD_FADE_SECONDS, 0, 1) : 0;
+        const share = isStill ? 1 : isRisen ? clamp((time - wordStartList[index]) / WORD_FADE_SECONDS, 0, 1) : 0;
         word.style.opacity = share.toFixed(3);
         shownCount += share >= 1 ? 1 : 0;
       });

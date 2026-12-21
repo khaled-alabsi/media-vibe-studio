@@ -488,7 +488,8 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   year, thing, number or action), what is on screen while it is spoken, and what changes. Mark every one of these:
   a thing the words name that is not shown; people or things the words count of which only some are shown (two
   daughters, one photo); a picture that shows another person, place or year than the words (a
-  stand-in presented as the real thing); a picture or a word that comes in before the word that names it; a picture
+  stand-in presented as the real thing); a picture that could stand for any such place or thing of anyone (a hospital, a
+  centre's building, a street with nobody in it); a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
   photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice
   says at the same time; a title; a caption that names something the picture does not show or the sentence does not

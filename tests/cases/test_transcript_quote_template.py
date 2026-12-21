@@ -51,16 +51,19 @@ def _write_photo() -> Path:
 def _compile(face: dict,
              words: str,
              animation_list: list[dict] | None = None,
-             mark_share: float = 0.0) -> tuple[dict | None, ValidationReport]:
+             mark_share: float = 0.0,
+             is_still: bool = False) -> tuple[dict | None, ValidationReport]:
     """Compile a tall `transcript_quote` scene of `animation_list` (two sentences with no voice yet when left out), with
-    `mark` at `mark_share` of the first."""
+    `mark` at `mark_share` of the first, as the silent still card of the ending when `is_still`."""
 
     if animation_list is None:
         animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number} for number in (1, 2)]
     mark_event = {"action": "mark", "targets": [], "at": mark_share}
     spec_animation_list = [{"animation": one["index"], "events": [mark_event] if one["index"] == 1 else []} for one in animation_list]
-    spec = {"template": "transcript_quote", "header": "", "web_data": {"src": "resource:photo.png", "face": face, "words": words},
-            "animations": spec_animation_list}
+    web_data = {"src": "resource:photo.png", "face": face, "words": words}
+    if is_still:
+        web_data["still"] = True
+    spec = {"template": "transcript_quote", "header": "", "web_data": web_data, "animations": spec_animation_list}
     plan = ScenePlanRequest(template="transcript_quote", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo())
     scene = {"slug": "s01-quote", "duration": animation_list[-1]["end"] + 0.6, "animations": animation_list}
 
@@ -71,10 +74,11 @@ def _read_pages(face: dict,
                 words: str,
                 time_list: list[float],
                 animation_list: list[dict] | None = None,
-                mark_share: float = 0.0) -> list[dict]:
+                mark_share: float = 0.0,
+                is_still: bool = False) -> list[dict]:
     """Open the page on a scene with `face` and `words`, seek to each of `time_list` and give me what it drew, or the page's error."""
 
-    timeline, report = _compile(face=face, words=words, animation_list=animation_list, mark_share=mark_share)
+    timeline, report = _compile(face=face, words=words, animation_list=animation_list, mark_share=mark_share, is_still=is_still)
     harness.check("the scene compiles", report.ok and timeline is not None, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
@@ -98,7 +102,7 @@ def test_the_contract_and_example_hold_together_every_tool_list_knows_it_and_the
     harness.check("the page has a branch for each action", all(f"{action}:" in page_text for action in contract.actions), str(contract.actions))
     field_list = sorted(contract.data_schema["properties"])
     harness.check("the data holds the photo, the face and the person's words, and no source label",
-                  field_list == ["face", "src", "words"], str(field_list))
+                  field_list == ["face", "src", "still", "words"], str(field_list))
     harness.check("the contract tells the scene designer to read the face box off the photo", "photo" in contract.design_notes[0],
                   str(contract.design_notes))
     harness.check("the assembly burns no subtitles over this tool's scenes", "transcript_quote" in finalize_run_node.WORD_WRITING_TEMPLATES)
@@ -155,6 +159,19 @@ def test_no_word_comes_in_before_the_voice_says_it_nor_in_the_pause_between_two_
     wrong = _read_pages(face=FACE, words=WORDS, time_list=[9.1], animation_list=animation_list, mark_share=0.95)[0]
     harness.check("words that are not the ones spoken are refused, and the refusal says to write them as the voice says them",
                   "exactly as the voice says it" in wrong.get("error", ""), str(wrong)[:400])
+
+
+def test_the_still_card_of_the_ending_stands_whole_from_the_first_moment_and_the_photo_does_not_move_defect():
+    # Defect: the owner asked for the quotation to come back at the end as a very short card with no animation on the
+    # opening's photo, and the card could only rise and write its words one by one. Fix: `still` shows the card and
+    # every word from the first moment, with no rise and no push in.
+    first, last = _read_pages(face=FACE, words=WORDS, time_list=[0.0, 2.9], animation_list=[{"index": 1, "start": 0.0, "end": 3.0}],
+                              is_still=True)
+    first_state = first["value"]["state"]
+    harness.check("at the first moment the card stands and every word is in", first["value"]["isCardShown"]
+                  and first_state["shownCount"] == first_state["wordCount"], str(first_state))
+    harness.check("the card and the photo stay where they were to the end", last["value"]["card"] == first["value"]["card"]
+                  and last["value"]["state"]["scaleNow"] == first_state["scaleNow"], str(last["value"])[:400])
 
 
 def test_a_quote_too_long_for_the_room_under_the_chin_is_refused_by_name():

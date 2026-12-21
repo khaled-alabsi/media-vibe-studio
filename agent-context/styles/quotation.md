@@ -32,9 +32,11 @@ Every video of this style:
 - Is told by one narrator voice over photos; no host on screen. The person's own recordings may play between the
   narrator's lines.
 - Is a tall YouTube Short of about 170 seconds, never 180 or more, in English.
-- Shows and says the quotation once, at the start. The end says in one or two sentences that this is why the person said
-  it, then asks one question to the viewer. The owner: "I don't want the quotation to be repeated at the end ... we just
-  say that this is why he said this quotation. That's enough. We don't need to show it again."
+- Says the quotation once, at the start. The end says in one or two sentences that this is why the person said it, then
+  shows the words once more as a very short still card on the opening's photo, with no voice and no animation, then asks
+  one question to the viewer. The owner first: "I don't want the quotation to be repeated at the end ... we just say that
+  this is why he said this quotation", then: "I think we should show the quotation again at the end but without
+  animation, very short, just the same image that we used as the opening."
 
 A character of a film, a series or a book may be the one who said them: the words are a line of the work, and the
 story is how the line came to be (who wrote it, who said it first, what changed on the day). A line of a work is
@@ -46,6 +48,14 @@ Anti-patterns, never in any video of this style:
   this person when you said he was the son of fisherman."
 - **Never a well-known quotation when a new one exists.** A quotation every quotation site lists is taken only when the
   quote hunt found no other words worth quoting.
+- **Never a quotation that only reports an event.** Words that say what happened to someone, with no belief, wish or
+  lesson of the person's own, are no quotation, however moving the event. Cover the name and ask what the speaker
+  thinks: when there is no answer, the video has the wrong words.
+- **Never a quotation whose meaning is told later.** The viewer understands the opening words alone; a reveal at the
+  end of the video (the person was ill too) never supplies what the words lack.
+- **Never a story, a "this is why" or a closing question about something the opening words do not say.** The thread
+  runs from what the words say, through the story, back to the same thing: a story of the person's secret under words
+  about two sick children, ending on "would you keep an illness secret?", leaves each part meaning nothing to the next.
 
 ## The parts of the video (replaces)
 
@@ -74,8 +84,11 @@ Anti-patterns, never in any video of this style:
      relationship."
   6. **Why the words were said** (about 8 seconds): one or two sentences that say this is why the person said the words,
      over a photo not used before (`year_ruler`, running from the story's last year to the year of the words), never the quotation
-     again, spoken or on a card. Then the question to the viewer in its own last scene, as the concept's
-     ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question alone.
+     again in the narrator's voice. Then the words once more (about 3 seconds): `transcript_quote` with `still` true, the
+     same `src`, `face` and `words` as part 1, one animation with `words` "", `seconds` 3 and `mark` at 0; the card stands
+     whole from the first moment and nothing moves. Then the question to the viewer in its own last scene, as the
+     concept's ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question
+     alone.
 - Each scene says its year and place when the story moves in time.
 
 ## Quote hunt
@@ -95,7 +108,12 @@ and its notes and media go where that file says. Then:
 3. **Judge each candidate.** Does a viewer who knows nothing of the person understand what it means, from the words
    alone, with no question or talk around it? A line that answers a question ("Going too slow", to "Liberation from
    what?") or a riddle the video has to explain is refused: the owner called such a pick "meaningless". Does it say a
-   belief, a wish, a lesson or a turning point (constitution rule 43, never a verdict on somebody)? Is there a story behind it the research can tell: when, where, to whom, what led to it, what
+   belief, a wish, a lesson or a turning point (constitution rule 43, never a verdict on somebody)? Words that only
+   report an event (who died, what happened, whom the person met) say none of these, and are refused. Write in one
+   sentence what the person thinks, wants or has learned, from the cut words alone; when you cannot, refuse them. A
+   name of someone the viewer does not know (two children, a doctor) in the words needs the point beside it in the
+   same cut. The owner, of a quotation that named two sick boys and ended on the actor knowing they were dying: "the
+   script is shitty. All the script is meaningless. The quotation is meaningless." Is there a story behind it the research can tell: when, where, to whom, what led to it, what
    came of it? Does it open a door into the person's character? Is there a free recording of the person saying it?
 4. **Pick one quotation and two reserves**, each with the reasons, and write them first in the quote note: the words,
    the source with its place in it, the count of quotation sites, the story in a few sentences, and the recording's
@@ -108,7 +126,29 @@ and its notes and media go where that file says. Then:
    times and a second video's choice was sent too: "Stop asking. Work."
 
 Never change the person's words to make them shorter or clearer: a cut is marked with "...", and a quotation over
-about 25 words is cut to its strongest sentence.
+about 25 words is cut to its strongest sentence. The strongest sentence is the one that holds the point (what the
+person believed, wished or felt), never the setup in front of it: a cut that keeps the first words of a passage and
+drops the sentence the passage leads to, with "..." between, is the fault. Cut from the end of the passage backwards
+(the point first, then only as much setup as the viewer needs to follow it), and write the full passage beside the
+cut in the quote note.
+
+A bad example and a good example of one passage, from a video on an actor who spoke of two boys with terminal cancer
+who wrote to him while his film was made (the passage, about 95 words: "There are two little kids, Ian and Taylor, who
+recently passed from cancer. And throughout our filming, I was communicating with them, knowing that they were both
+terminal. And what they said to me ... they're trying to hold on until this movie comes. ... I realize that they
+anticipated something great."):
+
+- ❌ **Bad:** "There are two little kids, Ian and Taylor, who recently passed from cancer. ... I was communicating with
+  them, knowing that they were both terminal." It is the setup alone: two strangers' names and an event. A viewer cannot
+  say what the actor thinks or wants, the meaning was left to a reveal at the end of the video, and every part built on
+  it (a story of his secret, a question about keeping an illness secret) led away from the words. The owner: "the script
+  is shitty. All the script is meaningless. The quotation is meaningless."
+- ✅ **Good:** "They're trying to hold on until this movie comes. ... I realize that they anticipated something great."
+  It holds the wish of the boys and what he took from it. A viewer understands a belief from the words alone, the
+  story that follows is who they were and what the film was to them, and the question at the end is about holding on.
+
+Before you keep a cut, say aloud what the person thinks, wants or has learned in it, in one sentence with no name from
+outside the card; when the sentence is only what happened, take the sentence the passage leads to.
 
 ## Timeline research
 
@@ -168,8 +208,15 @@ about 25 words is cut to its strongest sentence.
 
 ## Scene review
 
-- Refuse as `major` a quotation said or shown a second time after the opening, and an ending that does not say why the
-  person said it.
+- Refuse as `major` a quotation said a second time after the opening, a quotation card after the opening that is not the
+  silent `still` card of the ending (the build refuses it too), and an ending that does not say why the person said it.
+- Refuse as `major` an opening quotation that holds no belief, wish, lesson or turning point of the person, or whose
+  point the cut left out, and a closing question or a "this is why" that is about something the words do not say:
+  write in one sentence what the person thinks, from the card's words alone, then the thread from the words to the
+  question, and refuse the video when either has nothing to say.
+- Refuse as `major` a picture that could stand for the story's thing in anyone's story: a hospital, a centre's building or
+  a street with nothing of this person in it. The owner, of a building photo standing for a cancer centre: "It looks very
+  generic and random, I don't want it." Show the person's own photo there instead.
 - Refuse as `major` a story of part 5 whose spoken words do not say what it has to do with the quotation: write that link
   in one sentence from the words alone, and refuse the scene when you cannot.
 - Refuse as `major` an opening whose quotation a viewer cannot read on the picture itself: look at the

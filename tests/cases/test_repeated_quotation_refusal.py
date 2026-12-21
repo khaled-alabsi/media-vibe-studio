@@ -45,6 +45,25 @@ def test_a_quotation_shown_or_said_again_at_the_end_is_refused_defect():
                   len(voice_list) == 1 and "'s08-again'" in voice_list[0], str(voice_list))
 
 
+def test_the_words_come_back_once_at_the_end_as_a_silent_still_card_defect():
+    # The defect: the owner first asked for no repeat at the end, then asked for the quotation to come back at the end
+    # as a very short card with no animation on the opening's photo. The fix: a `still` card of the opening's own words
+    # passes when nothing is spoken over it, and is refused when its words are other words or the narrator says them.
+    still_scene = _build_scene(scene_id="s08b-words-again", template="transcript_quote", card_words=QUOTE, word_list=[""])
+    still_scene["data"]["still"] = True
+    harness.check("a silent still card of the opening's words passes", _list_refusals(still_scene) == [],
+                  str(_list_refusals(still_scene)))
+    spoken_scene = _build_scene(scene_id="s08b-words-again", template="transcript_quote", card_words=QUOTE,
+                                word_list=["\"'It is too late for me. Tell the others.'\""])
+    spoken_scene["data"]["still"] = True
+    harness.check("a still card the narrator speaks over is refused", len(_list_refusals(spoken_scene)) == 1,
+                  str(_list_refusals(spoken_scene)))
+    other_scene = _build_scene(scene_id="s08b-words-again", template="transcript_quote", card_words="Try to make her laugh.",
+                               word_list=[""])
+    other_scene["data"]["still"] = True
+    harness.check("a still card with other words is refused", len(_list_refusals(other_scene)) == 1, str(_list_refusals(other_scene)))
+
+
 def test_other_words_after_the_opening_pass():
     why_list = _list_refusals(_build_scene(scene_id="s08-why", template="set_take",
                                            word_list=["This is why he said those words.", "He did it for her."]))
