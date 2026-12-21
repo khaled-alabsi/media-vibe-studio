@@ -50,7 +50,7 @@
   const PRINT_SECONDS = 0.4;               // a block of words comes in in this long
   const WORD_SLIDE_PX = 50;
   const SHOT_CHANGE_SECONDS = 0.3;         // one stage photo gives way to the next in this long
-  const DRIFT_SHARE = 0.05;                // the image is this much larger at the scene's end than at its start
+  const DRIFT_SHARE = 0.15;                // the portrait is this much larger at the scene's end than at its start: a rule check read 5% over 17 s as one picture held (rule 18)
   const WINDOW_ZOOM = 1.25;                // a stage photo is drawn this much larger than the window needs, so the camera has room to travel
   const SHOT_PUSH_IN_SHARE = 0.06;         // the window's camera pushes in this much over one stage photo
   const WORD_SIZE_PX = {song: {most: 56, least: 36}, name: {most: 46, least: 34}};
@@ -100,11 +100,14 @@
                                                          middleX: face.x + face.w / 2, middleY: 0.5, areaWidth: FRAME_W, areaHeight: FRAME_H});
 
     // 2. The bar stands under the chin and ends where the safe frame ends; a photo whose chin is too low for it is refused.
+    // The chin is checked where the push starts and where it ends, since the push can carry it lower.
     const restPlace = placeAt(baseScale);
     const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
+    const endPlace = placeAt(baseScale * (1 + DRIFT_SHARE));
+    const endChinY = endPlace.top + (face.y + face.h) * endPlace.height;
     const barTop = FRAME_H - SAFE.bottom - BAR_HEIGHT_PX;
-    if (chinY + CHIN_GAP_PX > barTop) {
-      throw new Error(`${data.src}: the chin stands at row ${Math.round(chinY)}, and the bar starts at row ${barTop}; choose a portrait with the face higher in the picture`);
+    if (Math.max(chinY, endChinY) + CHIN_GAP_PX > barTop) {
+      throw new Error(`${data.src}: the chin stands at row ${Math.round(Math.max(chinY, endChinY))}, and the bar starts at row ${barTop}; choose a portrait with the face higher in the picture`);
     }
     const bar = document.getElementById("bar");
     Object.assign(bar.style, {top: `${barTop}px`, height: `${BAR_HEIGHT_PX}px`, padding: `0 ${SAFE.side}px`, gap: `${WINDOW_GAP_PX}px`});
@@ -169,7 +172,8 @@
 
     // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {
-      const place = placeAt(baseScale * (1 + DRIFT_SHARE * clamp(time / sceneEnd, 0, 1)));
+      const portraitScale = baseScale * (1 + DRIFT_SHARE * clamp(time / sceneEnd, 0, 1));
+      const place = placeAt(portraitScale);
       Object.assign(photo.style, {backgroundSize: `${place.width}px ${place.height}px`, backgroundPosition: `${place.left}px ${place.top}px`});
       const barShare = barIn ? smoothstep((time - barIn.start) / BAR_IN_SECONDS) : 0;
       bar.style.transform = `translateX(${-(1 - barShare) * FRAME_W}px)`;
@@ -190,7 +194,7 @@
           line.style.transform = line === mark ? `scale(${shown})` : `translateX(${(1 - shown) * WORD_SLIDE_PX}px)`;
         }
       }
-      window.stageBarState = {time, barShare, chinY, bar: {top: barTop, height: BAR_HEIGHT_PX}, shotNumber: number + 1, frame: {width: FRAME_W, height: FRAME_H},
+      window.stageBarState = {time, barShare, chinY, endChinY, portraitScale, bar: {top: barTop, height: BAR_HEIGHT_PX}, shotNumber: number + 1, frame: {width: FRAME_W, height: FRAME_H},
                               window: {width: canvas.width, height: canvas.height, pushIn: SHOT_PUSH_IN_SHARE},
                               shots: shotList.map((shot) => ({from: shot.from, to: shot.to, scale: shot.scale,
                                                               width: shot.image.naturalWidth, height: shot.image.naturalHeight}))};

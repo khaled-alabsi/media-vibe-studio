@@ -91,6 +91,17 @@ def test_the_bar_comes_in_under_the_chin_and_the_words_show_only_from_their_own_
     harness.check("the name shows after its own print", after_name["nameShown"] == 1, str(after_name["nameShown"]))
 
 
+def test_the_portrait_pushes_in_plainly_over_the_scene_and_keeps_its_chin_above_the_bar_defect():
+    # Defect: a singer's opening grew its portrait only 5% over 17 s, and the rule check read it as one picture held unchanged
+    # (constitution rule 18; the concept: the opening face moves in every animation). Fix: the portrait pushes in by
+    # DRIFT_SHARE (15%) over the scene, and the chin is checked against the bar at the push's end as well as at its start.
+    first, last = _read_pages(time_list=[0.0, 8.4])
+    growth = last["portraitScale"] / first["portraitScale"]
+    harness.check("the portrait is at least 15% larger at the scene's end", growth >= 1.15 - 1e-6, f"grew {growth:.3f} times")
+    harness.check("at the push's end the chin still stands above the bar", last["endChinY"] < last["bar"]["top"],
+                  f"chin {last['endChinY']}, bar {last['bar']}")
+
+
 STAGE_FACE = {"x": 0.55, "y": 0.62, "w": 0.2, "h": 0.3}             # a large face low on the stage photo, below the move's points
 
 
