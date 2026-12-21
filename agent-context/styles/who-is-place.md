@@ -425,7 +425,11 @@ Anti-patterns, never in any video of this style:
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
 - A `screen_recording` scene of this style sets `film_under_captions` to true, so the place's film fills the frame down
   to its bottom with the captions on it; without it the tool keeps a solid strip under the film for the captions, which
-  reads as a black band under the clip (an Aral Sea draft).
+  reads as a black band under the clip (an Aral Sea draft). Give every clip of `screen_recording` and `footage_mix` its
+  `clip_end`, the last of the seconds the research marked worth using, and check that `clip_start` plus the scene's
+  seconds times `speed` stays inside it: a film from space that starts its years over in its last seconds showed the
+  full sea of another year under "the small northern sea came back" (an Aral Sea draft), and the build now refuses a
+  clip played past its `clip_end`.
 - A picture from space or a map that a source annotated (drawn outlines, red rings, arrows, words such as "Land
   Bridge" or "laboratory") shows words and marks the voice never says (constitution rule 3), and a camera move carries
   them to the frame's edge (rule 8). Before you plan it, look for drawn marks on it: cut a copy without them, or remove
