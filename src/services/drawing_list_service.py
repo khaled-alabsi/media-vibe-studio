@@ -2,7 +2,8 @@
 the list a worker writes by the picture protocol, one picture at a time, each saved under its own name.
 
 The list is a JSON file: `ref_dir` (the folder of the reference photos), one look sentence per look as `<look>_look`
-(`"strip_look": "..."`), and `jobs`, each with `id`, `look`, `ref` (a photo in `ref_dir`), `seed` and `prompt`.
+(`"strip_look": "..."`), and `jobs`, each with `id`, `look`, `ref` (a photo in `ref_dir`; left out when the picture shows
+no person: it is then drawn from its words alone, `POST /v1/images/generations`), `seed` and `prompt`.
 """
 
 from __future__ import annotations
@@ -14,10 +15,12 @@ from models.drawing_job import DrawingJobSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
+from services import image_wire_service
 from services import model_endpoint_client
 
 EDITS_PATH = "images/edits"                                   # where a model server draws from reference pictures, under `/v1`
-MODELS_PATH = "models"                                        # what a model server answers when it is up, under `/v1`
+GENERATIONS_PATH = "images/generations"                       # where it draws from words alone, under `/v1`
+MODELS_PATH = "models"                                      # what a model server answers when it is up, under `/v1`
 REFERENCE_FIELD = "image[]"                                   # OpenAI's name for a reference picture of an edits form
 # the media type each photo ending is sent as; a reference photo of another kind is refused by name
 MEDIA_TYPE_BY_SUFFIX = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
@@ -34,11 +37,13 @@ def _read_job(job: dict,
         raise ValueError(f"a drawing in the list has no id or no prompt: {str(job)[:120]}")
     if not list_dict.get(look_key):
         raise ValueError(f"drawing {job_id!r} names the look {job.get('look')!r}, and the list has no {look_key!r}")
-    reference_path = reference_dir / job.get("ref", "")
-    if not job.get("ref") or not reference_path.is_file():
-        raise ValueError(f"drawing {job_id!r}: its reference photo {reference_path} is not there")
-    if reference_path.suffix.lower() not in MEDIA_TYPE_BY_SUFFIX:
-        raise ValueError(f"drawing {job_id!r}: its reference photo {reference_path.name} is no PNG, JPEG or WebP")
+    reference_path = None                                     # a drawing with no person in it names no reference photo
+    if job.get("ref"):
+        reference_path = reference_dir / job["ref"]
+        if not reference_path.is_file():
+            raise ValueError(f"drawing {job_id!r}: its reference photo {reference_path} is not there")
+        if reference_path.suffix.lower() not in MEDIA_TYPE_BY_SUFFIX:
+            raise ValueError(f"drawing {job_id!r}: its reference photo {reference_path.name} is no PNG, JPEG or WebP")
 
     return DrawingJobSpec(job_id=job_id, prompt=job["prompt"], look_sentence=list_dict[look_key],
                           reference_path=reference_path, seed=int(job.get("seed", 0)))
@@ -49,7 +54,8 @@ def load_drawing_jobs(list_path: Path) -> list[DrawingJobSpec]:
 
     list_dict = json.loads(list_path.read_text(encoding="utf-8-sig"))
     reference_dir = Path(list_dict.get("ref_dir", ""))
-    if not reference_dir.is_dir():
+    has_reference = any(job.get("ref") for job in list_dict.get("jobs", []))
+    if has_reference and not reference_dir.is_dir():
         raise ValueError(f"the list's ref_dir {reference_dir} is no folder")
     job_list = [_read_job(job=job, list_dict=list_dict, reference_dir=reference_dir) for job in list_dict.get("jobs", [])]
 
@@ -67,6 +73,29 @@ def is_server_up(endpoint: ModelEndpointSpec) -> bool:
     return True
 
 
+def _ask_for_picture(endpoint: ModelEndpointSpec,
+                     job: DrawingJobSpec,
+                     path: str,
+                     model_name: str,
+                     size: str) -> dict:
+    """Give me the server's answer for one drawing: from its reference photo when it has one, else from its words."""
+
+    if job.reference_path is None:
+        body = {"model": model_name, "prompt": job.build_full_prompt(), "size": size, "n": 1,
+                "response_format": image_wire_service.RESPONSE_FORMAT}
+        if job.seed > 0:
+            body["seed"] = job.seed                           # the server takes a seed above zero, or none
+
+        return model_endpoint_client.send_json(endpoint=endpoint, path=path, body=body)
+
+    reference = MultipartFileSpec(file_name=job.reference_path.name, content=job.reference_path.read_bytes(),
+                                  media_type=MEDIA_TYPE_BY_SUFFIX[job.reference_path.suffix.lower()])
+    field_dict = {"model": model_name, "prompt": job.build_full_prompt(), "size": size, "seed": str(job.seed)}
+
+    return model_endpoint_client.send_multipart(endpoint=endpoint, path=path, field_dict=field_dict,
+                                                file_dict={REFERENCE_FIELD: reference})
+
+
 def draw_job(endpoint: ModelEndpointSpec,
              job: DrawingJobSpec,
              picture_path: Path,
@@ -74,13 +103,10 @@ def draw_job(endpoint: ModelEndpointSpec,
              size: str) -> None:
     """Draw one picture of the list and save it at `picture_path`; ModelEndpointError when the server cannot."""
 
-    reference = MultipartFileSpec(file_name=job.reference_path.name, content=job.reference_path.read_bytes(),
-                                  media_type=MEDIA_TYPE_BY_SUFFIX[job.reference_path.suffix.lower()])
-    field_dict = {"model": model_name, "prompt": job.build_full_prompt(), "size": size, "seed": str(job.seed)}
-    answer = model_endpoint_client.send_multipart(endpoint=endpoint, path=EDITS_PATH, field_dict=field_dict,
-                                                  file_dict={REFERENCE_FIELD: reference})
-    item = model_endpoint_client.read_first_data_item(endpoint=endpoint, path=EDITS_PATH, answer=answer)
-    picture_bytes = model_endpoint_client.read_base64_field(endpoint=endpoint, path=EDITS_PATH, answer=item,
-                                                            field="b64_json")
+    path = GENERATIONS_PATH if job.reference_path is None else EDITS_PATH
+    answer = _ask_for_picture(endpoint=endpoint, job=job, path=path, model_name=model_name, size=size)
+    item = model_endpoint_client.read_first_data_item(endpoint=endpoint, path=path, answer=answer)
+    picture_bytes = model_endpoint_client.read_base64_field(endpoint=endpoint, path=path, answer=item,
+                                                            field=image_wire_service.RESPONSE_FORMAT)
     picture_path.parent.mkdir(parents=True, exist_ok=True)
     picture_path.write_bytes(picture_bytes)

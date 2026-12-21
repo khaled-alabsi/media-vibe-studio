@@ -133,6 +133,26 @@ def test_a_drawings_words_open_with_the_videos_look_defect():
                   str(job_list))
 
 
+def test_a_drawing_with_no_person_is_drawn_without_a_reference_photo_defect():
+    # Defect: every drawing of a list had to name a reference photo, so a drawing of things alone (a song page on a
+    # piano) was refused, and with it every other drawing of the list.
+    # Fix: a drawing that names no reference photo is drawn from its words alone.
+    with tempfile.TemporaryDirectory() as folder, _serve_stand_in() as server_url:
+        list_path = Path(folder) / "draw-jobs.json"
+        list_path.write_text(json.dumps({"strip_look": LOOK,
+                                         "jobs": [{"id": "song-page", "look": "strip", "seed": 9,
+                                                   "prompt": "A page of music on a piano."}]}), encoding="utf-8")
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            exit_code = draw_command.cmd_draw(_parse(str(list_path), "--size", "768x1344", "--server", server_url))
+        harness.check("the picture is drawn", exit_code == 0 and (Path(folder) / "drawings" / "song-page.png").is_file(),
+                      printed.getvalue())
+        body = json.loads(_StandInHandler.body_list[0]) if _StandInHandler.body_list else {}
+        harness.check("the model gets the look, the words, the size and the seed",
+                      (body.get("prompt"), body.get("size"), body.get("seed"), body.get("model"))
+                      == (f"{LOOK} A page of music on a piano.", "768x1344", 9, "klein"), str(body))
+
+
 def test_a_drawing_whose_reference_photo_is_missing_is_refused_by_name():
     with tempfile.TemporaryDirectory() as folder:
         list_path = _write_list(folder=Path(folder))

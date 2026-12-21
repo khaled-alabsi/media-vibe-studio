@@ -12,7 +12,7 @@ class DrawingJobSpec:
     job_id: str                                               # the picture's name; its file is `<job_id><suffix>.png`
     prompt: str                                               # the third pass of its words (the picture protocol's part 3)
     look_sentence: str                                        # the video's look, said first in every prompt (part 2)
-    reference_path: Path                                      # the free photo of the person the drawing keeps (part 4)
+    reference_path: Path | None                               # the free photo of the person the drawing keeps (part 4); None: no person
     seed: int                                                 # the same seed and words draw the same picture
 
     def build_full_prompt(self) -> str:
