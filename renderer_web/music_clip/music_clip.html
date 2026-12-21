@@ -1565,8 +1565,10 @@
           uv.x += glitch * 0.04 * (noise(vec2(band, floor(time * 20.0))) - 0.5);
           vec3 color = texture2D(map, uv).rgb * tint * brightness;
           // dark beyond her head and hair (the clip's face fills its middle), so a made-up room behind her goes black
-          float fromFace = length((vUv - vec2(0.5, 0.52)) * vec2(1.0, 0.85));
-          color *= 1.0 - vignette * smoothstep(0.3, 0.46, fromFace);
+          // an upright oval round her head and hair: a round rim that began at 0.3 of the picture still showed a lit room
+          // with a framed picture close beside her hair
+          float fromFace = length((vUv - vec2(0.5, 0.5)) / vec2(0.26, 0.46));
+          color *= 1.0 - vignette * smoothstep(0.85, 1.1, fromFace);
           // a screen's fine moving grain hides her face's details; scan lines, even fine ones, were lines across her face
           color *= 1.0 - scan * 0.3 * noise(floor(gl_FragCoord.xy) + floor(time * 24.0));
           color += glitch * 0.25 * vec3(noise(uv * 300.0 + time));
@@ -2181,7 +2183,7 @@
         tv.add(box);
         const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 0.95,
                                      {feather: 0.06, scan: 1, tint: tintList[(row + column) % tintList.length],
-                                      vignette: 1});
+                                      vignette: 0.6});   // a full dark rim on all 28 screens left the wall mostly black
         face.scale.y = 0.85 / face.userData.height;
         face.scale.x = 1.0;
         face.position.z = 0.46;
@@ -2297,16 +2299,20 @@
     train.add(sill);
     const singerHalfWidth = 1.05 / 2;
     const featherWidth = 0.08 * 1.05;
-    const jambX = singerHalfWidth - featherWidth / 2 + 0.01;
+    // each post reaches well inside her picture's side edge: posts that stood just outside it left a strip of window
+    // between them and the hard side edges of her body
+    const jambWidth = featherWidth + 0.08;
+    const jambX = singerHalfWidth - jambWidth / 2 + 0.03;
     [-1, 1].forEach((side) => {
-      const jamb = new THREE.Mesh(new THREE.BoxGeometry(featherWidth + 0.05, 1.12, 0.08), steel);
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(jambWidth, 1.12, 0.08), steel);
       jamb.position.set(side * jambX, 6.55, 1.36);
       train.add(jamb);
     });
     // a lit edge along the sill and up the posts, so the frame reads as a window in front of her: in the carriage's own
     // steel it read as a hole, and her sweater as a picture cut flat inside it
     const sillTop = 6.55 - 0.525 + 0.12 + 0.15;
-    const frameEdge = [[-jambX, sillTop, jambX, sillTop], [-jambX, sillTop, -jambX, 7.05], [jambX, sillTop, jambX, 7.05]];
+    const edgeX = jambX - jambWidth / 2;          // the lit edge runs along each post's inner side, next to her
+    const frameEdge = [[-edgeX, sillTop, edgeX, sillTop], [-edgeX, sillTop, -edgeX, 7.05], [edgeX, sillTop, edgeX, 7.05]];
     frameEdge.forEach(([x0, y0, x1, y1]) => {
       train.add(makeNeonTube(new THREE.Vector3(x0, y0, 1.41), new THREE.Vector3(x1, y1, 1.41), 0.018, CYAN));
     });
@@ -2563,6 +2569,16 @@
     beam.rotation.x = -Math.PI / 2;
     beam.position.y = 0.31;
     scene.add(beam);
+    // two thin light lines rise from the projector's rim up the sides of her body to her shoulders, so the side edges of
+    // her picture read as the edges of a projected column of light: without them her torso was a slab with hard sides
+    const singerHalfWidth = 1.5 / 2;
+    const shoulderY = 0.12 + singer.userData.height * 0.5;
+    const edgeLineList = [-1, 1].map((side) => {
+      const line = makeNeonTube(new THREE.Vector3(side * (singerHalfWidth - 0.03), 0.31, 0.04),
+                                new THREE.Vector3(side * (singerHalfWidth - 0.03), shoulderY, 0.04), 0.02, CYAN);
+      scene.add(line);
+      return line;
+    });
     const glow = new THREE.PointLight(CYAN, 12, 6);
     glow.position.set(0, 1.0, 0.8);
     scene.add(glow);
@@ -2582,6 +2598,7 @@
       singer.material.uniforms.time.value = local;
       singer.material.uniforms.glitch.value = beat.isStrong ? 0.6 * beat.pulse : 0;
       beam.material.opacity = 0.5 + 0.4 * beat.pulse;
+      edgeLineList.forEach((line) => { line.userData.glow.material.opacity = 0.35 + 0.35 * beat.pulse; });
       disc.material.opacity = 0.6 + 0.3 * beat.pulse;
       glow.intensity = 10 + 6 * beat.pulse;
       const turn = -0.45 + smoothStep(local / length) * 0.9;
