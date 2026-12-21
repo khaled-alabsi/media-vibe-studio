@@ -57,7 +57,7 @@
         "additionalProperties": false,
         "required": ["name", "lat", "lon"],
         "hint": "Yaoundé, the capital, for a lake 315 km away",
-        "description": "a city the viewer knows near the place, shown at the `city` step as a dot with its name, joined to the place by a dashed line; it must be at least about 50 km away, or it cannot stand apart from the place's marker on the earth",
+        "description": "a city the viewer knows near the place, shown at the `city` step as a dot with its name, joined to the place by a dashed line; it must be at least about 220 km away in a straight line, or it cannot stand apart from the place's marker on the earth before the earth's picture would blur (a city 97 km away stood 40 px from the marker, and 90 px are needed)",
         "properties": {
           "name": {"title": "The city's name", "type": "string", "minLength": 1, "maxLength": 28},
           "lat": {"title": "Latitude", "type": "number", "minimum": -85, "maximum": 85},

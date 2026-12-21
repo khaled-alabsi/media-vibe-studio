@@ -368,8 +368,10 @@ Anti-patterns, never in any video of this style:
     place with no free clip puts its photos into the same `footage`, each with a `move`.
   - **Where it is**, one scene: `place_dive`, one fall from space: the earth turns to the country at the word that
     names it (`country`), the nearest city a viewer knows comes in beside the place with a line to it at the word that
-    names the city (`city`, the scene's `city` with its name, latitude and longitude; a city under about 50 km away is
-    refused, so name a bigger city farther off), the camera falls into the map round the place (`map`), then on through real pictures
+    names the city (`city`, the scene's `city` with its name, latitude and longitude; a city under about 220 km away in a
+    straight line is refused, so name a bigger city farther off, and measure the distance from the two places'
+    coordinates before the words are written: Armero's sources gave Bogotá as 169 km away, its coordinates put it 97 km
+    away, and the fall refused it after the voice), the camera falls into the map round the place (`map`), then on through real pictures
     from space, from the widest to the closest (`zoom`), the place's name comes in at its word (`name`), and a
     photo or the place seen from above closes it (`photo`). The owner, of this fall kept in real pictures:
     "Nice". Every video of this style keeps it. Give each picture from space the width of ground it shows in
