@@ -48,7 +48,8 @@
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels a focus draws one photo pixel over, as in spotlight_photo
   const FOCUS_HEIGHT_SHARE = 0.42;         // a focused part stands this share of the photo area's height, as in spotlight_photo
   const FOCUS_SECONDS = 1.2;               // the camera's move in on a focus box takes this long, as spotlight_photo's focus
-  const FOCUS_MIN_ZOOM = 1.15;             // a focus that cannot come at least this much closer shows no change a viewer sees
+  const REST_MIDDLE = {x: 0.5, y: 0.4};    // the point of a photo the camera rests on before a focus, as shares of the photo; moved only to keep a face whole
+  const FOCUS_MIN_ZOOM = 1.15;          // a focus that cannot come at least this much closer shows no change a viewer sees
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const smoothstep = (value) => {
@@ -125,7 +126,16 @@
       image.src = toPictureUrl(frame.src);
       await image.decode();
       const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, areaHeight, frame.src);
-      frameList.push({...frame, image, baseScale, edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity, focusAt: Infinity, focusZoom: 1});
+      // the faces the program found on this photo (`photo_faces`: [{src, faces: [{x, y, w, h}]}], shares of the photo): the
+      // photo's resting place keeps each one whole, with room for hair and chin, so a face near a tall photo's top never lies
+      // under the band (constitution rule 12)
+      const faceEntry = (data.photo_faces || []).find((one) => one.src === frame.src);
+      const shownAt = (scale) => ({x: Math.min(1, FRAME_W / (image.naturalWidth * scale)), y: Math.min(1, areaHeight / (image.naturalHeight * scale))});
+      const held = PhotoCameraKit.holdFacesWhole({toolName: "year_ruler", photoName: `the photo of ${frame.id}`, move: {from: REST_MIDDLE, to: REST_MIDDLE},
+                                                  faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(baseScale),
+                                                  closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))});
+      frameList.push({...frame, image, baseScale, restMiddle: held.to, edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity,
+                      focusAt: Infinity, focusZoom: 1});
     }
     const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
     // the first frame is on from the scene's start; each later one comes in at its `show`
@@ -168,8 +178,8 @@
       // after a focus the camera has moved in on the frame's box and rests there
       const closer = smoothstep((time - frame.focusAt) / FOCUS_SECONDS);
       const scale = frame.baseScale * (1 + PUSH_IN_SHARE * share) * mix(1, frame.focusZoom, closer);
-      const middleX = frame.focus ? mix(0.5, frame.focus.x + frame.focus.w / 2, closer) : 0.5;
-      const middleY = frame.focus ? mix(0.4, frame.focus.y + frame.focus.h / 2, closer) : 0.4;
+      const middleX = frame.focus ? mix(frame.restMiddle.x, frame.focus.x + frame.focus.w / 2, closer) : frame.restMiddle.x;
+      const middleY = frame.focus ? mix(frame.restMiddle.y, frame.focus.y + frame.focus.h / 2, closer) : frame.restMiddle.y;
       const place = PhotoCameraKit.placePhoto({photoWidth: frame.image.naturalWidth, photoHeight: frame.image.naturalHeight, scale,
                                                middleX, middleY, areaWidth: FRAME_W, areaHeight});
       context.save();
@@ -178,6 +188,7 @@
       context.clip();
       context.drawImage(frame.image, offsetX + place.left, place.top, place.width, place.height);
       context.restore();
+      frame.drawnPlace = {left: offsetX + place.left, top: place.top, width: place.width, height: place.height};
 
       return scale;
     };
@@ -247,6 +258,7 @@
       window.yearRulerState = {time, frameId: frame.id, frameNumber: number + 1, frameCount: shownList.length, pushed, yearShown: Math.round(yearNow),
                                scaleNow, maxPixelSize: Math.max(MAX_PIXEL_SIZE, frame.baseScale * (1 + PUSH_IN_SHARE)),
                                tab: captioned, band: {top: 0, height: bandHeight}, photoArea: {top: areaTop, height: areaHeight},
+                               photo: frame.drawnPlace,
                                frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.registerText("year", yearElement);

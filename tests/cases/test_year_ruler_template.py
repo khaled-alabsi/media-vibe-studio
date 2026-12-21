@@ -32,6 +32,7 @@ def _write_photos() -> Path:
     folder = Path(tempfile.mkdtemp())
     Image.new(mode="RGB", size=(1200, 1800), color=(150, 120, 90)).save(folder / "early.png")
     Image.new(mode="RGB", size=(2600, 3900), color=(90, 120, 150)).save(folder / "late.png")
+    Image.new(mode="RGB", size=(2000, 4400), color=(60, 60, 60)).save(folder / "tall.png")
 
     return folder
 
@@ -102,6 +103,30 @@ def test_a_focus_moves_the_camera_in_on_the_part_of_a_photo_the_voice_stays_on_d
     for name, state in (("before the focus", before), ("after the focus", after)):
         harness.check(f"{name} the photo is drawn at most 1.25 screen pixels per photo pixel",
                       state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
+
+
+HIGH_FACE = {"x": 0.4, "y": 0.04, "w": 0.2, "h": 0.1}         # a face near the top of the late photo, as in a tall stage photo
+
+
+def test_a_face_near_a_photos_top_is_never_cut_by_the_band_before_a_focus_defect():
+    # Defect: a frame's photo came in with its middle 40% down, so on a tall photo whose face stood near its top the face's
+    # forehead lay under the year band until the focus moved down a second later. Fix: the page reads the faces the program
+    # found and places the photo so each face, with room for its hair and chin, stays whole in the photo area.
+    event_list = [{"action": "caption", "targets": ["early"]}, {"action": "show", "targets": ["late"]},
+                  {"action": "caption", "targets": ["late"]}]
+    case_list = _build_cases(event_list=event_list, time_list=[ANIMATION_SECONDS + 1.5, ANIMATION_SECONDS * 3 - 0.2])
+    for case in case_list:
+        late_frame = case["timeline"]["data"]["frames"][1]
+        # a photo taller than the photo area, so the page must choose how far down to show it
+        late_frame["src"] = late_frame["src"].replace("late.png", "tall.png")
+        case["timeline"]["data"]["photo_faces"] = [{"src": late_frame["src"], "faces": [HIGH_FACE]}]
+    state_list = page_probe.probe(case_list)
+    for state in state_list:
+        harness.check("the page draws the late frame", state is not None and state["frameId"] == "late", str(state))
+        photo = state["photo"]
+        face_top = state["photoArea"]["top"] + photo["top"] + HIGH_FACE["y"] * photo["height"]
+        harness.check(f"at {state['time']:.1f} s the face's top stands under the band, inside the photo area",
+                      face_top >= state["photoArea"]["top"], f"face top {face_top:.0f} px, photo area from {state['photoArea']['top']} px")
 
 
 def test_a_focus_box_too_tall_is_refused_for_its_box_not_for_the_photo_size_defect():
