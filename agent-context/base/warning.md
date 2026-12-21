@@ -151,8 +151,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
   `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
   check its size before you plan it. Never drop a small free photo for it: send it to the model server's photo enlarger
-  first (`curl -F image=@photo.jpg <server>/v1/images/upscale`, 4xNomos8kDAT), which gives it back four times as wide
-  and as tall without blocks, about 30 s a photo on the owner's Mac, and plan the enlarged file. Credit it in the
+  first (`curl -F image=@photo.jpg <server>/v1/images/upscale | jq -r '.data[0].b64_json' | base64 -D -o
+  photo-4x.png`, 4xNomos8kDAT: it answers JSON with the picture in base64, never the picture itself), which gives it
+  back four times as wide and as tall without blocks, about 30 s a photo on the owner's Mac, and plan the enlarged file. Credit it in the
   description: "Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0". The owner, shown a 517 px photo
   enlarged to 2,068 px: "Ok it work".
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of
