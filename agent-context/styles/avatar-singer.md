@@ -156,5 +156,6 @@ starts from them instead of from a hand-made page:
   space included: wider than
   about a fifth of the frame is `major`, and so is a screen showing part of her face at the frame's edge.
 - List the score's rests of 1.5 s or more (and the intro, the instrumental parts and the solo), and look at her mouth
-  every half second in each: it is closed. Never judge it from the voice's loudness, which stays loud in parts with no
-  words.
+  every half second in each: it is closed. A score can run up to about 2 s off the song: first measure how far the
+  heard voice's entries are from the score's, and move the rests by that. Never judge it from the voice's loudness
+  alone, which stays loud in parts with no words.
