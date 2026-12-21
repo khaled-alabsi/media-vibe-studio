@@ -65,7 +65,7 @@
       "hint": "The ruler runs to the event's year and its photo pushes in",
       "targets": "one frame id",
       "target_ids": "frame",
-      "does": "the ruler runs under the needle to the named frame's year while the numerals count to it, the band turns into the colour of the new photo's top edge, and the photo pushes the one before out to the left. Put it on the word that starts the event; the first frame needs none"
+      "does": "the ruler runs under the needle to the named frame's year while the numerals count to it, the band turns into the colour of the new photo's top edge, and the photo pushes the one before out to the left. Put it on the word that starts the event. The first frame's photo is on from the scene's start; a `show` on it brings in its year's numerals at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)"
     },
     "caption": {
       "hint": "The frame's tab slides in",

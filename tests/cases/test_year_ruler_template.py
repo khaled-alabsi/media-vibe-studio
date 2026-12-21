@@ -110,6 +110,21 @@ def test_a_focus_moves_the_camera_in_on_the_part_of_a_photo_the_voice_stays_on_d
                       state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
 
 
+def test_the_first_years_numerals_wait_for_a_show_on_the_first_frame_defect():
+    # Defect: the first frame's year stood in the band from the scene's first moment, though the voice said it 3.7 s later
+    # at the end of the first sentence (constitution rules 3 and 10). Fix: a `show` on the first frame brings its numerals
+    # in at that word; before it the band and the photo show with no year.
+    event_list = [{"action": "caption", "targets": ["early"]}, {"action": "show", "targets": ["early"]},
+                  {"action": "show", "targets": ["late"]}]
+    case_list = _build_cases(event_list=event_list, time_list=[2.0, ANIMATION_SECONDS + 1.5])
+    for case in case_list:
+        case["expression"] = "async () => window.D2V.listShownTexts().map((shown) => shown.text)"
+    before, after = page_probe.probe(case_list)
+    harness.check("the page draws both moments", before is not None and after is not None, f"{before} {after}")
+    harness.check("before the first frame's show the year 1958 is not on screen", "1958" not in before, str(before))
+    harness.check("after the first frame's show the year 1958 is on screen", "1958" in after, str(after))
+
+
 NEXT_BOX = {"x": 0.1, "y": 0.55, "w": 0.3, "h": 0.25}         # a second part of the late photo, down and to the left of FOCUS_BOX
 
 

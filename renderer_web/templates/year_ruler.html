@@ -138,11 +138,15 @@
                       focusStepList: []});
     }
     const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
+    let firstYearAt = 0;                     // when the first frame's numerals come in: its `show`, or the scene's start
     // the first frame is on from the scene's start; each later one comes in at its `show`
     for (const event of timeline.events) {
       const frame = frameById.get(event.targets[0]);
       if (event.action === "show" && frame !== frameList[0]) {
         frame.start = kit.findEventStart(timeline, event);
+      } else if (event.action === "show") {
+        // the first frame is on from the scene's start; a `show` on it brings its year's numerals in at that word
+        firstYearAt = kit.findEventStart(timeline, event);
       } else if (event.action === "caption") {
         frame.captionAt = kit.findEventStart(timeline, event);
       } else if (event.action === "focus") {
@@ -259,6 +263,8 @@
       yearElement.style.color = numeralColour;
       drawRuler(yearNow, numeralColour);
       yearElement.textContent = String(Math.round(yearNow));
+      // a year is never on screen before the voice says it (constitution rules 3 and 10)
+      yearElement.style.visibility = time < firstYearAt ? "hidden" : "visible";
       const captioned = frame.caption && time >= frame.captionAt ? drawTab(frame, time) : null;
       if (!captioned) {
         tabClip.style.opacity = "0";
