@@ -291,7 +291,9 @@
           }
         }
       }
-      return count > 0 && Math.max(...countByKind.values()) / count > 1 - MIN_LAND_SHARE;
+      // one country nearly everywhere, or no sea in view (an inland place on a border: two beige tones and a dashed line)
+      const seaShare = (countByKind.get(-1) || 0) / Math.max(count, 1);
+      return count > 0 && (Math.max(...countByKind.values()) / count > 1 - MIN_LAND_SHARE || seaShare < MIN_LAND_SHARE);
     };
 
     // 2. The steps in the order of their words, and the camera's moves: each move starts at its word and lasts until the next word

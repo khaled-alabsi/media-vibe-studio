@@ -36,6 +36,8 @@ EMPTY_CORNER_SHARE = 0.15               # a tilted scene's black corners: triang
 BIKINI_ATOLL = {"name": "Bikini Atoll", "country": "Marshall Islands", "lat": 11.6018, "lon": 164.9975}   # in open sea
 LAKE_NYOS = {"name": "Lake Nyos", "country": "Cameroon", "lat": 6.441, "lon": 10.298}   # inland, far from any coast
 INLAND_PICTURE_KM = (48, 24, 12)        # the Lake Nyos Short's pictures from space: round the lake 48 km show Cameroon only
+ARAL_SEA = {"name": "Moynaq", "country": "Kazakhstan and Uzbekistan", "lat": 45.0, "lon": 59.6}   # inland, on a border, no coast
+ARAL_PICTURE_KM = (480, 290, 145)       # the Aral Sea Short's pictures from space (the third only fills the list's length)
 SAMPLE_SECONDS = 0.25
 SEA_ONLY_KM_ACROSS = 2000               # round Bikini Atoll the frame holds no land once it shows less ground than this
 MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's photo of empty sea before the first picture
@@ -251,6 +253,23 @@ def test_a_dive_and_a_rise_onto_a_place_deep_in_one_country_never_show_the_flat_
                         and not any(layer["id"] not in ("earth", first) for layer in state["layers"])]
         bare = [round(state["time"], 2) for state in before_first if not any(layer["id"] == "earth" and layer["alpha"] >= 0.999 for layer in state["layers"])]
         harness.check(f"until the first picture is fully up the earth's photo is drawn whole, never faded ({case})", bare == [], str(bare[:6]))
+
+
+def test_a_dive_and_a_rise_onto_an_inland_place_on_a_border_never_show_the_drawn_map_defect():
+    # Defect: the Aral Sea fall and its closing rise each showed about 1.5 s of two flat beige tones, a dashed border and one
+    # dot: the map was taken for drawn because two countries share the frame there, though no sea or coast is in view.
+    # Fix: the drawn map is left out wherever it shows no sea when the first picture takes over, whatever the countries.
+    picture_list = _make_picture_list("tall")
+    for picture, width_km in zip(picture_list, ARAL_PICTURE_KM):
+        picture["width_km"] = width_km
+    for has_map, is_rising in ((True, False), (False, True)):
+        result = _read_states(frame_name="tall", picture_list=picture_list, where=ARAL_SEA, has_map=has_map, is_rising=is_rising)
+        case = f"map step: {has_map}, rise: {is_rising}"
+        harness.check(f"the border dive draws its scene ({case})", "value" in result, str(result.get("error"))[:600])
+        if "value" not in result:
+            continue
+        map_times = [round(state["time"], 2) for state in result["value"] if any(layer["id"] == "map" for layer in state["layers"])]
+        harness.check(f"the drawn map with no sea is never shown ({case})", map_times == [], str(map_times[:6]))
 
 
 def test_a_dive_onto_an_atoll_crosses_the_empty_sea_in_half_a_second_defect():
