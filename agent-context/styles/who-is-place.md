@@ -373,7 +373,10 @@ Anti-patterns, never in any video of this style:
     names the city (`city`, the scene's `city` with its name, latitude and longitude; a city under about 220 km away in a
     straight line is refused, so name a bigger city farther off, and measure the distance from the two places'
     coordinates before the words are written: Armero's sources gave Bogotá as 169 km away, its coordinates put it 97 km
-    away, and the fall refused it after the voice), the camera falls into the map round the place (`map`), then on through real pictures
+    away, and the fall refused it after the voice; the city's dot and name show only once the camera has closed in,
+    about 1 second after the `city` step starts, so start the step about 1 second before the city's word: an Aral Sea
+    draft started it at 0.75 of "The nearest city with an airport is Nukus." and the name came after the sentence),
+    the camera falls into the map round the place (`map`), then on through real pictures
     from space, from the widest to the closest (`zoom`), the place's name comes in at its word (`name`), and a
     photo or the place seen from above closes it (`photo`). The owner, of this fall kept in real pictures:
     "Nice". Every video of this style keeps it. Give each picture from space the width of ground it shows in
