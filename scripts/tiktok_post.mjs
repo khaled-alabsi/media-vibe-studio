@@ -56,6 +56,8 @@ const WORDS = {
 
 export class TikTokPostError extends Error {}
 
+export class WrongCoverError extends TikTokPostError {}
+
 /** Close the hints TikTok lays over the page, and change none of the account's settings. */
 async function closeHints(page) {
   for (const name of [WORDS.cancel, WORDS.understood]) {
@@ -127,17 +129,14 @@ export async function calculateCoverDifference(page, cover) {
   }, { pictureText: readFileSync(cover).toString("base64"), columns: COVER_COLUMNS, rows: COVER_ROWS });
 }
 
-/** Look at the cover TikTok shows, and put ours on again when it is another picture. */
-async function ensureCover(page, cover) {
-  for (let attempt = 1; ; attempt += 1) {
-    const deadline = Date.now() + COVER_WAIT_MS;
-    do {
-      if ((await calculateCoverDifference(page, cover)) <= COVER_DIFFERENCE_LIMIT) return;
-      await page.waitForTimeout(COVER_PAUSE_MS);
-    } while (Date.now() < deadline);
-    if (attempt === COVER_TRIES) throw new TikTokPostError("TikTok shows another cover than the picture given");
-    await setCover(page, cover);
-  }
+/** Refuse the page when the cover TikTok shows is another picture than ours. */
+async function requireCover(page, cover) {
+  const deadline = Date.now() + COVER_WAIT_MS;
+  do {
+    if ((await calculateCoverDifference(page, cover)) <= COVER_DIFFERENCE_LIMIT) return;
+    await page.waitForTimeout(COVER_PAUSE_MS);
+  } while (Date.now() < deadline);
+  throw new WrongCoverError("TikTok shows another cover than the picture given");
 }
 
 /** Switch on TikTok's label for AI-generated content. */
@@ -202,7 +201,24 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, 
   if (cover) await setCover(page, cover);
   if (hasAiLabel) await switchOnAiLabel(page);
   if (publishTime) await setPublishTime(page, publishTime);
-  if (cover) await ensureCover(page, cover); // last, since TikTok can still change the cover after it was saved
+  if (cover) await requireCover(page, cover); // last, since TikTok can still change the cover after it was saved
+}
+
+/** Open TikTok's upload page, fill it in, and give me the page. A wrong cover starts a fresh page, since TikTok's cover
+ *  box does not load a second time in the same one. */
+export async function openFilledUploadPage(context, uploadRequest) {
+  for (let attempt = 1; ; attempt += 1) {
+    const page = await context.newPage();
+    await page.goto(UPLOAD_ADDRESS);
+    try {
+      await fillUploadPage(page, uploadRequest);
+      return page;
+    } catch (error) {
+      // only a wrong cover is worth another page; the last page stays open for its picture
+      if (!(error instanceof WrongCoverError) || attempt === COVER_TRIES) throw error;
+      await page.close();
+    }
+  }
 }
 
 /** Press the post button once, and wait for TikTok Studio's list. It gives no link: a new post has none in the list
@@ -263,22 +279,23 @@ async function login() {
 async function post({ video, captionFile, cover, hasAiLabel, isTry, publishTime }) {
   if (!existsSync(LOGIN_FILE)) throw new TikTokPostError("there is no saved login: run `login` first");
   const caption = readFileSync(captionFile, "utf8").replace(/^﻿/, "").trim();
+  // named after the caption, since two sessions can post at the same time
+  const pictureName = `last-page-${path.basename(captionFile, path.extname(captionFile))}.png`;
   const context = await openBrowser();
-  const page = await context.newPage();
   try {
-    await page.goto(UPLOAD_ADDRESS);
-    await fillUploadPage(page, { video, caption, cover, hasAiLabel, publishTime });
-    if (isTry) console.log("everything is filled in, and nothing is posted");
+    const page = await openFilledUploadPage(context, { video, caption, cover, hasAiLabel, publishTime });
+    if (isTry) console.log(`everything is filled in, and nothing is posted; see temp/tiktok/${pictureName}`);
     else if (publishTime) {
       await publish(page, { isScheduled: true });
-      console.log(`planned for ${publishTime.toISOString()}; see temp/tiktok/last-page.png`);
+      console.log(`planned for ${publishTime.toISOString()}; see temp/tiktok/${pictureName}`);
     } else {
       await publish(page);
       console.log("posted; find it in TikTok Studio's list by its caption once TikTok has reviewed it");
     }
     await saveLogin(context); // TikTok renews the login while it is used
   } finally {
-    await page.screenshot({ path: path.join(TIKTOK_FOLDER, "last-page.png"), fullPage: true });
+    const lastPage = context.pages().at(-1);
+    if (lastPage) await lastPage.screenshot({ path: path.join(TIKTOK_FOLDER, pictureName), fullPage: true });
     await context.browser().close();
   }
 }

@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 
-import { fillUploadPage, openBrowser, publish, TikTokPostError } from "../../scripts/tiktok_post.mjs";
+import { fillUploadPage, openBrowser, openFilledUploadPage, publish, TikTokPostError } from "../../scripts/tiktok_post.mjs";
 
 const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload";
 const CAPTION = "He was an actor.\n\nWhich film?\n\n#OneTag #TwoTag\n\nCredits: youtube.com/watch?v=1";
@@ -86,11 +86,20 @@ test("the film goes up with its caption, tags and cover, and is sent once", asyn
 
 test("a cover TikTok shows black is put on again before the post defect", async () => {
   // Defect: on one of three tries TikTok's page showed a black cover though ours was saved, and the post would have gone
-  // out with it. Now the shown cover is compared with ours, and put on again when it is another picture.
-  const page = await openPage(PAGE.replace("<script>", "<script>window.blackCount=1;"));
-  await fillUploadPage(page, { video, caption: CAPTION, cover, hasAiLabel: false });
-  assert.equal(await page.evaluate(() => window.saveCount), 2);
+  // out with it; a second save in the same page hung, as TikTok's cover box does not load twice. Now the shown cover is
+  // compared with ours, and a wrong one starts a fresh page.
+  const context = await browser.newContext();
+  let openCount = 0;
+  await context.route("**/*", (route) => {
+    openCount += 1;
+    return route.fulfill({ contentType: "text/html", body: openCount === 1 ? PAGE.replace("<script>", "<script>window.blackCount=99;") : PAGE });
+  });
+  const page = await openFilledUploadPage(context, { video, caption: CAPTION, cover, hasAiLabel: false });
+  assert.equal(openCount, 2, "the wrong cover opened one fresh page");
+  assert.equal(context.pages().length, 1, "the page with the wrong cover is closed");
+  assert.equal(await readCaption(page), CAPTION.replace(/\s+/g, " "));
   assert.equal(await page.evaluate(() => window.sent), undefined, "filling in posts nothing");
+  await context.close();
 });
 
 test("a cover that stays black is refused before the post", async () => {
