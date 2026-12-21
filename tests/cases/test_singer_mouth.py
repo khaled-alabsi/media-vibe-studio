@@ -68,13 +68,14 @@ def test_the_silent_stretch_of_a_voice_is_found_and_a_short_breath_is_left_alone
 def test_a_faint_echo_between_sung_lines_is_a_silence_her_mouth_closes_over_defect():
     # defect: between two sung lines the split voice held only a faint echo about 36 dB under its loudest moment, for
     # 0.9 s, and her mouth kept singing through it: two fresh critics refused it in two songs
-    # fix: the voice is silent below 34 dB under its peak (it was 40), so such an echo closes her mouth
+    # fix: the voice is silent below 30 dB under its peak (it was 40, then 34), so such an echo closes her mouth; at 34
+    # a song's echoes 31 to 33 dB under the peak (Golden Hour 57.5 to 58.7 s) still kept 12 faces singing
     tone = 0.5 * np.sin(2 * np.pi * 220 * np.arange(int(RATE * 2)) / RATE).astype(np.float32)
-    echo = (0.5 * 10 ** (-36 / 20) * np.sin(2 * np.pi * 220 * np.arange(int(RATE * 0.9)) / RATE)).astype(np.float32)
+    echo = (0.5 * 10 ** (-31 / 20) * np.sin(2 * np.pi * 220 * np.arange(int(RATE * 0.9)) / RATE)).astype(np.float32)
     echo_path = Path(tempfile.mkdtemp()) / "echo.wav"
     soundfile.write(echo_path, np.concatenate([tone, echo, tone]), RATE)
     span_list = singer_mouth_service.find_silent_span_list(voice_path=echo_path)
-    harness.check("a 0.9 s echo 36 dB under the voice's peak is one silence, from 2.0 to 2.9 s",
+    harness.check("a 0.9 s echo 31 dB under the voice's peak is one silence, from 2.0 to 2.9 s",
                   len(span_list) == 1 and abs(span_list[0][0] - 2.0) < 0.1 and abs(span_list[0][1] - 2.9) < 0.1, str(span_list))
     sung = (0.5 * 10 ** (-20 / 20) * np.sin(2 * np.pi * 220 * np.arange(int(RATE * 0.9)) / RATE)).astype(np.float32)
     soft_path = Path(tempfile.mkdtemp()) / "soft.wav"

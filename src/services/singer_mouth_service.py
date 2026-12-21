@@ -1,7 +1,7 @@
 """Close the singer's mouth wherever the song's voice is silent: the owner saw "when there is no singing, the lips are moving
 anyway", since a talking-face model keeps moving the lips over a quiet stretch.
 
-`find_silent_span_list` finds the voice's silent stretches (quieter than 34 dB under its peak for at least 0.6 s). The
+`find_silent_span_list` finds the voice's silent stretches (quieter than 30 dB under its peak for at least 0.6 s). The
 voice split from a song can hold sound where no words are sung (echo, an instrument leaking in): the owner saw her mouth
 move there, "it's bad when the character should not sings because there is no lyrics". So when the song's score is
 given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`); a score can
@@ -25,7 +25,7 @@ from services import song_score_service
 
 __all__ = ["BLEND_SECONDS", "calculate_listening_share", "close_mouths", "find_closed_span_list", "find_silent_span_list"]
 
-SILENCE_DB_UNDER_PEAK = 34                                    # quieter than this under the voice's loudest moment counts as silent: at 40, faint echoes 35 to 39 dB under it between sung lines (Burn It Down 72.95 and 139.4 s, Golden Hour 48.5 and 117.7 s) kept her mouth singing, and fresh critics refused all four
+SILENCE_DB_UNDER_PEAK = 30                                    # quieter than this under the voice's loudest moment counts as silent: at 40, faint echoes 35 to 39 dB under it between sung lines (Burn It Down 72.95 and 139.4 s, Golden Hour 48.5 and 117.7 s) kept her mouth singing; at 34, echoes 31 to 33 dB under it (Golden Hour 57.5 to 58.7 s) still did; sung lines stay above 24 dB under it
 SILENT_SECONDS_MIN = 0.6                                      # a shorter gap is a breath inside a line: the mouth may move through it
 SCORE_REST_SECONDS_MIN = 1.5                                  # a shorter rest in the score is a breath, and the score's timing may differ from the song's by a little
 SCORE_FIT_SECONDS = 2.5                                       # a score's rest can run this far off the song: each end is fitted to the voice within it
@@ -40,7 +40,7 @@ CRF = "16"
 
 
 def _find_quiet_array(voice_path: Path) -> np.ndarray:
-    """Give me, for every 50 ms of the voice, whether it is 34 dB or more under the voice's loudest moment."""
+    """Give me, for every 50 ms of the voice, whether it is 30 dB or more under the voice's loudest moment."""
 
     voice_array, sample_rate = soundfile.read(voice_path, always_2d=True)
     mono_array = voice_array.mean(axis=1)
@@ -111,7 +111,7 @@ def _fit_rest_to_voice(start: float,
 
 
 def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
-    """Give me the voice's silent stretches as `(start, end)` seconds: each at least 0.6 s of 34 dB under the voice's peak."""
+    """Give me the voice's silent stretches as `(start, end)` seconds: each at least 0.6 s of 30 dB under the voice's peak."""
 
     is_quiet_array = _find_quiet_array(voice_path=voice_path)
     span_list = []

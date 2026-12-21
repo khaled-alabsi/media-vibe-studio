@@ -1,7 +1,7 @@
 """Give a singing face clip a closed mouth wherever the song's voice is silent (feedback 32: "when there is no singing,
 the lips are moving anyway").
 
-It finds the voice's silent stretches (quieter than 34 dB under its peak for at least 0.6 s), and over each one lays a
+It finds the voice's silent stretches (quieter than 30 dB under its peak for at least 0.6 s), and over each one lays a
 listening clip of the same face (its mouth closed), played forward then backward in a loop, blended in and out over
 0.2 s.
 
@@ -20,7 +20,7 @@ import soundfile
 
 FFMPEG = "/opt/homebrew/bin/ffmpeg"
 FFPROBE = "/opt/homebrew/bin/ffprobe"
-SILENCE_DB_UNDER_PEAK = 34          # quieter than this under the voice's loudest moment counts as silent; at 40, faint echoes between sung lines kept her mouth singing
+SILENCE_DB_UNDER_PEAK = 30         # quieter than this under the voice's loudest moment counts as silent; at 40, faint echoes between sung lines kept her mouth singing
 SILENT_SECONDS_MIN = 0.6            # a shorter gap is a breath inside a line, and the mouth may move through it
 BLEND_SECONDS = 0.2
 STEP_SECONDS = 0.05
