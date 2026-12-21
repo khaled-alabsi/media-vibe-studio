@@ -400,8 +400,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   No sound effects. The owner, of a video built with no music:
   "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
-- ZONOS3-Mini's voice Savannah, spoken at 1.1 times its own pace (profile `harness-zonos3`). **Why:** the owner chose
-  her from eleven samples, then asked: "make the sound a little bit faster".
+- The default of every style of this concept is ZONOS3-Mini's voice Savannah (profile `harness-zonos3`; in a Studio
+  project `voice` `zonos3:default_de4d191ca7574982`), take 43 (`voiceTake` 43), at her own pace (`voiceSpeed` 1.0),
+  every line `neutral`. Write these into every new project. A style that states its own speed keeps it.
+  **Why:** the owner chose her from eleven samples and, told the voice and these settings, asked: "make it default in
+  the concept for all sub styles".
 
 ## Timeline research
 
