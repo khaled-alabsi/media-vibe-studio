@@ -300,6 +300,11 @@ These hold for the story step in every style of this concept.
   that asks who ("Who was ...?", "who was the man behind ...?"): read every question of the script for the word who.
 - Refuse as `major` a quote that does not come right after its story, or whose sentence before it does not say what
   it is about and when it was said: read the sentence before each quote and ask whether a viewer knows why he says it.
+- Refuse as `major` a quote shown or spoken as a card of its own words whose words hold an open word: list every
+  "he", "she", "they", "it", "this", "that" and every name in the quote, write beside each what it points to inside
+  the quote, and refuse it when one points to nothing there, since a viewer who has not heard the story cannot say
+  who or what it means. Cutting the words down to the sentence after the setup is not a fix when it leaves such a word
+  open: take another passage.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
 - Refuse as `major` a script that leaves out how many children the person had, or names one of them and not the
   others: read the research note's family line and count.
@@ -601,6 +606,11 @@ These hold for the story step in every style of this concept.
   some issue with father or mother or someone is talking to someone. No, we sketch interesting stuff like in a scene,
   like a murder scene, a scene in some spaceship, a scene in a film. You know, it have to be interesting." An event
   with no interesting moment to draw stays without a drawing.
+- A real accident, injury or death of the person is drawn only as the sources say it happened: write beside the
+  drawing the facts of the note it shows (who, where, what the horse, car or body did, in which order), and compare the
+  finished picture with each of them. A picture that shows another course of events than the note, or any course the
+  note does not hold, is not used: the sentence stays over the person's own photo. The owner, of a drawn horse accident:
+  "remove the image with the horse accident because it's not correct. We can do the video without this image."
 
 ## Scene designer
 
@@ -667,6 +677,9 @@ touches, look at those scenes, and send the video.
   back with the photo you found.
 - Refuse as `major` a `film_reel` frame with a caption that no `caption` event names, and another person's words shown
   over a photo of the subject.
+- Refuse as `major` a drawing of a real accident, injury or death whose picture differs from the research note's
+  account of it: read the note's lines on the event, list what the picture shows beside each, and send back one that
+  shows something the note does not say.
 - Refuse as `major` a sentence that names another person (a mother, a father, a partner) while the screen lights,
   marks or zooms the subject's face, or brings in a new portrait of the subject: read every sentence with a family word
   or another person's name beside its stills, and ask whose face a viewer would take it for.

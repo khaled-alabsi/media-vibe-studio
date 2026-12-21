@@ -52,6 +52,13 @@ Anti-patterns, never in any video of this style:
   thinks: when there is no answer, the video has the wrong words.
 - **Never a quotation whose meaning is told later.** The viewer understands the opening words alone; a reveal at the
   end of the video (the person was ill too) never supplies what the words lack.
+- **Never a card with a word on it that the card does not explain.** Every "he", "she", "they", "it", "this", "that"
+  and every name on the card points to something the card itself holds: a "they" with no group named before it, a
+  "this movie" with no movie, a name of someone the viewer has never heard of. Read the card as a viewer who has not
+  seen the next scene: when one word makes them ask "who?" or "what?", the card is refused and another cut or another
+  passage is taken, never the same words with the story added later. The owner, of a second cut that still said "They're
+  trying to hold on until this movie comes": "How the fuck this new quotation is the fix? How the fuck this is
+  different?"
 - **Never a story, a "this is why" or a closing question about something the opening words do not say.** The thread
   runs from what the words say, through the story, back to the same thing: a story of the person's secret under words
   about two sick children, ending on "would you keep an illness secret?", leaves each part meaning nothing to the next.
@@ -121,6 +128,11 @@ The owner: "I want a special step for selecting the quotation and give them scor
    name of someone the viewer does not know (two children, a doctor) in the words needs the point beside it in the
    same cut. The owner, of a quotation that named two sick boys and ended on the actor knowing they were dying: "the
    script is shitty. All the script is meaningless. The quotation is meaningless."
+   Then list every "he", "she", "they", "it", "this", "that" and every name in the cut, and write beside each what it
+   points to **on the card**. A word whose answer is only in the passage around the cut, or in the story the video tells
+   later, is an open word: take another cut that closes it, and when no cut closes it, refuse the passage and take
+   another candidate. Never keep a passage by shortening it to the words after its setup: that is how "They're trying to
+   hold on until this movie comes" passed the first test and failed the second.
 2. **Cut each one left to its strongest sentence**, as the rules below say, and judge the cut, never the passage.
 3. **Give each one left a score from 0 to 10.** Start from what the words do to a viewer who reads them alone, then add or
    take away for the rest:
@@ -159,9 +171,16 @@ anticipated something great."):
   say what the actor thinks or wants, the meaning was left to a reveal at the end of the video, and every part built on
   it (a story of his secret, a question about keeping an illness secret) led away from the words. The owner: "the script
   is shitty. All the script is meaningless. The quotation is meaningless."
-- ✅ **Good:** "They're trying to hold on until this movie comes. ... I realize that they anticipated something great."
-  It holds the wish of the boys and what he took from it. A viewer understands a belief from the words alone, the
-  story that follows is who they were and what the film was to them, and the question at the end is about holding on.
+- ❌ **Bad, the second try:** "They're trying to hold on until this movie comes. ... I realize that they anticipated
+  something great." It keeps the point and drops the setup, so the card has a "they" and a "this movie" and nobody on
+  it to point to. A viewer cannot say who is holding on, or to what. The owner: "How the fuck this new quotation is the
+  fix? How the fuck this is different?" No cut of this passage stands alone, since its meaning is in the two boys and
+  the film: the passage is refused and another is taken.
+- ✅ **Good, a passage that stands alone:** "You never want to make someone feel like they owe you something else.
+  They've already given you whatever it is they were supposed to give you." Its "you" is anyone, its "they" is the
+  "someone" of the sentence before, and a viewer who knows nothing of the speaker says what he believes: do not make
+  a person feel they still owe you after they have given. The story that follows is who gave him what, and the
+  question at the end is about someone the viewer never thanked.
 
 Before you keep a cut, say aloud what the person thinks, wants or has learned in it, in one sentence with no name from
 outside the card; when the sentence is only what happened, take the sentence the passage leads to.
@@ -237,6 +256,10 @@ outside the card; when the sentence is only what happened, take the sentence the
   point the cut left out, and a closing question or a "this is why" that is about something the words do not say:
   write in one sentence what the person thinks, from the card's words alone, then the thread from the words to the
   question, and refuse the video when either has nothing to say.
+- Refuse as `major` an opening card with an open word: list every "he", "she", "they", "it", "this", "that" and every
+  name on the card, write beside each what it points to on the card itself, and refuse the video when one points to
+  nothing there (a "they" with no group named, a "this movie" with no movie). Do not pass it because the next scene
+  explains it: the viewer reads the card first.
 - Refuse as `major` a picture that could stand for the story's thing in anyone's story: a hospital, a centre's building or
   a street with nothing of this person in it. The owner, of a building photo standing for a cancer centre: "It looks very
   generic and random, I don't want it." Show the person's own photo there instead.

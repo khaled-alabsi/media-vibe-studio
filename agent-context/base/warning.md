@@ -154,7 +154,10 @@ when it is relevant to your work. The constitution's opening says what this file
   were both terminal" and cut away what the boys told him ("they're trying to hold on until this movie comes"), and the
   owner called the quotation and the whole script meaningless; the same word, "meaningless", he had used for an earlier
   pick. Before you cut, read the whole passage, write in one sentence what the person says, and keep the sentence that
-  says it.
+  says it. The second cut kept the point and dropped its setup, so the card said "they" and "this movie" with nobody
+  named, and the owner answered "How the fuck this new quotation is the fix?": after a cut, list every "he", "they",
+  "this" and name on the card and write what each points to on the card itself; when one points to nothing, take
+  another passage.
 - A research note that holds only verdicts ("he was the best person") tempts you to put one on a quote card to have
   a quotation at all; a video went out with two such cards and the owner called both bad. Search interviews for
   words with a belief or a moment before you write the script.
