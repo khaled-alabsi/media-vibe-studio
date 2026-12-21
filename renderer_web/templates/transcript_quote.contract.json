@@ -1,7 +1,7 @@
 {
   "template": "transcript_quote",
   "hint": "A person's own words, opened on their photo: a strip with a quotation mark and the source",
-  "use_for": "the opening of a video that starts on a person's own words, and its closing where the words come back: the photo fills the tall frame and pushes in slowly; at the quote's first word a strip of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour (`mark`); at the words that say where the quote was said, a transcript's header types in on the strip, the source, the year and the place (`source`). The quote's own words are never written on the strip: the burned-in subtitles show every spoken word, in quotation marks for the person's own voice, so the strip holds only where the words come from. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, and the box of the face, which you read off the photo",
+  "use_for": "the opening of a video that starts on a person's own words, and its closing where the words come back: the photo fills the tall frame and pushes in slowly; at the quote's first word a strip of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour (`mark`), and as it rises a transcript's header types in on it, the source, the year and the place (`source` brings it in earlier, at a lead-in that says where the quote was said). The quote's own words are never written on the strip: the burned-in subtitles show every spoken word, in quotation marks for the person's own voice, so the strip holds only where the words come from. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, and the box of the face, which you read off the photo",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -46,7 +46,7 @@
     "source": {
       "hint": "The source types in on the strip",
       "targets": "none",
-      "does": "the transcript's header types in on the strip after the quotation mark, in half a second. Put it on the words of the voice that say where or when the quote was said"
+      "does": "the transcript's header types in on the strip after the quotation mark, in half a second. Without this event it types in by itself the moment the strip has risen, so the strip never stands empty; the event only brings it in earlier, such as on a lead-in sentence before `mark`"
     }
   },
   "design_notes": [

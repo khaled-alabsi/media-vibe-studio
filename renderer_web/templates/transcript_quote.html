@@ -133,7 +133,11 @@
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     const rise = eventList.find((entry) => entry.event.action === "mark") || null;
-    const typing = eventList.find((entry) => entry.event.action === "source") || null;
+    // The source types in the moment the strip has risen, so the strip never stands empty under its quotation mark while
+    // the words are spoken; a `source` event only brings it in earlier, never later.
+    const sourceEvent = eventList.find((entry) => entry.event.action === "source") || null;
+    const typingStarts = [sourceEvent && sourceEvent.start, rise && rise.start + RISE_SECONDS].filter((start) => start !== null);
+    const typing = typingStarts.length ? {start: Math.min(...typingStarts)} : null;
 
     // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {

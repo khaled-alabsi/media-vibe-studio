@@ -1,6 +1,6 @@
 """The `transcript_quote` web template: its contract and example hold together, every tool list knows it, and the quote's
 words have no field, since the subtitles show them. On the page, the strip comes up at `mark` and stands inside the
-Short's safe frame under the chin; the source types in at `source` and shows whole, on two lines no smaller than
+Short's safe frame under the chin; the source types in as the strip rises (or earlier, at `source`) and shows whole, on two lines no smaller than
 a phone reads; a source too long for the strip and a photo whose chin comes down to the strip are each refused by name."""
 
 import tempfile
@@ -102,16 +102,21 @@ def test_the_contract_and_example_hold_together_every_tool_list_knows_it_and_the
     harness.check("the tool index names transcript_quote", "- `transcript_quote`:" in tool_index_service.TOOL_INDEX_FILE.read_text(encoding="utf-8"))
 
 
-def test_the_strip_comes_up_inside_the_safe_frame_under_the_chin_and_the_source_types_in_at_its_own_sentence():
-    risen, typed = _read_pages(face=FACE, source=SOURCE, time_list=[2.5, 5.5])
-    harness.check("every moment draws", all("value" in result for result in (risen, typed)), str([risen, typed])[:600])
+def test_the_strip_comes_up_inside_the_safe_frame_under_the_chin_and_the_source_types_in_as_it_rises_never_leaving_it_empty_defect():
+    # Defect: the source typed in only at its own `source` event, a sentence after `mark`, so two quotation Shorts showed a
+    # strip with nothing but its quotation mark for 2.4 s and 3.6 s while the words were spoken. Fix: the source types in
+    # the moment the strip has risen; a `source` event only brings it in earlier.
+    rising, risen, typed = _read_pages(face=FACE, source=SOURCE, time_list=[0.2, 1.2, 5.5])
+    harness.check("every moment draws", all("value" in result for result in (rising, risen, typed)), str([rising, risen, typed])[:600])
+    harness.check("while the strip rises nothing of the source is typed yet", rising["value"]["state"]["typed"] < 1,
+                  str(rising["value"]["state"]))
     risen_value = risen["value"]
-    harness.check("after mark the strip is shown and nothing of the source is typed yet",
-                  risen_value["isStripShown"] and risen_value["state"]["typed"] == 0, str(risen_value["state"]))
+    harness.check("a second after mark, a sentence before `source`, the strip is shown with its source typed whole",
+                  risen_value["isStripShown"] and risen_value["state"]["typed"] == 1, str(risen_value["state"]))
     harness.check("the strip stands inside the Short's safe frame", risen_value["strip"]["bottom"] <= page_probe.TALL[1] - SAFE_BOTTOM_PX + 1,
                   str(risen_value["strip"]))
     harness.check("the strip stands under the chin", risen_value["strip"]["top"] > risen_value["state"]["chinY"], str(risen_value))
-    harness.check("after source the source is typed whole", typed["value"]["state"]["typed"] == 1, str(typed["value"]["state"]))
+    harness.check("the source stays typed whole to the scene's end", typed["value"]["state"]["typed"] == 1, str(typed["value"]["state"]))
 
 
 def test_the_source_shows_whole_on_two_lines_no_smaller_than_a_phone_reads_defect():
