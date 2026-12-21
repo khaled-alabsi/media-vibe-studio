@@ -135,7 +135,7 @@
                                                   faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(baseScale),
                                                   closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))});
       frameList.push({...frame, image, baseScale, restMiddle: held.to, edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity,
-                      focusAt: Infinity, focusZoom: 1});
+                      focusStepList: []});
     }
     const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
     // the first frame is on from the scene's start; each later one comes in at its `show`
@@ -146,26 +146,29 @@
       } else if (event.action === "caption") {
         frame.captionAt = kit.findEventStart(timeline, event);
       } else if (event.action === "focus") {
-        if (!frame.focus) {
-          throw new Error(`year_ruler: a focus names the frame ${frame.id}, which has no focus box`);
+        // the frame's first focus goes to its `focus` box, a second one on to its `focus_next` box
+        const boxName = frame.focusStepList.length === 0 ? "focus" : "focus_next";
+        const box = frame.focusStepList.length < 2 ? frame[boxName] : null;
+        if (!box) {
+          throw new Error(`year_ruler: focus ${frame.focusStepList.length + 1} names the frame ${frame.id}, which has no ${boxName} box`);
         }
-        frame.focusAt = kit.findEventStart(timeline, event);
         // as close as the box asks, never past MAX_PIXEL_SIZE with the push-in on top
-        const wantedZoom = FOCUS_HEIGHT_SHARE * areaHeight / (frame.focus.h * frame.image.naturalHeight * frame.baseScale);
+        const wantedZoom = FOCUS_HEIGHT_SHARE * areaHeight / (box.h * frame.image.naturalHeight * frame.baseScale);
         const maxZoom = MAX_PIXEL_SIZE / (frame.baseScale * (1 + PUSH_IN_SHARE));
-        frame.focusZoom = clamp(wantedZoom, 1, Math.max(1, maxZoom));
+        const zoom = clamp(wantedZoom, 1, Math.max(1, maxZoom));
         // a box this tall or taller already fills the area, so the camera has no room to come closer, however large the photo
         const tallestBox = FOCUS_HEIGHT_SHARE * areaHeight / (FOCUS_MIN_ZOOM * frame.image.naturalHeight * frame.baseScale);
         if (wantedZoom < FOCUS_MIN_ZOOM && maxZoom >= FOCUS_MIN_ZOOM) {
-          throw new Error(`year_ruler: the focus box of ${frame.id} is ${frame.focus.h} of the photo's height, so the camera comes only `
+          throw new Error(`year_ruler: the ${boxName} box of ${frame.id} is ${box.h} of the photo's height, so the camera comes only `
                           + `${Math.max(1, wantedZoom).toFixed(2)} times closer; give a focus box at most ${tallestBox.toFixed(2)} `
                           + "of the photo's height, around the part the words name");
         }
-        if (frame.focusZoom < FOCUS_MIN_ZOOM) {
+        if (zoom < FOCUS_MIN_ZOOM) {
           throw new Error(`year_ruler: the photo of ${frame.id} (${frame.image.naturalWidth} x ${frame.image.naturalHeight}) is too small for a `
-                          + `focus: it can come only ${frame.focusZoom.toFixed(2)} times closer before it shows its pixels; give the event a `
+                          + `focus: it can come only ${zoom.toFixed(2)} times closer before it shows its pixels; give the event a `
                           + "larger photo, or a second photo of the event with its own show");
         }
+        frame.focusStepList.push({at: kit.findEventStart(timeline, event), zoom, middle: {x: box.x + box.w / 2, y: box.y + box.h / 2}});
       }
     }
     const shownList = frameList.filter((frame, number) => number === 0 || frame.start > 0).sort((one, other) => one.start - other.start);
@@ -175,11 +178,17 @@
     // 3. Drawing one moment; the frame's picture depends only on the time. Gives back the scale the photo is drawn at.
     const drawPhoto = (frame, time, offsetX) => {
       const share = clamp((time - frame.start) / Math.max(0.1, frame.end + PUSH_SECONDS - frame.start), 0, 1);
-      // after a focus the camera has moved in on the frame's box and rests there
-      const closer = smoothstep((time - frame.focusAt) / FOCUS_SECONDS);
-      const scale = frame.baseScale * (1 + PUSH_IN_SHARE * share) * mix(1, frame.focusZoom, closer);
-      const middleX = frame.focus ? mix(frame.restMiddle.x, frame.focus.x + frame.focus.w / 2, closer) : frame.restMiddle.x;
-      const middleY = frame.focus ? mix(frame.restMiddle.y, frame.focus.y + frame.focus.h / 2, closer) : frame.restMiddle.y;
+      // after each focus the camera has moved from where it rested on to that focus's box, and rests there
+      let zoom = 1;
+      let middle = frame.restMiddle;
+      for (const step of frame.focusStepList) {
+        const closer = smoothstep((time - step.at) / FOCUS_SECONDS);
+        zoom = mix(zoom, step.zoom, closer);
+        middle = {x: mix(middle.x, step.middle.x, closer), y: mix(middle.y, step.middle.y, closer)};
+      }
+      const scale = frame.baseScale * (1 + PUSH_IN_SHARE * share) * zoom;
+      const middleX = middle.x;
+      const middleY = middle.y;
       const place = PhotoCameraKit.placePhoto({photoWidth: frame.image.naturalWidth, photoHeight: frame.image.naturalHeight, scale,
                                                middleX, middleY, areaWidth: FRAME_W, areaHeight});
       context.save();
@@ -270,7 +279,8 @@
     // 4. The layout report looks at the picture once each frame has pushed in and once each tab stands.
     for (const event of timeline.events) {
       const frame = frameById.get(event.targets[0]);
-      const settleAt = {caption: frame.captionAt + TAB_SECONDS, focus: frame.focusAt + FOCUS_SECONDS, show: frame.start + PUSH_SECONDS};
+      const eventStart = kit.findEventStart(timeline, event);
+      const settleAt = {caption: frame.captionAt + TAB_SECONDS, focus: eventStart + FOCUS_SECONDS, show: frame.start + PUSH_SECONDS};
       const at = settleAt[event.action] + 0.1;
       kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, at));
     }

@@ -38,16 +38,19 @@ def _write_photos() -> Path:
 
 
 def _compile(event_list: list[dict],
-             focus_box: dict = FOCUS_BOX) -> tuple[dict | None, ValidationReport]:
-    """Compile a `year_ruler` scene of an early and a late frame, the late one with `focus_box`; each event of `event_list` is
-    one animation, in order."""
+             focus_box: dict = FOCUS_BOX,
+             next_box: dict | None = None) -> tuple[dict | None, ValidationReport]:
+    """Compile a `year_ruler` scene of an early and a late frame, the late one with `focus_box` (and `next_box` as its
+    `focus_next` when given); each event of `event_list` is one animation, in order."""
 
     animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number}
                       for number in range(1, len(event_list) + 1)]
     spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
     frame_list = [{"id": "early", "src": "resource:early.png", "year": 1958, "caption": "Korea"},
                   {"id": "late", "src": "resource:late.png", "year": 1972, "focus": focus_box}]
-    spec = {"template": "year_ruler", "header": "", "web_data": {"frames": frame_list}, "animations": spec_animation_list}
+    if next_box:
+        frame_list[1]["focus_next"] = next_box
+    spec ={"template": "year_ruler", "header": "", "web_data": {"frames": frame_list}, "animations": spec_animation_list}
     plan = ScenePlanRequest(template="year_ruler", cast_dict={}, on_screen_dict={}, resource_dir=_write_photos())
     scene = {"slug": "s01-life", "duration": ANIMATION_SECONDS * len(event_list) + 0.6, "animations": animation_list}
 
@@ -56,10 +59,12 @@ def _compile(event_list: list[dict],
 
 def _build_cases(event_list: list[dict],
                  time_list: list[float],
-                 focus_box: dict = FOCUS_BOX) -> list[dict]:
-    """Give me one probe case per time of `time_list`, each on the page of the scene of `event_list` and `focus_box`."""
+                 focus_box: dict = FOCUS_BOX,
+                 next_box: dict | None = None) -> list[dict]:
+    """Give me one probe case per time of `time_list`, each on the page of the scene of `event_list`, `focus_box` and
+    `next_box`."""
 
-    timeline, report = _compile(event_list=event_list, focus_box=focus_box)
+    timeline, report = _compile(event_list=event_list, focus_box=focus_box, next_box=next_box)
     harness.check("the year ruler scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
@@ -103,6 +108,23 @@ def test_a_focus_moves_the_camera_in_on_the_part_of_a_photo_the_voice_stays_on_d
     for name, state in (("before the focus", before), ("after the focus", after)):
         harness.check(f"{name} the photo is drawn at most 1.25 screen pixels per photo pixel",
                       state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
+
+
+NEXT_BOX = {"x": 0.1, "y": 0.55, "w": 0.3, "h": 0.25}         # a second part of the late photo, down and to the left of FOCUS_BOX
+
+
+def test_a_second_focus_moves_the_camera_on_to_the_frames_next_box_defect():
+    # Defect: a frame had one focus box, so a drawing the voice stayed on for four sentences held still 7 s after its one
+    # focus. Fix: a frame may name a `focus_next` box, and a second `focus` event on it moves the camera on to that box.
+    event_list = [{"action": "caption", "targets": ["early"]}, {"action": "show", "targets": ["late"]},
+                  {"action": "focus", "targets": ["late"]}, {"action": "focus", "targets": ["late"]}]
+    first, second = page_probe.probe(_build_cases(event_list=event_list, time_list=[ANIMATION_SECONDS * 3 - 0.2, ANIMATION_SECONDS * 4 - 0.2],
+                                                  next_box=NEXT_BOX))
+    harness.check("the page draws both moments", first is not None and second is not None, f"{first} {second}")
+    moved_px = abs(second["photo"]["left"] - first["photo"]["left"]) + abs(second["photo"]["top"] - first["photo"]["top"])
+    harness.check("the second focus moves the photo at least 200 px", moved_px >= 200, f"{first['photo']} then {second['photo']}")
+    harness.check("the second focus stays as close as the photo stays sharp", second["scaleNow"] <= second["maxPixelSize"] + SCALE_TOLERANCE,
+                  str(second["scaleNow"]))
 
 
 HIGH_FACE = {"x": 0.4, "y": 0.04, "w": 0.2, "h": 0.1}         # a face near the top of the late photo, as in a tall stage photo

@@ -40,6 +40,19 @@
                 "w": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
                 "h": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
               }
+            },
+            "focus_next": {
+              "title": "Next part to move on to",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y", "w", "h"],
+              "description": "a second part of the same photo, in the same shares as `focus`; a second `focus` event on this frame moves the camera on from the `focus` box to it. Give it when the voice stays on the photo for several sentences after the first focus, and choose it on the camera's one way across the photo (never back across the `focus` box)",
+              "properties": {
+                "x": {"type": "number", "minimum": 0, "maximum": 1},
+                "y": {"type": "number", "minimum": 0, "maximum": 1},
+                "w": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                "h": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+              }
             }
           }
         }
@@ -64,7 +77,7 @@
       "hint": "The camera moves in on a part of the frame's photo",
       "targets": "one frame id",
       "target_ids": "frame",
-      "does": "the camera moves in on the named frame's `focus` box and rests there until the next photo pushes in; it comes as close as the photo stays sharp, never past 1.25 screen pixels per photo pixel. Put it on the word that names that part, when the voice stays on one photo for more than about 6 seconds. The page refuses a photo too small to come closer (give the event a larger photo, or a second photo of the event with its own `show`) and a box too tall to come closer (give a smaller box, about 0.3 of the photo's height at most)"
+      "does": "the camera moves in on the named frame's `focus` box and rests there until the next photo pushes in; a second `focus` on the same frame moves it on to the frame's `focus_next` box; it comes as close as the photo stays sharp, never past 1.25 screen pixels per photo pixel. Put it on the word that names that part, when the voice stays on one photo for more than about 6 seconds. The page refuses a photo too small to come closer (give the event a larger photo, or a second photo of the event with its own `show`) and a box too tall to come closer (give a smaller box, about 0.3 of the photo's height at most)"
     }
   },
   "design_notes": [
