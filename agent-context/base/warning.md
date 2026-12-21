@@ -158,7 +158,10 @@ when it is relevant to your work. The constitution's opening says what this file
   photo-4x.png`, 4xNomos8kDAT: it answers JSON with the picture in base64, never the picture itself), which gives it
   back four times as wide and as tall without blocks, about 30 s a photo on the owner's Mac, and plan the enlarged file. Credit it in the
   description: "Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0". The owner, shown a 517 px photo
-  enlarged to 2,068 px: "Ok it work".
+  enlarged to 2,068 px: "Ok it work". A page of a document (a hearing's cover, a letter) taken from a PDF's small
+  preview is drawn again from the PDF itself instead (`pdftoppm -f <page> -l <page> -r 300 -jpeg <file.pdf> <name>`): a
+  time line refused a 960 px hearing cover as too small for its focus, after the voice, and the same page from the
+  government's PDF came out 2550 px wide and sharp.
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of
   height, and about 1000 px (562 x 999) when the camera moves over it. A cut that takes marks or labels off a picture
   shrinks it: count the cut's pixels against 562 x 999 before the build, and cut a taller window when it falls short.
@@ -237,7 +240,10 @@ when it is relevant to your work. The constitution's opening says what this file
   make the card appear. The memorial has one event, `remember`, so every sentence before the death holds one still
   photo: two singer scripts grew three and four sentences of family life before the death inside the memorial scene,
   and both had to be split again before the voice. Keep the memorial to the death and at most one sentence before it,
-  and tell the life before it in a scene whose tool moves (`spotlight_photo` with `photos`).
+  and tell the life before it in a scene whose tool moves (`spotlight_photo` with `photos`). Sentences after the death
+  hold the same still photo: a singer Short told the parents' deaths and the survivors after it (16 s), and was
+  refused after the voice was made. Keep at most one short sentence after the death (the survivors), and tell the
+  family's earlier deaths in the scene before, each at its year.
 - A quote card's `at` value has moved back and forth across builds (0.05, then 0.45, then 0.05): the build that set it to
   0.45 left the card's words too short to read. Keep it at the lead-in's first word, and read the build log for
   `TEXT_READ_TOO_SHORT` before the video goes out.
@@ -293,7 +299,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - The singer opening's stage window is wide and short, so a close stage portrait (the face, with room for hair and chin,
   over about 70% of the photo's height) never fits it, even drawn as small as the window allows: a build was refused
   twice at its drawing for one such photo. Give the window stage photos where the singer stands at some distance, and
-  look at each one's face size before the build.
+  look at each one's face size before the build. A tall frame filled by a square photo shows only 56% of its width,
+  so `tour_photos` refuses a close square portrait the same way, at the drawing: a singer Short's TV still, with the
+  face and hair 57% of its width, cost a build. Before the build, check each stop's face with room for hair and chin
+  is under about half the photo's width.
 - A thing cut from a real photo stops looking real when a page covers part of it at a guessed size: a gold record's
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
