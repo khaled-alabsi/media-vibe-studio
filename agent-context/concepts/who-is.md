@@ -266,7 +266,9 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Refuse as `major` a script that leaves out how many children the person had, or names one of them and not the
   others: read the research note's family line and count.
 - Refuse as `major` a script that tells a death in the person's close family without the cause the research note
-  holds, a suicide included, or that leaves such a death out: read every death line of the note against the script.
+  holds, a suicide included, or that leaves such a death out: read every death line of the note against the script. List
+  every death of the script with its cause and the note's source for it, and refuse as `major` a cause that rests on an
+  encyclopedia alone or is told as "one report says": the research opens the closest source first.
 - Refuse as `major` a script that names a marriage, a divorce, a scandal, a motivation or another personal thing in one
   bare sentence, without how it began, what happened in it and what came of it, when the research note holds them. The `fix`
   writes it in detail from the note; only when the video's length is then passed does it name minor events to take out.
@@ -435,6 +437,13 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   script tell it in one plain sentence, never dramatised. **Why:** an actor Short said only that his father "died when
   Eric was seven", and the owner: "I think you deleted the fact where his father killed himself. I don't know why you
   removed that." The actor had said in his last interview that he believed it was suicide.
+- Take who died, when and of what from the closest source there is: the person's own book or interview, the family's
+  statement, then a large newspaper. An encyclopedia's line alone is not enough: open the book or the page it cites. When
+  the Internet Archive holds the book, its full-text search shows the sentences round a word: search the relative with
+  "died", the hospital and the illness. Write the illness the person lived with and the cause of death as two facts, each
+  with its source. **Why:** a video said that a mother died of ovarian cancer, from an encyclopedia alone, while her son's own
+  book says: "She died of heart failure." The owner had to ask for it: "double check the fact about who's dying because
+  of what".
 - While you search, collect for each event everything that shows it: text, photos, videos, audio, pages of newspapers
   that report the fact, and pictures of the person's work (a film's poster or set, a stage, a book cover). Write each
   item into the media list under its event, with its link, its source and its licence as the source states it.
@@ -652,5 +661,8 @@ for no broken rule. Warning for possible broken rule."
   `broken · <the rule: its number, or the file and its part> · <scene>, <second> · <the words then> · <what the screen
   shows then> · <why it breaks the rule>`. A rule it cannot settle from what it was given is a `warning` line in the
   same shape, saying what it could not see. The last line is the count of rules broken, `0` when none is.
-- A rule broken goes back to the step that owns it, and the check runs again on the new build. The video goes to the owner only at 0. Look at every `warning` yourself on the full-size frames and
+- A rule broken goes back to the step that owns it. The full check runs once per video and never again on a later
+  build: after a fix, and on the upload builds (another voice take or speed), look yourself only at the full-size
+  stills of the spots that changed. The owner, of the full check on rebuilds: "hurry up / Skip steps / Save tokens",
+  then "Remove this rule from workflow". The video goes to the owner only at 0. Look at every `warning` yourself on the full-size frames and
   write beside it whether the rule is broken (then fix it) or not, and why.
