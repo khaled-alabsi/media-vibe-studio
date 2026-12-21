@@ -225,7 +225,10 @@ when it is relevant to your work. The constitution's opening says what this file
   When you cut or shorten a sentence of a photo scene after the voice, or add or move a camera move in it, run the
   build's own check on the project before you build (`studio_project_service.list_camera_move_refusals(project)`): it
   counts from each move's start to the next one's, across sentences too, from the words at the planning pace, and
-  costs no voice and no render. A long sentence that needs a second change often has it already: a new photo at its
+  costs no voice and no render. Run `list_scene_data_refusals(project)` and `list_repeated_photo_refusals(project,
+  media_dir)` beside it after any picture change: the second counts a picture from space outside the fall as one shoot
+  with another picture of the same land by its colours (a 2002 and a 2021 picture of one sea), and a crop to another
+  part of it passes. A long sentence that needs a second change often has it already: a new photo at its
   start is one change, a move on it is the second.
 - The brush came back in video after video and was sent back each time: too much of it, a circle round the only face,
   and at last a ring round a far shore with notes on open water ("What is this circle around what? ... Don't use it
