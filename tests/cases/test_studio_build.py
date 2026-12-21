@@ -118,7 +118,7 @@ def test_the_build_is_told_the_longest_its_style_allows_defect():
     scene_list = [{**scene, "context": "What the viewer knows when this scene starts.", "titleIsDefault": True}
                   for scene in project["scenes"]]
     styled_project = {**project, "concept": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list,
-                      "music": "aral-sea-dark-central-asia.mp3"}
+                      "music": "aral-sea-dark-central-asia"}
     styled_root, _ = _write_folder(styled_project)
     plain_root, _ = _write_folder(project)
 
@@ -153,6 +153,19 @@ def test_the_build_refuses_a_drawn_picture_no_critic_checked_defect():
         harness.check("the refusal names the drawn picture", "'drawn.png'" in str(refusal), str(refusal))
         return
     harness.check("a drawn picture with no review is refused", False, "the run folder was written")
+
+
+def test_the_build_refuses_a_music_track_the_library_does_not_hold_before_any_scene_defect():
+    # Defect: a project named its music "slow-cinematic-piano.mp3", every scene was drawn, and only the assembly found
+    # that the library knows the track as "slow-cinematic-piano". Fix: the project's check refuses it first.
+    project, _ = _make_project("short", {"shape": "none", "corner": "top-right", "size": "small"})
+    try:
+        _write_folder({**project, "music": "slow-cinematic-piano.mp3"})
+    except BadTarget as refusal:
+        harness.check("the refusal names the track and the library's ids", "'slow-cinematic-piano.mp3'" in str(refusal)
+                      and "slow-cinematic-piano," in str(refusal), str(refusal))
+        return
+    harness.check("an unknown music track is refused", False, "the run folder was written")
 
 
 def test_a_scene_whose_avatar_is_a_box_is_refused_by_name_defect():

@@ -29,6 +29,7 @@ from schemas.visual_spec import VisualSpec
 from services import announcer_opening_service
 from services import avatar_look_service
 from services import clip_band_service
+from services import music_bed_service
 from services import photo_repeat_service
 from services import quote_face_service
 from services import narration_service
@@ -445,11 +446,25 @@ def check_project(project: dict) -> None:
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
-        + list_missing_credit_refusals(project)
+        + list_missing_credit_refusals(project) + list_music_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
         _build_avatar_look(project, scene)
+
+
+def list_music_refusals(project: dict) -> list[str]:
+    """Give me the project's music when the sound library holds no track of that id, in one sentence that names its ids."""
+
+    music = str(project.get("music") or "")
+    if not music:
+        return []
+    try:
+        music_bed_service.find_music_track(music)
+    except music_bed_service.MusicTrackUnknown as unknown:
+        return [f"the project's music: {unknown}"]
+
+    return []
 
 
 def list_tool_use_refusals(project: dict) -> list[str]:
