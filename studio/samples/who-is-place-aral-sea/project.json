@@ -1,0 +1,1136 @@
+{
+ "name": "The Aral Sea",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "music": "aral-sea-dark-central-asia",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "2013-muynak-zykov-8600890150-enlarged.jpg",
+   "prompt": "",
+   "credit": "A rusted fishing ship on the dry bed at Moynaq, 2013, Aleksandr Zykov, CC BY-SA 2.0 (Flickr); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2016-shipwreck-and-cows-in-the-aral-sea-axelode-enlarged.jpg",
+   "prompt": "",
+   "credit": "Shipwreck and cows in the Aral Sea, 2016, Axelode, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-the-disappearing-aral-sea-cira-no-labels.mp4",
+   "prompt": "",
+   "credit": "The disappearing Aral Sea, 2012 to 2024, JPSS imagery by CSU/CIRA and NOAA/NESDIS, public domain"
+  },
+  {
+   "file": "2021-aral-sea-nasa-august-31.jpg",
+   "prompt": "",
+   "credit": "The Aral Sea on 31 August 2021, NASA, public domain (Wikimedia Commons)"
+  },
+  {
+   "file": "2025-aral-sea-from-space-sentinel-2-march-18.jpg",
+   "prompt": "",
+   "credit": "The shrinking Aral Sea, 18 March 2025, ESA, contains modified Copernicus Sentinel data (2025), processed by ESA, CC BY 4.0 INT"
+  },
+  {
+   "file": "2018-ships-in-the-aral-sea-harangozo-enlarged.jpg",
+   "prompt": "",
+   "credit": "Ships in the Aral Sea, Moynaq, 2018, Adam Harangozó, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1964-aral-sea-declassified-kh-5-spy-satellite-august-22.jpg",
+   "prompt": "",
+   "credit": "The Aral Sea on 22 August 1964, US Air Force KH-5 satellite, via USGS and NASA, public domain"
+  },
+  {
+   "file": "2018-soviet-era-fish-cans-in-the-aral-sea-museum-harangozo-enlarged.jpg",
+   "prompt": "",
+   "credit": "Soviet era fish cans in the Aral Sea museum, Moynaq, 2018, Adam Harangozó, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2015-karakum-canal-between-tejen-and-mary-bohndorf.jpg",
+   "prompt": "",
+   "credit": "The Karakum Canal between Tejen and Mary, 2015, Bohndorf Film-Team, CC BY 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2015-picking-cotton-in-uzbekistan-w0zny-igp2417.jpg",
+   "prompt": "",
+   "credit": "Picking cotton in Uzbekistan, 2015, W0zny, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2002-aral-sea-seabed-and-delta-no-marks-nasa.jpg",
+   "prompt": "",
+   "credit": "The Aral Sea from space, 20 July 2002, NASA, public domain (Wikimedia Commons); cut to the dry seabed and the Amu Darya delta, NASA's red outlines removed"
+  },
+  {
+   "file": "1989-aral-sea-nasa-250m-north-half-enlarged.jpg",
+   "prompt": "",
+   "credit": "The Aral Sea in 1989, NASA, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2009-old-fish-cannery-moynaq-munneke-2-gate-enlarged.jpg",
+   "prompt": "",
+   "credit": "The old fish cannery of Moynaq, 2009, Martijn Munneke, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2001-rebirth-island-land-bridge-clean-cut-enlarged.jpg",
+   "prompt": "",
+   "credit": "Vozrozhdeniya Island joins the mainland, 2001 panel, cut from the 2000 and 2001 picture, its drawn outlines, border lines and label removed, NASA, image courtesy Luca Pietranera, Telespazio, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1994-vozrozhdeniya-island-from-space-nasa-enlarged.jpg",
+   "prompt": "",
+   "credit": "Vozrozhdeniya Island from space, 1994, NASA, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1994-kantubek-from-space-nasa-laboratory-grain-fill-v2-enlarged.jpg",
+   "prompt": "",
+   "credit": "Kantubek on Vozrozhdeniya Island, November 1994, its drawn labels removed, NASA, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2001-dust-storm-over-aral-sea-iss-photo-nasa-no-caption-enlarged.jpg",
+   "prompt": "",
+   "credit": "Dust storm over the Aral Sea, 2001, photo by the International Space Station crew, NASA, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2020-aral-sea-dust-storm-modis-aqua-march-24.jpg",
+   "prompt": "",
+   "credit": "Dust over the Aral Sea, 24 March 2020, NASA Earth Observatory image by Lauren Dauphin, public domain"
+  },
+  {
+   "file": "2011-the-aral-sea-disaster-from-an-aeroplane-capper-enlarged.jpg",
+   "prompt": "",
+   "credit": "The Aral Sea disaster from an aeroplane, 3 September 2011, Phillip Capper, CC BY 2.0 (Flickr); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2010-ban-ki-moon-at-the-council-of-europe-below-cards.jpg",
+   "prompt": "",
+   "credit": "Ban Ki-moon at the Council of Europe, 19 October 2010, Alfredovic, public domain (Wikimedia Commons); cut below the delegates' name cards"
+  },
+  {
+   "file": "2023-ship-cemetery-moynaq-khidirova-71-enlarged.jpg",
+   "prompt": "",
+   "credit": "Ship cemetery in Moynaq, 2023, Marjona Khidirova, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "context": "The video opens: ships in a desert, then the sea's name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "ship-grey",
+      "kind": "photo",
+      "src": "resource:2013-muynak-zykov-8600890150-enlarged.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "ship-cows",
+      "kind": "photo",
+      "src": "resource:2016-shipwreck-and-cows-in-the-aral-sea-axelode-enlarged.jpg",
+      "move": "across"
+     },
+     {
+      "id": "sea-shrinking",
+      "kind": "clip",
+      "src": "resource:2024-the-disappearing-aral-sea-cira-no-labels.mp4",
+      "clip_start": 0,
+      "clip_end": 4.2
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "texts": [
+     {
+      "id": "name",
+      "text": "The Aral Sea",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In this desert, fishing ships lie far from any water.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship-grey"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ship-cows"
+       ],
+       "how": "fade",
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "They stand where the Aral Sea used to be.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sea-shrinking"
+       ],
+       "how": "fade",
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "musicInPauses": "up",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "context": "The viewer knows the ships stand where the Aral Sea was: where it lies, the nearest city, then the town of the ships and how far the water is now.",
+   "template": "place_dive",
+   "data": {
+    "name": "Moynaq",
+    "country": "Kazakhstan and Uzbekistan",
+    "lat": 45.0,
+    "lon": 59.6,
+    "city": {
+     "name": "Nukus",
+     "lat": 42.46,
+     "lon": 59.6
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "pictures": [
+     {
+      "id": "wide",
+      "width_km": 480,
+      "src": "resource:2021-aral-sea-nasa-august-31.jpg",
+      "x": 0.52,
+      "y": 0.42
+     },
+     {
+      "id": "close",
+      "width_km": 290,
+      "src": "resource:2025-aral-sea-from-space-sentinel-2-march-18.jpg",
+      "x": 0.45,
+      "y": 0.45
+     }
+    ],
+    "photo": {
+     "src": "resource:2018-ships-in-the-aral-sea-harangozo-enlarged.jpg",
+     "x": 0.45,
+     "y": 0.6
+    }
+   },
+   "animations": [
+    {
+     "words": "It lies in Central Asia, between Kazakhstan and Uzbekistan.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.48,
+       "seconds": 2.0
+      }
+     ]
+    },
+    {
+     "words": "The nearest city with an airport is Nukus.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "From there, the ships are three to three and a half hours away by road.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "map",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.6
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "wide"
+       ],
+       "at": 0.4,
+       "seconds": 1.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "close"
+       ],
+       "at": 0.75,
+       "seconds": 1.2
+      }
+     ]
+    },
+    {
+     "words": "The ships lie at Moynaq.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.6
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.85
+      }
+     ]
+    },
+    {
+     "words": "The water is now about a hundred and fifty kilometres away.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-story-walk",
+   "title": "The story walk",
+   "context": "After today's distance: the sea in 1960, the fishing it fed, and the rivers diverted for cotton.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "photos": [
+     {
+      "src": "resource:1964-aral-sea-declassified-kh-5-spy-satellite-august-22.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2018-soviet-era-fish-cans-in-the-aral-sea-museum-harangozo-enlarged.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2015-karakum-canal-between-tejen-and-mary-bohndorf.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2015-picking-cotton-in-uzbekistan-w0zny-igp2417.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "sea",
+      "x": 0.22,
+      "y": 0.12,
+      "w": 0.55,
+      "h": 0.5,
+      "note": "1960"
+     },
+     {
+      "id": "cans",
+      "x": 0.12,
+      "y": 0.0,
+      "w": 0.66,
+      "h": 0.75
+     },
+     {
+      "id": "canal",
+      "x": 0.25,
+      "y": 0.2,
+      "w": 0.6,
+      "h": 0.5,
+      "note": "1960s"
+     },
+     {
+      "id": "field",
+      "x": 0.3,
+      "y": 0.4,
+      "w": 0.45,
+      "h": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixty, Moynaq's port stood on the sea, the fourth largest lake on Earth.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sea"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "sea"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "About forty thousand people worked in the sea's fishing.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "cans"
+       ],
+       "at": 0.1,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "In the early nineteen sixties, Soviet planners diverted the sea's rivers into canals.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "canal"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "canal"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Their water went to cotton fields.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "field"
+       ],
+       "at": 0.2,
+       "seconds": 2.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-turning-point",
+   "title": "The turning point",
+   "context": "After the rivers were diverted: 1987, the sea splits and the commercial fishing ends.",
+   "template": "brush_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1989-aral-sea-nasa-250m-north-half-enlarged.jpg",
+      "from_animation": 1,
+      "focus": {
+       "x": 0.62,
+       "y": 0.4
+      }
+     },
+     {
+      "src": "resource:2009-old-fish-cannery-moynaq-munneke-2-gate-enlarged.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "split",
+      "x": 0.55,
+      "y": 0.255,
+      "w": 0.24,
+      "h": 0.17
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen eighty-seven, the sea split in two, and the commercial fishing ended.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "circle",
+       "targets": [
+        "split"
+       ],
+       "at": 0.45,
+       "seconds": 1.0
+      }
+     ]
+    },
+    {
+     "words": "With no fish of its own, Moynaq's cannery canned fish trucked in from Murmansk.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-island",
+   "title": "Fact: the island",
+   "context": "After the fishing ended: as the water fell, the island where germ weapons were tested joined the land.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "rebirth",
+      "kind": "photo",
+      "src": "resource:2001-rebirth-island-land-bridge-clean-cut-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.65,
+      "boxes": [
+       {
+        "id": "bridge",
+        "x": 0.42,
+        "y": 0.66,
+        "w": 0.42,
+        "h": 0.24
+       }
+      ]
+     },
+     {
+      "id": "island94",
+      "kind": "photo",
+      "src": "resource:1994-vozrozhdeniya-island-from-space-nasa-enlarged.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "island",
+        "x": 0.15,
+        "y": 0.28,
+        "w": 0.6,
+        "h": 0.5
+       },
+       {
+        "id": "north-sea",
+        "x": 0.25,
+        "y": 0.0,
+        "w": 0.6,
+        "h": 0.25
+       }
+      ]
+     },
+     {
+      "id": "kantubek",
+      "kind": "photo",
+      "src": "resource:1994-kantubek-from-space-nasa-laboratory-grain-fill-v2-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.8,
+      "y": 0.5,
+      "boxes": [
+       {
+        "id": "lab",
+        "x": 0.7,
+        "y": 0.44,
+        "w": 0.28,
+        "h": 0.2
+       }
+      ]
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "texts": [
+     {
+      "id": "y2001",
+      "text": "2001",
+      "place": "top_left"
+     },
+     {
+      "id": "y2002",
+      "text": "2002",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "As the water fell, an island joined the land in two thousand one.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rebirth"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "bridge"
+       ],
+       "at": 0.35,
+       "seconds": 2.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2001"
+       ],
+       "at": 0.78
+      }
+     ]
+    },
+    {
+     "words": "On that island, the Soviet Union had tested germ weapons.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "island94"
+       ],
+       "how": "fade",
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "island"
+       ],
+       "at": 0.3,
+       "seconds": 2.0
+      }
+     ]
+    },
+    {
+     "words": "In two thousand two, an American team came to clean up the island.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kantubek"
+       ],
+       "how": "fade",
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2002"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "It destroyed more than twelve tons of buried Soviet anthrax.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "lab"
+       ],
+       "at": 0.3,
+       "seconds": 2.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s09-today",
+   "title": "The place today",
+   "context": "After the island and its anthrax: what the sea is today, the north come back behind a dam, the south not.",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2024-the-disappearing-aral-sea-cira-no-labels.mp4",
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 4.2,
+    "clip_end": 6.6,
+    "speed": 0.25,
+    "film_sound": false,
+    "recording_width": 1920,
+    "recording_height": 1080,
+    "crop": {
+     "x": 0.334,
+     "y": 0.0,
+     "width": 0.316,
+     "height": 1.0
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "marks": [
+     {
+      "id": "dam",
+      "x": 0.477,
+      "y": 0.0,
+      "width": 0.161,
+      "height": 0.07,
+      "shape": "arrow",
+      "kind": "strength"
+     },
+     {
+      "id": "north",
+      "x": 0.55,
+      "y": 0.03,
+      "width": 0.35,
+      "height": 0.1,
+      "shape": "arrow",
+      "kind": "strength"
+     },
+     {
+      "id": "south",
+      "x": 0.3,
+      "y": 0.35,
+      "width": 0.55,
+      "height": 0.35,
+      "shape": "arrow",
+      "kind": "fault"
+     }
+    ],
+    "texts": [
+     {
+      "id": "y2005",
+      "text": "2005",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Not all of the sea is gone.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In two thousand five, a dam was finished across the north of the sea.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "y2005"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "point",
+       "targets": [
+        "dam"
+       ],
+       "at": 0.55
+      },
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Behind it, the small northern sea came back.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "point",
+       "targets": [
+        "north"
+       ],
+       "at": 0.25,
+       "keep": true
+      }
+     ]
+    },
+    {
+     "words": "The southern sea did not come back.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "point",
+       "targets": [
+        "south"
+       ],
+       "at": 0.2,
+       "keep": true
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-dust",
+   "title": "Fact: the dust, and going there",
+   "context": "After the southern sea that did not come back: its dry seabed's salty dust, the sickness, Ban Ki-moon's words, and who may go to the ships today.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "photos": [
+     {
+      "src": "resource:2001-dust-storm-over-aral-sea-iss-photo-nasa-no-caption-enlarged.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2020-aral-sea-dust-storm-modis-aqua-march-24.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2002-aral-sea-seabed-and-delta-no-marks-nasa.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2011-the-aral-sea-disaster-from-an-aeroplane-capper-enlarged.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:2010-ban-ki-moon-at-the-council-of-europe-below-cards.jpg",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:2023-ship-cemetery-moynaq-khidirova-71-enlarged.jpg",
+      "from_animation": 9
+     }
+    ],
+    "spots": [
+     {
+      "id": "dust",
+      "x": 0.3,
+      "y": 0.15,
+      "w": 0.45,
+      "h": 0.6
+     },
+     {
+      "id": "plume",
+      "x": 0.2,
+      "y": 0.28,
+      "w": 0.4,
+      "h": 0.4
+     },
+     {
+      "id": "fields",
+      "x": 0.15,
+      "y": 0.55,
+      "w": 0.5,
+      "h": 0.3
+     },
+     {
+      "id": "bed",
+      "x": 0.25,
+      "y": 0.3,
+      "w": 0.5,
+      "h": 0.55,
+      "note": "2010"
+     },
+     {
+      "id": "speaker",
+      "x": 0.35,
+      "y": 0.12,
+      "w": 0.2,
+      "h": 0.44,
+      "note": "Ban Ki-moon"
+     },
+     {
+      "id": "visitors",
+      "x": 0.05,
+      "y": 0.35,
+      "w": 0.75,
+      "h": 0.6
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The rest of the dry seabed sends up salty dust.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "dust"
+       ],
+       "at": 0.1,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "At a clinic in Nukus, throat cancer cases grew nearly fivefold.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "plume"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "That rise took thirty years.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Doctors there link the rise to the dust and to pesticides from the cotton fields.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "fields"
+       ],
+       "at": 0.7,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "The sickness went on.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In two thousand ten, United Nations chief Ban Ki-moon flew over the shrunken sea.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "bed"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "bed"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "He described it in these words.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "speaker"
+       ],
+       "at": 0.05,
+       "seconds": 2
+      }
+     ]
+    },
+    {
+     "words": "\"It is clearly one of the worst environmental disasters of the world.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "On the ground, visitors may walk among the ships.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "visitors"
+       ],
+       "at": 0.4,
+       "seconds": 2.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s10-closing",
+   "title": "The closing line",
+   "context": "The viewer has heard what the sea is today: the camera rises from it back up to the earth, while one sentence goes back to the opening's ships and says where they stand now.",
+   "template": "place_dive",
+   "data": {
+    "name": "Aral Sea",
+    "country": "Kazakhstan and Uzbekistan",
+    "lat": 45.0,
+    "lon": 59.6,
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "pictures": [
+     {
+      "id": "wide",
+      "width_km": 480,
+      "src": "resource:2021-aral-sea-nasa-august-31.jpg",
+      "x": 0.52,
+      "y": 0.42
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "More than sixty years after the rivers were diverted, the ships lie far from water.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
