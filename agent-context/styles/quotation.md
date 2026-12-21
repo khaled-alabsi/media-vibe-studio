@@ -81,12 +81,17 @@ and its notes and media go where that file says. Then:
 2. **Count where each candidate is already quoted.** Search its exact words in quotation sites (Wikiquote,
    BrainyQuote, Goodreads, AZQuotes, IMDb quotes) and in a plain web search, and write how many pages list it. A
    candidate quotation sites list is kept only as a last choice.
-3. **Judge each candidate.** Does it say a belief, a wish, a lesson or a turning point (constitution rule 43, never a
-   verdict on somebody)? Is there a story behind it the research can tell: when, where, to whom, what led to it, what
+3. **Judge each candidate.** Does a viewer who knows nothing of the person understand what it means, from the words
+   alone, with no question or talk around it? A line that answers a question ("Going too slow", to "Liberation from
+   what?") or a riddle the video has to explain is refused: the owner called such a pick "meaningless". Does it say a
+   belief, a wish, a lesson or a turning point (constitution rule 43, never a verdict on somebody)? Is there a story behind it the research can tell: when, where, to whom, what led to it, what
    came of it? Does it open a door into the person's character? Is there a free recording of the person saying it?
 4. **Pick one quotation and two reserves**, each with the reasons, and write them first in the quote note: the words,
    the source with its place in it, the count of quotation sites, the story in a few sentences, and the recording's
    file and seconds when one exists.
+5. **Send the owner the strongest candidates to pick from** before the script is written, numbered, each with its
+   words, who said it to whom and when, and the story in one line; the video takes his pick, also in non-stop mode. The
+   owner, after a pick made without him: "sent me another quotation suggestion to select from".
 
 Never change the person's words to make them shorter or clearer: a cut is marked with "...", and a quotation over
 about 25 words is cut to its strongest sentence.
