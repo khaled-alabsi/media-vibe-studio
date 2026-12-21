@@ -170,7 +170,7 @@
     const findWideMiddle = (roomFromList, roomToList, narrowShare, wideShare) => {
       const narrowHalf = Math.min(0.5, narrowShare / 2);
       if (roomFromList.length === 0 || narrowHalf >= 0.5) {
-        return 0.5;
+        return {middle: 0.5, cutCount: 0};
       }
       const fromList = roomFromList.map((from) => Math.max(0, from));   // a face's room ends at the photo's edge: no band shows past it
       const toList = roomToList.map((to) => Math.min(1, to));
@@ -190,17 +190,31 @@
         }
       }
 
+      return best;
+    };
+    // The band with the faces' full room when no face is cut by it; else the room narrowed step by step down to the bare faces, so two
+    // faces that fit bare both stand whole (a couple's photo cut the man's cheek when the full room of both could not fit).
+    const findWideMiddleWithRoom = (startList, sizeList, roomBefore, roomAfter, narrowShare, wideShare) => {
+      let best = null;
+      for (const roomShare of PhotoCameraKit.ROOM_STEP_LIST) {
+        best = findWideMiddle(startList.map((start, index) => start - roomShare * roomBefore * sizeList[index]),
+                              startList.map((start, index) => start + sizeList[index] * (1 + roomShare * roomAfter)), narrowShare, wideShare);
+        if (best.cutCount === 0) {
+          break;
+        }
+      }
+
       return best.middle;
     };
     for (const segment of segmentList) {
       const largestScale = segment.baseScale * (1 + PUSH_IN_SHARE);
       segment.wide = {...wideState,
-                      x: findWideMiddle(segment.faceList.map((face) => face.x - FACE_SIDE_ROOM_SHARE * face.w),
-                                        segment.faceList.map((face) => face.x + face.w * (1 + FACE_SIDE_ROOM_SHARE)),
-                                        FRAME_W / (segment.photoW * largestScale), FRAME_W / (segment.photoW * segment.baseScale)),
-                      y: findWideMiddle(segment.faceList.map((face) => face.y - HAIR_ROOM_SHARE * face.h),
-                                        segment.faceList.map((face) => face.y + face.h * (1 + CHIN_ROOM_SHARE)),
-                                        FRAME_H / (segment.photoH * largestScale), FRAME_H / (segment.photoH * segment.baseScale))};
+                      x: findWideMiddleWithRoom(segment.faceList.map((face) => face.x), segment.faceList.map((face) => face.w),
+                                                FACE_SIDE_ROOM_SHARE, FACE_SIDE_ROOM_SHARE,
+                                                FRAME_W / (segment.photoW * largestScale), FRAME_W / (segment.photoW * segment.baseScale)),
+                      y: findWideMiddleWithRoom(segment.faceList.map((face) => face.y), segment.faceList.map((face) => face.h),
+                                                HAIR_ROOM_SHARE, CHIN_ROOM_SHARE,
+                                                FRAME_H / (segment.photoH * largestScale), FRAME_H / (segment.photoH * segment.baseScale))};
     }
     const isEvenLight = (data.light ?? "spot") === "none";
     // how close the camera goes to a part: not at all on a photo whose face already fills the frame, where only the light moves; and for

@@ -121,5 +121,5 @@
     return {from: hold(move.from), to: hold(move.to)};
   }
 
-  window.PhotoCameraKit = {placeAxis, placePhoto, glideEvenly, holdFacesWhole, findZoomThatHoldsFace};
+  window.PhotoCameraKit = {placeAxis, placePhoto, glideEvenly, holdFacesWhole, findZoomThatHoldsFace, ROOM_STEP_LIST};
 })();

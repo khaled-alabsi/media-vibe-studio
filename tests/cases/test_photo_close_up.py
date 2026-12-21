@@ -235,6 +235,53 @@ def test_a_wide_group_photo_rests_with_each_face_whole_or_wholly_out_of_the_fram
         harness.check(f"at {state['time']} s no face is cut by the frame's edge", cut_list == [], json.dumps({"cut": cut_list, "frame": frame_width}))
 
 
+PAIR_PHOTO_SIZE = (3000, 3600)       # a couple's photo a little taller than wide: a tall frame shows about two thirds of its width
+PAIR_HEAD_SIZE = (1200, 1540)        # one head with its room, so each face is about 0.2 of the photo wide
+PAIR_FACE_SHARES = (0.12, 0.47)      # the two faces' left edges, left of the middle: bare, both fit the frame's band; with their
+                                     # full room they do not, and the band at the photo's middle cuts the left face itself
+
+
+@lru_cache(maxsize=None)
+def _write_pair_photo() -> Path:
+    """Give me a folder that holds `pair.jpg`: two sample heads side by side, close together, as on a couple's photo."""
+
+    portrait = Image.open(_photos() / FAR_PORTRAIT).convert("RGB")
+    face = photo_face_service.find_photo_faces(photo=_photos() / FAR_PORTRAIT)[0]
+    width, height = portrait.size
+    head_box = (round((face["x"] - 0.5 * face["w"]) * width), round((face["y"] - 0.5 * face["h"]) * height),
+                round((face["x"] + 1.5 * face["w"]) * width), round((face["y"] + 1.5 * face["h"]) * height))
+    head = portrait.crop(box=head_box).resize(size=PAIR_HEAD_SIZE)
+    pair = Image.new(mode="RGB", size=PAIR_PHOTO_SIZE, color=(110, 100, 90))
+    face_offset_px = round(0.25 * PAIR_HEAD_SIZE[0])          # the face's left edge inside the head
+    for share in PAIR_FACE_SHARES:
+        pair.paste(im=head, box=(round(share * PAIR_PHOTO_SIZE[0]) - face_offset_px, 500))
+    folder = Path(tempfile.mkdtemp())
+    pair.save(folder / "pair.jpg")
+
+    return folder
+
+
+def test_a_couple_photo_whose_faces_fit_only_with_less_room_rests_with_both_faces_whole_defect():
+    # Defect: a couple's photo in a quotation Short came in with the man's cheek and ear cut by the frame's left edge: with the full
+    # room round each face, no band of the tall frame held both, so the resting band cut one. Fix: the band narrows the room round
+    # the faces step by step before it accepts a cut face, so two faces that fit bare both stand whole.
+    folder = _write_pair_photo()
+    face_list = photo_face_service.find_photo_faces(photo=folder / "pair.jpg")
+    harness.check("the face finder finds the two faces of the couple photo", len(face_list) == len(PAIR_FACE_SHARES), str(face_list))
+    timeline = _compile(template="spotlight_photo", web_data={"src": "resource:pair.jpg", "light": "none", "spots": []},
+                        event_dict={1: {"action": "light_up", "targets": []}}, resource_dir=folder)
+    state_list = _read_states(timeline=timeline, expression="return window.spotlightState;", time_list=[0.1, 4.5, 8.5])
+    for state in state_list:
+        rect, frame_width = state["photoRect"], state["frame"]["width"]
+        cut_list = []
+        for face in face_list:
+            left = rect["left"] + face["x"] * rect["width"]
+            right = left + face["w"] * rect["width"]
+            if left < -FACE_EDGE_TOLERANCE_PX or right > frame_width + FACE_EDGE_TOLERANCE_PX:
+                cut_list.append({"from": round(left), "to": round(right)})
+        harness.check(f"at {state['time']} s both faces stand whole in the frame", cut_list == [], json.dumps({"cut": cut_list, "frame": frame_width}))
+
+
 def test_a_drawing_with_no_face_still_pushes_in():
     folder = Path(tempfile.mkdtemp())
     Image.new(mode="RGB", size=(2400, 3000), color=(120, 90, 160)).save(folder / "wall.png")
