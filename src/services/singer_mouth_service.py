@@ -1,7 +1,7 @@
 """Close the singer's mouth wherever the song's voice is silent: the owner saw "when there is no singing, the lips are moving
 anyway", since a talking-face model keeps moving the lips over a quiet stretch.
 
-`find_silent_span_list` finds the voice's silent stretches (quieter than 40 dB under its peak for at least 0.6 s). The
+`find_silent_span_list` finds the voice's silent stretches (quieter than 34 dB under its peak for at least 0.6 s). The
 voice split from a song can hold sound where no words are sung (echo, an instrument leaking in): the owner saw her mouth
 move there, "it's bad when the character should not sings because there is no lyrics". So when the song's score is
 given, every stretch of 1.5 s or more where its singing voice rests is closed too (`song_score_service`); a score can
@@ -40,7 +40,7 @@ CRF = "16"
 
 
 def _find_quiet_array(voice_path: Path) -> np.ndarray:
-    """Give me, for every 50 ms of the voice, whether it is 40 dB or more under the voice's loudest moment."""
+    """Give me, for every 50 ms of the voice, whether it is 34 dB or more under the voice's loudest moment."""
 
     voice_array, sample_rate = soundfile.read(voice_path, always_2d=True)
     mono_array = voice_array.mean(axis=1)
@@ -99,7 +99,7 @@ def _fit_rest_to_voice(start: float,
 
 
 def find_silent_span_list(voice_path: Path) -> list[tuple[float, float]]:
-    """Give me the voice's silent stretches as `(start, end)` seconds: each at least 0.6 s of 40 dB under the voice's peak."""
+    """Give me the voice's silent stretches as `(start, end)` seconds: each at least 0.6 s of 34 dB under the voice's peak."""
 
     is_quiet_array = _find_quiet_array(voice_path=voice_path)
     span_list = []
