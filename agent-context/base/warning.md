@@ -260,7 +260,10 @@ when it is relevant to your work. The constitution's opening says what this file
   build 18, 7 of them in the words alone, and a photo looked the same for 23 seconds although its camera moved at every
   sentence. The owner asked twice why the work was so slow. Check the words with the words rule check before the voice
   is made, read the build log for `PICTURE_HELD`, and read the free disk before a build: two builds of that Short died
-  with no space left after 20 minutes each.
+  with no space left after 20 minutes each. A build refuses to start with under 2 GB free, and a place Short was
+  refused so twice in ten minutes while other sessions filled the same disk. The program's render cache
+  (`.cache/render`) grows past 10 GB of scenes it makes again on demand: clear its entries untouched for several days
+  before you remove anything else.
 - A clip on a TV holds still on its first picture while the narration leads in to it, so the build counts the lead-in
   as one picture held: a singer Short's three lead-in sentences held the TV 15 s, then two held it 11 s, each refused
   after the voice was made. Keep the lead-in to a clip under about 9 seconds of speech, one or two short sentences.
