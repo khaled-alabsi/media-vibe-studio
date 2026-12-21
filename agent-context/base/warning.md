@@ -295,9 +295,13 @@ when it is relevant to your work. The constitution's opening says what this file
   as one picture held: a singer Short's three lead-in sentences held the TV 15 s, then two held it 11 s, each refused
   after the voice was made. Keep the lead-in to a clip under about 9 seconds of speech, one or two short sentences.
 - A time line's `focus` box drawn round a whole group (0.4 of the photo's height or more) leaves the camera no room to
-  come closer, and the build refuses it only at the drawing, after the voice: a quotation Short's drawing was enlarged
-  four times for it and refused again, since the page then blamed the photo's size. Keep each focus box about 0.3 of
-  the photo's height at most, round the one part the words name.
+  come closer: a quotation Short's drawing was enlarged four times for it and refused again, since the page then blamed
+  the photo's size, and a later Short lost a build to a box of 0.36. The build now refuses such a box before the voice
+  and names the tallest one that works. Keep each focus box about 0.3 of the photo's height at most, round the one part
+  the words name, and look at what stands at the top of the closer view: the year's band covers it.
+- A card or a board that comes up under a chin stands where the typed `face` box ends, so a box read off the photo by
+  eye that ends above the chin puts the card over the face: a quotation Short went to the owner so. The build now finds
+  the chin itself and refuses such a box; still look at one full-size frame of every such scene once the card stands.
 - A refusal that comes back after its stated fix moved the right value is a tool fault, not the project's: the singer
   life scene's pass was refused as "cut by the frame edge" three times while its time was moved, because the page
   measured the pass's strap, which hangs from the frame's top. When one refusal survives two fixes of the kind its own
