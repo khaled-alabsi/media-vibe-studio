@@ -426,7 +426,8 @@ Anti-patterns, never in any video of this style:
     picture of "Where it is" (the closer ones are cuts of one shoot, and the build counts each place they show) and
     one `rise` step at the pause, so the camera rises from the place back out to the
     earth while the closing sentence is spoken, and the video ends where it began. Since the rise opens on that
-    widest picture from space, the scene before the closing shows no picture from space: a Lake Nyos draft ended
+    widest picture from space, the scene before the closing ends on no picture from space (a picture from space earlier
+    in that scene is no fault, since the cut shows only its last picture): a Lake Nyos draft ended
     "Going there" on its 24 km picture, and the closing opened on the 48 km picture of the same shoot, the same green
     screen twice.
 - This order of tools keeps rule 37 as it stands. When you change a scene's tool, count again.
