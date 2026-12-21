@@ -1,0 +1,872 @@
+{
+ "name": "Who is Neil Sedaka (German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "neil-sedaka-teen-pop-piano",
+ "pictures": [
+  {
+   "file": "2017-09-18-royal-albert-hall-sedaka-07-tall.jpg",
+   "prompt": "2017-09-18-royal-albert-hall-sedaka-07, cropped tall around his face",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:SedakaRAH180917-7_(37448314801).jpg"
+  },
+  {
+   "file": "2017-09-18-royal-albert-hall-sedaka-22.jpg",
+   "prompt": "2017-09-18-royal-albert-hall-sedaka-22",
+   "credit": "Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:SedakaRAH180917-22_(37448313681).jpg"
+  },
+  {
+   "file": "2005-07-29-sedaka-teeple-4x.png",
+   "prompt": "2005-07-29-sedaka-teeple, enlarged four times",
+   "credit": "Alan C. Teeple | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:WIKI_NEIL_SEDAKA.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1931-coney-island-promenade-tall-4x.png",
+   "prompt": "1931-coney-island-promenade, enlarged four times and cut tall",
+   "credit": "Fritz Block, Deutsche Fotothek | public domain (PD-old-70) | https://commons.wikimedia.org/wiki/File:Fotothek_df_fb-pos_0000251_Promenade,_Coney_Island,_New_Y.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1950s-rca-victor-microphone-cut-4x.png",
+   "prompt": "an RCA Victor studio microphone, 1950, cut to the microphone and enlarged four times",
+   "credit": "Unknown author | public domain (PD-old-70) | https://commons.wikimedia.org/wiki/File:Heifetz_in_Studio_1950.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1959-catskills-hotel-front-4x.png",
+   "prompt": "a Catskills hotel in 1959, its front, cut and enlarged four times",
+   "credit": "Gottscho-Schleisner Collection, Library of Congress | public domain | https://commons.wikimedia.org/wiki/File:Nevele_Hotel,_Ellenville,_New_York._LOC_gsc.5a27012.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1959-catskills-hotel-show-room-4x.png",
+   "prompt": "a Catskills hotel in 1959, its show room, cut and enlarged four times",
+   "credit": "Gottscho-Schleisner Collection, Library of Congress | public domain | https://commons.wikimedia.org/wiki/File:Nevele_Hotel,_Ellenville,_New_York._LOC_gsc.5a29573.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1971-05-15-carole-king-cash-box-cover.jpg",
+   "prompt": "1971-05-15-carole-king-cash-box-cover",
+   "credit": "Ode/A&M, Cash Box, 15 May 1971 | public domain (PD-US-no notice ad) | https://commons.wikimedia.org/wiki/File:Carole_King_-_Cash_Box_1971.jpg"
+  },
+  {
+   "file": "1965-sedaka-rca-publicity-4x.png",
+   "prompt": "1965-sedaka-rca-publicity, enlarged four times",
+   "credit": "RCA | public domain (uploader's claim) | https://commons.wikimedia.org/wiki/File:Neil_Sedaka_-_publicity.JPG; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1964-02-07-beatles-arrive-at-jfk-airport-upi-4x.png",
+   "prompt": "1964-02-07-beatles-arrive-at-jfk-airport, enlarged four times",
+   "credit": "United Press International | public domain (uploader's claim) | https://commons.wikimedia.org/wiki/File:The_Beatles_arrive_at_JFK_Airport.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1975-11-piccadilly-circus-london-right-4x.png",
+   "prompt": "1975-11-piccadilly-circus-london, enlarged four times and cut to its right part",
+   "credit": "Jerzy Strzelecki | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Piccadilly_circus_in_London,_1975(js)01.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1975-10-24-elton-john-walk-of-fame-star-4x.png",
+   "prompt": "1975-10-24-elton-john-walk-of-fame-star, enlarged four times",
+   "credit": "Los Angeles Times, UCLA Library | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Elton_John_receiving_his_star_on_the_Hollywood_Walk_of_Fame.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1974-03-04-sedaka-avro-toppop-2-4x.png",
+   "prompt": "1974-03-04-sedaka-avro-toppop-2, enlarged four times",
+   "credit": "AVRO | CC BY-SA 3.0 NL | https://commons.wikimedia.org/wiki/File:Neil_Sedaka_-_TopPop_1974_2.png; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1979-12-sedaka-at-home-film-still-4x.png",
+   "prompt": "1979-12-sedaka-at-home, a still of a film, cut and enlarged four times",
+   "credit": "Joel Diamond | Creative Commons Attribution | https://www.youtube.com/watch?v=eKjz0yyOgSY; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1974-03-04-sedaka-avro-toppop-1-4x.png",
+   "prompt": "1974-03-04-sedaka-avro-toppop-1, enlarged four times",
+   "credit": "AVRO | CC BY-SA 3.0 NL | https://commons.wikimedia.org/wiki/File:Neil_Sedaka_-_TopPop_1974_1.png; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "drawn-boy-at-piano.png",
+   "drawn": true,
+   "person": "Neil Sedaka",
+   "reference": "1965-sedaka-rca-publicity-4x.png",
+   "prompt": "A tall rough charcoal and pencil sketch on plain paper with visible strokes, clearly a drawing and never a photo. A small boy sits playing an old upright piano, a woman's coat on the chair beside him, seen from behind. The piano is tall, of dark worn wood with chipped edges and a bare top, flat against the back wall of a small cramped living room of the 1940s, facing away from us. The boy is eight, sits in the middle of the picture on a wide wooden bench, seen exactly from behind, whole from head to feet: small and slim, with a broad head, thick dark hair brushed smoothly back, one ear on each side of his head, a plain shirt, plain short trousers, his two legs hanging straight down side by side under the bench, one dark shoe on each foot, his left hand on the keys at his left and his right hand on the keys at his right, the back of his head turned to us. To his right stands a plain wooden chair with a long plain coat laid over its back. At the left a narrow bed with a plain blanket stands against the side wall. A bare wooden floor. Soft light from the left, dark corners.",
+   "credit": "Illustration drawn by FLUX.2 klein for this video, retouched",
+   "review": {
+    "critic_saw": "Boy practising piano at home: a boy seen from behind, whole, playing an upright piano in a small modest room of the 1940s to 1950s; score 8",
+    "accepted": true,
+    "prompt_passes": [
+     "A small boy plays an old upright piano in a cramped living room, his mother standing beside him in her coat.",
+     "A small boy of eight plays an old upright piano in a cramped living room of the 1940s, seen from behind, his mother beside him in her winter coat. He is small and slim, with a round head and thick dark wavy hair cut short at the neck, in a plain shirt and short trousers held by braces, on a round piano stool, his feet above the floor.",
+     "A small boy sits playing an old upright piano, a woman's coat on the chair beside him, seen from behind (the prompt above in full, after a fresh critic's notes: the mother is not drawn, since no photo of her exists)."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a small boy seen from behind plays a worn upright piano in a cramped room, a coat on the chair beside him",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the piano, bench, chair with coat, bed and bare floor are all there; his feet reach the floor and his left hand is hidden by his body",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "dark thick hair and a full head like the 1965 photo, slim, the size of a boy of eight; the hair is cut shorter, as a child's",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil and charcoal drawing with visible strokes, never a photo",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head with no face, two arms, one visible hand with five fingers, two legs, two shoes; a cheek edge and a signature were retouched away; no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: a boy, a piano, a coat, a cramped room; the left hand is not visible and the feet reach the floor",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "reads right: hands and limbs sound, two shoes; a faint seam behind the right ear only when looked at closely",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a small boy at a worn, scuffed upright in a cramped room: a poor 1940s Brooklyn home; the wear carries second-hand",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "one boy whole from behind, no face; short dark thick hair matches the reference; clothes fit 1947",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "drawn-song-page-on-piano.png",
+   "drawn": true,
+   "prompt": "A tall rough charcoal and pencil sketch on plain paper with visible strokes, clearly a drawing and never a photo. A half-written page of music stands on an old upright piano, two boys' caps lying side by side on its top. The piano fills the picture from the left edge to the right edge, seen from the front, level: dark worn wood with chipped edges. On its top lie two soft flat caps, one light, one dark. In the middle, on the piano's music stand, stands one large sheet of plain paper with curled corners: rows of five thin lines drawn by hand, round notes with stems on the upper rows, the lower rows still empty. Two short wooden pencils lie on the ledge beside the page. Below it runs one long row of light and dark keys. In front of the keys stands a long plain wooden bench, wide enough for two. A bare wooden floor. Soft light from the left, dark corners.",
+   "credit": "Illustration drawn by FLUX.2 klein for this video, retouched",
+   "review": {
+    "critic_saw": "Old piano with two caps and music: an empty upright piano with sheet music, two flat caps on top, a pencil and a bench, about the 1940s or 1950s; the caps suggest two boys; score 7",
+    "accepted": true,
+    "prompt_passes": [
+     "A half-written page of music lies across the keys of an old piano, two pencils on it.",
+     "A half-written page of music lies across the keys of an old upright piano of the 1940s, two pencils on it. The top half of the page holds hand-drawn round notes on lines, the lower half only the empty lines.",
+     "A half-written page of music stands on an old upright piano, two boys' caps lying side by side on its top (the prompt above in full, after a fresh critic's notes: the page on the music stand, two caps as the sign of the two boys)."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a half-written song page on an old piano with two boys' caps on top and a bench for two",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the page, caps, keys and bench are there; one pencil instead of two, seen a little from the side",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil and charcoal drawing with visible strokes, never a photo",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person and no body part; a garbled maker's name above the keys was retouched away; only music notes, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: the half-written page, the two caps and the bench for two tell two began writing songs",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "keys, bench, caps and pencil look right; the notation is a little uneven and reads as music at phone size",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "two boys sharing one piano to write songs, told with no person drawn; the caps fit 1952",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person and no body part",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "undated-sedaka-portrait-oakdale-tall.jpg",
+   "prompt": "undated-sedaka-portrait-oakdale, cut tall around him",
+   "credit": "Carl Lender | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Neil_Sedaka_(10044816394).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Neil Sedaka's face",
+   "context": "The first seconds: his face, the song he is best known for, the surprising fact that the same song went back into the top ten when he sang it again slowly, and his name.",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:2017-09-18-royal-albert-hall-sedaka-07-tall.jpg",
+    "face": {
+     "x": 0.28,
+     "y": 0.09,
+     "w": 0.52,
+     "h": 0.42
+    },
+    "genre": "pop",
+    "kicker": "Known for",
+    "song": "Breaking Up Is Hard to Do",
+    "name": "Neil Sedaka",
+    "shots": [
+     {
+      "src": "resource:2005-07-29-sedaka-teeple-4x.png",
+      "from": {
+       "x": 0.5,
+       "y": 0.25
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     },
+     {
+      "src": "resource:1974-03-04-sedaka-avro-toppop-2-4x.png",
+      "from": {
+       "x": 0.5,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know his number one hit, Breaking Up Is Hard to Do.",
+     "subtitle": "Sie kennen seinen Nummer-eins-Hit Breaking Up Is Hard to Do.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Years later he sang it once more, slowly, and it returned to the top ten.",
+     "subtitle": "Jahre später sang er ihn noch einmal, langsam, und er kam wieder in die Top Ten.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "This was the singer and songwriter Neil Sedaka.",
+     "subtitle": "Das war der Sänger und Songschreiber Neil Sedaka.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-start",
+   "title": "Where it started: Brooklyn",
+   "context": "After his name, the story goes back to the poor boy in Brooklyn, the piano his mother paid for, and the neighbour's son he began writing songs with.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1931-coney-island-promenade-tall-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:drawn-boy-at-piano.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:drawn-song-page-on-piano.png",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "crowd",
+      "x": 0.2,
+      "y": 0.5,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "Brooklyn"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His story started in nineteen thirty-nine, in a poor Brooklyn family.",
+     "subtitle": "Seine Geschichte begann 1939 in einer armen Familie in Brooklyn.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "His mother worked for six months in a department store to buy him a used piano.",
+     "subtitle": "Seine Mutter arbeitete sechs Monate in einem Kaufhaus, um ihm ein gebrauchtes Klavier zu kaufen.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "When he was thirteen, a neighbour heard him play and introduced her son, Howard Greenfield. The two started writing songs.",
+     "subtitle": "Als er dreizehn war, hörte ihn eine Nachbarin spielen und stellte ihm ihren Sohn Howard Greenfield vor. Die beiden begannen, Lieder zu schreiben.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-hits",
+   "title": "The hits and the fall",
+   "context": "After the two began writing songs, he wanted to sing his own: a record deal, a song for his old girlfriend that saved it, his marriage at the height of his hits, and then the Beatles and the loss of his savings and his deal.",
+   "template": "tour_photos",
+   "data": {
+    "genre": "pop",
+    "stops": [
+     {
+      "id": "rca",
+      "src": "resource:1950s-rca-victor-microphone-cut-4x.png",
+      "year": 1958,
+      "place": "",
+      "from": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "carol",
+      "src": "resource:1971-05-15-carole-king-cash-box-cover.jpg",
+      "year": 1959,
+      "place": "",
+      "from": {
+       "x": 0.5,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "wedding",
+      "src": "resource:1959-catskills-hotel-front-4x.png",
+      "year": 1962,
+      "place": "",
+      "from": {
+       "x": 0.4,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "hotel",
+      "src": "resource:1959-catskills-hotel-show-room-4x.png",
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "beatles",
+      "src": "resource:1964-02-07-beatles-arrive-at-jfk-airport-upi-4x.png",
+      "year": 1964,
+      "place": "",
+      "from": {
+       "x": 0.68,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.72,
+       "y": 0.45
+      }
+     },
+     {
+      "id": "dropped",
+      "src": "resource:1965-sedaka-rca-publicity-4x.png",
+      "from": {
+       "x": 0.5,
+       "y": 0.3
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He wanted to sing their songs himself. In nineteen fifty-eight the record company RCA gave him a contract.",
+     "subtitle": "Er wollte ihre Lieder selbst singen. 1958 nahm ihn die Plattenfirma RCA unter Vertrag.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "rca"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But his following records lost money.",
+     "subtitle": "Doch seine nächsten Platten machten Verlust.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "To save his record deal, he wrote the hit Oh! Carol in nineteen fifty-nine.",
+     "subtitle": "Um seinen Vertrag zu retten, schrieb er 1959 den Hit Oh! Carol.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "carol"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "He wrote it about his girlfriend from high school.",
+     "subtitle": "Das Lied handelte von seiner Freundin aus der Highschool.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Later she became the songwriter Carole King.",
+     "subtitle": "Später wurde sie die Songschreiberin Carole King.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In nineteen sixty-two, at the peak of his hits, he married Leba Strassberg. Reports say they met while he was playing at her family's hotel in the Catskills.",
+     "subtitle": "1962, auf dem Höhepunkt seiner Hits, heiratete er Leba Strassberg. Berichten zufolge lernten sie sich kennen, als er im Hotel ihrer Familie in den Catskills spielte.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "wedding"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "hotel"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "But in nineteen sixty-four the Beatles came to America, and his hits stopped.",
+     "subtitle": "Doch 1964 kamen die Beatles nach Amerika, und seine Hits blieben aus.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "beatles"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "His manager had spent his savings, and without new hits, RCA dropped him.",
+     "subtitle": "Sein Manager hatte seine Ersparnisse ausgegeben, und ohne neue Hits trennte sich RCA von ihm.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "dropped"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-england",
+   "title": "England and Elton John",
+   "context": "After he lost his money and his record deal, he went where people still wanted his old songs, and there met the man who would bring him back.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "london",
+      "kind": "photo",
+      "src": "resource:1975-11-piccadilly-circus-london-right-4x.png",
+      "move": "across"
+     },
+     {
+      "id": "elton",
+      "kind": "photo",
+      "src": "resource:1975-10-24-elton-john-walk-of-fame-star-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "where",
+      "text": "London, 1971"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In England people still loved his old hits. In nineteen seventy-one he moved his family to London.",
+     "subtitle": "In England liebte man seine alten Hits noch. 1971 zog er mit seiner Familie nach London.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "london"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "where"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "There he met Elton John, who wanted him on his own label, Rocket Records. It brought out Sedaka's songs in America in nineteen seventy-four.",
+     "subtitle": "Dort traf er Elton John, der ihn für sein Label Rocket Records wollte. Es brachte Sedakas Lieder 1974 in Amerika heraus.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "elton"
+       ],
+       "at": 0.27
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-records",
+   "title": "Number one again",
+   "context": "After Elton John's label released his songs in America, the records that took him back to number one.",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "pop",
+    "artist": "Neil Sedaka",
+    "records": [
+     {
+      "id": "laughter",
+      "title": "Laughter in the Rain",
+      "year": 1975,
+      "certified": "none"
+     },
+     {
+      "id": "badblood",
+      "title": "Bad Blood",
+      "year": 1975,
+      "certified": "none"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "A year later, his song Laughter in the Rain put him at number one in America again.",
+     "subtitle": "Ein Jahr später brachte ihn Laughter in the Rain in Amerika wieder auf Platz eins.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "laughter"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "In the autumn, his angry love song Bad Blood reached number one as well.",
+     "subtitle": "Im Herbst schaffte es auch sein wütendes Liebeslied Bad Blood auf Platz eins.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "badblood"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "He later told a writer what had driven that comeback.",
+     "subtitle": "Später erzählte er einem Autor, was ihn zu diesem Comeback angetrieben hatte.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-words",
+   "title": "His own words and his honours",
+   "context": "The scene before ended on 'Later he told a writer what had driven that comeback': here come his own words, then the songwriting honour those hours at the piano led to, his father who died two years before it, and his mother's death.",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:1974-03-04-sedaka-avro-toppop-1-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1979-12-sedaka-at-home-film-still-4x.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2005-07-29-sedaka-teeple-4x.png",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "\"My old manager said I'd never make it again; that drove me. I knew I was good, and I spent hours at the piano.\"",
+     "subtitle": "„Mein alter Manager sagte, ich würde es nie wieder schaffen; das trieb mich an. Ich wusste, dass ich gut war, und saß stundenlang am Klavier.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-three his songwriting earned him a place in the Songwriters Hall of Fame.",
+     "subtitle": "1983 brachte ihm sein Songschreiben einen Platz in der Songwriters Hall of Fame ein.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "But two years before that, his father had died of colon cancer.",
+     "subtitle": "Doch zwei Jahre zuvor war sein Vater an Darmkrebs gestorben.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "His mother, Eleanor, passed away in two thousand six.",
+     "subtitle": "Seine Mutter Eleanor starb 2006.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "context": "After his parents' deaths, his own singing into his eighties, his death in February twenty twenty-six, and the family he left.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2017-09-18-royal-albert-hall-sedaka-22.jpg",
+    "face": {
+     "x": 0.455,
+     "y": 0.05,
+     "w": 0.14,
+     "h": 0.36
+    },
+    "name": "Neil Sedaka",
+    "died": 2026,
+    "place": "Los Angeles"
+   },
+   "animations": [
+    {
+     "words": "He kept singing into his eighties. In February twenty twenty-six he died of cardiovascular disease in Los Angeles.",
+     "subtitle": "Er sang bis über achtzig. Im Februar 2026 starb er in Los Angeles an einer Herz-Kreislauf-Erkrankung.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "He leaves behind his wife Leba and their two children, Dara and Marc.",
+     "subtitle": "Er hinterlässt seine Frau Leba und die beiden Kinder Dara und Marc.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "Question",
+   "context": "After his death and his family, a pause over a new photo of him on stage, then one question for the comments.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:undated-sedaka-portrait-oakdale-tall.jpg"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which song by Neil Sedaka do you still know by heart?",
+     "subtitle": "Welches Lied von Neil Sedaka können Sie noch auswendig?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
