@@ -23,10 +23,12 @@ __all__ = ["RENDERER_PATH", "build_render_spec", "render_clip"]
 RENDERER_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "render_music_clip.mjs"
 RENDER_SECONDS_PER_FRAME_LIMIT = 4.0                          # measured on the owner's Mac: 0.12 to 0.2 s a frame at 1080 x 1920
 FRAMES_TIMEOUT_MIN_S = 600
+FACE_CLIP_WEBM_SECONDS_LIMIT = 300                            # turning one whole-song face or mask clip to WebM: about 1.5 min measured, on a busy Mac more
 SONG_END_TOLERANCE_SECONDS = 0.5                              # a clip that ends this close to the song's end holds the whole song
 FACE_FILE_FIELDS = ("video", "mask")                          # a face's fields that name a file, relative to the spec's folder
 EDGE_SECONDS = 0.5                                            # how much of the song's start and end is measured for loudness
 LOUD_EDGE_DB = -45.0                                          # a start or end louder than this is a hard cut: the music model can stop a song while it still plays
+WEBM_CACHE_ENV = "MVS_MUSIC_CLIP_WEBM_CACHE"                  # the folder the renderer keeps its WebM copies of face clips in (read by render_music_clip.mjs)
 
 
 def _find_song_seconds(song_path: Path) -> float:
@@ -108,7 +110,11 @@ def render_clip(spec: dict,
     if still_second_list:
         command.extend(["--stills", ",".join(f"{second:g}" for second in still_second_list)])
     frame_count = round(render_spec["duration"] * render_spec["fps"])
-    timeout = max(FRAMES_TIMEOUT_MIN_S, frame_count * RENDER_SECONDS_PER_FRAME_LIMIT)
+    face_clip_count = sum(1 for face in render_spec["faces"] for name in FACE_FILE_FIELDS if name in face)
+    # a face clip not yet turned to WebM takes minutes before the first frame: five whole-song clips took about 8 min,
+    # and a 6 s check render was stopped at 600 s while still turning them
+    timeout = (max(FRAMES_TIMEOUT_MIN_S, frame_count * RENDER_SECONDS_PER_FRAME_LIMIT)
+               + face_clip_count * FACE_CLIP_WEBM_SECONDS_LIMIT)
     try:
         finished = subprocess.run(command, cwd=config.PLAYBOOK_ROOT, capture_output=True, text=True, encoding="utf-8",
                                   errors="replace", timeout=timeout, check=False)

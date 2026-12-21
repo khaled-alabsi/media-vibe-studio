@@ -39,6 +39,9 @@ os.environ["TMPDIR"] = RUN_TEMP_DIR
 # The tests expect the shared settings of playbook.default.json: this machine's playbook.local.json (Kokoro for
 # English, a model server's URL) made the voice and provider tests fail on a machine set up to make videos
 os.environ["MVS_LOCAL_SETTINGS_FILE"] = str(Path(RUN_TEMP_DIR) / "no-local-settings.json")
+# The music clip renderer keeps WebM copies of face clips in a shared folder; the tests' clips go into this run's folder,
+# never into the user's cache
+os.environ["MVS_MUSIC_CLIP_WEBM_CACHE"] = str(Path(RUN_TEMP_DIR) / "music-clip-webm")
 
 from support import harness  # noqa: E402
 

@@ -1858,17 +1858,14 @@
     const roof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 2.1), paint);
     roof.position.set(0, 1.52, -0.35);
     car.add(body, roof);
-    // inside the cabin a dark floor, two seat backs and a glowing dashboard, and tinted glass round it: seen from the
-    // side or above, the body's bare top read as a flat grey slab, and the whole car as a box
+    // inside the cabin a dark floor and a glowing dashboard, and tinted glass round it: seen from the side or above, the
+    // body's bare top read as a flat grey slab, and the whole car as a box. No seat backs: two dark slabs behind her read
+    // as black boxes in the cabin, with a light column between them behind her head; the rear glass and the city show
+    // there instead
     const interior = new THREE.MeshStandardMaterial({color: "#0c0a14", roughness: 0.8});
     const cabinFloor = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.04, 2.0), interior);
     cabinFloor.position.set(0, 0.97, -0.35);
     car.add(cabinFloor);
-    [-0.4, 0.4].forEach((x) => {
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.62, 0.12), interior);
-      seat.position.set(x, 1.24, -0.62);
-      car.add(seat);
-    });
     car.add(makeNeonTube(new THREE.Vector3(-0.75, 1.02, 0.62), new THREE.Vector3(0.75, 1.02, 0.62), 0.03, MAGENTA));
     const tintedGlass = new THREE.MeshBasicMaterial({color: "#5a7ac8", transparent: true, opacity: 0.18, depthWrite: false,
                                                      side: THREE.DoubleSide});

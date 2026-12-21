@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -186,6 +187,33 @@ def test_a_clip_is_rendered_tall_with_the_song_under_it_unchanged_and_a_picture_
                                   "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     frame = np.frombuffer(frame_bytes, dtype=np.uint8)
     harness.check("the frame at 1.2 s is not black", float(frame.mean()) > 3.0, str(float(frame.mean())))
+
+
+def test_a_second_render_of_the_same_face_clips_reuses_their_webm_copies_defect():
+    # Defect: every render into a new work folder turned each whole-song face and mask clip into WebM again (about 8 min for
+    # five clips), so a 6 s check render ran past its time limit and was stopped. The WebM copies now live in a shared
+    # folder, named by the clip's path, size and change time, and a later render reuses them.
+    folder = _build_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    cache_dir = folder / "webm-cache"
+    old_cache_dir = os.environ.get(music_clip_render_service.WEBM_CACHE_ENV)
+    os.environ[music_clip_render_service.WEBM_CACHE_ENV] = str(cache_dir)
+    try:
+        first_record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=folder / "first.mp4",
+                                                             work_dir=folder / "work-first")
+        second_record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=folder / "second.mp4",
+                                                              work_dir=folder / "work-second")
+    finally:
+        if old_cache_dir is None:
+            del os.environ[music_clip_render_service.WEBM_CACHE_ENV]
+        else:
+            os.environ[music_clip_render_service.WEBM_CACHE_ENV] = old_cache_dir
+    harness.check("the first render made the face clip's WebM once, for both faces that name it",
+                  first_record.get("face_clips_made") == 1 and first_record.get("face_clips_reused") == 1, str(first_record))
+    harness.check("the second render, in another work folder, made none and reused both",
+                  second_record.get("face_clips_made") == 0 and second_record.get("face_clips_reused") == 2, str(second_record))
+    harness.check("the WebM copy sits in the shared folder", len(list(cache_dir.glob("*.webm"))) == 1,
+                  str(list(cache_dir.glob("*"))))
 
 
 def test_a_clip_opens_from_black_and_never_on_a_full_bright_frame_defect():

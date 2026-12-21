@@ -6,12 +6,15 @@
 // Usage: node renderer_web/render_music_clip.mjs --spec <spec.json> --output <clip.mp4> [--work-dir <folder>]
 //                                                [--gl metal|swiftshader|default] [--stills 2,6]
 // The page reaches the repository's three.js through an importmap written into a copy of it in the work folder (a page set from
-// text has no file origin and cannot import files). The face clips are turned to WebM there, since Playwright's Chromium plays
-// no H.264. Under a song cut from its middle, or shorter than the song, the sound fades in and out and the picture fades out;
+// text has no file origin and cannot import files). The face clips are turned to WebM, since Playwright's Chromium plays no
+// H.264, and kept in a shared folder (MVS_MUSIC_CLIP_WEBM_CACHE, or ~/.cache/media-vibe-studio/music-clip-webm) for later
+// renders of the same clips. Under a song cut from its middle, or shorter than the song, the sound fades in and out and the picture fades out;
 // under the whole song the sound is left as it is and only the picture fades out at the end.
 
 import {spawn} from "node:child_process";
-import {mkdir, readFile, writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import {mkdir, readFile, rename, stat, writeFile} from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {parseArgs} from "node:util";
@@ -22,6 +25,8 @@ const RENDERER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_DIR = path.dirname(RENDERER_DIR);
 const PAGE_PATH = path.join(RENDERER_DIR, "music_clip", "music_clip.html");
 const FRAME_JPEG_QUALITY = 95;
+const WEBM_CACHE_ENV = "MVS_MUSIC_CLIP_WEBM_CACHE";                // music_clip_render_service.WEBM_CACHE_ENV names the same
+const DEFAULT_WEBM_CACHE_DIR = path.join(os.homedir(), ".cache", "media-vibe-studio", "music-clip-webm");
 const FADE_IN_SECONDS = 0.5;       // the picture, and a cut or loud-starting song's sound, fade in over this long
 const FADE_OUT_SECONDS = 3.0;      // the picture (and a cut song's sound) fade out over the clip's last this many seconds:
                                    // the constitution's rule 36 holds the last picture about 3 s while it fades
@@ -84,30 +89,53 @@ async function writePage(workDir) {
   return pagePath;
 }
 
-async function makeWebmFace(faceDir, facePath, name) {
-  // the page plays WebM only; a face clip already WebM is used where it is
+async function makeWebmFace(cacheDir, facePath, countDict) {
+  // the page plays WebM only; a face clip already WebM is used where it is. Turning a whole song's clip into WebM takes
+  // minutes, so the copy is kept in a shared folder, named by the clip's path, size and change time, and every later
+  // render of the same clip reuses it: made again for each work folder, a 6 s check render ran past its time limit
   if (facePath.endsWith(".webm")) {
     return facePath;
   }
-  const webmPath = path.join(faceDir, `${name}.webm`);
+  const facts = await stat(facePath);
+  const key = createHash("sha256").update(`${facePath}|${facts.size}|${facts.mtimeMs}`).digest("hex").slice(0, 16);
+  const webmPath = path.join(cacheDir, `${path.basename(facePath, path.extname(facePath))}-${key}.webm`);
+  if (await isFile(webmPath)) {
+    countDict.reused += 1;
+    return webmPath;
+  }
+  // written under a passing name first, so a render stopped halfway leaves no broken copy to reuse
+  const partPath = `${webmPath}.part-${process.pid}.webm`;
   await runCommand("ffmpeg", ["-y", "-loglevel", "error", "-i", facePath, "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "24",
-                              "-pix_fmt", "yuv420p", webmPath]);
+                              "-pix_fmt", "yuv420p", partPath]);
+  await rename(partPath, webmPath);
+  countDict.made += 1;
 
   return webmPath;
 }
 
-async function readSpec(specPath, workDir) {
+async function isFile(filePath) {
+  try {
+    return (await stat(filePath)).isFile();
+  } catch (error) {
+    if (error.code === "ENOENT") {     // no copy yet: it is made
+      return false;
+    }
+    throw error;
+  }
+}
+
+async function readSpec(specPath, countDict) {
   const specDir = path.dirname(specPath);
   const spec = JSON.parse(await readFile(specPath, "utf8"));
   spec.start = spec.start ?? 0;      // the page counts the beats and the drops from the second the clip starts at
   spec.beats = spec.beats ?? JSON.parse(await readFile(path.resolve(specDir, spec.beats_file), "utf8"));
-  const faceDir = path.join(workDir, "faces");
-  await mkdir(faceDir, {recursive: true});
-  for (const [index, face] of spec.faces.entries()) {
-    face.video = pathToFileURL(await makeWebmFace(faceDir, path.resolve(specDir, face.video), `face-${index}`)).href;
+  const cacheDir = path.resolve(process.env[WEBM_CACHE_ENV] || DEFAULT_WEBM_CACHE_DIR);
+  await mkdir(cacheDir, {recursive: true});
+  for (const face of spec.faces) {
+    face.video = pathToFileURL(await makeWebmFace(cacheDir, path.resolve(specDir, face.video), countDict)).href;
     // a mask clip that follows her (`mvs music-video mask --clip`) plays beside her clip; a still mask stays a picture
     if (face.mask && /\.(mp4|webm|mov)$/i.test(face.mask)) {
-      face.mask = pathToFileURL(await makeWebmFace(faceDir, path.resolve(specDir, face.mask), `mask-${index}`)).href;
+      face.mask = pathToFileURL(await makeWebmFace(cacheDir, path.resolve(specDir, face.mask), countDict)).href;
       face.maskIsClip = true;
     }
   }
@@ -125,7 +153,8 @@ async function main() {
   const stem = path.basename(videoPath, ".mp4");
   const workDir = path.resolve(options["work-dir"] ?? path.join(path.dirname(videoPath), `${stem}-work`));
   await mkdir(workDir, {recursive: true});
-  const spec = await readSpec(path.resolve(options.spec), workDir);
+  const faceClipCountDict = {made: 0, reused: 0};
+  const spec = await readSpec(path.resolve(options.spec), faceClipCountDict);
   const [width, height] = spec.resolution;
   await mkdir(path.dirname(videoPath), {recursive: true});
 
@@ -187,6 +216,7 @@ async function main() {
                   seconds_of_video: spec.duration, load_seconds: Number(loadSeconds.toFixed(2)),
                   frame_seconds: Number(frameSeconds.toFixed(1)),
                   seconds_per_frame: Number((frameSeconds / frameCount).toFixed(3)),
+                  face_clips_made: faceClipCountDict.made, face_clips_reused: faceClipCountDict.reused,
                   made_at: new Date().toISOString()};
   await writeFile(path.join(workDir, `${stem}-record.json`), JSON.stringify(record, null, 1));
   console.log(`rendered ${frameCount} frames in ${record.frame_seconds} s (${record.seconds_per_frame} s a frame, `
