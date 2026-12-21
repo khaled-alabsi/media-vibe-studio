@@ -158,6 +158,11 @@ when it is relevant to your work. The constitution's opening says what this file
   named, and the owner answered "How the fuck this new quotation is the fix?": after a cut, list every "he", "they",
   "this" and name on the card and write what each points to on the card itself; when one points to nothing, take
   another passage.
+- A quotation Short's opening words raise questions (which door, which room), and the next sentences went straight to
+  the person's Superman years: the owner, who had asked for smooth transitions before, "I don't understand this
+  transcript about door closing". A transition checked sentence by sentence passes; the viewer's questions are what
+  fail. After the words and who said them, write the questions a viewer who has only the words asks, and answer each in
+  the bridge before the story starts.
 - A research note that holds only verdicts ("he was the best person") tempts you to put one on a quote card to have
   a quotation at all; a video went out with two such cards and the owner called both bad. Search interviews for
   words with a belief or a moment before you write the script.
