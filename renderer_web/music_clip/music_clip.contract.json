@@ -76,7 +76,13 @@
                 "items": {"type": "object", "additionalProperties": false, "required": ["at", "effect"],
                           "properties": {"at": {"type": "number", "minimum": 0, "description": "the song's second"},
                                          "effect": {"enum": ["lightning", "crack", "fire"]},
-                                         "seconds": {"type": "number", "exclusiveMinimum": 0, "description": "how long a fire burns"}}}}
+                                         "seconds": {"type": "number", "exclusiveMinimum": 0, "description": "how long a fire burns"}}}},
+      "windows": {"type": "array", "minItems": 1,
+                  "description": "a check render (`mvs music-video check`): only these stretches of the clip are drawn, one after another, each with its own seconds of the song, so every scene is seen before the whole clip is drawn",
+                  "items": {"type": "object", "additionalProperties": false, "required": ["at", "seconds", "about"],
+                            "properties": {"at": {"type": "number", "minimum": 0, "description": "the clip's second the stretch starts at"},
+                                           "seconds": {"type": "number", "exclusiveMinimum": 0, "description": "how long it lasts"},
+                                           "about": {"type": "string", "description": "which scene and part, or which drop, it shows"}}}}
     }
   },
   "example": {

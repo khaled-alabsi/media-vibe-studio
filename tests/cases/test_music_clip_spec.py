@@ -109,6 +109,35 @@ def test_a_spec_that_breaks_the_contract_or_does_not_fit_itself_is_refused_with_
                   str(music_clip_spec_service.list_spec_problems(spec=no_beats)))
 
 
+def test_a_check_spec_holds_a_short_window_at_each_scenes_start_middle_and_end_and_at_each_drop():
+    spec = _build_spec()
+    check_spec = music_clip_spec_service.build_check_spec(spec=spec)
+    window_list = check_spec["windows"]
+    seconds = music_clip_spec_service.CHECK_WINDOW_SECONDS
+    harness.check("the check spec still passes the contract", music_clip_spec_service.list_spec_problems(spec=check_spec) == [],
+                  str(music_clip_spec_service.list_spec_problems(spec=check_spec)))
+    about_text = "\n".join(window["about"] for window in window_list)
+    scene_name_list = [f"scene {number + 1} ({scene['kind']})" for number, scene in enumerate(spec["scenes"])]
+    harness.check("every scene is named in a window at its start, its middle and its end",
+                  all(f"{name} {part}" in about_text for name in scene_name_list for part in ("start", "middle", "end")),
+                  about_text)
+    drop_name_list = [f"{drop['effect']} at {drop['at']} s" for drop in spec["drops"]]
+    harness.check("every drop is named in a window", all(name in about_text for name in drop_name_list), about_text)
+    last_scene_start = spec["scenes"][-1]["start"]
+    harness.check("the last scene's end window ends at the clip's end",
+                  any(abs(window["at"] + window["seconds"] - spec["duration"]) < 1e-6 and window["at"] >= last_scene_start
+                      for window in window_list), str(window_list))
+    harness.check("the windows are in time order, never overlap and stay inside the clip",
+                  all(earlier["at"] + earlier["seconds"] <= later["at"] + 1e-6
+                      for earlier, later in zip(window_list, window_list[1:]))
+                  and all(0 <= window["at"] and window["at"] + window["seconds"] <= spec["duration"] + 1e-6
+                          for window in window_list), str(window_list))
+    total_seconds = sum(window["seconds"] for window in window_list)
+    harness.check("the check lasts at most three windows a scene and one a drop, far shorter than the clip",
+                  total_seconds <= seconds * (3 * len(spec["scenes"]) + len(spec["drops"])) + 1e-6
+                  and total_seconds < spec["duration"] / 2, str(total_seconds))
+
+
 def test_the_contract_example_is_a_spec_the_renderer_takes():
     example = json.loads(music_clip_spec_service.CONTRACT_PATH.read_text(encoding="utf-8"))["example"]
     harness.check("the example has no problem", music_clip_spec_service.list_spec_problems(spec=example) == [],

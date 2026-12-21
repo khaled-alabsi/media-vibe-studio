@@ -189,6 +189,31 @@ def test_a_clip_is_rendered_tall_with_the_song_under_it_unchanged_and_a_picture_
     harness.check("the frame at 1.2 s is not black", float(frame.mean()) > 3.0, str(float(frame.mean())))
 
 
+def test_a_check_render_draws_only_its_windows_one_after_another_each_with_its_own_seconds_of_the_song():
+    folder = _build_folder()
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    spec["windows"] = [{"at": 0.2, "seconds": 0.5, "about": "scene 1 (show) start"},
+                       {"at": 2.0, "seconds": 0.8, "about": "scene 2 (space) end"}]
+    output_path = folder / "check.mp4"
+    record = music_clip_render_service.render_clip(spec=spec, spec_dir=folder, output_path=output_path, work_dir=folder / "work")
+    facts = media_probe_service.probe_media(path=output_path)
+    harness.check("only the windows' frames were drawn: 5 and 8 at 10 a second", record["frames"] == 13, str(record))
+    harness.check("the check lasts the windows' 1.3 s, with sound as long", facts["ok"] and abs(facts["duration"] - 1.3) < 0.15
+                  and len(facts["audioStreams"]) == 1, str(facts))
+    original, _ = soundfile.read(folder / "song.wav")
+    decoded_bytes = subprocess.run(["ffmpeg", "-v", "error", "-i", str(output_path), "-f", "f32le", "-ac", "1", "-ar", str(RATE),
+                                    "-"], capture_output=True, check=True).stdout
+    decoded = np.frombuffer(decoded_bytes, dtype=np.float32)
+    second_window = decoded[int(0.5 * RATE):int(1.3 * RATE)]
+    # the click track clicks every half second: the second window's sound is the song from 2.0 s, so it clicks 0.5 s into
+    # the window (the click at its very start is faded in) and is quiet between; an AAC copy starts a few hundred samples late
+    click_at = int(0.5 * RATE)
+    click_level = float(np.abs(second_window[click_at - 200:click_at + 1500]).max())
+    quiet_level = float(np.abs(second_window[int(0.2 * RATE):int(0.4 * RATE)]).max())
+    harness.check("the second window plays the song's own seconds from 2.0 s: clicks where the song clicks",
+                  click_level > 0.1 and quiet_level < click_level / 4, str((click_level, quiet_level)))
+
+
 def test_a_second_render_of_the_same_face_clips_reuses_their_webm_copies_defect():
     # Defect: every render into a new work folder turned each whole-song face and mask clip into WebM again (about 8 min for
     # five clips), so a 6 s check render ran past its time limit and was stopped. The WebM copies now live in a shared

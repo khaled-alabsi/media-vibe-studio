@@ -31,6 +31,7 @@ const FADE_IN_SECONDS = 0.5;       // the picture, and a cut or loud-starting so
 const FADE_OUT_SECONDS = 3.0;      // the picture (and a cut song's sound) fade out over the clip's last this many seconds:
                                    // the constitution's rule 36 holds the last picture about 3 s while it fades
 const FADE_LENGTH_SHARE = 0.2;     // a short clip fades over at most this share of its length at each end
+const WINDOW_SOUND_FADE_SECONDS = 0.05;  // a check render's windows each fade their sound in and out this fast, so a join does not click
 const GL_FLAG_DICT = {swiftshader: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                       metal: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
                       default: []};
@@ -183,13 +184,17 @@ async function main() {
     await page.screenshot({path: path.join(workDir, `${stem}-t${String(stillTime).padStart(4, "0")}.png`)});
   }
 
-  // 3. Every frame into FFmpeg.
-  const frameCount = Math.round(spec.duration * spec.fps);
+  // 3. Every frame into FFmpeg: the whole clip, or a check render's windows one after another (`mvs music-video check`).
+  const windowList = spec.windows ?? [{at: 0, seconds: spec.duration}];
+  const frameTimeList = windowList.flatMap((window) => Array.from({length: Math.round(window.seconds * spec.fps)},
+                                                                   (_, index) => window.at + index / spec.fps));
+  const frameCount = frameTimeList.length;
+  const videoSeconds = frameCount / spec.fps;
   const silentPath = path.join(workDir, `${stem}-silent.mp4`);
   const {encoder, finished} = startEncoder(silentPath, spec.fps);
   const framesStartedAt = Date.now();
-  for (let frameIndex = 0; frameIndex < frameCount; frameIndex += 1) {
-    await page.evaluate((time) => window.D2V.seek(time), frameIndex / spec.fps);
+  for (const frameTime of frameTimeList) {
+    await page.evaluate((time) => window.D2V.seek(time), frameTime);
     await writeFrame(encoder, await page.screenshot({type: "jpeg", quality: FRAME_JPEG_QUALITY}));
   }
   encoder.stdin.end();
@@ -200,20 +205,35 @@ async function main() {
   // 4. The song's same seconds under the picture: unchanged under the whole song, faded under a cut of it (the program's
   //    constitution forbids a hard cut of a sound, rule 36).
   //    The picture fades in from black too: a clip that opened on a full bright frame started hard.
-  const fadeInSeconds = Math.min(FADE_IN_SECONDS, spec.duration * FADE_LENGTH_SHARE);
-  const fadeOutSeconds = Math.min(FADE_OUT_SECONDS, spec.duration * FADE_LENGTH_SHARE);
-  const fadeOutStart = Math.max(0, spec.duration - fadeOutSeconds);
-  const audioFilter = spec.audio_fades
-    ? `afade=t=in:d=${fadeInSeconds},afade=t=out:st=${fadeOutStart}:d=${fadeOutSeconds}` : null;
-  await runCommand("ffmpeg", ["-y", "-loglevel", "error", "-i", silentPath, "-ss", String(spec.start ?? 0),
-                              "-t", String(spec.duration), "-i", spec.songPath, "-map", "0:v", "-map", "1:a",
-                              "-vf", `fade=t=in:d=${fadeInSeconds},fade=t=out:st=${fadeOutStart}:d=${fadeOutSeconds}`,
-                              ...(audioFilter ? ["-af", audioFilter] : []),
-                              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-                              "-shortest", videoPath]);
+  const fadeInSeconds = Math.min(FADE_IN_SECONDS, videoSeconds * FADE_LENGTH_SHARE);
+  const fadeOutSeconds = Math.min(FADE_OUT_SECONDS, videoSeconds * FADE_LENGTH_SHARE);
+  const fadeOutStart = Math.max(0, videoSeconds - fadeOutSeconds);
+  const videoFilter = `fade=t=in:d=${fadeInSeconds},fade=t=out:st=${fadeOutStart}:d=${fadeOutSeconds}`;
+  if (spec.windows) {
+    // each window's own seconds of the song, each faded in and out briefly so the joins do not click
+    const partList = spec.windows.map((window, index) => {
+      const seconds = Math.round(window.seconds * spec.fps) / spec.fps;
+      const edge = Math.min(WINDOW_SOUND_FADE_SECONDS, seconds / 4);
+      return `[1:a]atrim=start=${spec.start + window.at}:duration=${seconds},asetpts=PTS-STARTPTS,`
+             + `afade=t=in:d=${edge},afade=t=out:st=${seconds - edge}:d=${edge}[a${index}]`;
+    });
+    const joinInputs = spec.windows.map((_, index) => `[a${index}]`).join("");
+    const filter = `${partList.join(";")};${joinInputs}concat=n=${spec.windows.length}:v=0:a=1[sound];[0:v]${videoFilter}[picture]`;
+    await runCommand("ffmpeg", ["-y", "-loglevel", "error", "-i", silentPath, "-i", spec.songPath, "-filter_complex", filter,
+                                "-map", "[picture]", "-map", "[sound]", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                                "-c:a", "aac", "-b:a", "192k", "-shortest", videoPath]);
+  } else {
+    const audioFilter = spec.audio_fades
+      ? `afade=t=in:d=${fadeInSeconds},afade=t=out:st=${fadeOutStart}:d=${fadeOutSeconds}` : null;
+    await runCommand("ffmpeg", ["-y", "-loglevel", "error", "-i", silentPath, "-ss", String(spec.start ?? 0),
+                                "-t", String(spec.duration), "-i", spec.songPath, "-map", "0:v", "-map", "1:a",
+                                "-vf", videoFilter, ...(audioFilter ? ["-af", audioFilter] : []),
+                                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                                "-shortest", videoPath]);
+  }
 
   const record = {clip: path.basename(videoPath), gl: options.gl, frames: frameCount, fps: spec.fps,
-                  seconds_of_video: spec.duration, load_seconds: Number(loadSeconds.toFixed(2)),
+                  seconds_of_video: Number(videoSeconds.toFixed(3)), load_seconds: Number(loadSeconds.toFixed(2)),
                   frame_seconds: Number(frameSeconds.toFixed(1)),
                   seconds_per_frame: Number((frameSeconds / frameCount).toFixed(3)),
                   face_clips_made: faceClipCountDict.made, face_clips_reused: faceClipCountDict.reused,

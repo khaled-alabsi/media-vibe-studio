@@ -10,6 +10,8 @@
   join         join video shots into one tall clip under the song, cut from shot to shot on the song's strong beats
   plan         write a first clip spec from a song's beats and the singer's clips
   render       render a clip spec: every frame of the music clip page, the song under it unchanged
+  check        render a short check of a clip spec before the whole clip: a few seconds at the start, the middle and the
+               end of every scene and at every drop, one after another, with a list of what each stretch shows
   make         the whole path: beats, the voice split, the mouths closed, the spec, the render
 
 Each action prints one line saying what it wrote."""
@@ -38,7 +40,7 @@ from services import video_generation_service
 from services import video_generation_wire_service
 from services import voice_split_wire_service
 
-ACTION_LIST = ["beats", "split-voice", "sing", "mouth", "mask", "shot", "join", "plan", "render", "make"]
+ACTION_LIST = ["beats", "split-voice", "sing", "mouth", "mask", "shot", "join", "plan", "render", "check", "make"]
 VOICE_FILE_NAME = "voice.wav"
 BEATS_FILE_NAME = "song-beats.json"
 SPEC_FILE_NAME = "clip-spec.json"
@@ -50,7 +52,7 @@ def add_music_video_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--song", type=Path, help="the song's sound file (beats, split-voice, join, plan, make)")
     parser.add_argument("--output", type=Path, help="the file to write (every action but make's folder)")
     parser.add_argument("--work-dir", dest="work_dir", type=Path,
-                        help="the folder the work is kept in (render, make); default: beside the output")
+                        help="the folder the work is kept in (render, check, make); default: beside the output")
     parser.add_argument("--voice", type=Path, help="the song's voice alone, a WAV (sing, mouth, make)")
     parser.add_argument("--face", type=Path, help="the singer's picture (sing, shot)")
     parser.add_argument("--listening", action="store_true",
@@ -91,7 +93,7 @@ def add_music_video_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--picture-street", dest="picture_street", type=Path, help="plan, make: a real street behind the roll")
     parser.add_argument("--drops", type=int, default=music_clip_spec_service.MAX_DROP_COUNT,
                         help="beats, plan, make: how many of the song's loudest jumps get an effect")
-    parser.add_argument("--spec", type=Path, help="render, make: a clip spec to use instead of a planned one")
+    parser.add_argument("--spec", type=Path, help="render, check, make: a clip spec to use instead of a planned one")
     parser.add_argument("--stills", type=float, nargs="*", default=[], help="render, make: seconds to also write a picture of")
 
 
@@ -272,6 +274,28 @@ def _run_render(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_check(args: argparse.Namespace) -> int:
+    spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+    check_spec = music_clip_spec_service.build_check_spec(spec=spec)
+    work_dir = args.work_dir or args.output.with_name(f"{args.output.stem}-work")
+    record = music_clip_render_service.render_clip(spec=check_spec, spec_dir=args.spec.resolve().parent,
+                                                   output_path=args.output, work_dir=work_dir)
+
+    # 1. Where each stretch sits in the check, for whoever looks at it: its second there, the clip's second, what it shows.
+    place_list = []
+    check_second = 0.0
+    for window in check_spec["windows"]:
+        place_list.append({"check_second": round(check_second, 2), "clip_second": window["at"],
+                           "seconds": window["seconds"], "about": window["about"]})
+        check_second += round(window["seconds"] * check_spec["fps"]) / check_spec["fps"]
+    windows_path = args.output.with_name(f"{args.output.stem}-windows.json")
+    _write_json(path=windows_path, content={"check": args.output.name, "windows": place_list})
+    args.logger.info(f"{len(place_list)} stretches, {record['frames']} frames in {record['frame_seconds']} s -> {args.output}; "
+                     f"what each shows -> {windows_path}")
+
+    return 0
+
+
 def _run_make(args: argparse.Namespace) -> int:
     """The whole path, in its order: the song's beats, the voice split from the music (unless `--voice` is given), each
     face's mouth closed over the voice's silences (when `--listening-clip` is given), the spec (planned unless `--spec` is
@@ -314,10 +338,10 @@ def _run_make(args: argparse.Namespace) -> int:
 ACTION_NEED_DICT = {"beats": ["song", "output"], "split-voice": ["song", "output"], "sing": ["face", "output"],
                     "mouth": ["singing", "listening_clip", "voice", "output"], "mask": ["output"],
                     "shot": ["prompt", "output"], "join": ["song", "shots", "output"], "plan": ["song", "faces", "output"],
-                    "render": ["spec", "output"], "make": ["song", "faces", "output"]}
+                    "render": ["spec", "output"], "check": ["spec", "output"], "make": ["song", "faces", "output"]}
 ACTION_RUN_DICT = {"beats": _run_beats, "split-voice": _run_split_voice, "sing": _run_sing, "mouth": _run_mouth,
                    "mask": _run_mask, "shot": _run_shot, "join": _run_join, "plan": _run_plan, "render": _run_render,
-                   "make": _run_make}
+                   "check": _run_check, "make": _run_make}
 
 
 def cmd_music_video(args: argparse.Namespace) -> int:

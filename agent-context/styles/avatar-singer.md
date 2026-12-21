@@ -80,6 +80,12 @@ starts from them instead of from a hand-made page:
   faces taking turns), and `render` draws it as a tall 1080 x 1920 clip with the song's audio unchanged, but faded in
   and out when the song starts or ends loud (the music model can cut a song off while it still plays). `make` runs
   the whole path from song to clip.
+- `check --spec <spec> --output <check.mp4>` draws, before the whole clip, 1.5 s at the start, the middle and the end
+  of every scene and at every drop, one after another with their own sound (about 1 minute of check clip, drawn in about
+  7 minutes, where the whole clip takes 25 to 50), and writes beside it `<check>-windows.json`, the list of what each
+  stretch shows. Run it after every change to the spec, the scenes or her clips, look at it and give it to the fresh
+  checker, and render the whole clip only when the check passes: faults found only after a full render cost a music
+  video 17 full renders.
 - The scenes are in the page `renderer_web/music_clip/music_clip.html`: the bottle scenes (`show`, `shelf`, `wine`,
   `genie`, `spin`, `vanish`, `broken`, `rain`, `sea`), `space`, her face floating among stars, and the neon city's
   scenes with no bottle (the owner: "Another design / Use all body sizes for our singer in this video", then "No
@@ -134,6 +140,9 @@ starts from them instead of from a hand-made page:
 
 ## Reviewers and final critic
 
+- Judge the check clip of `check` first, stretch by stretch with its windows list, before the whole clip is rendered;
+  then judge the whole clip once. A fault found in one scene is looked for in every scene that has the same part (every
+  floor, every window, every screen holding her face).
 - Refuse, as `major`: a clip that is not tall or far from three minutes; a scene idea that comes twice; a scene with
   one move repeated on every beat; a body size of the singer missing; her face large and plain for long; a mouth that
   moves where no words are sung; a face that pulses with no object around it; the singer back behind fallen glass;

@@ -56,6 +56,8 @@ The style uses the tools of `video-model-clip` (`agent-context/styles/video-mode
 - `join` joins the shots under the song unchanged, cutting on its strong beats; `beats` gives it the strong beats and
   the drops, and shows where the techno part and the hard rock part begin.
 - `sing` and `mouth --score` make a short singing scene with the avatar, when a clip uses one.
+- `check --spec <spec> --output <check.mp4>` draws a clip drawn by the music clip page as a short check first (the
+  `avatar-singer` style's tools say how), and the whole clip is rendered only after the check passes.
 
 ## Reviewers and final critic
 

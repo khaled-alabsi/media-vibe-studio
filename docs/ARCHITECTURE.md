@@ -181,7 +181,9 @@ the page plays in step with her (`singer_mask_service`, on the background remove
 (`music_clip_spec_service`: one scene idea for about each 14 seconds, each on a strong beat, none twice, a drop effect for
 each of the loudest jumps); `render` draws the spec (`renderer_web/render_music_clip.mjs`, which opens the music clip page
 `renderer_web/music_clip/music_clip.html` in Chromium, seeks every frame and lays the song under it, unchanged) into a
-tall 1080 x 1920 clip; `make` runs beats, the voice split, the mouths, the plan and the render in that order. The page's
+tall 1080 x 1920 clip; `check` draws only the spec's check windows (`music_clip_spec_service.build_check_spec`: 1.5 s
+at the start, the middle and the end of every scene and at every drop) one after another, each with its own seconds of
+the song, so every scene is seen before the whole clip is drawn; `make` runs beats, the voice split, the mouths, the plan and the render in that order. The page's
 scene kinds, the drop effects (lightning, a full-screen breaking glass, fire) and the spec are in
 `renderer_web/music_clip/music_clip.contract.json`. The music clip page is not a scene template of the narrated video:
 its scenes last as long as the song's parts, not as long as a narration, so it has its own renderer and its own contract.

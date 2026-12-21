@@ -305,6 +305,7 @@ ask for the same work:
 | `join --song S --shots a.mp4 b.mp4 --output clip.mp4` | the shots joined, cut on the strong beats, under the song | none |
 | `plan --song S --faces a.mp4 b.mp4 --output spec.json` | a clip spec: a scene idea for each part of the song, each on a strong beat, a drop effect for each drop | none |
 | `render --spec spec.json --output clip.mp4` | every frame of the music clip page, tall, or wide with the spec's `resolution` [1920, 1080], with the song under it unchanged | none |
+| `check --spec spec.json --output check.mp4` | before the whole clip: 1.5 s at the start, the middle and the end of every scene and at every drop, one after another with their own sound, and `check-windows.json` saying what each stretch shows; render the whole clip only after the check passes | none |
 | `make --song S --faces a.mp4 --listening-clip listen.mp4 --score S.abc --output clip.mp4` | beats, the voice split, the mouths closed (by the score too), the spec and the render in one go | the split |
 
 The scene kinds of the page (the bottle scenes, `space` with her face flying among stars, the neon city's scenes with no bottle

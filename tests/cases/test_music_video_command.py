@@ -77,13 +77,13 @@ def _build_click_song(path: Path,
 def test_each_action_names_what_it_needs_and_exits_1_and_the_parser_takes_every_action():
     folder = Path(tempfile.mkdtemp())
     for action, wanted in (("beats", "--song"), ("mouth", "--singing"), ("mask", "--picture"), ("shot", "--prompt"),
-                           ("join", "--shots"), ("plan", "--faces"), ("render", "--spec"), ("make", "--faces"),
-                           ("sing", "--face"), ("split-voice", "--song")):
+                           ("join", "--shots"), ("plan", "--faces"), ("render", "--spec"), ("check", "--spec"),
+                           ("make", "--faces"), ("sing", "--face"), ("split-voice", "--song")):
         code, text = _run([action, "--output", str(folder / "out")])
         harness.check(f"`{action}` with no inputs exits 1 and names {wanted}", code == 1 and wanted in text, text)
     code, text = _run(["sing", "--face", str(folder / "face.png"), "--output", str(folder / "clip.mp4")])
     harness.check("`sing` needs a voice or --listening", code == 1 and "--listening" in text, text)
-    harness.check("the parser takes all ten actions", len(music_video_command.ACTION_LIST) == 10
+    harness.check("the parser takes all eleven actions", len(music_video_command.ACTION_LIST) == 11
                   and set(music_video_command.ACTION_LIST) == set(music_video_command.ACTION_RUN_DICT), "actions")
 
 

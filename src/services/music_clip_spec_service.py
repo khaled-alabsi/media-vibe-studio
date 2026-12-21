@@ -14,8 +14,8 @@ import numpy as np
 import config
 from services import song_beats_service
 
-__all__ = ["CONTRACT_PATH", "SCENE_KIND_ORDER", "TALL_RESOLUTION", "list_repeated_scene_kinds", "list_spec_problems",
-           "build_spec"]
+__all__ = ["CHECK_WINDOW_SECONDS", "CONTRACT_PATH", "SCENE_KIND_ORDER", "TALL_RESOLUTION", "build_check_spec",
+           "list_repeated_scene_kinds", "list_spec_problems", "build_spec"]
 
 CONTRACT_PATH = config.PLAYBOOK_ROOT / "renderer_web" / "music_clip" / "music_clip.contract.json"
 TALL_RESOLUTION = [1080, 1920]                                # a Short
@@ -29,6 +29,10 @@ PICTURE_SCENE_DICT = {"bar": "bar", "street": "roll"}         # the picture a sc
 DEFAULT_TINT_LIST = ["#ff2d95", "#00e5ff", "#ffb000"]         # magenta, cyan and amber: the colours of the glass and the light
 DEFAULT_BOTTLE_LIST = ["flask", "tall", "jar"]
 MAX_DROP_COUNT = 5
+# a check render's look at each scene's start, middle and end and at each drop: 13 scenes give about 1 min of check clip,
+# drawn in about 7 min where the whole clip takes 25 to 50 (the owner's limit of 4 hours a video)
+CHECK_WINDOW_SECONDS = 1.5
+CHECK_DROP_LEAD_SECONDS = 0.25                                # a drop's window starts this much before it, to see it come in
 
 
 def _load_contract_schema() -> dict:
@@ -132,6 +136,49 @@ def build_spec(song_dict: dict,
         spec["pictures"] = dict(picture_dict)
 
     return spec
+
+
+def _merge_windows(window_list: list[dict]) -> list[dict]:
+    """Give me the windows in time order, each that overlaps the one before joined into it, their names kept."""
+
+    merged_list = []
+    for window in sorted(window_list, key=lambda item: item["at"]):
+        if merged_list and window["at"] < merged_list[-1]["at"] + merged_list[-1]["seconds"]:
+            earlier = merged_list[-1]
+            end_second = max(earlier["at"] + earlier["seconds"], window["at"] + window["seconds"])
+            earlier["seconds"] = round(end_second - earlier["at"], 3)
+            earlier["about"] = f"{earlier['about']}; {window['about']}"
+        else:
+            merged_list.append(dict(window))
+
+    return merged_list
+
+
+def build_check_spec(spec: dict) -> dict:
+    """Give me the spec with `windows`: a few seconds at the start, the middle and the end of every scene and at every
+    drop, so one short render shows every scene before the whole clip is drawn."""
+
+    # 1. Three windows a scene: where it starts, its middle and its last seconds (a camera's last stop).
+    clip_seconds = spec["duration"]
+    scene_start_list = [scene["start"] for scene in spec["scenes"]]
+    scene_end_list = [*scene_start_list[1:], clip_seconds]
+    window_list = []
+    for number, (scene, scene_start, scene_end) in enumerate(zip(spec["scenes"], scene_start_list, scene_end_list)):
+        window_seconds = min(CHECK_WINDOW_SECONDS, scene_end - scene_start)
+        middle_at = scene_start + (scene_end - scene_start - window_seconds) / 2
+        for part, at in (("start", scene_start), ("middle", middle_at), ("end", scene_end - window_seconds)):
+            window_list.append({"at": round(at, 3), "seconds": round(window_seconds, 3),
+                                "about": f"scene {number + 1} ({scene['kind']}) {part}"})
+
+    # 2. One window a drop, from just before it; a drop's second is the song's, the window's the clip's.
+    clip_start = spec.get("start", 0)
+    for drop in spec.get("drops", []):
+        at = max(0.0, drop["at"] - clip_start - CHECK_DROP_LEAD_SECONDS)
+        if at < clip_seconds:
+            window_list.append({"at": round(at, 3), "seconds": round(min(CHECK_WINDOW_SECONDS, clip_seconds - at), 3),
+                                "about": f"{drop['effect']} at {drop['at']} s"})
+
+    return {**spec, "windows": _merge_windows(window_list=window_list)}
 
 
 def read_beats_file(path: Path) -> dict:
