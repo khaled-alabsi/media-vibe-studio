@@ -264,6 +264,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A clip on a TV holds still on its first picture while the narration leads in to it, so the build counts the lead-in
   as one picture held: a singer Short's three lead-in sentences held the TV 15 s, then two held it 11 s, each refused
   after the voice was made. Keep the lead-in to a clip under about 9 seconds of speech, one or two short sentences.
+- A time line's `focus` box drawn round a whole group (0.4 of the photo's height or more) leaves the camera no room to
+  come closer, and the build refuses it only at the drawing, after the voice: a quotation Short's drawing was enlarged
+  four times for it and refused again, since the page then blamed the photo's size. Keep each focus box about 0.3 of
+  the photo's height at most, round the one part the words name.
 - A refusal that comes back after its stated fix moved the right value is a tool fault, not the project's: the singer
   life scene's pass was refused as "cut by the frame edge" three times while its time was moved, because the page
   measured the pass's strap, which hangs from the frame's top. When one refusal survives two fixes of the kind its own

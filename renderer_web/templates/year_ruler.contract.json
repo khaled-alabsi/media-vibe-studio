@@ -33,7 +33,7 @@
               "type": "object",
               "additionalProperties": false,
               "required": ["x", "y", "w", "h"],
-              "description": "the box of one part of this photo (a face, a person, a thing the voice names), as shares of the photo's width and height from its top left; a `focus` event moves the camera in on it",
+              "description": "the box of one part of this photo (a face, a person, a thing the voice names), as shares of the photo's width and height from its top left; a `focus` event moves the camera in on it. Keep `h` at most about 0.3 on a tall photo: a taller box already fills the frame and leaves the camera no room to come closer",
               "properties": {
                 "x": {"type": "number", "minimum": 0, "maximum": 1},
                 "y": {"type": "number", "minimum": 0, "maximum": 1},
@@ -64,7 +64,7 @@
       "hint": "The camera moves in on a part of the frame's photo",
       "targets": "one frame id",
       "target_ids": "frame",
-      "does": "the camera moves in on the named frame's `focus` box and rests there until the next photo pushes in; it comes as close as the photo stays sharp, never past 1.25 screen pixels per photo pixel. Put it on the word that names that part, when the voice stays on one photo for more than about 6 seconds. The page refuses a photo too small to come closer: give the event a larger photo, or a second photo of the event with its own `show`"
+      "does": "the camera moves in on the named frame's `focus` box and rests there until the next photo pushes in; it comes as close as the photo stays sharp, never past 1.25 screen pixels per photo pixel. Put it on the word that names that part, when the voice stays on one photo for more than about 6 seconds. The page refuses a photo too small to come closer (give the event a larger photo, or a second photo of the event with its own `show`) and a box too tall to come closer (give a smaller box, about 0.3 of the photo's height at most)"
     }
   },
   "design_notes": [
@@ -79,7 +79,7 @@
     "data": {"frames": [
       {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon"},
       {"id": "break", "src": "sample:example-photo.jpg", "year": 1967},
-      {"id": "later", "src": "sample:example-photo.jpg", "year": 1972, "caption": "Rome", "focus": {"x": 0.3, "y": 0.15, "w": 0.4, "h": 0.4}}
+      {"id": "later", "src": "sample:example-photo.jpg", "year": 1972, "caption": "Rome", "focus": {"x": 0.35, "y": 0.15, "w": 0.3, "h": 0.3}}
     ]},
     "events": [
       {"animation": 1, "action": "caption", "targets": ["start"]},

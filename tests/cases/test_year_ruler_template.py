@@ -36,14 +36,16 @@ def _write_photos() -> Path:
     return folder
 
 
-def _compile(event_list: list[dict]) -> tuple[dict | None, ValidationReport]:
-    """Compile a `year_ruler` scene of an early and a late frame; each event of `event_list` is one animation, in order."""
+def _compile(event_list: list[dict],
+             focus_box: dict = FOCUS_BOX) -> tuple[dict | None, ValidationReport]:
+    """Compile a `year_ruler` scene of an early and a late frame, the late one with `focus_box`; each event of `event_list` is
+    one animation, in order."""
 
     animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number}
                       for number in range(1, len(event_list) + 1)]
     spec_animation_list = [{"animation": number, "events": [event]} for number, event in enumerate(event_list, start=1)]
     frame_list = [{"id": "early", "src": "resource:early.png", "year": 1958, "caption": "Korea"},
-                  {"id": "late", "src": "resource:late.png", "year": 1972, "focus": FOCUS_BOX}]
+                  {"id": "late", "src": "resource:late.png", "year": 1972, "focus": focus_box}]
     spec = {"template": "year_ruler", "header": "", "web_data": {"frames": frame_list}, "animations": spec_animation_list}
     plan = ScenePlanRequest(template="year_ruler", cast_dict={}, on_screen_dict={}, resource_dir=_write_photos())
     scene = {"slug": "s01-life", "duration": ANIMATION_SECONDS * len(event_list) + 0.6, "animations": animation_list}
@@ -51,11 +53,12 @@ def _compile(event_list: list[dict]) -> tuple[dict | None, ValidationReport]:
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, page_probe.TALL, 15, plan)
 
 
-def _read_pages(event_list: list[dict],
-                time_list: list[float]) -> list[dict | None]:
-    """Open the page on the scene of `event_list`, seek to each of `time_list` and give me the page's state at each."""
+def _build_cases(event_list: list[dict],
+                 time_list: list[float],
+                 focus_box: dict = FOCUS_BOX) -> list[dict]:
+    """Give me one probe case per time of `time_list`, each on the page of the scene of `event_list` and `focus_box`."""
 
-    timeline, report = _compile(event_list=event_list)
+    timeline, report = _compile(event_list=event_list, focus_box=focus_box)
     harness.check("the year ruler scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
@@ -63,8 +66,15 @@ def _read_pages(event_list: list[dict],
     look["NAME"] = page_probe.STYLE_NAME
     look["HEADER"] = page_probe.theme.find_header_colour()
 
-    return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
-                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+    return [{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
+             "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list]
+
+
+def _read_pages(event_list: list[dict],
+                time_list: list[float]) -> list[dict | None]:
+    """Open the page on the scene of `event_list`, seek to each of `time_list` and give me the page's state at each."""
+
+    return page_probe.probe(_build_cases(event_list=event_list, time_list=time_list))
 
 
 def test_the_year_ruler_contract_and_example_hold_together():
@@ -92,3 +102,19 @@ def test_a_focus_moves_the_camera_in_on_the_part_of_a_photo_the_voice_stays_on_d
     for name, state in (("before the focus", before), ("after the focus", after)):
         harness.check(f"{name} the photo is drawn at most 1.25 screen pixels per photo pixel",
                       state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
+
+
+def test_a_focus_box_too_tall_is_refused_for_its_box_not_for_the_photo_size_defect():
+    # Defect: a drawing of 3456 x 6144 with a focus box 0.4 of its height was refused as "too small for a focus", so the maker
+    # enlarged it and was refused again; the box, not the photo, kept the camera from coming closer. Fix: the refusal names the
+    # box and the tallest box that works on that photo.
+    tall_box = {"x": 0.1, "y": 0.1, "w": 0.8, "h": 0.6}
+    event_list = [{"action": "caption", "targets": ["early"]}, {"action": "show", "targets": ["late"]},
+                  {"action": "focus", "targets": ["late"]}]
+    result_list = page_probe.probe_results(_build_cases(event_list=event_list, time_list=[ANIMATION_SECONDS * 3 - 0.2],
+                                                        focus_box=tall_box))
+    error_text = result_list[0].get("error", "")
+    harness.check("the page refuses the tall focus box", bool(error_text), str(result_list[0]))
+    harness.check("the refusal names the focus box and the tallest box that works", "focus box" in error_text
+                  and "at most" in error_text, error_text[:400])
+    harness.check("the refusal does not blame the photo's size", "too small" not in error_text, error_text[:400])
