@@ -38,7 +38,7 @@
 <script src="../kit/photo_camera_kit.js"></script>
 <script src="../kit/music_look_kit.js"></script>
 <script>
-  // data: {genre, stops: [{id, src, year, place, from: {x, y}, to: {x, y}}]}; `genre` is the singer's kind of music (music_look_kit.js):
+  // data: {genre, stops: [{id, src, year?, place?, from: {x, y}, to: {x, y}}]}; a stop with no year and no place gets no pass; `genre` is the singer's kind of music (music_look_kit.js):
   // the year and the place on the pass are set in its font, and the pass's strap and head take its mark colour; `from` and `to` are the points of the photo, in shares of its
   // width and height, that stand in the frame's middle when the stop starts and when it ends: the camera travels between them.
   // events: stop (one stop: the camera moves on to that photo, and the pass with its year and place drops in, swings and is pulled up).
@@ -157,14 +157,18 @@
       }
 
       // the pass: it falls in as the photo lands, swings on its strap, and is pulled up again before the camera moves on
-      if (yearLine.textContent !== String(stop.year)) {
-        yearLine.textContent = String(stop.year);
-        placeLine.textContent = stop.place;
+      // (a stop whose sentence says no year and no place has nothing to write on it, so no pass falls in)
+      const yearText = stop.year === undefined ? "" : String(stop.year);
+      const placeText = stop.place || "";
+      if (yearLine.textContent !== yearText || placeLine.textContent !== placeText) {
+        yearLine.textContent = yearText;
+        placeLine.textContent = placeText;
       }
+      const hasPass = yearText !== "" || placeText !== "";
       const dropTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
       const upTime = Math.min(dropTime + PASS_SHOWN_SECONDS, stop.end - PASS_UP_SECONDS);
       const sinceDrop = time - dropTime;
-      const inShare = sinceDrop < 0 ? 0 : (time < upTime ? settleBack(sinceDrop / PASS_DROP_SECONDS) : 1 - Math.pow(clamp((time - upTime) / PASS_UP_SECONDS, 0, 1), 2));
+      const inShare = !hasPass || sinceDrop < 0 ? 0 : (time < upTime ? settleBack(sinceDrop / PASS_DROP_SECONDS) : 1 - Math.pow(clamp((time - upTime) / PASS_UP_SECONDS, 0, 1), 2));
       const swing = SWING_START_DEGREES * Math.exp(-SWING_FADE_A_SECOND * Math.max(0, sinceDrop)) * Math.cos(2 * Math.PI * SWINGS_A_SECOND * Math.max(0, sinceDrop));
       const wayOut = pass.offsetHeight + 40;
       pass.style.transform = `translateY(${-(1 - inShare) * wayOut}px) rotate(${swing.toFixed(3)}deg)`;

@@ -152,6 +152,21 @@ CROWD_FACE_LIST = [{"x": x, "y": y, "w": w, "h": h} for x, y, w, h in [      # t
     (0.56, 0.16, 0.04, 0.08), (0.49, 0.10, 0.04, 0.07), (0.70, 0.06, 0.03, 0.06)]]
 
 
+NO_YEAR_DATA = {"genre": "pop", "stops": [
+    {"id": "pair", "src": "resource:pair.png", "year": 1962, "place": "", "from": {"x": 0.3, "y": 0.4}, "to": {"x": 0.4, "y": 0.5}},
+    {"id": "after", "src": "resource:after.png", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
+
+
+def test_a_photo_whose_sentence_says_no_year_gets_no_pass_defect():
+    # Defect: every stop had to carry a year, so a photo whose sentence said none got a pass with a year the voice never
+    # said ("1958" over "At nineteen he wanted to record his own songs").
+    # Fix: a stop may leave its year out, and no pass drops in over that photo.
+    with_year, without_year = _read_two_people_pages(time_list=[1.5, 10.0], data=NO_YEAR_DATA, face_list=TWO_FACE_LIST)
+    harness.check("the photo with a year shows its pass", with_year["passVisibility"] == "visible", str(with_year["passVisibility"]))
+    harness.check("the photo with no year shows no pass", without_year["passVisibility"] == "hidden", str(without_year["passVisibility"]))
+    harness.check("the second photo is on screen then", without_year["stopNumber"] == 2, str(without_year["stopNumber"]))
+
+
 def test_a_crowd_photo_whose_faces_leave_no_place_with_full_room_is_drawn_with_less_room_defect():
     # Defect: a singer Short's stop on a wide crowd photo (15 faces) stopped the whole scene with "Cannot read properties of
     # null (reading 'part')", since no camera place kept every face whole, with its room for hair and chin, or wholly out.
