@@ -95,21 +95,34 @@
                       + `of the photo's ${side} and the frame shows ${Math.round(100 * (isTooWide ? closeShown.x : closeShown.y))}% of it, so the face would be cut; choose a photo where `
                       + "the face is smaller, or show this one with a tool that draws a photo whole");
     }
-    // 1. Down the photo: the kept box whole.
-    const lowY = keptBox.bottom - closeShown.y / 2;
-    const highY = keptBox.top + closeShown.y / 2;
-    // 2. Across: the kept box whole, then each face left out of it either whole or wholly out, which splits the room into parts.
-    let partList = [[keptBox.right - closeShown.x / 2, keptBox.left + closeShown.x / 2]];
-    for (const face of isAllHeld ? [] : faceList.filter((one) => one !== aimed)) {
-      const box = findRoomBox([face], roomShare);
-      const wholeFrom = box.right - closeShown.x / 2;
-      const wholeTo = box.left + closeShown.x / 2;
-      const outLeft = box.left - wideShown.x / 2;
-      const outRight = box.right + wideShown.x / 2;
-      const allowedList = [[-Infinity, outLeft], [outRight, Infinity]].concat(wholeFrom <= wholeTo ? [[wholeFrom, wholeTo]] : []);
-      partList = partList.flatMap(([low, high]) => allowedList.map(([from, to]) => [Math.max(low, from), Math.min(high, to)]))
-        .filter(([low, high]) => low <= high);
+    // 1. Across: the kept box whole, then each face left out of it either whole or wholly out, which splits the room into
+    //    parts. On a crowd no place may keep every face with all its room, so the room round every face narrows step by step
+    //    (as it did for the kept face) until a place exists.
+    const findPartList = (share) => {
+      const shareKeptBox = findRoomBox(isAllHeld ? faceList : [aimed], share);
+      let partList = [[shareKeptBox.right - closeShown.x / 2, shareKeptBox.left + closeShown.x / 2]];
+      for (const face of isAllHeld ? [] : faceList.filter((one) => one !== aimed)) {
+        const box = findRoomBox([face], share);
+        const wholeFrom = box.right - closeShown.x / 2;
+        const wholeTo = box.left + closeShown.x / 2;
+        const outLeft = box.left - wideShown.x / 2;
+        const outRight = box.right + wideShown.x / 2;
+        const allowedList = [[-Infinity, outLeft], [outRight, Infinity]].concat(wholeFrom <= wholeTo ? [[wholeFrom, wholeTo]] : []);
+        partList = partList.flatMap(([low, high]) => allowedList.map(([from, to]) => [Math.max(low, from), Math.min(high, to)]))
+          .filter(([low, high]) => low <= high);
+      }
+      return {shareKeptBox, partList};
+    };
+    const fittingShare = ROOM_STEP_LIST.filter((share) => share <= roomShare).find((share) => findPartList(share).partList.length > 0);
+    if (fittingShare === undefined) {
+      throw new Error(`${toolName}: ${photoName}: its ${faceList.length} faces stand so that no place of the frame shows the face its camera is `
+                      + "aimed at whole while every other face is whole or wholly out; aim the camera at another face, or choose a photo "
+                      + "with fewer faces round it");
     }
+    const {shareKeptBox, partList} = findPartList(fittingShare);
+    // 2. Down the photo: the kept box whole.
+    const lowY = shareKeptBox.bottom - closeShown.y / 2;
+    const highY = shareKeptBox.top + closeShown.y / 2;
     // 3. Both points in the one part nearest the wanted start, so the travel between them never crosses a cut face.
     const nearestOf = (value) => partList.reduce((found, part) => {
       const distance = Math.abs(clamp(value, part[0], part[1]) - value);

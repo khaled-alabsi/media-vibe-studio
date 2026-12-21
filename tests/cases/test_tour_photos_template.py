@@ -142,6 +142,34 @@ def test_the_face_the_camera_is_aimed_at_stays_whole_though_another_face_of_the_
                       f"face from {left:.0f} to {right:.0f} px across, {top:.0f} to {bottom:.0f} px down, frame {frame}")
 
 
+CROWD_DATA = {"genre": "pop", "stops": [
+    {"id": "pair", "src": "resource:pair.png", "year": 1964, "place": "New York", "from": {"x": 0.68, "y": 0.45}, "to": {"x": 0.72, "y": 0.45}},
+    {"id": "after", "src": "resource:after.png", "year": 1965, "place": "London", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
+CROWD_FACE_LIST = [{"x": x, "y": y, "w": w, "h": h} for x, y, w, h in [      # the faces found on a wide airport crowd photo
+    (0.29, 0.34, 0.07, 0.13), (0.58, 0.35, 0.07, 0.12), (0.06, 0.28, 0.06, 0.12), (0.07, 0.38, 0.07, 0.12),
+    (0.73, 0.46, 0.06, 0.11), (0.03, 0.18, 0.06, 0.10), (0.26, 0.17, 0.05, 0.10), (0.11, 0.16, 0.05, 0.09),
+    (0.73, 0.23, 0.05, 0.09), (0.83, 0.11, 0.05, 0.08), (0.66, 0.17, 0.04, 0.08), (0.89, 0.22, 0.04, 0.08),
+    (0.56, 0.16, 0.04, 0.08), (0.49, 0.10, 0.04, 0.07), (0.70, 0.06, 0.03, 0.06)]]
+
+
+def test_a_crowd_photo_whose_faces_leave_no_place_with_full_room_is_drawn_with_less_room_defect():
+    # Defect: a singer Short's stop on a wide crowd photo (15 faces) stopped the whole scene with "Cannot read properties of
+    # null (reading 'part')", since no camera place kept every face whole, with its room for hair and chin, or wholly out.
+    # Fix: the page narrows the room round every face step by step until a place exists, and refuses by name when none does.
+    time_list = [0.5, 4.0, 7.9]
+    for time, result in zip(time_list, _read_two_people_pages(time_list=time_list, data=CROWD_DATA, face_list=CROWD_FACE_LIST)):
+        harness.check(f"at {time} s the crowd photo's stop draws", result is not None and "photo" in result, str(result)[:300])
+        photo = result["photo"]
+        frame = result["frame"]
+        for number, face in enumerate(CROWD_FACE_LIST):
+            left = photo["left"] + face["x"] * photo["width"]
+            right = photo["left"] + (face["x"] + face["w"]) * photo["width"]
+            is_whole = left >= 0 and right <= frame["width"]
+            is_out = right <= 0 or left >= frame["width"]
+            harness.check(f"at {time} s crowd face {number + 1} is whole across the frame or wholly out of it", is_whole or is_out,
+                          f"face from {left:.0f} to {right:.0f} px across, frame {frame}")
+
+
 def test_the_tour_photos_contract_and_example_hold_together_and_every_tool_list_knows_it():
     contract = web_template_contract_service.load_web_template_contracts()["tour_photos"]
     report = ValidationReport(subject="tour_photos")
