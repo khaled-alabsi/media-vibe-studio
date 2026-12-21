@@ -322,7 +322,9 @@
     const earthFadeScale = Math.min(EARTH_SHARP_SCALE / EARTH_FADE_SPAN, Math.max(startScale * 1.15, EARTH_SHARP_SCALE / EARTH_FADE_SPAN));
     const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1,
                               FRAME_W * EARTH_RADIUS_KM / (MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km));
-    const isOpenSea = isOpenSeaAt(earthFadeScale * EARTH_FADE_SPAN);
+    // sampled where the earth fades and where the drawn map takes over: round a small island other land can still fill the frame
+    // where the earth fades (Montserrat's neighbours and South America), and the map then shows one island in flat blue
+    const isOpenSea = isOpenSeaAt(earthFadeScale * EARTH_FADE_SPAN) || isOpenSeaAt(mapScale);
     // the drawn map is left out wherever it would be one flat colour: round a place in open sea, or deep inside one country
     const isMapBare = isOpenSea || isMapOneColourAt(pictureList[0].coverScale);
     const zoomStart = new Map();

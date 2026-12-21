@@ -38,6 +38,8 @@ LAKE_NYOS = {"name": "Lake Nyos", "country": "Cameroon", "lat": 6.441, "lon": 10
 INLAND_PICTURE_KM = (48, 24, 12)        # the Lake Nyos Short's pictures from space: round the lake 48 km show Cameroon only
 ARAL_SEA = {"name": "Moynaq", "country": "Kazakhstan and Uzbekistan", "lat": 45.0, "lon": 59.6}   # inland, on a border, no coast
 ARAL_PICTURE_KM = (480, 290, 145)       # the Aral Sea Short's pictures from space (the third only fills the list's length)
+MONTSERRAT = {"name": "Plymouth", "country": "Montserrat", "lat": 16.7064, "lon": -62.2158}   # a small island, other land in view
+SMALL_ISLAND_PICTURE_KM = (24, 12, 6)   # the Plymouth Short's pictures from space
 SAMPLE_SECONDS = 0.25
 SEA_ONLY_KM_ACROSS = 2000               # round Bikini Atoll the frame holds no land once it shows less ground than this
 MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's photo of empty sea before the first picture
@@ -253,6 +255,23 @@ def test_a_dive_and_a_rise_onto_a_place_deep_in_one_country_never_show_the_flat_
                         and not any(layer["id"] not in ("earth", first) for layer in state["layers"])]
         bare = [round(state["time"], 2) for state in before_first if not any(layer["id"] == "earth" and layer["alpha"] >= 0.999 for layer in state["layers"])]
         harness.check(f"until the first picture is fully up the earth's photo is drawn whole, never faded ({case})", bare == [], str(bare[:6]))
+
+
+def test_a_dive_and_a_rise_onto_a_small_island_near_other_land_never_show_the_drawn_map_defect():
+    # Defect: the Plymouth fall and its closing rise each showed about 2 s of a flat light blue screen with one small island and a
+    # dot: Montserrat was not taken for open sea, since the open-sea test sampled only where the earth fades, and there other
+    # islands and South America still filled the frame. Fix: the ground is also sampled where the drawn map would take over.
+    picture_list = _make_picture_list("tall")
+    for picture, width_km in zip(picture_list, SMALL_ISLAND_PICTURE_KM):
+        picture["width_km"] = width_km
+    for is_rising in (False, True):
+        result = _read_states(frame_name="tall", picture_list=picture_list, where=MONTSERRAT, has_map=False, is_rising=is_rising)
+        harness.check(f"the fall onto the small island draws its scene (rise: {is_rising})", "value" in result,
+                      str(result.get("error"))[:600])
+        if "value" not in result:
+            continue
+        map_times = [round(state["time"], 2) for state in result["value"] if any(layer["id"] == "map" for layer in state["layers"])]
+        harness.check(f"the flat drawn map is never shown (rise: {is_rising})", map_times == [], str(map_times[:6]))
 
 
 def test_a_dive_and_a_rise_onto_an_inland_place_on_a_border_never_show_the_drawn_map_defect():
