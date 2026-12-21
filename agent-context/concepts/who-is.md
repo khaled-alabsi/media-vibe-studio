@@ -552,6 +552,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
 - Never choose a picture, a tool or a move the plan does not hold: when the build needs one, the plan is changed
   first, in "Words against plan". Never `object:` or `make:` pictures of the library, and no icons.
 - A sentence of the plan that lists two changes has two events, never one.
+- Every scene's first animation holds an event, also when the tool shows its photo from the first moment (a time
+  rail's first frame, a spotlight photo, a memorial, the question's pause): the build refuses a first animation with
+  none ("animation 1 shows nothing"), only after the voice is made. Give it the move, caption or focus at the word that
+  names its thing, and put a lead-in sentence into the same animation as the words that bring the tool's first event
+  (a memorial's death, a caption's place). Before the build, list each scene's first animation with its events.
 - A film reel's `caption` shows only at a `caption` event that names its frame: give every caption one, at the word that
   says it, or the caption never appears.
 - When a quote is another person's words about the subject, the face on the quote card is that person's: their words
