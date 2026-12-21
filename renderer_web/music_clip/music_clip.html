@@ -1919,6 +1919,15 @@
                                    {feather: 0.08, brightness: 1.1, useMask: Boolean(context.faces[sceneSpec.face ?? 0].mask)});
     singer.position.set(0, 1.5 - singer.userData.height / 2, -0.3);
     car.add(singer);
+    // a dashboard in front of her whose top stands above where her picture fades out, its edge lit: her shoulders faded
+    // into the dark cabin above the old low dashboard line, a soft cut inside the window
+    const singerFadeTop = 1.5 - singer.userData.height + 0.08 * singer.userData.height;
+    const dashTop = Math.max(1.08, singerFadeTop + 0.04);
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(1.5, dashTop - 0.97, 0.3),
+                                new THREE.MeshStandardMaterial({color: "#1a1428", emissive: "#120a22", roughness: 0.6}));
+    dash.position.set(0, (dashTop + 0.97) / 2, 0.2);
+    car.add(dash);
+    car.add(makeNeonTube(new THREE.Vector3(-0.75, dashTop, 0.36), new THREE.Vector3(0.75, dashTop, 0.36), 0.025, MAGENTA));
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56),
                                  new THREE.MeshPhysicalMaterial({color: "#9ad9ff", transparent: true, opacity: 0.07,
                                                                  roughness: 0.05}));
@@ -2470,7 +2479,9 @@
     scene.background = new THREE.Color("#030108");
     scene.fog = new THREE.Fog("#030108", 8, 48);
     const camera = makeNeonCamera(context, 50);
-    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 2.0, {feather: 0.08, scan: 0.6, brightness: 1.1});
+    // a wide soft edge, so the clip's own dark backdrop melts into the tunnel's black: with a narrow one her face clip
+    // showed as a box in the tunnel's dark centre
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 2.0, {feather: 0.3, scan: 0.6, brightness: 1.1});
     face.position.set(0, 0, -24);
     scene.add(face);
     const ringList = Array.from({length: 14}, (_, index) => {

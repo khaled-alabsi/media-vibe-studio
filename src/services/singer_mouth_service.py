@@ -25,7 +25,7 @@ from services import song_score_service
 
 __all__ = ["BLEND_SECONDS", "calculate_listening_share", "close_mouths", "find_closed_span_list", "find_silent_span_list"]
 
-SILENCE_DB_UNDER_PEAK = 40                                    # quieter than this under the voice's loudest moment counts as silent
+SILENCE_DB_UNDER_PEAK = 34                                    # quieter than this under the voice's loudest moment counts as silent: at 40, faint echoes 35 to 39 dB under it between sung lines (Burn It Down 72.95 and 139.4 s, Golden Hour 48.5 and 117.7 s) kept her mouth singing, and fresh critics refused all four
 SILENT_SECONDS_MIN = 0.6                                      # a shorter gap is a breath inside a line: the mouth may move through it
 SCORE_REST_SECONDS_MIN = 1.5                                  # a shorter rest in the score is a breath, and the score's timing may differ from the song's by a little
 SCORE_FIT_SECONDS = 2.5                                       # a score's rest can run this far off the song: each end is fitted to the voice within it
