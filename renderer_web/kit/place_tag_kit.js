@@ -25,6 +25,7 @@
                             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
     .place-tag.look-plate::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 6px 0 0 6px;
                                     background: var(--place-tag-accent, #f2b84b); }
+    .place-tag .place-tag-small-s { text-transform: none; }
     .place-tag.look-line { padding: 0 6px 22px 0; text-transform: uppercase; letter-spacing: 0.06em;
                            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 18px rgba(0, 0, 0, 0.85), 0 4px 32px rgba(0, 0, 0, 0.7); }
     .place-tag.look-line::before { content: ""; position: absolute; z-index: -1; left: -48px; right: -64px; top: -36px; bottom: -28px;
@@ -37,6 +38,21 @@
     const value = clamp(share, 0, 1);
     return value * value * (3 - 2 * value);
   };
+
+  // the s after a year's digits ("1960s"): the line look sets every letter in capitals, and "1960S" is not written as the voice
+  // says "nineteen sixties" (constitution rule 12), so that s stays small
+  const DECADE_S = /(?<=\d)s\b/g;
+
+  // Put `text` into the tag `element`, the s of each decade in a span the capitals leave small.
+  function fillTagWords(element, text) {
+    let last = 0;
+    for (const match of text.matchAll(DECADE_S)) {
+      element.append(text.slice(last, match.index));
+      element.append(Object.assign(document.createElement("span"), {className: "place-tag-small-s", textContent: "s"}));
+      last = match.index + 1;
+    }
+    element.append(text.slice(last));
+  }
 
   function addStyle() {
     if (document.getElementById("place-tag-style")) {
@@ -55,7 +71,8 @@
     if (!LOOKS.includes(look)) {
       throw new Error(`${toolName}: the tag look "${look}" is not one of ${LOOKS.join(", ")}`);
     }
-    const element = Object.assign(document.createElement("div"), {className: `place-tag look-${look}`, textContent: text});
+    const element = Object.assign(document.createElement("div"), {className: `place-tag look-${look}`});
+    fillTagWords(element, text);
     element.dataset.look = look;
     if (accent) {
       element.style.setProperty("--place-tag-accent", accent);

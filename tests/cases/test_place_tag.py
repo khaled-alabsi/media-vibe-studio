@@ -44,7 +44,7 @@ READ_SCRIPT = """
       const box = shown[0].getBoundingClientRect();
       const line = getComputedStyle(shown[0], "::after");
       const glow = getComputedStyle(shown[0], "::before");
-      return {time, text: shown[0].textContent, left: box.left, top: box.top, width: box.width, height: box.height,
+      return {time, text: shown[0].textContent, shownText: shown[0].innerText, left: box.left, top: box.top, width: box.width, height: box.height,
               fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length, look: shown[0].dataset.look,
               background: getComputedStyle(shown[0]).backgroundColor, lineWidth: parseFloat(line.width) || 0,
               textTransform: getComputedStyle(shown[0]).textTransform, glowImage: glow.backgroundImage,
@@ -66,13 +66,21 @@ def _write_pictures() -> Path:
     return folder
 
 
-def _build_scene(tool: str, tag_setting: dict | None = None) -> tuple[dict, list[list[dict]], int]:
-    """Give me a tall scene of `tool` that shows one tag, with the scene's `tag` setting when one is given: its data, its
-    animations' events, and the number of the animation the tag comes in at."""
+def _build_scene(tool: str,
+                 tag_setting: dict | None = None,
+                 tag_words: str | None = None) -> tuple[dict, list[list[dict]], int]:
+    """Give me a tall scene of `tool` that shows one tag, with the scene's `tag` setting and the tag's words when they are
+    given: its data, its animations' events, and the number of the animation the tag comes in at."""
 
     data, event_list, tag_animation = _build_plain_scene(tool=tool)
     if tag_setting is not None:
         data["tag"] = tag_setting
+    if tag_words is not None and tool == "spotlight_photo":
+        data["spots"][0]["note"] = tag_words
+    elif tag_words is not None and tool == "place_dive":
+        data["name"] = tag_words
+    elif tag_words is not None:
+        data["texts"][0]["text"] = tag_words
     return data, event_list, tag_animation
 
 
@@ -94,10 +102,12 @@ def _build_plain_scene(tool: str) -> tuple[dict, list[list[dict]], int]:
     return data, event_list, 4
 
 
-def _read_tag(tool: str, tag_setting: dict | None = None) -> dict | None:
+def _read_tag(tool: str,
+              tag_setting: dict | None = None,
+              tag_words: str | None = None) -> dict | None:
     """Open a tall scene of `tool` and give me the first tag that stands whole: its box on the screen, its words and their size."""
 
-    data, event_list, tag_animation = _build_scene(tool=tool, tag_setting=tag_setting)
+    data, event_list, tag_animation = _build_scene(tool=tool, tag_setting=tag_setting, tag_words=tag_words)
     animation_list = [{"index": number, "start": SECONDS_PER_ANIMATION * (number - 1), "end": SECONDS_PER_ANIMATION * number}
                       for number in range(1, len(event_list) + 1)]
     spec = {"template": tool, "header": "", "web_data": data,
@@ -302,6 +312,16 @@ def test_a_tag_look_the_kit_does_not_draw_is_refused_and_a_known_one_compiles():
 
 
 # ---- the tag on the page (integration cases) -----------------------------------------------------------------------------
+
+def test_a_decade_in_the_line_look_keeps_its_small_s_as_spoken_defect():
+    # Defect: the line look set every letter in capitals, so a place Short's tag read "1960S" where the voice says "nineteen
+    # sixties" (constitution rule 12: a number on screen is written as spoken). Fix: the s after a year's digits stays small,
+    # and every other letter is still a capital.
+    for tool in TOOL_LIST:
+        tag = _read_tag(tool=tool, tag_setting=STYLE_TAG, tag_words="the 1960s")
+        harness.check(f"{tool}: the decade tag reads THE 1960s on the screen", bool(tag) and tag["shownText"] == "THE 1960s",
+                      str(tag and tag["shownText"]))
+
 
 def test_a_footage_mix_tag_takes_the_style_s_look_and_corner():
     _check_style_tag(tool="footage_mix")
