@@ -80,9 +80,10 @@
     // the part of the frame a card stays inside, whole: clear of the frame's edges and the captions below
     // the low band ends just above the burned-in subtitles; in a tall frame the sides are the 120 px a phone's player cuts off each
     // side of a Short (constitution rule 8, kit.contentArea), where 6 percent of the width put a caption's first letter at x 98
-    const {isTall} = kit.contentArea();
+    // and the bottom is a Short's safe line: a card at 86.5% of the height stood in the band a phone's player covers
+    const {isTall, bottom: safeBottom} = kit.contentArea();
     const sideInset = isTall ? kit.contentArea().left : FRAME_W * 0.06;
-    const cardWindow = {left: sideInset, top: FRAME_H * 0.135, right: FRAME_W - sideInset, bottom: FRAME_H * 0.865};
+    const cardWindow = {left: sideInset, top: FRAME_H * 0.135, right: FRAME_W - sideInset, bottom: isTall ? safeBottom : FRAME_H * 0.865};
     const accent = kit.resolveColour("accent", "#f6c453");
     document.documentElement.style.setProperty("--accent", accent);
 

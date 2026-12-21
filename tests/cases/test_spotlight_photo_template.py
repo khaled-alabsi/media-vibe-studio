@@ -130,6 +130,20 @@ def test_the_photo_lights_up_then_the_focus_lights_the_face_and_the_card_stands_
                   and card["left"] + card["width"] <= labelled["frame"]["width"] and card["top"] + card["height"] <= labelled["frame"]["height"], str(card))
 
 
+TALL_SAFE_BOTTOM_PX = 420                                     # a Short's words stay this far above the frame's bottom (constitution rule 8)
+
+
+def test_a_card_in_a_tall_frame_ends_above_the_phone_players_bottom_band_defect():
+    # Defect: a singer Short's place card ("Brighton Beach, Brooklyn") stood at rows 1500 to 1650 of the 1920-row frame, in the
+    # bottom 420 px a phone's player covers. Fix: in a tall frame the card's low band ends where the safe frame ends.
+    event_list = [{"action": "light_up", "targets": []}, {"action": "focus", "targets": ["face"]}, {"action": "label", "targets": ["face"]}]
+    labelled = _read_pages(photo_size=(2400, 3000), event_list=event_list, time_list=[8.5])[0]
+    card = labelled["card"]
+    safe_bottom = labelled["frame"]["height"] - TALL_SAFE_BOTTOM_PX
+    harness.check("the card ends above the safe frame's bottom", card["top"] + card["height"] <= safe_bottom,
+                  f"card from row {card['top']:.0f} to {card['top'] + card['height']:.0f}, safe bottom {safe_bottom}")
+
+
 def test_the_light_option_takes_spot_or_none_and_refuses_any_other_value():
     focus_events = [{"animation": 1, "action": "focus", "targets": ["face"]}]
     for light, is_taken in (("none", True), ("spot", True), ("dim", False)):
