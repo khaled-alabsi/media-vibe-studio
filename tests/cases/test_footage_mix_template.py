@@ -93,12 +93,17 @@ def _build_look() -> dict:
 def _read_page(spec: dict,
                seconds_list: list[float],
                frame: tuple[int, int] = page_probe.TALL,
-               word_times: list[float] | None = None) -> dict:
+               word_times: list[float] | None = None,
+               face_list: list[dict] | None = None) -> dict:
     """Open the scene's page and give me the page's answer: its state every SAMPLE_SECONDS and the words at `word_times` under
-    `value`, or its refusal under `error`."""
+    `value`, or its refusal under `error`; `face_list` is handed to the page as the faces found on the first photo."""
 
     timeline, report = _compile(spec=spec, seconds_list=seconds_list, frame=frame)
     harness.check("the footage scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    if face_list:
+        # the faces as the program's face search hands them to the page (a sample picture holds none it could find)
+        first_photo = next(item for item in timeline["data"]["footage"] if item["kind"] == "photo")
+        timeline["data"]["photo_faces"] = [{"src": first_photo["src"], "faces": face_list}]
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     script = READ_SCRIPT % {"end": sum(seconds_list) - 0.02, "step": SAMPLE_SECONDS, "word_times": word_times or []}
     (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": _build_look(), "seek": 0.0,
@@ -351,6 +356,35 @@ def test_a_photo_never_stands_still_and_glides_to_its_box():
         after_focus = rect_list[-1][1]
         harness.check(f"{move}: the camera closes in on the box at the focus", after_focus["width"] > before_focus["width"] * 1.05,
                       f"{before_focus['width']:.0f} then {after_focus['width']:.0f}")
+
+
+SPEAKER_FACE = {"x": 0.3, "y": 0.3, "w": 0.25, "h": 0.14}       # a face in the upper middle of the tall photo
+UNDER_FACE_BOX = {"id": "microphone", "x": 0.2, "y": 0.43, "w": 0.5, "h": 0.15}  # a box round his chin and the microphone under it
+
+
+def test_a_focus_on_a_box_over_part_of_a_face_keeps_the_face_whole_defect():
+    # Defect: a hearing photo's focus box round a microphone took in the speaker's chin, so the camera glided in until only
+    # his mouth and chin were left, then drifted closer still. Fix: the page reads the faces found on the photo; a focus
+    # whose box covers part of a face comes only as close as keeps that face whole, and its drift stops there too.
+    # the larger sample photo, so the camera has room to come as close as the box asks
+    footage = [{"id": "photo-b", "kind": "photo", "src": WIDE_PHOTO, "move": "push_in", "boxes": [UNDER_FACE_BOX]}]
+    animation_list = [[{"action": "show", "targets": ["photo-b"]}], [{"action": "focus", "targets": ["microphone"], "seconds": 1.2}]]
+    result = _read_page(spec=_build_spec(footage=footage, animation_list=animation_list), seconds_list=[2.0, 6.0], face_list=[SPEAKER_FACE])
+    harness.check("the page draws the scene", "value" in result, str(result.get("error"))[:600])
+    cut_list = []
+    for state in result["value"]["states"]:
+        rect = state["layers"][-1]["rect"]
+        left = rect["left"] + SPEAKER_FACE["x"] * rect["width"]
+        right = rect["left"] + (SPEAKER_FACE["x"] + SPEAKER_FACE["w"]) * rect["width"]
+        top = rect["top"] + SPEAKER_FACE["y"] * rect["height"]
+        bottom = rect["top"] + (SPEAKER_FACE["y"] + SPEAKER_FACE["h"]) * rect["height"]
+        if left < 0 or top < 0 or right > state["place"]["width"] or bottom > state["place"]["height"]:
+            cut_list.append(f"{state['time']:.2f} s: face {left:.0f} to {right:.0f} across, {top:.0f} to {bottom:.0f} down")
+    harness.check("the face stays whole in the frame through the focus and the drift after it", cut_list == [], str(cut_list[:3]))
+    first_rect = result["value"]["states"][round(1.9 / SAMPLE_SECONDS)]["layers"][-1]["rect"]
+    last_rect = result["value"]["states"][-1]["layers"][-1]["rect"]
+    harness.check("the camera still comes closer at the focus", last_rect["width"] > first_rect["width"] * 1.1,
+                  f"{first_rect['width']:.0f} then {last_rect['width']:.0f}")
 
 
 def test_the_words_stay_where_a_short_shows_them_at_34_px_or_more():

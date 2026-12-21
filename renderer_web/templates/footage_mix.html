@@ -36,6 +36,7 @@
   const PHOTO_MOVE_SHARE = 0.12;           // a photo's push or pull covers this much more of the photo over its time on screen
   const MIN_PHOTO_MOVE_SHARE = 0.04;       // a photo too small to move this much and stay sharp is refused
   const DRIFT_PER_SECOND = 0.012;          // after its move the camera goes on pushing in this slowly, so it never stands still
+  const FACE_DRIFT_SECONDS = 4;            // after a focus on a face the drift goes on this long, then rests: the room the focus leaves (as its zoom cap above)
   const FOCUS_HEIGHT_SHARE = 0.5;          // a box the camera goes to stands this share of the place's height, as far as it stays sharp
   const FOCUS_SECONDS = 2;
   const INSERT_SECONDS = 2;
@@ -332,6 +333,12 @@
         state = {x: lowest + (highest - lowest) * share, y: item.y ?? 0.5, zoom};
       }
       let lastEnd = moveEnd;
+      // the faces the program found on this photo (`photo_faces`, shares of the photo): a focus whose box covers part of one
+      // comes only as close as keeps it whole, and the drift after it stops there (constitution rule 12)
+      const faceEntry = (data.photo_faces || []).find((one) => one.src === item.src);
+      const faceList = faceEntry ? faceEntry.faces : [];
+      const shownAt = (zoom) => ({x: Math.min(1, placeW / (entry.width * entry.coverScale * zoom)), y: Math.min(1, placeH / (entry.height * entry.coverScale * zoom))});
+      let faceZoomCap = Infinity;
       for (const focus of shot.focusList) {
         if (time < focus.start) {
           break;
@@ -339,12 +346,23 @@
         const box = focus.box;
         const wantedZoom = FOCUS_HEIGHT_SHARE * placeH / (box.h * entry.height * entry.coverScale);
         const target = {x: box.x + box.w / 2, y: box.y + box.h / 2, zoom: clamp(wantedZoom, 1, entry.maxZoom / (1 + DRIFT_PER_SECOND * 4))};
+        const coveredFaceList = faceList.filter((face) => face.x < box.x + box.w && face.x + face.w > box.x && face.y < box.y + box.h && face.y + face.h > box.y);
+        if (coveredFaceList.length > 0) {
+          const aim = {from: {x: target.x, y: target.y}, to: {x: target.x, y: target.y}};
+          target.zoom = PhotoCameraKit.findZoomThatHoldsFace({faceList: coveredFaceList, move: aim, coverShown: shownAt(1), wantedZoom: target.zoom,
+                                                              pushInShare: DRIFT_PER_SECOND * FACE_DRIFT_SECONDS});
+          faceZoomCap = target.zoom * (1 + DRIFT_PER_SECOND * FACE_DRIFT_SECONDS);
+          const held = PhotoCameraKit.holdFacesWhole({toolName: "footage_mix", photoName: `the photo ${item.id}`, move: aim, faceList,
+                                                      wideShown: shownAt(target.zoom), closeShown: shownAt(faceZoomCap)});
+          target.x = held.to.x;
+          target.y = held.to.y;
+        }
         const glide = PhotoCameraKit.glideEvenly(progress(time, focus.start, focus.start + focus.seconds));
         state = {x: state.x + (target.x - state.x) * glide, y: state.y + (target.y - state.y) * glide, zoom: state.zoom + (target.zoom - state.zoom) * glide};
         lastEnd = focus.start + focus.seconds;
       }
       const drift = 1 + DRIFT_PER_SECOND * Math.max(0, time - lastEnd);
-      const zoom = Math.min(entry.maxZoom, state.zoom * drift);
+      const zoom = Math.min(entry.maxZoom, faceZoomCap, state.zoom * drift);
       return {zoom, ...PhotoCameraKit.placePhoto({photoWidth: entry.width, photoHeight: entry.height, scale: entry.coverScale * zoom,
                                                   middleX: state.x, middleY: state.y, areaWidth: placeW, areaHeight: placeH})};
     };
