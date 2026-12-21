@@ -1538,7 +1538,10 @@
   // Her singing clip on a flat sheet, its edges fading softly into the scene; with the face's mask only she shows.
   // Optional scan lines and a colour tint for screens, and a glitch that shifts thin bands sideways for a moment.
   function makeSingerSheet(face, width, options = {}) {
-    const {feather = 0.04, tint = new THREE.Color("#ffffff"), scan = 0, brightness = 1, useMask = false} = options;
+    // `vignette` darkens the picture away from her face, for a face clip shown on a screen: the video model sometimes
+    // draws a grey or beige room with a framed picture behind her, which showed on the arcade's screen even under a tint
+    const {feather = 0.04, tint = new THREE.Color("#ffffff"), scan = 0, brightness = 1, useMask = false,
+           vignette = 0} = options;
     const mask = useMask ? face.mask : null;
     const height = width * face.height / face.width;
     const material = new THREE.ShaderMaterial({
@@ -1547,12 +1550,13 @@
       toneMapped: false,
       uniforms: {map: {value: face.texture}, mask: {value: mask}, hasMask: {value: mask ? 1 : 0},
                  feather: {value: feather}, tint: {value: tint}, scan: {value: scan}, brightness: {value: brightness},
-                 opacity: {value: 1}, glitch: {value: 0}, time: {value: 0}, staticMix: {value: 0}},
+                 opacity: {value: 1}, glitch: {value: 0}, time: {value: 0}, staticMix: {value: 0},
+                 vignette: {value: vignette}},
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
         uniform sampler2D map; uniform sampler2D mask; uniform float hasMask; uniform float feather; uniform vec3 tint;
         uniform float scan; uniform float brightness; uniform float opacity; uniform float glitch; uniform float time;
-        uniform float staticMix;
+        uniform float staticMix; uniform float vignette;
         varying vec2 vUv;
         float noise(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main() {
@@ -1560,6 +1564,9 @@
           float band = floor(uv.y * 40.0 + time * 7.0);
           uv.x += glitch * 0.04 * (noise(vec2(band, floor(time * 20.0))) - 0.5);
           vec3 color = texture2D(map, uv).rgb * tint * brightness;
+          // dark beyond her head and hair (the clip's face fills its middle), so a made-up room behind her goes black
+          float fromFace = length((vUv - vec2(0.5, 0.52)) * vec2(1.0, 0.85));
+          color *= 1.0 - vignette * smoothstep(0.3, 0.46, fromFace);
           // a screen's fine moving grain hides her face's details; scan lines, even fine ones, were lines across her face
           color *= 1.0 - scan * 0.3 * noise(floor(gl_FragCoord.xy) + floor(time * 24.0));
           color += glitch * 0.25 * vec3(noise(uv * 300.0 + time));
@@ -1759,7 +1766,8 @@
       return beam;
     });
     // grain over her face, as on every screen: plain, it was her face large and plain for the whole 17 s opening
-    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 7.5, {feather: 0.02, brightness: 1.15, scan: 0.6});
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 7.5, {feather: 0.02, brightness: 1.15, scan: 0.6,
+                                                                           vignette: 1});
     face.position.set(0, 22, -26.9);
     scene.add(face);
     const frame = makeNeonFrame(7.9, face.userData.height + 0.4, 0.12, MAGENTA);
@@ -1995,12 +2003,14 @@
       singer.material.uniforms.time.value = local;
       // the car bounces a little on the road, more on strong beats
       car.position.y = 0.012 * Math.sin(local * 9) + (beat.isStrong ? 0.03 * beat.pulse : 0);
-      // the camera swings from the car's left side round to its front, coming a little closer
+      // the camera swings from the car's left side toward its front corner, coming a little closer
       const share = smoothStep(local / length);
-      const angle = -1.05 + share * 1.15;
+      // the camera stays at the car's side and front corner, never head-on: seen from the front, the dashboard left only
+      // her head above it, a floating head, and on the way round the window's front post hid half her face
+      const angle = -1.3 + share * 0.45;
       // far enough that the car's window holding her stays about two fifths of the frame's width: stopping 5.6 units
-      // off, the window was 62 to 85% of the width
-      const distance = 10.5 - share * 1.8;
+      // off, the window was 62 to 85% of the width, and 8.7 units off still 52%
+      const distance = 12.5 - share * 1.0;
       camera.position.set(Math.sin(angle) * distance, 1.7 - share * 0.25, Math.cos(angle) * distance);
       camera.lookAt(0, 1.05, 0.2);
     }
@@ -2169,7 +2179,8 @@
         const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.05, 0.9), caseMaterial);
         tv.add(box);
         const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 0.95,
-                                     {feather: 0.06, scan: 1, tint: tintList[(row + column) % tintList.length]});
+                                     {feather: 0.06, scan: 1, tint: tintList[(row + column) % tintList.length],
+                                      vignette: 1});
         face.scale.y = 0.85 / face.userData.height;
         face.scale.x = 1.0;
         face.position.z = 0.46;
@@ -2425,7 +2436,8 @@
       // her own screen is tinted too: the video model sometimes draws a grey or beige room behind her, which showed
       // plainly on an untinted screen in a neon arcade, and still read as a room under a light quarter tint
       const tint = new THREE.Color("#ffffff").lerp(new THREE.Color([MAGENTA, CYAN, VIOLET][index % 3]), 0.6);
-      const screen = makeSingerSheet(face, 0.78, {feather: 0.05, scan: 0.8, brightness: index === heroIndex ? 1.1 : 0.9,
+      const screen = makeSingerSheet(face, 0.78, {feather: 0.05, scan: 0.8, vignette: 1,
+                                                  brightness: index === heroIndex ? 1.1 : 0.9,
                                                   tint});
       screen.scale.y = 0.6 / screen.userData.height;
       screen.position.set(0, 1.65, 0.51);
@@ -2482,7 +2494,8 @@
     const camera = makeNeonCamera(context, 50);
     // a wide soft edge, so the clip's own dark backdrop melts into the tunnel's black: with a narrow one her face clip
     // showed as a box in the tunnel's dark centre
-    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 2.0, {feather: 0.3, scan: 0.6, brightness: 1.1});
+    const face = makeSingerSheet(context.faces[sceneSpec.face ?? 0], 2.0, {feather: 0.3, scan: 0.6, brightness: 1.1,
+                                                                           vignette: 1});
     face.position.set(0, 0, -24);
     scene.add(face);
     const ringList = Array.from({length: 14}, (_, index) => {
