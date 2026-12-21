@@ -370,3 +370,8 @@ when it is relevant to your work. The constitution's opening says what this file
   The same Short had its intro film strip silent, then a spoken line put over it to answer "Nothing mentioned his
   work", and the owner took the voice off again: "No speaking in the intro film strip". The style's silence is not a
   place to fix a gap in the story: say the work in the hook and the time rail.
+- A sentence about a quiet time of a place (a volcano that slept, a lake that was full, a town before the disaster)
+  is easy to plan over a photo taken in its active time, since most free photos of a famous place are of its active
+  years: a volcano's sleep was planned first over a steaming 1985 crater, then over a 2018 photo from a plane whose
+  rim still gave off a plume, and each cost a build. Before you plan such a sentence, look at the photo at full size
+  for the very thing the sentence says is absent (steam, smoke, water, ruins), and choose one without it.
