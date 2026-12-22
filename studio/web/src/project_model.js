@@ -5,6 +5,7 @@ import {stripMoodTags} from "./mood_tags.js";
 import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
 import {isNamedLink, makeLink} from "./links.js";
+import {followScores} from "./score_follow.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
@@ -1264,7 +1265,7 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces} = {
   const before = oldScene.data;
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
-  const changed = followSceneContent(entry, oldScene, data);
+  const changed = followScores(entry, oldScene, followSceneContent(entry, oldScene, data));
   if (JSON.stringify(data) === JSON.stringify(changedData)) {
     return changed;
   }
