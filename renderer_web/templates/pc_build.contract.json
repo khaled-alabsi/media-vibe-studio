@@ -1,6 +1,6 @@
 {
  "template": "pc_build",
- "hint": "An open PC drawn as real parts: the model as a cartridge flowing into graphics cards and memory sticks",
+ "hint": "An open PC drawn as real parts: a model flows into its graphics cards and memory sticks",
  "use_for": "where a local model lives inside one PC, drawn as the real parts filling the frame: the model's file as a cartridge on the left, each graphics card with spinning fans and a memory gauge, the main memory as one bar; a part (the model, its context, its working memory) flies out of the cartridge as glowing blocks and fills each card and the main memory at its measured gigabytes, and a `setup` moves every bar to another measured setup (a larger context, more experts in main memory) so the viewer sees what the setting changed. Take every number from a measurement of that machine, one decimal",
  "data_schema": {
   "type": "object",

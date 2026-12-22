@@ -1,6 +1,6 @@
 {
   "template": "stage_bar",
-  "hint": "A singer's opening: the portrait fills the frame, and under the chin a full-width bar slides in with the singer on stage in a small window and the song and the name beside it",
+  "hint": "A singer's opening: the portrait, and under it a bar with a stage photo, the song and the name",
   "use_for": "the opening of a singer's or a band's story on one portrait: the photo fills the tall frame and drifts slowly; under the chin a dark bar runs across the whole width (`bar`), its upper edge in the colour of the kind of music; on its left a small window shows the singer on stage, the camera travelling across one stage photo after the other; on its right the song the singer is best known for prints at its word, with a small line above it (`print` song), then an ornament of the kind of music and the name (`print` name). The words take the font, the ornament and the colours of the singer's kind of music (`genre`): rock, metal (with a skull), pop, soul, country or hip-hop. Needs one tall portrait with the face in its upper half and one to four photos of the singer on stage, all as the request's pictures (`resource:<file>`), and the box of the face, which you read off the portrait",
   "data_schema": {
     "type": "object",

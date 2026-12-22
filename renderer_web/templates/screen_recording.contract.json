@@ -121,6 +121,7 @@
              "event_fields": {"jump_to": {"title": "Jump to second", "type": "number", "minimum": 0, "maximum": 3600}}},
     "pause": {"targets": "none", "does": "the recording stops on the picture it shows"},
     "point": {"targets": "mark ids", "target_ids": "mark", "does": "draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go, unless `keep` is set: a film of a place keeps every place the voice names on screen until the scene ends",
+              "hint": "Draws the circle or the arrow on the place, then its words",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.7},
                                "keep": {"title": "Keep the earlier places", "type": "boolean",
                                         "hint": "The places pointed at before stay on screen beside this one"}}},

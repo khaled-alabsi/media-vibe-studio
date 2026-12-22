@@ -1,6 +1,6 @@
 {
   "template": "score_screen",
-  "hint": "A final-score screen, as an arcade score board or a pixel role-playing game's menu: two to four players, a row of scores each, a closing banner",
+  "hint": "A game's final score: two to four players, their scores row by row, and a closing line",
   "use_for": "the end of a comparison: two to four contenders side by side (three games, two models) with up to five rows (the build minutes, the fix round, the faults fixed, the checklist), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide and tall video. `skin` `arcade` (the default) draws it as an 8-bit arcade score board, for a speed test, a game or a duel; `skin` `rpg_menu` draws it as the menu of an old role-playing game (framed blue windows, status bars, a pointing hand on the ringed row, the banner as a dialogue box), for a quest, a character or party comparison, or any retro-game video where the arcade board does not fit; either skin goes well on the `neon` or `dark` look",
   "data_schema": {
     "type": "object",

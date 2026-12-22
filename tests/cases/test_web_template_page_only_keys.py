@@ -774,7 +774,7 @@ def test_distinct_names_the_keys_of_a_place_and_the_example_shares_none():
     harness.check("the isometric's tiles, the matrix's items, the map's places and the physics' bodies and ramps stand on places of their own",
                   {(template, name) for template, _, name, _ in found_list}
                   == {("isometric", "tiles"), ("matrix", "items"), ("map", "places"), ("physics", "bodies"), ("physics", "ramps"),
-                      ("physics", "pendulums"), ("scene_3d", "people"), ("scene_3d", "objects")},
+                      ("physics", "pendulums"), ("scene_3d", "people"), ("scene_3d", "objects"), ("face_tour", "faces"), ("screen_recording", "marks")},
                   str([(template, name) for template, _, name, _ in found_list]))
     wrong_list = []
     for template, _, name, field in found_list:
@@ -786,7 +786,9 @@ def test_distinct_names_the_keys_of_a_place_and_the_example_shares_none():
             is_whole = (set(distinct) == {"keys", "unset"} and len(distinct["unset"]) == key_count >= 2
                         and all(item_properties.get(key, {}).get("type") == "integer" for key in distinct["keys"]))
         else:                        # number places a new item starts a step from the last one (a matrix item's x and y)
-            is_whole = (set(distinct) == {"keys", "step"} and len(distinct["step"]) == key_count >= 2
+            # `sizes`: the keys of a box's width and height, so a new box ends inside its photo
+            is_whole = (set(distinct) - {"sizes"} == {"keys", "step"} and len(distinct["step"]) == key_count >= 2
+                        and all(item_properties.get(key, {}).get("type") == "number" for key in distinct.get("sizes", []))
                         and all(item_properties.get(key, {}).get("type") in ("number", "array") for key in distinct["keys"])
                         and all(isinstance(step, (int, float)) and not isinstance(step, bool) and step > 0 for step in distinct["step"]))
         if not is_whole:

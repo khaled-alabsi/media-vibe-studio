@@ -1,6 +1,6 @@
 {
   "template": "memorial_fade",
-  "hint": "The person's death in a light look: the photo fills the frame, loses its colour, and its lower part pales into paper with the name, the years and the place",
+  "hint": "A person's death, light: the photo loses its colour and fades into paper with name and years",
   "use_for": "the moment the voice tells that the person the video is about died, in a video with a light look: the colour photo fills the tall frame; at the words of the death (`remember`) its colour drains away while the camera draws back, the lower part of the photo pales into light paper of the photo's own tone, and on that paper the name, a thin line in the accent colour, the years (born to died) and the place rise in one after the other. Needs one photo of the person as one of the request's pictures (`resource:<file>`), tall or cut tall, with the face in its upper third, and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video; in a dark look use `memorial_photo`, which frames the portrait on a dark wall",
   "data_schema": {
     "type": "object",

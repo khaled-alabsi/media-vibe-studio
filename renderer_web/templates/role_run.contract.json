@@ -1,6 +1,6 @@
 {
   "template": "role_run",
-  "hint": "A person's best known roles, with no words: each drawing fills the frame and the next pushes it out upwards, resting on the last one",
+  "hint": "A person's best known roles with no words: one full picture after the other, resting on the last",
   "use_for": "the opening run over a person's best known roles in a video with a light look, with no words and only the music: each picture fills the whole frame, and the next one pushes it out upwards like film running through a camera's gate, every picture for the same short time; the run rests on the last picture, the best known role, and the camera closes in on it slowly to the scene's end. Needs three to eight pictures drawn for this video in the frame's shape (tall for a tall video), each as one of the request's pictures (`resource:<file>`), in the order they pass, the best known role last. One animation with empty words; in a dark look use `sketch_strip`, a film strip of small frames",
   "data_schema": {
     "type": "object",

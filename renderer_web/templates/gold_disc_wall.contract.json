@@ -1,6 +1,6 @@
 {
   "template": "gold_disc_wall",
-  "hint": "A singer's songs as a wall of record awards: at the word that names a song the camera is close on its record, the light comes on over it and its brass plate is engraved with the name and the year; a song hangs as a gold or platinum record only when it earned one, as a plain black record otherwise",
+  "hint": "A singer's songs as records on a wall, each lit and named on its plate when you speak of it",
   "use_for": "a singer's or a band's best known songs or albums, one after the other, any number of them: each is a record on red felt, a gold or platinum record award when its `certified` says it earned one, a plain black record when it earned none, its disc above a brass plate, hung in a zigzag down the wall, three to a part, the parts side by side. Every award hangs dark until its `award`; then the camera is close on it (the disc and its plate fill the frame), a light comes on over the disc, a shine runs across the gold, and the plate is engraved with the work's name and year. For the next work the camera moves down to its award, and sideways when it hangs on the other side or on the next part; at the scene's end it zooms out to the whole wall and holds it. Each disc's paper label is printed with the artist, the work and its year. Nothing turns or plays, as the singer's own recordings are never played. The plates' words take the font of the singer's kind of music (`genre`). Needs no picture: two or more works with their years, and the artist's name",
   "data_schema": {
     "type": "object",

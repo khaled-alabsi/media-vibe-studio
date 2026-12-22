@@ -1,6 +1,6 @@
 {
   "template": "memorial_photo",
-  "hint": "The person's death: the photo turns black and white into a framed portrait, with the name, the years and the place",
+  "hint": "A person's death, dark: the photo becomes a framed black and white portrait with name and years",
   "use_for": "the moment the voice tells that the person the video is about died: at the words of the death the colour photo that fills the tall frame drains to black and white and draws back into a framed portrait on a dark wall (`remember`), and under it the name, a thin line, the years (born to died) and the place rise in one line after the other, as on a memorial page. Needs one photo of the person as one of the request's pictures (`resource:<file>`) and the box of the face, which you read off the photo yourself. Fits only the death of the video's own person, once in a video, never a birth, an honour or another person's death; for a date or a place beside a living person use `spotlight_photo`'s `label`",
   "data_schema": {
     "type": "object",

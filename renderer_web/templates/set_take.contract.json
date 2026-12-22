@@ -1,6 +1,6 @@
 {
   "template": "set_take",
-  "hint": "An actor's opening on a film set: the photo fills the frame, the focus pulls sharp, and a clapperboard written by hand comes up under the chin",
+  "hint": "An actor's opening: the photo turns sharp and a film set's clapperboard is written by hand",
   "use_for": "the opening on one photo of an actor, in a film set's own things: the photo fills the tall frame inside a camera viewfinder's corner marks with a red lamp, soft at first; the focus pulls sharp (`focus`); a white clapperboard comes up under the chin (`slate`), a marker writes one row at each sentence's own word (`write`), and the board claps and drops away (`clap`). Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with at least a third of the frame's height free under the chin, and the box of the face, which you read off the photo. The rows hold what the voice says in this scene and nothing else: the best known role, the surprising fact, the name. Leave `focus` out to show the photo sharp from the first frame, and give `slate` at the second sentence to let the photo stand whole and uncovered through the first",
   "data_schema": {
     "type": "object",

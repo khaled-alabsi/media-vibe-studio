@@ -1,6 +1,6 @@
 {
  "template": "laptop_xray",
- "hint": "An open laptop whose keyboard turns see-through: the model's file splits into the graphics card and main memory, and the laptop's own screen shows the results",
+ "hint": "A laptop you look inside: a model fills its graphics card and memory, its screen shows the result",
  "use_for": "a scene about one laptop running a model: an open laptop seen from the front, its screen above and its keyboard below; the keys turn see-through and show the graphics card (its memory as a gauge), the main memory as one bar and optionally the processor. The model arrives from outside as a file block, is shown too big for the card, and splits: its pieces fly into the card and into main memory at their measured gigabytes. A `spill` shows a card overfilling, its pieces falling into main memory and the speed dropping. The laptop's own screen shows a list of lines typed in, a big number with its unit (a speed), a moving picture (a haystack of scrolling lines with one found, a small app being built, a phone game) or a stamp (a result, a placeholder), so trials can play on it; a scene can start with the laptop already open and filled; a dial on the laptop's side turns between settings and the speed on the screen follows. Wide and tall video. Use it for the opening of a video about a laptop and for each trial run on it; for a desktop PC with several cards use `pc_build`. Take every number from a measurement of that machine, one decimal",
  "data_schema": {
   "type": "object",

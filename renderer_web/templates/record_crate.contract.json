@@ -1,6 +1,6 @@
 {
   "template": "record_crate",
-  "hint": "A singer's songs or albums as records in a crate: at the word that names a work its sleeve is pulled up with the name and the year, and its record slides out a little",
+  "hint": "A singer's songs or albums as records in a crate, each pulled up when you speak of it",
   "use_for": "a singer's best known songs or albums, one after the other: the sleeves stand in a wooden crate with only their top edges showing; at each `pull` the named sleeve is pulled up out of the crate with the work's name and year printed on it, the photo of a real record slides a little out of it, and the sleeve pulled before sinks back. Every sleeve is plain, in one colour: no real cover is shown, and nothing turns or plays, as the singer's own recordings are never played. The sleeves' words take the font of the singer's kind of music (`genre`). Needs no picture: two to six works with their years",
   "data_schema": {
     "type": "object",

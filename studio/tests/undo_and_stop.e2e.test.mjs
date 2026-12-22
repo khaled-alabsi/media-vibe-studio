@@ -272,11 +272,14 @@ describe("undo and stop", () => {
         // an item of the content's list
         const firstItem = page.locator(".panel-details .field-list .list-item").first();
         const itemHeading = await firstItem.locator("legend").first().innerText();     // "Boxes of the chart: Start": the notice names the item
-        await saveAfter(() => firstItem.locator("button[aria-label^='Remove ']").first().click());
+        // the notice is read at the click, and the top bar's Undo pressed: on a busy machine the save comes after the notice's 8 seconds
+        await saveAfter(async () => {
+          await firstItem.locator("button[aria-label^='Remove ']").first().click();
+          await notice().filter({hasText: `Removed ${itemHeading.split(": ").pop()}.`}).waitFor({timeout: SEEN_LIMIT_MS});
+          await shot("item-removed");
+        });
         assert.notDeepEqual((await readSaved()).scenes[1].data, before.scenes[1].data, "the item is gone from the saved content");
-        assert.match(await notice().innerText(), new RegExp(`^Removed ${itemHeading.split(": ").pop().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.`));
-        await shot("item-removed");
-        await saveAfter(() => noticeUndo().click());
+        await saveAfter(() => topUndo().click());
         assert.deepEqual((await readSaved()).scenes, before.scenes, "the item is back");
       });
 
