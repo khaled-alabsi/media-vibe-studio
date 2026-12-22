@@ -90,6 +90,13 @@ def test_a_name_followed_by_too_is_heard_as_a_king_defect():
     harness.check("a year after 'In' is none", year_list == [], str(year_list))
 
 
+def test_the_dots_of_a_cut_quotation_are_no_word_defect():
+    # Defect: a script of 374 spoken words, the most that fit, was refused for 375, since the "..." of its quotation was counted.
+    fault_list = _find_faults("to fly.", "to ... fly.", narration_seconds=5)
+    harness.check("the count is the one without the dots", any("has 47 spoken words" in fault for fault in _find_faults(narration_seconds=5))
+                  and any("has 47 spoken words" in fault for fault in fault_list), str(fault_list))
+
+
 def test_the_command_says_so_in_its_exit_code():
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as printed:
         script_file = Path(folder) / "script.md"
