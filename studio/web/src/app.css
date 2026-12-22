@@ -554,6 +554,41 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .picture-card { display: grid; gap: 6px; align-content: start; padding: 6px; border: 1px solid var(--mantine-color-default-border); border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
 .picture-card .picture-small { width: 100%; height: 84px; object-fit: contain; }
 .picture-card[aria-pressed="true"] { border-color: var(--mantine-primary-color-filled); outline: 2px solid var(--mantine-primary-color-filled); }
+/* a place on a photo: the photo with a frame, a point or a line at a height pulled on it. Each mark has a light line with a dark one round it, so it
+   is seen on any photo */
+.photo-place { display: grid; gap: 6px; min-width: 0; --place-line: var(--mantine-color-white); --place-edge: var(--mantine-color-black); --corner-size: 28px; }
+.photo-place-photo { position: relative; justify-self: start; max-width: 100%; line-height: 0; user-select: none; -webkit-user-select: none; }
+.photo-place-photo:has(.is-cut) { overflow: hidden; }   /* the shade round the shown part ends at the recording's edge */
+.photo-place-photo img, .photo-place-photo video { display: block; max-width: 100%; max-height: 380px; background: var(--mantine-color-default-border); }
+.photo-place-area { position: absolute; cursor: crosshair; }
+.photo-place-area.is-cut { outline: 2px dashed var(--place-line); box-shadow: 0 0 0 100vmax var(--mvs-photo-shade); }   /* the part of a recording that is shown; the rest is dimmed */
+.photo-place-mark, .photo-place-face { position: absolute; box-sizing: border-box; padding: 0; background: none; color: inherit; }
+.photo-place-mark { border: 2px solid var(--place-line); outline: 2px solid var(--mantine-primary-color-filled); cursor: grab; touch-action: none; }
+.photo-place-mark:active { cursor: grabbing; }
+.photo-place-mark:focus-visible { outline-width: 4px; }
+.photo-place-mark.is-point { width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--mvs-photo-shade); }
+.photo-place-mark.is-point::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--place-line); }
+.photo-place-mark.is-height { width: 100%; height: 28px; margin-top: -14px; border: 0; outline: 0; cursor: ns-resize; }
+.photo-place-mark.is-height::after { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 4px; background: var(--mantine-primary-color-filled);
+                                     box-shadow: 0 0 0 1px var(--place-line); }
+.photo-place-mark.is-height:focus-visible::after { height: 8px; top: 10px; }
+.photo-place-neighbour { position: absolute; box-sizing: border-box; border: 1px solid var(--place-line); outline: 1px solid var(--place-edge); opacity: 0.7; pointer-events: none; }
+.photo-place-face { border: 2px dashed var(--place-line); outline: 1px dashed var(--place-edge); border-radius: 4px; cursor: pointer; touch-action: none; }
+.photo-place-face:hover, .photo-place-face:focus-visible { background: var(--mvs-photo-shade); }
+.photo-place-corner { position: absolute; width: var(--corner-size); height: var(--corner-size); margin: calc(var(--corner-size) * (var(--down) * 0.3 - 0.5)) 0 0 calc(var(--corner-size) * (var(--across) * 0.3 - 0.5)); touch-action: none; }   /* the target lies mostly outside the frame, so the middle of a small frame stays free to pull */
+.photo-place-corner::after { content: ""; position: absolute; width: 12px; height: 12px; left: calc(50% - 6px - var(--corner-size) * var(--across) * 0.3); top: calc(50% - 6px - var(--corner-size) * var(--down) * 0.3);
+                             background: var(--place-line); border: 2px solid var(--mantine-primary-color-filled); box-sizing: border-box; }   /* the square stands on the corner itself */
+.photo-place-corner.is-nw { --across: -1; --down: -1; cursor: nwse-resize; }
+.photo-place-corner.is-se { --across: 1; --down: 1; cursor: nwse-resize; }
+.photo-place-corner.is-ne { --across: 1; --down: -1; cursor: nesw-resize; }
+.photo-place-corner.is-sw { --across: -1; --down: 1; cursor: nesw-resize; }
+@media (pointer: coarse) {   /* a finger's target */
+  .photo-place { --corner-size: 44px; }
+  .photo-place-mark.is-point { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .photo-place-mark.is-point::after { inset: 15px; }
+  .photo-place-mark.is-height { height: 44px; margin-top: -22px; }
+  .photo-place-mark.is-height::after { top: 20px; }
+}
 .component-tabs .mantine-Tabs-tab { padding-left: 4px; padding-right: 4px; }
 
 @media (max-width: 820px) and (max-height: 520px) {   /* a phone lying on its side has no room for both */

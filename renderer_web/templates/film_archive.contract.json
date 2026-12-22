@@ -59,6 +59,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 100,
+              "default": 30,
               "description": "which part of the can's photo stays in the picture when it is cropped: 0 its top, 50 its middle; left out, 30 (a face near the top)"
             }
           }

@@ -52,6 +52,67 @@ test("a pulled corner leaves the opposite one where it is, and the frame keeps i
   assert.deepEqual(place.resizePlace(SPOT, spot, KEYS, "se", 5, 5), {...spot, w: 0.6, h: 0.8}, "it ends at the photo's edge");
 });
 
+test("a height or a point in percent is a place too, and is written back in whole percent", () => {
+  const can = readContract("film_cans").data_schema.properties.cans.items;
+  const wall = readContract("lobby_wall").data_schema.properties.frames.items;
+  const canKeys = place.findPlaceKeys(can);
+  const wallKeys = place.findPlaceKeys(wall);
+  assert.deepEqual(canKeys, {y: "focus", scale: 100});
+  assert.deepEqual(wallKeys, {x: "focus_x", y: "focus_y", scale: 100});
+  assert.deepEqual(place.readPlace(can, {}, canKeys), {x: 0.5, y: 0.3, width: 0, height: 0}, "a can's photo starts at 30 percent");
+  assert.deepEqual(place.readPlace(wall, {}, wallKeys), {x: 0.5, y: 0.5, width: 0, height: 0});
+  assert.deepEqual(place.movePlace(can, {src: "resource:a.jpg"}, canKeys, 0.4, 0.123), {src: "resource:a.jpg", focus: 42}, "a height has no place across");
+  assert.deepEqual(place.movePlace(wall, {focus_x: 90, focus_y: 10}, wallKeys, 0.5, -0.5), {focus_x: 100, focus_y: 0});
+});
+
+test("a place on a cropped recording stands inside the part that is shown, the crop itself on the whole recording", () => {
+  const crop = {x: 0.5, y: 0.2, width: 0.4, height: 0.6};
+  const data = {src: "resource:talk.mp4", crop, marks: [{id: "a", x: 0.1, y: 0.1, width: 0.2, height: 0.2}]};
+  assert.deepEqual(place.findPlaceArea(data, "marks.0"), crop);
+  assert.deepEqual(place.findPlaceArea(data, "crop"), {x: 0, y: 0, width: 1, height: 1});
+  assert.deepEqual(place.findPlaceArea({src: "resource:talk.mp4"}, "marks.0"), {x: 0, y: 0, width: 1, height: 1});
+});
+
+test("a mark of the arcade cabinet stands on the recording it names, else on the cabinet's", () => {
+  const data = {name: "Snake", desktop: {src: "resource:big.mp4"}, phone: {src: "resource:small.mp4"}, marks: [{id: "a", on: "phone"}, {id: "b"}]};
+  assert.equal(place.findPlacePhoto(data, "marks.0"), "resource:small.mp4");
+  assert.equal(place.findPlacePhoto(data, "marks.1"), "resource:big.mp4");
+});
+
+test("a film can's height stands on the can's own photo, never on the actor's photo above it", () => {
+  const can = readContract("film_archive").data_schema.properties.cans.items;
+  const data = {photo: "resource:actor.jpg", cans: [{id: "a", photo: "resource:role.jpg"}, {id: "b"}]};
+  assert.equal(place.findPlacePhoto(data, "cans.0", [], can), "resource:role.jpg");
+  assert.equal(place.findPlacePhoto(data, "cans.1", [], can), "", "no photo chosen for this can yet");
+});
+
+test("the year ruler's part to come closer to is a frame, though its least size is only named as more than 0", () => {
+  const focus = readContract("year_ruler").data_schema.properties.frames.items.properties.focus;
+  const keys = place.findPlaceKeys(focus);
+  assert.deepEqual(keys, {x: "x", y: "y", width: "w", height: "h"});
+  const small = place.resizePlace(focus, {x: 0.4, y: 0.4, w: 0.2, h: 0.2}, keys, "se", -1, -1);
+  assert.deepEqual(small, {x: 0.4, y: 0.4, w: 0.01, h: 0.01}, "it keeps a size that can be seen and pulled");
+});
+
+test("the other places of the list on the same photo are its neighbours", () => {
+  const several = {photos: [{src: "resource:1.jpg", from_animation: 1}, {src: "resource:2.jpg", from_animation: 2}],
+                   spots: [{id: "face", x: 0.1, y: 0.1, w: 0.2, h: 0.2}, {id: "hat", x: 0.5, y: 0.1, w: 0.2, h: 0.2}, {id: "dog", x: 0.4, y: 0.6, w: 0.2, h: 0.2}]};
+  const animations = [{events: [{targets: ["face", "hat"]}]}, {events: [{targets: ["dog"]}]}];
+  assert.deepEqual(place.listNeighbourPlaces(SPOT, several, "spots.0", animations), [{x: 0.5, y: 0.1, width: 0.2, height: 0.2}]);
+  assert.deepEqual(place.listNeighbourPlaces(SPOT, several, "spots.2", animations), []);
+  assert.deepEqual(place.listNeighbourPlaces(SPOT, {src: "resource:1.jpg", face: {x: 0, y: 0, w: 1, h: 1}}, "face"), [], "one place alone has none");
+});
+
+test("a frame or a point is put on a face of the photo, and on a place that was clicked", () => {
+  const face = {x: 0.4, y: 0.1, w: 0.2, h: 0.3};
+  const spot = {id: "face", x: 0, y: 0, w: 0.5, h: 0.5};
+  assert.deepEqual(place.putPlaceOnFace(SPOT, spot, KEYS, face), {...spot, ...face});
+  const wall = readContract("lobby_wall").data_schema.properties.frames.items;
+  assert.deepEqual(place.putPlaceOnFace(wall, {id: "a"}, place.findPlaceKeys(wall), face), {id: "a", focus_x: 50, focus_y: 25}, "a point stands in the face's middle");
+  assert.deepEqual(place.centrePlace(SPOT, spot, KEYS, 0.5, 0.5), {...spot, x: 0.25, y: 0.25});
+  assert.deepEqual(place.centrePlace(SPOT, spot, KEYS, 0.99, 0.01), {...spot, x: 0.5, y: 0}, "it stays inside the photo");
+});
+
 test("a point with no numbers yet stands where the tool starts it", () => {
   const photo = readContract("footage_mix").data_schema.properties.footage.items;
   assert.deepEqual(place.readPlace(photo, {}, {x: "x", y: "y"}), {x: 0.5, y: 0.5, width: 0, height: 0});

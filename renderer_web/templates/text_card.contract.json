@@ -14,7 +14,7 @@
                "properties": {"src": {"title": "The photo", "type": "string", "hint": "A file of yours, or the person's name to find a photo by",
                                       "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}, {"value": "photo:", "title": "A photo of a real thing"}],
                                       "description": "`resource:<file>` (a picture of the request) or `photo:<the person's name>`"},
-                              "focus": {"title": "Height of the face, in percent", "type": "number", "minimum": 0, "maximum": 100,
+                              "focus": {"title": "Height of the face, in percent", "type": "number", "minimum": 0, "maximum": 100, "default": 30,
                                         "description": "which part of the photo is kept where it is cut: 0 its top, 50 its middle, 25 a face near the top; 30 when left out"}}},
       "term": {"title": "Word to explain", "type": "string", "maxLength": 24}, "word_kind": {"title": "Kind of word", "type": "string", "maxLength": 20, "shown_for": {"kind": ["definition"]}},
       "meaning": {"title": "Meaning of the word", "type": "string", "maxLength": 160}, "example": {"title": "Example sentence", "type": "string", "maxLength": 120, "shown_for": {"kind": ["definition"]}},

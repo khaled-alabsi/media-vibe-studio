@@ -16,6 +16,7 @@ from test_ways_server import _make_project
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))   # the program's services, which the cut-out test sets a path of
 
 PICTURE_WIDTH, PICTURE_HEIGHT = 200, 120
+PORTRAIT_FILE = repo_paths.REPO_ROOT / "studio" / "samples" / "_media" / "077262c9b0c87d5a81175876.jpg"   # one face, of a sample the repository keeps
 
 
 def _keep_picture(server_url, cookie, folder, name="engines.png") -> dict:
@@ -135,6 +136,24 @@ def repo_picture_missing_path():
     return repo_paths.REPO_ROOT / "temp" / "no-such-cutout-model.onnx"
 
 
+def test_the_face_of_a_kept_photo_is_found_as_shares_of_the_photo_and_a_photo_with_no_face_has_none(server_url):
+    cookie = _log_in(server_url=server_url, user_name="admin")
+    folder = _make_project(server_url=server_url, cookie=cookie)
+    portrait = PORTRAIT_FILE.read_bytes()
+    status, kept = _call(url=f"{server_url}/api/make/own-picture", method="POST", cookie=cookie,
+                         body={"folder": folder, "name": "portrait.jpg", "data": base64.b64encode(portrait).decode("ascii")})
+    assert status == 200
+    no_face = _keep_picture(server_url=server_url, cookie=cookie, folder=folder)
+
+    status, answer = _make_request(server_url, cookie, "faces", {"folder": folder, "file": kept["file"]})
+    empty_status, empty_answer = _make_request(server_url, cookie, "faces", {"folder": folder, "file": no_face["file"]})
+
+    assert status == 200 and len(answer["faces"]) == 1
+    face = answer["faces"][0]
+    assert 0 <= face["x"] < face["x"] + face["w"] <= 1 and 0 <= face["y"] < face["y"] + face["h"] <= 1
+    assert empty_status == 200 and empty_answer == {"faces": []}
+
+
 def test_a_recording_and_an_unknown_file_are_refused_by_both_calls(server_url, pointing_host):
     cookie = _log_in(server_url=server_url, user_name="admin")
     folder = _make_project(server_url=server_url, cookie=cookie)
@@ -147,7 +166,7 @@ def test_a_recording_and_an_unknown_file_are_refused_by_both_calls(server_url, p
         unknown_status, unknown_answer = _make_request(server_url, cookie, what,
                                                        {"folder": folder, "file": "picture-0000000000000000.png", **body})
         assert recording_status == 400 and recording_answer["error"].startswith("This is a recording.")
-        assert unknown_status == 400 and "has no made file" in unknown_answer["error"]
+        assert unknown_status == 400 and "has no file called" in unknown_answer["error"]
     assert pointing_host.request_list == []
 
 

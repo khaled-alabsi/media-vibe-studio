@@ -5,7 +5,9 @@ import {createContext, useContext, useEffect, useId, useRef, useState} from "rea
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
 import {MadePictureContext, PictureField} from "./PictureField.jsx";
-import {followFileKind, sayPictureName} from "./picture_choice.js";
+import {PhotoPlaceField} from "./PhotoPlaceField.jsx";
+import * as photoPlaces from "./photo_place.js";
+import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
@@ -107,7 +109,8 @@ export function FieldHint({description, isRed = false}) {
 
 // The whole content and the schema it is written to, for a box that must name another part of the content: an arrow's end is a
 // box of the chart, a task's wait is another task, a number must fit inside the timeline.
-// `animationCount` is how many animations the scene has, for a number that names one of them (`animation_number`).
+// `animationList` is the scene's animations, which say what photo a spot stands on; `animationCount` how many there are, for a number that names one of
+// them (`animation_number`).
 // `frame` is the picture's size [width, height] (the project's resolution), for a number that must stay inside it (`frame_range`).
 export const ContentContext = createContext({schema: undefined, data: undefined, animationCount: undefined, frame: undefined});
 
@@ -479,7 +482,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   return (
     <fieldset className="field-list" ref={fieldsetRef}>
       <legend>{label} <Text span size="xs" c="dimmed">{itemList.length}{schema.maxItems ? ` of at most ${schema.maxItems}` : ""}</Text>
-        {schema.minItems !== undefined && itemList.length < schema.minItems && (
+        {schema.minItems !== undefined && itemList.length < schema.minItems && (isRequired || itemList.length > 0) && (
           <Text span size="xs" c="red"> needs at least {schema.minItems}</Text>
         )}</legend>
       {typeof schema.hint === "string" && <FieldHint description={schema.hint} />}
@@ -611,8 +614,25 @@ function findKeyGroups(schema) {
   return isGroupChoice ? alternativeList : [];
 }
 
+// Give me the place on a photo this object holds, {keySet, shown: {keys, photo, area, neighbourList}} for `PhotoPlaceField`; null when it holds none, when
+// a choice hides its numbers (a clip has no point to keep), or when no photo to show is chosen yet: then its numbers stay number boxes.
+function findPhotoPlace({schema, record, objectPath, shownEntryList, contentContext, project}) {
+  const keys = photoPlaces.findPlaceKeys(schema);
+  if (keys === null) {
+    return null;
+  }
+  const keySet = new Set([keys.x, keys.y, keys.width, keys.height].filter((key) => key !== undefined));
+  const photo = photoPlaces.findPlacePhoto(contentContext.data, objectPath, contentContext.animationList, schema);
+  if (![...keySet].every((key) => shownEntryList.some(([shownKey]) => shownKey === key)) || findPictureAddress(photo, project.folder) === "") {
+    return null;
+  }
+  return {keySet, shown: {keys, photo, second: photoPlaces.findPlaceSecond(contentContext.data, objectPath, contentContext.animationList, schema), area:photoPlaces.findPlaceArea(contentContext.data, objectPath),
+                          neighbourList: photoPlaces.listNeighbourPlaces(schema, contentContext.data, objectPath, contentContext.animationList)}};
+}
+
 function ObjectField({label, schema, value, onChange, isTop, example}) {
   const markUndo = useUndoMark();
+  const madePictures = useContext(MadePictureContext);
   const objectPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
   const record = value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -683,8 +703,12 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // a box that stood behind the fold stays there once it has a value: moved out, it would be built anew and the typing in it,
   // or on the picture into it, would stop after the first letter
   const [foldedKeys] = useState(() => new Set());
-  const isShownAtOnce = ([key, child]) => required.has(key) || oneOfKeyList.includes(key) || child.type === "array"
+  const isKeyShownAtOnce = (key, child) => required.has(key) || oneOfKeyList.includes(key) || child.type === "array"
     || firstKeys.has(key) || (record[key] !== undefined && !foldedKeys.has(key));
+  // a place on a photo is one thing to the person, so its numbers stand together: before the fold when one of them does
+  const photoPlace = findPhotoPlace({schema, record, objectPath, shownEntryList, contentContext, project: madePictures});
+  const isPlaceShown = photoPlace !== null && shownEntryList.some(([key, child]) => photoPlace.keySet.has(key) && isKeyShownAtOnce(key, child));
+  const isShownAtOnce = ([key, child]) => (photoPlace?.keySet.has(key) ? isPlaceShown : isKeyShownAtOnce(key, child));
   const restList = shownEntryList.filter((entry) => !isShownAtOnce(entry));
   // nothing to show at once (a group opened to be set), or one setting alone: no fold, which would save nothing
   const isFolded = restList.length > 1 && restList.length < shownEntryList.length;
@@ -718,10 +742,24 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   };
   // an item's hidden name is not what the scene shows, so it goes behind the fold with the settings left alone
   const isBehindFold = (entry) => isFolded && (!isShownAtOnce(entry) || entry[0] === "id");
+  // the boxes of these fields; the numbers of a place on a photo are the photo itself, with the numbers behind "Exact numbers"
+  const makeSlotList = (entryList) => {
+    const first = entryList.findIndex(([key]) => photoPlace?.keySet.has(key));
+    if (first < 0) {
+      return entryList.map(makeSlot);
+    }
+    const isPlaceEntry = ([key]) => photoPlace.keySet.has(key);
+    return [
+      ...entryList.slice(0, first).map(makeSlot),
+      <PhotoPlaceField key="photo-place" label={label} schema={schema} record={record} folder={madePictures.folder} {...photoPlace.shown} onChange={onChange} />,
+      <details className="field-more" key="exact-numbers"><summary>Exact numbers</summary>{entryList.filter(isPlaceEntry).map(makeSlot)}</details>,
+      ...entryList.slice(first).filter((entry) => !isPlaceEntry(entry)).map(makeSlot),
+    ];
+  };
   const fieldList = [
-    ...shownEntryList.filter((entry) => !isBehindFold(entry)).map(makeSlot),
+    ...makeSlotList(shownEntryList.filter((entry) => !isBehindFold(entry))),
     ...(isFolded ? [<details className="field-more" key="more-settings"><summary>More settings</summary>
-      {shownEntryList.filter(isBehindFold).map(makeSlot)}</details>] : []),
+      {makeSlotList(shownEntryList.filter(isBehindFold))}</details>] : []),
   ];
   const chooser = oneOfKeyList.length > 0 && (
     // the choice is named by the object's own title when the contract gives one ("Where is it?" of a geometry point)
@@ -881,7 +919,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
 // The scene's content: the form, or the whole data as JSON when the owner wants to type it. A tool with a form of its
 // own gives it as `children` and the toggle shows it in place of the generic form.
 // `lookColours` ({word: colour}, the scene's look) turns a colour box into a row of swatches of the colours the drawing uses.
-export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, lookColours = null, madePictures = NO_MADE_PICTURES, animationCount, frame, children}) {
+export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, lookColours = null, madePictures = NO_MADE_PICTURES, animationList = [], frame, children}) {
   const [isJson, setIsJson] = useState(false);
   return (
     <div className="content-form">
@@ -892,7 +930,7 @@ export function ContentForm({schema, value, onChange, idWordByList = {}, example
       </div>
       {isJson ? <JsonField label="Content" value={value} onChange={onChange} />
         : children || (
-          <ContentContext.Provider value={{schema, data: value, animationCount, frame, lookColours}}>
+          <ContentContext.Provider value={{schema, data: value, animationList, animationCount: animationList.length, frame, lookColours}}>
             <ListIdWordContext.Provider value={idWordByList}>
               <ExampleDataContext.Provider value={exampleData}>
                 <KnownNamesContext.Provider value={knownNames}>

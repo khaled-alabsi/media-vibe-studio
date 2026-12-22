@@ -79,6 +79,18 @@ def cut_out_picture(project_dir: Path,
     return maker_service.keep_made_picture(project_dir=project_dir, prompt=f"Cut out of {shown_title}", picture_bytes=cutout_bytes)
 
 
+def find_faces(project_dir: Path,
+               file_name: str) -> dict:
+    """Give me the faces of the kept picture, the largest first: {faces: [{x, y, w, h}]} in shares of its width and height; the
+    list is empty when it shows none. The program's own small model finds them (`photo_face_service`): no server is asked."""
+
+    picture = _find_picture(project_dir=project_dir, file_name=file_name)
+    _import_program_services()
+    from services import photo_face_service   # imported at the first search, not at server start
+
+    return {"faces": photo_face_service.find_photo_faces(photo=picture)}
+
+
 def find_points(project_dir: Path,
                 file_name: str,
                 words: str) -> dict:

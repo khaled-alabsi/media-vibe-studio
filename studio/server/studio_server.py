@@ -316,6 +316,8 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "cut-out":
             body = picture_tools_service.cut_out_picture(project_dir=project_dir, file_name=str(request.get("file", "")),
                                                          title=str(request.get("title", "")))
+        elif what == "faces":
+            body = picture_tools_service.find_faces(project_dir=project_dir, file_name=str(request.get("file", "")))
         elif what == "points":
             body = picture_tools_service.find_points(project_dir=project_dir, file_name=str(request.get("file", "")),
                                                      words=str(request.get("words", "")))

@@ -134,7 +134,7 @@ export function buildTheme({primaryHue = PRIMARY_HUE, accentHue = ACCENT_HUE} = 
 // avatar's rim. Mantine writes them as CSS variables beside its own, one set for each colour scheme.
 export function buildCssVariables({primaryHue = PRIMARY_HUE} = {}) {
   return {
-    variables: {},
+    variables: {"--mvs-photo-shade": `hsl(${primaryHue} 25% 8% / 0.5)`},      // over a photo: the part that is not shown; the photo is the same in both schemes
     light: {
       "--mvs-stage-bg": convertHslToHex(primaryHue, 16, 22),            // the stage: a dark backdrop in both schemes, the panels lighter
       "--mvs-stage-floor": convertHslToHex(primaryHue, 16, 17),         // the strip of the stage the picture stands on

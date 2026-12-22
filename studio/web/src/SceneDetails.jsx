@@ -645,7 +645,7 @@ function ToolSettings({scene, entry, frame, knownNames, lookColours, madePicture
           }
         }}>
           <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
-                       idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationCount={scene.animations.length} frame={frame}
+                       idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationList={scene.animations} frame={frame}
                        knownNames={knownNames} lookColours={lookColours} madePictures={madePictures}
                        onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
             {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}

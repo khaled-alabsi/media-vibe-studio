@@ -94,6 +94,8 @@ export const keepOwnRecording = (folder, name, data) => callApi("POST", "make/ow
 // a kept picture's subject on a clear background, kept as a new picture ({file, prompt, url}), and the places the words name on it
 // ({words, points: [{number, x, y}]}, x and y as shares of the picture)
 export const cutOutPicture = (folder, file, title) => callApi("POST", "make/cut-out", {folder, file, title});
+// the faces of a kept picture, the largest first: {faces: [{x, y, w, h}]} in shares of the picture
+export const findPictureFaces = (folder, file) => callApi("POST", "make/faces", {folder, file});
 export const findPicturePoints = (folder, file, words) => callApi("POST", "make/points", {folder, file, words});
 
 // The ways to make the video: the export for the agent (A) and the fast preview (B).
