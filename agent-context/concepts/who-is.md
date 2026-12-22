@@ -785,8 +785,10 @@ you found: the scene, the old words, what was wrong, the new words.
 ## Words rule check
 
 - Run this step on the finished script, before any voice is made, with a fresh subagent that wrote none of it, and
-  give it this part as its instruction. It reads the constitution, this concept, the style and the taste to their last
-  line, and checks every rule about words against the script, scene by scene, one by one. Every fix it writes keeps
+  give it this part as its instruction. It reads the constitution, this concept, the style, the taste,
+  `instructions/script.md` and `instructions/fact_check.md` to their last line, and checks every rule about words against
+  the script, scene by scene, one by one. It reads each sentence alone, up to its full stop, as a listener who cannot see
+  the text, and refuses as `major` one that sounds unfinished. Every fix it writes keeps
   the script inside the style's length (about 2.2 words a second for the whole narration, its pauses included, then the
   recordings added; a Short's narration stays under about 170 s): a fix that adds words
   names the event it cuts to pay for them, the one with the lowest score first. **Why:** two

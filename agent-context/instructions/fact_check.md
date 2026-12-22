@@ -89,6 +89,10 @@ tickets").
   So is an outcome told with "it" ("It still worked."): ask what worked, and for whom, and give the sentence that says
   it with the people in it. So is a word that points back and does not say at what: "the one you saw at the start"
   (the start of what?), "earlier", "before", "back then". The `fix` names it ("at the start of this video").
+- **Check that every sentence sounds finished at its full stop.** Stop at every "that" after "told", "said", "wrote" or
+  "knew", and read the sentence alone: when a listener takes "that" for the start of what was told and it never comes
+  ("She told a radio reporter that in nineteen ninety-nine."), it is an `unclear_step` and `major`, and the next sentence
+  hangs on nothing. The `fix` names what was said: "She said these words to a radio reporter in nineteen ninety-nine."
 - **Check who acts in every sentence.** A thing or an animal that does what it cannot do ("a letter that had dated
   itself, by the ink in it") is an `unclear_step` and `major`: the listener asks what the thing did, and how. The `fix`
   says who or what really did it and what happened, one step per sentence, from the sources, with the "how" in a

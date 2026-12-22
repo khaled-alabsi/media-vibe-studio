@@ -227,8 +227,12 @@ outside the card; when the sentence is only what happened, take the sentence the
 - The video's first words are the chosen quotation itself, word for word, inside quotation marks, with
   no sentence before them. When its file holds a free recording of them, that line is the recording
   (`recording: resource:<file>@<from>-<to>`, at most 20 s), and the program plays it in place of the narrator.
-- The second sentence says who said them, when and where, in plain words ("She said it to a radio reporter in London, in
-  nineteen ninety-nine.").
+- The second sentence says who said them, when and where, in plain words, and calls them "these words" ("She said these
+  words to a radio reporter in London, in nineteen ninety-nine."). Never "told <somebody> that in <year>": the listener
+  waits for what was told, and the sentence sounds broken off. ❌ "Keanu Reeves, the star of The Matrix, told Parade
+  magazine that in two thousand six. By then, four people had gone from his life." ✅ "Keanu Reeves, the star of The Matrix,
+  said these words to Parade magazine in two thousand six. By then, four people had gone from his life." The owner, of the
+  first: "What is before 'by then'? Something is broken".
 - Never ask who: the owner's words, "Never ask who, fuck who, don't ask who."
 - **After who said them, write a bridge before the story starts**: one or two sentences that answer what the opening
   words leave open in the listener's head (which door, which room, who "the one with the problem" is) and say where
@@ -288,6 +292,8 @@ outside the card; when the sentence is only what happened, take the sentence the
   (which door, which room, who), and read the sentences between the words and the first sentence of the story for an
   answer to each and for a line that says what the story explains; refuse the video when a question has no answer
   there, or when the first sentence of the story answers something the viewer was never told to ask.
+- Refuse as `major` a second sentence that sounds unfinished when it is heard alone ("told Parade magazine that in two
+  thousand six"): read it up to its full stop, and ask whether you still wait for what was told.
 - Refuse as `major` an opening card with an open word: list every "he", "she", "they", "it", "this", "that" and every
   name on the card, write beside each what it points to on the card itself, and refuse the video when one points to
   nothing there (a "they" with no group named, a "this movie" with no movie). Do not pass it because the next scene

@@ -25,6 +25,9 @@ SENTENCE_END_MARKS = ".!?:…"                                  # the word after
 CAPITALISED_NOUN_LANGUAGES = ("de",)                          # every noun starts with a capital: a capital says nothing about a name
 HEARD_CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "voice-line-check"   # what a server wrote down, one file per recording
 SHOWN_HEARD_CHARS = 120                                      # how much of what was heard a log line shows
+FINISHED_LINE_MARKS = (".", "!", "?")                        # a line written with one of these at its end is a finished sentence
+UNFINISHED_HEARD_MARKS = (",", ";", ":", "-", "–", "—")      # speech-to-text ends on one of these when the sentence seems to go on
+CLOSING_QUOTE_MARKS = "\"'”’"                                # a mark after the sentence's own end mark, which says nothing about its end
 
 
 def _find_listed_word_set(language: str) -> frozenset[str]:
@@ -209,5 +212,20 @@ def find_failed_lines(timing: dict) -> list[str]:
         if record["state"] == voice_line_check_result.STATE_FAILED:
             note_list.append(f"  {slug} animation {animation['index']}: {record['detail']} (said {record['attempts']} time(s); "
                              f"heard: \"{record['heard'][:SHOWN_HEARD_CHARS]}\")")
+
+    return note_list
+
+
+def find_unfinished_lines(timing: dict) -> list[str]:
+    """Give me one console line for each spoken line whose words end a sentence and were heard as a sentence that goes on
+    ("told the paper that in 2006,"): its words are read aloud again before the drawing. It is a note, never a refusal."""
+
+    note_list = []
+    for slug, animation in _list_checked_animations(timing=timing):
+        written_text = animation["text"].strip().rstrip(CLOSING_QUOTE_MARKS)
+        heard_text = animation["voiceCheck"]["heard"].strip().rstrip(CLOSING_QUOTE_MARKS)
+        if written_text.endswith(FINISHED_LINE_MARKS) and heard_text.endswith(UNFINISHED_HEARD_MARKS):
+            note_list.append(f"  {slug} animation {animation['index']}: sounds unfinished, read its words aloud again "
+                             f"(heard: \"...{heard_text[-SHOWN_HEARD_CHARS:]}\")")
 
     return note_list

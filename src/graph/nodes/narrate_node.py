@@ -129,6 +129,8 @@ def narrate_node(state: RunState,
         ctx.log.info(f"  {summary_line}")
     for failed_line in voice_line_check_service.find_failed_lines(timing):
         ctx.log.warning(failed_line)
+    for unfinished_line in voice_line_check_service.find_unfinished_lines(timing):
+        ctx.log.warning(unfinished_line)
 
     # STEP 4: judge the file, and say once when the animations miss the asked length; an image asks for none
     asked = float(run_input["durationSeconds"])
