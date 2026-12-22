@@ -77,6 +77,11 @@ when it is relevant to your work. The constitution's opening says what this file
 - The music at a video's end fades out over 8 seconds: the owner asked that it "should fade out slowly". A session
   that heard silence after the last word made the fade shorter, which takes that choice back. When the end sounds cut,
   check first that the music lasts as long as the held last picture, and leave the 8 seconds.
+- A new music track asked for with "long silences" or "space between the notes" falls almost silent every few seconds, and one
+  of those gaps lands in the held last picture, so the video seems to end in silence: an actor Short's track was found so only on
+  the finished build. Ask for strings that hold under every pause of the piano, and measure each second of the track before it
+  goes into the library: no second but the last ones under about -40 dB. The last seconds of the video are measured too, and a
+  scene's `musicInPauses` `up` lifts the music where nobody speaks.
 - The film reel once held each year down at the line where a scene's words start, away from the player's top bar, so
   it hung over the drawing, and the owner called it bad. The year stands at the top of its picture: never move it down.
 - A tall video looks whole on its first day on TikTok and YouTube, and later their players enlarge it to fill a taller
