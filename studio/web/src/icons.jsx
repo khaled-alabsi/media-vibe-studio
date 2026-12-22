@@ -24,6 +24,7 @@ const ICON_PATHS = {
   draft: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
   info: "M12 11v6 M12 7.5v.01 M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0",
   tools: "M4 6h16 M4 12h16 M4 18h16",
+  check: "M5 12.5l4.5 4.5L19 7.5",
   grip: "M9 6v2 M15 6v2 M9 11v2 M15 11v2 M9 16v2 M15 16v2",
   pencil: "M4 20h4L19 9l-4-4L4 16z M13 7l4 4",
   animation: "M3 12h3 M8 7l9 5-9 5z M20 8v8",   // a play triangle with motion lines: something that moves

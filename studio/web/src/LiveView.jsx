@@ -137,7 +137,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
                           fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null,
-                          showRequest = null, onShown = () => {}}) {
+                          showRequest = null, onShown = () => {}, notice = null}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
@@ -1088,6 +1088,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
                                                                   itemTop={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().top}
+                                                                  itemBottom={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().bottom}
+                                                                  frameHeight={frameHeight} roomWidth={boxRef.current?.clientWidth}
                                                                   barHeight={BAR_HEIGHT_PX / scale} />}
           {dropBox && <div className="picture-drop-target" style={dropBox} />}
           <button type="button" className={`tool-layer${component === "tool" ? " chosen" : ""}${grabCursor ? ` ${grabCursor}` : ""}`}
@@ -1301,6 +1303,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           <ActionIcon size={42} variant="default" aria-label="Add a part or a scene" title="Add a part or a scene"
                       onClick={onOpenAdd}><Icon name="plus" /></ActionIcon>
         )}
+        {notice}
       </div>
       <UnstyledButton className={component === "words" ? "words-strip chosen" : "words-strip"}
                       aria-label="The words of this animation" onClick={() => onEditWords(animationIndex)}>

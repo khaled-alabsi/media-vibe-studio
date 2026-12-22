@@ -43,6 +43,7 @@ import {StartScreen} from "./StartScreen.jsx";
 import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
+import {listThingActions, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -779,6 +780,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     // a desktop's cursor goes into the new thing's box with its word selected; a phone types under the picture
     requestFocus({field: made.field, textField, isRevealOnly: isPhoneLayout()});
   };
+  const shownPlace = Math.min(animationIndex, scene.animations.length - 1);
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field) : {};
   const fieldPick = fieldItem
@@ -786,6 +788,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        field: fieldItem.field,
        isAlone: fieldPicking.isLoneItem(sceneEntry.dataSchema, fieldItem.field),
        ...listLimits,
+       // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
+       here: sceneEntry.name === "chalkboard" ? null : {
+         number: shownPlace + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
+         onToggle: (action) => {
+           const {label, isOn} = listThingActions(sceneEntry, scene, shownPlace, fieldItem.field).find((each) => each.action === action);
+           markUndo(`${fieldName}: "${label}" ${isOn ? "taken out of" : "added to"} animation ${shownPlace + 1}`);
+           changeScene(toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action));
+         },
+       },
        // Delete at the fewest the list takes says why nothing went
        onKeptRemove: listLimits.fewest ? () => setNotice({label: `This list keeps at least ${listLimits.fewest}`, isUndone: true}) : null,
        mark: itemMark && {title: itemMark.title.toLowerCase(), isMarked: itemMark.isMarked, onMark: () => {
@@ -810,7 +821,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        },
        onClear: () => { typedFieldRef.current = ""; setPickedField(null); }}
     : null;
-  const timingList =project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
+  // the last change with its Undo: in the Play row on a wide screen, where it covers no button; under the top bar on a phone
+  const noticeLine = notice && !isAdding && (      // on a phone it would lie over the buttons of the add sheet
+    <div className="undo-notice" role="status">
+      <Text size="sm">{notice.label}.</Text>
+      {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
+    </div>
+  );
+  const timingList = project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
   const barProps = {catalogue, project, onPickTool: () => { setIsAdding(false); setPickMode("add"); }};
   return (
     <UndoMarkContext.Provider value={markUndo}>
@@ -879,6 +897,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     stagePicture={stagePicture} onCloseStagePicture={() => setStagePicture(null)}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
+                    notice={isPhone ? null : noticeLine}
                     fieldPick={!picked ? fieldPick : null}
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
                     onFieldMoved={(field) => setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old))}
@@ -1002,12 +1021,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       {isSharing && <ShareDialog project={project} otherUsers={me.otherUsers}
                                  onShared={(sharedWith) => setProject((old) => ({...old, sharedWith}))}
                                  onClose={() => setIsSharing(false)} />}
-      {notice && !isAdding && (      /* on a phone it would lie over the buttons of the add sheet */
-        <div className="undo-notice" role="status">
-          <Text size="sm">{notice.label}.</Text>
-          {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
-        </div>
-      )}
+      {isPhone && noticeLine}
     </div>
     </UndoMarkContext.Provider>
   );
