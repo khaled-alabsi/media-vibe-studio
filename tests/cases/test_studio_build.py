@@ -790,6 +790,24 @@ def test_two_camera_moves_on_a_photo_right_after_each_other_are_refused_defect()
                       {**project, "scenes": [project["scenes"][0], {**quick_scene, "template": "pie"}]}) == [], "")
 
 
+def test_the_camera_hold_is_counted_at_the_pace_of_the_projects_language_defect():
+    # Defect: the check counted every sentence at the English pace (3.1 words a second), so an Arabic Short, whose voice speaks
+    # 1.68 words a second (321 words in 191.2 s of Higgs speech), was refused for moves that lie 5 to 8 s apart in the real
+    # voice. Fix: a language with a measured pace (Arabic) is counted at it.
+    project, _ = _make_project(kind="long",
+                               avatar={"shape": "none"})
+    six_words = "one two three four five six"
+    animation_list = [{"words": six_words, "mood": "neutral", "events": [{"action": "focus", "targets": ["sign"], "at": 0.1}]},
+                      {"words": six_words, "mood": "neutral", "events": [{"action": "focus", "targets": ["anchors"], "at": 0.1}]}]
+    scene = {"id": "scene-today", "title": "Today", "template": "spotlight_photo", "data": {}, "animations": animation_list}
+
+    english = studio_project_service.list_camera_move_refusals({**project, "language": "en", "scenes": [scene]})
+    arabic = studio_project_service.list_camera_move_refusals({**project, "language": "ar", "scenes": [scene]})
+
+    harness.check("six words are 1.9 s at the English pace, so the second move is refused", len(english) == 1, str(english))
+    harness.check("six words are 3.6 s at the Arabic pace, so the same moves pass", arabic == [], str(arabic))
+
+
 def test_a_camera_that_swings_back_and_forth_over_one_photo_is_refused_defect():
     # Defect: a place Short's camera crossed a shore panorama water (left), near bank, hills (middle), water again, torn
     # bank (right), hills again; the owner: "Never move left and right in image like drunk bitch".

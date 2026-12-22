@@ -114,7 +114,8 @@ QUOTE_FACE_SETTING = "quote_shows_speaker_face"               # a style's design
 FILM_TOOL = "screen_recording"                                # the tool that plays one film or recording through a scene
 FILM_WHOLE_LAYOUT = "full"                                    # its layout that plays the film over the whole video, and its default
 CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool's actions that move its camera
-MIN_CAMERA_HOLD_SECONDS = 3.0                                 # the camera rests at least this long before it moves again
+WORDS_PER_SECOND_BY_LANGUAGE = {"ar": 1.68}                   # Higgs speaking the Arabic vowels text: 321 words in 191.2 s of speech (bench-lab records, 2026-12-22); a language not listed is counted at WORDS_PER_SECOND
+MIN_CAMERA_HOLD_SECONDS = 3.0                                # the camera rests at least this long before it moves again
 CAMERA_BOX_TOOLS = ("spotlight_photo", "footage_mix")          # the photo tools whose `focus` moves the camera onto a box
 MIN_SIDEWAYS_SHARE = 0.08                                     # a box centre this share of the photo's width aside is a move left or right
 
@@ -922,12 +923,13 @@ def list_camera_move_refusals(project: dict) -> list[str]:
     one sentence each. The times are counted from the words at the pace the studio plans with, before a voice exists."""
 
     refusal_list = []
+    words_per_second = WORDS_PER_SECOND_BY_LANGUAGE.get(str(project.get("language") or ""), WORDS_PER_SECOND)
     for scene in project["scenes"]:
         move_action_list = CAMERA_MOVE_ACTIONS.get(str(scene.get("template")), ())
         scene_seconds = 0.0
         last_move = None                              # the sentence number and the start second of the move before
         for number, animation in enumerate(scene.get("animations", []), start=1):
-            animation_seconds = len(str(animation.get("words") or "").split()) / WORDS_PER_SECOND
+            animation_seconds = len(str(animation.get("words") or "").split()) / words_per_second
             for event in list_animation_events(animation):
                 if event.get("action") not in move_action_list:
                     continue
