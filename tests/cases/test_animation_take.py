@@ -206,6 +206,23 @@ def test_the_narration_speaks_every_piece_of_a_line_in_its_take_defect():
     harness.check("a line with no take is asked with no seed", no_take == [None], str(no_take))
 
 
+def test_a_plain_line_is_spoken_with_no_exclamation_mark_defect():
+    # Defect: a who-is narrator has no mood, but the voice model acted the "!" of a quotation ("Damn it! It's not fair!"), and the
+    # owner heard "sudden feelings in the voice". Fix: a `neutral` line goes to the voice with full stops; other moods keep the mark.
+    with _SpeechServer() as server:
+        folder = Path(tempfile.mkdtemp(prefix="plain-line-"))
+        try:
+            for mood in ("neutral", "happy"):
+                narration_service._write_animation_audio(animation={"text": "Damn it! It's not fair! Why?!", "mood": mood}, language="en",
+                                                         voice="zonos3:Thaddeus", animation_path=folder / f"{mood}.wav")
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+    input_list = [body.get("input") for body in server.body_list]
+    harness.check("a plain line has full stops, and its question stays one", input_list[:3] == ["Damn it.", "It's not fair.", "Why?"],
+                  str(input_list))
+    harness.check("a happy line keeps its marks", input_list[3:] == ["Damn it!", "It's not fair!", "Why?!"], str(input_list))
+
+
 def _make_project(animation_list: list[dict]) -> dict:
     projects_dir = Path(tempfile.mkdtemp())
     project = project_store.create_project(projects_dir, "Sock Panic", "long", "admin")

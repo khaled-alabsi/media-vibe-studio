@@ -72,6 +72,10 @@ MAX_OPENING_SHARE = 0.9                                      # an action with no
 MIN_SCENES_OF_ONE_TOOL = 2                                   # one tool builds at most this many scenes of a video (constitution rule 37) ...
 SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene for every this many scenes, in a long video
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
+MAX_PHOTO_SWEEPS = 1                                         # the picture is swept sideways to the next photo, blurred, at most this often in a whole video (rule 37)
+PHOTO_SWEEP_TOOL = "tour_photos"                              # the tool that sweeps from photo to photo
+PHOTO_SWEEP_ACTION = "stop"                                   # its step that brings a photo; each one after a scene's first is a sweep
+PHOTO_SWEEPS_KEPT_SETTING = "photo_sweeps_kept"               # a style's design setting: its life scene keeps a sweep to every photo
 RECORDING_STEP_TOLERANCE_SECONDS = 0.1                       # a clip's picture and its sound start at most this far apart
 RESOURCE_PREFIX = "resource:"                                  # how a scene names a file of its project, with or without seconds after `@`
 WHOLE_FRAME_CLIP_TOOLS = ("footage_mix",)                      # the tools that play a film clip over the whole frame; a game tool (`screen_recording`, `arcade_machine`) cuts its own area out of a recording
@@ -489,7 +493,8 @@ def list_music_refusals(project: dict) -> list[str]:
 
 def list_tool_use_refusals(project: dict) -> list[str]:
     """Give me why the project uses one tool too much (constitution rule 37), one sentence per fault: a tool that builds more
-    scenes than the video's size allows, two scenes in a row built by the same tool, more brush circles than one."""
+    scenes than the video's size allows, two scenes in a row built by the same tool, more brush circles than one, more
+    blurred sweeps between photos than one."""
 
     scene_list = project["scenes"]
     tool_list = [scene.get("template") for scene in scene_list]
@@ -506,8 +511,32 @@ def list_tool_use_refusals(project: dict) -> list[str]:
     if circle_count > MAX_BRUSH_CIRCLES:
         refusal_list.append(f"the brush paints {circle_count} circles: at most {MAX_BRUSH_CIRCLES} in a whole video "
                             "(constitution rule 37)")
+    refusal_list += _list_photo_sweep_refusals(project)
 
     return refusal_list
+
+
+def _list_photo_sweep_refusals(project: dict) -> list[str]:
+    """Give me why the video sweeps from photo to photo too often (constitution rule 37), in one sentence that names the scenes;
+    nothing for a style whose life scene keeps its sweeps (`photo_sweeps_kept` in its workflow's design settings)."""
+
+    sweep_dict = {}                                          # each scene with sweeps, and how many: every stop after its first photo
+    for scene in project["scenes"]:
+        if scene.get("template") != PHOTO_SWEEP_TOOL:
+            continue
+        stop_count = sum(1 for animation in scene.get("animations", []) for event in animation.get("events", [])
+                         if event.get("action") == PHOTO_SWEEP_ACTION)
+        if stop_count > 1:
+            sweep_dict[str(scene.get("id") or scene.get("title"))] = stop_count - 1
+    sweep_count = sum(sweep_dict.values())
+    if sweep_count <= MAX_PHOTO_SWEEPS:
+        return []
+    workflow = _compile_project_workflow(project)[0] if project.get("concept") else None
+    if workflow is not None and workflow.design.get(PHOTO_SWEEPS_KEPT_SETTING):
+        return []
+
+    return [f"the blurred sweep from one photo to the next comes {sweep_count} times (scene {', '.join(sweep_dict)}): at most "
+            f"{MAX_PHOTO_SWEEPS} in a whole video (constitution rule 37); show the photos with another tool"]
 
 
 def list_unknown_action_refusals(project: dict) -> list[str]:

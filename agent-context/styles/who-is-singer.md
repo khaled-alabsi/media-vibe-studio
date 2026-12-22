@@ -40,7 +40,8 @@ The parts every video of this style keeps, in this order:
    video out of the box".
 2. **The life, `tour_photos`.** The life photo after photo, each filling the frame while the camera travels across it,
    a fast sideways move to the next, and a backstage pass with the year and the place that drops in and is pulled up.
-   The owner: "I like how you are sliding the images and the animation."
+   The owner: "I like how you are sliding the images and the animation." This scene is the one exception to the
+   constitution's rule 37, which allows one such sweep in a video: keep the sweeps in this scene only.
 3. **The songs, `gold_disc_wall`.** The best-known songs as records on a red felt wall, the camera close on each at the
    word that names its song, then down to the next, and out to the whole wall at the end. Never a drawn box or crate
    that a record pops out of. A song hangs as a gold or platinum record only when the research note holds that record

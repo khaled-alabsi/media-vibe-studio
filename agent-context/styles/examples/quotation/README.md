@@ -6,7 +6,7 @@ its data, its context, its spoken words and its events, and its `media/` shows w
 
 **The template** is `template/`: 9 scenes with their tools, events and moves, every picture a grey card that names what
 goes there, every spoken line a sentence that says what it tells, and every source, year, place and quote a
-placeholder. Where it differs from the example (no clapperboard, the words said once), the template is right; where
+placeholder. Where it differs from the example (no clapperboard, no tour of photos, the words said once), the template is right; where
 it differs from the style file (the words come back once at the end as a silent `still` card on the opening's photo,
 no quotation card between the opening and the end, no building photo for an institution), the style file is right,
 and the template is made again from the next video the owner approves. A new
@@ -24,7 +24,7 @@ The video draws in the film-set look of the who-is actor style: light photos, an
 | 4 A quote | `text_card` (kind `quote`) | the person's own name for that event, right after its story, on a quote card |
 | 5 The years between | `year_ruler` | one picture to an event, the ruler moving to each year the voice says |
 | 6 Later words | `text_card` (kind `quote`) | what the person said of those years later, over a photo not used before |
-| 7 The choices | `tour_photos` | the choices the words speak of, one stop each, each with its year and place |
+| 7 The choices | `spotlight_photo` | the choices the words speak of, one photo each, each with its year and place |
 | 8 Why | `footage_mix` | one or two sentences: this is why the person said the words, over a new photo, the quotation not repeated |
 | 9 The question | `brush_photo` | a pause of 1.5 s while the brush paints in the last good photo, then the closing question |
 

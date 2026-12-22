@@ -302,6 +302,31 @@ def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
                   str(studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text()))))
 
 
+def test_a_video_that_sweeps_from_photo_to_photo_again_and_again_is_refused_defect():
+    # Defect: a quotation video about an actor swept, blurred like wind, to four photos one after the other; rule 37 named the
+    # brush only, so nobody read it as a rule about the sweep. The owner: at most once in a video.
+    # Fix: the build counts every `stop` after a tour scene's first photo and refuses a second sweep; the singer style, whose
+    # life scene the owner likes with its sweeps, keeps them.
+    def make_tour_project(stop_count: int,
+                          video_style: str) -> dict:
+        tour_scene = {**_make_scene(title="life", template="tour_photos"), "id": "s02-life"}
+        tour_scene["animations"] = [{"words": "A sentence.", "events": [{"action": "stop", "targets": [f"stop-{number}"]}]}
+                                    for number in range(stop_count)]
+        project = {"scenes": [_make_scene(title="opening", template="spotlight_photo"), tour_scene]}
+
+        return {**project, "concept": "who-is", "videoStyle": video_style} if video_style else project
+
+    refusal_list = studio_project_service.list_tool_use_refusals(make_tour_project(stop_count=5, video_style="quotation"))
+    harness.check("four sweeps in a quotation video are refused, with their count and their scene",
+                  len(refusal_list) == 1 and "comes 4 times" in refusal_list[0] and "s02-life" in refusal_list[0], str(refusal_list))
+    harness.check("a video of no concept is held to the same rule",
+                  len(studio_project_service.list_tool_use_refusals(make_tour_project(stop_count=3, video_style=""))) == 1)
+    harness.check("one sweep in a video passes",
+                  studio_project_service.list_tool_use_refusals(make_tour_project(stop_count=2, video_style="quotation")) == [])
+    harness.check("a singer's life scene keeps its sweeps",
+                  studio_project_service.list_tool_use_refusals(make_tour_project(stop_count=5, video_style="who-is-singer")) == [])
+
+
 def test_an_action_its_tool_does_not_have_is_refused_before_the_voice_is_spoken_defect():
     # Defect: a place Short gave a photo mix scene the spotlight's `wide` move; the build spoke the whole narration and drew
     # the other scenes before it refused that scene, about 25 minutes in. Fix: the build reads every event's action against

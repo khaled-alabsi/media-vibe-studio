@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -33,7 +34,9 @@ TERM_PAUSE_S = 0.8                                            # the hush before 
 # the third faster: a voice that answers one request with one sound (Kokoro, Piper) would repeat its mistake, and another
 # pace is another sound for every voice
 RESPEAK_SPEED_FACTOR_LIST = (0.95, 1.05)
-MOOD_SEGMENT_GAP_S = 0.15                                     # the pause where a mood tag changes the mood inside one animation
+PLAIN_MOOD = "neutral"                                        # the mood that asks the voice for none
+EXCLAMATION_BESIDE_QUESTION = re.compile(r"!+\?|\?!+")        # "What?!" stays a question
+MOOD_SEGMENT_GAP_S = 0.15                                    # the pause where a mood tag changes the mood inside one animation
 MAX_SILENT_S = 15.0                                           # the longest an animation with no words can stay silent
 RECORDING_PREFIX = "resource:"                                # an animation's `recording`: a cut of the request's own file
 MAX_RECORDING_S = 20.0                                        # the longest cut of a real voice one animation plays
@@ -146,6 +149,18 @@ def _write_mood_segments(segment_list: list[dict],
     soundfile.write(animation_path, np.concatenate(piece_list), rate, subtype="PCM_16")
 
 
+def build_voice_text(text: str,
+                     mood: str) -> str:
+    """Give me the words as the voice gets them: with no exclamation mark in a line of the mood `neutral`, since the voice model
+    acts it ("Damn it! It's not fair!" was spoken at 322 Hz by a narrator of 209, at 235 with full stops). The subtitles
+    keep the mark."""
+
+    if mood != PLAIN_MOOD:
+        return text
+
+    return EXCLAMATION_BESIDE_QUESTION.sub("?", text).replace("!", ".")
+
+
 def _write_animation_audio(animation: dict,
                       language: str,
                       voice: str | None,
@@ -162,13 +177,14 @@ def _write_animation_audio(animation: dict,
     mood = animation.get("mood") or "calm"
     seed = animation.get("take")
     speed_factor = speed_factor * float(animation.get("speed") or 1.0)
-    pieces = spoken_term_utils.split_at_term(text=animation["text"], term=str(animation.get("term") or ""))
+    voice_text = build_voice_text(text=animation["text"], mood=mood)
+    pieces = spoken_term_utils.split_at_term(text=voice_text, term=str(animation.get("term") or ""))
     if pieces is None and animation.get("moodSegments"):
         _write_mood_segments(segment_list=animation["moodSegments"], language=language, voice=voice,
                              animation_path=animation_path, speed_factor=speed_factor, personality=personality, seed=seed)
         return
     if pieces is None:
-        cached = tts_service.speak_animation(text=animation["text"], language=language, mood=mood, voice=voice,
+        cached = tts_service.speak_animation(text=voice_text, language=language, mood=mood, voice=voice,
                                              speed_factor=speed_factor, personality=personality, seed=seed)
         shutil.copyfile(cached, animation_path)
         return
