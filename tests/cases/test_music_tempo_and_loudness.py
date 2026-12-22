@@ -5,6 +5,7 @@ run stops them and `--integration` runs them."""
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import tempfile
@@ -25,6 +26,7 @@ from services import loudness_service
 from services import music_bed_service
 from services import music_tempo_service
 
+TAG_SCRIPT_FILE = config.PLAYBOOK_ROOT / "scripts" / "tag_music_tempo.py"
 TARGET = LoudnessTargetSpec(target_lufs=-14.0, true_peak_db=-1.5, rate=48000)
 
 # what FFmpeg's first loudness pass prints: its own lines, then the numbers as JSON
@@ -110,6 +112,36 @@ def test_a_track_with_too_few_beats_gets_no_grid():
         harness.check("five beats are refused", False, "a grid was given")
     except music_tempo_service.TooFewBeatsError as refused:
         harness.check("five beats are refused by name", "at least" in str(refused), str(refused))
+
+
+def _load_tag_script():
+    """Give me the script that tags the library's tracks, loaded as a module."""
+
+    spec = importlib.util.spec_from_file_location("tag_music_tempo_under_test", TAG_SCRIPT_FILE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    return module
+
+
+def test_a_beat_at_the_very_start_of_a_track_keeps_one_chord_change_for_each_beat_defect():
+    # Defect: a track whose first beat fell on its first instant was left untagged ("shapes (229,) (228,)"): nothing sounds
+    # before that beat, so the list of chord changes came out one short of the list of beats.
+    # Fix: such a beat gets a chord change of 0, and every later beat keeps its own.
+    if not harness.has_model_packages("librosa"):
+        return
+    rate = 22050
+    second_array = np.arange(rate * 4) / rate
+    # the note changes once, at 2 s: from A (440 Hz) to E flat (622 Hz)
+    samples = np.sin(2 * np.pi * np.where(second_array < 2, 440.0, 622.25) * second_array).astype(np.float32)
+    tag_script = _load_tag_script()
+    for first_beat, name in ((0.0, "at the start"), (0.5, "after the start")):
+        beat_seconds = np.arange(first_beat, 4.0, 0.5)
+        change_array = tag_script._calculate_chord_change_accent(samples=samples, rate=rate, beat_seconds=beat_seconds)
+        harness.check(f"first beat {name}: one chord change for each beat", len(change_array) == len(beat_seconds),
+                      f"{len(change_array)} for {len(beat_seconds)}")
+        harness.check(f"first beat {name}: the change is found on the beat at 2 s",
+                      beat_seconds[int(np.argmax(change_array))] == 2.0, str(change_array.round(2)))
 
 
 def test_tags_are_written_into_the_index_keeping_its_shape():

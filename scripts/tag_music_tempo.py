@@ -61,8 +61,11 @@ def _calculate_chord_change_accent(samples: np.ndarray,
     between_beats_array = librosa.util.sync(chroma_array, beat_frame_array, aggregate=np.mean)
     between_beats_array = between_beats_array / (np.linalg.norm(between_beats_array, axis=0, keepdims=True) + 1e-9)
     similarity_array = (between_beats_array[:, 1:] * between_beats_array[:, :-1]).sum(axis=0)
+    change_array = 1 - similarity_array
+    if beat_frame_array[0] == 0:              # nothing sounds before a beat at the track's very start: no chord changes there
+        change_array = np.concatenate([[0.0], change_array])
 
-    return (1 - similarity_array)[:len(beat_seconds)]
+    return change_array[:len(beat_seconds)]
 
 
 def listen_to_track(track_file: Path) -> BarGridResult:
