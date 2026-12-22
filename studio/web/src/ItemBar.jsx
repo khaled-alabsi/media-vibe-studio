@@ -55,9 +55,9 @@ const STAGE_EDGE_PX = 16;     // the bar keeps 8 px from each side of the stage;
 const FULL_BAR_PX = 800;    // the bar with every button in words, measured at 1440 px with a name of 160 px
 
 // On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen.
-export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight, roomBelow = 0, roomWidth = Infinity, isUnder = false}) {
+export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight, roomBelow = 0, drawnList = [], roomWidth = Infinity, isUnder = false}) {
   const isNarrow = !isUnder && !fieldPick.isPair && roomWidth < FULL_BAR_PX;
-  const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow});
+  const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList});
   const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);
   const move = (direction) => {
     const button = findButton(fieldPick.field, direction < 0 ? " up" : " down");

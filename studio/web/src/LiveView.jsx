@@ -12,6 +12,7 @@ import {Icon} from "./icons.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
+import {listDrawnBeside, measureItem} from "./bar_place.js";
 import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
 import {findMarksOfPath, findShowingAnimation} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
@@ -1091,8 +1092,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} textField={fieldPick.textField} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
-                                                                  itemTop={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().top}
-                                                                  itemBottom={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().bottom}
+                                                                  {...measureItem(frameRef.current?.contentDocument, fieldPick.field)}
+                                                                  drawnList={listDrawnBeside(frameRef.current?.contentDocument, fieldPick.field, frameHeight)}
                                                                   frameHeight={frameHeight} roomWidth={boxRef.current?.clientWidth}
                                                                   roomBelow={((boxRef.current?.clientHeight ?? 0) / scale - frameHeight) / 2}
                                                                   barHeight={BAR_HEIGHT_PX / scale} />}

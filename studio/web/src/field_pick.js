@@ -458,11 +458,11 @@ export function sayDrop(schema, oldData, newData, path) {
 }
 
 // The boxes of a number a pull sets (a needle's reading, a slice's share, a bar's length, where a zone ends, a clock's time), not those of a place.
-const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.(value|to|values\.\d+(\.\d+)?))$/;
+const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.((?:\w+_)?value|to|values\.\d+(\.\d+)?))$/;
 
 // Give me what a pull on the picture did, for the note and for Undo: "Set to 62", "Search set to 60, Social set to 13", else as `sayDrop`.
 export function sayPull(schema, oldData, newData, path, values) {
-  const valueList = Object.entries(values);
+  const valueList = Object.entries(values).filter(([box]) => !(box.endsWith("_text") && box.replace(/_text$/, "_value") in values));     // words that follow their number
   const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
   if (!valueList.every(([box, value]) => PULLED_NUMBER.test(box) && isNumber(value))) {
     return sayDrop(schema, oldData, newData, path);

@@ -591,6 +591,11 @@
         note.textContent = side.note;
         element.appendChild(note);
         kit.registerText(`${side.id}-note`, note);
+      } else if (!isTallRow && data.sides.some((other) => other.note)) {
+        const freeLine = document.createElement("div");          // its card stays as tall as the ones beside it
+        freeLine.className = "ln-note";
+        freeLine.textContent = "\u00a0";
+        element.appendChild(freeLine);
       }
       stage.appendChild(element);
       kit.registerText(`${side.id}-name`, name);

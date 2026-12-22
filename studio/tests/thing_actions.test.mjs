@@ -88,6 +88,17 @@ test("the bar stands beside the picture while the stage has room there defect", 
   assert.deepEqual(placeBar({...frame, roomBelow: 100}), {top: 120});
 });
 
+test("the bar goes to a place where no other drawn thing stands defect", () => {
+  // Defect: over a duel, whose two names stand at the top, the bar of a picked row covered both names.
+  // Fix: of the places for the bar, the first that covers neither the picked thing nor another one is taken.
+  const frame = {titleBottom: 0, barHeight: 160, frameHeight: 1080, itemTop: 250, itemBottom: 380};
+  const names = {top: 40, bottom: 120};
+  assert.deepEqual(placeBar({...frame, drawnList: [names]}), {top: 380});
+  assert.deepEqual(placeBar({...frame, drawnList: [names, {top: 520, bottom: 640}]}), {}, "the next row stands under the picked one");
+  assert.deepEqual(placeBar({...frame, drawnList: [{top: 520, bottom: 640}]}), {top: 0});
+  assert.deepEqual(placeBar({...frame, drawnList: [names, {top: 420, bottom: 1060}]}), {top: 0}, "with no free place it stands where it always did");
+});
+
 test("an action on a recording is offered only for a side that has one defect", () => {
   // Defect: a side drawn as a card offered "Play the recording" and "Stop the recording". Fix: `needs_box` names the box a thing must have filled.
   const versus = readEntry("versus");

@@ -1,14 +1,40 @@
+import {isShown} from "./stage_text.js";
+
 // Give me where the bar of the picked thing stands in the frame, in the frame's own pixels: under the picture ({top}) where the stage has room
 // there (`roomBelow`), so it covers nothing; else under the title ({top}), else, where it would hide the picked thing, right under that thing
-// ({top}), else at the frame's foot ({}). `barHeight` holds the bar with its room above and below.
-export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight = Infinity, roomBelow = 0}) {
+// ({top}), else at the frame's foot ({}). Of these the first is taken that covers none of the other drawn things (`drawnList`, each {top, bottom});
+// when each covers one, the first that leaves the picked thing free. `barHeight` holds the bar with its room above and below.
+export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight = Infinity, roomBelow = 0, drawnList = []}) {
   if (barHeight > 0 && roomBelow >= barHeight) {
     return {top: frameHeight};
   }
+  const footTop = frameHeight - barHeight;
   const isClearOfItem = itemTop === undefined || itemTop >= titleBottom + barHeight;
-  if (isClearOfItem) {
-    return {top: titleBottom};
-  }
-  const hasRoomUnderItem = itemBottom !== undefined && itemBottom >= titleBottom && itemBottom + barHeight <= frameHeight;
-  return hasRoomUnderItem ? {top: itemBottom} : {};
+  const hasRoomUnderItem = itemBottom !== undefined && itemBottom >= titleBottom && itemBottom <= footTop;
+  const isFootClear = itemBottom === undefined || itemBottom <= footTop;
+  const placeList = [
+    {from: titleBottom, spot: {top: titleBottom}, leavesItemFree: isClearOfItem},
+    {from: itemBottom, spot: {top: itemBottom}, leavesItemFree: hasRoomUnderItem},
+    {from: footTop, spot: {}, leavesItemFree: isFootClear},
+  ].filter(({leavesItemFree}) => leavesItemFree);
+  const isFree = ({from}) => !drawnList.some(({top, bottom}) => top < from + barHeight && bottom > from);
+  return (placeList.find(isFree) || placeList[0] || {spot: {}}).spot;
+}
+
+// Give me where the picked thing begins and ends ({itemTop, itemBottom}) over all its parts shown now, a row's name and its bars; {} when none is shown.
+export function measureItem(pageDocument, field) {
+  const boxList = [...(pageDocument?.querySelectorAll("[data-field]") || [])].filter((element) => element.dataset.field === field && isShown(element))
+    .map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0 && box.height > 0);
+  return boxList.length ? {itemTop: Math.min(...boxList.map((box) => box.top)), itemBottom: Math.max(...boxList.map((box) => box.bottom))} : {};
+}
+
+const GROUND_SHARE = 0.4;     // a drawn thing taller than this share of the frame is the ground others stand on (a half, a photo): the bar may lie on it
+
+// Give me the drawn things of the page beside the picked one, each {top, bottom} in the frame's pixels: those shown now that can be picked.
+export function listDrawnBeside(pageDocument, field, frameHeight) {
+  return [...(pageDocument?.querySelectorAll("[data-field]") || [])]
+    .filter((element) => element.dataset.field !== field && isShown(element))
+    .map((element) => element.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0 && box.height <= frameHeight * GROUND_SHARE)
+    .map(({top, bottom}) => ({top, bottom}));
 }

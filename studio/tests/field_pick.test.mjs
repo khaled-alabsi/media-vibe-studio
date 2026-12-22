@@ -104,6 +104,7 @@ test("the note after a pull of a number says the number, not that a thing moved 
   assert.equal(sayPull(schema, pie, pie, "animations.1.events.0", {"animations.1.events.0.targets.0": 62}), "Set to 62");
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.value": 60, "slices.1.value": 13}), "Search set to 60, Social set to 13");
   assert.equal(sayPull(schema, pie, pie, "zones.0", {"zones.0.to": 70}), "Set to 70");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.left_value": 11, "slices.0.left_text": "11 of 14"}), "Search set to 11", "the words follow their number");
   assert.equal(sayPull(schema, pie, pie, "start", {start: "07:00"}), "Set to 07:00");
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.pulled_out": true}), "Moved Search");
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"animations.1.events.0.targets.1": "repair"}), "Moved Search", "a stop's name is no number");

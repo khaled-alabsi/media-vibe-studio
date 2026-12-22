@@ -324,6 +324,15 @@ def test_the_lights_of_five_contenders_stand_on_one_line_defect() -> None:
             harness.check(f"{name} stand on one line inside the card's width", found["lines"] == 1 and 0.7 <= found["share"] <= 1.01, str(found))
 
 
+def test_a_contender_without_a_note_stands_as_tall_as_the_others_defect() -> None:
+    # The defect: a contender with no line under its name (each new one) had a taller card than its neighbours.
+    # Fix: beside contenders with such a line, its place stays free.
+    read_cards = "() => [...document.querySelectorAll('.ln-panel')].map((panel) => Math.round(panel.getBoundingClientRect().height))"
+    side_list = [{**FIVE_SIDES[0], "note": "In the cloud"}, {key: value for key, value in FIVE_SIDES[1].items() if key != "note"}]
+    height_list = _probe([_build_job(seek=2.0, data={"sides": side_list}, expression=read_cards)])[0]
+    harness.check("both cards are equally tall", height_list[0] == height_list[1], str(height_list))
+
+
 def test_a_tall_row_stacks_the_contenders_and_every_word_is_readable_defect() -> None:
     # The defect: a lineup was offered for wide videos only, since its columns were 160 px narrow in a tall one.
     # Fix: in a tall video each contender is a row of its own, its picture on the left and its words on the right.
