@@ -162,7 +162,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
-      const lost = /action/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
+      const lost = /action|taken out of/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
       setNotice({label: model.joinSentences([label, markedNote.current, lost])});
     }
     markedUndo.current = "";
@@ -793,6 +793,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field) : {};
   const ownSpeaker = fieldItem && sceneEntry ? findSpeakerOfThing(sceneEntry, scene.data, fieldItem.field) : "";
   const itemChoice = fieldItem && sceneEntry ? fieldPicking.findItemChoice(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
+  const underButton = fieldItem && sceneEntry ? fieldPicking.findUnderButton(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const otherAnimations = fieldItem && sceneEntry && sceneEntry.name !== "chalkboard" ? listOtherAnimations(sceneEntry, scene, shownPlace, fieldItem.field) : null;
   const fieldPick = fieldItem
     ? {name: fieldName,
@@ -831,7 +832,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        choice: itemChoice && {...itemChoice, onChoose: (value, label) => {
          if (value !== itemChoice.value) {
            markUndo(`${itemChoice.title}: ${label}`);
-           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, itemChoice.path, value)));
+           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, itemChoice.path, value === "" ? undefined : value)));
          }
        }},
        // Delete at the fewest the list takes says why nothing went
@@ -841,7 +842,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.place}));
        }},
        onAdd: () => addNeighbour(fieldPicking.addBeside, "beside"),
-       onAddUnder: /(^|\.)(root|centre)$|\.children\.\d+$/.test(fieldItem.field) ? () => addNeighbour(fieldPicking.addUnder, "under") : null,
+       under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
        onRemove: removedFieldData ? () => {
          markUndo(`Removed ${fieldName}`);
@@ -861,7 +862,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // the last change with its Undo: in the Play row on a wide screen, where it covers no button; under the top bar on a phone
   const noticeLine = notice && !isAdding && (      // on a phone it would lie over the buttons of the add sheet
     <div className="undo-notice" role="status">
-      <Text size="sm">{model.joinSentences([notice.label])}</Text>
+      <Text size="sm" className="undo-notice-words" title={notice.label}>{model.joinSentences([notice.label])}</Text>
       {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
     </div>
   );

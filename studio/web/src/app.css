@@ -64,6 +64,7 @@ small { font-size: var(--mantine-font-size-xs); }
                align-items: center; gap: 12px; width: max-content; max-width: max(200px, calc(100% - 350px)); padding: 6px 12px; border-radius: 8px;
                background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
 .undo-notice button { flex: none; }
+.undo-notice-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }     /* a taller note would lie on the picked thing's bar; its tooltip says all of it */
 .make-dialog-body { min-width: 0; }
 .make-path { white-space: pre-wrap; word-break: break-all; }
 .preview-video { display: block; width: 100%; max-height: 45vh; background: var(--mvs-frame-bg); }
@@ -168,7 +169,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 .picture-item-bar[data-narrow=true] { gap: 5px; padding: 6px; }
 .picture-item-bar[data-narrow=true] .picture-item-name { max-width: 90px; }
-.picture-item-bar .picture-item-name:has(+ :last-child) { max-width: 400px; }     /* beside "Done" alone the name has the bar to itself */
+.picture-item-bar .picture-item-name:has(+ :last-child), .picture-item-bar .picture-item-name:has(+ :nth-last-child(2)) { max-width: 400px; }     /* beside "Done", or a list and "Done", the name has room */
 /* the thing picked on another tool's picture */
 .picked-outline { position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
                   outline: calc(3px * var(--inverse-scale)) solid var(--mantine-primary-color-filled);
@@ -653,6 +654,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
                 padding-bottom: env(safe-area-inset-bottom); }
   .phone-tabs .mantine-Tabs-tab { min-height: 48px; }
   /* at the top of the stage, under the top bar, so it never covers the buttons under the board or the three tabs */
+  .undo-notice-words { -webkit-line-clamp: none; }
   .undo-notice { position: fixed; z-index: 300; width: auto; bottom: auto; top: calc(var(--top-bar-h, 56px) + 6px + env(safe-area-inset-top)); left: auto; right: 8px; max-width: calc(100% - 16px); }
   .picked-card { position: static; }   /* on a phone the strip under the board holds the pick's settings; the card scrolls with the form */
   /* one row: the name takes what is left, cut with an ellipsis, and Undo, Share and Make show their icons only (each

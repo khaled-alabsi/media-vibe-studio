@@ -1,7 +1,7 @@
 // Typing on the picture: which text box of the form holds the text under a double-click, where that text stands on the
 // picture, and how a typed value is put into the box, so the form's own rules, limits and Undo work as when it is typed there.
 
-import {findFieldAt, findFormBox, isNumberText, listBoxesOfText, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
+import {findFieldAt, findFormBox, findShownElementAt, isNumberText, listBoxesOfText, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
 
 const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])";
 const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, the rest the room above and below it
@@ -73,18 +73,18 @@ export function chooseTypingBox({fieldBox = null, matchText = "", matchList = []
 // no box of the form under `panel` can be named for, saying so; or null where nothing is written.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const textList = listTextsAt(pageDocument, x, y);
+  const pressed = findShownElementAt(pageDocument, x, y);
   const fieldPick = findFieldAt(pageDocument, x, y, scale);
   const {text: matchText, boxList: matchList} = listBoxesOfText(panel, textList);
   const itemSlot = fieldPick ? panel.querySelector(`[data-field-path="${CSS.escape(fieldPick.field)}"]`) : null;
   const {box, note} = chooseTypingBox({
     fieldBox: fieldPick && fieldPick.textField ? findFormBox(panel, fieldPick) : null, matchText, matchList,
     itemBoxList: itemSlot ? [...itemSlot.querySelectorAll("input, textarea")] : [], textList,
-    markedText: pageDocument.elementFromPoint(x, y)?.closest("[data-field-text]")?.textContent ?? "",
+    markedText: pressed?.closest("[data-field-text]")?.textContent ?? "",
     isMarkedPage: pageDocument.querySelector("[data-field]") !== null,
-    isMadeFromField: pageDocument.elementFromPoint(x, y)?.closest("[data-field]")?.hasAttribute("data-field-made") ?? false,
+    isMadeFromField: pressed?.closest("[data-field]")?.hasAttribute("data-field-made") ?? false,
   });
   if (!box) {      // where the thing under the point writes nothing itself (a coloured half), the words of its neighbours are not what was pressed
-    const pressed = pageDocument.elementFromPoint(x, y);
     return note && pressed && pressed.textContent.trim() !== "" ? {note} : null;
   }
   if (!box.matches(TYPED_BOXES)) {
@@ -94,7 +94,7 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const wordsBox = wordsPath ? panel.querySelector(`[data-field-path="${CSS.escape(wordsPath)}"]`)?.querySelector(TYPED_BOXES) ?? null : null;
   const squash = (text) => normaliseText(text).replace(/ /g, "");      // a page that draws each word apart has no room between them in its text
   const wanted = squash(box.value);
-  let element = pageDocument.elementFromPoint(x, y);
+  let element = pressed;
   const clickedWord = readOwnText(element ?? {}) || element?.textContent?.trim() || "";
   while (element && element !== pageDocument.body && squash(element.textContent) !== wanted && squash(readOwnText(element)) !== wanted) {
     element = element.parentElement;

@@ -7,6 +7,7 @@ import {
   hasOwnSeconds, listOfferedActions, makeDefaultSceneTitle, makeSceneId,
 } from "./project_model.js";
 import {listExampleThingsLeft} from "./chalkboard_model.js";
+import {dropStars} from "./word_sizes.js";
 
 // Is the scene's content still the tool's own example, as it was when the scene was made? A chalkboard is, while any of the
 // example's words, formulas, arrows or sentences stands on it unchanged: one added word leaves "ich, du, wir" in the video.
@@ -19,6 +20,27 @@ export function isExampleContent(scene, entry, resolution) {
   const {by_kind: kindDict = {}, other_cards: cardList = []} = entry.example || {};
   const sceneText = JSON.stringify(scene.data);
   return [exampleData, ...Object.values(kindDict), ...cardList.map((card) => card.data)].some((data) => JSON.stringify(data) === sceneText);
+}
+
+// Give me every text of the content a person writes (never an id, a colour, a choice or a file), as [the box's key, the text], in the content's order.
+function listWrittenTexts(schema, node, key = "") {
+  if (typeof node === "string") {
+    const isWritten = schema?.type === "string" && key !== "id" && !["enum", "pattern", "colour", "choose_from", "media", "prefix_choices", "names_from"].some((name) => schema[name] !== undefined);
+    return isWritten && node.trim() !== "" ? [[key, node]] : [];
+  }
+  if (Array.isArray(node)) {
+    return node.flatMap((item) => listWrittenTexts(schema?.items, item, key));
+  }
+  return Object.entries(node || {}).flatMap(([name, value]) => listWrittenTexts(schema?.properties?.[name], value, name));
+}
+
+// Give me the words of the tool's example that still stand in the scene's content as they were, each once. The chalkboard has a list of its own.
+export function listExampleWordsLeft(scene, entry, resolution) {
+  if (entry.name === "chalkboard") {
+    return [];
+  }
+  const held = new Set(listWrittenTexts(entry.dataSchema, scene.data).map((each) => each.join("\n")));
+  return [...new Set(listWrittenTexts(entry.dataSchema, copyExampleData(entry, resolution)).filter((each) => held.has(each.join("\n"))).map(([, text]) => dropStars(text)))];
 }
 
 // Give me the names of the content fields of the scene that still hold exactly the tool's example value, in the example's order. A

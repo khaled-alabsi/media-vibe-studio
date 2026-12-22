@@ -113,7 +113,12 @@ export function isShown(element) {
   return opacity > SHOWN_OPACITY;
 }
 
-const REACH_SCREEN_PX = 22;                // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide
+// Give me the topmost element under the point that the person can see: a phrase that has left, or one still to come, may lie over it unseen.
+export function findShownElementAt(pageDocument, x, y) {
+  return pageDocument.elementsFromPoint(x, y).find((element) => isShown(element)) ?? null;
+}
+
+const REACH_SCREEN_PX = 22;               // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide
 const LINE_TOUCH_REACH_SCREEN_PX = 40;      // on a touch screen a line (an arrow, a drawing) is picked from a finger's width away
 export const INSIDE_SCREEN_PX = 6;          // a tap inside a word's or a diagram's box counts as this many screen pixels from its chalk
 const SAMPLE_STEP_PX = 8;                   // a line's chalk is measured at a point every this many page pixels along it
