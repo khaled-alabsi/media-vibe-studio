@@ -63,6 +63,19 @@ def test_an_arabic_project_with_no_subtitle_lines_shows_each_spoken_line_without
     assert [animation.get("subtitle") for animation in english_made["scenes"][0]["animations"]] == [None, None]
 
 
+def test_a_spoken_line_of_the_first_language_that_carried_a_mood_is_spoken_plain_in_the_new_one_defect():
+    # Defect: an Arabic version of a Short whose English lines were "serious" kept that mood on 17 lines, and the build refused it
+    # after the voice phase began, since a who-is video wants every line plain. Fix: every spoken animation of the new version is
+    # set to the plain mood, and a silent animation keeps what it had.
+    moody = {"id": "s01-hook", "animations": [{"words": "One night.", "mood": "serious", "events": []},
+                                             {"words": "Then the lake.", "mood": "neutral", "events": []},
+                                             {"words": "", "mood": "serious", "seconds": 1.0, "events": []}]}
+    made = _build(content={"name": "Lake", "scenes": [moody]}, line_dict={"s01-hook": ["ليلة واحدة.", "ثم البحيرة."]}, text_dict={})
+
+    assert [animation["mood"] for animation in made["scenes"][0]["animations"]] == ["neutral", "neutral", "serious"]
+    assert moody["animations"][0]["mood"] == "serious", "the content it was made from keeps its mood"
+
+
 def test_subtitle_lines_with_another_number_than_the_lines_are_refused_by_name():
     with pytest.raises(ValueError, match="scene s01-hook has 2 spoken animations and 1 subtitle lines"):
         _build(subtitle_dict={"s01-hook": ["ليلة واحدة"], "s08-closing": ["منذ تلك الليلة"]})

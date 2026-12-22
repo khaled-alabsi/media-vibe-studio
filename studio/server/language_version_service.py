@@ -8,7 +8,8 @@ import unicodedata
 
 NAME_KEY_SET = frozenset({"text", "name", "country", "label", "caption", "quote"})   # the fields of a scene's data that hold words a viewer reads
 VOWELLED_LANGUAGE_SET = frozenset({"ar"})                                        # the languages whose spoken words carry vowel marks the subtitles leave out
-NONSPACING_MARK_CATEGORY = "Mn"                                                      # the category of an Arabic vowel mark (fatha, damma, kasra, sukun, shadda)
+PLAIN_MOOD = "neutral"                                                               # the mood that asks the voice for none, which a who-is video wants in every line
+NONSPACING_MARK_CATEGORY = "Mn"                                                     # the category of an Arabic vowel mark (fatha, damma, kasra, sukun, shadda)
 
 
 def _strip_vowel_marks(words: str) -> str:
@@ -127,6 +128,8 @@ def build_language_content(content: dict,
                              f"{len(line_list)} lines were given")
         for animation, line in zip(spoken_animation_list, line_list):
             animation["words"] = line
+            if animation.get("mood", PLAIN_MOOD) != PLAIN_MOOD:
+                animation["mood"] = PLAIN_MOOD                  # a mood word of the first language does not carry over to the new voice
         if subtitle_dict is not None:
             subtitle_list = subtitle_dict.get(scene["id"], [])
             if len(spoken_animation_list) != len(subtitle_list):
