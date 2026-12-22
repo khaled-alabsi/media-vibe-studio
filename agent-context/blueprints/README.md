@@ -25,4 +25,4 @@ reads it to close the singer's mouth where no words are sung (`mvs music-video m
 
 | Blueprint | Kind of song |
 |---|---|
-| `techno-to-hard-rock.md` | Starts as hard techno, turns into rock, ends as hard rock, with few strong words |
+| `techno-to-hard-rock.md` | Technoforge: starts as hard techno, turns into rock, ends as hard rock, with guitar riffs, two guitar solos and few strong words |
