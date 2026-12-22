@@ -222,12 +222,13 @@
   // Mark a drawn element with the place of its item in the scene's data (`nodes.2`), so a tap on it in the studio's live view
   // opens that item in the form; `textField` is the place of the text the element shows (`nodes.2.label`), where the cursor
   // goes. An element that serves one item after another is marked again with each; a null `field` takes its mark away.
+  // `isMadeFromField` is for a text the page makes from the field's words (a name's first letters): typing there changes those words.
   // A video never reads the marks.
-  function markField(element, field, textField) {
+  function markField(element, field, textField, isMadeFromField = false) {
     if (!element) {
       return;
     }
-    for (const [name, value] of [["data-field", field], ["data-field-text", field ? textField : null]]) {
+    for (const [name, value] of [["data-field", field], ["data-field-text", field ? textField : null], ["data-field-made", field && isMadeFromField ? "yes" : null]]) {
       if (value) {
         element.setAttribute(name, value);
       } else {
@@ -1104,10 +1105,11 @@
   }
 
   // The ink that reads on a background: the darker of `inkList`'s colours on a light one, the lighter on a dark one. Colours are any
-  // CSS colour; without `inkList` the choice is black or white, one of which stands out at least 4.5 to 1 from any colour.
+  // CSS colour; without `inkList` the choice is black or white, one of which stands out at least 4.5 to 1 from any colour. With
+  // `enoughContrast` the first ink of the list that stands out that much is taken: white words stay white until they cannot be read.
   let inkProbe = null;
 
-  function findInkOn(background, inkList = ["#000000", "#ffffff"]) {
+  function findInkOn(background, inkList = ["#000000", "#ffffff"], enoughContrast = Infinity) {
     inkProbe = inkProbe || Object.assign(document.createElement("canvas"), {width: 1, height: 1}).getContext("2d", {willReadFrequently: true});
     const context = inkProbe;
     const measureLight = (colour) => {
@@ -1126,8 +1128,11 @@
       return (Math.max(light, ground) + 0.05) / (Math.min(light, ground) + 0.05);
     };
 
-    return inkList.reduce((best, colour) => (measureContrast(colour) > measureContrast(best) ? colour : best));
+    return inkList.find((colour) => measureContrast(colour) >= enoughContrast)
+      ?? inkList.reduce((best, colour) => (measureContrast(colour) > measureContrast(best) ? colour : best));
   }
+  // The ink for large words on a side's own colour: white, and dark where white cannot be read (WCAG 2: 3 to 1 for large words).
+  const findSideInk = (background) => findInkOn(background, ["#ffffff", "#0f172a"], 3);
 
   // The text size a tool's `text_size` setting names, as one number every font size of the page is multiplied by
   // (`calc(26px * var(--text-scale, 1))`); the stage carries it, so the page's texts are measured with it.
@@ -1362,6 +1367,7 @@
     createCamera,
     resolveColour,
     findInkOn,
+    findSideInk,
     applyTextScale,
     readEventSeconds,
     findCoverScale,

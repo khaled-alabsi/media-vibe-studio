@@ -113,6 +113,20 @@ test("a value typed on the score screen fills its bar and takes the BEST tag def
   assert.deepEqual(readRow(times), [[0.4, false], [1, true]]);
 });
 
+test("the closing line of a score screen takes the new names and the new winner defect", () => {
+  // Defect: with both players renamed and the other one ahead, the line still said "Model A wins on score."
+  // Fix: the line follows a player's name, and the leader it names.
+  const screen = readEntry("score_screen");
+  const scene = makeExampleScene(screen);
+  const lineOf = (changed) => changed.data.banner.text;
+  const renamed = typeInto(screen, typeInto(screen, scene, "players", 0, "name", "Ana"), "players", 1, "name", "Ben");
+  assert.equal(lineOf(renamed), "Ana wins on score.");
+  assert.equal(lineOf(changeValue(screen, renamed, 0, "8 / 14")), "Ben wins on score.");
+  const both = {...renamed, data: {...renamed.data, banner: {id: "result", text: "Ana beat Ben, and Anabel watched."}}};
+  assert.equal(lineOf(changeValue(screen, both, 0, "8 / 14")), "Ana beat Ben, and Anabel watched.", "a line that names both is the person's to write");
+  assert.equal(lineOf(typeInto(screen, both, "players", 0, "name", "Zoe")), "Zoe beat Ben, and Anabel watched.");
+});
+
 test("a row where the smaller number is best keeps that way", () => {
   const screen = readEntry("score_screen");
   const scene = makeExampleScene(screen);

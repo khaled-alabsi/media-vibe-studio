@@ -10,7 +10,7 @@ import {findExampleFrame, isMadeForFrame, sayFrameNote} from "./frame_shape.js";
 import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_model.js";
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
-import {rankToolMatch, searchWordsOf} from "./tool_search.js";
+import {isNamedBySearch, rankToolMatch, searchWordsOf} from "./tool_search.js";
 import {listCardEntries, listCards, listKindEntries} from "./tool_families.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
@@ -44,7 +44,7 @@ function ToolCard({entry, title = sayToolName(entry.name), hint = entry.hint, la
 }
 
 // tools that do the same job: one card with the picture of one of them, and each of them as a style under it
-function FamilyCard({entry, family, memberList, current, look, onPick}) {
+function FamilyCard({entry, family, title = family.name, memberList, current, look, onPick}) {
   const exampleFrame = findExampleFrame(entry, look.resolution);
   const item = {scene: buildSceneFromTemplate(entry, "example", "", exampleFrame), resolution: exampleFrame,
                 style: look.style, colours: look.colours};
@@ -54,7 +54,7 @@ function FamilyCard({entry, family, memberList, current, look, onPick}) {
       <UnstyledButton className="tool-family-picture" aria-label={`${family.name}, drawn as ${sayToolName(entry.name)}`} disabled={otherFrameList.includes(entry)}
                       onClick={() => onPick(entry)}>
         <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
-        <strong>{family.name}</strong>
+        <strong>{title}</strong>
       </UnstyledButton>
       <small>{entry.hint || shortUse(entry.useFor)}</small>
       <div className="tool-styles" role="group" aria-label={`Styles of ${family.name}`}>
@@ -125,7 +125,7 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
   // a search lists the best match first, whatever the group; with no search the tools stand in their groups
   const isFlat = Boolean(words);
   const flatList = isFlat ? matchList.filter((entry) => shownGroupList.some((group) => group.entries.includes(entry))) : [];
-  const cardGroupList = listCards(isFlat ? [{name: "", entries: flatList}] : shownGroupList, current, catalogue.templates, {isSearch: isFlat});
+  const cardGroupList = listCards(isFlat ? [{name: "", entries: flatList}] : shownGroupList, current, catalogue.templates, {isSearch: isFlat, search: words});
   const drawCards = (cardList) => cardList.map((card) => (card.family
     ? <FamilyCard key={card.family.name} {...card} current={current} look={look} onPick={onPick} /> : cardOf(card.entry)));
   const cardOf = (entry) => {
@@ -142,6 +142,14 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
       ? <KindCard key={entry.name} entry={entry} kindList={kindList} isCurrent={entry.name === current} look={look} onPick={onPick} />
       : <ToolCard key={entry.name} entry={entry} isCurrent={entry.name === current} look={look} onPick={onPick} />;
   };
+  // a search that names a tool shows the tool first, the ready-made scenes that mention it after it
+  const isToolNamed = nameMatchList.some((entry) => isNamedBySearch(sayToolName(entry.name), words));
+  const readySection = readyList.length > 0 && (
+    <section aria-label="Ready-made scenes">
+      <Text className="tool-group-title" fw={600} size="sm" c="dimmed">Ready-made scenes</Text>
+      <ul className="tool-list">{readyList.map((template) => <ReadySceneCard key={template.folder} template={template} look={look} onPick={onPickReady} />)}</ul>
+    </section>
+  );
   return (
     <Modal opened onClose={onClose} title={title} size={900} fullScreen={Boolean(isPhone)}
            classNames={{content: "tool-picker-content", body: "tool-picker-body"}}
@@ -157,18 +165,14 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
         ))}
       </div>
       <div className="tool-sections">
-        {readyList.length > 0 && (
-          <section aria-label="Ready-made scenes">
-            <Text className="tool-group-title" fw={600} size="sm" c="dimmed">Ready-made scenes</Text>
-            <ul className="tool-list">{readyList.map((template) => <ReadySceneCard key={template.folder} template={template} look={look} onPick={onPickReady} />)}</ul>
-          </section>
-        )}
+        {!isToolNamed && readySection}
         {isFlat ? cardGroupList.map((group) => <ul key="found" className="tool-list">{drawCards(group.cards)}</ul>) : cardGroupList.map((group) => (
           <section key={group.name} aria-label={group.name}>
             <Text className="tool-group-title" fw={600} size="sm" c="dimmed">{group.name}</Text>
             <ul className="tool-list">{drawCards(group.cards)}</ul>
           </section>
         ))}
+        {isToolNamed && readySection}
         {matchList.length === 0 && <Text c="dimmed" mt="sm">No tool matches “{search.trim()}”.</Text>}
       </div>
     </Modal>

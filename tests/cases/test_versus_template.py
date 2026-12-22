@@ -143,6 +143,21 @@ def test_in_a_tall_video_the_badge_stands_under_the_picture_and_in_a_wide_one_on
                       side["panel"][0] < side["badge"][0] and side["badge"][1] <= side["panel"][1], str(wide))
 
 
+def test_a_tall_video_gives_the_recording_the_room_and_the_word_between_its_own_defect() -> None:
+    # The defect: in a tall video the recording was a thumbnail 270 px wide, and the VS lay on the words above and under it.
+    # Fix: a side's badge and its line share one row, a card beside a recording leaves the recording the height, and the VS has a gap of its own.
+    read_words = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); return {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom}; }; "
+                  "const vs = box(document.querySelector('.vs-between')); const lies = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; "
+                  "return {width: Math.round(document.querySelector('.vs-panel.is-recording').getBoundingClientRect().width), "
+                  "covered: [...document.querySelectorAll('.vs-name, .vs-note, .vs-result, .vs-panel')].filter((part) => lies(box(part), vs)).map((part) => part.className)}; }")
+    recording = {"src": "sample:screen-recording.mp4"}
+    one, both = _probe([_build_job(resolution=(1080, 1920), seek=3.9, expression=read_words, data={**DATA, "sides": side_list})
+                        for side_list in ([DATA["sides"][0], {**DATA["sides"][1], **recording}], [{**side, **recording} for side in DATA["sides"]])])
+    harness.check("a recording beside a card spans more than half of the screen", one["width"] > 540, str(one))
+    harness.check("each of two recordings spans more than a third of the screen", both["width"] > 360, str(both))
+    harness.check("the word between lies on nothing", one["covered"] == [] and both["covered"] == [], str([one, both]))
+
+
 def test_the_results_come_on_with_result_and_only_the_named_side_is_lit() -> None:
     before, result, lit = _probe([_build_job(resolution=(1920, 1080), seek=1.9),
                                    _build_job(resolution=(1920, 1080), seek=3.9),

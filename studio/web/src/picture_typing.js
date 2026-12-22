@@ -33,14 +33,15 @@ function isDrawnFrom(value, drawn) {
 
 // Which box is typed into, as {box, note}: `fieldBox` is the box of the marked item under the point, `matchList` the boxes that hold
 // `matchText`, the text drawn there, `itemBoxList` all boxes of the marked item, `textList` the drawn texts, the innermost first,
-// `markedText` the whole text of the marked element under the point.
+// `markedText` the whole text of the marked element under the point; `isMadeFromField` when the page made that text from the box's words
+// (a name's first letters).
 // The mark decides. Without it, only a text that one single box holds is typed into; a bare number of a page that marks its things
 // (`isMarkedPage`) is no box's number. With no box, `note` says why, so the person is never left with a guess in the wrong box.
-export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false}) {
+export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false, isMadeFromField = false}) {
   const isWritable = (box) => Boolean(box) && !box.classList?.contains("json-input");      // a part typed as JSON is no place for a word
   const ownBox = isWritable(fieldBox) ? fieldBox : null;
   const seen = textList[0] ?? "";
-  if (ownBox && (seen === "" || textList.some((text) => normaliseText(text) === normaliseText(ownBox.value)))) {
+  if (ownBox && (seen === "" || isMadeFromField || textList.some((text) => normaliseText(text) === normaliseText(ownBox.value)))) {
     return {box: ownBox, note: ""};
   }
 
@@ -80,6 +81,7 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
     itemBoxList: itemSlot ? [...itemSlot.querySelectorAll("input, textarea")] : [], textList,
     markedText: pageDocument.elementFromPoint(x, y)?.closest("[data-field-text]")?.textContent ?? "",
     isMarkedPage: pageDocument.querySelector("[data-field]") !== null,
+    isMadeFromField: pageDocument.elementFromPoint(x, y)?.closest("[data-field]")?.hasAttribute("data-field-made") ?? false,
   });
   if (!box) {
     return note ? {note} : null;

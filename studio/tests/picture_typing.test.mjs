@@ -1,7 +1,16 @@
 // What typing on the picture writes into a number box of the form. Run: node --test studio/tests/picture_typing.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readTypedNumber, writeTyped} from "../web/src/picture_typing.js";
+import {chooseTypingBox, readTypedNumber, writeTyped} from "../web/src/picture_typing.js";
+
+test("letters a tool makes from a name open the name they are made of defect", () => {
+  // Defect: a double-click on the big "QI" of the contender "Qwen3.6 IQ3_XXS" said it cannot be typed there and named no box.
+  // Fix: the tool's page says that these letters are made from the name, and the name's box is opened.
+  const nameBox = {value: "Qwen3.6 IQ3_XXS"};
+  const seen = {fieldBox: nameBox, textList: ["QI"], markedText: "QI", isMarkedPage: true};
+  assert.equal(chooseTypingBox({...seen, isMadeFromField: true}).box, nameBox);
+  assert.equal(chooseTypingBox(seen).box, null, "other words that are not the box's own still open nothing");
+});
 
 // Type `text` on the picture over a number box, with the box for words beside it or none; gives {note, writeList}: why nothing was
 // taken, and each [box's name, words] written.

@@ -309,6 +309,41 @@ def test_phone_films_in_a_row_are_tall_and_the_row_stands_in_the_middle_defect()
                   f"{three['badges']} {three['panels']}")
 
 
+FIVE_SIDES = [{"id": f"side{at}", "name": name, "note": "On my PC", "score_of": 14, "score": 13 - at, "result": f"{13 - at} of 14 work"}
+              for at, name in enumerate(("Claude Haiku", "Qwen3.6 IQ3_XXS", "Gemma 4", "The next model", "One more model"))]
+
+
+def test_the_lights_of_five_contenders_stand_on_one_line_defect() -> None:
+    # The defect: with five contenders the last light of each fell on a second line. Fix: the lights share the card's width.
+    read_lights = ("() => [...document.querySelectorAll('.ln-side')].map((side) => { const lights = [...side.querySelectorAll('.ln-pip')].map((pip) => pip.getBoundingClientRect()); "
+                   "const card = side.querySelector('.ln-panel').getBoundingClientRect(); "
+                   "return {lines: new Set(lights.map((light) => Math.round(light.top))).size, share: (lights[lights.length - 1].right - lights[0].left) / card.width}; })")
+    many = [{**side, "score_of": 30} for side in FIVE_SIDES]
+    for name, side_list in (("14 lights", FIVE_SIDES), ("30 lights", many)):
+        for found in _probe([_build_job(seek=2.0, data={"sides": side_list}, expression=read_lights)])[0]:
+            harness.check(f"{name} stand on one line inside the card's width", found["lines"] == 1 and 0.7 <= found["share"] <= 1.01, str(found))
+
+
+def test_a_tall_row_stacks_the_contenders_and_every_word_is_readable_defect() -> None:
+    # The defect: a lineup was offered for wide videos only, since its columns were 160 px narrow in a tall one.
+    # Fix: in a tall video each contender is a row of its own, its picture on the left and its words on the right.
+    read_rows = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); return {name: element.className + ' ' + element.textContent, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom}; }; "
+                 "const parts = [...document.querySelectorAll('.ln-name, .ln-pips, .ln-result, .ln-note, .ln-panel, .ln-stake')].filter((part) => getComputedStyle(part).visibility !== 'hidden' && getComputedStyle(part).display !== 'none'); const boxes = parts.map(box); "
+                 "const lies = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; "
+                 "return {letters: Math.min(...parts.filter((part) => part.matches('.ln-name, .ln-result, .ln-note')).map((part) => parseFloat(getComputedStyle(part).fontSize))), "
+                 "covered: boxes.flatMap((a, at) => boxes.slice(at + 1).filter((b) => lies(a, b)).map((b) => a.name + ' / ' + b.name)), "
+                 "outside: boxes.filter((one) => one.left < 118 || one.right > 962 || one.bottom > 1502).map((one) => one.name)}; }")
+    recording = {"src": "sample:screen-recording.mp4"}
+    stake = {"stake": "Build a purchase-request app"}
+    case_list = {"two": FIVE_SIDES[:2], "three with a recording": [{**FIVE_SIDES[0], **recording}, *FIVE_SIDES[1:3]], "five": FIVE_SIDES}
+    # the badges stand straight at the end of the last animation
+    page_list = _probe([_build_job(seek=12.0, data={"sides": side_list, **stake}, expression=read_rows, resolution=(1080, 1920)) for side_list in case_list.values()])
+    for name, found in zip(case_list, page_list):
+        harness.check(f"{name}: letters of 34 px or more", found["letters"] >= 33.5, str(found["letters"]))
+        harness.check(f"{name}: nothing lies on anything", found["covered"] == [], str(found["covered"]))
+        harness.check(f"{name}: everything is inside the safe frame", found["outside"] == [], str(found["outside"]))
+
+
 def test_the_pips_light_up_to_each_score_and_the_medals_follow_the_scores() -> None:
     before, after_result, after_rank = _probe([_build_job(seek=3.9), _build_job(seek=7.9), _build_job(seek=11.9)])
     harness.check("before the result no pip is lit", before["pips"] == [0, 0, 0], str(before))

@@ -256,7 +256,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         place.removeButton.click();
       }
       const isPlainKey = !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (isPlainKey && event.key.toLowerCase() === "f" && !model.isTypingIn(event.target) && !event.target.closest("[role=dialog]")) {
+      const isTypingRefused = document.querySelector("[data-typing-refused]") !== null;      // letters typed after a double-click that opened no box are words, no shortcut
+      if (isPlainKey && event.key.toLowerCase() === "f" && !isTypingRefused && !model.isTypingIn(event.target) && !event.target.closest("[role=dialog]")) {
         event.preventDefault();
         stageKeyRef.current.toggle();
       } else if (event.key === "Escape" && stageKeyRef.current.isStageOnly && !event.target.closest("[role=dialog]")) {

@@ -13,14 +13,15 @@
   .fo-side { position: absolute; top: 200px; width: 700px; display: flex; flex-direction: column; gap: 14px; }
   .fo-side.is-left { left: 110px; align-items: flex-start; }
   .fo-side.is-right { right: 110px; align-items: flex-end; text-align: right; }
-  .fo-name { font-size: calc(92px * var(--text-scale, 1)); font-weight: 700; line-height: 1.02; color: #fff; }
-  .fo-note { font-size: calc(36px * var(--text-scale, 1)); font-weight: 600; color: rgba(255, 255, 255, 0.85); }
-  .fo-score { font-size: calc(250px * var(--text-scale, 1)); font-weight: 700; line-height: 1; color: #fff; margin-top: 10px; }
+  /* --side-ink: the ink of a side's words and bar on its half: white, or dark on a light colour */
+  .fo-name { font-size: calc(92px * var(--text-scale, 1)); font-weight: 700; line-height: 1.02; color: var(--side-ink); }
+  .fo-note { font-size: calc(36px * var(--text-scale, 1)); font-weight: 600; color: color-mix(in srgb, var(--side-ink) 85%, transparent); }
+  .fo-score { font-size: calc(250px * var(--text-scale, 1)); font-weight: 700; line-height: 1; color: var(--side-ink); margin-top: 10px; white-space: nowrap; }
   .fo-score small { font-size: 0.28em; font-weight: 600; opacity: 0.85; margin-left: 16px; }
   .fo-bar { display: flex; gap: 8px; width: 640px; }
-  .fo-seg { flex: 1; height: 38px; border-radius: 8px; background: rgba(255, 255, 255, 0.28); }
-  .fo-seg.is-on { background: #fff; }
-  .fo-result { font-size: calc(36px * var(--text-scale, 1)); font-weight: 600; color: #fff; }
+  .fo-seg { flex: 1; height: 38px; border-radius: 8px; background: color-mix(in srgb, var(--side-ink) 28%, transparent); }
+  .fo-seg.is-on { background: var(--side-ink); }
+  .fo-result { font-size: calc(36px * var(--text-scale, 1)); font-weight: 600; color: var(--side-ink); }
   .fo-banner { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); padding: 10px 40px; border-radius: 999px;
                background: var(--text); color: var(--background); font-size: calc(44px * var(--text-scale, 1)); font-weight: 700; white-space: nowrap; }
   .fo-vs { position: absolute; left: 50%; top: 470px; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%;
@@ -29,25 +30,22 @@
   .fo-stake { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); padding: 12px 36px; border-radius: 14px;
               background: var(--background); color: var(--text); border: 5px solid var(--text); font-size: calc(36px * var(--text-scale, 1));
               font-weight: 600; white-space: nowrap; max-width: 1500px; }
-  .fo-ribbon { position: absolute; top: -66px; padding: 8px 26px; background: #fff; font-size: 40px; font-weight: 700; letter-spacing: 2px; }
-  /* a tall frame (1080 x 1920): the two halves one above the other, cut by a slanted line, the VS badge on it */
-  #stage.is-tall .fo-half.is-left { left: 0; top: 0; width: 100%; height: 56%; clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%); }
-  #stage.is-tall .fo-half.is-right { left: 0; right: auto; top: auto; bottom: 0; width: 100%; height: 56%; clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%); }
-  /* the Shorts player covers the top 240 px, the bottom 420 px and 120 px of each side: every word stays inside that frame,
-     the two colours still run edge to edge */
-  #stage.is-tall .fo-side { width: 840px; gap: 4px; }
+  .fo-side.is-left .fo-ribbon { left: -20px; }
+  .fo-side.is-right .fo-ribbon { right: -20px; }
+  .fo-ribbon { position: absolute; top: -66px; padding: 8px 26px; background: var(--side-ink); font-size: 40px; font-weight: 700; letter-spacing: 2px; }
+  /* a tall frame (1080 x 1920): the two halves one above the other, cut by a slanted line, the VS badge on it. The page works out how high
+     each part stands and how large the scores are (`layOutTall`), from the room the banner and the stake leave. The winner's ribbon
+     stands beside its score. */
+  #stage.is-tall .fo-half { left: 0; right: auto; width: 100%; }
+  #stage.is-tall .fo-side { width: 840px; gap: 4px; left: 120px; right: auto; }
   #stage.is-tall .fo-score { margin-top: 0; }
-  #stage.is-tall .fo-side.is-left { left: 120px; top: 440px; }
-  #stage.is-tall .fo-side.is-right { right: 120px; top: auto; bottom: 420px; }
-  #stage.is-tall .fo-name { font-size: calc(90px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-name { font-size: calc(90px * var(--text-scale, 1)); white-space: nowrap; }
   #stage.is-tall .fo-note, #stage.is-tall .fo-result { font-size: calc(48px * var(--text-scale, 1)); }
-  /* in the tall frame the top contender's ribbon stands beside its score, never over the banner */
-  #stage.is-tall .fo-side.is-left .fo-ribbon { top: 215px !important; left: auto !important; right: 40px !important; }
-  #stage.is-tall .fo-score { font-size: calc(130px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-side.is-left .fo-ribbon { left: auto; right: 0; }
+  #stage.is-tall .fo-side.is-right .fo-ribbon { right: auto; left: 0; }
   #stage.is-tall .fo-bar { width: 700px; }
-  #stage.is-tall .fo-banner { top: 262px; }
-  #stage.is-tall .fo-vs { top: 50%; width: 170px; height: 170px; margin: -85px 0 0 -85px; font-size: 76px; border-width: 8px; }
-  #stage.is-tall .fo-stake { top: 342px; bottom: auto; font-size: calc(48px * var(--text-scale, 1)); width: max-content; max-width: 840px; white-space: normal; text-align: center; }
+  #stage.is-tall .fo-vs { width: 170px; height: 170px; margin: -85px 0 0 -85px; font-size: 76px; border-width: 8px; }
+  #stage.is-tall .fo-stake { bottom: auto; box-sizing: border-box; font-size: calc(48px * var(--text-scale, 1)); width: max-content; max-width: 840px; white-space: normal; text-align: center; }
 </style>
 </head>
 <body>
@@ -60,10 +58,59 @@
   // data: {sides: [{id, name, note?, score_of?, score?, result?, colour?}, {...}], banner?, stake?, text_size?}
   // events: show       the halves slide in from the edges, then the banner, the VS badge and the stake
   //         result     targets: side ids (none: both); the big score counts up and the bar fills, then the words appear
-  //         highlight  targets: side ids; the side grows and gets a WINNER ribbon, the other dims
+  //         highlight  targets: side ids; the side grows and gets a WINNER ribbon, the other dims; with equal scores both ribbons say TIE
   const DEFAULT_COLOURS = ["#2563eb", "#ea580c"];
-  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+  // a tall frame: the Shorts player covers the top 240 px, the bottom 420 px and 120 px of each side, so every word stands between these
+  // two heights and in the 840 px between; the two colours still run edge to edge
+  const TALL_TOP_PX = 262;
+  const TALL_BOTTOM_PX = 1500;
+  const TALL_WIDTH_PX = 840;
+  const TALL_GAP_PX = 12;                    // between the banner, the stake, a side's words and the VS badge
+  const TALL_BADGE_PX = 170;
+  const TALL_SLANT_PX = 172;                 // how much higher the line between the halves ends than it starts
+  const TALL_SCORE_PX = {most: 230, least: 90};
+  const TALL_LEAST_NAME_PX = 48;
+
+  // Lay the tall frame out: the banner and the stake at the top, then the two sides with the VS badge between them, each side the same
+  // height, and the scores as large as that height allows.
+  function layOutTall(sides, {banner, stake, vs}) {
+    let top = TALL_TOP_PX;
+    for (const element of [banner, stake].filter(Boolean)) {
+      element.style.top = `${top}px`;
+      top += element.offsetHeight + TALL_GAP_PX;
+    }
+    const sideHeight = (TALL_BOTTOM_PX - top - TALL_BADGE_PX - 2 * TALL_GAP_PX) / 2;
+    for (const {name} of sides) {
+      let nameSize = parseFloat(getComputedStyle(name).fontSize);
+      while (nameSize > TALL_LEAST_NAME_PX && name.offsetWidth > TALL_WIDTH_PX) {
+        nameSize -= 2;
+        name.style.fontSize = `${nameSize}px`;
+      }
+    }
+    let scoreSize = TALL_SCORE_PX.most;
+    const setScores = () => sides.forEach(({score}) => { score.style.fontSize = `${scoreSize}px`; });
+    setScores();
+    while (scoreSize > TALL_SCORE_PX.least && sides.some(({column}) => column.offsetHeight > sideHeight)) {
+      scoreSize -= 4;
+      setScores();
+    }
+    const middle = top + sideHeight + TALL_GAP_PX + TALL_BADGE_PX / 2;
+    vs.style.top = `${middle}px`;
+    const [upper, lower] = sides;
+    upper.column.style.top = `${top}px`;
+    lower.column.style.top = `${TALL_BOTTOM_PX - lower.column.offsetHeight}px`;
+    // the upper half reaches under the lower one, whose slanted edge is the line between them
+    Object.assign(upper.half.style, {top: "0", height: `${middle + TALL_SLANT_PX / 2}px`, clipPath: `polygon(0 0, 100% 0, 100% calc(100% - ${TALL_SLANT_PX}px), 0 100%)`});
+    Object.assign(lower.half.style, {top: `${middle - TALL_SLANT_PX / 2 - 2}px`, height: `calc(100% - ${middle - TALL_SLANT_PX / 2 - 2}px)`,
+                                     clipPath: `polygon(0 ${TALL_SLANT_PX}px, 100% 0, 100% 100%, 0 100%)`});
+    for (const {score, ribbon} of sides) {
+      ribbon.style.top = `${score.offsetTop + (score.offsetHeight - ribbon.offsetHeight) / 2}px`;
+    }
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
+    await Promise.all([600, 700].map((weight) => document.fonts.load(`${weight} 48px "Inter"`, JSON.stringify(data))));     // the tall layout measures the words
     const css = getComputedStyle(document.documentElement);
     kit.applyTextScale(data.text_size ?? "normal");
     const stage = document.getElementById("stage");
@@ -82,19 +129,20 @@
       parent.appendChild(element);
       return element;
     };
+    const isTied = data.sides[0].score !== undefined && data.sides[0].score === data.sides[1].score;
     const sides = data.sides.map((side, index) => {
       const place = index === 0 ? "is-left" : "is-right";
       const half = make(stage, "div", `fo-half ${place}`);
       const colour = side.colour ? kit.resolveColour(side.colour, fallback) : DEFAULT_COLOURS[index];
       make(half, "div", "fo-fill").style.background = colour;
       const column = make(stage, "div", `fo-side ${place}`);
+      column.style.setProperty("--side-ink", kit.findSideInk(colour));
       const name = make(column, "div", "fo-name", side.name);
       const note = side.note ? make(column, "div", "fo-note", side.note) : null;
       const scoreOf = side.score_of ?? 0;
-      const score = make(column, "div", "fo-score", scoreOf > 0 || side.score !== undefined ? "0" : "");
-      if (scoreOf > 0) {
-        make(score, "small", "", `of ${scoreOf}`);
-      }
+      const score = make(column, "div", "fo-score");
+      const number = scoreOf > 0 || side.score !== undefined ? make(score, "span", "fo-number", "0") : null;
+      const total = scoreOf > 0 ? make(score, "small", "", `of ${scoreOf}`) : null;
       const bar = make(column, "div", "fo-bar");
       const segments = Array.from({length: scoreOf}, () => make(bar, "div", "fo-seg"));
       const result = side.result ? make(column, "div", "fo-result", side.result) : null;
@@ -105,13 +153,12 @@
       if (result) {
         kit.registerText(`result:${side.id}`, result);
       }
-      [[name, "name"], [note, "note"], [score, "score"], [result, "result"]]
+      [[half, "name"], [name, "name"], [note, "note"], [number, "score"], [total, "score_of"], [result, "result"]]
         .forEach(([element, key]) => kit.markField(element, `sides.${index}`, `sides.${index}.${key}`));
-      const ribbon = make(column, "div", "fo-ribbon", "WINNER");
+      const ribbon = make(column, "div", "fo-ribbon", isTied ? "TIE" : "WINNER");
       ribbon.style.color = colour;
-      ribbon.style[index === 0 ? "left" : "right"] = "-20px";
       ribbon.style.opacity = "0";
-      return {side, half, column, score, bar, segments, result, ribbon, shown: {value: 0}};
+      return {side, half, column, name, score, number, bar, segments, result, ribbon, shown: {value: 0}};
     });
     const banner = data.banner ? make(stage, "div", "fo-banner", data.banner) : null;
     if (banner) {
@@ -123,6 +170,9 @@
     if (stake) {
       kit.registerText("stake", stake);
       kit.markField(stake, "stake", "stake");
+    }
+    if (isTall) {
+      layOutTall(sides, {banner, stake, vs});
     }
     for (const place of sides) {
       if (place.result) {
@@ -180,8 +230,8 @@
           masterTimeline.to([place.score, place.bar], {opacity: 1, duration: 0.2}, at);
           masterTimeline.to(place.shown, {value: score, duration: seconds, ease: "none", onUpdate: () => {
             const count = Math.round(place.shown.value);
-            if (place.score.firstChild) {
-              place.score.firstChild.nodeValue = String(count);
+            if (place.number) {
+              place.number.textContent = String(count);
             }
             place.segments.forEach((segment, index) => segment.classList.toggle("is-on", index < count));
           }}, at);
@@ -191,8 +241,9 @@
         }
       } else if (event.action === "highlight") {
         for (const place of sides) {
-          const isWinner = event.targets.includes(place.side.id);
-          masterTimeline.to(place.column, {scale: isWinner ? 1.05 : 0.95, opacity: isWinner ? 1 : 0.8, duration: 0.4,
+          const isWinner = isTied || event.targets.includes(place.side.id);
+          const winnerScale = isTied || isTall ? 1 : 1.05;       // a tall frame has no room beside the words to grow into
+          masterTimeline.to(place.column, {scale: isWinner ? winnerScale : isTall ? 0.92 : 0.95, opacity: isWinner ? 1 : 0.8, duration: 0.4,
                                            transformOrigin: place === sides[0] ? "left top" : "right top"}, at);
           masterTimeline.to(place.ribbon, {opacity: isWinner ? 1 : 0, duration: 0.3}, at);
         }
@@ -204,8 +255,8 @@
     if (!timeline.events.some((event) => event.action === "result")) {
       for (const place of sides) {
         const score = place.side.score ?? 0;
-        if (place.score.firstChild) {
-          place.score.firstChild.nodeValue = String(score);
+        if (place.number) {
+          place.number.textContent = String(score);
         }
         place.segments.forEach((segment, index) => segment.classList.toggle("is-on", index < score));
         if (place.result) {

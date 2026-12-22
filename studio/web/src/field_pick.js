@@ -360,10 +360,12 @@ export function joinFieldItems(data, path, targetPath, schema) {
 }
 
 // Is the path one number of a grid (a heat map's cell, "values.1.2")? It stands under its row's and its column's name, so it is typed,
-// never added, moved or taken out alone: the numbers after it would stand under the wrong names.
+// never added, moved or taken out alone: the numbers after it would stand under the wrong names. The same holds for a value that stands under
+// the name of another list's item (`follows_places`: a player's value in a row of a score screen).
 function isGridCell(schema, path) {
   const partList = splitPath(path);
-  return partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of);
+  const isUnderAnother = typeof partList[partList.length - 1] === "number" && typeof readFieldSchema(schema, partList.slice(0, -1).join(".")).follows_places === "string";
+  return isUnderAnother || (partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of));
 }
 
 // Does the thing at the path stand alone: a number of a grid, or a value an action sets (a gauge's reading)? The bar over the picture

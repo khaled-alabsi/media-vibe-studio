@@ -66,6 +66,14 @@ test("a search that finds one look shows its family once, with every look of it 
   assert.deepEqual(cards[0].memberList.map((entry) => entry.name), ["versus", "face_off", "duel_rows", "lineup", "score_screen"]);
 });
 
+test("a search for a look's own name gives a card of that name defect", () => {
+  // Defect: "score screen" gave a card "Compare", whose small button for the score screen was out of sight. Fix: the card takes the look's name.
+  const titleOf = (names, search) => listCards([{name: "", entries: names.map(entryOf)}], "", catalogue, {isSearch: true, search})[0].cards[0].title;
+  assert.equal(titleOf(["score_screen"], "score screen"), "score screen");
+  assert.equal(titleOf(["versus", "score_screen"], "compare"), "Compare");
+  assert.equal(titleOf(["versus"], ""), "Compare");
+});
+
 test("with no search the card shows the scene's own look, else the family's first", () => {
   const groups = [{name: "Ideas", entries: catalogue}];
   const pictureOf = (current) => listCards(groups, current, catalogue)[0].cards.find((card) => card.family?.name === "Compare").entry.name;

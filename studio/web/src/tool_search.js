@@ -45,6 +45,9 @@ function holdsWords(text, search) {
   return squash(text).includes(squash(search)) || (wordList.length > 0 && wordList.every((word) => lower.includes(stemOf(word))));
 }
 
+// Does a tool's own name on its card hold the searched words, apart from its everyday words and its description?
+export const isNamedBySearch = (name, search) => search.trim() !== "" && holdsWords(name, search);
+
 // a typed word of up to three letters must be a whole word of the description (or its plural): "pie" is not in "pieces"
 function describesWords(text, search) {
   const textWords = text.toLowerCase().split(/[^\p{L}\p{N}]+/u);

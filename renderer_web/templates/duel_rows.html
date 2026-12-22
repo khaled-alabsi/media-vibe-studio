@@ -7,16 +7,17 @@
 <style>
   .dr-half { position: absolute; top: 0; height: 100%; width: 50%; }
   .dr-half.is-left { left: 0; } .dr-half.is-right { right: 0; }
-  .dr-name { position: absolute; top: 36px; font-size: calc(70px * var(--text-scale, 1)); font-weight: 700; color: #fff; white-space: nowrap; }
+  /* --side-ink: the ink of a side's words and bars on its half: white, or dark on a light colour */
+  .dr-name { position: absolute; top: 36px; font-size: calc(70px * var(--text-scale, 1)); font-weight: 700; color: var(--side-ink, #fff); white-space: nowrap; }
   .dr-name.is-left { left: 80px; } .dr-name.is-right { right: 80px; }
   .dr-label { position: absolute; left: 50%; padding: 4px 26px; border-radius: 999px; background: #fff;
               color: #0f172a; font-weight: 700; white-space: nowrap; z-index: 2; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
-  .dr-bar { position: absolute; background: #fff; border-radius: 10px; transform-origin: center; }
-  .dr-text { position: absolute; color: #fff; font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
-  .dr-tile { position: absolute; border-radius: 10px; border: 6px solid #fff; background: transparent; box-sizing: border-box; overflow: hidden; }
-  .dr-tile i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
-  .dr-mark { position: absolute; transform: translate(-50%, -50%); color: #fff; font-weight: 700; }
-.dr-pill { position: absolute; padding: 6px 34px; border-radius: 999px; color: #fff; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
+  .dr-bar { position: absolute; background: var(--side-ink, #fff); border-radius: 10px; transform-origin: center; }
+  .dr-text { position: absolute; color: var(--side-ink, #fff); font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
+  .dr-tile { position: absolute; border-radius: 10px; border: 6px solid var(--side-ink, #fff); background: transparent; box-sizing: border-box; overflow: hidden; }
+  .dr-tile i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--side-ink, #fff); }
+  .dr-mark { position: absolute; transform: translate(-50%, -50%); color: var(--side-ink, #fff); font-weight: 700; }
+  .dr-pill { position: absolute; padding: 6px 34px; border-radius: 999px; color: var(--side-ink, #fff); font-weight: 700; white-space: nowrap; box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
   .dr-rowname { position: absolute; left: 80px; color: var(--text); font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
   .dr-solid { position: absolute; border-radius: 10px; box-shadow: 0 5px 0 rgba(0,0,0,0.18); transform-origin: left center; }
   .dr-plaintext { position: absolute; color: var(--text); font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
@@ -55,8 +56,10 @@
     }
     kit.registerText("name:left", names[0]);
     kit.registerText("name:right", names[1]);
-    kit.markField(names[0], "left.name", "left.name");
-    kit.markField(names[1], "right.name", "right.name");
+    // a click on a contender's name or on an empty place of its half picks the contender
+    [names, halves].flat().forEach((element, index) => kit.markField(element, `${index % 2 === 0 ? "left" : "right"}.name`, `${index % 2 === 0 ? "left" : "right"}.name`));
+    const inkList = colours.map((colour) => kit.findSideInk(colour));
+    names.forEach((name, index) => name.style.setProperty("--side-ink", inkList[index]));
     // a row's name, its bar and its words pick the row; a side's words are typed over where that side has words of its own
     const markRow = (element, index, key) => kit.markField(element, `rows.${index}`, `rows.${index}.${key}`);
     const count = data.rows.length;
@@ -88,6 +91,10 @@
       biggestByUnit.set(unit, Math.max(biggestByUnit.get(unit) || 0, row.left_value || 0, row.right_value || 0));
     }
     const biggestOf = (row) => biggestByUnit.get(unitOf(row)) || 1;
+    const SHORTEST_BAR_PX = 6;
+    // every bar, for a pull of its end in the studio: {index, side, value, text, room (its length at the scale's biggest number), draw(length)}
+    const pullList = [];
+    const drawBar = (pull, value) => pull.draw(Math.max(SHORTEST_BAR_PX, pull.room * value / pull.biggest));
     const plainRows = () => data.rows.map((row, index) => {
       const y = top + pitch * index + pitch / 2;
       const label = make("dr-rowname", "div", row.label);
@@ -105,12 +112,17 @@
         const state = row[`${side}_state`];
         const yy = value !== undefined ? y + (sideIndex === 0 ? -barH * 0.6 : barH * 0.6) : y;
         if (value !== undefined) {
-          const length = Math.max(6, room * value / biggestOf(row));
           const bar = make("dr-solid");
           bar.style.background = colours[sideIndex]; bar.style.height = `${barH}px`; bar.style.top = `${yy - barH / 2}px`;
-          bar.style.left = `${startX}px`; bar.style.width = `${length}px`;
+          bar.style.left = `${startX}px`;
           const words = make("dr-plaintext", "div", text || String(value));
-          words.style.top = `${yy}px`; words.style.left = `${startX + length + 14}px`; words.style.fontSize = `${Math.min(38, barH * 0.9)}px`;
+          words.style.top = `${yy}px`; words.style.fontSize = `${Math.min(38, barH * 0.9)}px`;
+          const pull = {index, side, value, text, bar, words, sign: 1, room, biggest: biggestOf(row), draw: (length) => {
+            bar.style.width = `${length}px`;
+            words.style.left = `${startX + length + 14}px`;
+          }};
+          pullList.push(pull);
+          drawBar(pull, value);
           [bar, words].forEach((element) => markRow(element, index, text ? `${side}_text` : `${side}_value`));
           parts.push({bar, words, side});
         } else if (state) {
@@ -155,15 +167,20 @@
         const barH = Math.min(70, pitch * (isStacked ? 0.42 : 0.62));
         if (value !== undefined) {
           const start = isStacked ? 8 : nameHalf + 14;
-          const length = Math.max(6, room * value / biggestOf(row));
           const bar = make("dr-bar");
-          bar.style.height = `${barH}px`; bar.style.top = `${y - barH / 2}px`; bar.style.width = `${length}px`;
-          bar.style.left = sign < 0 ? `${W / 2 - start - length}px` : `${W / 2 + start}px`;
+          bar.style.height = `${barH}px`; bar.style.top = `${y - barH / 2}px`;
           bar.style.transformOrigin = sign < 0 ? "right center" : "left center";
           const words = make("dr-text", "div", text || String(value));
           words.style.top = `${y}px`; words.style.fontSize = `${Math.min(40, pitch * (isStacked ? 0.4 : 0.55))}px`;
           if (isStacked) { words.style.lineHeight = "1.15"; }
-          if (sign < 0) { words.style.right = `${W - (W / 2 - start - length) + 14}px`; } else { words.style.left = `${W / 2 + start + length + 14}px`; }
+          const pull = {index, side, value, text, bar, words, sign, room, biggest: biggestOf(row), draw: (length) => {
+            bar.style.width = `${length}px`;
+            bar.style.left = sign < 0 ? `${W / 2 - start - length}px` : `${W / 2 + start}px`;
+            words.style[sign < 0 ? "right" : "left"] = `${W / 2 + start + length + 14}px`;
+          }};
+          pullList.push(pull);
+          drawBar(pull, value);
+          [bar, words].forEach((element) => element.style.setProperty("--side-ink", inkList[sign < 0 ? 0 : 1]));
           [bar, words].forEach((element) => markRow(element, index, text ? `${side}_text` : `${side}_value`));
           parts.push({bar, words, side});
         } else if (state) {
@@ -175,6 +192,7 @@
           if (state === "partly") { const fill = document.createElement("i"); fill.style.width = "50%"; tile.appendChild(fill); }
           const mark = make("dr-mark", "div", state === "broken" ? "X" : "");
           mark.style.left = `${W / 2 + sign * (nameHalf + 30 + size * 1.1)}px`; mark.style.top = `${y}px`; mark.style.fontSize = `${size * 0.8}px`;
+          [tile, mark].forEach((element) => element.style.setProperty("--side-ink", inkList[sign < 0 ? 0 : 1]));
           parts.push({tile, mark, side});
         }
       });
@@ -182,6 +200,38 @@
       });
     };
     const rows = isPlain ? plainRows() : splitRows();
+
+    // In the studio a bar pulled outward or inward ends where it is let go: its number changes, and the number inside its words with it
+    // ("6 of 14" becomes "9 of 14", never more than the 14). Pulled up or down, the row goes to the place of another one, as in every list.
+    const GRIP_PX = 40;                              // a bar of 0 is a sliver: it is grabbed from this far
+    const findTotal = (text) => Number(/^\s*[\d.]+\s*(?:of|\/)\s*(\d+(?:\.\d+)?)/.exec(text || "")?.[1] ?? Infinity);
+    const sayPulled = (pull, value) => (pull.text ? pull.text.replace(/\d[\d,]*(?:\.\d+)?/, String(value)) : String(value));
+    kit.setDragFilter(/^rows\.\d+$/);
+    kit.onDrag((field, move) => {
+      const start = {x: move.x - move.dx, y: move.y - move.dy};
+      const zoom = kit.readLastFit().zoom || 1;
+      const pull = pullList.filter(({index}) => field === `rows.${index}`).find(({bar, sign, value, room, biggest}) => {
+        const box = bar.getBoundingClientRect();
+        const length = Math.max(GRIP_PX, room * value / biggest * zoom);      // as the data says: the bar is drawn shorter while it is pulled in
+        const outward = sign > 0 ? start.x - box.left : box.right - start.x;
+        return start.y >= box.top && start.y <= box.bottom && outward >= 0 && outward <= length;
+      });
+      if (!pull || Math.abs(move.dx) <= Math.abs(move.dy)) {
+        return null;
+      }
+      const step = kit.findPullStep(pull.biggest, pullList.filter(({biggest}) => biggest === pull.biggest).map(({value}) => value));
+      const wanted = pull.value + move.dx * pull.sign / zoom * pull.biggest / pull.room;
+      const value = kit.roundToStep(Math.min(findTotal(pull.text), Math.max(0, wanted)), step);
+
+      return {[`rows.${pull.index}.${pull.side}_value`]: value, ...(pull.text ? {[`rows.${pull.index}.${pull.side}_text`]: sayPulled(pull, value)} : {})};
+    }, (field, values) => {
+      pullList.filter(({index}) => field === `rows.${index}`).forEach((pull) => {
+        const value = values?.[`rows.${pull.index}.${pull.side}_value`] ?? pull.value;
+        drawBar(pull, value);
+        pull.words.textContent = value === pull.value ? pull.text || String(value) : sayPulled(pull, value);
+      });
+      return values !== null;
+    });
     const showEvent = timeline.events.find((event) => event.action === "show");
     const hidden = [];
     for (const place of rows) {

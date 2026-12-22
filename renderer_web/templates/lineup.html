@@ -58,6 +58,16 @@
   #stage.ln-full .ln-panel.is-whole > video { object-fit: contain; position: relative; }
   #stage.ln-full .ln-chips { display: none; }
   #stage.ln-full .ln-over-label { z-index: 5; }
+  /* a tall frame with all sides at once: each contender is a row, its picture on the left, its words on the right of it */
+  #stage.ln-tall-row .ln-side { display: grid; grid-template-columns: var(--ln-picture-width) minmax(0, 1fr); grid-auto-rows: min-content;
+                                align-content: center; justify-items: start; column-gap: 28px; row-gap: 6px; }
+  #stage.ln-tall-row .ln-panel { position: absolute; left: 0; top: 0; width: var(--ln-picture-width); height: 100%; }
+  #stage.ln-tall-row .ln-name, #stage.ln-tall-row .ln-score, #stage.ln-tall-row .ln-pips, #stage.ln-tall-row .ln-result, #stage.ln-tall-row .ln-note { grid-column: 2; }
+  #stage.ln-tall-row .ln-name { min-height: 0; line-height: 1.1; text-align: left; justify-content: flex-start; }
+  #stage.ln-tall-row .ln-note { text-align: left; line-height: 1.15; }
+  #stage.ln-tall-row .ln-result { padding: 5px 20px 5px 6px; line-height: 1.15; }
+  #stage.ln-tall-row .ln-result-sign { width: 1.2em; height: 1.2em; }
+  #stage.ln-tall-row .ln-stake { white-space: normal; font-size: calc(44px * var(--text-scale, 1)); }
   /* the arcade look: 8-bit letters, square boards with hard shadows, health bars and faint scanlines */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.ln-arcade .ln-name, #stage.ln-arcade .ln-note, #stage.ln-arcade .ln-score, #stage.ln-arcade .ln-result,
@@ -151,15 +161,18 @@
     color: var(--result-colour);
     font-variant-numeric: tabular-nums;
   }
+  /* one line of lights, at most as wide as the card: with many of them each light gets narrower, never a second line */
   .ln-pips {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 5px;
+    gap: var(--ln-pip-gap, 5px);
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .ln-pip {
-    flex: 0 0 auto;
-    width: calc(var(--ln-pip-size, 26px) * var(--text-scale, 1));
+    flex: 0 1 auto;
+    min-width: 0;
+    width: calc(var(--ln-pip-size, 26px) * var(--text-scale, 1) * 1.35);
     height: calc(var(--ln-pip-size, 26px) * var(--text-scale, 1) * 0.7);
     border-radius: 6px;
     border: 3px solid color-mix(in srgb, var(--result-colour) 45%, transparent);
@@ -305,6 +318,13 @@
   const SPARKLE_REACH_PX = 110;            // how far the first of them flies from the stamp's middle
   const SIZE_BY_COUNT = {2: {name: 56, note: 32, result: 32, pip: 30}, 3: {name: 48, note: 30, result: 30, pip: 26}, 4: {name: 40, note: 29, result: 29, pip: 22},
                          5: {name: 34, note: 29, result: 29, pip: 18}};
+  // a tall frame stacks the sides: the letters, and the width of the picture on the left of each row
+  const TALL_SIZE_BY_COUNT = {2: {name: 60, note: 42, result: 42, pip: 34, picture: 380}, 3: {name: 54, note: 40, result: 40, pip: 30, picture: 340},
+                              4: {name: 46, note: 36, result: 36, pip: 26, picture: 280}, 5: {name: 42, note: 34, result: 34, pip: 22, picture: 230}};
+  const TALL_ROW_GAP_PX = 18;
+  const TALL_RECORDING_WIDTH_PX = 430;       // a row with a recording gives it more of the width, in every row, so the words line up
+  const PIP_GAP_PX = 5;
+  const MANY_PIPS = 16;                      // from this many lights on the gap between them is 2 px, so each keeps a body
 
   const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -414,10 +434,16 @@
     stage.classList.toggle("ln-parade", isParade);
     stage.classList.toggle("ln-slideshow", isSlideshow);
     // a row whose sides play recordings: the pips and the badge lie on each picture, so the pictures take the height
-    const isFilmRow = !isParade && data.sides.some((side) => Boolean(side.src));
+    const isTallRow = !isParade && kit.contentArea().isTall;
+    stage.classList.toggle("ln-tall-row", isTallRow);
+    const hasRecording = data.sides.some((side) => Boolean(side.src));
+    const isFilmRow = !isParade && !isTallRow && hasRecording;
     stage.classList.toggle("ln-film-row", isFilmRow);
     const isOverlaid = isParade || isFilmRow;
-    const sizes = isParade ? PARADE_SIZES : SIZE_BY_COUNT[count];
+    const sizes = isParade ? PARADE_SIZES : isTallRow ? TALL_SIZE_BY_COUNT[count] : SIZE_BY_COUNT[count];
+    const pictureWidth = isTallRow && hasRecording ? Math.max(sizes.picture, count > 3 ? 320 : TALL_RECORDING_WIDTH_PX) : sizes.picture;
+    stage.style.setProperty("--ln-picture-width", `${pictureWidth}px`);
+    stage.style.setProperty("--ln-pip-gap", `${Math.max(...data.sides.map((side) => side.score_of ?? 0)) > MANY_PIPS ? 2 : PIP_GAP_PX}px`);
     stage.style.setProperty("--ln-name-size", `${sizes.name}px`);
     stage.style.setProperty("--ln-note-size", `${sizes.note}px`);
     stage.style.setProperty("--ln-result-size", `${sizes.result}px`);
@@ -438,8 +464,9 @@
     const originLeft = isFull ? 0 : content.left;          // where a side's box starts; a fullscreen side starts at the frame's corner
     const originTop = isFull ? 0 : content.top;
     const height = isFull ? frameHeight : content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0) - chipRoom;
-    const gap = isParade ? 0 : width * GAP_SHARE;
-    const columnWidth = isFull ? frameWidth : (isParade ? width : (width - gap * (count - 1)) / count);
+    const gap = isParade ? 0 : isTallRow ? TALL_ROW_GAP_PX : width * GAP_SHARE;
+    const columnWidth = isFull ? frameWidth : (isParade || isTallRow ? width : (width - gap * (count - 1)) / count);
+    const rowHeight = isTallRow ? (height - gap * (count - 1)) / count : height;
 
     // the rank of each side by its score, the best first; sides with the same score share a rank
     // (a side with no score gets no medal)
@@ -451,8 +478,8 @@
       element.className = "ln-side";
       element.dataset.side = side.id;
       element.style.setProperty("--side-colour", SIDE_COLOURS[index]);
-      Object.assign(element.style, {left: `${isFull ? 0 : content.left + (isParade ? 0 : index * (columnWidth + gap))}px`, top: `${originTop}px`,
-                                    width: `${columnWidth}px`, height: `${height}px`});
+      Object.assign(element.style, {left: `${isFull ? 0 : content.left + (isParade || isTallRow ? 0 : index * (columnWidth + gap))}px`,
+                                    top: `${originTop + (isTallRow ? index * (rowHeight + gap) : 0)}px`, width: `${columnWidth}px`, height: `${rowHeight}px`});
       // a good result is the look's green (the accent is the same red as the cross in some looks), a bad one its red
       const isGood = (side.result_kind ?? "good") === "good";
       const resultColour = isGood ? "var(--stroke-success, var(--accent))" : "var(--cross-out)";
@@ -568,8 +595,9 @@
       stage.appendChild(element);
       kit.registerText(`${side.id}-name`, name);
       // a click on a side's name, note, score or result picks that side, and a click on its card picks it too
-      [[element, "name"], [name, "name"], [element.querySelector(".ln-note"), "note"], [scoreNumber, "score"], [result, "result"]]
+      [[element, "name"], [name, "name"], [video ? panel : null, "src"], [element.querySelector(".ln-note"), "note"], [scoreNumber, "score"], [result, "result"]]
         .forEach(([part, key]) => kit.markField(part, `sides.${index}`, `sides.${index}.${key}`));
+      kit.markField(panel.querySelector(".ln-mark"), `sides.${index}`, `sides.${index}.name`, true);
       // the name under this side's small square in the overview at the end of a parade
       const overviewLabel = document.createElement("div");
       overviewLabel.className = "ln-over-label";
@@ -630,9 +658,12 @@
         ? {width: room.width, height: room.width / shape}
         : {width: room.height * shape, height: room.height};
       Object.assign(item.panel.style, {flex: "none", width: `${size.width}px`, height: `${size.height}px`});
+      if (isTallRow) {       // in the middle of its place beside the words
+        Object.assign(item.panel.style, {left: `${(room.width - size.width) / 2}px`, top: `${(room.height - size.height) / 2}px`});
+      }
     }
     // a card beside recordings takes the size of the smallest recording, so every column's picture, pips and badge line up
-    if (videoList.length) {
+    if (videoList.length && !isTallRow) {
       const sizeList = videoList.map((item) => ({width: item.panel.offsetWidth, height: item.panel.offsetHeight}));
       const smallest = sizeList.reduce((first, second) => (first.height <= second.height ? first : second));
       for (const item of sideList.filter((candidate) => !candidate.video)) {

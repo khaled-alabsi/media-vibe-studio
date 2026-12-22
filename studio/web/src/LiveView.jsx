@@ -487,6 +487,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const target = findTypingTarget(panel, pageDocument, point.left, point.top, scale);
     setTyping(target && target.box ? target : null);
     setTypeNote(target?.note || "");
+    if (target?.note) {      // what is typed next would land in the box the first click put the cursor in
+      document.activeElement?.blur();
+    }
   };
 
   // 6c. The thing picked on the board is marked by a box round every piece of it the page has drawn (round all of them while none is drawn
@@ -1203,7 +1206,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       {pageNoteList.length > 0 && !pageProblem && loadedKey === pageKey && (
         <Text className="stage-line" size="sm" role="status" data-testid="page-note">{pageNoteList.join(" ")}</Text>
       )}
-      <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
+      <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite" data-typing-refused={typeNote ? "yes" : undefined}>
         {drawTool
           ? ({line: "Drag across the board to draw a straight line. Escape stops.", pen: "Drag across the board to draw. Escape stops.",
               arrow: drawNote || "Drag from one word, formula or diagram to another to draw an arrow. Escape stops."}[drawTool])

@@ -495,7 +495,7 @@ Use for: two contenders set against each other on one split screen, each half in
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":20},"note":{"type":"string","maxLength":32},"score":{"type":"integer","minimum":0,"maximum":30},"score_of":{"type":"integer","minimum":1,"maximum":30},"result":{"type":"string","maxLength":28},"colour":{"type":"string","maxLength":9,"pattern":"^(primary|success|danger|warning|#[0-9a-fA-F]{6})$"}}}},"banner":{"type":"string","maxLength":28},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","maxLength":9,"pattern":"^(primary|success|danger|warning|#[0-9a-fA-F]{6})$"},"note":{"type":"string","maxLength":32},"score":{"type":"integer","minimum":0,"maximum":30},"score_of":{"type":"integer","minimum":1,"maximum":30},"result":{"type":"string","maxLength":28}}}},"banner":{"type":"string","maxLength":28},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
@@ -503,10 +503,10 @@ Ids:
 
 Actions:
 - `show` (targets: none): the two halves slide in from the left and the right edge, then the banner and the VS badge pop up and the stake comes in; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
-- `stake` (targets: none): the line at the bottom pops up at this animation; a scene with no stake event shows it with the show
+- `stake` (targets: none): the line with what both faced pops up at this animation; a scene with no stake event shows it with the show
 - `banner` (targets: none): the banner pops up in the middle at this animation; a scene with no banner event shows it with the show
 - `result` (targets: side ids; none for both): each named side's big score counts up from 0 to its score while its bar fills segment by segment, then its words appear under the bar Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
-- `highlight` (targets: one side id): the named side grows a little and gets a WINNER ribbon, the other side dims; a side lit before goes back
+- `highlight` (targets: one side id): the named side grows a little and gets a WINNER ribbon, the other side dims; with equal scores both ribbons say TIE and nobody dims; a side lit before goes back
 
 ```json
 {"template":"face_off","header":"Face off","web_data":{"sides":[{"id":"big","name":"Qwen3.8 27B","note":"On my PC","score_of":14,"score":13,"result":"requirements work"},{"id":"small","name":"Inkling 2 Mini","note":"On my PC","score_of":14,"score":6,"result":"requirements work"}],"banner":"After the repair prompt","stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"result"}]},{"animation":3,"events":[{"action":"highlight","targets":["big"]}]}]}

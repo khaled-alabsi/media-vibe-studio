@@ -562,14 +562,14 @@
     kit.setDragFilter(/^cases\.\d+$/);
     kit.onDrag((field, move) => {
       const start = {x: move.x - move.dx, y: move.y - move.dy};
-      const pull = pullList.filter(({caseIndex}) => field === `cases.${caseIndex}`).find(({bar}) => {
-        const box = bar.getBoundingClientRect();
-        return start.y >= box.top && start.y <= box.bottom && start.x >= box.left && start.x <= Math.max(box.right, box.left + SHORT_BAR_GRIP_PX);
+      const zoom = kit.readLastFit().zoom || 1;
+      const pull = pullList.filter(({caseIndex}) => field === `cases.${caseIndex}`).find(({bar, width}) => {
+        const box = bar.getBoundingClientRect();         // its length is read from the data: the bar is drawn shorter while it is pulled in
+        return start.y >= box.top && start.y <= box.bottom && start.x >= box.left && start.x <= box.left + Math.max(width * zoom, SHORT_BAR_GRIP_PX);
       });
       if (!pull || Math.abs(move.dx) <= Math.abs(move.dy)) {
         return null;
       }
-      const zoom = kit.readLastFit().zoom || 1;
       const measureValueList = cases.flatMap((item) => [item.values[pull.seriesIndex]].flat());
       const step = kit.findPullStep(scaleMaxOf[pull.seriesIndex], measureValueList);
       const wanted = highOf(pull.value) + move.dx / zoom / pxPerUnitList[pull.seriesIndex];
