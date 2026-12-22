@@ -18,7 +18,8 @@
   "actions": {
     "show": {"targets": "stage ids, or none for every stage clockwise from the top", "does": "each named stage appears with the arrow leading into it",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.35},
-                              "step": {"title": "Gap between the stages", "type": "number", "minimum": 0, "maximum": 2, "default": 0.35}}},
+                              "step": {"title": "Gap between the stages", "type": "number", "minimum": 0, "maximum": 2, "default": 0.35}},
+             "silent_seconds": {"rest": 0.5, "each": 0.35, "each_of": "stages"}},
     "highlight": {"targets": "stage ids", "does": "lights the named stages; the ones lit before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
     "start": {"targets": "[stage id]", "target_slots": [{"title": "Stage", "ids": "stage"}], "does": "the token appears on that stage and lights it", "max_targets": 1,

@@ -51,6 +51,7 @@
   "actions": {
     "run": {
       "hint": "The strip runs and stops on one sketch",
+      "silent_seconds": {"rest": 1},
       "targets": "one sketch id",
       "target_ids": "sketch",
       "does": "a film strip of the sketches in a loop fills the middle of the frame and moves up at a pace the eye can follow (about two sketches a second, so a longer run passes more sketches, never faster), slowing to stop with the named sketch in the middle; it stays until the scene ends",

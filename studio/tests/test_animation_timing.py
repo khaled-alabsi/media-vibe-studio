@@ -42,6 +42,22 @@ def test_a_silent_animation_lasts_its_own_seconds_in_the_scene_timing_defect():
     assert export_service._build_scene_seconds(scene=scene) == timing["duration"], "the export's length reads the same seconds"
 
 
+def test_an_animation_with_no_words_lasts_until_its_actions_have_ended_defect():
+    # Defect: each wordless animation held 2 s, so a memorial ended before the name came and a belt before its first item.
+    # Fix: the tool's contract says what an action needs (`silent_seconds`); own seconds and words win over it, and a tool without it keeps 2 s.
+    belt = {"id": "s1", "template": "conveyor", "data": {"stations": [{"id": "a", "seconds": 0.6}, {"id": "b", "seconds": 1.8}]},
+            "animations": [{"words": "", "events": [{"action": "start"}]}, {"words": "", "events": [{"action": "highlight", "targets": ["a"]}]},
+                           {"words": "", "seconds": 3, "events": [{"action": "start"}]}]}
+    ring = {"id": "s2", "template": "cycle", "data": {"stages": [{"id": str(number)} for number in range(8)]},
+            "animations": [{"words": "", "events": [{"action": "show"}]}, {"words": "", "events": [{"action": "show", "targets": ["1"], "seconds": 2}]}]}
+    plain = {"id": "s3", "template": "no_such_tool", "data": {}, "animations": [{"words": "", "events": [{"action": "show"}]}]}
+
+    length_list = [[round(animation["end"] - animation["start"], 3) for animation in animation_timing_service.estimate_timing_for_scene(scene=scene)["animations"]]
+                   for scene in (belt, ring, plain)]
+
+    assert length_list == [[7.0, 2.0, 3.0], [3.65, 2.85], [2.0]]
+
+
 def test_the_page_copy_of_the_pace_numbers_matches_the_server():
     page_source = (repo_paths.WEB_DIR / "src" / "project_model.js").read_text(encoding="utf-8")
 

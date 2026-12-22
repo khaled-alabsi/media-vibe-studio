@@ -46,26 +46,55 @@ export function changeAnimationTake(animation, value) {
   return isTake(take) ? {...animation, take} : animation;
 }
 
-// Give me how long an animation with no words holds: its own `seconds` kept between 0.5 and 15, or 2 s when it has none.
-export function findSilentSeconds(animation) {
-  if (!hasOwnSeconds(animation)) {
-    return EMPTY_ANIMATION_SECONDS;
+// The actions of every tool by the tool's name, kept once the catalogue is loaded, so a scene's length can be read from the scene alone.
+let actionsByTool = {};
+export function keepToolActions(templateList) {
+  actionsByTool = Object.fromEntries((templateList || []).map((entry) => [entry.name, entry.actions || {}]));
+}
+
+// Give me how long one action needs to end, as its contract says (`silent_seconds`), 0 when it says nothing. Copy of `_find_action_seconds` in
+// studio/server/animation_timing_service.py, which says what each part of the rule means.
+export function findNeededSeconds(event, action, data) {
+  const rule = action?.silent_seconds;
+  if (!isRecord(rule)) {
+    return 0;
   }
-  return Math.min(MAX_SILENT_SECONDS, Math.max(MIN_SILENT_SECONDS, animation.seconds));
+  const own = event.seconds ?? action.event_fields?.seconds?.default ?? 0;
+  let needed = (rule.rest ?? 0) + (typeof own === "number" ? own : 0);
+  if (rule.each !== undefined) {
+    const thingList = event.targets?.length ? event.targets : data?.[rule.each_of] || [];
+    needed += rule.each * thingList.length;
+  }
+  if (rule.sum_of !== undefined) {
+    const [listKey, numberKey] = rule.sum_of.split("[].");
+    needed += (data?.[listKey] || []).reduce((sum, item) => sum + (typeof item?.[numberKey] === "number" ? item[numberKey] : 0), 0);
+  }
+  return needed;
+}
+
+// Give me how long an animation with no words holds: its own `seconds` kept between 0.5 and 15, or, when it has none, as long as the actions
+// of its `scene`'s tool need to end, 2 s at least.
+export function findSilentSeconds(animation, scene) {
+  if (hasOwnSeconds(animation)) {
+    return Math.min(MAX_SILENT_SECONDS, Math.max(MIN_SILENT_SECONDS, animation.seconds));
+  }
+  const actions = actionsByTool[scene?.template] || {};
+  const neededList = (animation.events || []).map((event) => findNeededSeconds(event, actions[event.action], scene?.data));
+  return Math.min(MAX_SILENT_SECONDS, Math.max(EMPTY_ANIMATION_SECONDS, ...neededList));
 }
 
 // Give me an animation's spoken seconds, at the pace the voice speaks; a mood tag in its words is not spoken, so it is not counted.
-// An animation with no words lasts its own `seconds`, or 2 s.
-export function estimateAnimationSeconds(animation) {
+// An animation with no words lasts as findSilentSeconds says.
+export function estimateAnimationSeconds(animation, scene) {
   const wordCount = countWords(stripMoodTags(animation.words));
-  return wordCount ? wordCount / WORDS_PER_SECOND : findSilentSeconds(animation);
+  return wordCount ? wordCount / WORDS_PER_SECOND : findSilentSeconds(animation, scene);
 }
 
 // Give me a scene's length in seconds: its animations and the pause after each.
 export function estimateSceneSeconds(scene) {
   let seconds = 0;
   for (const animation of scene.animations) {
-    seconds += estimateAnimationSeconds(animation) + ANIMATION_GAP_SECONDS;
+    seconds += estimateAnimationSeconds(animation, scene) +ANIMATION_GAP_SECONDS;
   }
   return scene.animations.length ? seconds : EMPTY_ANIMATION_SECONDS;
 }

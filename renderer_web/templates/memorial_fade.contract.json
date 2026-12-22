@@ -47,6 +47,7 @@
   "actions": {
     "remember": {
       "hint": "The photo loses its colour, its lower part pales into paper, and the name and years rise",
+      "silent_seconds": {"rest": 1.6},
       "targets": "none",
       "does": "the colour photo that fills the frame drains to black and white while the camera draws back a little; light paper of the photo's own tone rises softly over its lower part; then the name, a thin line, the years and the place rise in on the paper one after the other, and stay to the scene's end. Put it on the words of the death; before it the photo fills the frame in colour, still",
       "event_fields": {"seconds": {"title": "How long the colour and the paper take", "type": "number", "minimum": 1.2, "maximum": 5, "default": 3.2}}

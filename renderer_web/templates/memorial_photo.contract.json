@@ -47,6 +47,7 @@
   "actions": {
     "remember": {
       "hint": "The photo turns into a black and white portrait and the name and years rise",
+      "silent_seconds": {"rest": 1.6},
       "targets": "none",
       "does": "the colour photo that fills the frame around the face drains to black and white and draws back into a framed print of the head and shoulders on a dark wall; then the name, a thin line, the years and the place rise in under it one after the other, and stay to the scene's end. Put it on the words of the death; before it the photo fills the frame around the face, still",
       "event_fields": {

@@ -1019,6 +1019,7 @@ export function App() {
       const loaded = await api.loadCatalogue();
       setThumbnailsAvailable(loaded.thumbnails === true);
       // a tool whose parts refer to a definition (the tree's node below a node) is laid out where each part stands, at every depth
+      model.keepToolActions(loaded.templates);      // a scene's length reads from them how long each action needs
       setCatalogue({...loaded, templates: loaded.templates.map((entry) => ({...entry, dataSchema: expandSchemaRefs(entry.dataSchema)}))});
       if (readAddressFolder()) {
         setProject(await api.loadProject(readAddressFolder()));

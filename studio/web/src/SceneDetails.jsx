@@ -523,7 +523,7 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
     <div className={isSelected ? "animation selected" : "animation"} onFocus={onSelect}>
       <div className="animation-head">
         <strong>Animation {animationIndex + 1}</strong>
-        <Text size="sm" c="dimmed">{estimateAnimationSeconds(animation).toFixed(1)} s{animation.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
+        <Text size="sm" c="dimmed">{estimateAnimationSeconds(animation, scene).toFixed(1)} s{animation.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
         {isAnnouncer ? (
           <NativeSelect className="mood-select" value={line.kind} aria-label={`Kind of line of animation ${animationIndex + 1}`}
                         name={`animation-${animationIndex + 1}-kind`} data={[{value: "", label: "Choose a kind of line"}, ...kindChoices]}
@@ -550,7 +550,7 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
                      description="Such as a clip that plays with its own sound between two spoken lines"
                      aria-label={`Seconds of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-seconds`}
                      min={MIN_SILENT_SECONDS} max={MAX_SILENT_SECONDS} step={0.1} decimalScale={1} clampBehavior="blur"
-                     value={findSilentSeconds(animation)}
+                     value={findSilentSeconds(animation, scene)}
                      onChange={(value) => (typeof value === "number" ? onChange({...animation, seconds: value}) : null)} />
       )}
       {!isAnnouncer && (

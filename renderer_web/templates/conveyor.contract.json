@@ -20,7 +20,8 @@
   },
   "ids": {"station": "stations[].id"},
   "actions": {
-    "start": {"targets": "none", "does": "items start arriving at the belt's left end"},
+    "start": {"targets": "none", "does": "items start arriving at the belt's left end",
+              "silent_seconds": {"rest": 4.6, "sum_of": "stations[].seconds"}},
     "highlight": {"targets": "station ids", "does": "the named stations glow (the bottleneck); the ones lit before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
   },

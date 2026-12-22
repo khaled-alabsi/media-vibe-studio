@@ -321,7 +321,7 @@ def speak_scene(scene: dict,
                         check = sentence_check
             samples = np.concatenate(sentence_samples_list)
         else:
-            silent_seconds = animation_timing_service.find_silent_seconds(animation=animation)
+            silent_seconds = animation_timing_service.find_silent_seconds(animation=animation, scene=scene)
             samples = np.zeros(int(round(silent_seconds * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
         seconds = len(samples) / OUTPUT_SAMPLE_RATE
         # the animation's start and end are where the words are really heard: the quiet before the first word and after

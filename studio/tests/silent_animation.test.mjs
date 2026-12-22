@@ -40,6 +40,25 @@ test("the own length of a silent animation stays between half a second and fifte
   assert.equal(model.estimateAnimationSeconds({words: "", seconds: "x"}), model.EMPTY_ANIMATION_SECONDS);
 });
 
+test("an animation with no words lasts until its actions have ended defect", () => {
+  // Defect: each wordless animation held 2 s, so a memorial ended before the name came and a belt before its first item.
+  // Fix: the tool's contract says what an action needs (`silent_seconds`), and the animation holds that long, 2 s at least and 15 s at most.
+  model.keepToolActions([{name: "belt", actions: {start: {silent_seconds: {rest: 4.6, sum_of: "stations[].seconds"}}, glow: {}}},
+                         {name: "ring", actions: {show: {event_fields: {seconds: {default: 0.35}}, silent_seconds: {rest: 0.5, each: 0.35, each_of: "stages"}}}}]);
+  const lastingOf = (template, data, event, own = {}) => model.estimateAnimationSeconds({words: "", events: [event], ...own}, {template, data});
+  const near = (value, wanted) => assert.ok(Math.abs(value - wanted) < 1e-9, `${value}, wanted ${wanted}`);
+  const belt = {stations: [{seconds: 0.6}, {seconds: 1.8}]};
+  near(lastingOf("belt", belt, {action: "start"}), 7);
+  near(lastingOf("belt", belt, {action: "glow"}), 2);
+  near(lastingOf("belt", belt, {action: "start"}, {seconds: 3}), 3);
+  near(lastingOf("belt", {stations: [{seconds: 30}]}, {action: "start"}), 15);
+  const ring = {stages: Array.from({length: 8}, () => ({}))};
+  near(lastingOf("ring", ring, {action: "show"}), 3.65);
+  near(lastingOf("ring", ring, {action: "show", targets: ["a"], seconds: 2}), 2.85);
+  near(lastingOf("unknown", {}, {action: "show"}), 2);
+  model.keepToolActions([]);
+});
+
 test("the unfinished list leaves out a silent animation that has its own seconds defect", () => {
   // Defect: check_project's note listed every animation with no words as unfinished, also one given its own length on purpose.
   // Fix: only a wordless animation with no `seconds` of its own is listed and counted.

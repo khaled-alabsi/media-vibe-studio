@@ -50,6 +50,7 @@
       "hint": "A work's gold record is lit",
       "targets": "one record id",
       "target_ids": "record",
+      "silent_seconds": {"rest": 5},
       "does": "the camera arrives close on the named work's award, the light comes on over its gold disc, a shine runs across it and its plate is engraved with the name and the year; it stays lit. Put it on the word that names the work"
     }
   },

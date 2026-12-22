@@ -15,7 +15,7 @@ export function listSceneAnimations(scene, timing) {
   let start = 0;
   scene.animations.forEach((animation, index) => {
     const timed = timing && timing.animations[index];
-    const length = timed ? timed.end - timed.start : estimateAnimationSeconds(animation);
+    const length = timed ? timed.end - timed.start : estimateAnimationSeconds(animation, scene);
     animationList.push({index, start, seconds: length + ANIMATION_GAP_SECONDS});
     start += length + ANIMATION_GAP_SECONDS;
   });
