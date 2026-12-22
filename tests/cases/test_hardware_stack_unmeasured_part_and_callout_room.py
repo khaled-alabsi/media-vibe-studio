@@ -121,6 +121,27 @@ def _find_legend_kinds(found: dict) -> list[str]:
     return sorted(chip["kind"] for chip in found["chips"] if chip["text"].lower() in LEGEND_WORDS)
 
 
+HEAD_SCRIPT = """
+  const cellTop = Math.min(...[...document.querySelectorAll(".hs-cell")].map((cell) => cell.getBoundingClientRect().top));
+  const head = document.querySelector(".hs-head").getBoundingClientRect();
+  return {cellTop, headBottom: head.bottom};
+"""
+
+
+def test_a_blocks_note_never_runs_under_its_cells_defect():
+    # Defect: in a tall frame a graphics card's note wrapped onto a second line under the first cells, though the page had measured one line: the
+    # copy it measured had no colour, so no border, and was 10 px wider inside than the drawn block. Fix: the copy has a colour, and its border.
+    note_list = ["RTX 5060 Ti", "RTX 5060 Ti O", "RTX 5060 Ti OC", "RTX 5060 Ti OC 1", "RTX 5060", "RTX 506", "RTX 50", "RTX 5"]
+    case_list = []
+    for note in note_list:
+        blocks = [{**KIND_BLOCKS[0], "title": "Graphics card", "icon": "gpu", "note": note}, {"id": "ram", "title": "Main memory", "gb": 48}]
+        parts = [{"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu", "gb": 10.4}]}]
+        case_list.append(make_case("hardware_stack", {"unit_gb": 2, "blocks": blocks, "parts": parts}, [(1, {"action": "show", "targets": ["gpu", "ram"]})],
+                                   HEAD_SCRIPT, resolution=TALL))
+    for note, found in zip(note_list, probe(case_list)):
+        harness.check(f"the head with the note {note} ends over the cells", found and found["headBottom"] <= found["cellTop"], str(found))
+
+
 def test_the_colour_key_calls_the_context_by_its_parts_own_title_defect():
     # Defect: the context part was titled "Prompt memory" under its block while the colour key still said "Context", two names for one
     # thing. Fix: when every context part has one title, the key item uses it.

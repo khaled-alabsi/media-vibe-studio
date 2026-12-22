@@ -162,7 +162,7 @@
   const BAR_STACK_WIDTH_SHARE = 0.92;       // a big disk drawn as one bar is this share of the drawing area wide
   const WORD_SIZES_PX = {arcade: {title: 22, note: 13, size: 26, used: 14, tag: 24, icon: 44, label: 16},
                          plain: {title: 34, note: 24, size: 38, used: 20, tag: 30, icon: 44, label: 25}};
-  const MIN_SMALL_WORD_PX = 24;             // a wide video's notes, legends and bar words are at least this high (readable in a phone-sized preview)
+  const MIN_SMALL_WORD_PX = {arcade: {wide: 24, tall: 0}, plain: {wide: 28, tall: 35}};   // notes, legends and bar words are at least this high, to be read on a phone
   const LABEL_SCALE_MAX = 1.25;            // the small words under the cells grow with the cells, but never as much as the names
   const LABEL_ROW_GAP_PX = 12;              // from a block's last row of cells to the words under it
   const SEG_INSET_PX = {arcade: 4, plain: 3};   // a cell's border: a slice stands inside it
@@ -292,10 +292,11 @@
     }
     await document.fonts.ready;
 
-    // a wide video's small words (a block's note, the words on a disk bar, the legends) never drop under the least a phone-sized
-    // preview can read, whatever the cells' size; the title stays a step above its note
-    const smallWordPx = (px) => (isTall ? px : Math.max(px, MIN_SMALL_WORD_PX));
-    const sizesFor = (headScale) => ({title: isTall ? Math.round(wordSizes.title * headScale) : Math.max(Math.round(wordSizes.title * headScale), MIN_SMALL_WORD_PX + 2),
+    // the small words (a block's note, the words on a disk bar, the legends) never drop under the least a phone can read, whatever
+    // the cells' size; the title stays a step above its note
+    const minSmallWordPx = MIN_SMALL_WORD_PX[isArcade ? "arcade" : "plain"][isTall ? "tall" : "wide"];
+    const smallWordPx = (px) => Math.max(px, minSmallWordPx);
+    const sizesFor = (headScale) => ({title: Math.max(Math.round(wordSizes.title * headScale), minSmallWordPx + 2),
                                       note: smallWordPx(Math.round(wordSizes.note * headScale)),
                                       size: Math.round(wordSizes.size * headScale), used: smallWordPx(Math.round(wordSizes.used * headScale)),
                                       tag: Math.round(wordSizes.tag * Math.min(headScale, 1.5)), icon: Math.round(wordSizes.icon * headScale),
@@ -387,6 +388,7 @@
     const measureHeadHeight = (block, sizes, width) => {
       const copy = document.createElement("div");
       copy.className = "hs-block";
+      copy.style.setProperty("--block-colour", accent);      // without a colour the copy has no border, and its head is wider than the drawn one
       Object.assign(copy.style, {visibility: "hidden", left: "0px", top: "0px", width: `${width}px`, height: "200px"});
       stage.appendChild(copy);
       const parts = fillHead(copy, block, sizes);

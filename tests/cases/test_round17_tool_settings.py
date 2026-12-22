@@ -290,7 +290,7 @@ CASE_LIST = [
           lambda **extra: {**copy.deepcopy(_read_example("physics")["data"]), **extra}, copy.deepcopy(_read_example("physics")["events"]),
           _count_of("#stage svg line"), lambda value, base: value == base - 1 and base > 0, extra={"show_strings": False}),
     _case("C5", "label_size sets the words on the bodies", "physics", _physics, PHYSICS_EVENTS, _fonts_of(".body-label"),
-          lambda value, base: value[0] == 44 and base[0] == 26, extra={"label_size": 44}),
+          lambda value, base: value[0] == 44 and base[0] == 28, extra={"label_size": 44}),
     # C6 graph_walk: the nodes and the lines
     _case("C6", "directed false draws no arrow heads", "graph_walk", _graph, GRAPH_EVENTS, "() => document.querySelectorAll('#stage svg g > path').length",
           lambda value, base: value < base, extra={"directed": False}),

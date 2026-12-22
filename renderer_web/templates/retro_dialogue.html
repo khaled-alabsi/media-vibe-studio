@@ -16,12 +16,12 @@
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0, rgba(0, 0, 0, 0.08) 3px, transparent 3px, transparent 6px);
   }
   .rd-call { border-color: #0ff; box-shadow: 0 0 0 3px #000, 0 0 28px color-mix(in srgb, var(--who-colour) 70%, transparent); background: #060a14; }
-  .rd-call::after { content: "CALL LIVE"; position: absolute; left: 14px; top: 10px; font: 14px "Press Start 2P", monospace; color: #7CFFB2; }
+  .rd-call::after { content: "CALL LIVE"; position: absolute; left: 14px; top: 10px; font: 28px "Press Start 2P", monospace; color: #7CFFB2; }
   .rd-novel { border: none; box-shadow: none; background: none; }
   .rd-novel::before { display: none; }
   .rd-bust { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
   .rd-name {
-    position: absolute; left: -8px; bottom: -8px; padding: 8px 14px; font: 18px "Press Start 2P", monospace; text-transform: uppercase;
+    position: absolute; left: -8px; bottom: -8px; padding: 8px 14px; font: 28px "Press Start 2P", monospace; text-transform: uppercase;
     color: #fff; background: var(--who-colour); border: 6px solid #000;
   }
   .rd-box {
@@ -29,15 +29,16 @@
     color: #fff; font: 28px/1.7 "Press Start 2P", monospace; text-transform: uppercase;
   }
   .rd-tab {
-    position: absolute; left: 24px; top: -30px; padding: 8px 16px; font: 20px "Press Start 2P", monospace; text-transform: uppercase;
+    position: absolute; left: 24px; top: -38px; padding: 8px 16px; font: 28px "Press Start 2P", monospace; text-transform: uppercase;
     color: #fff; border: 6px solid #000;
   }
   .rd-badge {
     position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 18px; height: 84px; border: 6px solid #000; box-shadow: 6px 6px 0 #000;
-    background: var(--background); font: 18px "Press Start 2P", monospace; text-transform: uppercase; color: var(--text);
+    background: var(--background); font: 28px "Press Start 2P", monospace; text-transform: uppercase; color: var(--text);
   }
+  .rd-badge .rd-badge-title { min-width: 0; line-height: 1.15; }
   .rd-badge .rd-badge-icon { font-size: 40px; line-height: 1; }
-  .rd-more { position: absolute; right: 30px; bottom: 18px; font: 24px "Press Start 2P", monospace; color: #7CFFB2; }
+  .rd-more { position: absolute; right: 30px; bottom: 18px; font: 28px "Press Start 2P", monospace; color: #7CFFB2; }
   #stage::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
@@ -61,7 +62,9 @@
   const FRAME_TOP_PX = 270;
   const BOX_HEIGHT_PX = 230;
   const BOX_BOTTOM_MARGIN_PX = 70;
-  const TYPE_SHARE = 0.75;                 // the words are all typed when this share of the spoken time has passed
+  const BADGE_TITLE_PX = 28;               // a badge's title, as large as the stylesheet's
+  const BADGE_TITLE_MIN_PX = 16;
+  const TYPE_SHARE = 0.75;                // the words are all typed when this share of the spoken time has passed
   const MOUTH_FLAP_SECONDS = 0.16;
   const PERSON_COLOURS = ["secondary", "primary"];
 
@@ -146,6 +149,11 @@
       kit.markField(element, `badges.${index}`, `badges.${index}.title`);
       Object.assign(element.style, {left: `${frame.width * 0.08 + index * (width + 30)}px`, top: `${Math.max(area.top + 10, 170)}px`, width: `${width}px`});
       stage.appendChild(element);
+      // a title too long for its badge at the full size gets smaller until it stands in it, on one line or two
+      const title = element.querySelector(".rd-badge-title");
+      for (let size = BADGE_TITLE_PX; size > BADGE_TITLE_MIN_PX && (element.scrollWidth > element.clientWidth || title.offsetHeight > element.clientHeight); size -= 1) {
+        title.style.fontSize = `${size - 1}px`;
+      }
       gsap.set(element, {opacity: 0, scale: 0.6});
       badges.set(badge.id, element);
     });

@@ -18,11 +18,11 @@
   /* every size is multiplied by the scene's text size (`text_size`: Small, Normal, Large), which page_kit.js puts on #stage */
   .quadrant-tint { position: absolute; inset: 0; pointer-events: none; }     /* a corner's own colour, laid over its fill */
   .quadrant-name { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-  .axis-end { position: absolute; font-size: calc(26px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .axis-end { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
   .axis-name { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 700; color: var(--text); white-space: nowrap; }
   .item { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
   .dot { width: var(--dot-size, 22px); height: var(--dot-size, 22px); border-radius: 50%; background: var(--accent); flex: none; }
-  .item-text { font-size: calc(26px * var(--text-scale, 1)); font-weight: 600; color: var(--text); }
+  .item-text { font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text); }
   .is-tall .quadrant-name, .is-tall .axis-end { font-size: calc(44px * var(--text-scale, 1)); }
   .is-tall .axis-name, .is-tall .item-text { font-size: calc(46px * var(--text-scale, 1)); }
   .is-tall .dot { width: var(--dot-size, 30px); height: var(--dot-size, 30px); }

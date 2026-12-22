@@ -32,7 +32,7 @@
     text-align: left;
   }
   .bm-card-title { font-size: 32px; font-weight: 700; line-height: 1.15; }
-  .bm-card-note { margin-top: 4px; font-size: 24px; color: var(--text-muted); }
+  .bm-card-note { margin-top: 4px; font-size: 28px; line-height: 1.15; color: var(--text-muted); }
   .bm-pointer { position: absolute; left: 0; top: 0; width: 64px; height: 64px; font-size: 56px; line-height: 64px; z-index: 20;
                 filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.35)); pointer-events: none; }
   .bm-note {
@@ -183,10 +183,13 @@
     const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {left: area.left - 20, top: top - 20, right: area.right + 20,
                                                                      bottom: top + columnHeight + NOTE_ROOM_PX + 20}, cameraZoom) : null;
     const layer = camera ? camera.layer : stage;
+    // the columns that have come in by the camera's moment: the view never shows one of them, nor a card in it, in part
+    const shownColumnSet = new Set();
     let lastFocusStart = -1;
     const lookAt = (columnIds, at) => {
+      columnIds.forEach((columnId) => shownColumnSet.add(columnId));
       if (camera && at > lastFocusStart + 0.05) {
-        camera.focus(columnIds.map(boxOfColumn), at);
+        camera.focus(columnIds.map(boxOfColumn), at, undefined, [...shownColumnSet].map(boxOfColumn));
         lastFocusStart = at;
       }
     };

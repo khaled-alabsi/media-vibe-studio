@@ -135,9 +135,9 @@
   function drawCan(uid, spec) {
     const root = document.createElement("div");
     root.className = "can";
-    const labelTop = 22;
-    const labelBottom = 98;
-    const labelHalf = 172;
+    const labelTop = 20;
+    const labelBottom = 103;
+    const labelHalf = 200;                 // nearly the can's whole front, so a role and a film's name stand on it at a size a phone reads
     const labelPath = `M ${MOUTH_X - labelHalf} ${bodyLineY(-labelHalf, labelTop)} A ${BODY_RX} ${BODY_RY} 0 0 0 ${MOUTH_X + labelHalf} ${bodyLineY(labelHalf, labelTop)}`
                       + ` L ${MOUTH_X + labelHalf} ${bodyLineY(labelHalf, labelBottom)} A ${BODY_RX} ${BODY_RY} 0 0 1 ${MOUTH_X - labelHalf} ${bodyLineY(-labelHalf, labelBottom)} Z`;
     const bodyPath = `M 8 ${MOUTH_Y} V ${MOUTH_Y + 104} A ${BODY_RX} ${BODY_RY} 0 0 0 444 ${MOUTH_Y + 104} V ${MOUTH_Y} Z`;
@@ -149,7 +149,7 @@
       + `<rect y="8" width="8" height="1" fill="rgba(0,0,0,0.07)"/></pattern>`;
     const ridge = (drop) => `<path d="${bowPath(BODY_RX - 2, drop)}" fill="none" stroke="rgba(0,0,0,0.42)" stroke-width="2.6"/>`
                             + `<path d="${bowPath(BODY_RX - 2, drop + 2.5)}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.6"/>`;
-    const textLine = (name, drop) => `<path id="${name}-${uid}" d="${bowPath(150, drop)}" fill="none" stroke="${spec ? "none" : "rgba(60,44,26,0.38)"}" stroke-width="3" stroke-linecap="round"/>`;
+    const textLine = (name, drop) => `<path id="${name}-${uid}" d="${bowPath(188, drop)}" fill="none" stroke="${spec ? "none" : "rgba(60,44,26,0.38)"}" stroke-width="3" stroke-linecap="round"/>`;
     root.innerHTML = `
       <svg class="can-back" width="${CAN_W}" height="250" viewBox="0 0 ${CAN_W} 250">
         <defs>
@@ -171,10 +171,10 @@
         <path d="${labelPath}" fill="rgba(0,0,0,0.38)" transform="translate(3 5)"/>
         <path d="${labelPath}" fill="url(#paper-${uid})" stroke="rgba(70,52,30,0.55)" stroke-width="1.2"/>
         <path d="${bowPath(labelHalf - 12, labelTop + 8)}" fill="none" stroke="rgba(120,40,24,0.55)" stroke-width="2"/>
-        ${textLine("l1", 56)}${textLine("l2", 90)}
+        ${textLine("l1", 58)}${textLine("l2", 95)}
         <text class="label-text role-text" fill="#2a2016"><textPath href="#l1-${uid}" startOffset="50%" text-anchor="middle"></textPath></text>
         <text class="label-text year-text" fill="#2a2016"><textPath href="#l2-${uid}" startOffset="50%" text-anchor="middle"></textPath></text>
-        <polygon points="26,150 84,134 90,158 32,174" fill="rgba(238,224,172,0.6)" stroke="rgba(170,150,96,0.45)" stroke-width="1"/>
+        <polygon points="10,150 42,141 46,163 14,172" fill="rgba(238,224,172,0.6)" stroke="rgba(170,150,96,0.45)" stroke-width="1"/>
         <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y}" rx="${BODY_RX}" ry="${BODY_RY}" fill="url(#steel-${uid})"/>
         <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y}" rx="${BODY_RX}" ry="${BODY_RY}" fill="url(#rim-${uid})" stroke="rgba(0,0,0,0.55)" stroke-width="1.5"/>
         <ellipse cx="${MOUTH_X}" cy="${MOUTH_Y + 1}" rx="204" ry="55" fill="url(#inside-${uid})" stroke="rgba(0,0,0,0.8)" stroke-width="2"/>
@@ -223,7 +223,7 @@
 
   // The label's words are set at the size where the longer line just fits the paper, so a long role is smaller and a short one large.
   function fitLabel(parts) {
-    for (const [textPath, startSize, minSize, maxWidth] of [[parts.roleText, 33, 18, 300], [parts.yearText, 30, 18, 292]]) {
+    for (const [textPath, startSize, minSize, maxWidth] of [[parts.roleText, 38, 18, 370], [parts.yearText, 36, 18, 366]]) {
       let size = startSize;
       textPath.parentNode.style.fontSize = `${size}px`;
       while (textPath.getComputedTextLength() > maxWidth && size > minSize) {
