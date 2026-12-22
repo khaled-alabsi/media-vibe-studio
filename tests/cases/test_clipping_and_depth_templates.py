@@ -16,6 +16,7 @@ import config
 from models.scene_plan_request import ScenePlanRequest
 from models.validation_report import ValidationReport
 from schemas.visual_spec import VisualSpec
+from services import photo_cutout_service
 from services import timeline_compile_service
 from services import tool_index_service
 from services import web_template_contract_service
@@ -147,14 +148,19 @@ def test_the_depth_photo_brings_the_person_forward_and_pushes_the_background_bac
                       deep["personScale"] <= MAX_PIXEL_SIZE + SCALE_TOLERANCE, str(deep["personScale"]))
 
 
-def test_a_cut_out_of_another_photo_is_not_laid_over_this_one_defect():
+def test_a_photo_nobody_can_be_cut_out_of_stays_flat_with_a_line_that_says_so_defect():
     # Defect: after a new photo was chosen the example's cut-out was stretched over it, so a stranger stood in the picture.
-    # Fix: a cut-out of another shape is left out, the photo stays flat, and a line says how to make its own.
+    # Fix: a cut-out of another shape gives way to the photo's own (`test_person_cutout`); with none, the photo stays flat and a line says why.
     folder = _write_pictures(2400, 3001)
     Image.new(mode="RGBA", size=(1600, 900), color=(200, 150, 120, 255)).save(folder / "cutout.png")
-    state = _read_pages(template="depth_photo", photo_size=(2400, 3001), time_list=[3.8])[0]
+    finder_before = photo_cutout_service._find_person_cutout
+    photo_cutout_service._find_person_cutout = lambda photo: None
+    try:
+        state = _read_pages(template="depth_photo", photo_size=(2400, 3001), time_list=[3.8])[0]
+    finally:
+        photo_cutout_service._find_person_cutout = finder_before
     harness.check("the photo stays flat", state["depth"] == 0, str(state))
-    harness.check("a line names the way to its own cut-out", len(state["noteList"]) == 1 and "Cut out" in state["noteList"][0], str(state["noteList"]))
+    harness.check("a line says why", len(state["noteList"]) == 1 and "could not be cut out" in state["noteList"][0], str(state["noteList"]))
 
 
 def test_a_photo_covers_the_frame_and_a_small_one_stands_in_a_paper_frame_with_a_line_that_says_so_defect():

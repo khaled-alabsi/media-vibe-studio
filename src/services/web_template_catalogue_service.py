@@ -148,14 +148,14 @@ def _is_word_of_the_studios_form(
     animation of its own (`comes_with`; empty when none does), whether a new item starts as a copy of the one beside it (`starts_like_last`), the number a list's
     items must fit in, raised when they do not (`makes_room`), the end of an item that a new one behind it takes half of (`splits_beside`), the boxes a list stands in place of (`takes_over`), the kind of the
     owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures; `takes_pictures` beside it: both), the choice the chosen file sets (`sets_kind`), whether only a
-    scene that has the box already shows it, since its part moved to another tool (`kept_for_old`), whether a name finds its place on earth (`finds_place`), or the look's named
+    scene that has the box already shows it, since its part moved to another tool (`kept_for_old`), whether a name finds its place on earth (`finds_place`), the photo a picture was made from, which goes when that photo changes (`made_from`), or the look's named
     colours a colour box offers, by the words each is shown with (`colour`)? A field that is named like one
     has a schema (a dict) for its value, so it is told apart by the value's kind. The words each choice is shown by
     (`enum_titles`) and the sentence each choice shows when chosen (`enum_hints`) are told apart by the schema they sit in, in
     `_is_enum_titles_of_a_field`."""
 
     if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of", "follows_places", "sets_number", "joined_by", "held_by", "order_unseen", "words_into",
-               "comes_with", "makes_room"):
+               "comes_with", "makes_room", "made_from"):
         return isinstance(child, str)
     if key == "takes_over":
         return isinstance(child, list) and bool(child) and all(isinstance(name, str) for name in child)

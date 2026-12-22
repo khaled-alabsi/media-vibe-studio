@@ -423,12 +423,12 @@ Actions:
 
 ## `depth_photo`
 
-Use for: one photo of a person held while the voice names who the person is or what made them known, with no brush: the photo fills the tall frame, and at the words (`pop`) the background blurs, darkens and drifts back while the person, cut out of the same photo, comes forward with a soft shadow, so the flat photo gains depth; `settle` brings both back to the flat photo. Needs the photo and the person cut out of it (the model server's background removal, `POST /v1/images/background-removal`, the same size with its background clear), both among the request's pictures, and the box of the face, which you read off the photo yourself. Fits a portrait with some background around the person; for a camera move to a part of the photo use `spotlight_photo`.
+Use for: one photo of a person held while the voice names who the person is or what made them known, with no brush: the photo fills the tall frame, and at the words (`pop`) the background blurs, darkens and drifts back while the person, cut out of the same photo, comes forward with a soft shadow, so the flat photo gains depth; `settle` brings both back to the flat photo. Needs only the photo, among the request's pictures (the program cuts the person out of it by itself), and the box of the face, which you read off the photo yourself. Fits a portrait with some background around the person; for a camera move to a part of the photo use `spotlight_photo`.
 
 `web_data` shape:
 
 ```json
-{"required":["src","cutout","face"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person"},"cutout":{"required":["src"],"description":"the person cut out of the photo, the same size as the photo, its background clear","properties":{"src":{"type":"string","description":"`resource:<file>`: the PNG the background removal gave back for this very photo"}}},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo; the frame stays centred on it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}}}}
+{"required":["src","face"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person"},"cutout":{"required":["src"],"description":"leave it out: the program cuts the person out of the photo. Only a cut-out you mended by hand goes here, of the photo's own size, its background clear","properties":{"src":{"type":"string","description":"`resource:<file>`: a PNG made from this very photo"}}},"face":{"required":["x","y","w","h"],"description":"the box of the person's face in the photo; the frame stays centred on it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}}}}
 ```
 
 Ids:
@@ -438,7 +438,7 @@ Actions:
 - `settle` (targets: none): the background comes back sharp and the person goes back into it: the words that leave the person for something else Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
 
 ```json
-{"template":"depth_photo","header":"Depth photo","web_data":{"src":"sample:example-photo.jpg","cutout":{"src":"sample:example-photo.jpg"},"face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21}},"animations":[{"animation":1,"events":[{"action":"pop","targets":[]}]}]}
+{"template":"depth_photo","header":"Depth photo","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21}},"animations":[{"animation":1,"events":[{"action":"pop","targets":[]}]}]}
 ```
 
 ## `dialogue`

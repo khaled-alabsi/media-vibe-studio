@@ -188,7 +188,7 @@ const PHOTO_PLACES = {
     write: (entry, content) => {
       const {src, items} = keepFirstPhoto(content);
       const person = items.find((item) => item.isPerson);
-      return person ? {data: {src: src ?? NO_PICTURE, cutout: {src: NO_PICTURE}, face: person.box}, events: [[{action: "pop", targets: []}]]} : null;
+      return person ? {data: {src: src ?? NO_PICTURE, face: person.box}, events: [[{action: "pop", targets: []}]]} : null;
     },
   },
 };

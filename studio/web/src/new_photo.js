@@ -113,6 +113,13 @@ export function movePlacesToNewPhoto({schema, exampleData, before, after, animat
         continue;
       }
       const childPath = joinPath(path, key);
+      if (childSchema.made_from) {      // a picture made from the photo that was changed (its cut-out) goes with it; the program makes the new one's
+        const old = readAt(before, path);
+        if (isRecord(old) && old[childSchema.made_from] !== value[childSchema.made_from] && JSON.stringify(old[key]) === JSON.stringify(value[key])) {
+          delete next[key];
+          continue;
+        }
+      }
       if (!hasOwnPhotoBox(childSchema) && isLeftBehind(childSchema, next[key], childPath)) {
         if (required.has(key)) {
           next[key] = putOn(childSchema, next[key], facesOf(childSchema, childPath)[0]);

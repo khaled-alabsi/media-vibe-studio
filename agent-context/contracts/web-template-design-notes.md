@@ -58,7 +58,7 @@
 
 ## `depth_photo`
 
-- Make the cut-out before the scene: send the photo to the model server's background removal and save the PNG it gives back among the request's pictures. Look at it on a coloured background first: a cut-out that lost an ear or kept a stranger is no cut-out.
+- Look at the drawn scene once the person has come forward: when an ear is lost or a stranger came along, take another photo of the person, one where they stand clear of the others.
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
 - The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
 

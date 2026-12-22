@@ -100,7 +100,7 @@ MARKED_AT_THE_END = {
 MARKED_AT = {
     ("spotlight_photo", 5.4): ["src", "spots.0", "spots.0.note"],
     ("brush_photo", 8.7): ["src", "spots.0", "spots.0.note", "spots.1"],
-    ("depth_photo", 8.7): ["src", "cutout", "cutout.src"],
+    ("depth_photo", 8.7): ["src"],
     ("pixel_fx", 5.5): ["effects.1.text", "effects.2.text", "effects.2.detail"],
     ("hosts", 5.4): ["cast.0", "animations.1.events.0", "animations.1.events.0.text"],
     ("transform_plane", 8.7): ["shapes.0", "animations.1.events.0.text", "animations.1.events.0.name",
