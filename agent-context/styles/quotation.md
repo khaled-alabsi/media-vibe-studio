@@ -301,3 +301,6 @@ outside the card; when the sentence is only what happened, take the sentence the
   stills of the words' scene, and check that the card writes the person's words large, that each word comes in as it
   is spoken, that no subtitle repeats them under the card, and that nothing on the card names a source, a year or a
   place before the voice says it.
+- Refuse as `major` a video whose last scene, the one that asks the question, is not a `depth_photo` scene: read the
+  last scene's tool in the project, and look at its stills for the background blurring and darkening while the person
+  comes forward. The owner: "I want the depth photo to be always used at the last scene."
