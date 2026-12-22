@@ -9,7 +9,7 @@
       "src": {
         "title": "The photo",
         "type": "string",
-        "hint": "Choose where the photo comes from, then name it",
+        "hint": "A .jpg or .png file; it fills the frame",
         "prefix_choices": [
           {
             "value": "resource:",
@@ -38,7 +38,7 @@
             "src": {
               "title": "The photo",
               "type": "string",
-              "hint": "Choose where the photo comes from, then name it",
+              "hint": "A .jpg or .png file; it fills the frame",
               "prefix_choices": [
                 {
                   "value": "resource:",

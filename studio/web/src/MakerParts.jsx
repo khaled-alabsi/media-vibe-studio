@@ -7,6 +7,7 @@ import {isRecordingFile} from "./own_files.js";
 import * as api from "./api_client.js";
 import {applyDraftWords, sayFileName} from "./project_model.js";
 import {addPictureMark, listPictureMarks, MAX_PICTURE_MARKS, removePictureMark, sayPointsOnStage} from "./picture_tools.js";
+import {joinKeptFiles} from "./picture_choice.js";
 import {RemoveButton} from "./RemoveButton.jsx";
 
 export const MADE_FACE_PREFIX = "made:";   // an avatar's `face` that names a face made in the studio: made:<file>
@@ -61,6 +62,12 @@ export function readFileAsBase64(file) {
     reader.onerror = () => reject(new Error(`The page could not read "${file.name}". Choose the file again.`));
     reader.readAsDataURL(file);
   });
+}
+
+// Keep a person's own picture or recording in the project's folder and give me {file, prompt}: its name there, and the name it had.
+export async function keepOwnFile(folder, file) {
+  const keep = isRecordingFile(file.name) ? api.keepOwnRecording : api.keepOwnPicture;
+  return keep(folder, file.name, await readFileAsBase64(file));
 }
 
 export function Problem({text}) {
@@ -142,9 +149,7 @@ function PictureTools({project, scene, picture, hasDrawingTool, onChange, onProj
     setWaitText("Cutting out the picture.");
     const made = await run(() => api.cutOutPicture(project.folder, picture.file, picture.prompt));
     if (made) {
-      const kept = {file: made.file, prompt: made.prompt};
-      onProjectChange({...project, pictures: [...(project.pictures || []), kept],
-                       scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...(scene.pictures || []), kept.file]} : old))});
+      onProjectChange((newest) => joinKeptFiles(newest, scene.id, [made]));
       onShowOnStage({sceneId: scene.id, url: made.url, title: made.prompt, pointList: [], line: "The cut-out is kept with your pictures."});
     }
   };
@@ -218,9 +223,7 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
     }
   };
   const keep = () => {
-    const kept = {file: draft.file, prompt: draft.prompt};
-    onProjectChange({...project, pictures: [...pictureList, kept],
-                     scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...sceneFiles, kept.file]} : old))});
+    onProjectChange((newest) => joinKeptFiles(newest, scene.id, [draft]));
     setDraft(null);
   };
   const toggleInScene = (file) => onChange({...scene, pictures: sceneFiles.includes(file)
@@ -234,17 +237,12 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
     const keptList = await run(async () => {
       const made = [];
       for (const file of fileList) {
-        const data = await readFileAsBase64(file);
-        const keepOwn = isRecordingFile(file.name) ? api.keepOwnRecording : api.keepOwnPicture;
-        const kept = await keepOwn(project.folder, file.name, data);
-        made.push({file: kept.file, prompt: kept.prompt});
+        made.push(await keepOwnFile(project.folder, file));
       }
       return made;
     });
     if (keptList) {
-      onProjectChange({...project, pictures: [...pictureList, ...keptList],
-                       scenes: project.scenes.map((old) => (old.id === scene.id
-                         ? {...old, pictures: [...sceneFiles, ...keptList.map((kept) => kept.file)]} : old))});
+      onProjectChange((newest) => joinKeptFiles(newest, scene.id, keptList));
     }
   };
   // a free photo found on Wikimedia Commons: kept in the project with its credit, and joined to this scene
@@ -257,8 +255,7 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
   const keepPhoto = async (photo) => {
     const kept = await run(() => api.keepPhoto(project.folder, photo));
     if (kept) {
-      onProjectChange({...project, pictures: [...pictureList, {file: kept.file, prompt: kept.prompt, credit: kept.credit}],
-                       scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...sceneFiles, kept.file]} : old))});
+      onProjectChange((newest) => joinKeptFiles(newest, scene.id, [kept]));
       setPhotoList(photoList.filter((other) => other.url !== photo.url));
     }
   };
@@ -304,7 +301,7 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
       </div>
       {pictureList.length > 0 && (
         <>
-          <Text size="sm" c="dimmed" mt="sm">To show a picture inside the tool, choose "A picture you made" in a picture box of the tool; a recording plays in the Screen recording tool.</Text>
+          <Text size="sm" c="dimmed" mt="sm">To show one of these in the tool, open the Tool tab and press "Choose from this project" at its picture or recording.</Text>
           <ul className="made-list" aria-label="Pictures and recordings of this project">
             {pictureList.map((picture) => (
               <li key={picture.file}>

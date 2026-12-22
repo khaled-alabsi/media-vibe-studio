@@ -545,8 +545,15 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   background: var(--mantine-color-body); color: inherit; font: inherit; font-size: 12px; text-align: center; cursor: pointer; }
 .face-card img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; }
 .face-card[aria-pressed="true"] { border-color: var(--mantine-primary-color-filled); outline: 2px solid var(--mantine-primary-color-filled); }
-.made-picture-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
-.made-picture-choice .made-thumb { width: 36px; height: 36px; }
+/* a photo box: what is chosen as a small picture with its name, and the project's files as small pictures to click */
+.picture-chosen { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.picture-small { display: block; width: 72px; height: 54px; object-fit: cover; border-radius: 6px; background: var(--mantine-color-default-border); }
+.picture-small.is-empty { background: none; border: 1px dashed var(--mantine-color-dimmed); box-sizing: border-box; }
+.picture-name { overflow-wrap: anywhere; }
+.picture-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.picture-card { display: grid; gap: 6px; align-content: start; padding: 6px; border: 1px solid var(--mantine-color-default-border); border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
+.picture-card .picture-small { width: 100%; height: 84px; object-fit: contain; }
+.picture-card[aria-pressed="true"] { border-color: var(--mantine-primary-color-filled); outline: 2px solid var(--mantine-primary-color-filled); }
 .component-tabs .mantine-Tabs-tab { padding-left: 4px; padding-right: 4px; }
 
 @media (max-width: 820px) and (max-height: 520px) {   /* a phone lying on its side has no room for both */

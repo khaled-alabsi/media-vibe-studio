@@ -53,7 +53,7 @@
                 "hint": "The things that fill the room, each drawn by its picture", "description": "things that take places of a room of `square`s (a `total` of 2 to 12): each is drawn by its picture over the places it holds; `put` brings one in, `grow` gives it more places, `take_out` lifts it out and frees its places",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "src"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"},
-                                         "src": {"title": "Picture of the thing", "type": "string", "hint": "Choose where the picture comes from, then name it in plain words",
+                                         "src": {"title": "Picture of the thing", "type": "string", "hint": "A file of yours, or words to find a picture by",
                                                  "prefix_choices": [{"value": "object:", "title": "A picture from the library"}, {"value": "photo:", "title": "A photo of a real thing"}, {"value": "resource:", "title": "A picture you made"}],
                                                  "description": "the thing's picture, a look as the cast names it (`object:`, `photo:`)"},
                                          "label": {"title": "Words under the picture", "type": "string", "maxLength": 20, "description": "a word or two under the picture"},

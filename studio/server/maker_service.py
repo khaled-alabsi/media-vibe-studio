@@ -435,6 +435,19 @@ def _write_media(project_dir: Path,
     side_file.replace(media_dir / file_name)
 
 
+def _find_kept_file(project_dir: Path,
+                    kind: str,
+                    content: bytes) -> str:
+    """Give me the name of the project's media file of this `kind` that holds these very bytes, "" when there is none: a file
+    the owner adds a second time is kept once."""
+
+    for path in sorted((project_dir / MEDIA_DIR_NAME).glob(f"{kind}-*")):
+        if path.suffix != ".writing" and path.stat().st_size == len(content) and path.read_bytes() == content:
+            return path.name
+
+    return ""
+
+
 def _find_face_voice(face: str) -> str:
     """Give me the Kokoro voice a presenter face was kept with; d2v's narrator voice for a face with none."""
 
@@ -506,9 +519,11 @@ def _keep_picture(project_dir: Path,
                   kind: str,
                   prompt: str,
                   picture_bytes: bytes) -> dict:
-    extension = "png" if picture_bytes.startswith(PNG_START) else "jpg"
-    file_name = _make_media_name(kind=kind, seed_text=f"{prompt}|{time.time_ns()}", extension=extension)
-    _write_media(project_dir=project_dir, file_name=file_name, content=picture_bytes)
+    file_name = _find_kept_file(project_dir=project_dir, kind=kind, content=picture_bytes)
+    if not file_name:
+        extension = "png" if picture_bytes.startswith(PNG_START) else "jpg"
+        file_name = _make_media_name(kind=kind, seed_text=f"{prompt}|{time.time_ns()}", extension=extension)
+        _write_media(project_dir=project_dir, file_name=file_name, content=picture_bytes)
 
     return {"file": file_name, "prompt": prompt, "url": f"api/projects/{project_dir.name}/media/{file_name}"}
 
@@ -600,8 +615,10 @@ def keep_own_recording(project_dir: Path,
                                  f"{MAX_OWN_RECORDING_BYTES // 1_000_000} MB.")
     if recording_bytes[4:8] != MP4_BOX_TYPE:
         raise StudioRequestError(f"\"{name}\" is not an MP4 recording. Choose a .mp4 file.")
-    file_name = _make_media_name(kind="recording", seed_text=f"{name}|{time.time_ns()}", extension="mp4")
-    _write_media(project_dir=project_dir, file_name=file_name, content=recording_bytes)
+    file_name = _find_kept_file(project_dir=project_dir, kind="recording", content=recording_bytes)
+    if not file_name:
+        file_name = _make_media_name(kind="recording", seed_text=f"{name}|{time.time_ns()}", extension="mp4")
+        _write_media(project_dir=project_dir, file_name=file_name, content=recording_bytes)
 
     return {"file": file_name, "prompt": name, "url": f"api/projects/{project_dir.name}/media/{file_name}"}
 

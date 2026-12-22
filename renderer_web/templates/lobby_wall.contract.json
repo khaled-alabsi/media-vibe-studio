@@ -34,7 +34,8 @@
             "src": {
               "title": "The photo",
               "type": "string",
-              "hint": "Name the picture you gave, written resource: and its file name",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "hint": "A photo or a drawing of the role, never a film poster",
               "description": "`resource:<file>`: one of the request's pictures, a free photo or drawing of the role (never a film poster); it fills the frame, cropped round `focus_x` and `focus_y`, and a photo that would have to be enlarged more than 2 times to fill it is refused"
             },
             "role": {

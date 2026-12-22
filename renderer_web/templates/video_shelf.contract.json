@@ -35,7 +35,8 @@
             "src": {
               "title": "The photo on the cover",
               "type": "string",
-              "hint": "resource:file.jpg, a photo of the role",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "hint": "A photo of the role, never a film poster",
               "description": "`resource:<file>` (a picture of the request): a free photo of the role, such as a still of a stage production or a press photo, never a film poster; it fills the cover, cropped round `focus_x` and `focus_y`, and is never drawn over twice its size even when the box comes close"
             },
             "title": {

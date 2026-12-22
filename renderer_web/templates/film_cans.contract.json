@@ -59,7 +59,8 @@
             "src": {
               "title": "The photo",
               "type": "string",
-              "hint": "resource: and the file's name, or photo: and 2 to 5 words",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}, {"value": "photo:", "title": "A photo of a real thing"}],
+              "hint": "A photo of the role; a real thing is searched by 2 to 5 words",
               "description": "`resource:<file>` (a picture of the request) or `photo:<words>`: a free photo of the role, never a film poster; it fills a 4 by 5 picture 700 x 875 pixels large on the screen, cropped round `focus`, never squeezed"
             },
             "focus": {

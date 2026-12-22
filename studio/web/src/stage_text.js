@@ -2,7 +2,7 @@
 // form that holds one of them (or that has a given name), so the cursor can be put there.
 
 const MAX_TEXT_CHARS = 200;                 // a longer text is a whole block of the page, not one thing a person points at
-const BOX_SELECTOR = "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea";
+const BOX_SELECTOR = "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]), textarea";
 
 // Give me the text with its white space made single spaces, and small letters: the way a box's value and a drawn text are compared.
 export function normaliseText(text) {

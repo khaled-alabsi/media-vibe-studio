@@ -10,7 +10,7 @@
       "src": {
         "title": "The portrait",
         "type": "string",
-        "hint": "Choose where the photo comes from, then name it",
+        "hint": "A .jpg or .png file; it fills the frame",
         "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
         "description": "`resource:<file>`: one of the request's pictures, a tall portrait of the singer that fills the frame, the face in its upper half; the face box is read off this very picture"
       },

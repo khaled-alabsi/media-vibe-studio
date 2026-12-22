@@ -50,7 +50,8 @@
             "photo": {
               "title": "Photo the can opens to show",
               "type": "string",
-              "hint": "resource: and the file's name; leave empty for a can that stays shut",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "hint": "Without a photo the can stays shut",
               "description": "`resource:<file>`: a scene of the work or its poster, free to use; never a photo of a premiere, a festival or an interview. A can with a photo opens when the camera visits it; a can without one never opens. The photo fills a 4 by 5 picture 546 pixels wide on the screen, cropped round `focus`, never squeezed"
             },
             "focus": {
@@ -66,7 +67,8 @@
       "photo": {
         "title": "Photo of the person",
         "type": "string",
-        "hint": "resource: and the file's name",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "hint": "Hangs above the shelf; without it the shelf stands alone",
         "description": "`resource:<file>`: one photo of the person the video is about, in a walnut frame with a gold lip on the wall above the cabinet, 700 pixels wide in the 1080 wide design (65% of the frame); the scene opens on it and the camera can come back to it (`visit` with the target `photo`). Fills a 4 by 5 picture, cropped round `photo_focus`, never squeezed; it is never looked at closer than 1.25 screen pixels for a photo pixel. Leave it out for a shelf of cans only"
       },
       "photo_focus": {

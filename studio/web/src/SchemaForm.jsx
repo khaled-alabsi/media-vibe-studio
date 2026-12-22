@@ -2,9 +2,10 @@
 // gets its own form with no form written by hand. A value that is one of several kinds, a pair of numbers, a list that
 // can be reordered and a map of names each get their own control; a part the form cannot draw is edited as JSON in place.
 import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
-import {Button, Checkbox, FileButton, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
+import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
-import {isRecordingFile} from "./own_files.js";
+import {MadePictureContext, PictureField} from "./PictureField.jsx";
+import {sayPictureName} from "./picture_choice.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
@@ -137,95 +138,7 @@ function ChoiceField({label, name, schema, value, isRequired, onChange}) {
   );
 }
 
-// The pictures the project's own writer made ({folder, pictureList: [{file, prompt}]}): a picture box whose words start with `resource:` chooses among
-// them by what each shows, and shows the chosen one small beside the box.
-export const MadePictureContext = createContext({folder: "", pictureList: []});
 const NO_MADE_PICTURES = {folder: "", pictureList: []};
-const MADE_PICTURE_PREFIX = "resource:";
-
-// A text that starts with a word the code needs, chosen from a short list (`prefix_choices`: `[{value: "object:", title: "A picture from the
-// library", names_from}]`): a choice of the kind by its title, then a box for the words that follow it. A value that starts with none of the
-// prefixes (an address typed before) is shown whole in the words box with the kind left unchosen; a kind chosen while the words are empty is
-// remembered by the box, since an empty value says nothing.
-function PrefixedTextField({label, name, schema, value, onChange}) {
-  const knownNames = useContext(KnownNamesContext);
-  const allMade = useContext(MadePictureContext);
-  const markUndo = useUndoMark();
-  // a recording box (`media: "recording"`) lists the project's recordings, a picture box its pictures
-  const isRecordingBox = schema.media === "recording";
-  const madePictures = {...allMade, pictureList: allMade.pictureList.filter((picture) => isRecordingFile(picture.file) === isRecordingBox)};
-  const text = typeof value === "string" ? value : "";
-  // the kind "a picture you made" is offered only once the project has a picture (or the box already holds one)
-  const kindList = schema.prefix_choices.filter((kind) => kind.value !== MADE_PICTURE_PREFIX || madePictures.pictureList.length > 0 || text.startsWith(MADE_PICTURE_PREFIX));
-  const foundIndex = kindList.findIndex((kind) => text.startsWith(kind.value));
-  const [pickedIndex, setPickedIndex] = useState(0);
-  const isOther = text !== "" && foundIndex < 0;
-  const chosenIndex = foundIndex >= 0 ? foundIndex : pickedIndex;
-  // a value no offered kind starts is shown whole; with no picture of your own yet there may be no kind to offer at all
-  const chosenKind = isOther ? undefined : kindList[chosenIndex];
-  const prefix = chosenKind?.value ?? "";
-  const words = text.slice(prefix.length);
-  const nameList = readKnownNames(knownNames, chosenKind?.names_from);
-  const listId = useId();
-  const otherTitle = text.startsWith("sample:") ? "The example's picture" : "(typed before)";
-  const optionList = [...(isOther ? [{value: "other", label: otherTitle}] : []), ...kindList.map((kind, index) => ({value: String(index), label: kind.title}))];
-  const changeKind = (next) => {
-    const index = Number(next);
-    setPickedIndex(index);
-    onChange(words === "" || isOther ? (isOther ? text : "") : `${kindList[index].value}${words}`);
-  };
-  const isMade = prefix === MADE_PICTURE_PREFIX;
-  // an own picture is added right here: the file is kept in the project, and the box takes it once the project holds it
-  const canUpload = !isRecordingBox && Boolean(allMade.keepOwn) && schema.prefix_choices.some((kind) => kind.value === MADE_PICTURE_PREFIX);
-  const [awaited, setAwaited] = useState("");
-  const [uploadProblem, setUploadProblem] = useState("");
-  useEffect(() => {
-    if (awaited && allMade.pictureList.some((picture) => picture.file === awaited)) {
-      setAwaited("");
-      markUndo("Picture put in the box");      // the box taking the uploaded picture is a step Undo takes back, not the scene's
-      onChange(`${MADE_PICTURE_PREFIX}${awaited}`);
-    }
-  }, [awaited, allMade.pictureList]);
-  const upload = async (file) => {
-    if (file) {
-      setUploadProblem("");
-      try {
-        setAwaited(await allMade.keepOwn(file));
-      } catch (error) {
-        setUploadProblem(error.message);
-      }
-    }
-  };
-  const madeOne = isMade ? madePictures.pictureList.find((picture) => picture.file === words) : undefined;
-  const madeOptionList = [{value: "", label: isRecordingBox ? "Choose a recording" : "Choose a picture"}, ...(words !== "" && madeOne === undefined ? [{value: words, label: `${words} (not in this project)`}] : []),
-                          ...madePictures.pictureList.map((picture) => ({value: picture.file, label: picture.prompt || picture.file}))];
-  return (
-    <fieldset className="field-union">
-      <NativeSelect label={`${name} comes from`} aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={isOther ? "other" : String(chosenIndex)} data={optionList}
-                    onChange={(event) => (event.currentTarget.value === "other" ? undefined : changeKind(event.currentTarget.value))} />
-      {isMade ? (
-        <div className="made-picture-choice">
-          <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={words} data={madeOptionList} error={words !== "" && madeOne === undefined ? true : undefined}
-                        onChange={(event) => onChange(event.currentTarget.value === "" ? "" : `${prefix}${event.currentTarget.value}`)} />
-          {madeOne && (isRecordingBox
-            ? <video className="made-thumb" src={`api/projects/${madePictures.folder}/media/${madeOne.file}`} muted preload="metadata" aria-label={madeOne.prompt || madeOne.file} />
-            : <img className="made-thumb" src={`api/projects/${madePictures.folder}/media/${madeOne.file}`} alt={madeOne.prompt || madeOne.file} />)}
-        </div>
-      ) : (
-        <TextInput label={name} aria-label={label} name={nameInput(label)} value={words} list={nameList === undefined ? undefined : listId}
-                   onChange={(event) => onChange(event.currentTarget.value === "" ? "" : `${prefix}${event.currentTarget.value}`)} />
-      )}
-      {nameList !== undefined && <datalist id={listId}>{nameList.names.map((entry) => <option key={entry} value={entry} />)}</datalist>}
-      {canUpload && (
-        <FileButton accept="image/png,image/jpeg" onChange={upload}>
-          {(props) => <Button {...props} size="compact-sm" variant="default" loading={awaited !== ""} aria-label={`Upload a picture for ${label}`}>Upload a picture</Button>}
-        </FileButton>
-      )}
-      {uploadProblem && <Text size="sm" c="red" role="alert">{uploadProblem}</Text>}
-      <FieldHint description={schema.hint ?? schema.description} />
-    </fieldset>
-  );
-}
 
 // `isStarred` (by default `isRequired`) puts the star on the label: a value of a list the content may leave out must hold a
 // value while the list is there, yet is not starred (geometry's four numbers of the visible plane)
@@ -237,7 +150,8 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     return <ChoiceField label={label} name={name} schema={schema} value={value} isRequired={isRequired} onChange={onChange} />;
   }
   if (Array.isArray(schema.prefix_choices) && schema.type === "string") {
-    return <PrefixedTextField label={label} name={name} schema={schema} value={value} onChange={onChange} />;
+    return <PictureField label={label} name={name} schema={schema} value={value} isRequired={isRequired} knownNames={knownNames}
+                         hint={<FieldHint description={schema.hint ?? schema.description} />} onChange={onChange} />;
   }
   if (typeof schema.index_of === "string" && schema.type === "integer" && Array.isArray((record || {})[schema.index_of])) {
     return <ItemPlaceField label={label} name={name} schema={schema} value={value} itemList={record[schema.index_of]} onChange={onChange} />;
@@ -522,8 +436,12 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const sharedList = isRecord(schema.distinct) ? findSharedPlaces(itemList, schema.distinct) : [];
   const shownKey = typeof schema.shown_text === "string" ? schema.shown_text : undefined;
   // an item's words: its own when the list shows its items by a text, else the words of the items it names ("Salary → Rent")
-  const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? String(itemList[index][shownKey])
-    : sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
+  // an item shown by its picture is called by the name the file had, never by the name it has in the project
+  const {pictureList} = useContext(MadePictureContext);
+  const shownSchema = (itemSchema.properties || {})[shownKey];
+  const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : String(shown));
+  const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
+    :sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the
   // measures alone add, move and remove them
   const placeNameList = findPlaceNames(schema, contentContext.schema, contentContext.data);
@@ -543,10 +461,12 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
     newItemPlaceRef.current = -1;
     const slot = fieldsetRef.current ? fieldsetRef.current.querySelector(`.list-item[data-field-path="${CSS.escape(joinFieldPath(listPath, place))}"]`) : null;
     const wordsSlot = slot && shownKey ? slot.querySelector(`[data-field-path="${CSS.escape(joinFieldPath(joinFieldPath(listPath, place), shownKey))}"]`) : null;
-    const box = (wordsSlot || slot)?.querySelector("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]), textarea");
+    const box = (wordsSlot || slot)?.querySelector("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]):not([type=file]), textarea");
     if (box) {
       box.focus();
       box.select();
+    } else {
+      wordsSlot?.querySelector("button")?.focus();      // an item shown by its picture: its Upload
     }
   });
   // a list whose items may not lead back (`no_loops`: the sankey's flows): each item that closes a loop says so, by the two boxes it joins

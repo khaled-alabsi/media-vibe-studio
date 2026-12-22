@@ -147,7 +147,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       : "");
   };
   // 1. Every change is saved after a short pause in typing. A change a button marked for undo first keeps the project as it was.
-  const changeProject = (next) => {
+  // `change` is the next project, or a function that gives it from the newest one: for a change that comes later than its click (a file sent to the
+  // server), so what was typed meanwhile stays.
+  const changeProject = (change) => {
+    const next = typeof change === "function" ? change(latestProjectRef.current) : change;
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));

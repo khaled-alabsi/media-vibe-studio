@@ -9,7 +9,7 @@
       "src": {
         "title": "The photo",
         "type": "string",
-        "hint": "Choose where the photo comes from, then name it",
+        "hint": "A .jpg or .png file; it fills the frame",
         "prefix_choices": [
           {
             "value": "resource:",
@@ -35,7 +35,7 @@
             "src": {
               "title": "The photo",
               "type": "string",
-              "hint": "Choose where the photo comes from, then name it",
+              "hint": "A .jpg or .png file; it fills the frame",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures; the boxes of the spots shown on it are read off this very picture"
             },

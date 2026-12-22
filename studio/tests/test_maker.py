@@ -349,6 +349,20 @@ def test_an_own_screenshot_is_kept_as_it_is_under_its_file_name_and_served_back(
     assert (status, content_type, raw) == (200, "image/png", screenshot)
 
 
+def test_the_same_file_added_twice_is_kept_once_defect(tmp_path):
+    # Defect: a photo added five times filled the project's list with five files of the same picture.
+    # Fix: a file whose bytes the project holds already gives that file back.
+    data = base64.b64encode(b"\x89PNG\r\n\x1a\n" + bytes(range(256))).decode("ascii")
+    other = base64.b64encode(b"\x89PNG\r\n\x1a\n" + bytes(reversed(range(256)))).decode("ascii")
+
+    first = maker_service.keep_own_picture(project_dir=tmp_path, name="rome.png", data_base64=data)
+    again = maker_service.keep_own_picture(project_dir=tmp_path, name="rome.png", data_base64=data)
+    second = maker_service.keep_own_picture(project_dir=tmp_path, name="oslo.png", data_base64=other)
+
+    assert again["file"] == first["file"] != second["file"]
+    assert len(list((tmp_path / maker_service.MEDIA_DIR_NAME).iterdir())) == 2
+
+
 def test_an_own_screen_recording_is_kept_and_served_back_in_the_part_the_player_asks_for(served):
     recording = (repo_paths.REPO_ROOT / "assets" / "samples" / "screen-recording.mp4").read_bytes()
     body = {"folder": "heart", "name": "walk-haiku-pc.mp4", "data": base64.b64encode(recording).decode("ascii")}

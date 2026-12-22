@@ -29,7 +29,7 @@
           "required": ["id", "src", "width_km"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
-            "src": {"title": "The picture from space", "type": "string", "hint": "Choose where the picture comes from, then name it",
+            "src": {"title": "The picture from space", "type": "string", "hint": "A picture taken from straight above, north at its top",
                     "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
                     "description": "`resource:<file>`: a picture of the request, taken from straight above with north up (a satellite picture, a photo from a space station)"},
             "width_km": {"title": "Ground width in km", "type": "number", "minimum": 0.05, "maximum": 6000, "hint": "140",
@@ -71,7 +71,7 @@
         "additionalProperties": false,
         "required": ["src"],
         "properties": {
-          "src": {"title": "The photo", "type": "string", "hint": "Choose where the photo comes from, then name it",
+          "src": {"title": "The photo", "type": "string", "hint": "A .jpg or .png file; it fills the frame",
                   "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
                   "description": "`resource:<file>`: a photo of the place on the ground; it fills the frame, so it must be at least half the frame's size each way"},
           "x": {"title": "Part to keep across", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,

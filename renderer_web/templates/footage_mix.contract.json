@@ -23,7 +23,7 @@
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "kind": {"title": "Clip or photo", "enum": ["clip", "photo"],
                      "enum_titles": {"clip": "A video clip", "photo": "A photo shown as if filmed"}},
-            "src": {"title": "The clip or photo", "type": "string", "minLength": 1, "media": "recording",
+            "src": {"title": "The clip or photo", "type": "string", "minLength": 1, "media": "recording", "takes_pictures": true,
                     "prefix_choices": [{"value": "resource:", "title": "A clip or photo you added"}, {"value": "sample:", "title": "A sample"}],
                     "hint": "A clip is an .mp4; a photo a .jpg or .png",
                     "description": "`resource:<file>`: a clip (`.mp4`) or a photo the request gave. It fills the film's place edge to edge, so it is at least half the place's size each way (a tall video's place is 1080 x 1674): a photo that would have to be enlarged more than 2 times is refused, a clip more than 2.7 times (a clip of 720 lines fills a tall frame)"},
