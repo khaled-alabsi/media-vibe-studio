@@ -13,8 +13,8 @@
  "voice": "zonos3:default_de4d191ca7574982",
  "voiceTake": 43,
  "voiceSpeed": 1.0,
- "music": "library-fantasy-strings-loop",
- "thread": "He wanted to keep the people he loved, each of them was taken from his life, and he learned to keep company with the grief instead.",
+ "music": "keanu-reeves-sad-piano-cello",
+ "thread": "He wanted a life with the people he loved, death took each of them before that life could happen, and he never got over them: he went on missing them.",
  "scenes": [
   {
    "id": "s01-words",
@@ -56,8 +56,8 @@
    "id": "s02-who",
    "title": "Who said it, and when",
    "titleIsDefault": true,
-   "context": "The words were just heard; now who said them, when and to whom, and which story explains them.",
-   "turn": "from a film star, to a man who has lost four people",
+   "context": "The words were just heard; now who said them, when and about whom, and which year the story goes back to.",
+   "turn": "from a film star, to a man who has buried people he loved",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -77,9 +77,9 @@
       ]
      },
      {
-      "id": "toronto",
+      "id": "today",
       "kind": "photo",
-      "src": "resource:2009-tiff-bucajack-full.jpg",
+      "src": "resource:2025-tiff-01.jpg",
       "move": "push_in"
      }
     ],
@@ -97,7 +97,7 @@
    },
    "animations": [
     {
-     "words": "Keanu Reeves, the star of The Matrix, told Parade magazine that in two thousand six.",
+     "words": "Keanu Reeves, the star of The Matrix, said these words to Parade magazine in two thousand six.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -123,16 +123,16 @@
        "targets": [
         "said"
        ],
-       "at": 0.55
+       "at": 0.58
       }
      ]
     },
     {
-     "words": "By then, four people had gone from his life.",
+     "words": "He said them quietly, about the people death had taken from him.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "in two thousand six"
+      "picksUp": "said these words"
      },
      "events": [
       {
@@ -145,17 +145,17 @@
      ]
     },
     {
-     "words": "To understand his words, we go back to the first person he lost.",
+     "words": "To understand his words, we go back to the year he was expecting a child.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "four people had gone"
+      "picksUp": "He said them"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "toronto"
+        "today"
        ],
        "at": 0.0
       }
@@ -169,265 +169,31 @@
    }
   },
   {
-   "id": "s03-father",
-   "title": "His father",
+   "id": "s03-ava",
+   "title": "Ava",
    "titleIsDefault": true,
-   "context": "The video goes back to the first person he lost; now who that was and what it left open for him.",
-   "turn": "from a boy with a father, to a man who cannot know that other life",
-   "template": "spotlight_photo",
-   "data": {
-    "light": "none",
-    "photos": [
-     {
-      "src": "resource:2007-hanalei-bay-waioli-beach-park-full.jpg",
-      "from_animation": 1
-     },
-     {
-      "src": "resource:1890-hanalei-valley-kauai-full.jpg",
-      "from_animation": 2
-     },
-     {
-      "src": "resource:2019-e3-xbox-1.jpg",
-      "from_animation": 3
-     }
-    ],
-    "spots": [
-     {
-      "id": "shore",
-      "x": 0.4,
-      "y": 0.42,
-      "w": 0.3,
-      "h": 0.25
-     },
-     {
-      "id": "bay",
-      "x": 0.35,
-      "y": 0.4,
-      "w": 0.35,
-      "h": 0.4,
-      "note": "Hawaii"
-     },
-     {
-      "id": "him",
-      "x": 0.3,
-      "y": 0.08,
-      "w": 0.45,
-      "h": 0.4,
-      "person": true
-     }
-    ]
-   },
-   "animations": [
-    {
-     "words": "That was his father, who left the family when Keanu was three.",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "the first person he lost"
-     },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "shore"
-       ],
-       "at": 0.15,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "The two met for the last time in Hawaii, ten years later.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "his father"
-     },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "bay"
-       ],
-       "at": 0.3
-      }
-     ]
-    },
-    {
-     "words": "He told the Guardian in twenty nineteen why it's hard to know what that changed.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "for the last time"
-     },
-     "events": []
-    },
-    {
-     "words": "\"I don't know what the other life would have been.\"",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "why it's hard to know"
-     },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "him"
-       ],
-       "at": 0.05
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s04-river",
-   "title": "River Phoenix",
-   "titleIsDefault": true,
-   "context": "His father was the first of the four; now the second, a friend, and what his death did to him.",
-   "turn": "from a friend beside him, to a loss he keeps silent about",
-   "template": "year_ruler",
-   "data": {
-    "frames": [
-     {
-      "id": "river",
-      "src": "resource:1989-river-phoenix-facing-us.jpg",
-      "year": 1991,
-      "caption": "River Phoenix"
-     },
-     {
-      "id": "road",
-      "src": "resource:2013-oregon-route-216-shack-2.jpg",
-      "year": 1991
-     },
-     {
-      "id": "wall",
-      "src": "resource:1994-viper-room-memorial-graffiti.jpg",
-      "year": 1993,
-      "caption": "Messages for River"
-     },
-     {
-      "id": "profile",
-      "src": "resource:1989-river-phoenix-hires-scan.jpg",
-      "year": 1993
-     }
-    ]
-   },
-   "animations": [
-    {
-     "words": "The second person he lost was a friend, the actor River Phoenix.",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "the other life"
-     },
-     "events": [
-      {
-       "action": "caption",
-       "targets": [
-        "river"
-       ],
-       "at": 0.75
-      }
-     ]
-    },
-    {
-     "words": "The two played young hustlers in My Own Private Idaho in nineteen ninety-one.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "a friend"
-     },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "road"
-       ],
-       "at": 0.4
-      }
-     ]
-    },
-    {
-     "words": "But River died of a drug overdose in Los Angeles two years later.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "The two played"
-     },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "wall"
-       ],
-       "at": 0.1
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "wall"
-       ],
-       "at": 0.4
-      }
-     ]
-    },
-    {
-     "words": "A friend later said Keanu always thought about it, but never really discussed it.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "River died"
-     },
-     "events": [
-      {
-       "action": "show",
-       "targets": [
-        "profile"
-       ],
-       "at": 0.05
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s05-ava",
-   "title": "Jennifer and Ava",
-   "titleIsDefault": true,
-   "context": "He kept silent about River's death; now the woman he grew close to, and the child they lost.",
-   "turn": "from a new family, to the loss of their child and of each other",
+   "context": "The video goes back to the year he was expecting a child; now what happened to her, and what it left him.",
+   "turn": "from waiting for a child, to missing a life that never began",
    "template": "tour_photos",
    "data": {
     "genre": "rock",
     "stops": [
      {
-      "id": "close",
-      "src": "resource:2009-berlin-portrait-2.jpg",
+      "id": "waiting",
+      "src": "resource:2009-tiff-bucajack-full.jpg",
+      "year": 1999,
       "from": {
-       "x": 0.5,
-       "y": 0.55
+       "x": 0.42,
+       "y": 0.5
       },
       "to": {
-       "x": 0.55,
-       "y": 0.4
+       "x": 0.52,
+       "y": 0.45
       }
      },
      {
       "id": "window",
       "src": "resource:drawing-winter-window-4.png",
-      "year": 1999,
       "from": {
        "x": 0.5,
        "y": 0.42
@@ -436,33 +202,69 @@
        "x": 0.5,
        "y": 0.56
       }
+     },
+     {
+      "id": "cemetery",
+      "src": "resource:2012-westwood-cemetery-path-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "press",
+      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "thinking",
+      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
      }
     ]
    },
    "animations": [
     {
-     "words": "Still, he grew close to a woman named Jennifer Syme.",
+     "words": "In nineteen ninety-nine, he and Jennifer Syme were waiting for their daughter, Ava.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "never really discussed it"
+      "kind": "goes_on",
+      "picksUp": "expecting a child"
      },
      "events": [
       {
        "action": "stop",
        "targets": [
-        "close"
+        "waiting"
        ],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "The two were expecting a daughter, Ava, in nineteen ninety-nine.",
+     "words": "But Ava was stillborn at eight months, on Christmas Eve.",
      "mood": "neutral",
      "link": {
-      "kind": "goes_on",
-      "picksUp": "Jennifer Syme"
+      "kind": "contrast",
+      "picksUp": "waiting for their daughter"
      },
      "events": [
       {
@@ -470,25 +272,67 @@
        "targets": [
         "window"
        ],
-       "at": 0.6
+       "at": 0.1
       }
      ]
     },
     {
-     "words": "But Ava was stillborn on Christmas Eve that year.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "expecting a daughter, Ava"
-     },
-     "events": []
-    },
-    {
-     "words": "The grief was too much for the couple, and they broke up.",
+     "words": "They buried her in January.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
-      "picksUp": "Ava was stillborn"
+      "picksUp": "stillborn"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "cemetery"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "That summer, a reporter from Rolling Stone asked him how he felt about fatherhood now.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "buried her"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "press"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "\"I miss it.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "how he felt about fatherhood"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "thinking"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He missed a life with Ava that he never got to live.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I miss it"
      },
      "events": []
     }
@@ -500,31 +344,45 @@
    }
   },
   {
-   "id": "s06-jennifer",
-   "title": "Jennifer's death",
+   "id": "s04-jennifer",
+   "title": "Jennifer",
    "titleIsDefault": true,
-   "context": "The couple broke up after Ava's death; now how they stayed close, and how he lost her too.",
-   "turn": "from two people who stayed close, to a mother buried beside her child",
+   "context": "He misses a life with Ava that never began; now what became of the two parents, and how he lost Jennifer too.",
+   "turn": "from a last brunch, to a second grave beside the first",
    "template": "year_ruler",
    "data": {
     "frames": [
      {
+      "id": "apart",
+      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "year": 2000
+     },
+     {
+      "id": "friends",
+      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "year": 2000
+     },
+     {
       "id": "brunch",
       "src": "resource:2001-san-francisco-cable-car-tall.jpg",
       "year": 2001,
-      "caption": "San Francisco",
-      "focus": {
-       "x": 0.25,
-       "y": 0.62,
-       "w": 0.5,
-       "h": 0.3
-      }
+      "caption": "San Francisco"
+     },
+     {
+      "id": "street",
+      "src": "resource:2012-cahuenga-boulevard-hollywood-tall.jpg",
+      "year": 2001,
+      "caption": "Los Angeles"
+     },
+     {
+      "id": "call",
+      "src": "resource:2014-john-wick-fantastic-fest-3-tall.jpg",
+      "year": 2001
      },
      {
       "id": "graves",
       "src": "resource:2005-westwood-cemetery-northeast.jpg",
       "year": 2001,
-      "caption": "Los Angeles",
       "focus": {
        "x": 0.3,
        "y": 0.58,
@@ -536,233 +394,313 @@
    },
    "animations": [
     {
-     "words": "But they stayed close, and in April two thousand one they had brunch together.",
+     "words": "By that summer, he and Jennifer had broken up, because the grief was too much.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "they broke up"
+      "kind": "cause",
+      "picksUp": "never got to live"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "brunch"
+        "apart"
        ],
-       "at": 0.35
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "brunch"
-       ],
-       "at": 0.7
+       "at": 0.1
       }
      ]
     },
     {
-     "words": "The next day, Jennifer died in a car crash.",
+     "words": "But they stayed close friends.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "had brunch together"
+      "picksUp": "had broken up"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "graves"
+        "friends"
        ],
-       "at": 0.35
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "graves"
-       ],
-       "at": 0.7
+       "at": 0.05
       }
      ]
     },
     {
-     "words": "She was buried next to their daughter.",
+     "words": "They had brunch in San Francisco on the first of April, two thousand one.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
+      "picksUp": "close friends"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brunch"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "brunch"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "Early the next morning, Jennifer died in a car crash in Los Angeles.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had brunch"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "street"
+       ],
+       "at": 0.82
+      }
+     ]
+    },
+    {
+     "words": "Shaken, he called the coroner's office and asked if she was there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
       "picksUp": "Jennifer died"
      },
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "graves"
-       ],
-       "at": 0.1
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s07-wick",
-   "title": "John Wick",
-   "titleIsDefault": true,
-   "context": "All four losses are told; now what he did with the grief they left him.",
-   "turn": "from grief that leaves him alone, to grief that keeps him company",
-   "template": "spotlight_photo",
-   "data": {
-    "light": "none",
-    "photos": [
-     {
-      "src": "resource:2014-john-wick-fantastic-fest-7-cut.jpg",
-      "from_animation": 1
-     },
-     {
-      "src": "resource:2014-portrait.jpg",
-      "from_animation": 2
-     },
-     {
-      "src": "resource:2024-dogstar-kentish-cropped.jpg",
-      "from_animation": 3
-     }
-    ],
-    "spots": [
-     {
-      "id": "premiere",
-      "x": 0.05,
-      "y": 0.1,
-      "w": 0.75,
-      "h": 0.6,
-      "person": true,
-      "note": "John Wick, 2014"
-     },
-     {
-      "id": "today",
-      "x": 0.2,
-      "y": 0.1,
-      "w": 0.6,
-      "h": 0.5,
-      "person": true
-     }
-    ]
-   },
-   "animations": [
-    {
-     "words": "He could not bring them back, but he took his grief into his work.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "buried next to their daughter"
-     },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "premiere"
-       ],
-       "at": 0.1
-      }
-     ]
-    },
-    {
-     "words": "In twenty fourteen, he played John Wick, a killer who mourns his wife.",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "into his work"
-     },
-     "events": []
-    },
-    {
-     "words": "He later told the Guardian grief is about love, and called that love a fire.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "mourns his wife"
-     },
-     "events": []
-    },
-    {
-     "words": "\"Any time you can keep company with that fire, it is warm.\"",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "a fire"
-     },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "today"
-       ],
-       "at": 0.1
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s08-father-again",
-   "title": "The one who had only left",
-   "titleIsDefault": true,
-   "context": "He keeps company with his grief for the dead; now the one of the four who was still alive, his father.",
-   "turn": "from a father who left, to a son who wishes him well from far away",
-   "template": "footage_mix",
-   "data": {
-    "footage": [
-     {
-      "id": "shore",
-      "kind": "photo",
-      "src": "resource:2007-hanalei-bay-waioli-beach-park-full.jpg",
-      "move": "pull_out"
-     },
-     {
-      "id": "festival",
-      "kind": "photo",
-      "src": "resource:2013-tiff-gabbot-portrait.jpg",
-      "move": "push_in"
-     },
-     {
-      "id": "looking-down",
-      "kind": "photo",
-      "src": "resource:2016-festival-of-speed-portrait.jpg",
-      "move": "push_in"
-     }
-    ]
-   },
-   "animations": [
-    {
-     "words": "Three of the four had died, but his father had only left.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "keep company"
-     },
-     "events": [
-      {
        "action": "show",
        "targets": [
-        "shore"
+        "call"
        ],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "His father contacted him in the mid-nineties, but Keanu didn't reach back out.",
+     "words": "She was.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked if she was there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "graves"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He helped carry her coffin to a grave beside their daughter's.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "his father had only left"
+      "picksUp": "She was"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "graves"
+       ],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-grief",
+   "title": "Five years later",
+   "titleIsDefault": true,
+   "context": "Mother and daughter lie side by side; now how he lives with that, five years later, in the interview of the opening.",
+   "turn": "from quiet, to anger",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2014-portrait.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2008-westwood-cemetery-flowers-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "serious",
+      "x": 0.1,
+      "y": 0.05,
+      "w": 0.8,
+      "h": 0.85,
+      "person": true
+     },
+     {
+      "id": "flowers",
+      "x": 0.2,
+      "y": 0.62,
+      "w": 0.62,
+      "h": 0.3
+     },
+     {
+      "id": "angry",
+      "x": 0.17,
+      "y": 0.1,
+      "w": 0.61,
+      "h": 0.62,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Five years later, he told Parade that people wrongly think grief goes away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a grave beside their daughter's"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "serious"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "\"Grief changes shape, but it never ends.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "grief goes away"
+     },
+     "events": []
+    },
+    {
+     "words": "He wondered what life would be like with the people he had lost.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "it never ends"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "flowers"
+       ],
+       "at": 0.6,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "Then he turned angry.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He wondered"
+     },
+     "events": []
+    },
+    {
+     "words": "\"Damn it! It's not fair! It's absurd.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "turned angry"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "angry"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-loss-gave",
+   "title": "What loss gave him",
+   "titleIsDefault": true,
+   "context": "He was angry a moment ago; now what else he told the same reporter, about what loss had given him.",
+   "turn": "from anger, to a life he holds precious",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "festival",
+      "kind": "photo",
+      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "calm",
+        "x": 0.28,
+        "y": 0.04,
+        "w": 0.44,
+        "h": 0.42
+       }
+      ]
+     },
+     {
+      "id": "bass",
+      "kind": "photo",
+      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "move": "pull_out"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But he told Parade that loss had also given him something.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "It's not fair"
      },
      "events": [
       {
@@ -770,31 +708,39 @@
        "targets": [
         "festival"
        ],
-       "at": 0.55
+       "at": 0.0
       }
      ]
     },
     {
-     "words": "Still, he gave Rolling Stone this wish for his father in two thousand.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "didn't reach back out"
-     },
-     "events": []
-    },
-    {
-     "words": "\"I hope he's well. Whatever that means.\"",
+     "words": "\"Much of my appreciation of life has come through loss.\"",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "this wish for his father"
+      "picksUp": "given him something"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "calm"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "\"Life is precious. It's worthwhile.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "appreciation of life"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "looking-down"
+        "bass"
        ],
        "at": 0.0
       }
@@ -808,69 +754,259 @@
    }
   },
   {
-   "id": "s09-why",
-   "title": "Why he said the words",
+   "id": "s07-river",
+   "title": "River Phoenix",
    "titleIsDefault": true,
-   "context": "The whole story is told; now the narrator says that these losses are why he said the words of the opening.",
-   "turn": "from the words, to what they mean",
-   "template": "tour_photos",
+   "context": "He holds life precious, but the missing did not stop; now an older loss, a friend.",
+   "turn": "from silence, to one sentence",
+   "template": "spotlight_photo",
    "data": {
-    "genre": "rock",
-    "stops": [
+    "light": "none",
+    "photos": [
      {
-      "id": "looking-away",
-      "src": "resource:2013-fantastic-fest-portrait.jpg",
-      "from": {
-       "x": 0.5,
-       "y": 0.6
-      },
-      "to": {
-       "x": 0.5,
-       "y": 0.4
-      }
+      "src": "resource:1989-river-phoenix-facing-us.jpg",
+      "from_animation": 1
      },
      {
-      "id": "at-us",
-      "src": "resource:2025-tiff-02.jpg",
-      "from": {
-       "x": 0.6,
-       "y": 0.4
-      },
-      "to": {
-       "x": 0.6,
-       "y": 0.5
-      }
+      "src": "resource:1989-river-phoenix-hires-scan.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2006-viper-room-front.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1994-viper-room-memorial-graffiti.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2019-e3-xbox-1.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "river",
+      "x": 0.4,
+      "y": 0.07,
+      "w": 0.54,
+      "h": 0.4,
+      "person": true,
+      "note": "River Phoenix"
+     },
+     {
+      "id": "door",
+      "x": 0.4,
+      "y": 0.4,
+      "w": 0.22,
+      "h": 0.2,
+      "note": "Los Angeles"
+     },
+     {
+      "id": "messages",
+      "x": 0.4,
+      "y": 0.1,
+      "w": 0.42,
+      "h": 0.5,
+      "note": "Messages for River"
+     },
+     {
+      "id": "him",
+      "x": 0.34,
+      "y": 0.09,
+      "w": 0.32,
+      "h": 0.22,
+      "person": true
      }
     ]
    },
    "animations": [
     {
-     "words": "Losses like these are why he said the words that opened this video.",
+     "words": "Still, one older loss stayed with him.",
      "mood": "neutral",
      "link": {
-      "kind": "goes_on",
-      "picksUp": "I hope he's well"
+      "kind": "contrast",
+      "picksUp": "It's worthwhile"
      },
      "events": [
       {
-       "action": "stop",
-       "targets": [
-        "looking-away"
-       ],
+       "action": "light_up",
+       "targets": [],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "He missed the people he loved, and what they might have done together.",
+     "words": "River Phoenix, an actor and one of his closest friends, had died in nineteen ninety-three.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "why he said the words"
+      "picksUp": "one older loss"
      },
      "events": [
       {
-       "action": "stop",
+       "action": "label",
+       "targets": [
+        "river"
+       ],
+       "at": 0.15
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "river"
+       ],
+       "at": 0.5,
+       "seconds": 2
+      }
+     ]
+    },
+    {
+     "words": "River was twenty-three, and a drug overdose killed him in Los Angeles.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "River Phoenix"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "door"
+       ],
+       "at": 0.35
+      },
+      {
+       "action": "label",
+       "targets": [
+        "door"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Seven years later, a friend said Keanu thought about that death all the time.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "killed him"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "messages"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "He never really talked about it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "thought about that death all the time"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "messages"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "But in two thousand nineteen, he spoke of River to the Guardian newspaper.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never really talked about it"
+     },
+     "events": []
+    },
+    {
+     "words": "\"Yeah, I miss him.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "spoke of River"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "him"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "He misses his friend; now his daughter and her mother come back, and the narrator says that this is why he said the words.",
+   "turn": "from one friend missed, to all three people he lost and the words they left him with",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "tree",
+      "src": "resource:2024-westwood-cemetery-tree-tall.jpg",
+      "year": 2001,
+      "focus": {
+       "x": 0.0,
+       "y": 0.7,
+       "w": 0.45,
+       "h": 0.28
+      }
+     },
+     {
+      "id": "at-us",
+      "src": "resource:2025-tiff-02.jpg",
+      "year": 2006
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu missed his daughter and her mother too, and the life they never had together.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I miss him"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "tree"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words that opened this video.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the life they never had together"
+     },
+     "events": [
+      {
+       "action": "show",
        "targets": [
         "at-us"
        ],
@@ -886,7 +1022,7 @@
    }
   },
   {
-   "id": "s09b-words-again",
+   "id": "s09-words-again",
    "title": "The words again",
    "titleIsDefault": true,
    "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
@@ -926,7 +1062,7 @@
    "id": "s10-question",
    "title": "The question",
    "titleIsDefault": true,
-   "context": "He missed what they might have done together; a last new photo of him, a pause, then one question about the viewer's own lost person.",
+   "context": "He missed the life they never had together; a last new photo of him, a pause, then one question about the viewer's own lost person.",
    "template": "depth_photo",
    "data": {
     "src": "resource:2024-lana-primavera-10-cropped.jpg",
@@ -975,24 +1111,68 @@
    "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
   },
   {
-   "file": "2009-berlin-portrait-2.jpg",
-   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009)_2.jpg"
+   "file": "2025-tiff-01.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+  },
+  {
+   "file": "2009-tiff-josh-jensen-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+  },
+  {
+   "file": "2012-westwood-cemetery-path-tall.jpg",
+   "credit": "Westwood Village Memorial Park Cemetery 2012 (cut), Carol M. Highsmith, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Pierce_Brothers_Westwood_Village_Memorial_Park_Cemetery,_1218_Glendon_Avenue,_Los_Angeles,_California_LCCN2013632123.tif"
   },
   {
    "file": "2009-tiff-bucajack-full.jpg",
    "credit": "Keanu Reeves at TIFF 2009, Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
   },
   {
-   "file": "2007-hanalei-bay-waioli-beach-park-full.jpg",
-   "credit": "Hanalei Bay from Wai'oli Beach Park, Greg O'Shea, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Hanalei_Bay_from_Wai%27oli_Beach_Park.JPG"
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
   },
   {
-   "file": "1890-hanalei-valley-kauai-full.jpg",
-   "credit": "Hanalei Valley, Kauai, about 1890, author unknown, public domain, https://commons.wikimedia.org/wiki/File:Hanalei_Valley,_Kauai_(PPWD-10-6-003).jpg"
+   "file": "2016-festival-of-speed-tall.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
   },
   {
-   "file": "2019-e3-xbox-1.jpg",
-   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+   "file": "2001-san-francisco-cable-car-tall.jpg",
+   "credit": "Cable car and Alcatraz, San Francisco, September 2001 (cut tall), Clinton Steeds, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DCP_1284_(45808395).jpg"
+  },
+  {
+   "file": "2012-cahuenga-boulevard-hollywood-tall.jpg",
+   "credit": "Cahuenga Boulevard, Hollywood, 2012 (cut), Downtowngal, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Cahuenga_Blvd_Hollywood_2012.jpg"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-3-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20502502883/"
+  },
+  {
+   "file": "2008-westwood-cemetery-flowers-tall.jpg",
+   "credit": "Westwood Village Memorial Park, October 2008 (cut), Commons user Los Angeles, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park.jpg"
+  },
+  {
+   "file": "2005-westwood-cemetery-northeast.jpg",
+   "credit": "Westwood Village Memorial Park Cemetery view to northeast, Oleg Alexandrov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_view_to_northeast.jpg"
+  },
+  {
+   "file": "2024-lana-primavera-tall.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  },
+  {
+   "file": "2014-portrait.jpg",
+   "credit": "Keanu Reeves 2014, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2014.jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2013-tiff-man-of-tai-chi-04.jpg",
+   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
   },
   {
    "file": "1989-river-phoenix-hires-scan.jpg",
@@ -1003,44 +1183,20 @@
    "credit": "River Phoenix, 29 March 1989 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:River_Phoenix_and_Rick_Best_(2071233847).jpg"
   },
   {
-   "file": "2013-oregon-route-216-shack-2.jpg",
-   "credit": "Along Highway 216, east of White River Falls, Gary Halvorson, Oregon State Archives, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Along_Highway_216,_east_of_White_River_Falls_-_DPLA_-_86f31d7a6ee4178e42c762f5979a74ad.jpg"
+   "file": "2006-viper-room-front.jpg",
+   "credit": "The Viper Room, Los Angeles, 2006, Mike Dillon, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Viper_Room.jpg"
   },
   {
    "file": "1994-viper-room-memorial-graffiti.jpg",
    "credit": "Messages for River Phoenix outside the Viper Room, September 1994, Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ken_outside_Viper_Room_(2077219982).jpg"
   },
   {
-   "file": "2001-san-francisco-cable-car-tall.jpg",
-   "credit": "Cable car and Alcatraz, San Francisco, September 2001 (cut tall), Clinton Steeds, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DCP_1284_(45808395).jpg"
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
   },
   {
-   "file": "2005-westwood-cemetery-northeast.jpg",
-   "credit": "Westwood Village Memorial Park Cemetery view to northeast, Oleg Alexandrov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_view_to_northeast.jpg"
-  },
-  {
-   "file": "2014-john-wick-fantastic-fest-7-cut.jpg",
-   "credit": "Keanu Reeves at the premiere of John Wick, Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21097408796/"
-  },
-  {
-   "file": "2014-portrait.jpg",
-   "credit": "Keanu Reeves 2014, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2014.jpg"
-  },
-  {
-   "file": "2024-dogstar-kentish-cropped.jpg",
-   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
-  },
-  {
-   "file": "2013-tiff-gabbot-portrait.jpg",
-   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
-  },
-  {
-   "file": "2016-festival-of-speed-portrait.jpg",
-   "credit": "Keanu Reeves at the Festival of Speed 2016, Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
-  },
-  {
-   "file": "2013-fantastic-fest-portrait.jpg",
-   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+   "file": "2024-westwood-cemetery-tree-tall.jpg",
+   "credit": "Westwood Village Memorial Park Cemetery, August 2024 (cut),Alexis Doine, CC0 1.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_(Aug._2024).JPG"
   },
   {
    "file": "2025-tiff-02.jpg",
