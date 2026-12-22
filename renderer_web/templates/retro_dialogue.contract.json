@@ -39,7 +39,8 @@
                 "person",
                 "hacker",
                 "android"
-              ]
+              ],
+              "default": "person"
             },
             "shirt": {
               "title": "Colour of the portrait",
@@ -92,6 +93,7 @@
       },
       "layout": {
         "title": "Layout",
+        "default": "frames",
         "enum": [
           "frames",
           "call",

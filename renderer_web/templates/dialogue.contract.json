@@ -10,13 +10,13 @@
       "characters": {"title": "People in the talk", "type": "array", "minItems": 1, "maxItems": 2, "shown_text": "name",
                      "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                                "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the person", "type": "string", "maxLength": 14},
-                                              "side": {"title": "Side of the screen", "enum": ["left", "right"]},
+                                              "side": {"title": "Side of the screen", "enum": ["left", "right"], "default": "left"},
                                               "shirt": {"title": "Shirt colour", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$",
                                                         "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey"},
                                                         "hint": "Left empty the first person wears the main colour, the second the other",
                                                         "description": "the person's shirt: a colour of the look or #rrggbb; left out, the first person wears the main colour and the second the second colour"},
                                               "hair": {"title": "Hair", "enum": ["short", "long", "none"]},
-                                              "look": {"title": "Look of the figure", "enum": ["person", "hacker", "android"],
+                                              "look": {"title": "Look of the figure", "enum": ["person", "hacker", "android"], "default": "person",
                                                        "description": "person is the plain figure; hacker is a hooded figure with a glowing visor; android is a metal figure with glowing eyes; the cyberpunk looks glow in the shirt colour"}}}},
       "camera_zoom": {"title": "Camera zoom on the speaker", "type": "number", "minimum": 0, "maximum": 2.5,
                       "hint": "How far the camera zooms in on whoever speaks; 1 or less keeps the picture still",
@@ -25,7 +25,7 @@
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "by", "text"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"},
                                          "by": {"title": "Who says it", "type": "string", "choose_from": "characters[].id"},
-                                         "text": {"title": "What is said", "type": "string", "maxLength": 70}, "kind": {"title": "Say or think", "enum": ["say", "think"]}}}}
+                                         "text": {"title": "What is said", "type": "string", "maxLength": 70}, "kind": {"title": "Say or think", "enum": ["say", "think"], "default": "say"}}}}
     }
   },
   "ids": {"character": "characters[].id", "line": "lines[].id"},

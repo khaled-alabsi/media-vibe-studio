@@ -37,7 +37,7 @@
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "For example Summer Rain", "description": "the song's or the album's name, as the voice says it"},
             "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"},
-            "certified": {"title": "Its record award", "type": "string", "enum": ["none", "gold", "platinum"],
+            "certified": {"title": "Its record award", "type": "string", "enum": ["none", "gold", "platinum"], "default": "none",
                           "enum_titles": {"none": "No record award", "gold": "A gold record", "platinum": "A platinum record"},
                           "description": "the record award the work really earned, from the research note: a gold or platinum record hangs as that award; a work with none, or none the note holds, hangs as a plain black record"}
           }

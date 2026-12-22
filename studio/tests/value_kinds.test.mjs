@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 
-import {carryNumbers, nameKind} from "../web/src/value_kinds.js";
+import {carryNumbers, nameKind, nameTypeKind} from "../web/src/value_kinds.js";
 
 const NUMBER = {title: "A number", type: "number", minimum: 0};
 const SPAN = {title: "Smallest and biggest", type: "array", minItems: 2, maxItems: 2,
@@ -15,6 +15,13 @@ test("a kind with a title is called by it, a kind without one by its type", () =
   assert.equal(nameKind(SPAN), "smallest and biggest");
   assert.equal(nameKind(POINT), "coordinates");
   assert.equal(nameKind({type: "string"}), "a name");
+});
+
+test("the kinds of one box never share the box's own name defect", () => {
+  // Defect: the menu "Object or objects is" of a move offered "object or objects" twice. Fix: "one of them" and "several of them".
+  const object = {title: "Object or objects", choose_from: "objects[].id", items: {type: "string", choose_from: "objects[].id"}};
+  assert.deepEqual(["string", "array"].map((type) => nameTypeKind({...object, type})), ["one of them", "several of them"]);
+  assert.deepEqual(["number", "string"].map((type) => nameTypeKind({title: "Left end", type})), ["a number", "a name"]);
 });
 
 test("a number made a smallest and biggest value stays in both places", () => {

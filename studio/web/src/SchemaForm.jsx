@@ -23,7 +23,7 @@ import {
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
 import {carryKeyGroup} from "./kind_change.js";
-import {carryNumbers, nameKind} from "./value_kinds.js";
+import {carryNumbers, nameKind, nameTypeKind} from "./value_kinds.js";
 
 // Give me a field's name without the number a list adds to its items: "through 2" gives "through".
 function findBaseLabel(label) {
@@ -825,7 +825,7 @@ function UnionField({label, fieldKey, schema, value, isRequired, onChange}) {
   const kindList = schema.anyOf || schema.oneOf || schema.type.map((type) => ({...schema, type}));
   const foundIndex = kindList.findIndex((kind) => isKindOf(value, kind));
   const chosenIndex = foundIndex >= 0 ? foundIndex : 0;
-  const nameList = kindList.map(nameKind);
+  const nameList = kindList.map(schema.anyOf || schema.oneOf ? nameKind : nameTypeKind);
   const optionList = kindList.map((kind, index) => ({value: String(index), label: nameList[index]}));
   const chooseKind = (kind) => onChange(carryNumbers(value, kind) ?? buildEmptyValue(kind));
   return (

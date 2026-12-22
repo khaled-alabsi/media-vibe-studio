@@ -588,7 +588,7 @@ def test_a_default_of_true_is_what_the_page_draws_when_the_value_is_missing():
         if "place_tag_kit.js" in page_text:      # the place's name tag and its settings (`tag`)
             page_text += (config.WEB_TEMPLATES_DIR.parent / "kit" / "place_tag_kit.js").read_text(encoding="utf-8")
         if isinstance(field["default"], str):         # a choice's word, one of its choices, which the page takes a missing value for (`move.kind || "move"`, `data.fill ?? "pale"`), or which it never asks for, since it asks for the others only
-            is_asked_for = re.search(rf'=== "{field["default"]}"', page_text) is not None
+            is_asked_for = re.search(rf'(?<!\.action) === "{field["default"]}"', page_text) is not None      # `event.action === "say"` asks for an action, never for the box
             is_right = field["default"] in field.get("enum", []) and (f'.{name} || "{field["default"]}"' in page_text or f'.{name} ?? "{field["default"]}"' in page_text or not is_asked_for)
         elif isinstance(field["default"], (int, float)) and not isinstance(field["default"], bool):     # a number: what the page draws for a missing one (`data.top || 8`, `data.gap ?? 0.28`), or what a new object of required numbers starts with, inside the box's range
             is_in_range = field.get("minimum", field["default"]) <= field["default"] <= field.get("maximum", field["default"])

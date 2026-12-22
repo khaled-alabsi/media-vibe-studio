@@ -36,7 +36,7 @@
       "dance_beat_seconds": {"title": "Seconds between two dance beats", "type": "number", "minimum": 0.3, "maximum": 1.2,
                              "hint": "How fast the robot dances; 0.5 is 120 beats a minute",
                              "description": "the seconds between two snaps of `robot-dance`'s arms, counted from the scene's start; 0.5 (120 beats a minute) when left out. Give it only when the scene's music and its beat are known (60 divided by the music's beats a minute)"},
-      "studio_look": {"title": "Look of the studio", "enum": ["studio", "synthwave", "arcade", "comic"],
+      "studio_look": {"title": "Look of the studio", "enum": ["studio", "synthwave", "arcade", "comic"], "default": "studio",
                       "enum_titles": {"studio": "Dark blue studio with rings", "synthwave": "Neon night with a striped sun", "arcade": "Old video game in big pixels", "comic": "Comic book"},
                       "description": "the stage the hosts stand on; `studio` when left out. `synthwave` is the 80s retro-cyberpunk look: magenta and cyan lights, a grid floor rolling toward the camera, a striped sun on the horizon, scan lines over the picture"}
     }

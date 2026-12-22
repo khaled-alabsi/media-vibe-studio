@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["nodes", "edges"],
     "properties": {
-      "direction": {"title": "Direction of the graph", "enum": ["down", "right"]},
+      "direction": {"title": "Direction of the graph", "enum": ["down", "right"], "default": "down"},
       "start": {"title": "Search starts at", "type": "string", "choose_from": "nodes[].id", "hint": "The tool makes the steps from here. Left empty, you make them",
                 "description": "the node the search starts at; the studio works the steps out from it, a model still names every step in the events"},
       "frontier": {"title": "Kind of search", "enum": ["queue", "stack"], "enum_titles": {"queue": "Breadth first, with a queue", "stack": "Depth first, with a stack"},
