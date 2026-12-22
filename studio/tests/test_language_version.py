@@ -64,9 +64,16 @@ def test_a_spoken_animation_with_no_events_can_be_left_out_and_the_lines_then_ma
     assert len(CONTENT["scenes"][0]["animations"]) == 2, "the content it was made from keeps its animation"
 
 
-def test_a_spoken_animation_with_events_cannot_be_left_out_by_name():
-    with pytest.raises(ValueError, match="animation 0 of scene s01-hook shows something"):
-        _build(drop_dict={"s01-hook": [0]}, line_dict={"s01-hook": ["ثم البحيرة."], "s08-closing": ["منذ تلك الليلة."]})
+def test_the_voice_speed_is_set_when_given_and_left_as_it_was_when_not():
+    assert _build(voice_speed=1.1)["voiceSpeed"] == 1.1
+    assert _build()["voiceSpeed"] == 1.0
+
+
+def test_a_spoken_animation_left_out_takes_its_events_with_it():
+    made = _build(drop_dict={"s01-hook": [0]}, line_dict={"s01-hook": ["ثم البحيرة."], "s08-closing": ["منذ تلك الليلة."]})
+
+    assert [animation["words"] for animation in made["scenes"][0]["animations"]] == ["ثم البحيرة."]
+    assert made["scenes"][0]["animations"][0]["events"] == [], "the first sentence's `show` event went with it"
 
 
 def test_the_content_it_was_made_from_is_not_changed():

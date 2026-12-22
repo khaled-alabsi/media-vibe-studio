@@ -16,13 +16,10 @@ def _find_spoken_animation_list(scene: dict) -> list[dict]:
 
 def _remove_dropped_animations(scene: dict,
                                dropped_index_list: list[int]) -> None:
-    """Remove from `scene`, in place, the spoken animations at the given places among its spoken animations; one with an event
-    is refused by name, since its picture would go with it."""
+    """Remove from `scene`, in place, the spoken animations at the given places among its spoken animations, their events
+    with them."""
 
     spoken_animation_list = _find_spoken_animation_list(scene=scene)
-    for index in dropped_index_list:
-        if spoken_animation_list[index].get("events"):
-            raise ValueError(f"animation {index} of scene {scene['id']} shows something, so it cannot be left out")
     dropped_list = [spoken_animation_list[index] for index in dropped_index_list]
     scene["animations"] = [animation for animation in scene["animations"]
                            if not any(animation is dropped for dropped in dropped_list)]
@@ -50,13 +47,14 @@ def build_language_content(content: dict,
                            text_dict: dict[str, str],
                            name: str,
                            subtitle_dict: dict[str, list[str]] | None = None,
-                           drop_dict: dict[str, list[int]] | None = None) -> dict:
+                           drop_dict: dict[str, list[int]] | None = None,
+                           voice_speed: float | None = None) -> dict:
     """Give me `content` as a project in `language`: the narrator `voice`, each spoken animation's words replaced in order by
     the lines of its scene (`line_dict`, by the scene's id), every on-screen text that is a key of `text_dict` replaced by its
     value, and the project's `name`. With `subtitle_dict` (the same shape as `line_dict`) each spoken animation also shows its
     own subtitle line while the voice speaks its words. With `drop_dict` (a scene's id and the places, counted from 0 among its
     spoken animations, of the ones left out, so a language that needs longer to say a story can leave out a sentence) those
-    animations are removed before the lines are set; one that shows something (an event) is refused by name. A scene whose
+    animations are removed before the lines are set, their events with them. A scene whose
     number of spoken animations is not the number of its lines, or of its subtitle lines, is refused by name."""
 
     unknown_scene_list = sorted(set(line_dict) - {scene["id"] for scene in content["scenes"]})
@@ -66,7 +64,9 @@ def build_language_content(content: dict,
     made["language"] = language
     made["voice"] = voice
     made["name"] = name
-    made.pop("voiceTake", None)                               # a take number belongs to the voice it was chosen for
+    if voice_speed is not None:
+        made["voiceSpeed"] = voice_speed                      # a language that needs longer to say the story is spoken a little faster
+    made.pop("voiceTake", None)                             # a take number belongs to the voice it was chosen for
     for scene in made["scenes"]:
         _remove_dropped_animations(scene=scene, dropped_index_list=(drop_dict or {}).get(scene["id"], []))
         spoken_animation_list = _find_spoken_animation_list(scene=scene)
