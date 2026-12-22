@@ -141,6 +141,9 @@
     glitch_wipe: {module: glitchWipe, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
   };
 
+  // effect -> the box of the form that holds the word or the number it draws (an achievement has two, `listEffectAreas`)
+  const TYPED_KEYS = {countdown: "text", level_up: "text", combo: "text", coin_collect: "number"};
+
   D2V.defineTemplate(async ({timeline, kit}) => {
     const data = timeline.data;
     const entryOfId = new Map(data.effects.map((entry) => [entry.id, entry]));
@@ -169,6 +172,7 @@
       return canvas;
     };
     const worldCanvas = makeCanvas("px-world");
+    const showMarks = kit.makeMarkLayer(worldCanvas);
     const screenCanvas = makeCanvas("px-screen");
     const glowCanvas = isCrt ? makeCanvas("px-glow") : null;
     if (isCrt) {
@@ -329,6 +333,7 @@
       const painter = painterFor(screenFrame);
       painter.place(0, 0, false, 0);
       cue.effect.module.draw(painter, moment, cue.screenOptions);
+      shownScreenCueList.push(cue);
     };
     // One burst of a held level_up, `age` seconds after it fired, in the effect's own coordinates (the painter is placed on it).
     const drawFireworkBurst = (painter, colours, seed, burst, age) => {
@@ -370,11 +375,13 @@
       }
     };
     let shownCueList = [];                  // the world effects the last paint drew, for the layout check
+    let shownScreenCueList = [];            // and the changes of the whole screen it drew
     const paint = (time) => {
       clearFrame(worldFrame);
       clearFrame(screenFrame);
       drawBackdrop(time);
       shownCueList = [];
+      shownScreenCueList = [];
       for (const cue of cueList) {
         if (cue.effect.kind === "screen") {
           drawScreenCue(cue, time);
@@ -404,7 +411,27 @@
         glowContext.drawImage(worldCanvas, 0, 0);
         glowContext.drawImage(screenCanvas, 0, 0);
       }
+      const measureArea = ({box}) => box.width * box.height;
+      showMarks([...shownScreenCueList, ...shownCueList].flatMap(listEffectAreas).sort((one, other) => measureArea(other) - measureArea(one)));
     };
+    // The part of the frame a click on an effect picks, with the box of the form its words are typed into: its words where it has them,
+    // else its whole drawing; a change of the whole screen is picked everywhere, under all the others.
+    const listEffectAreas = (cue) => {
+      const at = `effects.${data.effects.indexOf(cue.entry)}`;
+      if (cue.effect.kind === "screen") {
+        return [{field: at, textField: null, box: {left: 0, top: 0, width: frameSize.width, height: frameSize.height}}];
+      }
+      const {size, origin} = cue.effect.module.meta;
+      const [left, top, right, bottom] = cue.effect.coreBox?.(cue.entry) ?? [-origin[0], -origin[1], size[0] - origin[0], size[1] - origin[1]];
+      const makeArea = (key, from, to) => ({field: at, textField: key && `${at}.${key}`,
+                                            box: {left: (cue.options.x + left) * pixelPx, top: (cue.options.y + from) * pixelPx,
+                                                  width: (right - left) * pixelPx, height: (to - from) * pixelPx}});
+      const middle = (top + bottom) / 2;
+
+      return cue.entry.effect === "achievement" ? [makeArea("text", top, middle), makeArea("detail", middle, bottom)]
+        : [makeArea(TYPED_KEYS[cue.entry.effect] ?? null, top, bottom)];
+    };
+
     // 5. The layout check: the box each shown world effect fills (its core, else its own pixels drawn alone on an empty frame), so two
     //    effects whose boxes cover each other are reported. Each effect is looked at once it has reached its end state, when its
     //    words are fully drawn; the effects a screen transition has cleared are not on the screen then and are not measured.

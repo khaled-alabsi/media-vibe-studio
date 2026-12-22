@@ -40,7 +40,9 @@
   // positions, so a frame looks the same however often and in whatever order it is rendered.
   const {Engine, Bodies, Body, Composite, Constraint} = Matter;
   const FLOOR_Y = 960;
-  const TALL_FLOOR_OVERHANG_PX = 60;    // a tall frame's floor runs this far past the outermost body or ramp
+  const RAMP_GRIP_PX = 44;              // the see-through line over a ramp's line, for the pull in the studio
+  const RAMP_END_SHARE = 0.2;           // a pull this near a ramp's end, as a share of its length, turns the ramp
+  const TALL_FLOOR_OVERHANG_PX = 60;   // a tall frame's floor runs this far past the outermost body or ramp
   const TALL_LABEL_SCREEN_PX = 48;      // a tall frame's body names, as they stand on the screen after the fit
   const TALL_FIT_MAX_ZOOM = 2.0;        // the kit's fit: at most this enlargement, less its padding (page_kit.js)
   const TALL_FIT_PADDING = 1.05;
@@ -207,13 +209,25 @@
       svgElement("line", {x1: floorLeft, x2: floorRight, y1: FLOOR_Y, y2: FLOOR_Y, stroke: read("--edge"),
                           "stroke-width": 5});
     }
-    for (const ramp of data.ramps || []) {
+    const findRampEnds = (ramp) => {
       const dx = Math.cos(ramp.angle * Math.PI / 180) * ramp.length / 2;
       const dy = Math.sin(ramp.angle * Math.PI / 180) * ramp.length / 2;
-      svgElement("line", {x1: ramp.x - dx, y1: ramp.y - dy, x2: ramp.x + dx, y2: ramp.y + dy,
-                          stroke: kit.resolveColour(ramp.style, read("--edge")),
-                          "stroke-width": ramp.thickness ?? 10, "stroke-linecap": "round"});
-    }
+      return {left: {x: ramp.x - dx, y: ramp.y - dy}, right: {x: ramp.x + dx, y: ramp.y + dy}};
+    };
+    // a ramp is its line and a wide see-through one over it, which a finger can take hold of in the studio
+    const rampLineList = (data.ramps || []).map((ramp, index) => [[kit.resolveColour(ramp.style, read("--edge")), ramp.thickness ?? 10], ["transparent", RAMP_GRIP_PX]]
+      .map(([stroke, width]) => {
+        const line = svgElement("line", {stroke, "stroke-width": width, "stroke-linecap": "round"});
+        kit.markField(line, `ramps.${index}`, null);
+        return line;
+      }));
+    const drawRamp = (index, ramp) => {
+      const {left, right} = findRampEnds(ramp);
+      for (const line of rampLineList[index]) {
+        Object.entries({x1: left.x, y1: left.y, x2: right.x, y2: right.y}).forEach(([key, value]) => line.setAttribute(key, String(value)));
+      }
+    };
+    (data.ramps || []).forEach((ramp, index) => drawRamp(index, ramp));
     // a body's trail: a faint dot every 3 frames along the path it took, coming in as the time passes
     const trailList = [];
     [...bodies.values()].forEach(({spec}, index) => {
@@ -261,8 +275,34 @@
     let shownFrame = 0;
     const hasLeftStart = (index, frame) => Math.hypot(recording[frame][index].x - recording[0][index].x,
                                                       recording[frame][index].y - recording[0][index].y) > 1;
-    kit.setDragFilter(/^bodies\.\d+$/);
+    // A ramp pulled at its middle moves; pulled near one of its ends it turns and grows round the other end.
+    const readRampPull = (index, move) => {
+      const ramp = data.ramps[index];
+      const end = kit.findDrawingPoint(svg, move);
+      const start = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});
+      const inside = ({x, y}) => ({x: Math.round(Math.max(100, Math.min(1820, x))), y: Math.round(Math.max(140, Math.min(950, y)))});
+      const write = (values) => Object.fromEntries(Object.entries(values).map(([key, value]) => [`ramps.${index}.${key}`, value]));
+      const {left, right} = findRampEnds(ramp);
+      const awayFrom = (point) => Math.hypot(start.x - point.x, start.y - point.y);
+      if (Math.min(awayFrom(left), awayFrom(right)) > ramp.length * RAMP_END_SHARE) {
+        return write(inside({x: ramp.x + end.x - start.x, y: ramp.y + end.y - start.y}));
+      }
+      const isLeft = awayFrom(left) < awayFrom(right);
+      const pulled = {x: (isLeft ? left : right).x + end.x - start.x, y: (isLeft ? left : right).y + end.y - start.y};
+      const [from, to] = isLeft ? [pulled, right] : [left, pulled];
+      const angle = Math.round(Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI);
+      const length = Math.round(Math.hypot(to.x - from.x, to.y - from.y));
+      if (Math.abs(angle) > 60 || length < 100 || length > 1600) {          // steeper, shorter or longer than the tool's ramps are
+        return null;
+      }
+      return write({...inside({x: (from.x + to.x) / 2, y: (from.y + to.y) / 2}), length, angle});
+    };
+    kit.setDragFilter(/^(bodies|ramps)\.\d+$/);
     kit.onDrag((field, move) => {
+      const rampFound = /^ramps\.(\d+)$/.exec(field);
+      if (rampFound) {
+        return readRampPull(Number(rampFound[1]), move);
+      }
       const found = /^bodies\.(\d+)$/.exec(field);
       const body = found ? data.bodies[Number(found[1])] : null;
       if (!body) {
@@ -277,6 +317,14 @@
       const isAtStart = (animation) => !hasLeftStart(index, Math.min(recording.length - 1, Math.round(animation.end * timeline.fps)));
       const startAnimation = isAway ? timeline.animations.filter(isAtStart).pop() : null;
       return startAnimation ? {...place, show_animation: startAnimation.index} : place;
+    }, (field, values) => {
+      const rampFound = /^ramps\.(\d+)$/.exec(field);
+      if (!rampFound) {
+        return false;
+      }
+      const pulled = Object.fromEntries(Object.entries(values || {}).map(([path, value]) => [path.split(".")[2], value]));
+      drawRamp(Number(rampFound[1]), {...data.ramps[Number(rampFound[1])], ...pulled});
+      return values !== null;
     });
     const accent = read("--accent");
     for (const event of timeline.events) {

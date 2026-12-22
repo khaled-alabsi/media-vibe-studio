@@ -4,10 +4,41 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
-        sayOrderUnseen} from "../web/src/field_pick.js";
+        sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
+
+test("the bar names a picked photo and a picked number in words a person reads defect", () => {
+  // Defect: the bar called a photo "resource:picture-9bd8374238298542.jpg" and a record's year "This item".
+  // Fix: a photo is called by its box ("The photo") or its item's name, a number by its item's name, else by its box and itself.
+  const photo = {type: "string", title: "The photo", prefix_choices: [{value: "resource:"}]};
+  const schema = {properties: {src: photo, born: {type: "integer", title: "Born"},
+                               frames: {type: "array", shown_text: "id", items: {properties: {id: {type: "string"}, src: {...photo, title: "The picture"}}}},
+                               records: {type: "array", items: {properties: {title: {type: "string"}, year: {type: "integer", title: "Year"}}}}}};
+  const scene = {data: {src: "resource:a.jpg", born: 1931, frames: [{id: "captain", src: "resource:b.jpg"}],
+                        records: [{title: "Morning Light", year: 1977}, {year: 1980}]},
+                 animations: [{events: [{action: "matrix", targets: [1.75, 1]}]}]};
+  const nameOf = (field, textField) => sayPickedName(schema, scene, field, textField);
+  assert.equal(nameOf("src", "src"), "The photo");
+  assert.equal(nameOf("frames.0", "frames.0.src"), "captain");
+  assert.equal(nameOf("born", "born"), "Born 1931");
+  assert.equal(nameOf("records.0", "records.0.year"), "Morning Light");
+  assert.equal(nameOf("records.1", "records.1.year"), "Year 1980");
+  assert.equal(nameOf("records.0", "records.0.title"), "Morning Light");
+  assert.equal(nameOf("animations.0.events.0", "animations.0.events.0.targets.0"), "Number 1.75");
+  assert.equal(nameOf("records.1", "records.1.title"), "This item");
+});
+
+test("the bar names a row of bits, a shell and a library drawing in words a person reads defect", () => {
+  // Defect: the bar called a row of bits "100100", an atom's first shell "Number 2" and a library drawing "object:t-rex".
+  // Fix: a text held to a pattern is called by its box, a bare number of a list by its place in it, a library drawing by its words.
+  const schema = {properties: {bits: {type: "string", title: "The bits", pattern: "^[01]{1,12}$"}, drawing: {type: "string", title: "The drawing"},
+                               shells: {type: "array", title: "Electrons on each shell", items: {type: "integer"}}}};
+  const scene = {data: {bits: "100100", drawing: "object:t-rex", shells: [2, 8]}, animations: []};
+  assert.deepEqual(["bits", "shells.0", "drawing"].map((field) => sayPickedName(schema, scene, field, field)),
+                   ["The bits", "Electrons on each shell, number 1", "t-rex"]);
+});
 
 test("the words at a path are read, nested lists included", () => {
   assert.equal(readFieldValue(data, "nodes.1.label"), "Stop");
@@ -57,11 +88,27 @@ test("a state pulled onto another gets an arrow to it, and the note names both d
   assert.equal(sayOrderUnseen(schema, "states.1"), "");
 });
 
+test("the note after a pull of a number says the number, not that a thing moved defect", () => {
+  // Defect: a needle pulled to 62 said "Moved it". Fix: a pull that sets numbers names each with its thing, or the number alone.
+  const schema = {properties: {slices: {shown_text: "label"}}};
+  const pie = {slices: [{label: "Search", value: 52}, {label: "Social", value: 21}]};
+  assert.equal(sayPull(schema, pie, pie, "animations.1.events.0", {"animations.1.events.0.targets.0": 62}), "Set to 62");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.value": 60, "slices.1.value": 13}), "Search set to 60, Social set to 13");
+  assert.equal(sayPull(schema, pie, pie, "zones.0", {"zones.0.to": 70}), "Set to 70");
+  assert.equal(sayPull(schema, pie, pie, "start", {start: "07:00"}), "Set to 07:00");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.pulled_out": true}), "Moved Search");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"animations.1.events.0.targets.1": "repair"}), "Moved Search", "a stop's name is no number");
+});
+
 test("a thing with no words is named by its picture in the note", () => {
   const scene = {objects: [{id: "a", src: "photo:barista"}, {id: "b", src: "resource:IMG_1.png"}]};
   const moved = {objects: scene.objects.map((object) => ({...object, x: 9}))};
   assert.equal(sayDrop({properties: {}}, scene, moved, "objects.0"), "Moved barista");
   assert.equal(sayDrop({properties: {}}, scene, moved, "objects.1"), "Moved it");
+  const ramps = {properties: {ramps: {title: "Ramps", type: "array"}}};
+  assert.equal(sayDrop(ramps, {ramps: [{x: 1}]}, {ramps: [{x: 2}]}, "ramps.0"), "Moved Ramps, number 1");
+  assert.equal(sayPickedName(ramps, {data: {ramps: [{x: 1}]}}, "ramps.0", ""), "Ramps, number 1");
+  assert.equal(sayPickedName(ramps, {data: {}, animations: [{events: [{action: "matrix", text: "Lean"}]}]}, "animations.0.events.0", ""), "Lean");
 });
 
 test("a pull that changes a thing's own values leaves it at its place", () => {

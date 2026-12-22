@@ -8,7 +8,7 @@
   /* One photo of a person in two layers: the photo itself behind, and the person cut out of it in front. At the words the background
      blurs, darkens and drifts back while the person comes forward with a soft shadow, so the flat photo gains depth. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050505; }
-  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 </style>
 </head>
 <body>
@@ -59,6 +59,8 @@
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
+    kit.markField(canvas, "src", "src");
+    const showMarks = kit.makeMarkLayer(canvas);
     context.imageSmoothingQuality = "high";
     // the photo covers its part of the frame also while the background is pushed back and drifts, so no edge of it ever shows
     const roomToGoBack = (1 + 2 * DRIFT_SHARE) / (1 - BACK_SHRINK);
@@ -107,6 +109,11 @@
       if (isOwnCutout) context.drawImage(person, personLayer.left, personLayer.top, personLayer.width, personLayer.height);
       context.restore();
       context.restore();
+      // a click on the person picks the cut-out: the body stands under the face, about three faces wide, down to the picture's edge
+      const headTop = personLayer.top + (face.y - face.h / 2) * personLayer.height;
+      showMarks(isOwnCutout ? [{field: "cutout", textField: "cutout.src",
+                                box: {left: personLayer.left + (face.x - face.w) * personLayer.width, top: headTop,
+                                      width: 3 * face.w * personLayer.width, height: part.top + part.height - headTop}}] : []);
       // what a test or a reviewer reads off the page
       window.depthState = {time, depth, personScale: personLayer.width / photoW, backScale: backLayer.width / photoW, part, backLayer, noteList: kit.listNotes(),
                            frame: {width: FRAME_W, height: FRAME_H}};

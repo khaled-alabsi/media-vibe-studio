@@ -277,6 +277,32 @@
     if (camera) {
       camera.finish(timeline.duration);
     }
+    // In the studio a card is pulled to another column. A card the actions have pulled already goes to the new column instead; any other
+    // starts there. Let go in its own column on another card, it takes that card's place, as in every list.
+    let shownTime = 0;
+    kit.onSeek((time) => { shownTime = time; });
+    kit.setDragFilter(/^columns\.\d+\.cards\.\d+$/);
+    kit.onDrag((field, move) => {
+      const [, columnText, cardText] = /^columns\.(\d+)\.cards\.(\d+)$/.exec(field);
+      const from = columns[Number(columnText)];
+      const card = from.cards[Number(cardText)];
+      const to = columns.find((column) => {
+        const box = columnOf.get(column.id).element.getBoundingClientRect();
+        return move.x >= box.left && move.x <= box.right && move.y >= box.top && move.y <= box.bottom;
+      });
+      const lastPull = kit.findLastEvent(timeline, "drag", shownTime, (event) => event.targets[0] === card.id);
+      const standsIn = lastPull ? lastPull.targets[1] : from.id;
+      if (!to || to.id === standsIn) {
+        return null;
+      }
+      if (lastPull) {
+        return {[`${kit.findEventPath(timeline, lastPull)}.targets.1`]: to.id};
+      }
+      if ((to.cards || []).length >= SLOT_COUNT) {
+        return null;
+      }
+      return {[`columns.${columnText}.cards`]: from.cards.filter((other) => other !== card), [`columns.${columns.indexOf(to)}.cards`]: [...(to.cards || []), card]};
+    });
     function holdingNowColumn(card, holdingMap) {
       return card.columnId;
     }

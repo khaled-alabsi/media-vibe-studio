@@ -22,6 +22,7 @@
   // data: {stops: [{id, label, note?}], pieces: [{id, name, colour?}], text_size?}
   // events: show  the road draws itself, the stops pop up, the pieces stand on the first stop
   //         move  targets: [piece id, stop id]; the piece walks along the road to the stop, which lights on arrival
+  const STOP_REACH_PX = 240;               // a piece let go this near a stop goes to it: a piece stands 90 px and more above its stop
   const PIECE_COLOURS = ["#2563eb", "#ea580c", "#16a34a"];
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -144,6 +145,28 @@
       masterTimeline.to(one.state, {along: target.along, duration: seconds, ease: "power1.inOut", onUpdate: one.place}, at);
       masterTimeline.to(target.circle, {attr: {fill: "#fdba74"}, duration: 0.3}, at + seconds);
     }
+    // In the studio a piece is pulled to a stop: its last move so far ends there, and a piece that has not moved yet gets a move in the
+    // animation on the screen.
+    let shownTime = 0;
+    kit.onSeek((time) => { shownTime = time; });
+    kit.setDragFilter(/^pieces\.\d+$/);
+    kit.onDrag((field, move) => {
+      const {piece} = pieces[Number(field.split(".")[1])];
+      const point = kit.findDrawingPoint(svg, move);
+      const awayOf = (index) => Math.hypot(points[index].x - point.x, points[index].y - point.y);
+      const nearest = points.reduce((best, _, index) => (awayOf(index) < awayOf(best) ? index : best), 0);
+      const lastMove = kit.findLastEvent(timeline, "move", shownTime, (event) => event.targets[0] === piece.id);
+      const stopId = data.stops[nearest].id;
+      if (awayOf(nearest) > STOP_REACH_PX || stopId === (lastMove ? lastMove.targets[1] : data.stops[0].id)) {
+        return null;
+      }
+      if (lastMove) {
+        return {[`${kit.findEventPath(timeline, lastMove)}.targets.1`]: stopId};
+      }
+      const shown = timeline.animations.filter((animation) => animation.start <= shownTime).pop() || timeline.animations[0];
+      const place = timeline.events.filter((event) => event.animation === shown.index).length;
+      return {[`animations.${shown.index - 1}.events.${place}`]: {action: "move", targets: [piece.id, stopId]}};
+    });
   });
 </script>
 </body>

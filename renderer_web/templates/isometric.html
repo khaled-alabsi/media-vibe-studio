@@ -51,6 +51,7 @@
   const CAMERA_OFFSET = [20, 18, 20];     // where the camera stands, from the middle of the scene
   const LABEL_BELOW_PX = 40;              // a label hangs this far under the point just below its tile
   const LABEL_SIDE_GAP_PX = 12;           // a label left of its tile stands this far from the tile's corner
+  const LINK_GRIP_PX = 24;                // the see-through strip over a link's thin line, wide enough for a click
   const FIT_MARGIN_PX = 40;               // the picture keeps this far from the frame's side and bottom edges
   const FIT_TOP_PX = 142;                 // and this far from the top edge, under the title (the kit's content top)
   // a tall frame keeps the content area page_kit.js sets: under the title and the route strip, above the captions;
@@ -291,8 +292,9 @@
       camera.updateProjectionMatrix();
     }
 
-    // A device's name dragged on the picture moves its tile to the nearest column and row; a tile already there takes
-    // the old place. The first drag writes a column and a row for every tile that had none, so the others stay put.
+    // A device dragged on the picture moves its tile to the nearest free column and row, and is drawn there while it is pulled;
+    // let go on another device, the studio joins the two by a link (`joined_by`). The first drag writes a column and a row for
+    // every tile that had none, so the others stay put.
     const onScreen = (position) => {
       const point = position.clone().project(camera);
       return {x: point.x * frame.width / 2, y: -point.y * frame.height / 2};
@@ -311,41 +313,51 @@
       const old = places[index];
       const next = {column: clampPlace(old.column + Math.round((dx * down.y - dy * down.x) / area), 5),
                     row: clampPlace(old.row + Math.round((right.x * dy - right.y * dx) / area), 3)};
-      if (next.column === old.column && next.row === old.row) {
+      if (places.some((place) => place.column === next.column && place.row === next.row)) {      // its own place, or another device's
         return null;
       }
       const changed = new Set(data.tiles.flatMap((tile, number) =>
         (tile.column === undefined || tile.row === undefined ? [number] : [])));
-      places.forEach((place, number) => {
-        if (number !== index && place.column === next.column && place.row === next.row) {
-          places[number] = old;
-          changed.add(number);
-        }
-      });
       places[index] = next;
       changed.add(index);
 
       return Object.fromEntries([...changed].sort((a, b) => a - b).flatMap((number) => [
         [`tiles.${number}.column`, places[number].column], [`tiles.${number}.row`, places[number].row]]));
+    }, (field, values) => {
+      tileRestList.forEach(({part, place}) => part.holder.position.setX(place.x).setZ(place.z));
+      if (values) {
+        const index = Number(field.split(".")[1]);
+        const place = placeOnGrid(values[`tiles.${index}.column`], values[`tiles.${index}.row`]);
+        tileRestList[index].part.holder.position.setX(place.x).setZ(place.z);
+      }
+      links.forEach(placeLink);
+      drawFrame();
+
+      return values !== null;
     });
+    const tileRestList = [...tiles.values()].map((part) => ({part, place: part.holder.position.clone()}));
 
     // 3. Links as glowing tubes along the floor between two tiles, drawn by growing their length.
     const links = new Map();
+    // where a link runs, from the places its two tiles stand at now
+    const placeLink = (link) => {
+      link.start = link.from.holder.position.clone().setY(0.05);
+      link.end = link.to.holder.position.clone().setY(0.05);
+      link.length = link.start.distanceTo(link.end);
+      link.direction = link.end.clone().sub(link.start).normalize();
+      link.tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), link.direction);
+    };
     for (const link of data.links || []) {
       const from = tiles.get(link.from);
       const to = tiles.get(link.to);
       if (!from || !to) {
         throw new Error(`link ${link.from}->${link.to} names a tile the scene does not have`);
       }
-      const start = from.holder.position.clone().setY(0.05);
-      const end = to.holder.position.clone().setY(0.05);
-      const length = start.distanceTo(end);
       const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), material(colours.link));
-      tube.rotation.z = Math.PI / 2;
-      const direction = end.clone().sub(start).normalize();
-      tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
       scene.add(tube);
-      links.set(`${link.from}->${link.to}`, {tube, start, end, length, direction, grow: {share: 0}});
+      const part = {tube, from, to, grow: {share: 0}};
+      placeLink(part);
+      links.set(`${link.from}->${link.to}`, part);
     }
 
     const findPart = (target) => tiles.get(target) || links.get(target);
@@ -402,11 +414,40 @@
       }
     }
 
+    // The devices and the links stand on the canvas: a see-through part over each carries its mark, the links under the devices and
+    // the farther device under the nearer one.
+    const showMarks = kit.makeMarkLayer(canvas);
+    const placeOnFrame = (point) => {
+      const onView = point.clone().project(camera);
+      return {x: (onView.x + 1) / 2 * frame.width, y: (1 - onView.y) / 2 * frame.height};
+    };
+    const tileList = [...tiles.values()].map((part, index) => {
+      const top = new THREE.Box3().setFromObject(part.holder).max.y - part.holder.position.y;
+      const corners = [-0.3, top].flatMap((y) => [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, z]) => new THREE.Vector3(x * TILE / 2, y, z * TILE / 2)));
+      return {part, corners, field: `tiles.${index}`, depth: part.holder.position.clone().applyMatrix4(camera.matrixWorldInverse).z};
+    }).sort((first, second) => first.depth - second.depth);
+    const markDrawing = () => {
+      const linkMarkList = (data.links || []).flatMap((link, index) => {
+        const {start, end, grow} = links.get(`${link.from}->${link.to}`);
+        const [from, to] = [placeOnFrame(start), placeOnFrame(start.clone().lerp(end, grow.share))];
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
+        if (length < LINK_GRIP_PX) {
+          return [];
+        }
+        const [sideX, sideY] = [-(to.y - from.y) / length * LINK_GRIP_PX / 2, (to.x - from.x) / length * LINK_GRIP_PX / 2];
+        return [{field: `links.${index}`, textField: null,
+                 pointList: [from, to].flatMap(({x, y}) => [{x: x + sideX, y: y + sideY}, {x: x - sideX, y: y - sideY}])}];
+      });
+      const tileMarkList = tileList.filter(({part}) => part.holder.visible).map(({part, corners, field}) => ({
+        field, textField: `${field}.label`, pointList: corners.map((corner) => placeOnFrame(corner.clone().add(part.holder.position)))}));
+      showMarks([...linkMarkList, ...tileMarkList]);
+    };
+
     // 4. Every frame is set from the animated values alone, then rendered and the labels placed on screen.
     const tileColour = new THREE.Color(colours.tile);
     const accentColour = new THREE.Color(colours.accent);
     const dangerColour = new THREE.Color(colours.danger);
-    kit.onSeek(() => {
+    const drawFrame = () => {
       for (const part of tiles.values()) {
         part.holder.position.y = part.rise.height;
         part.holder.visible = part.rise.opacity > 0.01;
@@ -437,7 +478,9 @@
         packet.position.copy(link.start).lerp(link.end, travel.share).setY(0.45);
       }
       renderer.render(scene, camera);
-    });
+      markDrawing();
+    };
+    kit.onSeek(drawFrame);
   });
 </script>
 </body>

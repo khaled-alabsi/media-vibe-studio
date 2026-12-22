@@ -158,7 +158,7 @@ def _is_word_of_the_studios_form(
         return isinstance(child, str)
     if key == "takes_over":
         return isinstance(child, list) and bool(child) and all(isinstance(name, str) for name in child)
-    if key in ("starts_like_last", "takes_pictures"):
+    if key in ("starts_like_last", "takes_pictures", "has_no_direction"):
         return child is True
     if key == "media":
         return child == "recording"

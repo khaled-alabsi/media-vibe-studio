@@ -31,6 +31,20 @@ def test_a_scheduled_video_cannot_be_moved_to_another_day_defect():
     harness.check("the video keeps its other fields and gets the new time", new_status == expected_status, str(new_status))
 
 
+def test_making_a_scheduled_video_public_now_drops_its_publish_time_defect():
+    # Defect: `privacy <id> public` on a video that waited for a publish time sent the old time along, and YouTube refused
+    # it as "an invalid scheduled publishing time", so a video could not be made public before its day.
+    # Fix: a privacy change with no time leaves the publish time out, so the video is public at once.
+    upload_script = _load_upload_script()
+    old_status = {"privacyStatus": "private", "publishAt": "2026-12-23T16:00:00Z", "selfDeclaredMadeForKids": False}
+    new_status = upload_script.build_privacy_status(status=old_status, privacy="public")
+    expected_status = {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
+    harness.check("the video is public and has no publish time", new_status == expected_status, str(new_status))
+    harness.check("the given status is not changed",
+                  old_status == {"privacyStatus": "private", "publishAt": "2026-12-23T16:00:00Z", "selfDeclaredMadeForKids": False},
+                  str(old_status))
+
+
 def test_a_privacy_change_with_no_time_keeps_the_status_fields():
     upload_script = _load_upload_script()
     old_status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}

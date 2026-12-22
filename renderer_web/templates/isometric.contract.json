@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["tiles"],
     "properties": {
-      "tiles": {"title": "Tiles with devices", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "label",
+      "tiles": {"title": "Tiles with devices", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "label", "joined_by": "links",
                 "distinct": {"keys": ["column", "row"], "unset": ["index", 0]},
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "label", "object"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "label": {"title": "Name under the device", "type": "string", "minLength": 1, "maxLength": 16},
@@ -16,7 +16,7 @@
                                                     "description": "leave the column and the row empty and the tile stands in a line with the others"},
                                          "row": {"title": "Row on the grid", "type": "integer", "minimum": 0, "maximum": 3,
                                                  "description": "leave the column and the row empty and the tile stands in a line with the others"}}}},
-      "links": {"title": "Links between tiles", "type": "array", "maxItems": 10,
+      "links": {"title": "Links between tiles", "type": "array", "maxItems": 10, "has_no_direction": true,
                 "items": {"type": "object", "additionalProperties": false, "required": ["from", "to"],
                           "properties": {"from": {"title": "Link starts at", "type": "string", "choose_from": "tiles[].id"},
                                          "to": {"title": "Link ends at", "type": "string", "choose_from": "tiles[].id"}}}}

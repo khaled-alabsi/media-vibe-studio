@@ -229,7 +229,10 @@
 
     // 2. The bits' history: the value of every cell from each moment on, so the digits and the number follow it.
     let bitsNow = data.bits.split("").reverse().map(Number);          // index = position
-    const history = [{at: 0, bits: [...bitsNow]}];
+    // which bit of the scene's start each cell shows, so a click in the studio turns that one: a shift moves them, and -1 stands
+    // for a bit an action put there
+    let sourceNow = bitsNow.map((_, position) => position);
+    const history = [{at: 0, bits: [...bitsNow], sources: [...sourceNow]}];
     const cellAt = (position) => {
       if (!Number.isInteger(position) || position < 0 || position >= width) {
         throw new Error(`event names bit ${position}; the row has bits 0 to ${width - 1}, counted from the right`);
@@ -271,16 +274,21 @@
             bitsNow[position] = bit;
           }
         });
-        history.push({at: start + 0.18, bits: [...bitsNow]});
+        if (event.action === "set") {
+          sourceNow = sourceNow.map((source, position) => (position === targets[0] ? -1 : source));
+        }
+        history.push({at: start + 0.18, bits: [...bitsNow], sources: [...sourceNow]});
       } else if (event.action === "shift") {
         const [direction, count] = targets;
         if (!["left", "right"].includes(direction) || !Number.isInteger(count) || count < 1) {
           throw new Error(`shift takes ["left" or "right", a count of 1 or more], not ${JSON.stringify(targets)}`);
         }
-        const shifted = bitsNow.map((_, position) => {
+        const slideOver = (list, atTheOpenEnd) => list.map((_, position) => {
           const from = direction === "left" ? position - count : position + count;
-          return from >= 0 && from < width ? bitsNow[from] : 0;
+          return from >= 0 && from < width ? list[from] : atTheOpenEnd;
         });
+        const shifted = slideOver(bitsNow, 0);
+        sourceNow = slideOver(sourceNow, -1);
         // every cell slides one place-width per count and back, while its digit changes mid-slide
         const slide = step * (direction === "left" ? -1 : 1) * Math.min(count, 1);
         cells.forEach((cell) => {
@@ -288,7 +296,7 @@
           masterTimeline.to(cell, {x: `-=${slide}`, opacity: 1, duration: 0.01}, start + 0.3);
         });
         bitsNow = shifted;
-        history.push({at: start + 0.3, bits: [...bitsNow]});
+        history.push({at: start + 0.3, bits: [...bitsNow], sources: [...sourceNow]});
       } else if (event.action === "highlight") {
         litCells.forEach((cell) => masterTimeline.to(cell, {borderColor: nodeStroke, color: textColour, duration: 0.3},
                                                      start));
@@ -320,14 +328,31 @@
       return numberAs === "decimal_and_hexadecimal" ? `= ${number} = ${hexadecimal}` : `= ${number}`;
     };
 
+    // A click on a bit in the studio turns it over: the scene's own bit that stands in that cell at this moment.
+    let shown = history[0];
+    kit.onTap((field, {x, y}) => {
+      const position = cells.findIndex((cell) => {
+        const box = cell.getBoundingClientRect();
+        return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      });
+      if (field !== "bits" || position < 0) {
+        return null;
+      }
+      const source = shown.sources[position];
+      if (source < 0) {
+        return {note: `An action puts this ${shown.bits[position]} here. Change that action in the form.`};
+      }
+      const digitList = [...data.bits];
+      const place = width - 1 - source;
+      digitList[place] = digitList[place] === "1" ? "0" : "1";
+
+      return {values: {bits: digitList.join("")}, label: `Bit turned to ${1 - shown.bits[position]}`};
+    });
+
     // 3. Every frame: each digit and the number from the bits of that moment.
     kit.onSeek((time) => {
-      let current = history[0].bits;
-      for (const entry of history) {
-        if (entry.at <= time) {
-          current = entry.bits;
-        }
-      }
+      shown = history.filter((entry) => entry.at <= time).pop() || history[0];
+      const current = shown.bits;
       current.forEach((bit, position) => {
         cells[position].textContent = String(bit);
         // a 1 can stand out by a fill of its own, switched with its digit

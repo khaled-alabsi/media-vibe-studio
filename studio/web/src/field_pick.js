@@ -5,7 +5,7 @@
 import {finishNewItem} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
-import {makeLink} from "./links.js";
+import {isNamedLink, makeLink} from "./links.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -54,7 +54,8 @@ function changeAt(node, partList, change) {
     return change(node);
   }
   const [part, ...restList] = partList;
-  const holder = Array.isArray(node) ? [...node] : {...(node || {})};
+  const isNewList = (node === undefined || node === null) && typeof part === "number";      // the first item of a list the scene left out
+  const holder = Array.isArray(node) || isNewList ? [...(node || [])] : {...(node || {})};
   holder[part] = changeAt(holder[part], restList, change);
   return holder;
 }
@@ -350,8 +351,11 @@ export function joinFieldItems(data, path, targetPath, schema) {
     return null;
   }
   const links = data[linkKey] || [];
-  const isThere = links.some((link) => link.from === from && link.to === to);
-  return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to, schema.properties[linkKey]?.items)]};
+  // a plain line between two devices ("has_no_direction") looks the same drawn back, so a second one would change nothing on the picture
+  const {items: linkSchema, maxItems = Infinity, has_no_direction: hasNoDirection} = schema.properties[linkKey] || {};
+  const isThere = !isNamedLink(linkSchema) && links.some((link) => (link.from === from && link.to === to)
+    || (hasNoDirection && link.from === to && link.to === from));
+  return isThere || links.length >= maxItems ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to, linkSchema)]};
 }
 
 // Is the path one number of a grid (a heat map's cell, "values.1.2")? It stands under its row's and its column's name, so it is typed,
@@ -392,6 +396,37 @@ export function sayItemName(schema, data, path) {
   return typeof words === "string" ? words.trim() : "";
 }
 
+// Is the box at the path one that takes a picture or a recording? Its value names a file, which no person types or reads.
+export function isPictureField(schema, path) {
+  return Array.isArray(readFieldSchema(schema, path).prefix_choices);
+}
+
+// Give me the name of the picked thing for the bar over the picture: the words clicked on, else what its list calls the item, else the
+// name of its box ("The photo", "Born 1931"), or "This item" where nothing names it.
+export function sayPickedName(schema, scene, field, textField) {
+  const value = textField ? readScenePath(scene, textField) : undefined;
+  const isPicture = Boolean(textField) && isPictureField(schema, textField);
+  const boxSchema = textField ? readFieldSchema(schema, textField) : {};
+  if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
+    return sayPictureName(value) || value;
+  }
+  const isOwnBox = field === textField;
+  const item = readScenePath(scene, field);
+  const ownWords = [item?.title, item?.text].find((words) => typeof words === "string" && words.trim() !== "");
+  const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
+  const boxTitle = boxSchema.title;
+  const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
+  return itemName || boxName || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
+}
+
+// Give me the name of a thing that has no words of its own, from the form: "Ramps, number 1" for an item of a list, the title of a box
+// alone, or "" for a step of an animation.
+function sayPlaceName(schema, field) {
+  const found = /^(.+)\.(\d+)$/.exec(field);
+  const {title} = ANIMATION_PATH.test(field) ? {} : readFieldSchema(schema, found ? found[1] : field);
+  return title ? `${title}${found ? `, number ${Number(found[2]) + 1}` : ""}` : "";
+}
+
 // Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links
 // grew by one, else "Moved Clay".
 export function sayDrop(schema, oldData, newData, path) {
@@ -405,9 +440,27 @@ export function sayDrop(schema, oldData, newData, path) {
         .find(([item]) => item?.id === id);
       return (found && sayItemName(schema, newData, found[1])) || String(id);
     };
-    return `Arrow from ${nameOf(link.from)} to ${nameOf(link.to)} added`;
+    return `${schema?.properties?.[key]?.has_no_direction ? "Link" : "Arrow"} from ${nameOf(link.from)} to ${nameOf(link.to)} added`;
   }
-  return `Moved ${sayItemName(schema, oldData, path) || "it"}`;
+  return `Moved ${sayItemName(schema, oldData, path) || sayPlaceName(schema, path) || "it"}`;
+}
+
+// The boxes of a number a pull sets (a needle's reading, a slice's share, a bar's length, where a zone ends, a clock's time), not those of a place.
+const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.(value|to|values\.\d+(\.\d+)?))$/;
+
+// Give me what a pull on the picture did, for the note and for Undo: "Set to 62", "Search set to 60, Social set to 13", else as `sayDrop`.
+export function sayPull(schema, oldData, newData, path, values) {
+  const valueList = Object.entries(values);
+  const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
+  if (!valueList.every(([box, value]) => PULLED_NUMBER.test(box) && isNumber(value))) {
+    return sayDrop(schema, oldData, newData, path);
+  }
+  const setList = valueList.map(([box, value]) => {
+    const itemPath = /^[^.]+\.\d+/.exec(box)?.[0] ?? "";
+    return {name: itemPath && !box.startsWith("animations.") ? sayItemName(schema, oldData, itemPath) : "", value};
+  });
+  return setList.every(({name}) => name === "") ? `Set to ${setList.map(({value}) => value).join(" and ")}`
+    : setList.map(({name, value}) => `${name || "It"} set to ${value}`).join(", ");
 }
 
 // Give me the data with the list item at the path ("choices.1") moved to the place of the one at `targetPath`, as it is

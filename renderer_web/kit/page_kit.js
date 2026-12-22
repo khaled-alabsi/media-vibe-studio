@@ -211,15 +211,67 @@
 
   // Mark a drawn element with the place of its item in the scene's data (`nodes.2`), so a tap on it in the studio's live view
   // opens that item in the form; `textField` is the place of the text the element shows (`nodes.2.label`), where the cursor
-  // goes. A video never reads the marks.
+  // goes. An element that serves one item after another is marked again with each; a null `field` takes its mark away.
+  // A video never reads the marks.
   function markField(element, field, textField) {
     if (!element) {
       return;
     }
-    element.setAttribute("data-field", field);
-    if (textField) {
-      element.setAttribute("data-field-text", textField);
+    for (const [name, value] of [["data-field", field], ["data-field-text", field ? textField : null]]) {
+      if (value) {
+        element.setAttribute(name, value);
+      } else {
+        element.removeAttribute(name);
+      }
     }
+  }
+
+  // The upright box round the points.
+  function measurePoints(pointList) {
+    const [xList, yList] = [pointList.map(({x}) => x), pointList.map(({y}) => y)];
+    const [left, top] = [Math.min(...xList), Math.min(...yList)];
+
+    return {left, top, width: Math.max(...xList) - left, height: Math.max(...yList) - top};
+  }
+  // The points that stand on the outside of all of them, in order round (Andrew's monotone chain).
+  function findOutline(pointList) {
+    const sorted = [...pointList].sort((first, second) => first.x - second.x || first.y - second.y);
+    const turn = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const walk = (list) => list.reduce((side, point) => {
+      while (side.length > 1 && turn(side[side.length - 2], side[side.length - 1], point) <= 0) {
+        side.pop();
+      }
+      return [...side, point];
+    }, []).slice(0, -1);
+
+    return [...walk(sorted), ...walk(sorted.reverse())];
+  }
+
+  // A thing drawn on a canvas has no element of its own to click. This lays a see-through layer right over the canvas and gives the
+  // function that marks what is drawn now: showMarks([{field, textField, box: {left, top, width, height}}]), each box in the frame's
+  // pixels, a later one above an earlier one. A page calls it at each moment it draws; a thing left out of the list is not marked.
+  // A slanted thing gives `pointList` in place of `box`, the points its corners are drawn at ([{x, y}]): only what lies inside
+  // their outline is clicked, so two things standing close are told apart.
+  function makeMarkLayer(canvas) {
+    const layer = document.createElement("div");
+    Object.assign(layer.style, {position: "absolute", inset: "0", pointerEvents: "none"});
+    canvas.after(layer);
+
+    return (areaList) => {
+      layer.replaceChildren(...areaList.map(({field, textField, box: givenBox, pointList}) => {
+        const area = document.createElement("div");
+        const outline = pointList ? findOutline(pointList) : null;
+        const box = givenBox ?? measurePoints(outline);
+        Object.assign(area.style, {position: "absolute", pointerEvents: "auto", left: `${box.left}px`, top: `${box.top}px`,
+                                   width: `${box.width}px`, height: `${box.height}px`});
+        if (outline) {
+          area.style.clipPath = `polygon(${outline.map(({x, y}) => `${x - box.left}px ${y - box.top}px`).join(", ")})`;
+        }
+        markField(area, field, textField);
+
+        return area;
+      }));
+    };
   }
 
   // Write the years of a life into the element, "1931 – 2019", or the one year that is given, each marked with its own box (`born`, `died`).
@@ -240,10 +292,49 @@
   // dotted path ({"tasks.2.start": 5}) or null when that thing does not move so. The page knows its own scale (days,
   // degrees), the studio does not. A drag at a moment after the thing was moved changes that move, since that is the place
   // the person sees; where the drag can only change the thing's start, `show_animation` beside the values names the
-  // animation (its `index`) the studio then goes to, where the start is seen. A video never drags.
+  // animation (its `index`) the studio then goes to, where the start is seen, and `note` beside them is what the studio says of
+  // the pull ("Arrow from user to Ana"). A video never drags.
+  // `drawer(field, values)` (optional) draws those values while the pull goes on and returns true, so a needle turns under
+  // the pointer; where it returns false, or there is none, the studio shifts the pulled thing's own elements. `values` is null
+  // where the pull changes nothing: the page then draws what its data says.
   let dragHandler = null;
-  function onDrag(handler) {
+  let dragDrawer = null;
+  function onDrag(handler, drawer = null) {
     dragHandler = typeof handler === "function" ? handler : null;
+    dragDrawer = typeof drawer === "function" ? drawer : null;
+  }
+  // What the studio calls at each step of a pull: has the page drawn these values itself?
+  function drawDrag(field, values) {
+    return dragDrawer !== null && dragDrawer(field, values) === true;
+  }
+  // A place on a photo (`x`, `y`, `w`, `h` as shares of it) after a pull, kept whole on the photo; `photoRect` is where the
+  // photo stands in the frame at that moment.
+  function movePhotoPlace(field, place, move, photoRect) {
+    const zoom = lastFit?.zoom || 1;
+    const inside = (value, most) => Number(Math.max(0, Math.min(most, value)).toFixed(3));
+
+    return {[`${field}.x`]: inside(place.x + move.dx / zoom / photoRect.width, 1 - place.w),
+            [`${field}.y`]: inside(place.y + move.dy / zoom / photoRect.height, 1 - place.h)};
+  }
+  // A point of the page's own pixels in the coordinates of a drawing (an svg), whatever fit the kit laid over it.
+  function findDrawingPoint(svg, {x, y}) {
+    const point = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+
+    return {x: point.x, y: point.y};
+  }
+  // How far round `centre` a point of a drawing lies, in degrees clockwise from the top, from 0 to under 360.
+  function findTurn(centre, point) {
+    return (Math.atan2(point.x - centre.x, centre.y - point.y) * 180 / Math.PI + 360) % 360;
+  }
+  // The step a pulled number goes in on a scale this long: a hundredth of it, as a power of ten (1 on 0 to 100, 10 on 0 to
+  // 1,000); at least 1 when every number there is a whole one.
+  function findPullStep(span, numberList = []) {
+    const step = 10 ** Math.floor(Math.log10((span || 1) / 100));
+
+    return numberList.length > 0 && numberList.every(Number.isInteger) ? Math.max(1, step) : step;
+  }
+  function roundToStep(value, step) {
+    return Number((Math.round(value / step) * step).toFixed(Math.max(0, -Math.floor(Math.log10(step)))));
   }
   // Which marked things the page's handler moves, so the studio can show a grab hand over them: a pattern of their
   // fields (/^slices\.\d+$/) or a function of a field.
@@ -261,6 +352,17 @@
     }
     const values = dragHandler(field, move);
     return values && typeof values === "object" && Object.keys(values).length > 0 ? values : null;
+  }
+
+  // A page whose marked thing changes by a click alone (a bit turns over) gives the handler of that click: handler(field, {x, y}),
+  // the point in the page's own pixels, returns {values, label}, the values to write as `onDrag` gives them and what the note
+  // says ("Bit 3 turned to 1"); or {note} where the click cannot change it, with the reason; or null for any other thing.
+  let tapHandler = null;
+  function onTap(handler) {
+    tapHandler = typeof handler === "function" ? handler : null;
+  }
+  function readTap(field, point) {
+    return tapHandler ? tapHandler(field, point) : null;
   }
 
   function findAnimation(timeline, animationIndex) {
@@ -296,6 +398,13 @@
     }
 
     return event.start;
+  }
+
+  // The step whose result stands on the screen at `time`: the last one begun of this action that `isOwn` takes, or null.
+  function findLastEvent(timeline, action, time, isOwn = () => true) {
+    const begunList = timeline.events.filter((event) => event.action === action && isOwn(event) && findEventStart(timeline, event) <= time);
+
+    return begunList.reduce((last, event) => (last === null || findEventStart(timeline, event) >= findEventStart(timeline, last) ? event : last), null);
   }
 
   // The seconds from an event's start to its animation's end: an event's motion that fills its time ends with the animation.
@@ -1236,9 +1345,19 @@
     },
     registerText,
     markField,
+    makeMarkLayer,
     writeLifeYears,
     onDrag,
     readDrag,
+    drawDrag,
+    onTap,
+    readTap,
+    movePhotoPlace,
+    findDrawingPoint,
+    findTurn,
+    findPullStep,
+    roundToStep,
+    findLastEvent,
     canDrag() { return dragHandler !== null; },
     setDragFilter,
     canDragField,

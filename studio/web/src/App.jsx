@@ -120,6 +120,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const markedUndo = useRef("");                          // the words a button gave a moment before its change arrives
   const undoRef = useRef(null);
   const typedBoxRef = useRef(null);                         // the box being typed in: its typing is one Undo step until the cursor leaves it
+  const isTypingOnRef = useRef(false);                      // a further letter of that box is on its way: it makes no Undo step
   const deleteSceneRef = useRef(null);
   const toolContentRef = useRef(new Map());   // what each scene held in a tool it was changed away from, so changing back within the visit brings it again
   const isPhone = Boolean(useMediaQuery(PHONE_QUERY, false, {getInitialValueInEffect: false}));
@@ -200,6 +201,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // A mark made in a capture handler (typing) lasts until the next task: the change it marks arrives in the bubble
   // handler, and the browser runs queued microtasks between the two.
   const markUndo = (label, {isUntilNextTask = false} = {}) => {
+    if (isTypingOnRef.current) {
+      return;
+    }
     markedUndo.current = label;
     if (isUntilNextTask) {
       setTimeout(() => { if (markedUndo.current === label) markedUndo.current = ""; }, 0);
@@ -718,16 +722,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
-  // a picked number is named by its item's title (a bar chart's case)
-  const itemWords = isNumberPicked ? readPickedValue(`${fieldItem.field}.title`) : fieldWords;
-  const fieldName = typeof itemWords === "string" && itemWords.trim() !== "" ? itemWords : "This item";
+  const fieldName = fieldItem ? fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField) : "This item";
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
     const isTypedCurrent = typedNumber?.field === fieldItem.textField
       && [null, String(fieldWords)].includes(readTypedNumber(typedNumber.text));
     return isTypedCurrent ? typedNumber.text : String(fieldWords);
   };
-  const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked)
+  const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        onChange: (text) => {
@@ -881,16 +883,17 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       const joined = fieldPicking.joinFieldItems(scene.data, pick.field, targetField, sceneEntry.dataSchema);   // a box is joined to it
                       const data = joined ?? fieldPicking.moveFieldItem(scene.data, pick.field, targetField, sceneEntry.dataSchema);
                       if (data === scene.data) {
-                        setNotice({label: "No arrow was added: it is there already, or the chart holds no more", isUndone: true});
+                        setNotice({label: "Nothing was added: the two are joined already, or the scene holds no more", isUndone: true});
                       } else if (data) {
                         markUndo(fieldPicking.sayDrop(sceneEntry.dataSchema, scene.data, data, pick.field));
                         keepPulledPicked(pick, joined ? pick.field : targetField);
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
                       }
                     } : null}
-                    onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
-                      const changed = writePicked(fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data));
-                      markUndo(fieldPicking.sayDrop(sceneEntry.dataSchema, scene.data, changed.data, pick.field));
+                    onFieldDragged={sceneEntry ? (pick, values, label = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values
+                      const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
+                      const changed = writePicked(written);
+                      markUndo(label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
                       keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
                       changeScene(changed);
                     } : null}
@@ -935,6 +938,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                if ((box.tagName === "INPUT" || box.tagName === "TEXTAREA") && typedBoxRef.current !== box) {
                  typedBoxRef.current = box;
                  markUndo(`${box.getAttribute("aria-label") || "Text"} changed`, {isUntilNextTask: true});
+               } else if (typedBoxRef.current === box && model.isTypingIn(box)) {
+                 isTypingOnRef.current = true;           // the next letter of the same box belongs to the step its first letter made
+                 setTimeout(() => { isTypingOnRef.current = false; }, 0);
                }
              }}
              onBlurCapture={() => { typedBoxRef.current = null; }}>

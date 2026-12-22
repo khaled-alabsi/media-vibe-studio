@@ -245,6 +245,7 @@ def build_privacy_status(status: dict, privacy: str, publish_at: str = "") -> di
         new_status["publishAt"] = publish_at
     else:
         new_status["privacyStatus"] = privacy
+        new_status.pop("publishAt", None)               # a video made public now has no publish time left
 
     return new_status
 
