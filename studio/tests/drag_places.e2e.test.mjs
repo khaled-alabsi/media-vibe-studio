@@ -59,7 +59,8 @@ after(async () => {
   }
 });
 
-test("a matrix item dragged on the picture moves in the scene's numbers", async () => {
+// A new project with one scene of the tool, opened in a window of its own; `readData` gives the scene's content as it is saved.
+async function openToolScene(template) {
   const context = await browser.newContext({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   await page.goto(serverUrl);
@@ -68,12 +69,50 @@ test("a matrix item dragged on the picture moves in the scene's numbers", async 
   await page.getByRole("button", {name: "Log in"}).click();
   await page.getByRole("button", {name: "Create project"}).waitFor();
   const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
-  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: "Drag", kind: "long"}})).json();
+  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: `Drag ${template}`, kind: "long"}})).json();
   const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
-  project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === "matrix"), "scene-1", "Matrix")];
+  project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === template), "scene-1", template)];
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
   await page.goto(`${serverUrl}/#/project/${made.folder}`);
   await page.reload();
+  const readData = async () => (await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json()).scenes[0].data;
+  return {context, page, project, readData};
+}
+
+test("a click on a bit turns it over, and a double-click types and turns none defect", async () => {
+  // Defect: a click on a bit picked the whole row and changed nothing; a bit was turned by typing all of them in the form.
+  // Fix: the bit under a single click turns over, and one Undo turns it back.
+  const {context, page, readData} = await openToolScene("bits");
+  await page.getByRole("button", {name: /^Scene 1, animation 1/}).click();
+  const lowest = page.frameLocator("iframe[title='Scene page']").locator(".bit").first();
+  await page.waitForFunction(() => {
+    const bit = document.querySelector("iframe[title='Scene page']")?.contentDocument?.querySelector(".bit");
+    return Boolean(bit) && Number(getComputedStyle(bit).opacity) > 0.9;
+  }, undefined, {timeout: SEEN_LIMIT_MS});
+  const waitForBits = async (wanted) => {
+    let bits = "";
+    for (let tries = 0; tries < 60 && bits !== wanted; tries += 1) {     // the studio saves a moment after a change
+      await page.waitForTimeout(250);
+      ({bits} = await readData());
+    }
+    assert.equal(bits, wanted);
+  };
+  const box = await lowest.boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  assert.equal((await readData()).bits, "00101101");
+  await page.mouse.click(x, y);
+  await page.locator(".undo-notice", {hasText: "Bit turned to 0"}).waitFor();
+  await waitForBits("00101100");
+  await page.getByRole("button", {name: "Undo the last change"}).click();
+  await waitForBits("00101101");
+  await page.mouse.dblclick(x, y);
+  await page.waitForTimeout(1500);          // longer than the wait for a second click and the save after a change
+  assert.equal((await readData()).bits, "00101101", "a double-click turned a bit");
+  await context.close();
+});
+
+test("a matrix item dragged on the picture moves in the scene's numbers", async () => {
+  const {context, page, project, readData} = await openToolScene("matrix");
   await page.getByRole("button", {name: /^Scene 1, animation 2/}).click();      // the animation that brings the item in
   const item = page.frameLocator("iframe[title='Scene page']").locator("[data-field='items.0'] .dot");
   await page.waitForFunction(() => {
@@ -91,7 +130,7 @@ test("a matrix item dragged on the picture moves in the scene's numbers", async 
   let after = before;
   for (let tries = 0; tries < 40 && after.x === before.x; tries += 1) {     // the studio saves a moment after a change
     await page.waitForTimeout(250);
-    after = (await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json()).scenes[0].data.items[0];
+    after = (await readData()).items[0];
   }
   assert.ok(after.x > before.x && after.y < before.y, `the item did not move right and down: ${JSON.stringify({before, after})}`);
   await context.close();

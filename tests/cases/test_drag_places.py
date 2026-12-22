@@ -17,6 +17,8 @@ DRAG_SCRIPT = """
   return {moved: drag("FIELD", RIGHT, DOWN), far: drag("FIELD", FAR, FAR)};
 """
 
+ISOMETRIC_STEP = ('(() => { const [a, b] = [...document.querySelectorAll(".tile-label")].map((label) => label.getBoundingClientRect());'
+                  'return {width: b.left + b.width / 2 - a.left - a.width / 2, height: b.top - a.top}; })()')
 # tool, the dragged thing, the size of one step, the drag, the numbers it must give
 CASES = [
     ("matrix", "items.0", '{width: box(".quadrant").width * 2, height: box(".quadrant").height * 2}', 0.1, 0.1,
@@ -24,11 +26,8 @@ CASES = [
     ("physics", "bodies.0", "{width: 1, height: 1}", 100, -50, {"bodies.0.x": 570, "bodies.0.y": 200}),
     ("motion", "objects.0", "{width: 1, height: 1}", 100, -50, {"objects.0.x": 600, "objects.0.y": 650}),
     ("screen_recording", "marks.0", 'box(".rec-view video")', -0.1, 0.1, {"marks.0.x": 0.64, "marks.0.y": 0.28}),
-    # isometric: from the first device to the second, whose place it takes, so the two swap
-    ("isometric", "tiles.0", '(() => { const [a, b] = [...document.querySelectorAll(".tile-label")]'
-                             '.map((label) => label.getBoundingClientRect()); return {width: b.left + b.width / 2 - a.left '
-                             '- a.width / 2, height: b.top - a.top}; })()', 1, 1,
-     {"tiles.0.column": 1, "tiles.0.row": 0, "tiles.1.column": 0, "tiles.1.row": 0}),
+    # isometric: one column to the left of the second device and one row down is a free place; the size is the way between the two
+    ("isometric", "tiles.0", ISOMETRIC_STEP, -1, 1, {"tiles.0.column": 0, "tiles.0.row": 1, "tiles.1.column": 1, "tiles.1.row": 0}),
 ]
 
 
@@ -72,6 +71,11 @@ PIECE_PULL = ('const p = box("[data-field=\\"pieces.0\\"]"); const s = box("circ
               "return [middle(p), {x: middle(s).x + 15, y: middle(s).y - 60}];")
 SPOT_PULL = ('const b = box("[data-field=\\"spots.1\\"]"); const photo = window.STATE.photoRect;'
              "return [middle(b), {x: middle(b).x + 0.1 * photo.width, y: middle(b).y}];")
+ISOMETRIC_ONTO_THE_OTHER = ('const a = middle(box("[data-field=\\"tiles.0\\"].tile-label")); const b = middle(box("[data-field=\\"tiles.1\\"].tile-label"));'
+                            "return [{x: a.x, y: a.y - 170}, {x: b.x, y: b.y - 170}];")
+MEMORY_DATA = {"frames": [{"id": "main", "name": "main", "slots": [{"id": "count", "name": "count", "value": 3}]}],
+               "objects": [{"id": "u1", "text": "Ana"}, {"id": "u2", "text": "Bo"}]}
+SLOT_ONTO_OBJECT = 'return [middle(box(".slot")), middle(box(".object"))];'
 PULLS = [
     ("gauge", "the needle", None, None, GAUGE_CENTRE + "return [at(c, share(92), 200), at(c, share(40), 300)];",
      {"animations.1.events.0.targets.0": 40}),
@@ -119,9 +123,14 @@ PULLS = [
      'const b = window.spotlightState.spotBoxList.face; const photo = window.spotlightState.photoRect; const from = {x: b.left + b.width / 2, y: b.top + b.height / 2};'
      "return [from, {x: photo.left + 0.2 * photo.width, y: from.y}];", {"spots.0.x": 0.143, "spots.0.y": 0.16, "spots.0.person": False}),
     ("brush_photo", "a mark", None, None, SPOT_PULL.replace("STATE", "brushState"), {"spots.1.x": 0.495, "spots.1.y": 0.545}),
+    ("isometric", "a device let go on another one, which the studio joins to it", None, None, ISOMETRIC_ONTO_THE_OTHER, None),
+    ("memory", "a variable let go on an object", MEMORY_DATA, [(1, {"action": "show"})], SLOT_ONTO_OBJECT,
+     {"frames.0.slots.0.points_to": "u1", "note": "Arrow from count to Ana"}),
+    ("memory", "a variable whose arrow was moved before", MEMORY_DATA, [(1, {"action": "show"}), (2, {"action": "point", "targets": ["count", "u2"]})],
+     SLOT_ONTO_OBJECT, {"animations.1.events.0.targets.1": "u1", "note": "Arrow from count to Ana"}),
 ]
-# these pages leave the pull to the studio, which shifts the pulled thing itself
-SHIFTED_TOOLS = {"board_mock", "board_path", "git_history"}
+# these pages leave the pull to the studio, which shifts the pulled thing itself; so does a page with nothing to write
+SHIFTED_TOOLS = {"board_mock", "board_path", "git_history", "memory"}
 
 
 def test_the_thing_a_tool_is_about_is_pulled_where_it_stands_defect():
@@ -141,7 +150,29 @@ def test_the_thing_a_tool_is_about_is_pulled_where_it_stands_defect():
         harness.check(f"{tool}: {thing} goes to where it is let go", found["values"] == wanted, str(shown))
         harness.check(f"{tool}: {thing} still goes there once the pull is drawn", found["again"] == wanted, str(shown))
         harness.check(f"{tool}: {thing} is drawn by the page or shifted by the studio while it is pulled",
-                      found["isDrawn"] is (tool not in SHIFTED_TOOLS), str(shown))
+                      found["isDrawn"] is (tool not in SHIFTED_TOOLS and wanted is not None), str(shown))
+
+
+def test_a_click_turns_the_bit_that_is_seen_in_the_cell_defect():
+    # Defect: a click on a bit only picked the whole row, and a bit was turned by typing all of them in the form.
+    # Fix: the page turns the bit of the scene's start that stands in the clicked cell now, also after a shift moved it, and says so.
+    example = json.loads((TEMPLATES / "bits.contract.json").read_text(encoding="utf-8"))["example"]
+    flip, shift = {"action": "flip", "targets": [1]}, {"action": "shift", "targets": ["left", 1]}
+    script = ('return [0, 2].map((position) => { const box = [...document.querySelectorAll(".bit")][position].getBoundingClientRect();'
+              'return window.D2V.readTap("bits", {x: box.left + box.width / 2, y: box.top + box.height / 2}); })'
+              '.concat([window.D2V.readTap("bits", {x: 5, y: 5})]);')
+    still_case = make_case("bits", example["data"], [(1, {"action": "show"})], script, time=8.7, resolution=WIDE)
+    shifted_case = make_case("bits", example["data"], [(1, {"action": "show"}), (2, flip), (3, shift)], script, time=8.7, resolution=WIDE)
+    still, shifted = probe([still_case, shifted_case])
+    if still is None or shifted is None:
+        return
+    harness.check("the lowest bit turns to 0", still[0] == {"values": {"bits": "00101100"}, "label": "Bit turned to 0"}, str(still))
+    harness.check("the third bit turns to 0", still[1] == {"values": {"bits": "00101001"}, "label": "Bit turned to 0"}, str(still))
+    harness.check("a click beside the bits turns none", still[2] is None, str(still))
+    harness.check("a zero that slid in is no bit of the start, and the note says so",
+                  shifted[0] == {"note": "An action puts this 0 here. Change that action in the form."}, str(shifted))
+    harness.check("after the shift the third cell holds the second bit, turned to 1 by the flip",
+                  shifted[1] == {"values": {"bits": "00101111"}, "label": "Bit turned to 0"}, str(shifted))
 
 
 def test_a_thing_dragged_after_it_was_moved_changes_that_move_and_not_its_unseen_start_defect():

@@ -52,6 +52,7 @@
 
     const groupByName = new Map(data.part_order.map((name) => [name, drawing.querySelector(`:scope > g[id="${CSS.escape(name)}"]`)]));
     const groupById = new Map((data.parts || []).map((part) => [part.id, groupByName.get(part.group)]));
+    (data.parts || []).forEach((part, index) => kit.markField(groupByName.get(part.group), `parts.${index}`, `parts.${index}.name`));
     const findGroup = (target) => {
       const group = groupById.get(target);
       if (!group) {

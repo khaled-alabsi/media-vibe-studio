@@ -5,7 +5,7 @@
 import {finishNewItem} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
-import {makeLink} from "./links.js";
+import {isNamedLink, makeLink} from "./links.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -351,8 +351,11 @@ export function joinFieldItems(data, path, targetPath, schema) {
     return null;
   }
   const links = data[linkKey] || [];
-  const isThere = links.some((link) => link.from === from && link.to === to);
-  return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to, schema.properties[linkKey]?.items)]};
+  // a plain line between two devices ("has_no_direction") looks the same drawn back, so a second one would change nothing on the picture
+  const {items: linkSchema, maxItems = Infinity, has_no_direction: hasNoDirection} = schema.properties[linkKey] || {};
+  const isThere = !isNamedLink(linkSchema) && links.some((link) => (link.from === from && link.to === to)
+    || (hasNoDirection && link.from === to && link.to === from));
+  return isThere || links.length >= maxItems ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to, linkSchema)]};
 }
 
 // Is the path one number of a grid (a heat map's cell, "values.1.2")? It stands under its row's and its column's name, so it is typed,
@@ -436,7 +439,7 @@ export function sayDrop(schema, oldData, newData, path) {
         .find(([item]) => item?.id === id);
       return (found && sayItemName(schema, newData, found[1])) || String(id);
     };
-    return `Arrow from ${nameOf(link.from)} to ${nameOf(link.to)} added`;
+    return `${schema?.properties?.[key]?.has_no_direction ? "Link" : "Arrow"} from ${nameOf(link.from)} to ${nameOf(link.to)} added`;
   }
   return `Moved ${sayItemName(schema, oldData, path) || sayPlaceName(schema, path) || "it"}`;
 }

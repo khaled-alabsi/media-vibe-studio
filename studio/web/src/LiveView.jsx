@@ -59,6 +59,7 @@ const STAGE_PAD_PX = 14;                           // the stage's space round th
 const SIDE_TOOLS_MIN_PX = 150;                     // the room beside the board that holds the add buttons in a column
 const PHONE_ADD_WORD = {chart: "Diagram", plot: "Drawn"};   // the words of the two long add buttons on a phone, where eight stand in two rows
 const DRAG_START_PX = 6;                           // a press that moves less than this is a click
+const DOUBLE_CLICK_MS = 250;                       // a click that changes a thing by itself waits this long for a second click, which types instead
 const BAR_HEIGHT_PX = 64;                          // the picked item's bar on the picture, with its room above and below, in screen pixels
 const PULLED_LAYER = "1000";                       // the layer of a pulled thing on its page, over every part a tool draws
 const TOUCH_DRAG_START_PX = 8;                    // a finger's tap wobbles more than a mouse press: a touch drag starts past this
@@ -410,6 +411,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       layerDragRef.current = null;
       return;
     }
+    clearTimeout(tapTimerRef.current);
     if (event.detail > 1) {          // the second click of a double-click: the first one opened the box already
       return;
     }
@@ -449,9 +451,24 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     // a bare number such a page left unmarked (an axis' tick) belongs to no box, though a box may hold the same number
     const isMarkedPage = !isPiecePage && pageDocument.querySelector("[data-field]") !== null;
     const textList = listTextsAt(pageDocument, point.left, point.top).filter((text) => !isMarkedPage || !isNumberText(text));
-    onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage,
-               isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale));
+    const fieldPick = isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale);
+    onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage, fieldPick);
+    // a thing that changes by a click alone (a bit turns over) changes once no second click has made it a double-click, which types
+    const tapped = fieldPick ? pageDocument.defaultView?.D2V?.readTap?.(fieldPick.field, {x: point.left, y: point.top}) : null;
+    if (tapped) {
+      tapTimerRef.current = setTimeout(() => {
+        if (tapped.values) {
+          tapWriteRef.current?.(fieldPick, tapped.values, tapped.label);
+        } else {
+          setTypeNote(tapped.note || "");
+        }
+      }, DOUBLE_CLICK_MS);
+    }
   };
+  const tapTimerRef = useRef(0);
+  const tapWriteRef = useRef(null);
+  tapWriteRef.current = onFieldDragged;          // the newest one: the scene may have changed while the click waited
+  useEffect(() => () => clearTimeout(tapTimerRef.current), [scene.id, scene.template, animationIndex]);
 
   // 6b'. A double-click on a text of the drawing types there: the box over the picture writes into that text's box of the
   // details. The chalkboard has its own box under the board, and a phone types under the drawing.
@@ -879,7 +896,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         const y = drag.start.top + dy;
         const values = pageKit.readDrag(drag.fieldPick.field, {dx, dy, x, y});
         isDrawnByPage = Boolean(pageKit.drawDrag?.(drag.fieldPick.field, values));
-        setDropBox(values && !isDrawnByPage ? findDropBox(pageDocument, drag.fieldPick.field, x, y) : null);
+        // with no values the let-go joins it to the thing under the pointer, or takes that one's place, so that one is outlined
+        const dropTarget = values || event.pointerType === "touch" ? null : findReorderTarget(pageDocument, drag.fieldPick.field, x, y);
+        setDropBox(values && !isDrawnByPage ? findDropBox(pageDocument, drag.fieldPick.field, x, y) : dropTarget?.box || null);
       }
     }
     shiftElements();
@@ -914,9 +933,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       if (!answer) {
         pageKit?.drawDrag?.(drag.fieldPick.field, null);      // nothing changed: the page draws the thing where it stood
       }
-      const {show_animation: shownAnimation, ...values} = answer || {};
+      const {show_animation: shownAnimation, note, ...values} = answer || {};
       if (answer && onFieldDragged) {
-        onFieldDragged(drag.fieldPick, values);
+        onFieldDragged(drag.fieldPick, values, note);
         if (shownAnimation) {      // the drag changed the thing's start: the picture goes to where the start is seen
           onSeek(sceneIndex, shownAnimation - 1);
         }

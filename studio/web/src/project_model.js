@@ -4,7 +4,7 @@ import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, pickFie
 import {stripMoodTags} from "./mood_tags.js";
 import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
-import {makeLink} from "./links.js";
+import {isNamedLink, makeLink} from "./links.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
@@ -1177,7 +1177,8 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
       // the first items of a nested list have no sibling: they go where its cousins appear, or else its parent
       const anchorList = siblingList.length > 0 || addedList.length === 0 || !idPath.includes("..")
         ? siblingList : listNestedAnchors(scene.data, idPath, itemList, oldSet);
-      if (addedList.length === 0 || anchorList.length === 0) {
+      const isFirstLine = siblingList.length === 0 && Boolean(key?.includes("->"));
+      if (addedList.length === 0 || (anchorList.length === 0 && !isFirstLine)) {
         continue;
       }
       // an action that picks out items already on the screen (a highlight, a dim, a laser pen's point, a zoom) never takes a
@@ -1195,7 +1196,14 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
       const namesAll = ({event}) => siblingList.length > 0 && siblingList.every((id) => event.targets.map(String).includes(id));
       // an action that makes things appear (show, draw, place, enter) takes a new sibling of a thing it names
       const namesOne = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && anchorList.some((id) => event.targets.map(String).includes(id));
-      const spot = spotList.find(namesAll) || spotList.filter(namesOne).pop();
+      // the first line between two things is drawn by the action that brings in the later one of its ends
+      const endSet = new Set(isFirstLine ? addedList.flatMap((id) => id.split("->")) : []);
+      const takesLines = ({action}) => {
+        const kindList = [entry.actions?.[action]?.target_ids ?? []].flat();
+        return kindList.length === 0 || kindList.some((kind) => entry.ids[kind] === idPath);
+      };
+      const namesEnd = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && takesLines(event) && event.targets.some((id) => endSet.has(String(id)));
+      const spot = spotList.find(namesAll) || spotList.filter(namesOne).pop() || spotList.filter(namesEnd).pop();
       if (spot) {
         animationList = animationList.map((animation, animationPlace) => (animationPlace !== spot.animationPlace ? animation : {...animation,
           events: animation.events.map((event, eventPlace) => (eventPlace === spot.eventPlace ? {...event, targets: [...event.targets, ...addedList]} : event))}));
@@ -1271,13 +1279,14 @@ function followSceneContent(entry, oldScene, changedData) {
 }
 
 // A list whose items are joined by another ("joined_by": a flowchart's boxes by its arrows) joins one added item that
-// nothing joins yet after the item before it, so the chart stays one chart that fits the frame.
+// nothing joins yet after the item before it, so the chart stays one chart that fits the frame. Links with names of their own (the
+// messages between parties) are things to say, not lines: a new party starts without one.
 function followJoinedItems(schema, oldData, data) {
   let joined = data;
   for (const [listKey, field] of Object.entries(schema?.properties || {})) {
     const linkKey = field.joined_by;
     const list = joined?.[listKey];
-    if (!linkKey || !Array.isArray(list) || list.length !== (oldData?.[listKey]?.length ?? 0) + 1) {
+    if (!linkKey || isNamedLink(schema.properties[linkKey]?.items) || !Array.isArray(list) || list.length !== (oldData?.[listKey]?.length ?? 0) + 1) {
       continue;
     }
     const oldIdSet = new Set((oldData[listKey] || []).map((item) => item.id));

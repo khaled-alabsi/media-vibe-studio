@@ -226,19 +226,47 @@
     }
   }
 
+  // The upright box round the points.
+  function measurePoints(pointList) {
+    const [xList, yList] = [pointList.map(({x}) => x), pointList.map(({y}) => y)];
+    const [left, top] = [Math.min(...xList), Math.min(...yList)];
+
+    return {left, top, width: Math.max(...xList) - left, height: Math.max(...yList) - top};
+  }
+  // The points that stand on the outside of all of them, in order round (Andrew's monotone chain).
+  function findOutline(pointList) {
+    const sorted = [...pointList].sort((first, second) => first.x - second.x || first.y - second.y);
+    const turn = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const walk = (list) => list.reduce((side, point) => {
+      while (side.length > 1 && turn(side[side.length - 2], side[side.length - 1], point) <= 0) {
+        side.pop();
+      }
+      return [...side, point];
+    }, []).slice(0, -1);
+
+    return [...walk(sorted), ...walk(sorted.reverse())];
+  }
+
   // A thing drawn on a canvas has no element of its own to click. This lays a see-through layer right over the canvas and gives the
   // function that marks what is drawn now: showMarks([{field, textField, box: {left, top, width, height}}]), each box in the frame's
   // pixels, a later one above an earlier one. A page calls it at each moment it draws; a thing left out of the list is not marked.
+  // A slanted thing gives `pointList` in place of `box`, the points its corners are drawn at ([{x, y}]): only what lies inside
+  // their outline is clicked, so two things standing close are told apart.
   function makeMarkLayer(canvas) {
     const layer = document.createElement("div");
     Object.assign(layer.style, {position: "absolute", inset: "0", pointerEvents: "none"});
     canvas.after(layer);
 
     return (areaList) => {
-      layer.replaceChildren(...areaList.map(({field, textField, box}) => {
+      layer.replaceChildren(...areaList.map(({field, textField, box: givenBox, pointList}) => {
         const area = document.createElement("div");
+        const outline = pointList ? findOutline(pointList) : null;
+        const box = givenBox ?? measurePoints(outline);
         Object.assign(area.style, {position: "absolute", pointerEvents: "auto", left: `${box.left}px`, top: `${box.top}px`,
                                    width: `${box.width}px`, height: `${box.height}px`});
+        if (outline) {
+          area.style.clipPath = `polygon(${outline.map(({x, y}) => `${x - box.left}px ${y - box.top}px`).join(", ")})`;
+        }
         markField(area, field, textField);
 
         return area;
@@ -264,7 +292,8 @@
   // dotted path ({"tasks.2.start": 5}) or null when that thing does not move so. The page knows its own scale (days,
   // degrees), the studio does not. A drag at a moment after the thing was moved changes that move, since that is the place
   // the person sees; where the drag can only change the thing's start, `show_animation` beside the values names the
-  // animation (its `index`) the studio then goes to, where the start is seen. A video never drags.
+  // animation (its `index`) the studio then goes to, where the start is seen, and `note` beside them is what the studio says of
+  // the pull ("Arrow from user to Ana"). A video never drags.
   // `drawer(field, values)` (optional) draws those values while the pull goes on and returns true, so a needle turns under
   // the pointer; where it returns false, or there is none, the studio shifts the pulled thing's own elements. `values` is null
   // where the pull changes nothing: the page then draws what its data says.
@@ -323,6 +352,17 @@
     }
     const values = dragHandler(field, move);
     return values && typeof values === "object" && Object.keys(values).length > 0 ? values : null;
+  }
+
+  // A page whose marked thing changes by a click alone (a bit turns over) gives the handler of that click: handler(field, {x, y}),
+  // the point in the page's own pixels, returns {values, label}, the values to write as `onDrag` gives them and what the note
+  // says ("Bit 3 turned to 1"); or {note} where the click cannot change it, with the reason; or null for any other thing.
+  let tapHandler = null;
+  function onTap(handler) {
+    tapHandler = typeof handler === "function" ? handler : null;
+  }
+  function readTap(field, point) {
+    return tapHandler ? tapHandler(field, point) : null;
   }
 
   function findAnimation(timeline, animationIndex) {
@@ -1310,6 +1350,8 @@
     onDrag,
     readDrag,
     drawDrag,
+    onTap,
+    readTap,
     movePhotoPlace,
     findDrawingPoint,
     findTurn,

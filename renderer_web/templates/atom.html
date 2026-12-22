@@ -47,6 +47,7 @@
   const TALL_MAX_SCALE = 1.3;              // the atom is never drawn larger than this times its wide size
   const OUTER_MARGIN = 30;                 // room kept outside the outermost shell for an electron and its ring
   const FIRST_RADIUS = 130;
+  const RING_GRIP_PX = 40;              // the see-through ring over a shell's line, under half of SHELL_STEP so two never meet
   const SHELL_STEP = 88;
   const FLY_DISTANCE = 600;                // how far outside its shell an electron starts or ends its flight
   const SPIN_PER_SECOND = 0.35;            // radians a second on the innermost shell; outer shells turn slower
@@ -111,10 +112,16 @@
 
     // 1. The shells' rings and labels.
     const rings = [];
+    const grips = [];
     for (let shell = 1; shell <= shellCount; shell += 1) {
       const ring = make("circle", {cx: centreX, cy: centreY, r: radiusOf(shell), fill: "none", stroke: edgeColour,
                                    "stroke-width": 3, "stroke-dasharray": "8 10", opacity: 0});
       rings.push(ring);
+      // a thin dashed line is hard to hit in the studio: a wide see-through ring over it is clicked as the shell
+      const grip = make("circle", {cx: centreX, cy: centreY, r: radiusOf(shell), fill: "none", stroke: "transparent",
+                                   "stroke-width": RING_GRIP_PX, opacity: 0});
+      grips.push(grip);
+      [ring, grip].forEach((element) => kit.markField(element, `shells.${shell - 1}`, `shells.${shell - 1}`));
     }
 
     // 2. The nucleus: protons and neutrons packed in a small cluster, at fixed places (a seeded spiral).
@@ -128,7 +135,9 @@
       particle.setAttribute("cx", String(centreX + distance * Math.cos(angle)));
       particle.setAttribute("cy", String(centreY + distance * Math.sin(angle)));
       particle.setAttribute("r", String(11 * particleScale));
-      particle.setAttribute("fill", index % 2 === 0 && index / 2 < shownProtons ? protonColour : neutronColour);
+      const isProton = index % 2 === 0 && index / 2 < shownProtons;
+      particle.setAttribute("fill", isProton ? protonColour : neutronColour);
+      kit.markField(particle, isProton ? "protons" : "neutrons", isProton ? "protons" : "neutrons");
       particle.setAttribute("stroke", "rgba(0,0,0,0.35)");
       particle.setAttribute("stroke-width", "1.5");
       nucleus.appendChild(particle);
@@ -186,7 +195,7 @@
           showTiming.ringGap = Math.max(0, roomForGaps) / shellCount;
         }
         masterTimeline.to(nucleus, {opacity: 1, duration: showTiming.nucleusSeconds}, start);
-        rings.forEach((ring, index) => masterTimeline.to(ring, {opacity: 1, duration: showTiming.ringSeconds},
+        rings.forEach((ring, index) => masterTimeline.to([ring, grips[index]], {opacity: 1, duration: showTiming.ringSeconds},
                                                          start + showTiming.nucleusSeconds + index * showTiming.ringGap));
         masterTimeline.to([symbol, name, facts], {opacity: 1, duration: showTiming.nucleusSeconds},
                           start + showTiming.nucleusSeconds + 0.1 + shellCount * showTiming.ringGap);
@@ -234,6 +243,7 @@
       throw new Error("the atom needs a show event before anything else happens to it");
     }
     const electronDots = electrons.map(() => make("circle", {r: 13, fill: electronColour, opacity: 0}));
+    electronDots.forEach((dot, index) => kit.markField(dot, `shells.${electrons[index].shell - 1}`, `shells.${electrons[index].shell - 1}`));
 
     // the electrons on one shell at one moment, in the order they joined; the shell's spacing follows their count
     const settledOn = (shell, time) => electrons.filter((electron) => electron.shell === shell

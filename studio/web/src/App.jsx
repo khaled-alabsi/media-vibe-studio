@@ -883,17 +883,17 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       const joined = fieldPicking.joinFieldItems(scene.data, pick.field, targetField, sceneEntry.dataSchema);   // a box is joined to it
                       const data = joined ?? fieldPicking.moveFieldItem(scene.data, pick.field, targetField, sceneEntry.dataSchema);
                       if (data === scene.data) {
-                        setNotice({label: "No arrow was added: it is there already, or the chart holds no more", isUndone: true});
+                        setNotice({label: "Nothing was added: the two are joined already, or the scene holds no more", isUndone: true});
                       } else if (data) {
                         markUndo(fieldPicking.sayDrop(sceneEntry.dataSchema, scene.data, data, pick.field));
                         keepPulledPicked(pick, joined ? pick.field : targetField);
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
                       }
                     } : null}
-                    onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
+                    onFieldDragged={sceneEntry ? (pick, values, label = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values
                       const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
                       const changed = writePicked(written);
-                      markUndo(fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
+                      markUndo(label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
                       keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
                       changeScene(changed);
                     } : null}

@@ -31,7 +31,7 @@
         "title": "Parties",
         "description": "who takes part, from left to right; with this list, `messages` replaces the client, the server and the requests and answers",
         "type": "array", "minItems": 2, "maxItems": 5,
-        "shown_text": "label",
+        "shown_text": "label", "joined_by": "messages",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "label"],
           "properties": {

@@ -108,6 +108,40 @@ MARKED_AT = {
 }
 
 
+# tool, what is clicked, a script that gives the point in the page's own pixels, the mark that must lie there
+DRAWING_CLICKS = [
+    ("atom", "the middle of the nucleus", 'const ring = document.querySelector("#atom circle").getBoundingClientRect();'
+                                          "return {x: ring.left + ring.width / 2, y: ring.top + ring.height / 2};", None),
+    ("atom", "the ring of the second shell", 'const ring = [...document.querySelectorAll("circle[data-field=\\"shells.1\\"]")][0].getBoundingClientRect();'
+                                              "return {x: ring.left + ring.width / 2, y: ring.top + 3};", "shells.1"),
+    ("isometric", "the device over its name", 'const label = document.querySelector("[data-field=\\"tiles.1\\"].tile-label").getBoundingClientRect();'
+                                              "return {x: label.left + label.width / 2, y: label.top - 150};", "tiles.1"),
+    ("isometric", "the line between two devices", 'const [a, b] = [...document.querySelectorAll(".tile-label")].map((label) => label.getBoundingClientRect());'
+                                                  "return {x: (a.left + a.right + b.left + b.right) / 4, y: (a.top + b.top) / 2 - 123};", "links.0"),
+    ("scene_3d", "the person under the name", 'const label = document.querySelector(".name-label[data-field=\\"people.0\\"]").getBoundingClientRect();'
+                                              "return {x: label.left + label.width / 2, y: label.bottom + 60};", "people.0"),
+]
+
+
+def test_the_drawing_of_a_thing_is_picked_and_not_only_its_words_defect():
+    # Defect: a click on an atom's shell, a device, the line between two devices or a person picked nothing; only the name under it did.
+    # Fix: the drawing carries the mark of its thing too, on a canvas through a see-through part laid over what is drawn there.
+    cases = []
+    for tool, _, point, _ in DRAWING_CLICKS:
+        example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
+        events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
+                  for event in example["events"] if event["animation"] <= 3]
+        script = (f"const point = (() => {{{point}}})(); const found = document.elementsFromPoint(point.x, point.y)"
+                  '.map((element) => element.closest("[data-field]")).find(Boolean);'
+                  'return {point, field: found ? found.getAttribute("data-field") : ""};')
+        cases.append(make_case(tool, example["data"], events, script, time=8.7, resolution=WIDE))
+    for (tool, thing, _, wanted), found in zip(DRAWING_CLICKS, probe(cases)):
+        if found is None:
+            continue
+        wanted_list = [wanted] if wanted else ["protons", "neutrons"]
+        harness.check(f"{tool}: a click on {thing} picks it", found["field"] in wanted_list, str(found))
+
+
 def test_each_page_marks_every_thing_it_draws():
     # Defect: these pages marked nothing, so a click on a box or a number picked nothing and it was changed only in the form.
     # Fix: each drawn thing carries its place in the data.

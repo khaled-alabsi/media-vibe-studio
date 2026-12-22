@@ -376,9 +376,31 @@
       }
     }
 
+    // A variable pulled onto an object in the studio points to it: from then on where a `point` had moved its arrow before
+    // this moment, else from the start. Let go anywhere else, the studio gives it another place among its frame's variables.
+    let shownTime = 0;
+    kit.setDragFilter(/^frames\.\d+\.slots\.\d+$/);
+    kit.onDrag((field, {x, y}) => {
+      const [, frameIndex, , slotIndex] = field.split(".").map(Number);
+      const slot = data.frames[frameIndex].slots[slotIndex];
+      const object = data.objects.find(({id}) => {
+        const box = partOf(id).element.getBoundingClientRect();
+        return showHeap && isOnScreen(id, shownTime) && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      });
+      const pointEvent = kit.findLastEvent(timeline, "point", shownTime, (event) => event.targets[0] === slot.id);
+      const pointedId = pointEvent ? pointEvent.targets[1] : slot.points_to;
+      if (!object || object.id === pointedId) {
+        return null;
+      }
+      const box = pointEvent ? `${kit.findEventPath(timeline, pointEvent)}.targets.1` : `${field}.points_to`;
+
+      return {[box]: object.id, note: `Arrow from ${slot.name} to ${object.text}`};
+    });
+
     // 3. Every frame: each slot's arrow to its object of that moment, while both are on screen.
     const isOnScreen = (partId, time) => (shownAt.get(partId) ?? Infinity) <= time && (goneAt.get(partId) ?? Infinity) > time;
     kit.onSeek((time) => {
+      shownTime = time;
       arrowLayer.querySelectorAll("path.pointer").forEach((path) => path.remove());   // never the arrowhead's path
       const targetOf = new Map();
       for (const entry of arrowHistory) {

@@ -393,15 +393,19 @@
                      shownAt: item.visible === false ? (showTimeDict[item.id]?.at ?? Infinity) : -Infinity,
                      growSeconds: showTimeDict[item.id]?.seconds ?? APPEAR_SECONDS};
       const labelText = isPerson ? item.name : item.label;
+      const listKey = isPerson ? "people" : "objects";
+      const at = `${listKey}.${data[listKey].indexOf(item)}`;
+      const size = new THREE.Box3().setFromObject(grower);      // measured before it is placed: its feet stand on the middle of the floor
+      thing.cornerList = [size.min, size.max].flatMap(({x}) => [size.min, size.max].flatMap(({y}) => [size.min, size.max].map(({z}) => new THREE.Vector3(x, y, z))));
+      thing.field = at;
+      thing.textField = `${at}.${isPerson ? "name" : "label"}`;
       if (labelText) {
         const label = document.createElement("div");
         label.className = "name-label";
         label.textContent = labelText;
         document.getElementById("stage").appendChild(label);
         kit.registerText(`name:${item.id}`, label);
-        const listKey = isPerson ? "people" : "objects";
-        const at = `${listKey}.${data[listKey].indexOf(item)}`;
-        kit.markField(label, at, `${at}.${isPerson ? "name" : "label"}`);
+        kit.markField(label, thing.field, thing.textField);
         thing.label = label;
       }
       thingDict[item.id] = thing;
@@ -549,9 +553,20 @@
       camera.updateMatrixWorld();
     }
 
+    // The people and the things stand on the canvas: a see-through part over each carries its mark, the farther one under the nearer.
+    const showMarks = kit.makeMarkLayer(canvas);
+    function markDrawing() {
+      const markList = Object.values(thingDict).filter((thing) => thing.isShown).map((thing) => {
+        const onView = thing.cornerList.map((corner) => corner.clone().applyMatrix4(thing.grower.matrixWorld).project(camera));
+        return {thing, onView, depth: Math.max(...onView.map(({z}) => z))};
+      }).filter(({depth}) => depth < 1).sort((first, second) => second.depth - first.depth);      // one behind the camera has no place in the frame
+      showMarks(markList.map(({thing, onView}) => ({field: thing.field, textField: thing.textField,
+                                                    pointList: onView.map(({x, y}) => ({x: (x + 1) / 2 * WIDTH, y: (1 - y) / 2 * HEIGHT}))})));
+    }
     function placeNames() {
       for (const thing of Object.values(thingDict)) {
         if (!thing.label) {
+          thing.nameAt = new THREE.Vector3(thing.where.x, 0, thing.where.z);      // a thing with no name is pulled by its feet
           continue;
         }
         const top = thing.isPerson ? thing.head.getWorldPosition(new THREE.Vector3())
@@ -611,6 +626,7 @@
       scene.updateMatrixWorld(true);
       renderer.render(scene, camera);
       placeNames();
+      markDrawing();
     });
     masterTimeline.set({}, {}, sceneEnd);                     // the timeline spans the scene, so every seek lands in it
   });
