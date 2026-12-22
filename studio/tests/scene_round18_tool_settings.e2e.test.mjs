@@ -32,9 +32,9 @@ const TOOL_LIST = [
   {
     tool: "gauge", edit: null,
     titles: ["Decimals of the number", "Size of the words", "Look of the dial", "Numbers on the scale", "Marks across the arc", "Shape of the dial",
-             "Thickness of the arc", "Colour of the needle", "Number under the dial", "Caption under the dial"],
+             "Thickness of the arc", "Colour of the needle", "Number under the dial", "Caption under the dial", "Show the caption"],
     change: {title: "Marks across the arc", value: "many", saved: (data) => data.look.show_ticks === "many"},
-    last: "Caption under the dial",
+    last: "Show the caption",
   },
   {
     tool: "gauge", edit: (scene) => { scene.data = {kind: "bars", min: 0, max: 100, unit: "%", caption: "Load", bars: [{id: "cpu", label: "CPU"}]}; },

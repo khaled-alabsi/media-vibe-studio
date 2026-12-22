@@ -7,7 +7,7 @@ import {readFileSync, readdirSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import * as model from "../web/src/project_model.js";
-import {listImpossible} from "../web/src/impossible_values.js";
+import {findRemedy, listImpossible} from "../web/src/impossible_values.js";
 
 const TEMPLATES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
 
@@ -63,10 +63,24 @@ test("the zones of a dial end where the dial ends defect", () => {
   const scene = makeExampleScene(gauge);
   const changed = change(gauge, change(gauge, scene, {max: 5}), {max: 50});
   assert.deepEqual(changed.data.zones.map((zone) => zone.to), [30, 42.5, 50]);
-  assert.deepEqual(sayOf(gauge, changed), {max: "The needle is sent to 92 in animation 2"});
+  assert.deepEqual(sayOf(gauge, changed), {max: "The needle is sent to 92 in animation 2, past the highest value, 50"});
   const own = change(gauge, change(gauge, scene, {zones: [{to: 60, style: "success"}, {to: 70, style: "danger"}]}), {max: 65});
   assert.deepEqual(own.data.zones.map((zone) => zone.to), [60, 70]);
   assert.equal(sayOf(gauge, own)["zones.1.to"], "Zone 2 ends at 70, past the end of the dial at 65");
+});
+
+test("a needle sent past the dial is put right with one press defect", () => {
+  // Defect: 500 typed on a dial to 100 sent the needle off the dial, and the red line named no box and no way out.
+  // Fix: the line says which end it passes, and a button beside it moves that end to the furthest value.
+  const gauge = readEntry("gauge");
+  const scene = makeExampleScene(gauge);
+  const sendTo = (value) => ({...scene, animations: scene.animations.map((animation, at) => (at === 1 ? {...animation, events: [{action: "set", targets: [value]}]} : animation))});
+  assert.equal(findRemedy("gauge", scene.data, scene.animations), null);
+  const high = sendTo(500);
+  assert.deepEqual(findRemedy("gauge", high.data, high.animations), {label: "Raise the highest value to 500", values: {max: 500}});
+  const low = sendTo(-20);
+  assert.deepEqual(sayOf(gauge, low), {min: "The needle is sent to -20 in animation 2, below the lowest value, 0"});
+  assert.deepEqual(findRemedy("gauge", low.data, low.animations).values, {min: -20});
 });
 
 test("a funnel's level that is larger than the one above it is said", () => {

@@ -30,6 +30,15 @@ test("the bar names a picked photo and a picked number in words a person reads d
   assert.equal(nameOf("records.1", "records.1.title"), "This item");
 });
 
+test("the bar says which value of which animation a picked needle shows defect", () => {
+  // Defect: a click on a gauge's needle gave a bar that said only "Number 92". Fix: the action's own words name the number.
+  const actions = {set: {target_slots: [{title: "Needle value", shown_for: {kind: ["dial"]}}, {title: "Bar", shown_for: {kind: ["bars"]}}, {title: "Bar value", shown_for: {kind: ["bars"]}}]}};
+  const sceneOf = (kind, targets) => ({data: {kind}, animations: [{events: []}, {events: [{action: "set", targets}]}]});
+  const nameOf = (scene, place) => sayPickedName({}, scene, "animations.1.events.0", `animations.1.events.0.targets.${place}`, actions);
+  assert.equal(nameOf(sceneOf("dial", [92]), 0), "Needle value in animation 2: 92");
+  assert.equal(nameOf(sceneOf("bars", ["gpu", 40]), 1), "Bar value in animation 2: 40");
+});
+
 test("the bar names a row of bits, a shell and a library drawing in words a person reads defect", () => {
   // Defect: the bar called a row of bits "100100", an atom's first shell "Number 2" and a library drawing "object:t-rex".
   // Fix: a text held to a pattern is called by its box, a bare number of a list by its place in it, a library drawing by its words.

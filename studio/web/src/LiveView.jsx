@@ -23,7 +23,7 @@ import {PictureTyping} from "./PictureTyping.jsx";
 import {ItemBar} from "./ItemBar.jsx";
 import {PickedOutline} from "./PickedOutline.jsx";
 import {findTypingTarget} from "./picture_typing.js";
-import {listImpossible} from "./impossible_values.js";
+import {findRemedy, listImpossible} from "./impossible_values.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
@@ -136,7 +136,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
-                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null,
+                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null, onRemedy = null,
                           showRequest = null, onShown = () => {}, notice = null}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
@@ -151,6 +151,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const [scale, setScale] = useState(0.2);
   const [sideRoom, setSideRoom] = useState(0);        // the dark room beside the board, were it as tall as the whole view
   const [loadedKey, setLoadedKey] = useState("");
+  const remedy = findRemedy(scene.template, scene.data, scene.animations);
   const faultList = Object.values(listImpossible(scene.template, scene.data, scene.animations));   // what the content says that cannot be, also in red at its box
   const [pageNoteList, setPageNoteList] = useState([]);  // what the drawn page says to the person ("This photo is too small ..."), never drawn in the video
   const [lastGood, setLastGood] = useState(null);     // the newest build the tool's page drew
@@ -1005,7 +1006,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const onTouchEnd = (event) => {
     const start = touchRef.current;
     touchRef.current = null;
-    if (!start || dragRef.current || picked) {
+    if (!start || dragRef.current || picked || layerDragRef.current?.isMoving) {      // a thing of the drawing was pulled: its let-go is no swipe
       return;
     }
     const touch = event.changedTouches[0];
@@ -1201,7 +1202,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         )}
       </div>
       {faultList.length > 0 && !pageProblem && (
-        <Text className="stage-line" size="sm" c="red" role="status" data-testid="content-fault">{faultList[0]}.</Text>
+        <Text className="stage-line" size="sm" c="red" role="status" data-testid="content-fault">
+          {faultList[0]}.
+          {remedy && onRemedy && <Button size="compact-sm" variant="default" ml="xs" onClick={() => onRemedy(remedy)}>{remedy.label}</Button>}
+        </Text>
       )}
       {pageNoteList.length > 0 && !pageProblem && loadedKey === pageKey && (
         <Text className="stage-line" size="sm" role="status" data-testid="page-note">{pageNoteList.join(" ")}</Text>

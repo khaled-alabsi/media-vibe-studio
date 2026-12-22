@@ -63,6 +63,26 @@ function sayFunnel(data) {
 
 const AXIS_NAMES = {x_range: "horizontal", y_range: "vertical"};
 
+// The value furthest past an end of the dial that an action sends the needle to, with the place of its animation; undefined when all are on it.
+function findPastNeedle(data, animationList) {
+  const sentList = animationList.flatMap((animation, place) => (animation.events || []).filter((event) => event.action === "set" && isNumber(event.targets?.[0]))
+    .map((event) => ({place, value: event.targets[0], past: Math.max(event.targets[0] - data.max, data.min - event.targets[0])})));
+  return sentList.filter(({past}) => past > 0).sort((one, other) => other.past - one.past)[0];
+}
+
+// Give me the one press that makes such a content right, as {label, values: {path: value}}, or null where the person has to choose.
+export function findRemedy(toolName, data, animationList = []) {
+  if (toolName !== "gauge" || data?.kind === "bars" || !isNumber(data?.max) || !isNumber(data?.min) || data.max <= data.min) {
+    return null;
+  }
+  const {value} = findPastNeedle(data, animationList) ?? {};
+  if (value === undefined) {
+    return null;
+  }
+  return value > data.max ? {label: `Raise the highest value to ${writeNumber(value)}`, values: {max: value}}
+    : {label: `Lower the lowest value to ${writeNumber(value)}`, values: {min: value}};
+}
+
 function sayGauge(data, animationList) {
   if (data.kind === "bars" || !isNumber(data.max) || !isNumber(data.min)) {
     return {};
@@ -72,11 +92,12 @@ function sayGauge(data, animationList) {
   }
   const faults = Object.fromEntries((data.zones || []).flatMap((zone, at) => (isNumber(zone.to) && zone.to > data.max
     ? [[`zones.${at}.to`, `Zone ${at + 1} ends at ${writeNumber(zone.to)}, past the end of the dial at ${writeNumber(data.max)}`]] : [])));
-  for (const [place, animation] of animationList.entries()) {
-    const past = (animation.events || []).find((event) => event.action === "set" && isNumber(event.targets?.[0]) && event.targets[0] > data.max);
-    if (past) {
-      return {...faults, max: `The needle is sent to ${writeNumber(past.targets[0])} in animation ${place + 1}`};
-    }
+  const {place, value} = findPastNeedle(data, animationList) ?? {};
+  if (value > data.max) {
+    return {...faults, max: `The needle is sent to ${writeNumber(value)} in animation ${place + 1}, past the highest value, ${writeNumber(data.max)}`};
+  }
+  if (value < data.min) {
+    return {...faults, min: `The needle is sent to ${writeNumber(value)} in animation ${place + 1}, below the lowest value, ${writeNumber(data.min)}`};
   }
   return faults;
 }

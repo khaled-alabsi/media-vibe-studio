@@ -732,7 +732,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
-  const fieldName = fieldItem ? fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField) : "This item";
+  const fieldName = fieldItem ? fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions) : "This item";
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
     const isTypedCurrent = typedNumber?.field === fieldItem.textField
@@ -928,6 +928,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       markUndo(label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
                       keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
                       changeScene(changed);
+                    } : null}
+                    onRemedy={sceneEntry ? ({label, values}) => {      // the one press beside a red line: "Raise the highest value to 140"
+                      markUndo(label);
+                      changeScene(writePicked(values));
                     } : null}
                     onDroppedNowhere={sceneEntry ? (pick, isMovable) => {      // a pull that changed nothing says so
                       const name = fieldPicking.sayItemName(sceneEntry.dataSchema, scene.data, pick.field) || "It";

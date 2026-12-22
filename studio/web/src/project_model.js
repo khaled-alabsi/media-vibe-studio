@@ -1185,6 +1185,24 @@ function followSplitEnds(schema, before, data) {
     const freeColour = colourKey && Object.keys(field.items.properties[colourKey].colour).find((name) => list.every((other) => other[colourKey] !== name));
     return freeColour ? {...item, [colourKey]: freeColour} : item;
   };
+  // the same items in another order: each keeps its width, so the ends still rise from the first to the last
+  const orderList = Object.entries(schema?.properties || {}).filter(([key, field]) => {
+    const [oldTexts, newTexts] = [before?.[key], data?.[key]].map((list) => (Array.isArray(list) ? list.map((item) => JSON.stringify(item)) : []));
+    return isRecord(field.splits_beside) && oldTexts.length === newTexts.length && JSON.stringify(oldTexts) !== JSON.stringify(newTexts)
+      && JSON.stringify([...oldTexts].sort()) === JSON.stringify([...newTexts].sort());
+  });
+  if (orderList.length > 0) {
+    return orderList.reduce((ordered, [key, field]) => {
+      const {end, from} = field.splits_beside;
+      const start = before[from] ?? 0;
+      const widthOf = new Map(before[key].map((item, place) => [JSON.stringify(item), item[end] - (place === 0 ? start : before[key][place - 1][end])]));
+      let reached = start;
+      return {...ordered, [key]: data[key].map((item) => {
+        reached += widthOf.get(JSON.stringify(item));
+        return {...item, [end]: Number(reached.toFixed(4))};
+      })};
+    }, data);
+  }
   const splitList = Object.entries(schema?.properties || {})
     .filter(([key, field]) => isRecord(field.splits_beside) && Array.isArray(data?.[key]) && data[key].length > (before?.[key]?.length ?? 0));
   return splitList.reduce((split, [key, field]) => ({...split, [key]: split[key].map((item, place, list) => {
@@ -1274,6 +1292,34 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
   return {...scene, animations: animationList};
 }
 
+// Give me the scene with a value for every new item of a list whose items get theirs from an action (`valued_by: "set"`: the bars of a gauge):
+// the action of the item before it is copied for the new one, right after it, so the new bar stands as full as its neighbour and is pulled from there.
+function giveValues(entry, scene, oldData) {
+  let animations = scene.animations;
+  for (const [listKey, field] of Object.entries(entry.dataSchema?.properties || {})) {
+    const [oldList, newList] = [oldData, scene.data].map((content) => (Array.isArray(content?.[listKey]) ? content[listKey] : []));
+    if (typeof field.valued_by !== "string" || newList.length <= oldList.length) {
+      continue;
+    }
+    const oldIdSet = new Set(oldList.map((item) => item.id));
+    const isValueOf = (id) => (event) => event.action === field.valued_by && event.targets?.[0] === id;
+    for (const [place, {id}] of newList.entries()) {
+      if (oldIdSet.has(id) || animations.some((animation) => (animation.events || []).some(isValueOf(id)))) {
+        continue;
+      }
+      const neighbour = [...newList.slice(0, place).reverse(), ...newList.slice(place + 1)].find((item) => animations.some((animation) => (animation.events || []).some(isValueOf(item.id))));
+      if (neighbour) {
+        animations = animations.map((animation) => ({...animation, events: (animation.events || []).flatMap((event) => (isValueOf(neighbour.id)(event)
+          ? [event, {...event, targets: [id, ...event.targets.slice(1)]}] : [event]))}));
+      } else {
+        const last = animations.length - 1;
+        animations = animations.map((animation, at) => (at === last ? {...animation, events: [...(animation.events || []), completeEvent(entry, scene.data, {action: field.valued_by, targets: [id]})]} : animation));
+      }
+    }
+  }
+  return animations === scene.animations ? scene : {...scene, animations};
+}
+
 // Give me the scene with its content changed to `data`: a list item whose id was renamed is renamed in every box that is a
 // choice from its list and in every action that names it (an arrow by its ends and a card by its suffix too), the maps that follow a list
 // follow its change, and an action the new kind of content lacks is dropped. An item removed from a list is taken out of every action
@@ -1311,7 +1357,7 @@ function followSceneContent(entry, oldScene, changedData) {
   if (!renamed) {
     const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
-    const withAdded = followAddedIds(entry, oneByOne.scene, scene.data, oneByOne.handledSet);
+    const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, oneByOne.handledSet), scene.data);
     return dropUnofferedEvents(entry, {...withAdded, data: fitMapKeys(entry.dataSchema, withAdded.data)});
   }
   const changed = {...scene, data: fitMapKeys(entry.dataSchema, followRenamedChoice(entry.dataSchema, data, renamed))};
