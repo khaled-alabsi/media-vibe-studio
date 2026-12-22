@@ -381,6 +381,9 @@ class VoiceLineCheckSettings(_Overlayable):
     # the words heard beyond the line, as a share of its words; a line said twice is 1.0
     max_extra_share: float = Field(default=0.4, ge=0.0)
     max_respeak_count: int = Field(default=2, ge=0)           # how many times a line that failed is spoken again
+    # languages the server's speech-to-text misreads, whose lines are not checked: Whisper-small wrote 3 of 5 Higgs Arabic lines
+    # that Whisper large-v3 turbo read back right as other words (measured 2026-12-22, one line at 55% of its words)
+    unreadable_languages: list[str] = Field(default_factory=lambda: ["ar"])
 
 
 class NarrationSettings(_Overlayable):

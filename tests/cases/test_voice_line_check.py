@@ -442,6 +442,27 @@ def test_no_server_named_is_not_run_and_names_the_setting():
     harness.check("the detail names the setting to set", "providers.transcription.url" in result.detail, result.detail)
 
 
+def test_an_arabic_line_is_not_run_and_asks_nobody_because_the_server_misreads_arabic_defect():
+    # Defect: the server's Whisper-small wrote Arabic lines that the voice spoke right as other words (3 of 5 right lines of
+    # a place Short failed the check, one at 55% of its words), so every Arabic line was spoken again twice for nothing and
+    # kept at another pace. Fix: a language of `voiceLineCheck.unreadableLanguages` (Arabic) is not run, with the reason,
+    # and its lines are read back by a person with a reader that knows the language.
+    run_state = VoiceCheckRunState()
+    with _serving_transcriber(_Transcriber([LINE])) as transcriber:
+        arabic = voice_line_check_service.check_voice_line(audio_path=_write_recording(), text=LINE, term="", language="ar",
+                                                           run_state=run_state)
+        english = voice_line_check_service.check_voice_line(audio_path=_write_recording(), text=LINE, term="", language="en",
+                                                            run_state=run_state)
+    harness.check("the Arabic line is not run and says why",
+                  arabic.state == voice_line_check_result.STATE_NOT_RUN and "ar" in arabic.detail, str(arabic))
+    harness.check("the server was asked for the English line only", transcriber.language_list == ["en"],
+                  str(transcriber.language_list))
+    harness.check("an English line of the same pass is still checked and passes",
+                  english.state == voice_line_check_result.STATE_PASSED, str(english))
+    harness.check("the pass does not remember the Arabic line as a server that cannot be asked", not run_state.not_run_detail,
+                  run_state.not_run_detail)
+
+
 def test_a_result_is_written_for_the_timing_file_in_the_files_own_spelling():
     result = voice_line_check_service.check_voice_line(
         audio_path=_write_recording(), text=LINE, term="", language="en", run_state=VoiceCheckRunState(

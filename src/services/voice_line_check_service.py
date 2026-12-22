@@ -120,6 +120,10 @@ def check_voice_line(audio_path: Path,
     transcription server, and the words heard compared with `text`. When no server is named or nobody answers, the line is
     `not_run` with the reason, and `run_state` remembers it so no other line of the pass asks again."""
 
+    # 0. a language the server's speech-to-text misreads is not asked: its lines would fail whatever the voice said
+    if language in config.settings.narration.voice_line_check.unreadable_languages:
+        return _build_not_run_result(detail=f"the speech-to-text server misreads language {language}, so its lines are read back by a person")
+
     # 1. a pass that already learned the server cannot be asked does not ask for each line
     if run_state.not_run_detail:
         return _build_not_run_result(detail=run_state.not_run_detail)
