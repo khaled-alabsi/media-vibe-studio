@@ -134,6 +134,10 @@ when it is relevant to your work. The constitution's opening says what this file
 - A sentence repaired after feedback is read by nobody but its repairer, who knows what it means: the same line came
   back a third time, with a judgement tacked on after commas and "It still worked", and the owner asked "What?". Read a
   repaired line aloud on its own, as someone who has not seen the source.
+- A sentence that reads well can sound broken off: "told Parade magazine that in two thousand six" passed two rounds of the
+  words rule check, since a reader knows that "that" means the quotation before it, and a listener waits for what was told.
+  The voice check had written the line down with a comma at its end. The build log now names such a line ("sounds
+  unfinished"): read its words aloud again, with the line after it, before the video goes out.
 - A quote gets its story and reported words do not: "his daughters said his work will live on" went out with no
   occasion, and the owner, who had asked for a quote's context before, asked "Said up on what?". Read every "said" and
   write beside it when and why.

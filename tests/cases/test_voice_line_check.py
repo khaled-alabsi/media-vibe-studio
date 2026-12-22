@@ -611,6 +611,23 @@ def test_the_console_lines_say_how_many_lines_were_heard_right_and_which_were_no
         {"scenes": [{"slug": "s01", "animations": [{"index": 1}]}]}) == "")
 
 
+def test_a_finished_sentence_heard_as_one_that_goes_on_is_named():
+    line_list = [("She told the paper that in two thousand six.", "She told the paper that in 2006,"),
+                 ("She said these words in two thousand six.", "She said these words in 2006."),
+                 ("\"I hope he is well.\"", "I hope he is well"),
+                 ("First the red one,", "First the red one,")]
+    timing = {"scenes": [{"slug": "s01", "animations": [
+        {"index": index, "text": text, "voiceCheck": {"state": "passed", "attempts": 1, "heard": heard, "detail": ""}}
+        for index, (text, heard) in enumerate(line_list, start=1)]}]}
+    note_list = voice_line_check_service.find_unfinished_lines(timing)
+    harness.check("only the sentence heard with a comma at its end is named",
+                  note_list == ['  s01 animation 1: sounds unfinished, read its words aloud again '
+                                '(heard: "...She told the paper that in 2006,")'], str(note_list))
+    not_run = {"scenes": [{"slug": "s01", "animations": [
+        {"index": 1, "text": "One.", "voiceCheck": {"state": "not_run", "attempts": 1, "heard": "", "detail": "x"}}]}]}
+    harness.check("a line nobody wrote down is not named", voice_line_check_service.find_unfinished_lines(not_run) == [])
+
+
 def test_the_run_line_switches_the_check_with_a_flag_and_leaves_the_setting_when_it_has_none():
     parser = cli.build_parser()
     harness.check("no flag leaves the setting", parser.parse_args(["run", "--topic", "x", "--output", "x.mp4"])

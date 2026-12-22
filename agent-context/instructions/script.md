@@ -159,6 +159,11 @@ You have no tools. Everything you need is in the message.
   A word that points back in time or in the video says at what: "the start", "earlier", "before" and "back then" alone
   leave the listener asking of what. ❌ "It was the bridge you saw at the start." ✅ "It was the bridge you saw at the
   start of this video." The owner, of such a line: "Which start, start of what?"
+- **End no sentence so that it sounds unfinished.** After "told", "said", "wrote" or "knew", a listener takes "that" for the
+  start of what was told and waits for it. When "that" means words already spoken, name them: "these words", "this
+  sentence". ❌ "She told a radio reporter that in nineteen ninety-nine." (told him what?) ✅ "She said these words to a
+  radio reporter in nineteen ninety-nine." Read each sentence alone, up to its full stop, and ask whether you still wait
+  for something. The owner, of the sentence after such a line: "What is before 'by then'? Something is broken".
 - **Say when and why somebody said it.** Words you report in your own voice need their occasion as much as a quote
   does. ❌ "His sons said his songs will live on." ✅ "When they announced his death, his sons said that his songs will
   live on."
