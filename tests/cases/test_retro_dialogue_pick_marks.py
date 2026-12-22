@@ -13,7 +13,9 @@ READ_SCRIPT = """
   const box = document.querySelector(".rd-box");
   const names = [...document.querySelectorAll(".rd-name")].map((name) => ({
     lineCount: Math.round((name.clientHeight - 16) / parseFloat(getComputedStyle(name).fontSize)), width: name.offsetWidth, frameWidth: name.parentElement.offsetWidth}));
-  return {words: readMark(box.children[1]), tab: readMark(box.querySelector(".rd-tab")), names};
+  const isTabShown = getComputedStyle(box.querySelector(".rd-tab")).visibility === "visible";
+  const isArrowShown = Number(getComputedStyle(box.querySelector(".rd-more")).opacity) > 0;
+  return {words: readMark(box.children[1]), tab: readMark(box.querySelector(".rd-tab")), isTabShown, isArrowShown, names};
 """
 
 
@@ -28,6 +30,15 @@ def test_the_spoken_words_are_marked_as_their_line_defect():
     harness.check("the first words are the first line's", question["words"] == ["lines.0", "lines.0.text"], str(question["words"]))
     harness.check("the tab is its speaker's", question["tab"] == ["characters.0", "characters.0.name"], str(question["tab"]))
     harness.check("then the box is the second line's", last["words"] == ["lines.1", "lines.1.text"], str(last["words"]))
+
+
+def test_the_box_holds_no_empty_tab_before_anyone_speaks_defect():
+    # Defect: before the first line an empty tab and the arrow for "more" stood on the empty box. Fix: both come with the first words.
+    before, speaking = probe([make_case("retro_dialogue", TALK, EVENTS, READ_SCRIPT, time=time, resolution=WIDE) for time in (0.5, 3.5)])
+    if not before or not speaking:
+        return
+    harness.check("no tab and no arrow at first", not before["isTabShown"] and not before["isArrowShown"], str(before))
+    harness.check("the tab stands over the words", speaking["isTabShown"], str(speaking))
 
 
 def test_a_long_name_stands_on_one_line_in_its_frame_defect():

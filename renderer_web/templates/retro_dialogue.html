@@ -191,7 +191,9 @@
       const speakerPath = current ? `characters.${current.person.index}` : null;
       kit.markField(words, linePath, `${linePath}.text`);
       kit.markField(tab, speakerPath, `${speakerPath}.name`);
+      tab.style.visibility = current ? "visible" : "hidden";
       if (!current) {
+        more.style.opacity = 0;
         words.textContent = "";
         return;
       }

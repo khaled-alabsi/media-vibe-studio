@@ -1506,6 +1506,11 @@ function sayGoneAnimations(old, scene) {
   return goneList.length === 1 ? `Animation ${goneList[0]} went too, since it showed nothing else` : `Animations ${joinWords(goneList)} went too, since they showed nothing else`;
 }
 
+// Give me the parts of a note as sentences, each with one mark at its end: a removed line that asks something keeps its question mark.
+export function joinSentences(partList) {
+  return partList.filter(Boolean).map((part) => (/[.?!]$/.test(part) ? part : `${part}.`)).join(" ");
+}
+
 // "2", "2 and 3", "2, 3 and 4".
 function joinWords(wordList) {
   return wordList.length < 2 ? wordList.join("") : `${wordList.slice(0, -1).join(", ")} and ${wordList[wordList.length - 1]}`;

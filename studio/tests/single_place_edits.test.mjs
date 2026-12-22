@@ -7,7 +7,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {removeFieldItem} from "../web/src/field_pick.js";
 import {listImpossible} from "../web/src/impossible_values.js";
-import {changeSceneContent, sayLostActions} from "../web/src/project_model.js";
+import {changeSceneContent, joinSentences, sayLostActions} from "../web/src/project_model.js";
 import {listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
@@ -73,6 +73,12 @@ test("an animation that only showed a removed thing goes with it defect", () => 
   const alone = {...talk, animations: [talk.animations[1]]};
   assert.equal(changeSceneContent(talkEntry, alone, {...alone.data, lines: alone.data.lines.slice(1)}).animations.length, 1, "a scene keeps one animation");
   assert.equal(say(talkEntry, talk, {...talk, animations: talk.animations.slice(1)}), "", "an animation deleted by its own button is said there");
+});
+
+test("a note about a removed question ends with one mark defect", () => {
+  // Defect: the note read "Removed Why is the site slow on Mondays?. Animation 2 went too".
+  assert.equal(joinSentences(["Removed Why?", "", "Animation 2 went too"]), "Removed Why? Animation 2 went too.");
+  assert.equal(joinSentences(["Scene added"]), "Scene added.");
 });
 
 test("words typed again under a chapter's title come in where they did defect", () => {
