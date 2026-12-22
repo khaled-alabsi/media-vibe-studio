@@ -50,9 +50,10 @@ function HereMenu({name, here}) {
         ))}
         {here.otherList.length > 0 && <Menu.Divider />}
         {here.otherList.length > 0 && <Menu.Label>Move it to</Menu.Label>}
-        {here.otherList.map(({place, words}) => (
+        {here.otherList.map(({place, words, exchanged}) => (
           <Menu.Item key={place} aria-label={`Move to animation ${place + 1}`} closeMenuOnClick leftSection={<span className="menu-no-tick" />}
-                     onClick={() => here.onMoveTo(place)}>Animation {place + 1}{words && <span className="item-menu-words">{words}</span>}</Menu.Item>
+                     onClick={() => here.onMoveTo(place)}>Animation {place + 1}{words && <span className="item-menu-words">{words}</span>}
+            {exchanged && <span className="item-menu-words">Changes places with “{exchanged}”</span>}</Menu.Item>
         ))}
       </Menu.Dropdown>
     </Menu>
@@ -120,7 +121,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
                         : {maxWidth: Number.isFinite(roomWidth) ? roomWidth - STAGE_EDGE_PX : undefined,
                            ...(spot.top === undefined ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
                                                       : {top: `calc(${spot.top}px + 8px * var(--inverse-scale))`})}}>
-      {!isUnder && fieldPick.choice?.path !== fieldPick.field && <span className="picture-item-name">{fieldPick.name}</span>}      {/* a host's list says its name already */}
+      {!isUnder && (fieldPick.choice?.path !== fieldPick.field || fieldPick.choice.isNamed) && <span className="picture-item-name">{fieldPick.name}</span>}      {/* a host's list says its name already */}
       {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
       {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
       {fieldPick.choice && <ChoiceMenu choice={fieldPick.choice} />}

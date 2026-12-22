@@ -631,13 +631,16 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
         <TextInput aria-label="Scene title" name="scene-title" value={scene.title}
                    label={<span className="field-label-row">Name in the scene list
                      <TextCount length={scene.title.length} maxLength={MAX_TITLE_CHARS} /></span>}
-                   description={scene.titleIsDefault ? "Not shown in the video until you change it." : "Shown as the headline of the scene in the video."}
+                   description={!entry.showsHeadline ? "Only the name in the scene list: this tool shows no headline in the video."
+                     : scene.titleIsDefault ? "Not shown in the video until you change it." : "Shown as the headline of the scene in the video."}
                    onChange={(event) => onChange(renameScene(scene, event.currentTarget.value))} />
-        <TextInput aria-label="Line under the title" name="scene-title-line" value={scene.titleLine || ""} mt="sm"
-                   label={<span className="field-label-row">Line under the title
-                     <TextCount length={(scene.titleLine || "").length} maxLength={MAX_TITLE_LINE_CHARS} /></span>}
-                   description="Smaller, under the headline: what it is about, such as the models compared."
-                   onChange={(event) => onChange({...scene, titleLine: event.currentTarget.value})} />
+        {entry.showsHeadline && (
+          <TextInput aria-label="Line under the title" name="scene-title-line" value={scene.titleLine || ""} mt="sm"
+                     label={<span className="field-label-row">Line under the title
+                       <TextCount length={(scene.titleLine || "").length} maxLength={MAX_TITLE_LINE_CHARS} /></span>}
+                     description="Smaller, under the headline: what it is about, such as the models compared."
+                     onChange={(event) => onChange({...scene, titleLine: event.currentTarget.value})} />
+        )}
       </Section>
       <Section title="Tool">
         <div className="tool-now">

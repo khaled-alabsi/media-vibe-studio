@@ -10,6 +10,7 @@ import {fitNumbers} from "./fit_numbers.js";
 import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
+import {dropStars} from "./word_sizes.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -2192,7 +2193,8 @@ function shortenTargetText(text) {
 function describeItemChoice(item, idKey, shownKey) {
   const id = String(item[idKey]);
   const itemKind = typeof item.kind === "string" ? item.kind : undefined;
-  const shownText = shownKey ? readShownText(item, shownKey) : item.placeholder || item.text;
+  const drawnText = shownKey ? readShownText(item, shownKey) : item.placeholder || item.text;
+  const shownText = typeof drawnText === "string" ? dropStars(drawnText) : drawnText;
   const isTextShown = typeof shownText === "string" && shownText !== "" && (Boolean(shownKey) || Boolean(itemKind));
   if (isTextShown) {
     // a cut text keeps its whole words in the tooltip: "Delivered, in parts or…" and its id alone told two buttons apart badly

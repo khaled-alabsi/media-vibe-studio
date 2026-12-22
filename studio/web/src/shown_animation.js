@@ -21,6 +21,13 @@ export function findMarksOfPath(markList, path) {
   return nearest === "" ? [] : markList.filter((element) => element.getAttribute("data-field") === nearest);
 }
 
+// Is the picked thing at `field` marked on the page and nowhere on the picture now? Its bar then stands over another thing, and its trash would take
+// one nobody sees. A thing the page marks nothing of stays picked: nobody can tell where it is.
+export function isPickHidden(markList, field, isShown) {
+  const ownList = markList.filter((element) => element.getAttribute("data-field") === field);
+  return ownList.length > 0 && !ownList.some(isShown);
+}
+
 // Give me where the thing the box at `path` belongs to is on the picture for a moment only (a race's period that runs by), as the tool's page
 // named it: {place, time}, the animation's place and the second. `momentList` holds {field, animation counted from 1, time}. The animation on
 // the screen comes first, then the first one after it, then the first before it; null when the page named no moment for the thing.

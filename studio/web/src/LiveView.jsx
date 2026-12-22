@@ -9,12 +9,11 @@ import {sayCheckerSentence, sayFormProblem} from "./form_problem.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
 import {Icon} from "./icons.jsx";
-import {TextCount} from "./TextCount.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {listDrawnBeside, measureItem} from "./bar_place.js";
 import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
-import {findFieldMoment, findMarksOfPath, findShowingAnimation} from "./shown_animation.js";
+import {findFieldMoment, findMarksOfPath, findShowingAnimation, isPickHidden} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
         shiftPlace, snapShift, stepPlace, placeAtTap} from "./board_move.js";
@@ -23,6 +22,7 @@ import {BoardTextBox} from "./BoardTextBox.jsx";
 import {PictureTyping} from "./PictureTyping.jsx";
 import {ItemBar} from "./ItemBar.jsx";
 import {PickedOutline} from "./PickedOutline.jsx";
+import {PickedTextBox} from "./PickedTextBox.jsx";
 import {findTypingTarget} from "./picture_typing.js";
 import {findRemedy, listImpossible} from "./impossible_values.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
@@ -270,6 +270,14 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // 3b. A thing edited in the form or just added has to be on the picture: the page is asked whether it shows the thing at the
   // animation on the screen, and the picture moves only when it does not. A thing just added, or one the page has not drawn yet, is
   // looked for once the page drew the next build.
+  const fieldPickRef = useRef(null);
+  fieldPickRef.current = fieldPick;
+  const leaveHiddenPick = () => {
+    const pageDocument = frameRef.current?.contentDocument;
+    if (fieldPickRef.current && pageDocument && isPickHidden([...pageDocument.querySelectorAll("[data-field]")], fieldPickRef.current.field, isElementShown)) {
+      fieldPickRef.current.onClear();
+    }
+  };
   const showAskRef = useRef({count: 0, pageKey: ""});      // the last request seen, and the build the page showed then
   useEffect(() => {
     if (!showRequest || isPlaying || !kitRef.current || loadedKey !== pageKey) {
@@ -286,6 +294,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     if (showRequest.field === "") {                         // the animation itself was chosen: it is shown as it ends
       setHeldMoment(null);
       onShown(showRequest);
+      Promise.resolve(kitRef.current.seek(findAnimationSecond(timing, animationIndex, kitRef.current))).then(leaveHiddenPick);
       return;
     }
     const moment = findFieldMoment(kitRef.current.listFieldMoments?.() || [], showRequest.field, animationIndex);
@@ -336,7 +345,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         setIsPlaying(false);
         // the last instant of a scene is faded out: the picture rests on the finished last animation, as a click on it shows
         const rest = findAnimationSecond(timing, timing.animations.length - 1, kitRef.current);
-        kitRef.current.seek(rest);
+        Promise.resolve(kitRef.current.seek(rest)).then(leaveHiddenPick);
         setPlayhead(rest);
         onSceneEnded();
       }
@@ -1293,14 +1302,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         {/* the picked word, formula or sentence is written here, first under the stepper, so the board stays in sight and the
             box is never under the tab bar while the person types */}
         {isPhone && fieldPick && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} isUnder />}
-      {pickedText && (
-          <TextInput key={pickedText.key} ref={pickedTextRef} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
-                     placeholder={pickedText.isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
-                     value={pickedText.value} autoFocus={pickedText.isNew} maxLength={pickedText.maxLength}
-                     inputMode={pickedText.isNumber ? "decimal" : undefined} label={pickedText.title}
-                     description={pickedText.maxLength && <TextCount length={pickedText.value.length} maxLength={pickedText.maxLength} />}
-                     onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
-        )}
+        {pickedText && <PickedTextBox key={pickedText.key} pickedText={pickedText} inputRef={pickedTextRef} />}
         {/* a formula's maths keys, one row that scrolls sideways, so a fraction is two taps with the board in sight */}
         {pickedText && pickedText.isFormula && (
           <FormulaKeys boxRef={pickedTextRef} ariaLabel="the picked formula" value={pickedText.value} onChange={pickedText.onChange} />

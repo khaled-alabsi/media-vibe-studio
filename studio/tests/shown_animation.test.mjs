@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/shown_animation.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {findFieldMoment, findMarksOfPath, findNewAnimation, findShowingAnimation} from "../web/src/shown_animation.js";
+import {findFieldMoment, findMarksOfPath, findNewAnimation, findShowingAnimation, isPickHidden} from "../web/src/shown_animation.js";
 
 const mark = (field, textField = "") => ({getAttribute: (name) => (name === "data-field" ? field : textField)});
 
@@ -50,6 +50,16 @@ test("the picture goes to the first animation that shows the thing, and is put b
 test("a thing shown only earlier is found, and one never shown leaves the picture where it is", async () => {
   assert.equal(await ask(makePage({"items.0": [0]}), "items.0.note", 2), 0);
   assert.equal(await ask(makePage({"items.0": []}), "items.0.note", 1), 1);
+});
+
+test("a picked phrase that another animation does not show is picked no longer (defect)", () => {
+  // Defect: the bar stayed on a phrase after another animation was chosen, over another phrase, and its trash removed the hidden one.
+  // Fix: once an animation is chosen that does not show the picked thing, the bar goes.
+  const page = makePage({"phrases.0": [0], "phrases.1": [1]});
+  page.second = 1;
+  assert.equal(isPickHidden(page.markList, "phrases.1", page.isShown), true);
+  assert.equal(isPickHidden(page.markList, "phrases.0", page.isShown), false);
+  assert.equal(isPickHidden(page.markList, "unmarked.0", page.isShown), false, "a thing the page does not mark stays picked");
 });
 
 test("a period that only passes by is shown at the second it passes (defect)", () => {

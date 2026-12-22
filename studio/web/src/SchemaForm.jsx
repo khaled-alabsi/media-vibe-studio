@@ -14,6 +14,7 @@ import {followItemKeys} from "./item_keys.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
+import {SizedWordsBox} from "./SizedWords.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices} from "./new_item.js";
 import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices} from "./project_model.js";
@@ -25,6 +26,7 @@ import {
 import {makeFieldLabel} from "./form_problem.js";
 import {carryKeyGroup} from "./kind_change.js";
 import {carryNumbers, nameKind, nameTypeKind} from "./value_kinds.js";
+import {dropStars} from "./word_sizes.js";
 
 // Give me a field's name without the number a list adds to its items: "through 2" gives "through".
 function findBaseLabel(label) {
@@ -206,6 +208,15 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
                    min={limited.minimum} max={limited.maximum} exclusiveMin={limited.exclusiveMinimum} isOver={isOver}
                    range={describeNumberRange(limited)} placeholder={readDefaultOf(schema)} onChange={onChange} />
         {hint}
+      </>
+    );
+  }
+  if (isRecord(schema.word_sizes)) {      // words the tool can draw large or small: chosen with buttons, never typed as stars
+    return (
+      <>
+        <SizedWordsBox label={name} ariaLabel={label} name={nameInput(label)} value={value} sizeDict={schema.word_sizes} maxLength={schema.maxLength}
+                       isBad={isTextBad} onChange={onChange} />
+        {isTextBad && hint}
       </>
     );
   }
@@ -452,7 +463,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // an item shown by its picture is called by the name the file had, never by the name it has in the project
   const {pictureList} = useContext(MadePictureContext);
   const shownSchema = (itemSchema.properties || {})[shownKey];
-  const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : String(shown));
+  const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : dropStars(String(shown)));
   const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
     :sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the

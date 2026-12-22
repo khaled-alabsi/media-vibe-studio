@@ -6,6 +6,7 @@ import {sayAction} from "./menu_words.js";
 import {buildNewAction, collectTargetChoices, completeEvent, describeTargetRule, findTargetNumberRule, listActionTargetIds, listFixedTargets,
         listOfferedActions, listTargetSlots} from "./project_model.js";
 import {followSaidWords} from "./talk_rules.js";
+import {dropStars} from "./word_sizes.js";
 
 const MARK = "\u0001";                                            // stands round a word of the picked thing, so an id made from it is known again
 const LIST_ITEM_PATH = /^(?!animations\.)(.+)\.(\d+)$/;            // an item of a list of the content, never a step of an animation
@@ -125,6 +126,18 @@ export function listOtherAnimations(entry, scene, place, field) {
   return placeList.length > 0 ? {action, placeList} : null;
 }
 
+// Give me the event of the animation at `to` whose one thing is given back in exchange when another is moved there; undefined when nothing is.
+function findExchangedEvent(entry, scene, action, to) {
+  const goal = (scene.animations[to].events || []).findLast((event) => event.action === action);
+  return goal !== undefined && describeTargetRule(entry, action, scene.data).maxTargets === 1 ? goal : undefined;
+}
+
+// Give me the name of the thing that comes back from the animation at `to` when another is moved there by the action, "" when none does.
+export function findExchangedName(entry, scene, action, to) {
+  const id = findExchangedEvent(entry, scene, action, to)?.targets?.[0];
+  return id === undefined ? "" : dropStars(collectTargetChoices(entry, scene.data).find((choice) => String(choice.id) === String(id))?.label ?? id);
+}
+
 // Give me the scene with the thing at `field` named by the action in the animation at `to` and no longer in the one at `from`. An action that holds
 // one thing gives the one it holds there back in exchange; the voice's words go along with a bubble they read.
 export function moveThingAction(entry, scene, field, action, from, to) {
@@ -138,7 +151,7 @@ export function moveThingAction(entry, scene, field, action, from, to) {
   const goalPlace = goalList.findLastIndex((event) => event.action === action);
   const goal = goalList[goalPlace];
   const {maxTargets} = describeTargetRule(entry, action, scene.data);
-  const isExchange = goal !== undefined && maxTargets === 1;
+  const isExchange = findExchangedEvent(entry, scene, action, to) !== undefined;
   const keptTargets = isExchange ? goal.targets : source.targets.filter((id) => String(id) !== String(target));
   const leftList = scene.animations[from].events.flatMap((event) => (event !== source ? [event] : keptTargets.length > 0 ? [{...event, targets: keptTargets}] : []));
   const isJoined = goal !== undefined && !isExchange && (maxTargets === undefined || goal.targets.length < maxTargets);

@@ -38,6 +38,20 @@ test("a picked bubble offers who says it defect", () => {
   assert.notEqual(findListLimits(dataSchema, example.data, "characters.0").orderUnseen, "", "the order of the people is not seen, so no move is offered");
 });
 
+test("a picked colour offers the colours of its box, and names carry no stars defect", () => {
+  // Defect: a half's colour was changed only in a folded form box, and a word made large stood with its stars in the bar and the notes.
+  // Fix: the bar lists the colours of a box that holds one, and a name is said without the stars.
+  const schema = {type: "object", properties: {left_colour: {type: "string", title: "Colour of the left half", colour: {primary: "Main colour", green: "Green"}},
+                                               phrases: {type: "array", title: "Phrases", shown_text: "text",
+                                                         items: {type: "object", properties: {id: {type: "string"}, text: {type: "string", title: "Words"}}}}}};
+  const data = {left_colour: "green", phrases: [{id: "a", text: "Copied to **three** places"}]};
+  const choice = findItemChoice(schema, data, "left_colour");
+  assert.equal(choice?.value, "green");
+  assert.equal(choice.isNamed, true);
+  assert.equal(isChoiceField(schema, "left_colour"), true);
+  assert.equal(sayPickedName(schema, {data, animations: []}, "phrases.0", "phrases.0.text").includes("*"), false);
+});
+
 test("a host speaks an animation, and makes a face or a move in it, from the bar defect", () => {
   // Defect: who speaks was Narrator, Woman or Man, never a host, and the bar said nothing of what a host does. Fix: the hosts are speakers, and the bar writes the host's step.
   const entry = readEntry("hosts");

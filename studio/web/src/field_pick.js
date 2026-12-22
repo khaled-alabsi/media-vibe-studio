@@ -5,6 +5,7 @@
 import {finishNewItem} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
+import {dropStars} from "./word_sizes.js";
 import {collectIdFields, listChoicesFrom, makeFreeId} from "./project_model.js";
 import {isNamedLink, makeLink} from "./links.js";
 
@@ -347,13 +348,22 @@ export function findListLimits(schema, data, path) {
 
 // Is the box at the path one whose value is chosen from a list and never typed (a host of the cast)?
 export function isChoiceField(schema, path) {
-  return Array.isArray(readFieldSchema(schema, path).enum);
+  const field = readFieldSchema(schema, path);
+  return Array.isArray(field.enum) || isRecord(field.colour);
 }
 
 // Give me the list the picked item at `path` is changed by, as {path, title, value, optionList: [{value, label}]}: the item itself when it is one of
-// fixed names (a host; a name another item holds is left out where no two may be the same), or the box its list names (`picked_choice: "by"`: who says
-// a bubble). null for an item with no such box.
+// fixed names (a host; a name another item holds is left out where no two may be the same), a colour with a place of its own (a half of the split
+// title), or the box its list names (`picked_choice: "by"`: who says a bubble). null for an item with no such box.
 export function findItemChoice(schema, data, path) {
+  const ownField = readFieldSchema(schema, path);
+  if (isRecord(ownField.colour)) {
+    const value = readFieldValue(data, path) ?? "";
+    const isOwnColour = value !== "" && ownField.colour[value] === undefined;
+    return {path, title: ownField.title, value, isNamed: true,
+            optionList: [{value: "", label: "As the tool draws it"}, ...Object.entries(ownField.colour).map(([name, label]) => ({value: name, label})),
+                         ...(isOwnColour ? [{value, label: `My colour ${value}`}] : [])]};
+  }
   const partList = splitPath(path);
   const place = partList.pop();
   const listPath = partList.join(".");
@@ -441,7 +451,7 @@ export function sayItemName(schema, data, path) {
   const shownText = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
   const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
-  return typeof words === "string" ? words.trim() : "";
+  return typeof words === "string" ? dropStars(words.trim()) : "";
 }
 
 // Is the box at the path one that takes a picture or a recording? Its value names a file, which no person types or reads.
@@ -475,7 +485,7 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
     return sayChoice(boxSchema, value);
   }
   if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
-    return sayPictureName(value) || value;
+    return sayPictureName(value) || dropStars(value);
   }
   const isOwnBox = field === textField;
   const item = readScenePath(scene, field);

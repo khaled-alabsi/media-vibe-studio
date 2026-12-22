@@ -18,6 +18,15 @@ def test_every_web_template_with_a_contract_is_a_tool_with_its_form_and_actions(
         assert "data" in entry["example"] and "events" in entry["example"], entry["name"]
 
 
+def test_a_tool_that_shows_no_headline_says_so_defect():
+    # Defect: the split title offered the box "Line under the title", which changes nothing on its picture. Fix: the catalogue says which tools
+    # show the headline, and the page offers the line only there.
+    shown_dict = {entry["name"]: entry["showsHeadline"] for entry in template_catalogue_service.load_template_catalogue()}
+
+    assert shown_dict["split_title"] is False
+    assert shown_dict["pie"] is True
+
+
 def test_a_tool_the_build_refuses_in_a_tall_video_is_offered_for_a_wide_one_only_defect():
     # Defect: the Studio offered six tools in a tall project that the build of the video then refused, and tall drawings in a wide one.
     # Fix: each tool says the frame it is made for, from the same lists the build reads, and the page offers it there only.

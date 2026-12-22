@@ -513,6 +513,9 @@ class RenderSettings(_Overlayable):
     # shelves stand as a strip in the middle third, and the wall's lower record runs under the edge (seen in the Studio, each with its own
     # example). A wide run and a wide project do not offer them. A template is taken out here when it is made wide.
     tall_only_templates: list[str] = Field(default_factory=lambda: ["set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall"])
+    # the templates whose picture shows no headline of the scene (it covers the whole frame): the Studio offers no line under it there.
+    # `test_headline_tools --integration` draws every template and compares.
+    no_headline_templates: list[str] = Field(default_factory=lambda: ["split_title"])
 
 
 class ImageSettings(_Overlayable):

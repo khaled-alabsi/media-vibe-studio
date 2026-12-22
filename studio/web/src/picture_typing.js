@@ -68,8 +68,8 @@ export function chooseTypingBox({fieldBox = null, matchText = "", matchList = []
                                                                     : `“${seen.slice(0, NOTE_TEXT_CHARS)}” cannot be typed here. Change it in the form.`};
 }
 
-// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize}, `wordsBox` the box that
-// takes words typed in place of a number (`words_into` of the number's box) or null; {note} where a text stands that
+// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize, clickedWord}, `wordsBox` the box that
+// takes words typed in place of a number (`words_into` of the number's box) or null, `clickedWord` the words of the very part pressed; {note} where a text stands that
 // no box of the form under `panel` can be named for, saying so; or null where nothing is written.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const textList = listTextsAt(pageDocument, x, y);
@@ -83,28 +83,31 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
     isMarkedPage: pageDocument.querySelector("[data-field]") !== null,
     isMadeFromField: pageDocument.elementFromPoint(x, y)?.closest("[data-field]")?.hasAttribute("data-field-made") ?? false,
   });
-  if (!box) {
-    return note ? {note} : null;
+  if (!box) {      // where the thing under the point writes nothing itself (a coloured half), the words of its neighbours are not what was pressed
+    const pressed = pageDocument.elementFromPoint(x, y);
+    return note && pressed && pressed.textContent.trim() !== "" ? {note} : null;
   }
   if (!box.matches(TYPED_BOXES)) {
     return null;
   }
   const wordsPath = box.type === "number" ? box.closest("[data-words-path]")?.getAttribute("data-words-path") : null;
   const wordsBox = wordsPath ? panel.querySelector(`[data-field-path="${CSS.escape(wordsPath)}"]`)?.querySelector(TYPED_BOXES) ?? null : null;
-  const wanted = normaliseText(box.value);
+  const squash = (text) => normaliseText(text).replace(/ /g, "");      // a page that draws each word apart has no room between them in its text
+  const wanted = squash(box.value);
   let element = pageDocument.elementFromPoint(x, y);
-  while (element && element !== pageDocument.body && normaliseText(element.textContent) !== wanted && normaliseText(readOwnText(element)) !== wanted) {
+  const clickedWord = readOwnText(element ?? {}) || element?.textContent?.trim() || "";
+  while (element && element !== pageDocument.body && squash(element.textContent) !== wanted && squash(readOwnText(element)) !== wanted) {
     element = element.parentElement;
   }
   let found = element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
-  if (found && normaliseText(element.textContent) !== wanted) {      // the element's own words, not the box round its parts
+  if (found && squash(element.textContent) !== wanted) {      // the element's own words, not the box round its parts
     const range = pageDocument.createRange();
     range.selectNodeContents([...element.childNodes].find((node) => node.nodeType === 3));
     found = range.getBoundingClientRect();
   }
   const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, isNumber: box.type === "number", scale});
   const middle = found ? {left: found.left + found.width / 2, top: found.top + found.height / 2} : {left: x, top: y};
-  return {box, wordsBox, isNumberSetByWords: wordsBox !== null && box.closest("[data-words-path]").hasAttribute("data-words-set-it"), rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
+  return {box, wordsBox, clickedWord, isNumberSetByWords: wordsBox !== null && box.closest("[data-words-path]").hasAttribute("data-words-set-it"), rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
 }
 
 // Give me the size of the box typed in over a drawn text, and of its letters, in the frame's own pixels ({fontSize, width, height}): readable

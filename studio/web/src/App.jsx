@@ -44,7 +44,7 @@ import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
 import {findSpeakerOfThing, listThingSteps, writeThingStep} from "./thing_steps.js";
-import {listOtherAnimations, listThingActions, moveThingAction, toggleThingAction} from "./thing_actions.js";
+import {findExchangedName, listOtherAnimations, listThingActions, moveThingAction, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -746,6 +746,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
        title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
+       sizeDict: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).word_sizes,   // words the tool draws large or small
        onChange: (text) => {
          if (isNumberPicked) {
            setTypedNumber({field: fieldItem.textField, text});
@@ -818,9 +819,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            markUndo(`${fieldName} changed in animation ${shownPlace + 1}`);
            changeScene(writeThingStep(sceneEntry, scene, shownPlace, fieldItem.field, key, value));
          },
-         otherList: (otherAnimations?.placeList || []).map((place) => ({place, words: scene.animations[place].words.trim()})),
+         otherList: (otherAnimations?.placeList || []).map((place) => ({place, words: scene.animations[place].words.trim(),
+                                                                            exchanged: findExchangedName(sceneEntry, scene, otherAnimations.action, place)})),
          onMoveTo: (place) => {
-           markUndo(`Moved ${fieldName} to animation ${place + 1}`);
+           const exchanged = findExchangedName(sceneEntry, scene, otherAnimations.action, place);
+           markUndo(`Moved ${fieldName} to animation ${place + 1}${exchanged && `: it changed places with “${exchanged}”`}`);
            changeScene(moveThingAction(sceneEntry, scene, fieldItem.field, otherAnimations.action, shownPlace, place));
            setAnimationIndex(place);
          },
@@ -1015,7 +1018,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}
-                        animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onEditPlace={requestShow} onChange={changeScene}
+                        animationIndex={animationIndex} onAnimationIndex={(animation) => { setAnimationIndex(animation); requestShow(""); }} onEditPlace={requestShow} onChange={changeScene}
                         onProjectChange={changeProject} onPickTool={() => setPickMode("change")} onPickLook={changeTool}
                         onShowOnStage={showPictureOnStage} onAddDrawing={addDrawingScene} />
           </PickedItemContext.Provider>

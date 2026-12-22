@@ -179,7 +179,14 @@ small { font-size: var(--mantine-font-size-xs); }
                   color: var(--mantine-color-text); background: var(--mantine-color-body); border-radius: 6px;
                   border: calc(2px * var(--inverse-scale)) solid var(--mantine-primary-color-filled); }
 /* how many letters of the box's limit are used, under the box typed in on the picture */
-.picture-typing-count { position: absolute; z-index: 5; pointer-events: none; padding: 0 8px; border-radius: 6px; white-space: nowrap;
+.picture-typing-foot { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 2px;
+                       font-size: 14px; transform: scale(var(--inverse-scale)); transform-origin: top left; }     /* at the screen's own size, whatever the picture's */
+.picture-typing-foot .word-sizes { padding: 6px 8px; border-radius: 6px; background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
+/* the size of the word at the cursor, under a box whose tool draws words large or small */
+.word-sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.word-sizes-name { font-size: 13px; color: var(--mantine-color-text); }
+.picture-typing-foot .word-sizes { flex-wrap: nowrap; margin: 0; white-space: nowrap; }
+.picture-typing-count { pointer-events: none; padding: 0 8px; border-radius: 6px; white-space: nowrap;
                         color: var(--mantine-color-dimmed); background: var(--mantine-color-body); }
 .picture-typing-count.is-marked { color: var(--mantine-color-orange-text); font-weight: 700; }
 .pick-box { position: absolute; z-index: 2; pointer-events: none; box-sizing: content-box; margin: -6px 0 0 -6px; padding: 4px;

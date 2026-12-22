@@ -7,7 +7,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {placeBar} from "../web/src/bar_place.js";
 import {findListLimits} from "../web/src/field_pick.js";
-import {listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
+import {findExchangedName, listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
 import {findMissingTargets} from "../web/src/target_check.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
@@ -35,6 +35,19 @@ test("a picked box can be shown and lit in the animation on the screen, and a se
   assert.deepEqual(lit.animations[1].events, [{action: "highlight", targets: [second.id]}], "an animation without the action gets one");
   assert.deepEqual(toggleThingAction(entry, lit, 1, "nodes.1", "highlight").animations[1].events, [], "an action left with nothing goes");
   assert.deepEqual(scene.animations[1].events, [], "the old scene stays as it was");
+});
+
+test("the thing a moved one changes places with is named defect", () => {
+  // Defect: a phrase moved to another animation brought the phrase that stood there back in exchange, and nothing said so. Fix: the note and the menu name it.
+  const entry = readEntry("kinetic_text");
+  const scene = makeScene(entry, [[{action: "say", targets: ["a"]}], [{action: "say", targets: ["b"]}], []]);
+  scene.data = {phrases: [{id: "a", text: "We bake at night"}, {id: "b", text: "Bread is **ready** at six"}]};
+  assert.equal(findExchangedName(entry, scene, "say", 1), "Bread is ready at six");
+  assert.equal(findExchangedName(entry, scene, "say", 2), "", "nothing stands in an empty animation");
+  const flow = readEntry("flowchart");
+  const [first, second] = flow.example.data.nodes;
+  const chart = makeScene(flow, [[{action: "show", targets: [first.id]}], [{action: "show", targets: [second.id]}]]);
+  assert.equal(findExchangedName(flow, chart, "show", 1), "", "an action that takes several gives none back");
 });
 
 test("an arrow is named by its two ends, and one thing taken out of an action for all leaves the others", () => {
