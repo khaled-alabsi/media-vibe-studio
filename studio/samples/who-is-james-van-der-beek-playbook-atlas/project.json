@@ -1,0 +1,707 @@
+{
+ "name": "Who was James Van Der Beek (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-reel",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "library-fantasy-strings-loop",
+ "pictures": [
+  {
+   "file": "quarterback.png",
+   "prompt": "Seen strictly from behind, a tall slim young man of twenty-one with short dark brown hair, a strong straight neck, broad shoulders and a lean athletic build, a backup football quarterback. He wears a plain unmarked dark football jersey with shoulder pads and a helmet held in one hand at his side, standing alone at the edge of a floodlit Texas high-school football field at night, the empty bleachers glowing behind the goalpost, a single muddy grass stain on his jersey. His head faces straight ahead, away from us. No other people. We see only his back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "ranger.png",
+   "prompt": "Seen strictly from behind, a tall slim young man of twenty-four with short dark brown hair, a strong neck and a lean wiry build, a frontier horseman of the eighteen-eighties. He wears a dusty wide-brimmed cowboy hat, a long canvas duster coat and a gun belt, standing beside his saddled horse on a dry Texas plain at dawn, a rifle slung across his back as the one sign of his role. His head faces straight ahead, away from us. No other people. We see only his back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "apartment-twenty-three.png",
+   "prompt": "Seen strictly from behind, a tall man of thirty-five with short light brown hair swept up at the front, a high receding hairline, a strong jaw line, broad shoulders and a lean build. He wears a bold, flashy, sharply tailored cobalt suit and stands at a glossy bar in a bright modern New York apartment lounge, one hand raised in a vain, showy pose holding a champagne glass high, the vain showman's swagger as the one sign of his role. His head faces straight ahead, away from us. No other people. We see only his back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "cyber-agent.png",
+   "prompt": "Seen strictly from behind, a tall man of thirty-eight with short light brown hair, a high hairline, a strong neck, broad shoulders and a lean athletic build, a federal investigator. He wears a dark suit jacket under a plain black tactical vest with no markings, standing in a dim open-plan crime-lab office lit by rows of blank glowing monitors that show only abstract light, a holstered pistol on his hip as the one sign of his role. His head faces straight ahead, away from us. No other people. We see only his back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "dance-floor.png",
+   "prompt": "Seen strictly from behind, a tall slim man of forty-two with swept-back light brown hair graying at the sides, a high hairline, a long neck, broad shoulders and a lean build, a ballroom dance contestant. He wears a fitted black sequined dance jacket and black trousers, standing alone in the middle of a huge gleaming ballroom dance floor under spotlights, one arm lifted in a graceful starting pose, a glittering mirror-ball overhead as the one sign of his role. His head faces straight ahead, away from us. No other people. We see only his back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "dawson-dock.png",
+   "prompt": "Seen strictly from behind, a tall slim young man of twenty with short dark brown hair, a strong neck, a lean build and slightly hunched thoughtful shoulders, a dreaming teenage boy. He wears a plain grey hooded sweatshirt and jeans, sitting alone at the end of a weathered wooden dock on a quiet North Carolina creek at golden dusk, a small old film camera resting beside him as the one sign of his role, tall reeds and a still green creek ahead. His head faces straight ahead, away from us. No other people. We see only his back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "004-labor-day-15-9765898371.jpg",
+   "prompt": "004-labor-day-15-9765898371",
+   "credit": "Labor Day 15 (9765898371).jpg, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Labor_Day_15_(9765898371).jpg"
+  },
+  {
+   "file": "photo-29-reel.jpg",
+   "prompt": "029-cape-fear-marshes-panoramio",
+   "credit": "Cape Fear Marshes - panoramio.jpg, Idawriter, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Cape_Fear_Marshes_-_panoramio.jpg"
+  },
+  {
+   "file": "photo-69-reel.jpg",
+   "prompt": "069-don-mattrick-and-steven-spielberg-xbox-e",
+   "credit": "Don Mattrick and Steven Spielberg Xbox E3 2009 (2).jpg, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Don_Mattrick_and_Steven_Spielberg_Xbox_E3_2009_(2).jpg"
+  },
+  {
+   "file": "photo-13-reel.jpg",
+   "prompt": "013-flickr-vagueonthehow-kevin-williamson-pa",
+   "credit": "Flickr - vagueonthehow - Kevin Williamson ^ Paul Wesley.jpg, Rach from Tadcaster, York, England, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_vagueonthehow_-_Kevin_Williamson_%5E_Paul_Wesley.jpg"
+  },
+  {
+   "file": "044-michellewilliams-byphilipromano.jpg",
+   "prompt": "044-michellewilliams-byphilipromano",
+   "credit": "MichelleWilliams-byPhilipRomano.jpg, PhilipRomanoPhoto, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:MichelleWilliams-byPhilipRomano.jpg"
+  },
+  {
+   "file": "003-labor-day-14-9765885982.jpg",
+   "prompt": "003-labor-day-14-9765885982",
+   "credit": "Labor Day 14 (9765885982).jpg, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Labor_Day_14_(9765885982).jpg"
+  },
+  {
+   "file": "043-katie-holmes-2011-6024619824.jpg",
+   "prompt": "043-katie-holmes-2011-6024619824",
+   "credit": "Katie Holmes 2011 (6024619824).jpg, https://www.flickr.com/photos/aphrodite-in-nyc, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Katie_Holmes_2011_(6024619824).jpg"
+  },
+  {
+   "file": "045-joshua-jackson-1.jpg",
+   "prompt": "045-joshua-jackson-1",
+   "credit": "Joshua Jackson (1).jpg, watchwithkristin, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Joshua_Jackson_(1).jpg"
+  },
+  {
+   "file": "002-james-van-der-beek-sansierra-studio01.jpg",
+   "prompt": "002-james-van-der-beek-sansierra-studio01",
+   "credit": "JAMES VAN DER BEEK sansierra studio01.jpg, SANSIERRASTUDIO (Flickr's profile page), CC BY 2.0, https://commons.wikimedia.org/wiki/File:JAMES_VAN_DER_BEEK_sansierra_studio01.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "006-james-van-der-beek-photo-op-galaxycon-au.jpg",
+   "prompt": "006-james-van-der-beek-photo-op-galaxycon-au",
+   "credit": "James Van Der Beek Photo Op GalaxyCon Austin 2023.jpg, Super Festivals, CC BY 2.0, https://commons.wikimedia.org/wiki/File:James_Van_Der_Beek_Photo_Op_GalaxyCon_Austin_2023.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "085-ally-brooke-wango-tango-06-01-2019-48501.jpg",
+   "prompt": "085-ally-brooke-wango-tango-06-01-2019-48501",
+   "credit": "Ally Brooke @ Wango Tango 06 01 2019 (48501350262) (cropped).jpg, Justin Higuchi from Los Angeles, CA, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ally_Brooke_@_Wango_Tango_06_01_2019_(48501350262)_(cropped).jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "photo-1-reel.jpg",
+   "prompt": "001-james-van-der-beek-sansierra-studio",
+   "credit": "JAMES VAN DER BEEK sansierra studio.jpg, SANSIERRASTUDIO (Flickr's profile page), CC BY 2.0, https://commons.wikimedia.org/wiki/File:JAMES_VAN_DER_BEEK_sansierra_studio.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "quote-tall.jpg",
+   "prompt": "011-james-van-der-beek-and-kerr-smith-at-202",
+   "credit": "James Van Der Beek and Kerr Smith at 2025 Galaxy Con Oklahoma City.jpg, John Manard, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:James_Van_Der_Beek_and_Kerr_Smith_at_2025_Galaxy_Con_Oklahoma_City.jpg"
+  },
+  {
+   "file": "009-james-van-der-beek-53232756233.jpg",
+   "prompt": "009-james-van-der-beek-53232756233",
+   "credit": "James Van Der Beek (53232756233).jpg, Super Festivals from Ft. Lauderdale, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:James_Van_Der_Beek_(53232756233).jpg"
+  },
+  {
+   "file": "010-james-van-der-beek-photo-op-galaxycon-ok.jpg",
+   "prompt": "010-james-van-der-beek-photo-op-galaxycon-ok",
+   "credit": "James Van Der Beek Photo Op GalaxyCon Oklahoma City 2025.jpg, Super Festivals from Ft. Lauderdale, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:James_Van_Der_Beek_Photo_Op_GalaxyCon_Oklahoma_City_2025.jpg"
+  },
+  {
+   "file": "190-james-van-der-beek-and-kerr-smith-545560.jpg",
+   "prompt": "190-james-van-der-beek-and-kerr-smith-545560",
+   "credit": "James Van Der Beek and Kerr Smith (54556050229).jpg, John Manard, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:James_Van_Der_Beek_and_Kerr_Smith_(54556050229).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "roles",
+   "title": "Seven roles in drawings, Dawson last",
+   "titleIsDefault": true,
+   "context": "Nothing yet; the drawings show his parts before a word is said.",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "quarterback",
+      "src": "resource:quarterback.png"
+     },
+     {
+      "id": "ranger",
+      "src": "resource:ranger.png"
+     },
+     {
+      "id": "apartment-twenty-three",
+      "src": "resource:apartment-twenty-three.png"
+     },
+     {
+      "id": "cyber-agent",
+      "src": "resource:cyber-agent.png"
+     },
+     {
+      "id": "dance-floor",
+      "src": "resource:dance-floor.png"
+     },
+     {
+      "id": "dawson-dock",
+      "src": "resource:dawson-dock.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "dawson-dock"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "opening",
+   "title": "Dawson's tears, and the name",
+   "titleIsDefault": true,
+   "context": "The viewer has just seen the drawing of Dawson's camera on the creek; the first line names that role.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:004-labor-day-15-9765898371.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.17,
+      "y": 0.15,
+      "w": 0.52,
+      "h": 0.44,
+      "person": true
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "You may know him as Dawson Leery of Dawson's Creek.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ihr kennt ihn vielleicht als Dawson Leery aus Dawson's Creek."
+    },
+    {
+     "words": "Dawson's crying face became one of the best-known GIFs on the internet.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Dawsons weinendes Gesicht wurde zu einem der bekanntesten GIFs im Internet."
+    },
+    {
+     "words": "Those tears were never in the script.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Diese Tränen standen nie im Drehbuch."
+    },
+    {
+     "words": "His name was James Van Der Beek.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Sein Name war James Van Der Beek."
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "title": "Dawson, Mox, Kimberly and the losses",
+   "titleIsDefault": true,
+   "context": "The viewer knows the role and the crying face; the life starts with the show the opening named.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "photo-29",
+      "src": "resource:photo-29-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-69",
+      "src": "resource:photo-69-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-13",
+      "src": "resource:photo-13-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-44",
+      "src": "resource:044-michellewilliams-byphilipromano.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-3",
+      "src": "resource:003-labor-day-14-9765885982.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-43",
+      "src": "resource:043-katie-holmes-2011-6024619824.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-45",
+      "src": "resource:045-joshua-jackson-1.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-2",
+      "src": "resource:002-james-van-der-beek-sansierra-studio01.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-6",
+      "src": "resource:006-james-van-der-beek-photo-op-galaxycon-au.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-85",
+      "src": "resource:085-ally-brooke-wango-tango-06-01-2019-48501.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-1",
+      "src": "resource:photo-1-reel.jpg",
+      "focus": 30
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Dawson's Creek, a show about friends in high school, was filmed in Wilmington, North Carolina.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-29"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Dawson's Creek, eine Serie über Freunde an der Highschool, wurde in Wilmington, North Carolina, gedreht."
+    },
+    {
+     "words": "In nineteen ninety-seven he was cast as Dawson.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "1997 bekam er die Rolle des Dawson."
+    },
+    {
+     "words": "Dawson was a fifteen-year-old boy who dreamed of making films like Steven Spielberg.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-69"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Dawson war ein fünfzehnjähriger Junge, der davon träumte, Filme wie Steven Spielberg zu machen."
+    },
+    {
+     "words": "Kevin Williamson, who created the show, based Dawson on his own boyhood with a video camera.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-13"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Kevin Williamson, der Schöpfer der Serie, nahm für Dawson seine eigene Jugend mit der Videokamera als Vorbild."
+    },
+    {
+     "words": "The show started in nineteen ninety-eight and ran for six seasons.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-44"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Die Serie startete 1998 und lief sechs Staffeln lang."
+    },
+    {
+     "words": "It made both him and Michelle Williams famous.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Sie machte ihn und Michelle Williams berühmt."
+    },
+    {
+     "words": "In nineteen ninety-nine he played Mox, the backup quarterback of a Texas football team, in Varsity Blues.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-3"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1999 spielte er in Varsity Blues Mox, den Ersatz-Quarterback eines Footballteams in Texas."
+    },
+    {
+     "words": "The film opened at number one.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-43"
+       ],
+       "at": 0.95
+      }
+     ],
+     "subtitle": "Der Film startete auf Platz eins."
+    },
+    {
+     "words": "Back on the show, Katie Holmes played Joey, the girl Dawson was in love with.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "In der Serie spielte Katie Holmes Joey, das Mädchen, das Dawson liebte."
+    },
+    {
+     "words": "In two thousand, Joey chose Pacey, Dawson's best friend, played by Joshua Jackson.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-45"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Im Jahr 2000 entschied sich Joey für Pacey, Dawsons besten Freund, gespielt von Joshua Jackson."
+    },
+    {
+     "words": "Dawson watched the two of them, and cried.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Dawson sah den beiden zu und weinte."
+    },
+    {
+     "words": "In two thousand nine he met Kimberly Brook in Israel.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-2"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "2009 lernte er in Israel Kimberly Brook kennen."
+    },
+    {
+     "words": "They married a year later, on a date a dream gave her.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Ein Jahr später heirateten sie, an einem Datum, das ihr ein Traum genannt hatte."
+    },
+    {
+     "words": "In twenty nineteen, before his semifinal in Dancing with the Stars, Kimberly lost their baby.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-6"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "2019, vor seinem Halbfinale bei Dancing with the Stars, verlor Kimberly ihr gemeinsames Baby."
+    },
+    {
+     "words": "She nearly died, but she told him to dance.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Sie wäre fast gestorben, doch sie sagte ihm, er solle tanzen."
+    },
+    {
+     "words": "He was voted out that night, and refused when fellow contestant Ally Brooke offered him her place.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-85"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "An dem Abend wurde er herausgewählt. Seine Mitstreiterin Ally Brooke bot ihm ihren Platz an, doch er lehnte ab."
+    },
+    {
+     "words": "He told her that she deserved to be there.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "Er sagte ihr, sie habe es verdient, dabei zu sein."
+    },
+    {
+     "words": "In twenty twenty they lost a second baby.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-1"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "2020 verloren sie ein zweites Baby."
+    },
+    {
+     "words": "His mother Melinda, a gymnastics teacher who drove him to auditions, died that summer.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "In jenem Sommer starb seine Mutter Melinda, eine Turnlehrerin, die ihn zu Vorsprechen gefahren hatte."
+    }
+   ]
+  },
+  {
+   "id": "quote",
+   "title": "What he wrote of his mother",
+   "titleIsDefault": true,
+   "context": "The life ended with his mother's death; the lead-in says what he wrote of her and when.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "She believed in me based on nothing but her own intuition.",
+    "author": "James Van Der Beek, 2020",
+    "face": {
+     "src": "resource:quote-tall.jpg",
+     "focus": 25
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "That July he wrote about her: \"She believed in me based on nothing but her own intuition.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.27
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.76
+      }
+     ],
+     "hold": 2.0,
+     "subtitle": "In jenem Juli schrieb er über sie: „Sie glaubte an mich, allein aufgrund ihrer eigenen Intuition.“"
+    }
+   ]
+  },
+  {
+   "id": "illness",
+   "title": "Colorectal cancer",
+   "titleIsDefault": true,
+   "context": "After the losses of twenty twenty, the next blow is his own illness.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:009-james-van-der-beek-53232756233.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.24,
+      "y": 0.22,
+      "w": 0.49,
+      "h": 0.35,
+      "person": true
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "Three years later, in twenty twenty-three, he learned he had colorectal cancer, though he was very fit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Drei Jahre später, 2023, erfuhr er, dass er Darmkrebs hatte, obwohl er sehr fit war."
+    },
+    {
+     "words": "He kept it private for over a year, then spoke out to get others tested.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er behielt es über ein Jahr für sich. Dann sprach er darüber, damit sich andere untersuchen lassen."
+    }
+   ]
+  },
+  {
+   "id": "death",
+   "title": "The vows, the death, the family",
+   "titleIsDefault": true,
+   "context": "The cancer of the illness scene is what he died of.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:010-james-van-der-beek-photo-op-galaxycon-ok.jpg",
+    "face": {
+     "x": 0.21,
+     "y": 0.2,
+     "w": 0.5,
+     "h": 0.4
+    },
+    "name": "James Van Der Beek",
+    "born": 1977,
+    "died": 2026
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In February twenty twenty-six, days after he renewed his vows, he died of cancer at forty-eight. He left Kimberly and their six children, Olivia, Joshua, Annabel, Emilia, Gwendolyn and Jeremiah.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.34
+      }
+     ],
+     "subtitle": "Im Februar 2026, wenige Tage nachdem er sein Ehegelübde erneuert hatte, starb er mit achtundvierzig an Krebs. Er hinterließ Kimberly und ihre sechs Kinder Olivia, Joshua, Annabel, Emilia, Gwendolyn und Jeremiah."
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "title": "The closing question",
+   "titleIsDefault": true,
+   "context": "The video has told his works and his life; the viewer is asked to choose.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:190-james-van-der-beek-and-kerr-smith-545560.jpg"
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which James Van Der Beek film or show is your favourite?",
+     "mood": "neutral",
+     "hold": 3.0,
+     "events": [],
+     "subtitle": "Welcher Film oder welche Serie mit James Van Der Beek ist dein Favorit?"
+    }
+   ]
+  }
+ ]
+}
