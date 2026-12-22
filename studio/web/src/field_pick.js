@@ -689,7 +689,9 @@ export function sayPull(schema, oldData, newData, path, values) {
   const valueList = Object.entries(values).filter(([box]) => !(box.endsWith("_text") && box.replace(/_text$/, "_value") in values));     // words that follow their number
   const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
   if (!valueList.every(([box, value]) => PULLED_NUMBER.test(box) && isNumber(value))) {
-    return sayDrop(schema, oldData, newData, path);
+    const animationSet = new Set(valueList.map(([box]) => /^animations\.(\d+)\./.exec(box)?.[1]));      // a walk belongs to one animation: the note says which
+    const [place] = animationSet;
+    return `${sayDrop(schema, oldData, newData, path)}${animationSet.size === 1 && place !== undefined ? ` in animation ${Number(place) + 1}` : ""}`;
   }
   const setList = valueList.map(([box, value]) => {
     const itemPath = /^[^.]+\.\d+/.exec(box)?.[0] ?? "";

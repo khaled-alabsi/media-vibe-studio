@@ -22,7 +22,7 @@
           "properties": {"label": {"title": "Name of the stop", "hint": "For example Lunch", "type": "string", "minLength": 1, "maxLength": 24}}
         }
       },
-      "step": {"title": "Short return before stop", "type": "integer", "minimum": 2, "maximum": 5}
+      "step": {"title": "Come back at stop", "hint": "Left empty the stops come one by one; a number walks on to that stop", "type": "integer", "minimum": 2, "maximum": 5}
     }
   },
   "ids": {"stop": "stop numbers, 1 to the number of stops, in the order of `stops`"},

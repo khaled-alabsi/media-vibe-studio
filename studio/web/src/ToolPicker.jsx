@@ -33,7 +33,7 @@ function ToolCard({entry, title = sayToolName(entry.name), hint = entry.hint, la
     <li>
       <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={label} disabled={frameNote !== ""}
                       onClick={() => onPick(entry)}>
-        <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${title}`} />
+        <Thumb item={item} className="tool-thumb" label={`Example of ${title}`} />
         <strong>{title}</strong>
         <small>{hint || shortUse(entry.useFor)}</small>
         {entry.notice && <small className="tool-notice">{entry.notice}</small>}
@@ -53,7 +53,7 @@ function FamilyCard({entry, family, title = family.name, memberList, current, lo
     <li className={family.tools.includes(current) ? "tool-row tool-family chosen" : "tool-row tool-family"}>
       <UnstyledButton className="tool-family-picture" aria-label={`${family.name}, drawn as ${sayToolName(entry.name)}`} disabled={otherFrameList.includes(entry)}
                       onClick={() => onPick(entry)}>
-        <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
+        <Thumb item={item} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
         <strong>{title}</strong>
       </UnstyledButton>
       <small>{entry.hint || shortUse(entry.useFor)}</small>

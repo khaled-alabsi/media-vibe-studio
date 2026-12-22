@@ -264,8 +264,8 @@ function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList
   const chosenCellList = cells ? [...chosen].filter((id) => !knownIds.has(id) && readCellTarget(cells, id) !== null) : [];
   const missingIds = need === "values" ? [] : [...chosen].filter((id) => !knownIds.has(id) && !chosenCellList.includes(id));
   const hasButtons = sectionList.length > 0;
-  // an action that names a kind of id has a button for each id it can take: a typed box beside them adds nothing
-  const hasTypedBox = ((need === "values" && !(isOfIds && hasButtons)) || !hasButtons) && !(isAnything && !hasButtons && chosen.size === 0);
+  // an action that names a kind of id, or things by their number, has a button for each it can take: a typed box beside them adds nothing
+  const hasTypedBox = ((need === "values" && !((isOfIds || hasNumbers) && hasButtons)) || !hasButtons) && !(isAnything && !hasButtons && chosen.size === 0);
   const missingButtons = missingIds.map((id) => (
     <Button key={`missing-${id}`} size="compact-sm" color="red" variant="outline" aria-pressed={true}
             title="The content has no such id for this action: tap to remove it" onClick={() => toggle(id)}>{id} (missing)</Button>
@@ -303,7 +303,7 @@ function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList
       {hasCellChoice && <CellPicker cells={cells} labelEnd={labelEnd} onAdd={(cellId) => { if (!chosen.has(cellId)) { toggle(cellId); } }} />}
       {hasTypedBox && <TargetText value={value} onChange={onChange} />}
       {hasTypedBox && !hasButtons && <NoTargetLine need="values" isRequired={isRequired} isChosen={chosen.size > 0} />}
-      {(hasTypedBox || hasNumbers) && hint !== "" && <Text size="xs" c="dimmed" className="field-hint">{hint}</Text>}
+      {(hasTypedBox || hasNumbers) && hint !== "" && !(hasButtons && hint.startsWith("[")) &&<Text size="xs" c="dimmed" className="field-hint">{hint}</Text>}
       {tooMany && (
         <Text size="xs" c="red">{maxTargets === 1 ? "This action takes one target only." : `This action takes at most ${maxTargets} targets.`}</Text>
       )}

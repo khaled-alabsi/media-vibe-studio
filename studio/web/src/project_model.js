@@ -10,6 +10,7 @@ import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
 import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
+import {followRemovedPlaces} from "./removed_places.js";
 import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
 import {dropStars} from "./word_sizes.js";
 
@@ -1439,7 +1440,7 @@ function followSceneContent(entry, oldScene, changedData) {
   }
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
-    const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
+    const withoutRemoved = followRemovedIds(entry, followRemovedPlaces(entry, followChangedArrowIds(entry, scene, data), data), data);
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
     const linkedPaths = isLinkNamed ? listJoinedIdPaths(entry) : [];      // the actions name the new box and its arrows already, in the old arrow's place
     const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, new Set([...oneByOne.handledSet, ...linkedPaths])), scene.data);

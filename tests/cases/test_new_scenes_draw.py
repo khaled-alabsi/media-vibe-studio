@@ -89,15 +89,16 @@ PHOTO_LIMITS = {
 
 def _make_new_scenes(change_list: list[dict] | None = None,
                      is_adding: bool = False,
+                     is_removing: bool = False,
                      is_looks: bool = False) -> list[dict]:
     """Give me each tool's new scene in each frame, as the Studio's page makes it, or one scene for each change of `change_list`, or one for
-    each Add of each list (`is_adding`), or one for each two tools of one family, drawn as the second (`is_looks`)."""
+    each Add of each list (`is_adding`), or one for each thing taken away (`is_removing`), or one for each two tools of one family, drawn as the second (`is_looks`)."""
 
     wanted = [name for name in os.environ.get("D2V_NEW_SCENE_TOOLS", "").split(",") if name]
     entry_list = [entry for entry in template_catalogue_service.load_template_catalogue() if not wanted or entry["name"] in wanted]
     run = subprocess.run(["node", str(config.PLAYBOOK_ROOT / "tests" / "support" / "new_scenes.mjs")],
                          input=json.dumps({"entryList": entry_list, "resolutionList": list(FRAME_NAMES), "changeList": change_list,
-                                           "isAdding": is_adding, "isLooks": is_looks}),
+                                           "isAdding": is_adding, "isRemoving": is_removing, "isLooks": is_looks}),
                          capture_output=True, text=True, timeout=60, check=False)
     harness.check("the Studio's page code makes the new scenes", run.returncode == 0, run.stderr[-600:])
 
@@ -172,6 +173,12 @@ def test_every_add_makes_a_thing_that_draws_and_is_seen_defect():
     # Defect: "+ Add" in the form and "Add" in the bar made two different things, and many of either stopped the scene or never came on the
     # picture. Fix: both make the same thing, which draws as it is and has an action that shows it.
     _check_scenes_draw(_make_new_scenes(is_adding=True))
+
+
+def test_a_scene_still_draws_after_each_thing_is_taken_away_defect():
+    # Defect: the bin on a stop of an agenda, or on a piece or a stop of the board path, left an action that named what was gone, so the scene
+    # was not drawn. Fix: that action goes with it, and the actions that count the list's things by number follow.
+    _check_scenes_draw(_make_new_scenes(is_removing=True))
 
 
 def test_each_look_of_a_family_draws_what_another_look_held():

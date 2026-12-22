@@ -4,9 +4,10 @@
 // action it has, its content then changed as the form changes it (`set` boxes, `remove` parts, `group` the boxes of its other way). With
 // `isAdding` it prints, for each list of each tool's example, the scene after one Add in the form and after one Add in the bar over the
 // picture, in the first frame the tool is made for: {tool, resolution, name, field: the new item's path, isUnseen, scene}; `isUnseen` is true
-// where the contract says that no action brings a new item in (a drawing's part, which the person first names). With `isLooks` it prints, for
+// where the contract says that no action brings a new item in (a drawing's part, which the person first names). With `isRemoving` it prints the scene after the bin is pressed on each thing of
+// the example that its list can spare, in that same frame. With `isLooks` it prints, for
 // each two tools of one family, the second one's scene holding the first one's example, as a click in the form's "Drawn as" makes it.
-import {addBeside, readFieldSchema, readFieldValue, writeFieldValue} from "../../studio/web/src/field_pick.js";
+import {addBeside, readFieldSchema, readFieldValue, removeFieldItem, writeFieldValue} from "../../studio/web/src/field_pick.js";
 import {isMadeForFrame} from "../../studio/web/src/frame_shape.js";
 import {carryKeyGroup} from "../../studio/web/src/kind_change.js";
 import {makeToolMemory, switchTool} from "../../studio/web/src/look_switch.js";
@@ -19,7 +20,7 @@ let input = "";
 for await (const part of process.stdin) {
   input += part;
 }
-const {entryList: listedEntryList, resolutionList, changeList, isAdding, isLooks} = JSON.parse(input);
+const {entryList: listedEntryList, resolutionList, changeList, isAdding, isRemoving, isLooks} = JSON.parse(input);
 const entryList = listedEntryList.map((entry) => ({...entry, dataSchema: expandSchemaRefs(entry.dataSchema)}));      // as the page takes them
 
 // Give me the tool's example with one change of its content: `remove` and the boxes of the way it was filled in go, `set` comes.
@@ -81,6 +82,33 @@ function listAddedScenes(entry, resolution) {
     .filter((made) => made.scene !== null);
 }
 
+// Give me the paths of the things a person can take away: every item of each list that holds more than its fewest, the first item of each looked into.
+function listRemovablePaths(entry, data) {
+  const found = [];
+  const walk = (value, path, schema) => {
+    if (Array.isArray(value)) {
+      if (!schema.grid_of && !schema.prefixItems && !isCopiedList(entry.dataSchema, path) && value.length > (schema.minItems ?? 0)) {
+        found.push(...value.map((_, place) => `${path}.${place}`));
+      }
+      walk(value[0], `${path}.0`, schema.items || {});
+    } else if (isRecord(value)) {
+      const fieldDict = applyMatchingRules(schema, value).properties || {};
+      Object.entries(value).forEach(([key, child]) => walk(child, path === "" ? key : `${path}.${key}`, fieldDict[key] || {}));
+    }
+  };
+  walk(data, "", entry.dataSchema);
+  return found;
+}
+
+// Give me the tool's example, with every action it has, after the bin is pressed on each of its things.
+function listRemovedScenes(entry, resolution) {
+  const scene = buildSceneFromTemplate({...entry, example: {...entry.example, starts_with: undefined}}, "scene-1", "New scene", resolution);
+  return listRemovablePaths(entry, scene.data).flatMap((path) => {
+    const data = removeFieldItem(scene.data, path, entry.dataSchema);
+    return data === null ? [] : [{name: `without ${path}`, scene: changeSceneContent(entry, scene, data, {isRemoval: true})}];
+  });
+}
+
 // Give me the tool's scenes that hold the example of each other look of its family that this frame offers.
 function listLookScenes(entry, resolution) {
   return listLooks(entryList, entry.name).filter((from) => from.name !== entry.name && isMadeForFrame(from, resolution)).map((from) => {
@@ -96,11 +124,14 @@ function makeSceneList(entry, resolution) {
   if (isAdding) {
     return entry.name === "chalkboard" ? [] : listAddedScenes(entry, resolution);        // the chalkboard has a form and a row of its own
   }
+  if (isRemoving) {
+    return entry.name === "chalkboard" ? [] : listRemovedScenes(entry, resolution);
+  }
   return (changeList ? changeList.filter((change) => change.tool === entry.name).map((change) => buildChangedScene(entry, change, resolution))
     : [entry, ...listCardEntries(entry).slice(1).map((card) => card.entry)].map((one) => buildSceneFromTemplate(one, "scene-1", "New scene", resolution)))
     .map((scene) => ({scene}));
 }
 
 const sceneList = entryList.flatMap((entry) => resolutionList.filter((resolution) => isMadeForFrame(entry, resolution))
-  .slice(0, isAdding ? 1 : undefined).flatMap((resolution) => makeSceneList(entry, resolution).map((made) => ({tool: entry.name, resolution, ...made}))));
+  .slice(0, isAdding || isRemoving ? 1 : undefined).flatMap((resolution) => makeSceneList(entry, resolution).map((made) => ({tool: entry.name, resolution, ...made}))));
 process.stdout.write(JSON.stringify(sceneList));
