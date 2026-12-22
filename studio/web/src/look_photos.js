@@ -1,0 +1,250 @@
+// How the content of the photo tools is read and written, so a scene keeps its photos, names and years when it takes another look of the same
+// job: somebody's works, a life in pictures, a place on a photo, somebody's words, who it is, and the memorials. Each look here is
+// {job, read(data, scene), write(entry, content), settings}: `read` gives the job's content, `write` gives {data, events} or null when the content lacks what
+// the look cannot do without, and `settings` are the look's own boxes that keep the example's value.
+import {placeOneByOne, withoutEmpty, writeItems} from "./look_lists.js";
+
+const NEW_WORDS = "New";                         // what a name a person has still to write says, as "+ Add" writes it
+const NO_PICTURE = "";                           // a picture still to choose: the page draws "Choose a picture" there
+
+const listLimits = (entry, key) => entry.dataSchema.properties[key];
+
+// Give me the year in the text or number, as a number, or undefined.
+function readYear(year) {
+  const found = /\d{4}/.exec(String(year ?? ""));
+  return found ? Number(found[0]) : undefined;
+}
+
+const sayYear = (year) => (year === undefined ? undefined : String(year));
+
+// ---- somebody's works: {items: [{id, label, work, year, src, focus}], genre, artist, photo} ----
+
+const readWorks = (key, readItem) => (data) => ({
+  items: data[key].map((one) => ({id: one.id, ...readItem(one)})), genre: data.genre, artist: data.artist, photo: data.photo, photoFocus: data.photo_focus,
+});
+
+const nameWork = (item) => item.work || item.label || NEW_WORDS;
+
+// Every work of these looks is shown by one action that names it.
+function writeWorks(key, action, makeFields, {makeSpare = null, isYearNeeded = false, more = () => ({}), closing = []} = {}) {
+  return (entry, content) => {
+    const items = isYearNeeded ? content.items.filter((item) => item.year !== undefined && item.year !== "") : content.items;
+    const limits = listLimits(entry, key);
+    if (items.length < (makeSpare ? 1 : limits.minItems ?? 1)) {
+      return null;
+    }
+    const list = writeItems(limits, items, makeFields, makeSpare);
+    const events = placeOneByOne(list, items, (one) => [{action, targets: [one.id]}]);
+    events[events.length - 1].push(...closing);
+    return {data: {...withoutEmpty(more(content, entry)), [key]: list}, events};
+  };
+}
+
+const recordFields = (item) => ({title: nameWork(item), year: readYear(item.year)});
+const keepGenre = (content, entry) => ({genre: content.genre ?? entry.example.data.genre});
+const hasYearNumber = (write) => (entry, content) => write(entry, {...content, items: content.items.filter((item) => readYear(item.year) !== undefined)});
+
+const WORKS = {
+  lobby_wall: {
+    read: readWorks("frames", (one) => ({label: one.role, year: one.year, src: one.src, focus: one.focus_y, focusAcross: one.focus_x})),
+    write: writeWorks("frames", "light", (item, at) => ({src: item.src ?? NO_PICTURE, role: item.label || nameWork(item), year: sayYear(item.year), number: at + 1,
+                                                        focus_x: item.focusAcross, focus_y: item.focus}),
+                      {makeSpare: (at) => ({src: NO_PICTURE, role: NEW_WORDS, number: at + 1})}),
+  },
+  video_shelf: {
+    read: readWorks("boxes", (one) => ({label: one.title, year: one.year, src: one.src, focus: one.focus_y, focusAcross: one.focus_x})),
+    write: writeWorks("boxes", "tip", (item) => ({src: item.src ?? NO_PICTURE, title: nameWork(item), year: sayYear(item.year), focus_x: item.focusAcross, focus_y: item.focus}),
+                      {makeSpare: () => ({src: NO_PICTURE, title: NEW_WORDS})}),
+    settings: ["filler_tapes"],
+  },
+  film_archive: {
+    read: readWorks("cans", (one) => ({label: one.name, year: one.year, src: one.photo, focus: one.focus})),
+    write: writeWorks("cans", "visit", (item) => ({name: nameWork(item), year: sayYear(item.year), photo: item.src, focus: item.focus}),
+                      {isYearNeeded: true, more: (content) => ({photo: content.photo, photo_focus: content.photoFocus})}),
+  },
+  film_cans: {
+    read: readWorks("cans", (one) => ({label: one.role, work: one.work, year: one.year, src: one.src, focus: one.focus})),
+    write: writeWorks("cans", "open", (item) => ({role: item.label || nameWork(item), work: item.work, year: sayYear(item.year), src: item.src ?? NO_PICTURE, focus: item.focus}),
+                      {isYearNeeded: true}),
+    settings: ["lid"],
+  },
+  record_crate: {
+    read: readWorks("records", (one) => ({label: one.title, year: one.year})),
+    write: hasYearNumber(writeWorks("records", "pull", recordFields, {more: keepGenre})),
+  },
+  gold_disc_wall: {
+    read: readWorks("records", (one) => ({label: one.title, year: one.year})),
+    write: hasYearNumber(writeWorks("records", "award", recordFields,
+                                    {more: (content, entry) => ({...keepGenre(content, entry), artist: content.artist || NEW_WORDS})})),
+  },
+};
+
+// ---- a life in pictures: {items: [{id, src, year, label}], genre} ----
+
+const readLife = (key, readItem = () => ({})) => (data) => ({items: data[key].map((one) => ({id: one.id, src: one.src, ...readItem(one)})), genre: data.genre});
+
+const sparePicture = () => ({src: NO_PICTURE});
+
+const LIFE = {
+  film_reel: {
+    read: readLife("frames", (one) => ({year: one.year, label: one.caption, keep: one.keep})),
+    write: (entry, {items}) => {
+      const frames = writeItems(listLimits(entry, "frames"), items, (item) => ({src: item.src, year: sayYear(item.year), caption: item.label, keep: item.keep}));
+      return {data: {frames}, events: placeOneByOne(frames, items, (one) => [{action: "roll", targets: [one.id]},
+                                                                           ...(one.caption ? [{action: "caption", targets: [one.id]}] : [])])};
+    },
+  },
+  year_ruler: {
+    read: readLife("frames", (one) => ({year: one.year, label: one.caption})),
+    write: (entry, content) => {
+      const items = content.items.map((item) => ({...item, year: readYear(item.year)})).filter((item) => item.year !== undefined).sort((one, other) => one.year - other.year);
+      const limits = listLimits(entry, "frames");
+      if (items.length < limits.minItems) {
+        return null;
+      }
+      const frames = writeItems(limits, items, (item) => ({src: item.src, year: item.year, caption: item.label}));
+      const events = placeOneByOne(frames, items, (one, at) => [...(at > 0 ? [{action: "show", targets: [one.id]}] : []),      // the first photo stands there from the start
+                                                               ...(one.caption ? [{action: "caption", targets: [one.id]}] : [])]);
+      return {data: {frames}, events};
+    },
+  },
+  tour_photos: {
+    read: readLife("stops", (one) => ({year: one.year, label: one.place})),
+    write: (entry, content) => {
+      const [{from, to}] = entry.example.data.stops;
+      const stops = writeItems(listLimits(entry, "stops"), content.items, (item) => ({src: item.src, year: readYear(item.year), place: item.label, from, to}),
+                               () => ({src: NO_PICTURE, from, to}));
+      return {data: {genre: content.genre ?? entry.example.data.genre, stops}, events: placeOneByOne(stops, content.items, (one) => [{action: "stop", targets: [one.id]}])};
+    },
+  },
+  sketch_strip: {
+    read: readLife("sketches"),
+    write: (entry, {items}) => {
+      const sketches = writeItems(listLimits(entry, "sketches"), items, (item) => ({src: item.src}), sparePicture);
+      return {data: {sketches}, events: [[{action: "run", targets: [sketches[sketches.length - 1].id]}]]};
+    },
+    settings: ["look", "old_film"],
+  },
+  role_run: {
+    read: readLife("frames"),
+    write: (entry, {items}) => ({data: {frames: writeItems(listLimits(entry, "frames"), items, (item) => ({src: item.src}), sparePicture)}, events: [[{action: "run", targets: []}]]}),
+  },
+};
+
+// ---- a place on a photo: {src, photos, items: [{id, label, role, box, isPerson}]} ----
+
+const readBox = ({x, y, w, h}) => ({x, y, w, h});
+
+const readSpots = (data) => ({src: data.src, photos: data.photos, items: (data.spots || []).map((spot) => (
+  {id: spot.id, label: spot.note, box: readBox(spot), isPerson: Boolean(spot.person)}))});
+
+// A look that shows one photo takes the scene's first one, with the places that are marked while it is on the screen.
+function keepFirstPhoto({src, photos, items}) {
+  if (!photos?.length) {
+    return {src, items};
+  }
+  const nextStart = photos[1]?.from_animation ?? Infinity;
+  return {src: photos[0].src, items: items.filter((item) => (item.at ?? 0) + 1 < nextStart)};
+}
+
+// The two looks with places take the photos as they are; the actions keep to the animations their photo is shown in.
+function writeSpots(openingAction, makeEvents, makePhoto) {
+  return (entry, {src, photos, items}) => {
+    const spots = writeItems(listLimits(entry, "spots"), items, (item) => ({...item.box, person: item.isPerson || undefined, note: item.label}));
+    const events = placeOneByOne(spots, items, makeEvents, {opening: [[{action: openingAction, targets: []}]], isAfterOpening: true});
+    while (events.length < (photos?.at(-1)?.from_animation ?? 0)) {
+      events.push([]);
+    }
+    return {data: {...(photos?.length ? {photos: photos.map(makePhoto)} : {src: src ?? NO_PICTURE}), ...(spots.length ? {spots} : {})}, events};
+  };
+}
+
+const PHOTO_PLACES = {
+  spotlight_photo: {
+    read: readSpots,
+    write: writeSpots("light_up", (spot) => [{action: "focus", targets: [spot.id]}, ...(spot.note ? [{action: "label", targets: [spot.id]}] : [])],
+                      ({src, from_animation: start}) => ({src, from_animation: start})),
+  },
+  brush_photo: {
+    read: readSpots,
+    write: writeSpots("paint_in", (spot, at) => [{action: at === 0 && spot.person ? "circle" : "underline", targets: [spot.id]},      // one circle at most in a video
+                                                 ...(spot.note ? [{action: "scribble_note", targets: [spot.id]}] : [])],
+                      ({src, from_animation: start}) => ({src, from_animation: start})),
+  },
+  face_tour: {
+    read: (data) => ({src: data.src, items: data.faces.map((face) => ({id: face.id, label: face.name, role: face.role, box: readBox(face), isPerson: true}))}),
+    write: (entry, content) => {
+      const {src, items} = keepFirstPhoto(content);
+      const personList = items.filter((item) => item.isPerson);
+      if (personList.length === 0) {
+        return null;
+      }
+      const faces = writeItems(listLimits(entry, "faces"), personList, (item) => ({name: item.label || NEW_WORDS, role: item.role, ...item.box}));
+      return {data: {src: src ?? NO_PICTURE, faces}, events: placeOneByOne(faces, personList, (face) => [{action: "visit", targets: [face.id]}])};
+    },
+  },
+  depth_photo: {
+    read: (data) => ({src: data.src, items: [{id: "face", box: readBox(data.face), isPerson: true}]}),
+    write: (entry, content) => {
+      const {src, items} = keepFirstPhoto(content);
+      const person = items.find((item) => item.isPerson);
+      return person ? {data: {src: src ?? NO_PICTURE, cutout: {src: NO_PICTURE}, face: person.box}, events: [[{action: "pop", targets: []}]]} : null;
+    },
+  },
+};
+
+// ---- one photo of a person with words: the photo and its face are the same boxes in each of these ----
+
+const readFace = (data) => ({src: data.src, face: data.face});
+const writeFace = ({src, face}) => ({src, face});
+
+const WORDS = {
+  transcript_quote: {
+    read: (data) => ({...readFace(data), items: [], words: data.words}),
+    write: (entry, content) => ({data: {...writeFace(content), words: content.words}, events: null}),
+    settings: ["still"],
+  },
+  clipping_photo: {
+    read: (data) => ({...readFace(data), items: [], words: data.quote}),
+    write: (entry, content) => ({data: {...writeFace(content), paper: NEW_WORDS, quote: content.words}, events: null}),
+  },
+};
+
+const WHO = {
+  set_take: {
+    read: (data) => {
+      const name = data.rows.find((row) => row.big) || data.rows[data.rows.length - 1];
+      const other = data.rows.find((row) => row !== name);
+      return {...readFace(data), items: [], name: name.text, kicker: other?.label, known: other?.text};
+    },
+    write: (entry, content) => {
+      const rows = [...(content.known ? [{id: "role", label: content.kicker || "Known for", text: content.known}] : []), {id: "name", label: "Name", text: content.name, big: true}];
+      const events = [[{action: "focus", targets: []}, {action: "slate", targets: []}, {action: "write", targets: [rows[0].id]}],
+                      [...rows.slice(1).map((row) => ({action: "write", targets: [row.id]})), {action: "clap", targets: []}]];
+      return {data: {...writeFace(content), rows}, events};
+    },
+  },
+  stage_bar: {
+    read: (data) => ({...readFace(data), items: [], name: data.name, kicker: data.kicker, known: data.song}),
+    write: (entry, content) => {
+      const [{from, to}] = entry.example.data.shots;
+      return {data: {...writeFace(content), kicker: content.kicker, song: content.known || NEW_WORDS, name: content.name, shots: [{src: content.src, from, to}]}, events: null};
+    },
+    settings: ["genre"],
+  },
+};
+
+const readMemorial = (data) => ({...data, items: []});
+const writeMemorial = (entry, {items, ...data}) => ({data, events: null});
+
+const withJob = (job, lookDict) => Object.fromEntries(Object.entries(lookDict).map(([name, look]) => [name, {job, settings: [], ...look}]));
+
+// `events: null` keeps the example's own actions: they name nothing of the content.
+export const PHOTO_LOOKS = {
+  ...withJob("works", WORKS),
+  ...withJob("life", LIFE),
+  ...withJob("photo", PHOTO_PLACES),
+  ...withJob("words", WORDS),
+  ...withJob("who", WHO),
+  ...withJob("memorial", {memorial_photo: {read: readMemorial, write: writeMemorial}, memorial_fade: {read: readMemorial, write: writeMemorial}}),
+};

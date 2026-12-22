@@ -493,6 +493,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .tool-thumb { width: 100%; }
 /* a card for the tools of one job: its styles are buttons under the picture, so the card itself is no button */
 .tool-family:hover { background: transparent; }
+.tool-family-picture { display: grid; gap: 4px; width: 100%; text-align: left; }
+.tool-family-picture:disabled { cursor: not-allowed; }
 .tool-styles { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* the small pictures drawn from the live view's own page: a flat block while the picture comes, then the picture */
@@ -511,7 +513,13 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
              border-radius: var(--mantine-radius-sm); }
 .look-card:hover { background: var(--mantine-color-default-hover); }
 .look-card.chosen { border: 2px solid var(--mantine-primary-color-filled); padding: 5px; background: var(--mvs-card-selected); }
+.look-card:disabled { cursor: not-allowed; }
+.look-card:disabled:hover { background: transparent; }
 .look-thumb { width: 100%; }
+.look-thumb.thumb img { object-fit: contain; }
+.look-name { overflow-wrap: anywhere; }
+/* the tools of one job, under the tool's name */
+.tool-looks { display: grid; gap: 6px; margin-top: 12px; }
 
 /* what a Make dialog will make: the scenes' pictures in a row and one line under them */
 .make-summary { display: grid; gap: 8px; min-width: 0; }

@@ -11,6 +11,7 @@ import {nameInput} from "./input_name.js";
 import {LASER_TRACES, groupActionTargets, listBoardTargetChoices, setChalkTargets, setLaserTrace} from "./chalkboard_model.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
+import {ToolLooks} from "./ToolLooks.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {readKnownFaces} from "./photo_faces.js";
@@ -612,7 +613,8 @@ function Section({title, children, isOpen = true}) {
   );
 }
 
-function ToolSettings({scene, entry, frame, knownNames, lookColours, madePictures, animationIndex, onAnimationIndex, onEditPlace, onChange, onPickTool}) {
+function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, lookColours, madePictures, animationIndex, onAnimationIndex, onEditPlace, onChange, onPickTool,
+                       onPickLook}) {
   return (
     <>
       <Section title="Scene title">
@@ -629,9 +631,10 @@ function ToolSettings({scene, entry, frame, knownNames, lookColours, madePicture
       </Section>
       <Section title="Tool">
         <div className="tool-now">
-          <div><strong>{entry.name.replace(/_/g, " ")}</strong><ShortText text={entry.useFor} hint={entry.hint} /></div>
+          <div><strong>{sayToolName(entry.name)}</strong><ShortText text={entry.useFor} hint={entry.hint} /></div>
           <Button size="compact-md" variant="default" onClick={onPickTool}>Change tool</Button>
         </div>
+        <ToolLooks entryList={entryList} current={entry.name} look={exampleLook} onPick={onPickLook} />
       </Section>
       <Section title="Content">
         {isExampleContent(scene, entry, frame) && (
@@ -862,7 +865,7 @@ function SceneSettings({project, scene, entry, catalogue, findings, onChange, on
 }
 
 export function SceneDetails({project, scene, catalogue, findings, component, onComponent, animationIndex, onAnimationIndex,
-                              onEditPlace, onChange, onProjectChange, onPickTool, onShowOnStage, onAddDrawing}) {
+                              onEditPlace, onChange, onProjectChange, onPickTool, onPickLook, onShowOnStage, onAddDrawing}) {
   const entry = catalogue.templates.find((item) => item.name === scene.template);
   if (!entry) {
     return <aside className="details"><Text c="red">The tool {scene.template} is not one of the studio's tools.</Text></aside>;
@@ -879,7 +882,8 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
                                 onProjectChange((newest) => joinKeptFiles(newest, scene.id, [kept]));
                                 return kept.file;
                               }}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex} onEditPlace={onEditPlace}
-                              onChange={onChange} onPickTool={onPickTool} />,
+                              onChange={onChange} onPickTool={onPickTool} onPickLook={onPickLook} entryList={catalogue.templates}
+                              exampleLook={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
     picture: () => <PictureSettings project={project} scene={scene} hasDrawingTool={catalogue.templates.some((item) => item.name === "svg_drawing")}

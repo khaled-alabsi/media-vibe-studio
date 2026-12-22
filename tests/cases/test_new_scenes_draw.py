@@ -78,16 +78,26 @@ SEEN_FIELD_SCRIPT = SEEN_SCRIPT.replace("  return countList;\n", """
 """)
 
 
+# Looks an example's own photo cannot take, by tool, by the look it came from and by the frame's width; the page says which photo would do. The
+# reel's upright photos are too small to fill a wide frame, and marks far apart on a photo do not fit one brushed view.
+WIDE_WIDTH, TALL_WIDTH = page_probe.WIDE[0], page_probe.TALL[0]
+PHOTO_LIMITS = {
+    ("role_run", "from film_reel", WIDE_WIDTH), ("tour_photos", "from film_reel", WIDE_WIDTH), ("year_ruler", "from film_reel", WIDE_WIDTH),
+    ("brush_photo", "from face_tour", WIDE_WIDTH), ("brush_photo", "from face_tour", TALL_WIDTH), ("brush_photo", "from spotlight_photo", TALL_WIDTH),
+}
+
+
 def _make_new_scenes(change_list: list[dict] | None = None,
-                     is_adding: bool = False) -> list[dict]:
+                     is_adding: bool = False,
+                     is_looks: bool = False) -> list[dict]:
     """Give me each tool's new scene in each frame, as the Studio's page makes it, or one scene for each change of `change_list`, or one for
-    each Add of each list (`is_adding`)."""
+    each Add of each list (`is_adding`), or one for each two tools of one family, drawn as the second (`is_looks`)."""
 
     wanted = [name for name in os.environ.get("D2V_NEW_SCENE_TOOLS", "").split(",") if name]
     entry_list = [entry for entry in template_catalogue_service.load_template_catalogue() if not wanted or entry["name"] in wanted]
     run = subprocess.run(["node", str(config.PLAYBOOK_ROOT / "tests" / "support" / "new_scenes.mjs")],
                          input=json.dumps({"entryList": entry_list, "resolutionList": list(FRAME_NAMES), "changeList": change_list,
-                                           "isAdding": is_adding}),
+                                           "isAdding": is_adding, "isLooks": is_looks}),
                          capture_output=True, text=True, timeout=60, check=False)
     harness.check("the Studio's page code makes the new scenes", run.returncode == 0, run.stderr[-600:])
 
@@ -162,3 +172,9 @@ def test_every_add_makes_a_thing_that_draws_and_is_seen_defect():
     # Defect: "+ Add" in the form and "Add" in the bar made two different things, and many of either stopped the scene or never came on the
     # picture. Fix: both make the same thing, which draws as it is and has an action that shows it.
     _check_scenes_draw(_make_new_scenes(is_adding=True))
+
+
+def test_each_look_of_a_family_draws_what_another_look_held():
+    # Feature: a click in "Drawn as" draws the scene with another tool of its family and keeps its content.
+    scene_list = [item for item in _make_new_scenes(is_looks=True) if (item["tool"], item["name"], item["resolution"][0]) not in PHOTO_LIMITS]
+    _check_scenes_draw(scene_list)

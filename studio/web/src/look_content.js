@@ -1,5 +1,9 @@
 // What a scene says, carried over when its tool is changed to another look of the same job: the names and numbers are read
-// out of the old tool's data and written into the new tool's. Tools of different jobs carry nothing.
+// out of the old tool's data and written into the new tool's. Tools of different jobs carry nothing. The tools of photos and of things
+// say how they are read and written in `look_photos.js` and `look_things.js`.
+import {fitTexts, markMoments, withoutEmpty} from "./look_lists.js";
+import {PHOTO_LOOKS} from "./look_photos.js";
+import {THING_LOOKS} from "./look_things.js";
 
 // the numbered items of a tree, however deep, as {label, note, children}
 const readBranches = (node) => (node.children || []).map((child) => ({label: child.label, children: readBranches(child)}));
@@ -93,13 +97,12 @@ const READERS = {
   retro_dialogue: ["talk", readTalk],
   duel_rows: ["scores", readDuel],
   score_screen: ["scores", readScoreScreen],
-  pie: ["chart", (data) => ({items: data.slices.map((slice) => ({label: slice.label, value: slice.value}))})],
-  funnel: ["chart", (data) => ({items: data.levels.map((level) => ({label: level.name, value: level.value}))})],
-  flowchart: ["steps", (data) => ({items: data.nodes.map((node) => ({label: node.label}))})],
-  state_machine: ["steps", (data) => ({items: data.states.map((state) => ({label: state.label}))})],
-  process_path: ["steps", (data) => ({items: data.steps.map((step) => ({label: step.title, note: step.note}))})],
-  board_path: ["steps", (data) => ({items: data.stops.map((stop) => ({label: stop.label, note: stop.note}))})],
-  cycle: ["steps", (data) => ({items: data.stages.map((stage) => ({label: stage.name}))})],
+  pie: ["chart", (data) => ({isShare: true, items: data.slices.map((slice) => ({id: slice.id, label: slice.label, value: slice.value}))})],
+  funnel: ["chart", (data) => ({items: data.levels.map((level) => ({id: level.id, label: level.name, value: level.value}))})],
+  flowchart: ["steps", (data) => ({items: data.nodes.map((node) => ({id: node.id, label: node.label}))})],
+  state_machine: ["steps", (data) => ({items: data.states.map((state) => ({id: state.id, label: state.label}))})],
+  process_path: ["steps", (data) => ({items: data.steps.map((step) => ({id: step.id, label: step.title, note: step.note}))})],
+  cycle: ["steps", (data) => ({items: data.stages.map((stage) => ({id: stage.id, label: stage.name, note: stage.note}))})],
   versus: ["compare", readSides],
   face_off: ["compare", readSides],
   lineup: ["compare", readSides],
@@ -111,8 +114,6 @@ const READERS = {
   chapter: ["section", (data) => ({kicker: data.label, heading: data.title, sub: data.subtitle, items: []})],
   split_title: ["section", (data) => ({kicker: data.part, heading: data.title, sub: data.line, items: []})],
 };
-
-const withoutEmpty = (record) => Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined && value !== ""));
 
 // Give me the new tool's list: one entry per item, as many as the tool takes, the example's ids kept at their places so
 // that its actions still name them. A tool that takes at least more items than were written is filled from its example.
@@ -206,8 +207,7 @@ const WRITERS = {
   pie: listWriter("slices", (item, example) => ({label: item.label, value: item.value ?? example.value})),
   funnel: listWriter("levels", (item, example) => ({name: item.label, value: item.value ?? example.value})),
   process_path: listWriter("steps", (item) => ({title: item.label, note: item.note})),
-  board_path: listWriter("stops", (item) => ({label: item.label, note: item.note}), () => ({})),
-  cycle: listWriter("stages", (item) => ({name: item.label})),
+  cycle: listWriter("stages", (item) => ({name: item.label, note: item.note})),
   versus: sideWriter((item) => ({name: item.label, note: item.note})),
   face_off: sideWriter(makeScoredSide),
   lineup: sideWriter(makeScoredSide),
@@ -221,27 +221,74 @@ const WRITERS = {
     return {data: {whole: {id: entry.example.data.whole.id, title: heading}, parts},
             events: showAll([entry.example.data.whole.id, ...parts.map((part) => part.id)])};
   },
-  chapter: (entry, {kicker, heading, sub}, events) => ({data: withoutEmpty({label: kicker, title: heading, subtitle: sub}), events}),
+  chapter: (entry, {kicker, heading, sub}, events) => ({data: withoutEmpty({label: kicker || "Part", title: heading, subtitle: sub}), events}),
   split_title: (entry, {kicker, heading, sub}, events) => ({data: withoutEmpty({part: kicker, title: heading, line: sub}), events}),
 };
 
 // the example's content, which the person never wrote: not kept beside the carried words. What is not named here is a
-// setting of the look (or board_path's pieces, which its actions move) and is kept.
-const EXAMPLE_CONTENT = new Set(["slices", "levels", "nodes", "edges", "states", "transitions", "steps", "branches", "stops", "stages",
+// setting of the look and is kept.
+const EXAMPLE_CONTENT = new Set(["slices", "levels", "nodes", "edges", "states", "transitions", "steps", "branches", "stages",
                                  "sides", "root", "centre", "whole", "parts", "label", "title", "subtitle", "part", "line", "stake",
                                  "banner", "value_suffix", "characters", "lines", "badges", "players", "rows", "left", "right"]);
 
-// Give me {data, eventsByAnimation} of the scene drawn with `entry`, holding the scene's own names and numbers, or null when
-// the two tools do not do the same job, nor jobs that pass their words over (BETWEEN_JOBS). `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept.
+// every look by its tool's name: {job, read(data, scene), write(entry, content, eventsByAnimation), settings}; one with no `settings` keeps every
+// box of its example that is no content
+const LOOKS = {
+  ...Object.fromEntries(Object.entries(READERS).map(([name, [job, read]]) => [name, {job, read, write: WRITERS[name]}])),
+  ...PHOTO_LOOKS,
+  ...THING_LOOKS,
+};
+
+// Do two tools hold the same content, or pass it over to each other?
+export function isSameJob(toolName, otherName) {
+  const [job, otherJob] = [LOOKS[toolName]?.job, LOOKS[otherName]?.job];
+  return Boolean(job && otherJob) && (job === otherJob || `${job}>${otherJob}` in BETWEEN_JOBS);
+}
+
+// the list that holds a look's items, to say how many had no room; one whose items stand elsewhere (two sides, one photo) is not here
+const ITEM_LISTS = {
+  retro_dialogue: "lines", dialogue: "lines", pie: "slices", funnel: "levels", flowchart: "nodes", state_machine: "states", process_path: "steps", cycle: "stages",
+  agenda: "stops", board_path: "stops", versus: "sides", face_off: "sides", lineup: "sides", score_screen: "rows", duel_rows: "rows", breakdown: "parts",
+  lobby_wall: "frames", video_shelf: "boxes", film_archive: "cans", film_cans: "cans", record_crate: "records", gold_disc_wall: "records",
+  film_reel: "frames", year_ruler: "frames", tour_photos: "stops", sketch_strip: "sketches", role_run: "frames", spotlight_photo: "spots", brush_photo: "spots",
+  face_tour: "faces", arcade_machine: "games", map: "places", globe: "places", bar_panels: "cases", racing_bars: "items", results_table: "rows",
+  heat_map: "rows", data_structure: "values", linked_list: "values",
+};
+const ONE_ITEM_LOOKS = new Set(["screen_recording", "game_cabinet", "place_dive", "depth_photo"]);
+
+function countLeftOut(name, content, data) {
+  const itemCount = content.items?.length ?? 0;
+  const shownCount = ONE_ITEM_LOOKS.has(name) ? 1 : ITEM_LISTS[name] ? (data[ITEM_LISTS[name]] || []).length : itemCount;
+  return Math.max(0, itemCount - shownCount);
+}
+
+// Is there a list the look needs more items in than were carried?
+const isListTooShort = (schema, data) => Object.entries(data).some(([key, value]) => Array.isArray(value) && value.length < (schema.properties?.[key]?.minItems ?? 0));
+
+// Give me {data, eventsByAnimation, leftCount, shortCount} of the scene drawn with `entry`, holding the scene's own names, numbers and pictures, or null
+// when the two tools do not do the same job, nor jobs that pass their words over (BETWEEN_JOBS), or the content lacks what the new one cannot do
+// without. `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept. `leftCount` items had no room in it, and
+// `shortCount` texts were longer than its boxes and are shortened to whole words.
 export function carryContent(scene, entry, exampleData, eventsByAnimation) {
-  const from = READERS[scene.template];
-  const to = READERS[entry.name];
-  const bridge = from && to && from[0] !== to[0] ? BETWEEN_JOBS[`${from[0]}>${to[0]}`] : undefined;
-  if (!from || !to || (from[0] !== to[0] && !bridge) || scene.template === entry.name) {
+  const from = LOOKS[scene.template];
+  const to = LOOKS[entry.name];
+  const bridge = from && to && from.job !== to.job ? BETWEEN_JOBS[`${from.job}>${to.job}`] : undefined;
+  if (!from || !to || (from.job !== to.job && !bridge) || scene.template === entry.name) {
     return null;
   }
-  const content = from[1](scene.data);
-  const written = WRITERS[entry.name](entry, bridge ? bridge(content) : content, eventsByAnimation);
-  const settings = Object.fromEntries(Object.entries(exampleData).filter(([key]) => !EXAMPLE_CONTENT.has(key)));
-  return {data: {...settings, ...written.data}, eventsByAnimation: written.events};
+  const read = from.read(scene.data, scene);
+  const content = {...read, items: markMoments(read.items ?? [], scene.animations)};
+  const passed = bridge ? bridge(content) : content;
+  const written = to.write(entry, passed, eventsByAnimation);
+  if (written === null) {
+    return null;
+  }
+  const isSetting = to.settings ? (key) => to.settings.includes(key) : (key) => !EXAMPLE_CONTENT.has(key);
+  const settings = Object.fromEntries(Object.entries(exampleData).filter(([key]) => isSetting(key)));
+  const {value: data, shortCount} = fitTexts({...settings, ...withoutEmpty(written.data)}, entry.dataSchema);
+  if (isListTooShort(entry.dataSchema, data)) {
+    return null;
+  }
+  const leftCount = countLeftOut(entry.name, passed, data) + (read.skippedCount ?? 0) + (written.skippedCount ?? 0);
+  return {data, eventsByAnimation: written.events ?? eventsByAnimation, leftCount, shortCount};
 }

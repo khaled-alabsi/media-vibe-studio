@@ -20,6 +20,18 @@ const SEARCH_WORDS = {
   chapter: "section, part, heading",
   split_title: "section, part, heading",
   title: "intro, heading",
+  function_plot: "bell curve, normal distribution",
+  // tools whose card has an everyday name: the name they had before still finds them
+  gantt: "gantt, timetable, project plan",
+  matrix: "matrix, quadrant, two by two",
+  venn: "venn, overlap, circles",
+  memory: "memory",
+  isometric: "isometric",
+  board_mock: "board mock, kanban",
+  transform_plane: "transform plane",
+  svg_drawing: "svg drawing",
+  pixel_fx: "pixel fx, pixel effects, countdown",
+  unit_chart: "unit chart, 1 in 3, room for things, share, dots",
 };
 
 export const searchWordsOf = (toolName) => SEARCH_WORDS[toolName] ?? "";

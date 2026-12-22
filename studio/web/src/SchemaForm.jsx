@@ -693,7 +693,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // an item's hidden name (`id`) comes after its other boxes, so the first box a person reaches is the item's words
   const shownEntryList = Object.entries(ruled.properties || {})
     .filter(([key, child]) => (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
-                              && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record) && !isTakenOver(schema, key, record))
+                              && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record) && !isTakenOver(schema, key, record)
+                              && !(child.kept_for_old && record?.[key] === undefined))      // a part that moved to another tool: only a scene that has it shows it
     .sort(([first], [second]) => Number(first === "id") - Number(second === "id"));
   // an object the content may leave out whose parts are required (the table after a resize) is set by a box and starts as the example's
   const buildOptionalObject = (key, child) => (isRecord(exampleData[key]) ? JSON.parse(JSON.stringify(exampleData[key])) : buildEmptyValue(child));

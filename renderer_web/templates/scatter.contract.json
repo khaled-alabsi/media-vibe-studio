@@ -1,6 +1,6 @@
 {
   "template": "scatter",
-  "hint": "Dots on two axes with a trend line, or a bell curve",
+  "hint": "Dots on two axes with a trend line",
   "use_for": "how one quantity goes with another (dots on two axes, a trend line), or how values spread (a bell curve): a scatter plot of data points, a correlation, a regression line, a normal distribution",
   "data_schema": {
     "type": "object",
@@ -29,7 +29,7 @@
                                         "prefixItems": [{"title": "Across", "type": "number"}, {"title": "Up", "type": "number"}]},
                                "to": {"title": "Line ends at", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}, "default": [100, 80],
                                       "prefixItems": [{"title": "Across", "type": "number"}, {"title": "Up", "type": "number"}]}}},
-      "curve": {"title": "Bell curve", "type": "object", "required": ["mean", "deviation", "height"],
+      "curve": {"title": "Bell curve", "kept_for_old": true, "type": "object", "required": ["mean", "deviation", "height"],
                 "properties": {"mean": {"title": "Middle of the curve", "type": "number", "default": 50, "hint": "Where the top of the bell stands on the horizontal axis"},
                                "deviation": {"title": "Width of the curve", "type": "number", "exclusiveMinimum": 0, "default": 15, "hint": "A wider number spreads the bell out"},
                                "height": {"title": "Height of the curve", "type": "number", "default": 60, "hint": "How high the top of the bell stands on the vertical axis"}}},

@@ -4,19 +4,22 @@
 // action it has, its content then changed as the form changes it (`set` boxes, `remove` parts, `group` the boxes of its other way). With
 // `isAdding` it prints, for each list of each tool's example, the scene after one Add in the form and after one Add in the bar over the
 // picture, in the first frame the tool is made for: {tool, resolution, name, field: the new item's path, isUnseen, scene}; `isUnseen` is true
-// where the contract says that no action brings a new item in (a drawing's part, which the person first names).
+// where the contract says that no action brings a new item in (a drawing's part, which the person first names). With `isLooks` it prints, for
+// each two tools of one family, the second one's scene holding the first one's example, as a click in the form's "Drawn as" makes it.
 import {addBeside, readFieldSchema, readFieldValue, writeFieldValue} from "../../studio/web/src/field_pick.js";
 import {isMadeForFrame} from "../../studio/web/src/frame_shape.js";
 import {carryKeyGroup} from "../../studio/web/src/kind_change.js";
+import {makeToolMemory, switchTool} from "../../studio/web/src/look_switch.js";
 import {buildListItem} from "../../studio/web/src/new_item.js";
 import {buildSceneFromTemplate, changeSceneContent, listIdWordByList, sayIdWordOfKey} from "../../studio/web/src/project_model.js";
 import {applyMatchingRules, expandSchemaRefs, findPlaceNames, followPlaces, isCopiedList, isRecord} from "../../studio/web/src/schema_rules.js";
+import {listCardEntries, listLooks} from "../../studio/web/src/tool_families.js";
 
 let input = "";
 for await (const part of process.stdin) {
   input += part;
 }
-const {entryList: listedEntryList, resolutionList, changeList, isAdding} = JSON.parse(input);
+const {entryList: listedEntryList, resolutionList, changeList, isAdding, isLooks} = JSON.parse(input);
 const entryList = listedEntryList.map((entry) => ({...entry, dataSchema: expandSchemaRefs(entry.dataSchema)}));      // as the page takes them
 
 // Give me the tool's example with one change of its content: `remove` and the boxes of the way it was filled in go, `set` comes.
@@ -78,12 +81,24 @@ function listAddedScenes(entry, resolution) {
     .filter((made) => made.scene !== null);
 }
 
+// Give me the tool's scenes that hold the example of each other look of its family that this frame offers.
+function listLookScenes(entry, resolution) {
+  return listLooks(entryList, entry.name).filter((from) => from.name !== entry.name && isMadeForFrame(from, resolution)).map((from) => {
+    const scene = buildSceneFromTemplate({...from, example: {...from.example, starts_with: undefined}}, "scene-1", "New scene", resolution);
+    return {name: `from ${from.name}`, scene: switchTool({scene, entry, resolution, project: null, isExample: false, memory: makeToolMemory()}).scene};
+  });
+}
+
 function makeSceneList(entry, resolution) {
+  if (isLooks) {
+    return listLookScenes(entry, resolution);
+  }
   if (isAdding) {
     return entry.name === "chalkboard" ? [] : listAddedScenes(entry, resolution);        // the chalkboard has a form and a row of its own
   }
   return (changeList ? changeList.filter((change) => change.tool === entry.name).map((change) => buildChangedScene(entry, change, resolution))
-    : [buildSceneFromTemplate(entry, "scene-1", "New scene", resolution)]).map((scene) => ({scene}));
+    : [entry, ...listCardEntries(entry).slice(1).map((card) => card.entry)].map((one) => buildSceneFromTemplate(one, "scene-1", "New scene", resolution)))
+    .map((scene) => ({scene}));
 }
 
 const sceneList = entryList.flatMap((entry) => resolutionList.filter((resolution) => isMadeForFrame(entry, resolution))

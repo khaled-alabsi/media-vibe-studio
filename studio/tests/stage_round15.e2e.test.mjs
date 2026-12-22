@@ -419,10 +419,11 @@ describe("D5: the tool picker shows cards with a picture, grouped, with a search
     // the ready-made scenes are cards too, but they are not tools
     const cards = dialog.locator('.tool-row:not([aria-label^="Ready-made scene "])');
     const familyToolCount = TOOL_FAMILIES.reduce((count, family) => count + family.tools.length, 0);
-    assert.equal(await cards.count(), catalogue.templates.length - familyToolCount + TOOL_FAMILIES.length,
-                 "every tool is one card, and the tools of one job share one");
+    const otherCardCount = catalogue.templates.reduce((count, entry) => count + (entry.example.other_cards || []).length, 0);
+    assert.equal(await cards.count(), catalogue.templates.length - familyToolCount + TOOL_FAMILIES.length + otherCardCount,
+                 "every tool is one card, the tools of one job share one, and a tool that draws two things has two");
     // a tool of several kinds offers one button per kind
-    const pickCount = catalogue.templates.reduce((count, entry) => count + Math.max(1, Object.keys(entry.example.by_kind || {}).length), 0);
+    const pickCount = otherCardCount + catalogue.templates.reduce((count, entry) => count + Math.max(1, Object.keys(entry.example.by_kind || {}).length), 0);
     assert.equal(await dialog.locator('button[aria-label^="Tool "]').count(), pickCount, "every tool can be picked");
     assert.ok(await cards.first().locator("small").innerText(), "a card says what the tool is for");
     await dialog.locator(".tool-row .thumb img").first().waitFor({timeout: THUMB_LIMIT_MS});
