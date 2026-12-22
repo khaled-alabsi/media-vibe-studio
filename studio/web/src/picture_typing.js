@@ -94,9 +94,11 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
 }
 
 // Give me the number a person's words say, as a number box takes it, or null when they are no number: "1,200" and "1 200"
-// are 1200, "2,5" (a comma before one or two digits) is 2.5.
+// are 1200, "2,5" (a comma before one or two digits) is 2.5. A unit written round the number, as the picture shows it ("11.7 GB", "35%",
+// "$40", "+5"), is dropped; words that hold a second number ("5 h 30 min") are no number.
 export function readTypedNumber(text) {
-  const typed = String(text).trim();
+  const withUnit = /^(?:\+|[$€£¥]\s?)?(-?[\d.,][\d.,\s]*?)\s*(?:[%°€£¥$]|[\s%°]+\D*|[^\d.,\s]\D*)?$/.exec(String(text).trim());
+  const typed = withUnit ? withUnit[1] : String(text).trim();
   const plain = /^-?\d{1,3}([, ]\d{3})+(\.\d+)?$/.test(typed) ? typed.replace(/[, ]/g, "") : typed.replace(/^(-?\d+),(\d{1,2})$/, "$1.$2");
   return /^-?(\d+(\.\d+)?|\.\d+)$/.test(plain) ? plain : null;
 }

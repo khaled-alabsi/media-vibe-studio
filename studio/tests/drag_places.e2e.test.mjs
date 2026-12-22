@@ -74,8 +74,13 @@ test("a matrix item dragged on the picture moves in the scene's numbers", async 
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
   await page.goto(`${serverUrl}/#/project/${made.folder}`);
   await page.reload();
+  await page.getByRole("button", {name: /^Scene 1, animation 2/}).click();      // the animation that brings the item in
   const item = page.frameLocator("iframe[title='Scene page']").locator("[data-field='items.0'] .dot");
-  await item.waitFor({state: "visible", timeout: SEEN_LIMIT_MS});
+  await page.waitForFunction(() => {
+    const pageDocument = document.querySelector("iframe[title='Scene page']")?.contentDocument;
+    const marked = pageDocument?.querySelector("[data-field='items.0']");
+    return Boolean(marked) && Number(pageDocument.defaultView.getComputedStyle(marked).opacity) > 0.9;
+  }, undefined, {timeout: SEEN_LIMIT_MS});
   const before = project.scenes[0].data.items[0];
   const box = await item.boundingBox();
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];

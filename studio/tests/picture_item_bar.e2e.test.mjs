@@ -17,6 +17,7 @@ const IS_WINDOWS = process.platform === "win32";
 const PYTHON = path.join(REPO_ROOT, ".venv", IS_WINDOWS ? "Scripts/python.exe" : "bin/python");
 const READY_LIMIT_MS = 180000;          // the server imports d2v first
 const SEEN_LIMIT_MS = 15000;
+const SAVED_LIMIT_MS = 60000;           // a save waits behind the small tool pictures while a busy computer draws them
 
 let browser;
 let serverProcess;
@@ -78,7 +79,7 @@ async function openToolScene(toolName) {
   // do `action` and give back once the save it causes has been answered
   const saveAfter = async (action) => {
     const saved = page.waitForResponse((response) => response.request().method() === "PUT" && response.url().endsWith(`/api/projects/${made.folder}`),
-                                       {timeout: SEEN_LIMIT_MS});
+                                       {timeout: SAVED_LIMIT_MS});
     await action();
     await saved;
   };

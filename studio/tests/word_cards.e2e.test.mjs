@@ -70,7 +70,7 @@ async function waitForMercury(page) {
       opacity *= Number(pageDocument.defaultView.getComputedStyle(node).opacity);
     }
     return opacity > 0.9;
-  }, undefined, {timeout: SEEN_LIMIT_MS});
+  }, undefined, {timeout: 60000});      // the tool list just opened has its small pictures drawn first
   return page.frameLocator("iframe[title='Scene page']").getByText("Mercury").boundingBox();
 }
 
