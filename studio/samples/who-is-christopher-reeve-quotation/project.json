@@ -1,0 +1,1100 @@
+{
+ "name": "Christopher Reeve: the other side of the door (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "christopher-reeve-hopeful-strings",
+ "pictures": [
+  {
+   "file": "2001-washington-reeve-portrait-top-cut.jpg",
+   "credit": "Christopher Reeve, Washington, 2001, by John Mathew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_(cropped).jpg; cut"
+  },
+  {
+   "file": "2003-mit-stem-cell-conference-tall.jpg",
+   "credit": "Christopher Reeve speaking at MIT, 2 March 2003, by Mike Lin, public domain, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_MIT.jpg; cut"
+  },
+  {
+   "file": "1978-superman-reeve-publicity.jpg",
+   "credit": "Christopher Reeve as Superman, Warner publicity photo, 1978, public domain, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_Superman.jpg"
+  },
+  {
+   "file": "2022-cinematheque-francaise-superman-costume.jpg",
+   "credit": "The Superman costume at the Cinémathèque française, 2022, by ManoSolo13241324, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Superman_costume_Cin%C3%A9math%C3%A8que_fran%C3%A7aise.jpg"
+  },
+  {
+   "file": "1986-superman-iv-filming-m25-motorway-b-4x-reeve.jpg",
+   "credit": "Christopher Reeve on the Superman IV set, M25 motorway, 1986, by PSParrot, CC BY 2.0, https://www.flickr.com/photos/parkstreetparrot/10976947746/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0, and cut"
+  },
+  {
+   "file": "1983-reagan-picnic-reeve-tall.jpg",
+   "credit": "Christopher Reeve, cut from President Ronald Reagan with Christopher Reeve and Frank Gifford, Special Olympics reception, 12 June 1983, White House Photographic Office, public domain,https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_Christopher_Reeve_Frank_Gifford_Hosting_a_Reception_and_Picnic_in_Honor_of_The_15Th_Anniversary_of_The_Special_Olympics_Program_in_Diplomatic_Reception_Room_-_DPLA_-_6b99ac9c2b8b764f3be8a006127b47d7.jpg"
+  },
+  {
+   "file": "1997-senate-appropriations-hearing-neurological-research-cover-300dpi.jpg",
+   "credit": "Cover of the Senate hearing Research on Neurological and Communication Disorders, 1997, U.S. Government Publishing Office, public domain, https://www.govinfo.gov/content/pkg/CHRG-105shrg44085/pdf/CHRG-105shrg44085.pdf"
+  },
+  {
+   "file": "2000-reeve-letter-to-president-clinton-nih-guidelines.png",
+   "credit": "Christopher Reeve's letter to President Clinton, 25 September 2000, US National Archives (NAID 646483077), no copyright in the United States, https://catalog.archives.gov/id/646483077"
+  },
+  {
+   "file": "1984-pinochet-la-nacion.jpg",
+   "credit": "Augusto Pinochet, 19 September 1984, Diario La Nación, CC0, https://commons.wikimedia.org/wiki/File:Pinochet-LN_1984_09_19.jpg"
+  },
+  {
+   "file": "2007-ariel-dorfman-robin-kirk.jpg",
+   "credit": "Ariel Dorfman, 27 September 2007, by Robin Kirk, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ariel_Dorfman_(1463213435).jpg"
+  },
+  {
+   "file": "1987-chile-ismael-duran-playing-for-reeve-4x.jpg",
+   "credit": "Ismael Durán with Christopher Reeve, Santiago, 30 November 1987, by Duranchile, CC0, https://commons.wikimedia.org/wiki/File:Ismael_Dur%C3%A1n_con_Christopher_Reeve.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2003-mit-stem-cell-conference.jpg",
+   "credit": "Christopher Reeve speaking at MIT, 2 March 2003, by Mike Lin, public domain, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_MIT.jpg"
+  },
+  {
+   "file": "1978-superman-premiere-4x-reeve-cutout.png",
+   "credit": "Christopher Reeve at the Superman premiere, 18 December 1978, by Larry Armstrong, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_and_Margot_Kidder_at_Superman_premiere.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0, cut and cut out"
+  },
+  {
+   "file": "1978-superman-premiere-4x-reeve.jpg",
+   "credit": "Christopher Reeve at the Superman premiere, 18 December 1978, by Larry Armstrong, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_and_Margot_Kidder_at_Superman_premiere.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0, and cut"
+  },
+  {
+   "file": "1993-white-house-staff-mess-reeve-laughing-with-clinton.jpg",
+   "credit": "Christopher Reeve with President Bill Clinton in the White House Staff Mess, 14 April 1993, White House photograph, public domain (Wikimedia Commons)"
+  },
+  {
+   "file": "1993-white-house-staff-mess-reeve-laughing-right-part.jpg",
+   "credit": "Christopher Reeve in the White House Staff Mess, 14 April 1993, White House photograph, public domain (Wikimedia Commons); cut"
+  },
+  {
+   "file": "1996-robin-williams-washington.jpg",
+   "credit": "Robin Williams, Washington, 8 May 1996, by John Mathew Smith, www.celebrity-photos.com, CC BY-SA 2.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2001-washington-reeve-portrait.jpg",
+   "credit": "Christopher Reeve, Washington, 2001, photo by John Mathew Smith, CC BY-SA 2.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "1994-sketch-leaving-rehabilitation-hospital-4x.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "person": "Christopher Reeve",
+   "reference": "1993-white-house-staff-mess-reeve-laughing-with-clinton.jpg",
+   "prompt": "A tall man walks away outdoors, seen through a huge open doorway, while a man in a wheelchair stays inside. The open doorway fills most of the picture, framed by a thin black line; the narrow wall around it is white paper. Beyond the doorway, outdoors, a white sky over one flat red ground. In the lower left foreground, inside, a man sits in one manual wheelchair, a solid black silhouette, his round head and both shoulders above the chair's back, the back of his head toward us, looking straight ahead at the doorway. Outdoors on the red ground, seen from behind and whole from head to feet, mid-stride, two arms at his sides, his head facing straight ahead, away from us. He is lean, broad-shouldered, nearly as tall as the doorway, about 40, thick loose wavy hair falling over his collar, in a dark suit. Only one wheelchair in the picture. The doorway is an empty opening with no door leaf. No grey anywhere.",
+   "review": {
+    "critic_saw": "A black-silhouette man in a wheelchair, seen from behind, watching a curly-haired man in a suit walk away through a white doorway on a red floor; a viewer would call it a man in a wheelchair watching a walking man leave.",
+    "accepted": true,
+    "prompt_passes": [
+     "From inside a hospital lobby, a man in a wheelchair watches through a glass wall as a tall man walks away outside: in front, a man in a wheelchair seen from behind; then a wide glass wall with plain open glass doors; outside, the tall man seen from behind and whole, walking away; the ground outside one flat red field, the sky white paper. Daylight, no signs, no letters.",
+     "Pass 1, and: the walking man very tall and broad-shouldered, about 41, thick wavy brown hair over his collar, a round head, in a plain dark jacket and trousers, taller than the door frame; the man in the wheelchair a plain black shape in an ordinary 1990s wheelchair with two big wheels; 1994 plain clothes, no phones.",
+     "A fresh critic's rewrite against the whole story, then simplified over tries 2 to 5 to the prompt above (the camera inside, one huge open doorway, one wheelchair, white walls) after each try's faults."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "A tall man in a dark suit walks out through a white doorway onto red ground while a man in a wheelchair stays inside at the lower left, both seen from behind.",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a red band also runs over the doorway and the inside floor is the same red as the ground outside.",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "The walker is tall and lean in a dark suit with loose curls over the collar, like the reference; the curls are tighter.",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "Flat red, white and black print, a soft pink edge and a light shadow under the chair.",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "The walker one head, two arms, two legs; the seated man one head over the chair; no face, no letters.",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough: the huge open doorway, one wheelchair at lower left, the walker whole and mid-stride; a red band over the doorway, the walker about 70 percent of the doorway's height, a soft edge fade.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Walker one head, two arms, two hands, two legs, two shoes; the seated man one head; no face, no letters; the wheelchair a little messy.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "The man who walks out while a paralysed patient stays is the moment of 'each time he left, he said these words', and the door sets up the story's door.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Seen from behind and whole, no face; loose curls over the collar, a round head, tall and upright in a dark suit, like the 1993 photo.",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "1981-williamstown-the-greeks-reeve-4x.jpg",
+   "credit": "Christopher Reeve in The Greeks, Williamstown, 18 July 1981, by ruthdaniel3444 (Flickr), CC BY 2.0; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1995-sketch-horse-refuses-jump-4x.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "person": "Christopher Reeve",
+   "reference": "1993-white-house-staff-mess-reeve-laughing-with-clinton.jpg",
+   "prompt": "A horse stops dead in front of a fence and throws its rider headfirst over its head. Side view, whole. On the right, one wooden fence of two rails and two posts. On the left, one horse faces the fence and has stopped hard just before it: its front legs braced forward and stiff, its hind legs bent low, its head and neck pulled down close to the ground in front of the fence. The rider has been thrown out of the saddle: he is in mid-air above the horse's lowered head, diving down headfirst toward the ground in front of the fence, both arms reaching down, the round top of his helmet toward the ground so no face shows, his long legs flung up behind him over the horse's neck. He is very tall, lean, long-limbed, about 42, in a riding jacket, a round riding helmet and tall boots. One flat red ground; the sky is white paper.",
+   "review": {
+    "critic_saw": "A black silhouette of a rider tumbling headfirst over a horse's head, legs up in the air, beside a fence; a viewer would call it a rider thrown from a horse at a jump.",
+    "accepted": true,
+    "best_of_tries": 6,
+    "prompt_passes": [
+     "A horse stops dead before a wooden fence and its rider flies forward over its head, seen from the side and whole: a horse with all four legs braced, its head down low before a plain wooden rail fence; above its neck the rider in the air, falling headfirst toward the ground beyond the fence. One flat red ground, the sky white paper. One horse, one rider, one fence.",
+     "Pass 1, and: the rider a very tall broad-shouldered man of 42 in a riding jacket, white breeches, tall black boots and a round riding helmet, his face turned down and hidden by the helmet and his arm; 1995 cross-country riding clothes.",
+     "A fresh critic's rewrite against the whole story, then the prompt above for try 2; tries 3 to 6 changed the pose and the view after each try's faults, and none scored higher."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "A horse stopped at a rail fence and a rider in a helmet going headfirst over its neck, legs in the air.",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the horse's head is hidden behind the rider and the fence has three rails.",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "The helmet hides the hair; the rider is long-legged, as the reference.",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "White sky, red ground, black shapes, ragged edges at the arms.",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "One rider with one head; his arms tangle with the horse's neck and his second leg is hard to find; no face, no letters.",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Close enough: the horse stopped before the fence and the rider diving headfirst; the horse's head and neck are not visible, the fence has three rails and an extra rail runs behind.",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The horse's head melts into the rider, the rider's arms cross in a tangle and his second leg cannot be found, ragged edges and a grey patch.",
+      "passed": false,
+      "score": 4
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A horse stopped dead at a post-and-rail fence with a rider thrown upside down over its neck: the very moment 'his horse stopped, and he flew over its head', weak in drawing.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "The rider is in side view, upside down; the head is a bare black ball and the limbs read as garbled, so hair, head and build cannot be matched; no face.",
+      "passed": false,
+      "score": 4
+     }
+    ]
+   }
+  },
+  {
+   "file": "1995-sketch-wheeling-into-other-rooms-4x.png",
+   "drawn": true,
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "person": "Christopher Reeve",
+   "reference": "2001-washington-reeve-portrait.jpg",
+   "prompt": "A man in a high-backed wheelchair rolls through a doorway into another patient's room. Seen from behind, whole, in the lower middle: he sits upright in a large power wheelchair with a tall back and a headrest, two big rear wheels and two small front wheels, rolling in through the open doorway, his head facing straight ahead, away from us, toward the room. Beyond the doorway, small, another patient sits in a wheelchair beside a white bed, seen from behind, head facing the far wall. The man is lean and broad-shouldered, about 43, short wavy hair over his ears, his head between two headrest pads, one thin breathing tube curving from his neck down the chair's back. Every person is a plain solid black silhouette: black hair, no skin showing, no brown and no grey anywhere. A flat red floor runs from the corridor into the room; the walls are white paper.",
+   "review": {
+    "critic_saw": "A wheelchair user seen from behind in black silhouette, rolling down a red-and-white corridor toward a doorway, a second wheelchair user beyond it next to a hospital bed; a viewer would call it a wheelchair user going into hospital rooms.",
+    "accepted": true,
+    "best_of_tries": 6,
+    "prompt_passes": [
+     "A man in a wheelchair rolls through an open doorway into another patient's room, while two guards stay behind in the corridor: seen from behind, the man in a large wheelchair with a high headrest; beyond the doorway, small, a hospital bed with a patient sitting up; in the corridor two big men in dark suits, their backs to us. The floor one flat red field, the walls white.",
+     "Pass 1, and: the man very broad-shouldered, about 43, short brown hair, a round head pressed against the headrest, a thin breathing tube from his neck to the chair; each guard a plain black shape; 1995 a plain power wheelchair, no screens, no signs.",
+     "A fresh critic's rewrite against the whole story (the guards taken out, one wheelchair, the headrest pads and the tube), then the prompt above for try 2; tries 3 to 6 changed the wheels, the walls and the bed after each try's faults, and none scored higher."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "A man in a wheelchair seen from behind rolls through a doorway on a red floor toward a room where another patient sits in a wheelchair beside a white bed.",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: a manual chair with push rims, no headrest pads, a red ceiling and a red bar over the door.",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "Broad shoulders, short curly hair over the ears, a dark jacket, as the references; the hair is curlier.",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "White walls, black people, red floor; red also on the ceiling and grey tones on the chairs.",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "The man one head, two hands on the rims; the other patient one head; no face, no letters.",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The high-backed chair with a headrest and pads is a plain manual chair with push rims, the breathing tube is missing, a red ceiling and a red bar added; the man, the doorway, the other patient and the red floor are there.",
+      "passed": false,
+      "score": 5
+     },
+     {
+      "pass": "real",
+      "critic_saw": "The front man one head, two shoulders, two hands at the rims; the other patient one head, one arm; no face, no letters; doubled rim lines.",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A man in a wheelchair rolling through a doorway into a room with a bed and a second patient: 'wheeling his chair into other patients' rooms' almost word for word, and the story's door.",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "Curly hair, broad shoulders and a dark jacket match the references; seen from behind, no face edge; legs blend into the chair.",
+      "passed": true,
+      "score": 7
+     }
+    ]
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "context": "The video's first seconds: his own words over his photo, before anything is said about them.",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2001-washington-reeve-portrait-top-cut.jpg",
+    "face": {
+     "x": 0.21,
+     "y": 0.095,
+     "w": 0.5,
+     "h": 0.55
+    },
+    "words": "And now I'm on the other side of the door. And I have to stay in the room and be the one with the problem."
+   },
+   "animations": [
+    {
+     "words": "\"And now I'm on the other side of the door.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "\"And I have to stay in the room and be the one with the problem.\"",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "context": "The words were just heard; now who said them, when, to whom, and the role he was known for.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "then",
+      "kind": "photo",
+      "src": "resource:1978-superman-reeve-publicity.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "face",
+        "x": 0.46,
+        "y": 0.15,
+        "w": 0.14,
+        "h": 0.12
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Christopher Reeve"
+     },
+     {
+      "id": "said",
+      "text": "Time magazine, 1996",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Christopher Reeve said these words to Time magazine in nineteen ninety-six.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "then"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "text",
+       "targets": [
+        "said"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "He meant the door of a hospital room.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "To understand it, we go back to nineteen seventy-eight, when he first played Superman.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-the-door",
+   "title": "The door",
+   "context": "The bridge named the door as a hospital room's and sent us back to his Superman years; now the visits behind that door.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2022-cinematheque-francaise-superman-costume.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1986-superman-iv-filming-m25-motorway-b-4x-reeve.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1983-reagan-picnic-reeve-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "suit",
+      "x": 0.25,
+      "y": 0.1,
+      "w": 0.4,
+      "h": 0.3
+     },
+     {
+      "id": "reeve",
+      "x": 0.33,
+      "y": 0.1,
+      "w": 0.42,
+      "h": 0.28,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In those years, he visited dying children at a cancer hospital in New York.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "suit"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "He would close the door behind him and go back to his own life.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "But he admitted that closing their door gave him a secret sigh of relief.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "reeve"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-the-fall",
+   "title": "The fall",
+   "context": "He walked out of sick children's rooms relieved; now the same relief in a hospital for paralysed people, and the fall that put him on the other side.",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "film",
+      "src": "resource:1993-white-house-staff-mess-reeve-laughing-right-part.jpg",
+      "year": 1994,
+      "focus": {
+       "x": 0.1,
+       "y": 0.18,
+       "w": 0.4,
+       "h": 0.28
+      }
+     },
+     {
+      "id": "visit",
+      "src": "resource:1994-sketch-leaving-rehabilitation-hospital-4x.png",
+      "year": 1994,
+      "focus": {
+       "x": 0.45,
+       "y": 0.42,
+       "w": 0.45,
+       "h": 0.2
+      }
+     },
+     {
+      "id": "jump",
+      "src": "resource:1981-williamstown-the-greeks-reeve-4x.jpg",
+      "year": 1995,
+      "focus": {
+       "x": 0.4,
+       "y": 0.14,
+       "w": 0.32,
+       "h": 0.28
+      },
+      "focus_next": {
+       "x": 0.37,
+       "y": 0.12,
+       "w": 0.36,
+       "h": 0.3
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-four, that same relief came back.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "film"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "To play a paralysed policeman in a film, he visited a rehabilitation hospital.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "visit"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "Each time he left, he said these words.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "visit"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "\"Thank God that's not me.\"",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Six days after the film aired in nineteen ninety-five, he rode a horse in Virginia.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jump"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "At the third jump, his horse stopped, and he flew over its head.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "jump"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "He landed on his head and broke two bones in his neck.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "jump"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "He was paralysed.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-still-you",
+   "title": "Still you",
+   "context": "He was paralysed and in the room himself; now the first days in intensive care, what his wife told him, and what he did in the hospital's other rooms.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "icu",
+      "kind": "photo",
+      "src": "resource:2003-mit-stem-cell-conference-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "face",
+        "x": 0.35,
+        "y": 0.08,
+        "w": 0.55,
+        "h": 0.36
+       }
+      ]
+     },
+     {
+      "id": "rooms",
+      "kind": "photo",
+      "src": "resource:1995-sketch-wheeling-into-other-rooms-4x.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "chair",
+        "x": 0.3,
+        "y": 0.42,
+        "w": 0.45,
+        "h": 0.28
+       },
+       {
+        "id": "other",
+        "x": 0.6,
+        "y": 0.45,
+        "w": 0.3,
+        "h": 0.2
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In intensive care, he told his wife, Dana, that living might not be worth it.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "icu"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Dana answered.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "\"But you're still you, and I love you.\"",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In a rehabilitation hospital in New Jersey, he wheeled his chair into other patients' rooms.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rooms"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "chair"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "He told Time magazine these words.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "\"We realized we were no different from one another.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "other"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-chile",
+   "title": "Seventy-seven actors",
+   "context": "In the hospital he found he was no different from the others; now an earlier time, before the fall, when he stood up for other people too.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1987-chile-ismael-duran-playing-for-reeve-4x.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1984-pinochet-la-nacion.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2007-ariel-dorfman-robin-kirk.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:1987-chile-ismael-duran-playing-for-reeve-4x.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "reeve",
+      "x": 0.03,
+      "y": 0.0,
+      "w": 0.2,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "actors",
+      "x": 0.55,
+      "y": 0.08,
+      "w": 0.3,
+      "h": 0.5
+     },
+     {
+      "id": "pinochet",
+      "x": 0.43,
+      "y": 0.22,
+      "w": 0.35,
+      "h": 0.27,
+      "person": true
+     },
+     {
+      "id": "dorfman",
+      "x": 0.33,
+      "y": 0.04,
+      "w": 0.15,
+      "h": 0.15,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Going to people in trouble was not new to him.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "actors"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-seven, Chile's dictator was Augusto Pinochet.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "pinochet"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "A letter told seventy-seven actors to leave within a month, or be killed.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "They suspected the government's intelligence agency, but could not prove it.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "The writer Ariel Dorfman phoned Reeve and asked for his help.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "dorfman"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "On the day of the deadline, Reeve stood with the actors at their rally.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "reeve"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "By eleven that night, nobody had come to kill them.",
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Back home, he heard that the threat had been called off.",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08-death",
+   "title": "The goal he missed",
+   "context": "He had stood up for others all his life; now his own hope after the fall, and his death.",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2003-mit-stem-cell-conference.jpg",
+    "face": {
+     "x": 0.57,
+     "y": 0.1,
+     "w": 0.24,
+     "h": 0.37
+    },
+    "name": "Christopher Reeve",
+    "died": 2004
+   },
+   "animations": [
+    {
+     "words": "After the fall, he hoped to stand up on his fiftieth birthday. He missed that goal. In October two thousand four, his heart stopped after an antibiotic, and he died.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08b-why",
+   "title": "Why he said it",
+   "context": "The whole story is told, his death too; now the narrator says what it had to do with the words of the opening.",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "left",
+      "src": "resource:1983-reagan-picnic-reeve-tall.jpg",
+      "year": 1995
+     },
+     {
+      "id": "why",
+      "src": "resource:1993-white-house-staff-mess-reeve-laughing-right-part.jpg",
+      "year": 1996
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Until nineteen ninety-five, he was the visitor who could walk out.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "left"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This is why, in nineteen ninety-six, he spoke of being on the other side of that door.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "why"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08c-words-again",
+   "title": "The words again",
+   "context": "The narrator just said why he spoke of the other side of the door; the words come back once on the opening's photo, silent and still.",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2001-washington-reeve-portrait-top-cut.jpg",
+    "face": {
+     "x": 0.21,
+     "y": 0.095,
+     "w": 0.5,
+     "h": 0.55
+    },
+    "words": "And now I'm on the other side of the door. And I have to stay in the room and be the one with the problem.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "context": "His reason was just told; a last new photo of him, a pause, then one question to the viewer.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1978-superman-premiere-4x-reeve.jpg",
+    "cutout": {
+     "src": "resource:1978-superman-premiere-4x-reeve-cutout.png"
+    },
+    "face": {
+     "x": 0.25,
+     "y": 0.16,
+     "w": 0.55,
+     "h": 0.4
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Have you ever felt relieved to walk out of a hospital?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
