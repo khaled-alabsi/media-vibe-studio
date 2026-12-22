@@ -6,19 +6,23 @@ video's own font and laid over the picture with `overlay`, which every build has
 
 from __future__ import annotations
 
+import re
 import subprocess
 import textwrap
 from pathlib import Path
 
+import arabic_reshaper
+import bidi
 from PIL import Image, ImageDraw, ImageFont
 
 import config
 from models import output_kind
 from models import video_format
 from services import video_format_service
-from utils import srt_utils
 
 FONT_FILE = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "fonts" / "Inter-SemiBold.ttf"  # the video's font
+ARABIC_FONT_FILE = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "fonts" / "Amiri-Bold.ttf"  # Inter has no Arabic letters; Amiri holds every joined letter form
+ARABIC_LETTER_PATTERN = re.compile("[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]")   # Arabic, Arabic Supplement and the two presentation-form blocks
 TEXT_HEIGHT_SHARE = 0.037                                     # 40 px text on a 1080 px picture, readable on a phone
 WIDE_LINE_CHARS = 80                                          # a wide video's caption line: about 1470 of its 1920 px at 40 px
 BOTTOM_MARGIN_SHARE = 0.05                                    # the band sits 5% of the height above the bottom edge
@@ -29,6 +33,25 @@ WORST_CASE_LINE = "ÅgjpqyÉ|"                                  # the font's hig
 BAND_COLOR = (15, 23, 42, 200)                                # the theme background, mostly opaque
 TEXT_COLOR = (241, 245, 249, 255)                             # near white
 FFMPEG_TIMEOUT_S = 600                                        # building the overlay of a two-minute video takes seconds
+
+
+def find_font_file(text: str) -> Path:
+    """Give me the font file that draws `text`: the Arabic font when it holds an Arabic letter, else the video's own font."""
+
+    if ARABIC_LETTER_PATTERN.search(text):
+        return ARABIC_FONT_FILE
+
+    return FONT_FILE
+
+
+def build_drawable_line(line: str) -> str:
+    """Give me `line` as it must be drawn left to right: an Arabic line has its letters joined and is put in reading order
+    (a right-to-left line, its Latin words and numbers kept as they are written); any other line is left as it is."""
+
+    if not ARABIC_LETTER_PATTERN.search(line):
+        return line
+
+    return bidi.get_display(arabic_reshaper.reshape(line), base_dir="R")
 
 
 def _measure_band(lines: list[str],
@@ -57,16 +80,16 @@ def _draw_cue(text: str,
     from the height's shares; a tall one is given its text size in pixels, the row its band starts at, under the
     scene, and the side band (`side_px`) no letter may enter: a line too wide for it wraps shorter."""
 
-    font = ImageFont.truetype(str(FONT_FILE), size=text_px or round(height * TEXT_HEIGHT_SHARE))
+    font = ImageFont.truetype(str(find_font_file(text=text)), size=text_px or round(height * TEXT_HEIGHT_SHARE))
     picture = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(picture)
-    lines = textwrap.wrap(text, width=line_chars)
+    lines = [build_drawable_line(line=line) for line in textwrap.wrap(text, width=line_chars)]
     # a phone's player cuts about 100 px off each side of a Short (constitution rule 8): a 50-letter line of wide
     # letters started at x 115
     while side_px and line_chars > 1 and \
             max(draw.textlength(line, font=font) for line in lines) > width - 2 * side_px:
         line_chars -= 1
-        lines = textwrap.wrap(text, width=line_chars)
+        lines = [build_drawable_line(line=line) for line in textwrap.wrap(text, width=line_chars)]
     boxes, line_height, band_width, band_height = _measure_band(lines, font, draw)
     # a tall video's band hangs from under the scene: anchored above the feeds' bottom margin, a four-line cue grew up
     # into the scene and covered a chart's last rows

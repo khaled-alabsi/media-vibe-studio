@@ -3,6 +3,14 @@
 @font-face { font-family: "Inter"; font-weight: 600; src: url("../../assets/downloaded/fonts/Inter-SemiBold.ttf"); }
 @font-face { font-family: "Inter"; font-weight: 700; src: url("../../assets/downloaded/fonts/Inter-Bold.ttf"); }
 @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+/* Inter has no Arabic letters: the same family takes them from Amiri, so an Arabic video's words are drawn in it and the
+   Latin letters stay Inter. The ranges are Arabic, Arabic Supplement, and the two Arabic presentation forms. */
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../../assets/downloaded/fonts/Amiri-Regular.ttf");
+             unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../../assets/downloaded/fonts/Amiri-Bold.ttf");
+             unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Inter"; font-weight: 700; src: url("../../assets/downloaded/fonts/Amiri-Bold.ttf");
+             unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 
 html, body {
   margin: 0;

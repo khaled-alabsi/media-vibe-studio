@@ -21,6 +21,11 @@ CairoSVG==2.7.1
 # each drawn piece's shapes are read to drop the backdrop disc before the piece is placed in a scene
 svgelements==1.9.6
 
+# an Arabic video's subtitles are drawn by Pillow, which has no Arabic shaping here: the letters take their joined forms
+# (arabic-reshaper, MIT) and the line is put in reading order (python-bidi, LGPL) before they are drawn
+arabic-reshaper==3.1.0
+python-bidi==0.6.12
+
 # web templates: each template's contract file states its data as a JSON Schema, checked before a render
 jsonschema==4.26.0
 # a model answer whose JSON breaks on one bracket is repaired before it is read (structured_chain_runner.py); the

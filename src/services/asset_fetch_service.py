@@ -98,6 +98,14 @@ ASSET_FILES = (
     AssetFileSpec("fonts/Bungee-Regular.ttf",
                   "https://github.com/google/fonts/raw/main/ofl/bungee/Bungee-Regular.ttf",
                   "c4f5361ce120af3e6b9156d0bf379fa19cda2ea0cd18ac01fd99596c6bf66e3f"),
+    # the letters of an Arabic video's subtitles and on-screen words (Inter has none): Amiri (OFL-1.1, The Amiri Project
+    # Authors), which holds every joined letter form the subtitle pictures are drawn with
+    AssetFileSpec("fonts/Amiri-Regular.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Regular.ttf",
+                  "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7"),
+    AssetFileSpec("fonts/Amiri-Bold.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Bold.ttf",
+                  "cfccb794268e7d573d857e6d6a67f89cf8a053e8ffd85dfa0c8ec1bb36fc4827"),
     # the map's rivers: Natural Earth 1:10m (public domain), the world's large rivers and Europe's smaller ones, 10 MB
     AssetFileSpec("geo/ne_10m_rivers_lake_centerlines.geojson",
                   f"{NATURAL_EARTH}/ne_10m_rivers_lake_centerlines.geojson",
