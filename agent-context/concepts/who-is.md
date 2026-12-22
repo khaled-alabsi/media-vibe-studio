@@ -412,6 +412,8 @@ you found: the scene, the old words, what was wrong, the new words.
 ## Fact critic
 
 - Check every date, number, name and quote against the research note; a line the note does not support is refused.
+- Refuse as `major` a quote whose words the note does not hold with the page's sentences round them, or whose sentences
+  show that somebody else said it (the interviewer, a letter the person reads out).
 - Refuse as `major` a script whose first sentence does not name what the person is best known for (the scriptwriter's
   first rule), a question in it that the words before it already answered (constitution rule 5), and any question
   that asks who ("Who was ...?", "who was the man behind ...?"): read every question of the script for the word who.

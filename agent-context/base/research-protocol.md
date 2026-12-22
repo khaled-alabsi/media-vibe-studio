@@ -150,6 +150,12 @@ A refused query is no search: never count that site as searched until one of the
 
 - Trust the subject's own words and documents most, then large newspapers and national biographies, then
   encyclopedias. A fan site, a forum or a page of quotes without sources is never a source.
+- Take a quotation from the page's own text only. A web tool that returns a summary of a page changes words and speakers,
+  so get the text itself with a command and find the words in it: `curl -sL -A "Mozilla/5.0" "<address>" | sed
+  's/<[^>]*>/ /g' | grep -i -B3 -A3 "<some of the words>"`. Read the sentences round them for who says it and to whom, and
+  write those sentences into the research beside the quotation. ❌ "She said: take the rejection and go on", for a line of
+  a letter somebody wrote to her. When the page does not open this way, take the quotation from another page that holds
+  it, or leave it out.
 - Take a fact that only one source holds as reported: "The Guardian reported that ...".
 - Write each source's date beside the fact. When two sources disagree (a year, an age), search for a third, and say
   which one you followed and why.
