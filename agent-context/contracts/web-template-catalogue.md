@@ -2269,7 +2269,7 @@ Ids:
 
 Actions:
 - `show` (targets: one frame id): the ruler runs under the needle to the named frame's year while the numerals count to it, the band turns into the colour of the new photo's top edge, and the photo pushes the one before out to the left. Put it on the word that starts the event. The first frame's photo is on from the scene's start; a `show` on it brings in its year's numerals at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)
-- `caption` (targets: one frame id): the named frame's white tab slides in over the lower part of its photo with its place or name; it leaves as the next photo pushes in. Put it on the word that names the place or the person
+- `caption` (targets: one frame id): the named frame's white tab slides in over the lower part of its photo with its place or name, or right under the band when a face stands in the lower place; it leaves as the next photo pushes in. Put it on the word that names the place or the person
 - `focus` (targets: one frame id): the camera moves in on the named frame's `focus` box and rests there until the next photo pushes in; a second `focus` on the same frame moves it on to the frame's `focus_next` box; it comes as close as the photo stays sharp, never past 1.25 screen pixels per photo pixel. Put it on the word that names that part, when the voice stays on one photo for more than about 6 seconds. The page refuses a photo too small to come closer (give the event a larger photo, or a second photo of the event with its own `show`) and a box too tall to come closer (give a smaller box, about 0.3 of the photo's height at most)
 
 ```json

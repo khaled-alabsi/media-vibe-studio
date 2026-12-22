@@ -135,7 +135,11 @@ function sayDive(data) {
   return isOfExample && data.name && data.name !== EXAMPLE_PLACE ? {pictures: `The pictures from space still show ${EXAMPLE_PLACE}: put in pictures of ${data.name}`} : {};
 }
 
-const SAYERS = {place_dive: sayDive, hardware_stack: sayFullBlocks, pc_build: sayFullBlocks, laptop_xray: sayLaptop, sankey: sayFlow, funnel: sayFunnel, gauge: sayGauge, scatter: sayScatter,
+// ---- a card between two parts ----
+
+const sayChapter = (data) => (String(data.title ?? "").trim() === "" ? {title: "The card has no title yet"} : {});
+
+const SAYERS = {chapter: sayChapter, place_dive: sayDive, hardware_stack: sayFullBlocks, pc_build: sayFullBlocks, laptop_xray: sayLaptop, sankey: sayFlow, funnel: sayFunnel, gauge: sayGauge, scatter: sayScatter,
                 function_plot: sayPlot};
 
 // Give me what the content of a scene says that cannot be, by the path of its box: {"parts.0.place.0.gb": "RTX 3060 holds 12 GB, and this makes 30 GB"}.

@@ -29,7 +29,7 @@ function readSaid(entry, data, animation) {
   for (const event of animation?.events || []) {
     const speaks = entry.actions[event.action]?.speaks;
     const item = speaks && listFields(entry).map(([listKey]) => byId(data?.[listKey]).get(event.targets?.[0])).find(Boolean);
-    if (item && item.kind !== speaks.silent_kind) {
+    if (item && (speaks.silent_kind === undefined || item.kind !== speaks.silent_kind)) {
       return {id: item.id, text: String(item[speaks.words] ?? "").trim()};
     }
   }

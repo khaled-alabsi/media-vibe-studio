@@ -299,10 +299,21 @@ function dropReferences(data, listKey, goneId) {
   return without;
 }
 
-// Give me the data without the list item at the path ("centre.children.0"), or null when the path names no item of a list.
-// `schema` is the tool's content schema, which says what follows the removed item.
+// May the text at the path be left out: words with a place of their own (a chapter's line under its title) that the content does not need?
+function isOptionalText(data, partList, schema) {
+  const [key] = partList;
+  const field = schema?.properties?.[key];
+  return partList.length === 1 && typeof data?.[key] === "string" && isRecord(field) && !Array.isArray(field.enum) && !Array.isArray(field.prefix_choices) && !field.pattern && !field.choose_from
+    && !(schema.required || []).includes(key) && !pickFieldsForValue(schema, data).requiredKeySet.has(key);
+}
+
+// Give me the data without the list item at the path ("centre.children.0"), or without a text of its own place that may be left out; null when the
+// path names neither. `schema` is the tool's content schema, which says what follows the removed item.
 export function removeFieldItem(data, path, schema) {
   const partList = splitPath(path);
+  if (isOptionalText(data, partList, schema)) {
+    return Object.fromEntries(Object.entries(data).filter(([key]) => key !== partList[0]));
+  }
   const place = partList[partList.length - 1];
   const list = readFieldValue(data, partList.slice(0, -1).join("."));
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path)) {

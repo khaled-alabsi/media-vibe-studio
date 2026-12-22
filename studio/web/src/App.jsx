@@ -842,7 +842,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        onRemove: removedFieldData ? () => {
          markUndo(`Removed ${fieldName}`);
          setPickedField(null);
-         changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData));
+         changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData, {isRemoval: true}));
        } : null,
        onType: () => {                  // a letter typed on the picture: the item's box takes it, in place of its words
          const panel = document.querySelector(".panel-details");

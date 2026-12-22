@@ -896,7 +896,7 @@ same change that builds it, and each one names the test that covers it. The page
   the project's, chosen from cards that each show the scene in that look; "Same as the project" is the first card and
   "Use this look for all scenes" makes the project's look the scene's for every scene. The project has one accent
   colour (the colour of what matters in the drawing) to change: a colour box and "Back to the look's own accent". It
-  shows in the live view, the small pictures and the Fast preview; the Full video and the export keep the look's own accent.
+  shows in the live view, the small pictures, the Fast preview and the Full video.
   This is the video's look in the live view; the studio's own colours are the theme below.
 - **Involved components:** `web/src/LookCards.jsx`, `web/src/SceneDetails.jsx` (Look section), `server/scene_preview_service.py`
   (`_build_style`, `list_style_colours`), `server/preview_video_service.py` (the Fast preview's look).

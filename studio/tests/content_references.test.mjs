@@ -51,17 +51,13 @@ test("removing a place takes it out of the actions and removes the routes that s
   const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
   const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, places: MAP_DATA.places.filter((place) => place.id !== "nyc")});
   assert.deepEqual(changed.data.routes.map((route) => route.id), ["short"]);
-  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "par"]);
-  assert.deepEqual(changed.animations[1].events, []);
-  assert.deepEqual(changed.animations[2].events[0].targets, ["short"]);
+  assert.deepEqual(changed.animations.map((animation) => animation.events[0].targets), [["fra", "par"], ["short"]], "the animation that only drew the lost route goes too");
 });
 
 test("removing a route takes its action out and leaves the places", () => {
   const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
   const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, routes: [MAP_DATA.routes[1]]});
-  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "nyc", "par"]);
-  assert.deepEqual(changed.animations[1].events, []);
-  assert.deepEqual(changed.animations[2].events[0].targets, ["short"]);
+  assert.deepEqual(changed.animations.map((animation) => animation.events[0].targets), [["fra", "nyc", "par"], ["short"]], "the animation that only drew the lost route goes too");
 });
 
 test("removing a branch of the mind map takes it and its smaller branches out of every action", () => {

@@ -158,7 +158,7 @@ test("a phone taken away leaves the actions and takes its marks along defect", (
   assert.ok(phone);
   assert.deepEqual(changed.data.marks.map((mark) => mark.id), ["score"]);
   assert.deepEqual(changed.animations[0].events.map((event) => event.targets), [["cabinet"], ["desktop"]]);
-  assert.deepEqual(changed.animations.at(-1).events, [], "a pause of the phone alone would pause every recording");
+  assert.equal(changed.animations.length, scene.animations.length - 1, "a pause of the phone alone would pause every recording, so its animation goes");
   assert.ok(!model.listActionTargetIds(cabinet, "show", changed.data).includes("phone"), "no button for a part that is not there");
   assert.ok(model.listActionTargetIds(cabinet, "show", scene.data).includes("phone"));
 });
@@ -188,7 +188,7 @@ test("the note names the actions a change took away defect", () => {
   const cycle = readEntry("cycle");
   const walk = makeExampleScene(cycle);
   const shorter = model.changeSceneContent(cycle, walk, {...walk.data, stages: walk.data.stages.slice(1)});
-  assert.equal(say(walk, shorter, cycle), "Also gone: \"Put the marker on a stage\" in animation 2. Animation 2 now does nothing");
+  assert.equal(say(walk, shorter, cycle), "Animation 2 went too, since it showed nothing else");
   assert.equal(say(walk, walk, cycle), "");
   const swapped = {...walk, animations: [walk.animations[1], walk.animations[0], walk.animations[2]]};
   assert.equal(say(walk, swapped, cycle), "", "an animation moved loses nothing");

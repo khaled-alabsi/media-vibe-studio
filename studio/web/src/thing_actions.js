@@ -79,7 +79,8 @@ function takesOneThing(entry, actionName, data) {
   const action = entry.actions[actionName];
   const {need, isAnything} = describeTargetRule(entry, actionName, data);
   const isTyped = need === "values" && findTargetNumberRule(entry, actionName, data) === null;
-  return need !== "none" && !isTyped && !isAnything && listTargetSlots(entry, actionName, data).length === 0
+  const isUnnamed = isAnything && listFixedTargets(entry, actionName).length === 0;      // "anything" with names of its own (a chapter's line) takes those
+  return need !== "none" && !isTyped && !isUnnamed &&listTargetSlots(entry, actionName, data).length === 0
     && !/\bthen\b/.test(String(action.targets || "")) && !(action.min_targets > 1) && action.path_through === undefined;
 }
 

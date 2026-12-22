@@ -22,7 +22,7 @@
   .rd-bust { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
   .rd-name {
     position: absolute; left: -8px; bottom: -8px; padding: 8px 14px; font: 28px "Press Start 2P", monospace; text-transform: uppercase;
-    color: #fff; background: var(--who-colour); border: 6px solid #000;
+    color: #fff; background: var(--who-colour); border: 6px solid #000; white-space: nowrap;
   }
   .rd-box {
     position: absolute; box-sizing: border-box; padding: 34px 40px; border: 8px solid #000; box-shadow: 10px 10px 0 #000; background: #0b1220;
@@ -64,6 +64,8 @@
   const BOX_BOTTOM_MARGIN_PX = 70;
   const BADGE_TITLE_PX = 28;               // a badge's title, as large as the stylesheet's
   const BADGE_TITLE_MIN_PX = 16;
+  const NAME_PX = 28;                      // a person's name on its tag, as large as the stylesheet's
+  const NAME_MIN_PX = 20;
   const TYPE_SHARE = 0.75;                // the words are all typed when this share of the spoken time has passed
   const MOUTH_FLAP_SECONDS = 0.16;
   const PERSON_COLOURS = ["secondary", "primary"];
@@ -131,6 +133,10 @@
       kit.registerText(`name:${character.id}`, name);
       kit.markField(element, `characters.${index}`, `characters.${index}.name`);
       stage.appendChild(element);
+      // a name too long for the frame at the full size gets smaller until it stands on one line in it
+      for (let size = NAME_PX; size > NAME_MIN_PX && name.offsetWidth > frameSize; size -= 1) {
+        name.style.fontSize = `${size - 1}px`;
+      }
       gsap.set(element, {opacity: 0, scale: 0.6, transformOrigin: "50% 100%"});
       people.set(character.id, {character, index, element, bust, colour, mouth: bust.querySelector(".mouth")});
     });
@@ -180,6 +186,11 @@
           current = typed;
         }
       }
+      // the box is marked with the line it types and the tab with its speaker, so a click on them picks that line or that person
+      const linePath = current ? `lines.${data.lines.indexOf(current.line)}` : null;
+      const speakerPath = current ? `characters.${current.person.index}` : null;
+      kit.markField(words, linePath, `${linePath}.text`);
+      kit.markField(tab, speakerPath, `${speakerPath}.name`);
       if (!current) {
         words.textContent = "";
         return;
