@@ -63,11 +63,12 @@ function HereMenu({name, here}) {
 // The picked thing changed to another of a list: who stands there, who says the bubble.
 function ChoiceMenu({choice}) {
   const chosen = choice.optionList.find((option) => option.value === choice.value);
+  const shownWords = choice.isColour ? `Colour${choice.value === "" ? "" : `: ${chosen?.label ?? choice.value}`}` : chosen?.label ?? String(choice.value);
   return (
     <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
       <Menu.Target>
         <Button size="compact-md" variant="default" aria-label={`${choice.title}: ${chosen?.label ?? choice.value}`} title={choice.title}
-                rightSection={<Icon name="choose" />}>{chosen?.label ?? String(choice.value)}</Button>
+                rightSection={<Icon name="choose" />}>{shownWords}</Button>
       </Menu.Target>
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
         <Menu.Label>{choice.title}</Menu.Label>

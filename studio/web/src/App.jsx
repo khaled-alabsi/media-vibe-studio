@@ -162,7 +162,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
-      const lost = /action/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
+      const lost = /action|taken out of/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
       setNotice({label: model.joinSentences([label, markedNote.current, lost])});
     }
     markedUndo.current = "";
@@ -862,7 +862,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // the last change with its Undo: in the Play row on a wide screen, where it covers no button; under the top bar on a phone
   const noticeLine = notice && !isAdding && (      // on a phone it would lie over the buttons of the add sheet
     <div className="undo-notice" role="status">
-      <Text size="sm">{model.joinSentences([notice.label])}</Text>
+      <Text size="sm" className="undo-notice-words" title={notice.label}>{model.joinSentences([notice.label])}</Text>
       {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
     </div>
   );

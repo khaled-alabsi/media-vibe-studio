@@ -378,7 +378,7 @@ export function findItemChoice(schema, data, path) {
   const offerColours = (colourPath, field) => {
     const value = readFieldValue(data, colourPath) ?? "";
     const isOwnColour = value !== "" && field.colour[value] === undefined;
-    return {path: colourPath, title: field.title, value, isNamed: true,
+    return {path: colourPath, title: field.title, value, isNamed: true, isColour: true,
             optionList: [{value: "", label: "As the tool draws it"}, ...Object.entries(field.colour).map(([name, label]) => ({value: name, label})),
                          ...(isOwnColour ? [{value, label: `My colour ${value}`}] : [])]};
   };

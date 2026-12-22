@@ -1198,7 +1198,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
             </div>
           )}
         </div>
-        {isExample && (
+        {isExample && (!fieldPick || isPhone) && (      /* the picked thing's bar takes its place */
           <div className="example-note">
             <span>Example: replace with your own</span>
             {boardAdd && boardAdd.onRemoveExample && (
