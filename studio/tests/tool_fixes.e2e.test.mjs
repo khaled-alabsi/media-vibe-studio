@@ -341,11 +341,11 @@ describe("the tool fixes", () => {
         await openTool(folder);
         const second = eventOf(2, 1);
         await second.getByRole("group", {name: "Targets"}).waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await second.getByRole("group", {name: "Targets"}).getByRole("button").allInnerTexts(), ["card", "subtitle"]);
+        assert.deepEqual(await second.getByRole("group", {name: "Targets"}).getByRole("button").allInnerTexts(), ["Card", "Subtitle"]);
         assert.equal(await second.getByRole("textbox", {name: "Targets, typed"}).count(), 0);
-        assert.equal(await second.getByRole("button", {name: "subtitle", exact: true}).getAttribute("aria-pressed"), "true");
+        assert.equal(await second.getByRole("button", {name: "Subtitle", exact: true}).getAttribute("aria-pressed"), "true");
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.includes("card"));
-        await second.getByRole("button", {name: "card", exact: true}).click();
+        await second.getByRole("button", {name: "Card", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, ["subtitle", "card"]);
         await shot("chapter");
       });

@@ -14,7 +14,7 @@ import {LookCards} from "./LookCards.jsx";
 import {ToolLooks} from "./ToolLooks.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
-import {sayAction} from "./menu_words.js";
+import {sayAction, sayPart} from "./menu_words.js";
 import {readKnownFaces} from "./photo_faces.js";
 import {useUndoMark} from "./undo_mark.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
@@ -113,12 +113,15 @@ function NoTargetLine({need, isRequired, isChosen, minTargets, count = 0, noneMe
   return need === "optional" ? <Text size="xs" c="dimmed">none chosen: {noneMeaning}</Text> : null;
 }
 
+// A target in words: the text of the content's part, a number as it is, or the name of a fixed part of the tool ("The grid that stays").
+const sayTarget = (id, choice) => (choice ? choice.label : /^[a-z]/.test(id) ? sayPart(id) : id);
+
 // What a target button shows: the part's text and kind when the content has them ("Sign in (button)", its id in the
 // tooltip), else the id or number.
 // An action whose targets are played in order (`place` is the button's number in that order, 0 while it is not chosen) shows the number
 // before the text ("1 Your laptop").
 function TargetButton({id, choice, isChosen, place = 0, onToggle}) {
-  const text = choice ? choice.label : id;
+  const text = sayTarget(id, choice);
   return (
     <Button size="compact-sm" variant={isChosen ? "filled" : "default"} aria-pressed={isChosen}
             title={choice ? choice.title : undefined} onClick={() => onToggle(id)}>{place > 0 ? `${place} ${text}` : text}</Button>
@@ -157,7 +160,7 @@ function SlotChoice({slot, kind, current, choiceList, positionList, placeLabels 
       value: part.id, label: partList.filter((other) => other.label === part.label).length > 1 ? `${part.label} (${part.id})` : part.label,
     }));
   } else if (kind === "names") {
-    optionList = slot.names.map((name) => ({value: name, label: name}));
+    optionList = slot.names.map((name) => ({value: name, label: sayPart(name)}));
   } else {
     optionList = positionList.map((position) => ({value: String(position), label: placeLabels[position] ?? String(position)}));
   }
@@ -434,7 +437,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     const oldSet = new Set((events[eventIndex].targets || []).map(String));
     const addedId = targets.map(String).find((id) => !oldSet.has(id));
     const takenId = [...oldSet].find((id) => !targets.map(String).includes(id));
-    const nameOf = (id) => (choiceById.get(id) || {label: id}).label;
+    const nameOf = (id) => sayTarget(id, choiceById.get(id));
     const actionWords = toActionOptions([events[eventIndex].action], entry)[0].label;
     markUndo(sayTargetChange({addedName: addedId === undefined ? undefined : nameOf(addedId),
                               takenName: takenId === undefined ? undefined : nameOf(takenId), actionWords, where}));

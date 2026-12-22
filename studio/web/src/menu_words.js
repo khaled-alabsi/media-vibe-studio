@@ -104,6 +104,19 @@ const sayWord = (word) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
+// the fixed parts of a tool that an action can name, where the code word alone does not say which part is meant
+const PART_WORDS = {
+  rocket_launch: "Rocket launch", booster_return: "Booster comes back", orbit_refuel: "Refuel in orbit", transfer_window: "When to fly to Mars", trip: "The trip to Mars", mars_landing: "Landing on Mars",
+  faint_grid: "The grid that stays", basis: "The two unit arrows", ghost: "The start shape, faint", eigen: "The arrows that keep their line", determinant: "The area (determinant)",
+  between: "The middle sign", stake: "The line at the bottom", marquee: "The sign on top", machine: "The machine", screen: "The screen", desktop: "The cabinet's screen", phone: "The phone",
+  x: "Across (x)", y: "Up (y)", z: "To you (z)", both: "Both ways", all: "All ways", diagonal: "The diagonal", anti: "The other diagonal", prev: "Previous (prev)",
+};
+
+// Give me the words of a fixed part an action names ("faint_grid"); a pair of axes ("xy") is said as it is.
+export function sayPart(name) {
+  return PART_WORDS[name] || (/^[xyz]{2}$/.test(name) ? name : sayWord(name));
+}
+
 // Give me the words of an action in a menu; `action` is the contract's entry, whose own words win.
 export function sayAction(toolName, actionName, action) {
   return action?.menu_title || TOOL_ACTION_WORDS[toolName]?.[actionName] || ACTION_WORDS[actionName] || sayWord(actionName);

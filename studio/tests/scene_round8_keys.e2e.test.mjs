@@ -372,11 +372,11 @@ describe("the round 8 tool fixes", () => {
         await openTool(folder);
         const hologram = eventOf(2, 1);
         await targetButtons(hologram).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await buttonTexts(hologram), ["rocket_launch", "booster_return", "orbit_refuel", "transfer_window", "trip", "mars_landing", "earth", "mars", "rocket"],
+        assert.deepEqual(await buttonTexts(hologram), ["Rocket launch", "Booster comes back", "Refuel in orbit", "When to fly to Mars", "The trip to Mars", "Landing on Mars", "Earth", "Mars", "Rocket"],
                          "the nine shows, no host");
         assert.equal(await typedBox(hologram).count(), 0, "no typed box");
         let saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "trip");
-        await hologram.getByRole("button", {name: "trip", exact: true}).click();
+        await hologram.getByRole("button", {name: "The trip to Mars", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, ["trip"], "one show: the second choice replaces the first");
 
         const raisedBy = hologram.getByLabel("Raised by of action 1 of animation 2", {exact: true});
@@ -393,7 +393,7 @@ describe("the round 8 tool fixes", () => {
 
         const move = eventOf(3, 1);
         const floatsTo = move.getByLabel("Floats to of action 1 of animation 3", {exact: true});
-        assert.deepEqual(await optionList(floatsTo), [["ada", "ada"], ["milo", "milo"], ["middle", "Between the two hosts"]]);
+        assert.deepEqual(await optionList(floatsTo), [["ada", "Ada"], ["milo", "Milo"], ["middle", "Between the two hosts"]]);
         assert.equal(await floatsTo.inputValue(), "middle");
         const off = eventOf(3, 2).getByLabel("How far into the animation of action 2 of animation 3", {exact: true});
         assert.equal(await off.inputValue(), "0.8");

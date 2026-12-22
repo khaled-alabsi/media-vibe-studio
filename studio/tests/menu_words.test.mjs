@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {sayAction, sayChoice} from "../web/src/menu_words.js";
+import {sayAction, sayChoice, sayPart} from "../web/src/menu_words.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
 const contractList = readdirSync(TEMPLATE_DIR).filter((name) => name.endsWith(".contract.json")).map((name) => JSON.parse(readFileSync(path.join(TEMPLATE_DIR, name), "utf8")));
@@ -29,6 +29,20 @@ test("every action has words of its own in its tool's menu defect", () => {
     const wordList = Object.entries(actions).map(([name, action]) => sayAction(template, name, action));
     assert.ok(wordList.every((words) => /^[A-Z]/.test(words) && !/_/.test(words) && words.length <= MOST_CHARS), `${template}: ${wordList.join(" | ")}`);
     assert.equal(new Set(wordList).size, wordList.length, `${template}: two actions read the same: ${wordList.join(" | ")}`);
+  }
+});
+
+test("a button for a fixed part of a tool says what the part is defect", () => {
+  // Defect: the hologram's buttons read "rocket_launch" and the plane's "faint_grid". Fix: each fixed part and place has words, no two of one action the same.
+  const listPlaceNames = (action) => [action.target_slots || []].flat(2).map((slot) => slot?.names).filter(Array.isArray);
+  for (const {template, actions} of contractList) {
+    for (const [actionName, action] of Object.entries(actions)) {
+      for (const nameList of [action.fixed_targets || [], ...listPlaceNames(action)]) {
+        const wordList = nameList.map(sayPart);
+        assert.ok(wordList.every((words) => /^([A-Z]|[xyz]{2}$)/.test(words) && !/_/.test(words)), `${template} ${actionName}: ${wordList.join(" | ")}`);
+        assert.equal(new Set(wordList).size, wordList.length, `${template} ${actionName}: ${wordList.join(" | ")}`);
+      }
+    }
   }
 });
 
