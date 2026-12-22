@@ -1150,6 +1150,27 @@ function followRoom(schema, data) {
   }, data);
 }
 
+// Give me the content with a width for a new item of a list whose items run one after another, each to its own end (`splits_beside: {end: "to",
+// from: "min"}`: the zones of a dial, the first from the dial's lowest value). An item that ends where the one before it ends has no width, so the
+// one before it ends half way and the new one takes the second half, in a colour none of the others has.
+function followSplitEnds(schema, before, data) {
+  const recolour = (item, field, list) => {
+    const colourKey = Object.keys(field.items?.properties || {}).find((key) => isRecord(field.items.properties[key].colour));
+    const freeColour = colourKey && Object.keys(field.items.properties[colourKey].colour).find((name) => list.every((other) => other[colourKey] !== name));
+    return freeColour ? {...item, [colourKey]: freeColour} : item;
+  };
+  const splitList = Object.entries(schema?.properties || {})
+    .filter(([key, field]) => isRecord(field.splits_beside) && Array.isArray(data?.[key]) && data[key].length > (before?.[key]?.length ?? 0));
+  return splitList.reduce((split, [key, field]) => ({...split, [key]: split[key].map((item, place, list) => {
+    const {end, from} = field.splits_beside;
+    if (typeof item[end] !== "number" || list[place + 1]?.[end] !== item[end]) {
+      return typeof item[end] === "number" && list[place - 1]?.[end] === item[end] ? recolour(item, field, list) : item;
+    }
+    const start = place === 0 ? split[from] ?? 0 : list[place - 1][end];
+    return {...item, [end]: Number(((start + item[end]) / 2).toFixed(4))};
+  })}), data);
+}
+
 // Give me the scene with every new item of the content added to the action that shows the item's siblings: the other ids of the same list
 // (under the same parent, for a list inside a list). The first action whose targets hold every sibling and which takes one more target
 // gets the new id; when no action holds them all (a flowchart names its boxes in groups), the latest `show` that names a sibling gets it,
@@ -1250,7 +1271,8 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces} = {
 function followSceneContent(entry, oldScene, changedData) {
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
   const scene = taken.animations === oldScene.animations ? oldScene : {...oldScene, animations: taken.animations};
-  const data = followRoom(entry.dataSchema, followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, taken.data)));
+  const joined = followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, taken.data));
+  const data = followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, joined));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
     return dropUnofferedEvents(entry, carried);
