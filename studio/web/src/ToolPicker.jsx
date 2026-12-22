@@ -131,8 +131,11 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
   const cardOf = (entry) => {
     const ownCardList = listCardEntries(entry);
     if (ownCardList.length > 0) {
-      return ownCardList.map((card, at) => <ToolCard key={card.title} {...card} label={at === 0 ? undefined : `Tool ${entry.name} ${card.title}`} isCurrent={entry.name === current}
-                                                     look={look} onPick={onPick} />);
+      const cardList = ownCardList.map((card, at) => ({...card, label: at === 0 ? undefined : `Tool ${entry.name} ${card.title}`}));
+      // in a search the card that has the words in its own name stands before the other one
+      const rankOfCard = (card) => rankToolMatch({name: card.title, description: card.hint ?? ""}, words);
+      return (isFlat ? [...cardList].sort((one, other) => rankOfCard(other) - rankOfCard(one)) : cardList)
+        .map((card) => <ToolCard key={card.title} {...card} isCurrent={entry.name === current} look={look} onPick={onPick} />);
     }
     const kindList = listKindEntries(entry);
     return kindList.length > 0

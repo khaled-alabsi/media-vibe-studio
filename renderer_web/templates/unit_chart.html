@@ -112,14 +112,17 @@
   const PUSHED_TILT_DEGREES = 25;
   const FRAME_EDGE_PX = 20;               // a shoved thing stays this far inside the frame's side
   const TAKEN_LIFT_SHARE = 1.2;           // a thing taken out lifts this share of a place, fading out on the way
-  const MAX_FIGURE_PX = 70;
+  const MAX_FIGURE_PX = 260;              // a few figures are drawn this large; many are as large as the grid's room lets them be
+  const ONE_ROW_FIGURES = 12;             // up to this many figures stand in one row,
+  const COUNTED_FIGURES = 100;            // up to this many ten in a row, so a share is counted at a glance,
+  const COUNTED_COLUMNS = 10;
+  const MANY_COLUMNS = 20;                // and more of them twenty in a row
   const GRID_WIDTH_SHARE = 1500 / 1920;   // the grid takes this share of the frame's width,
   const GRID_HEIGHT_SHARE = 640 / 1080;   // and this share of its height
   const SIDE_MARGIN_PX = 99;              // the content region's side margin: a tall frame's grid never goes past it
   const REGION_TOP_PX = 160;              // the grid's region starts here, 40 px lower when a caption is shown
   const REGION_BOTTOM_PX = 160;           // and ends this far above the bottom edge,
   const CAPTION_STRIP_PX = 280;           // or this far when the caption stands under the grid
-  const TALL_MAX_FIGURE_PX = 260;         // a tall frame's figures may be this large
   const TALL_CAPTION_ROOM_PX = 240;       // a tall frame keeps this much of its content area for the caption
   const LEGEND_ROOM_PX = 70;              // the legend row under the grid
   const TALL_LEGEND_ROOM_PX = 130;        // and in a tall frame, whose names are larger
@@ -205,7 +208,8 @@
     }
 
     // 2. Where the figures stand: their columns, their size and the grid's top left corner.
-    let columns = Math.max(1, Math.min(data.columns || 20, data.total));     // never more columns than figures: five figures stand centred
+    const usualColumns = data.total <= ONE_ROW_FIGURES ? ONE_ROW_FIGURES : data.total <= COUNTED_FIGURES ? COUNTED_COLUMNS : MANY_COLUMNS;
+    let columns = Math.max(1, Math.min(data.columns || usualColumns, data.total));     // never more columns than figures: five figures stand centred
     let size = 0;
     let placeHeight = 0;                  // a figure's height: its size, but in a tall room a place stands taller than wide
     let left = 0;
@@ -259,7 +263,7 @@
       // a long name may reach into the gap beside its place
       stage.style.setProperty("--label-spill-px", `${size * gapShare * 0.8}px`);
     } else {
-      const maxFigure = iconSizeLimit || (itemList.length ? PLACE_MAX_PX : (isTall ? TALL_MAX_FIGURE_PX : MAX_FIGURE_PX));
+      const maxFigure = iconSizeLimit || (itemList.length ? PLACE_MAX_PX : MAX_FIGURE_PX);
       const calculateFigureSize = (columnCount) => Math.min(
         maxFigure, availableWidth / columnCount - 10, availableHeight / Math.ceil(data.total / columnCount) - 10);
       // a wide frame draws the columns the data names (20 when it names none); a tall frame has room for more rows, so

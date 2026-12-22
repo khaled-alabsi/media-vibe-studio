@@ -22,7 +22,7 @@
                       "description": "false leaves the legend out; it is drawn only for a chart whose groups have names, each entry appearing as its group is filled, and never for a room"},
       "show_counts": {"title": "Counts in the legend", "type": "boolean", "hint": "Writes the number of icons after each name",
                       "description": "true writes the group's count after its name in the legend: Vaccinated (85)"},
-      "icon_size": {"title": "Largest size of an icon", "type": "integer", "minimum": 10, "maximum": 140, "hint": "Left empty the program takes the largest that fits (70 wide, 140 tall)",
+      "icon_size": {"title": "Largest size of an icon", "type": "integer", "minimum": 10, "maximum": 260, "hint": "Left empty the program takes the largest that fits",
                     "description": "the largest an icon may be, in pixels; the program still shrinks it to fit the grid, so set it smaller for a lighter grid, never larger than the room allows"},
       "gap": {"title": "Space between the icons", "type": "number", "minimum": 0, "maximum": 0.8, "default": 0.28, "hint": "As a share of an icon: 0 packs them, 0.8 spreads them",
               "description": "the gap between two icons as a share of one icon: 0 touching, 0.28 usual, 0.8 wide apart"},
