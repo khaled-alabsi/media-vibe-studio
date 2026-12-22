@@ -7,8 +7,8 @@ the GNU Affero General Public License v3.0, the license of this repository (see 
 
 ## Report a bug or suggest a feature
 
-Open an issue with the template that fits ([bug report](.github/ISSUE_TEMPLATE/bug_report.md) or
-[feature request](.github/ISSUE_TEMPLATE/feature_request.md)). A good bug report holds:
+Open an issue with the template that fits ([bug report](ISSUE_TEMPLATE/bug_report.md) or
+[feature request](ISSUE_TEMPLATE/feature_request.md)). A good bug report holds:
 
 1. What you ran, with the exact command line.
 2. What you expected and what happened, with the last console lines.
@@ -21,7 +21,7 @@ Report a security problem privately, as [SECURITY.md](SECURITY.md) says, never i
 
 ## Set up a development environment
 
-Install the system tools first (see "Install" in the [README](README.md)). Then, from the repository root:
+Install the system tools first (see "Install" in the [README](../README.md)). Then, from the repository root:
 
 ```bash
 python3.12 scripts/setup_environment.py       # Windows: py -3.12 scripts\setup_environment.py
@@ -35,10 +35,10 @@ developer and the container get it without asking.
 
 `pip install -e .` installs the packages of `requirements.txt` and the `mvs` command, which runs the code in this
 checkout, so a change you make is used at once. `pip install -e ".[host]"` adds the model packages of
-`requirements-host.txt`, which only a computer running `mvs serve-models` needs.
+`requirements/requirements-host.txt`, which only a computer running `mvs serve-models` needs.
 
 Use one virtual environment, the `.venv/` at the repository root. When a change needs a new package, add it with an
-exact version to `requirements.txt`, or to `requirements-host.txt` when it is a model package that only
+exact version to `requirements.txt`, or to `requirements/requirements-host.txt` when it is a model package that only
 `mvs serve-models` loads (the program itself and the container image never import one, except `onnxruntime`, which runs
 the 4 MB cut-out on the processor; `tests/cases/test_no_model_packages.py`
 checks it). Do not create a second environment inside a folder.
@@ -115,7 +115,7 @@ the validator that checks it change together. After a schema change run
 
 A new scene template needs its renderer (a page and a `<name>.contract.json` file in `renderer_web/templates/`, or a
 Manim template in `renderer/` with its row in the renderer's table), its actions, its catalogue text and a test. The
-[architecture page](docs/ARCHITECTURE.md) shows where each part lives.
+[architecture page](../docs/ARCHITECTURE.md) shows where each part lives.
 
 JavaScript and the studio page:
 

@@ -13,7 +13,7 @@ PINNED = re.compile(r"^(?:[A-Za-z0-9._\-\[\]]+==[A-Za-z0-9.+!_\-]+|[A-Za-z0-9._\
 def test_every_package_of_every_requirements_file_has_an_exact_version():
     # Defect: google-auth-oauthlib and google-api-python-client had no version and kernels only a lowest one, so two
     # machines set up on two days could run different code.
-    path_list = sorted(config.PLAYBOOK_ROOT.glob("requirements*.txt"))
+    path_list = [config.PLAYBOOK_ROOT / "requirements.txt", *sorted((config.PLAYBOOK_ROOT / "requirements").glob("*.txt"))]
     harness.check("the requirements files are found", len(path_list) >= 3, str(path_list))
     for path in path_list:
         line_list = [line.split("#", 1)[0].strip() for line in path.read_text(encoding="utf-8").splitlines()]

@@ -89,6 +89,8 @@ script validation, in which a separate reviewer judges every part of the words a
 | Folder | What it holds |
 |---|---|
 | `pyproject.toml`, `main.py` | The package and its `mvs` command; `main.py` starts the same command from a checkout. |
+| `requirements.txt`, `requirements/` | The program's packages, and the lists only a computer that serves models installs. |
+| `.github/` | What GitHub reads: the tests it runs, the issue forms, and the contributing, conduct and security pages. |
 | `src/` | The Python code, in layers (below). |
 | `renderer/` | The Manim renderer, one module per template, run as its own process per scene. |
 | `renderer_web/` | The web renderer: `templates/` (a page and a contract file per template), `kit/` (shared page code) and the script that records frames with Playwright. |

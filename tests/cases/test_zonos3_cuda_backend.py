@@ -249,9 +249,10 @@ def test_the_setup_script_makes_an_environment_and_installs_the_pinned_packages_
     harness.check("the first command makes the environment and the next ones run in it",
                   command_list[0][1:] == ["-m", "venv", str(venv_dir)] and all(c[0] == venv_python for c in command_list[1:]),
                   str(command_list))
-    harness.check("the packages come from the requirements file beside the program",
-                  command_list[2][-2:] == ["-r", str(config.PLAYBOOK_ROOT / "requirements-zonos3-cuda.txt")], str(command_list[2]))
-    requirement_text = (config.PLAYBOOK_ROOT / "requirements-zonos3-cuda.txt").read_text(encoding="utf-8")
+    requirements_file = config.PLAYBOOK_ROOT / "requirements" / "requirements-zonos3-cuda.txt"
+    harness.check("the packages come from the program's requirements file for it",
+                  command_list[2][-2:] == ["-r", str(requirements_file)], str(command_list[2]))
+    requirement_text = requirements_file.read_text(encoding="utf-8")
     harness.check("torch is the build for CUDA from the PyTorch index, at the version ZONOS3's torchaudio pins",
                   "torch==2.9.1+cu128" in requirement_text and "torchaudio==2.9.1+cu128" in requirement_text
                   and "download.pytorch.org/whl/cu128" in requirement_text)

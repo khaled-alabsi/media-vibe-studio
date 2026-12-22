@@ -168,8 +168,9 @@ to start.
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and follow the
-[Code of Conduct](CODE_OF_CONDUCT.md). Report a security problem as [SECURITY.md](SECURITY.md) says.
+Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first, and
+follow the [Code of Conduct](.github/CODE_OF_CONDUCT.md). Report a security problem as
+[SECURITY.md](.github/SECURITY.md) says.
 
 ## License
 

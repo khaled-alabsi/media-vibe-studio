@@ -379,8 +379,8 @@ only on a network you trust. A kind with no URL stops the step that needs it and
 
 The image installs `requirements.txt` only: the program's packages and `onnxruntime`, which the cut-out needs. The
 model packages of a model server (Torch, Diffusers, Kokoro, Piper, Whisper and the rest) are in
-`requirements-host.txt`, the `host` extra of `pyproject.toml`, and are installed on the computer that runs
-`mvs serve-models`: `pip install -e ".[host]"`. A test (`tests/cases/test_no_model_packages.py`) imports every module of
+`requirements/requirements-host.txt`, the `host` extra of `pyproject.toml`, and are installed on the computer that
+runs `mvs serve-models`: `pip install -e ".[host]"`. A test (`tests/cases/test_no_model_packages.py`) imports every module of
 the program with those packages blocked, `onnxruntime` excepted, so the image starts without them.
 
 ## Graphics card

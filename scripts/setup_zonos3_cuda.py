@@ -6,8 +6,8 @@ Run it with Python 3.12 (the version ZONOS3's code asks for) on the computer tha
     python scripts/setup_zonos3_cuda.py           # Windows: py -3.12 scripts\\setup_zonos3_cuda.py
 
 It makes the environment in `assets/downloaded/models/zonos3-mini/venv` (or `MVS_MODELS_DIR`'s `zonos3-mini/venv`, or the
-folder `--venv-dir` names) and installs `requirements-zonos3-cuda.txt` into it, about 3 GB with torch for CUDA 12.8. The voice
-server finds that Python by itself; a Python made elsewhere is named in `narration.zonos3.cudaPython`. The model's own files
+folder `--venv-dir` names) and installs `requirements/requirements-zonos3-cuda.txt` into it, about 3 GB with torch for CUDA 12.8. The
+voice server finds that Python by itself; a Python made elsewhere is named in `narration.zonos3.cudaPython`. The model's own files
 (10.3 GB) are fetched by the first line the voice server speaks, not here.
 """
 
@@ -21,7 +21,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or REPO_ROOT / "assets" / "downloaded" / "models")
-REQUIREMENTS_PATH = REPO_ROOT / "requirements-zonos3-cuda.txt"
+REQUIREMENTS_PATH = REPO_ROOT / "requirements" / "requirements-zonos3-cuda.txt"
 NEEDED_PYTHON = (3, 12)
 
 
