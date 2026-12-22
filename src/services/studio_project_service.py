@@ -102,6 +102,7 @@ NO_TITLES_SETTING = "no_scene_titles"                        # a concept's desig
 VIDEO_STYLE_SETTING ="video_style_named"                     # a concept's design setting: a project of it names its style, so that style's settings are checked
 FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design setting: every video of it opens on a film strip of the person's roles
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
+ROLE_RUN_TOOLS = (FILM_STRIP_TOOL, "role_run")                # the tools that run a person's drawn roles past before their face: the strip, and the film-set look's own
 TOOLS_LEFT_OUT_SETTING = "tools_left_out"                     # a style's design setting: the tools no scene of its videos is made with
 GOODBYE_SETTING = "goodbye_line"                              # a style's design setting: false, the video ends on its story with no thanks and no goodbye
 GOODBYE_PHRASES = ("goodbye", "good bye", "thank you for watching", "thanks for watching", "see you next time",
@@ -1022,10 +1023,26 @@ def _find_first_picture(scene: dict) -> str:
     return file_list[0] if file_list else ""
 
 
-def list_drawn_opening_refusals(project: dict) -> list[str]:
-    """Give me why the video's first picture is a drawing (constitution rule 27), in one sentence; empty when it is not."""
+def _opens_on_drawn_roles(project: dict) -> bool:
+    """Say whether the video opens on the silent run of the person's drawn roles, in a style that has one."""
 
     scene_list = project.get("scenes") or []
+    if not scene_list or not project.get("concept") or scene_list[0].get("template") not in ROLE_RUN_TOOLS:
+        return False
+    if any(str(animation.get("words") or "").strip() for animation in scene_list[0].get("animations") or []):
+        return False
+    workflow, _, _ = _compile_project_workflow(project)
+
+    return workflow is not None and FILM_STRIP_SETTING in workflow.design    # a taste that draws the run another way sets it to false
+
+
+def list_drawn_opening_refusals(project: dict) -> list[str]:
+    """Give me why the video's first picture is a drawing (constitution rule 27), in one sentence; empty when it is not.
+    The silent run of a person's drawn roles, which their style asks every video to open on, is passed over."""
+
+    scene_list = project.get("scenes") or []
+    if _opens_on_drawn_roles(project):
+        scene_list = scene_list[1:]
     first_file = _find_first_picture(scene_list[0]) if scene_list else ""
     picture = next((picture for picture in project.get("pictures") or [] if picture.get("file") == first_file), None)
     if picture is None or not _is_drawn(picture):

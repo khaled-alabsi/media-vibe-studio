@@ -850,6 +850,34 @@ def test_a_video_whose_first_picture_is_a_drawing_is_refused_defect():
                   studio_project_service.list_drawn_opening_refusals(make_project("rim")) == [], "")
 
 
+def test_an_actor_video_that_opens_on_the_silent_run_of_drawn_roles_is_built_defect():
+    # Defect: the check against a drawn first picture, made for place videos, also refused the strip of drawn roles that
+    # the actor style asks every video to open on, so no actor video could be built any more.
+    # Fix: in a style with that strip, the silent run of the roles is passed over and the scene after it is judged.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    pictures = [{"file": "role.png", "drawn": True, "credit": "Drawing made for the video"},
+                {"file": "face.jpg", "credit": "His face, public domain"}]
+    strip = {"id": "roles", "template": "sketch_strip", "data": {"sketches": [{"id": "role", "src": "resource:role.png"}]},
+             "animations": [{"words": "", "seconds": 4, "events": []}]}
+    role_run = {**strip, "template": "role_run", "data": {"frames": [{"id": "role", "src": "resource:role.png"}]}}
+    face = {"id": "opening", "template": "spotlight_photo", "data": {"src": "resource:face.jpg"}, "animations": []}
+    drawn_face = {**face, "data": {"src": "resource:role.png"}}
+    actor_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor", "pictures": pictures}
+
+    def list_refusals(scenes: list[dict], **changed) -> list[str]:
+        return studio_project_service.list_drawn_opening_refusals({**actor_project, "scenes": scenes, **changed})
+
+    harness.check("the strip, then the actor's photo, passes", list_refusals([strip, face]) == [], "")
+    harness.check("the film-set look's run of the roles, then his photo, passes",
+                  list_refusals([role_run, face], taste="film-set") == [], "")
+    harness.check("a drawing right after the strip is refused", len(list_refusals([strip, drawn_face])) == 1, "")
+    talking_strip = {**strip, "animations": [{"words": "He was a ranger.", "events": []}]}
+    harness.check("a strip the voice speaks over is refused", len(list_refusals([talking_strip, face])) == 1, "")
+    harness.check("a politician's video that opens on drawings is refused",
+                  len(list_refusals([strip, face], videoStyle="who-is-politician")) == 1, "")
+
+
 def test_a_long_actor_video_with_a_welcome_scene_after_its_introduction_is_refused_defect():
     # Defect: the long actor style asked for a welcome scene after the film strip and the introduction, a greeting over
     # a route of the video's stops, which the owner refused in a long video: "I don't like the welcome scene ... we
