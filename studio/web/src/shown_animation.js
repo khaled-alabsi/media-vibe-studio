@@ -1,6 +1,13 @@
 // Which animation the picture has to stand at so that the thing a person edits, or has just added, is on it: the one on the screen
 // when it shows the thing, else the first that does. The thing is found by the marks a tool's page puts on what it draws.
 
+// Give me the place of the animation a thing just added came with (its tool brings its things in one by one), or -1 when the change of the
+// content made none.
+export function findNewAnimation(oldScene, newScene) {
+  const isGrown = oldScene.template === newScene.template && oldScene.data !== newScene.data && newScene.animations.length > oldScene.animations.length;
+  return isGrown ? newScene.animations.findIndex((animation, place) => JSON.stringify(animation) !== JSON.stringify(oldScene.animations[place])) : -1;
+}
+
 // Give me the marked elements a box of the form belongs to: those that draw the text of the very box at `path` ("nodes.2.label"),
 // else those of the nearest item around it ("nodes.2"); none when the page marked nothing of it.
 export function findMarksOfPath(markList, path) {

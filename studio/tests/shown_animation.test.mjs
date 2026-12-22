@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/shown_animation.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {findMarksOfPath, findShowingAnimation} from "../web/src/shown_animation.js";
+import {findMarksOfPath, findNewAnimation, findShowingAnimation} from "../web/src/shown_animation.js";
 
 const mark = (field, textField = "") => ({getAttribute: (name) => (name === "data-field" ? field : textField)});
 
@@ -21,6 +21,17 @@ const ask = (page, path, animationIndex) => {
   return findShowingAnimation({markList: findMarksOfPath(page.markList, path), secondList: [1, 2, 3], animationIndex,
                                seek: page.seek, isShown: page.isShown});
 };
+
+test("the picture goes to the animation a new thing came with (defect)", () => {
+  // Defect: Add in a record crate gave the new record an animation of its own, and the picture stayed at the first one, where it is not seen.
+  // Fix: the place of the new animation is read from the change itself, so a page that marks nothing is followed too.
+  const say = (id) => ({words: "", events: [{action: "say", targets: [id]}]});
+  const scene = {template: "kinetic_text", data: {n: 1}, animations: [say("a"), say("b")]};
+  assert.equal(findNewAnimation(scene, {...scene, data: {n: 2}, animations: [say("a"), say("new"), say("b")]}), 1);
+  assert.equal(findNewAnimation(scene, {...scene, data: {n: 2}, animations: [say("a"), say("b"), say("new")]}), 2);
+  assert.equal(findNewAnimation(scene, {...scene, data: {n: 2}}), -1, "a typed text moves nothing");
+  assert.equal(findNewAnimation(scene, {...scene, animations: [...scene.animations, say("c")]}), -1, "an animation added by itself has its own place");
+});
 
 test("the picture stays at its animation when the edited thing is shown there (defect)", async () => {
   // Defect: the cursor in any box moved the picture to the last animation, so what was typed next landed in another thing.

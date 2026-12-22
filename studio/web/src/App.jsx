@@ -28,6 +28,7 @@ import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
+import {findNewAnimation} from "./shown_animation.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
 import {SaveSceneDialog} from "./SaveSceneDialog.jsx";
@@ -168,7 +169,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     clearTimeout(saveTimer.current);
     await saveCounted(latestProjectRef.current);
   };
-  const changeScene = (next) => changeProject(model.replaceScene(project, selectedIndex, next));
+  const changeScene = (next) => {
+    const added = findNewAnimation(scene, next);
+    changeProject(model.replaceScene(project, selectedIndex, next));
+    if (added >= 0) {
+      setAnimationIndex(added);      // a thing added with an animation of its own is seen there
+    }
+  };
   const reportPageProblem = (sceneId, message) => {
     const failed = project.scenes.find((item) => item.id === sceneId);
     const said = message ? sayPageProblem(message, catalogue.templates.find((item) => item.name === failed?.template), failed?.data) : null;

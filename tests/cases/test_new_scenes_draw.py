@@ -135,6 +135,25 @@ def test_a_scene_whose_kind_changed_or_lost_a_part_still_draws_defect():
     _check_scenes_draw(_make_new_scenes(change_list=KIND_CHANGES))
 
 
+def test_two_phrases_of_one_animation_never_lie_on_each_other_defect():
+    # Defect: with two phrases in one animation that has no words yet, the first was told to leave before it had come and lay under every later one.
+    # Fix: they share the animation's time, one after the other.
+    data = {"phrases": [{"id": "a", "text": "We bake at night"}, {"id": "b", "text": "Bread at six"}, {"id": "c", "text": "Open at seven"}]}
+    scene = {"id": "scene-1", "title": "Words", "template": "kinetic_text", "data": data,
+             "animations": [{"words": "", "mood": "calm", "events": [{"action": "say", "targets": [name]} for name in names]} for names in (["a"], ["b", "c"])]}
+    preview = scene_preview_service.build_scene_preview(scene=scene, resolution=page_probe.WIDE, style_name=STYLE_NAME, project_dir=None)
+    timeline, _ = scene_preview_service.compile_scene_timeline(scene=scene, timing=preview["timing"], resolution=page_probe.WIDE,
+                                                               style_name=STYLE_NAME, fps=15)
+    end_list = [round(animation["end"] - 0.05, 3) for animation in preview["timing"]["animations"]]
+    script = ("const shownList = []; for (const second of " + json.dumps(end_list) + ") { await window.D2V.seek(second);"
+              " shownList.push(['phrases.0', 'phrases.1', 'phrases.2'].filter((field) =>"
+              " Number(getComputedStyle(document.querySelector(`[data-field=\"${field}\"]`)).opacity) > 0.02)); } return shownList;")
+    result = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": timeline, "style": preview["style"], "seek": 0,
+                                        "expression": f"async () => {{{script}}}"}])[0]
+    harness.check("one phrase is on the picture at the end of each animation, the last one said",
+                  result.get("value") == [["phrases.0"], ["phrases.2"]], str(result)[:300])
+
+
 def test_every_add_makes_a_thing_that_draws_and_is_seen_defect():
     # Defect: "+ Add" in the form and "Add" in the bar made two different things, and many of either stopped the scene or never came on the
     # picture. Fix: both make the same thing, which draws as it is and has an action that shows it.
