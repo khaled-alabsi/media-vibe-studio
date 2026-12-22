@@ -141,6 +141,7 @@
     + `transparent calc(50% + ${halfPx}px))`;
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const data = timeline.data;
     const kind = data.kind;
     if (!["array", "stack", "queue"].includes(kind)) {

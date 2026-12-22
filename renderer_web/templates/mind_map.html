@@ -307,6 +307,7 @@
   }
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const css = getComputedStyle(document.documentElement);
     const branchColours = ["primary", "secondary", "success", "warning", "muted"]
       .map((name) => css.getPropertyValue(`--stroke-${name}`).trim());

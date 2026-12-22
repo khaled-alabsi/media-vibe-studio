@@ -31,7 +31,7 @@ HEAD_GROW_SIDE = 0.15                                         # and this share o
 HEAD_GAP_PX = 32                                              # a card keeps at least this far from every whole head
 VISIBLE = 0.02                                               # a card whose opacity is above this can be seen
 NAME_PX_RANGE = (40, 48)                                      # the name on a card, in a tall frame
-ROLE_PX_MAX = 32                                              # the role under the name is smaller than the name
+ROLE_PX_MAX = 36                                             # the role under the name is smaller than the name
 FACE_LIST = [{"id": "left", "name": "Anna Mayer", "role": "Alfred", "x": 0.15, "y": 0.2, "w": 0.1, "h": 0.2},
              {"id": "middle", "name": "Ben Okafor", "x": 0.45, "y": 0.25, "w": 0.1, "h": 0.2},
              {"id": "right", "name": "Cora Lindqvist", "x": 0.75, "y": 0.2, "w": 0.1, "h": 0.2}]

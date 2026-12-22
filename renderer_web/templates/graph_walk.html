@@ -88,6 +88,7 @@
   }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const data = timeline.data;
     const frontierName = data.frontier || "queue";
     const frame = kit.frame();

@@ -71,7 +71,7 @@ const state = window.TP.state();
 return {
   gridStroke: movingGrid.getAttribute('stroke'), gridLines: segments(movingGrid),
   faintStroke: faintGrid.getAttribute('stroke'), faintOpacity: strength(faintGrid), axisStroke: movingAxes.getAttribute('stroke'),
-  firstArrow: arrowLayer.children[0].getAttribute('stroke'), secondArrow: arrowLayer.children[2].getAttribute('stroke'),
+  firstArrow: arrowLayer.children[0].getAttribute('stroke'), secondArrow: arrowLayer.children[3].getAttribute('stroke'),   // an arrow is a shaft, a head and a grip
   arrowWidth: Number(arrowLayer.children[0].getAttribute('stroke-width')), arrowOpacity: strength(arrowLayer.children[0]),
   shapeStrokes: strokes(shapeLayer), eigenStrokes: strokes(eigenLayer), ghostOpacity: Math.max(0, ...[...ghostLayer.querySelectorAll('path')].map(strength)),
   determinantShown: determinantLayer.children.length > 0,

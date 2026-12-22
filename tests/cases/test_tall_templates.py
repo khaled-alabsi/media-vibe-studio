@@ -514,7 +514,9 @@ def test_every_template_fills_the_tall_screen_defect():
     image_search_service.build_credit = lambda picture: "Photo: Example Author, CC BY-SA 4.0"
     try:
         example_dict = {**_read_catalogue_examples(), **_read_web_examples()}
-        for name in sorted(set(config.TEMPLATE_NAMES) - WORKER_DRAWN_TEMPLATES):
+        # only the tools a tall video offers: the Studio and a run leave the others out of it
+        offered_names = set(config.TEMPLATE_NAMES) & set(config.settings.render.tall_templates)
+        for name in sorted(offered_names - WORKER_DRAWN_TEMPLATES):
             if name not in example_dict:
                 harness.check(f"`{name}` has an example to render", False, "no example in its catalogue or contract")
                 continue

@@ -504,7 +504,7 @@ def test_the_score_screen_in_a_tall_frame_has_34_px_letters_and_a_white_player_n
         harness.check(f"{name}: the player's note is near white", min(found["noteChannels"]) >= NEAR_WHITE, str(found["noteChannels"]))
 
 
-FILL_BOTTOM_PX = 1600                 # a tall frame: the screen's lowest row (YouTube prints the title and channel under 1632)
+FILL_BOTTOM_PX = 1500                 # a tall frame: the drawing area's lowest row, the bottom 420 px a Short's player covers (config.py shorts_safe_bottom_px)
 TALL_FILL_SHARE = 0.9                 # the screen is at least this share of the height between the drawing area's top and FILL_BOTTOM_PX
 FILL_SCRIPT = """
   const boxes = [...document.querySelectorAll(".ss-box, .ss-banner")].map((element) => element.getBoundingClientRect());

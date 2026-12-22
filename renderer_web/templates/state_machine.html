@@ -43,6 +43,7 @@
   const TALL_MIN_STATE_WIDTH_PX = 520;
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     // a state's `shape` is drawn as the flowchart's boxes are (start: the rounded box a state always was); `kind` marks the
     // machine's first and last state; the teacher's `text_size` and `look` are read into the kit's own words
     const graphData = {...D2VGraph.readLook(timeline.data),

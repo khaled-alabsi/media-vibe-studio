@@ -6,7 +6,7 @@ from support.page_probe import ACCENT, CROSS, STROKES, make_case, probe, rgb
 
 TREE_SCRIPT = """
   const px = (value) => parseFloat(value);
-  const boxes = [...document.querySelectorAll("#stage > .tree-label")].map((element) => {
+  const boxes = [...document.querySelectorAll("#stage .tree-label")].map((element) => {
     const rect = element.getBoundingClientRect();
     const style = getComputedStyle(element);
     return {text: element.textContent, left: rect.left, top: rect.top, width: rect.width, height: rect.height,
@@ -14,8 +14,8 @@ TREE_SCRIPT = """
             borderColour: style.borderTopColor, background: style.backgroundColor, colour: style.color, opacity: px(style.opacity),
             childFonts: [...element.children].map((child) => px(getComputedStyle(child).fontSize))};
   });
-  const branches = [...document.querySelectorAll("#stage > svg > path")].map((path) => ({d: path.getAttribute("d"), width: path.getAttribute("stroke-width")}));
-  const circles = [...document.querySelectorAll("#stage > svg > circle")].map((circle) => ({r: circle.getAttribute("r"), fill: circle.getAttribute("fill")}));
+  const branches = [...document.querySelectorAll("#stage svg > path")].map((path) => ({d: path.getAttribute("d"), width: path.getAttribute("stroke-width")}));
+  const circles = [...document.querySelectorAll("#stage svg > circle")].map((circle) => ({r: circle.getAttribute("r"), fill: circle.getAttribute("fill")}));
   return {boxes, branches, circles};
 """
 

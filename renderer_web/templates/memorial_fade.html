@@ -32,7 +32,9 @@
   const PAPER_FULL_SHARE = 0.585;          // and hides the photo wholly from here down; the name stands just under it
   const WORDS_TOP_SHARE = 0.6;             // the name's top edge; the last line ends above the bottom 420 px a Short's buttons cover (constitution rule 8)
   const PAPER_WHITE_SHARE = 0.84;          // the paper is this much white, the rest the photo's own average colour
-  const PROBE_PX = 16;                     // the photo is read on a canvas this small to find its average colour
+  const PAPER_INK = "#1a1a1a";             // the words' colour on the paper where the style's own text colour is pale
+  const DARK_INK_GREY = 80;                // a text colour darker than this grey (0 to 255) reads on the paper, at least 7 to 1
+  const PROBE_PX = 16;                    // the photo is read on a canvas this small to find its average colour
   const DRAIN_SHARE = 0.5;                 // the share of `remember`'s time the colour takes to drain
   const PAPER_SHARE = 0.7;                 // the share of `remember`'s time the paper takes to rise; the words rise after it
   const WORD_SECONDS = 0.7;                // each line of words rises this long (the value of memorial_photo)
@@ -57,7 +59,6 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     const lookColours = getComputedStyle(document.documentElement);
-    const ink = lookColours.getPropertyValue("--text").trim() || "#111111";
     const accent = kit.resolveColour("accent", "#e11d2a");
 
     // 1. The photo. It must be large enough to fill the frame, or it is refused.
@@ -88,6 +89,14 @@
       return sum / (pixelList.length / 4);
     });
     const averageGrey = 0.299 * averageColour[0] + 0.587 * averageColour[1] + 0.114 * averageColour[2];
+
+    // The paper is light in every style, so the words take the style's own text colour only where that is dark.
+    probeContext.fillStyle = PAPER_INK;
+    probeContext.fillStyle = lookColours.getPropertyValue("--text").trim() || PAPER_INK;
+    probeContext.fillRect(0, 0, 1, 1);
+    const styleInk = probeContext.getImageData(0, 0, 1, 1).data;
+    const isStyleInkDark = 0.299 * styleInk[0] + 0.587 * styleInk[1] + 0.114 * styleInk[2] < DARK_INK_GREY;
+    const ink = isStyleInkDark ? `rgb(${styleInk[0]}, ${styleInk[1]}, ${styleInk[2]})` : PAPER_INK;
 
     // 3. Where the photo stands: the face's middle in the upper part of the frame, the frame always filled.
     const face = data.face;

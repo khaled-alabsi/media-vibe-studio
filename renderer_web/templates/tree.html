@@ -135,6 +135,7 @@
   }
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const frame = kit.frame();
     const isTall = frame.width / frame.height < TALL_RATIO;
     const free = kit.findLargestFreeArea(timeline.presenterBox);

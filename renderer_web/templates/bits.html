@@ -79,6 +79,7 @@
   const LABEL_BESIDE_WIDTH = 240;          // the label beside the row takes this much left of the first cell
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const data = timeline.data;
     const stage = document.getElementById("stage");
     const css = getComputedStyle(document.documentElement);
@@ -207,6 +208,10 @@
       // as wide as the free part: a line as wide as the frame stood past it, and the kit shrank the whole block to fit
       value.style.left = `${contentLeft}px`;
       value.style.width = `${availableWidth}px`;
+    } else {
+      // no wider than its words: a line as wide as the frame left the kit no room to enlarge the row
+      Object.assign(value.style, {left: "50%", right: "auto", width: "max-content"});
+      gsap.set(value, {xPercent: -50});
     }
     gsap.set(value, {opacity: 0});
     stage.appendChild(value);

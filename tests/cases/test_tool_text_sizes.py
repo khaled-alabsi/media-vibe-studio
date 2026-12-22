@@ -72,6 +72,49 @@ CUT_CARD_SCRIPT = """
 CARDS_BY_TOOL = {"board_mock": ".bm-column, .bm-card", "breakdown": ".bd-card", "process_path": ".pp-card"}   # the tools whose camera comes closer to a card
 
 
+# The share of the content area's width and height that the drawing takes at the end of the scene: the box round everything a person sees but the title.
+FILL_SCRIPT = """
+  await window.D2V.seek(SECOND);
+  const area = window.D2V.contentArea();
+  const seen = {left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity};
+  for (const element of document.querySelectorAll("#stage *")) {
+    const box = element.getBoundingClientRect();
+    const isLeaf = element.children.length === 0 && box.width + box.height > 4;
+    if (!isLeaf || element.closest(".d2v-header, defs") || box.width > 0.95 * innerWidth) { continue; }
+    let opacity = 1;
+    for (let node = element; node && node.nodeType === 1; node = node.parentElement) { opacity *= Number.parseFloat(getComputedStyle(node).opacity || "1"); }
+    if (opacity < 0.2 || getComputedStyle(element).visibility === "hidden") { continue; }
+    seen.left = Math.min(seen.left, box.left); seen.right = Math.max(seen.right, box.right);
+    seen.top = Math.min(seen.top, box.top); seen.bottom = Math.max(seen.bottom, box.bottom);
+  }
+  return {across: (seen.right - seen.left) / area.width, down: (seen.bottom - seen.top) / area.height,
+          isInside: seen.left >= 40 && seen.right <= innerWidth - 40 && seen.top >= area.top - 40 && seen.bottom <= area.bottom + 40};
+"""
+GROWING_TOOLS = ["bits", "data_structure", "flowchart", "graph_walk", "linked_list", "mind_map", "state_machine", "tree"]   # they ask the kit to fill a wide frame
+WANTED_FILL_SHARE = 0.85                                       # of the content area's width or of its height, whichever stops the drawing first
+
+
+def test_a_small_drawing_fills_a_wide_frame_defect():
+    # Defect: in a wide video a small graph, tree, list or row of bits stood at its own size in the middle of the frame, two thirds of it empty.
+    # Fix: these tools ask the kit to enlarge the drawing until it reaches the content area's sides or its top and bottom.
+    case_list, tool_list = [], []
+    for item in new_scenes._make_new_scenes():
+        resolution = tuple(item["resolution"])
+        if item["tool"] not in GROWING_TOOLS or new_scenes.FRAME_NAMES[resolution] != "wide":
+            continue
+        preview = scene_preview_service.build_scene_preview(scene=item["scene"], resolution=resolution, style_name=new_scenes.STYLE_NAME,
+                                                            project_dir=None)
+        timeline, _ = scene_preview_service.compile_scene_timeline(scene=item["scene"], timing=preview["timing"], resolution=resolution,
+                                                                   style_name=new_scenes.STYLE_NAME, fps=15)
+        script = FILL_SCRIPT.replace("SECOND", str(preview["timing"]["animations"][-1]["end"] - 0.05))
+        case_list.append({"templatesDir": str(page_probe.PAGES), "timeline": timeline, "style": preview["style"], "seek": 0,
+                          "expression": f"async () => {{{script}}}"})
+        tool_list.append(item["tool"])
+    for tool, value in zip(tool_list, page_probe.probe(case_list)):
+        harness.check(f"{tool}: the drawing reaches the sides or the top and bottom of a wide frame",
+                      value is not None and max(value["across"], value["down"]) >= WANTED_FILL_SHARE and value["isInside"], str(value))
+
+
 def test_a_camera_never_leaves_a_card_cut_by_the_frame_defect():
     # Defect: the camera of board_mock and breakdown came so close to one card that its neighbours stood cut by the frame's edge, words and all.
     # Fix: the view goes out as far as it needs to show each card on the picture whole, or not at all.

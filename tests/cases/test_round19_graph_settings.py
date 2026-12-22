@@ -6,8 +6,8 @@ from support import harness
 from support.page_probe import ACCENT, CROSS, EDGE, STROKES, make_case, probe, rgb, theme
 
 FLOW_SCRIPT = """
-  const groups = [...document.querySelectorAll("#stage > svg > g")];
-  const labels = [...document.querySelectorAll("#stage > .graph-label")].map((element) => {
+  const groups = [...document.querySelectorAll("#stage svg:not(svg svg) > g")];
+  const labels = [...document.querySelectorAll("#stage .graph-label")].map((element) => {
     const box = element.getBoundingClientRect();
     return {text: element.textContent, left: box.left, top: box.top, width: box.width, height: box.height,
             fontSize: parseFloat(getComputedStyle(element).fontSize)};
@@ -17,7 +17,7 @@ FLOW_SCRIPT = """
   const paths = groups.map((group) => [...group.querySelectorAll("path")].map((path) => ({
     stroke: path.getAttribute("stroke"), width: path.getAttribute("stroke-width"), dash: path.getAttribute("stroke-dasharray"),
     part: path.dataset.part || null, d: path.getAttribute("d")})));
-  const circles = [...document.querySelectorAll("#stage > svg > circle")].map((circle) => ({r: circle.getAttribute("r"), fill: circle.getAttribute("fill")}));
+  const circles = [...document.querySelectorAll("#stage svg:not(svg svg) > circle")].map((circle) => ({r: circle.getAttribute("r"), fill: circle.getAttribute("fill")}));
   return {hasNested: groups.map((group) => group.querySelector("g") !== null), paths, lit, labels, circles};
 """
 
