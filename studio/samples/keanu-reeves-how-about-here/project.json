@@ -1,0 +1,1122 @@
+{
+ "name": "Keanu Reeves: How about here? (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "keanu-reeves-tense-stage-piano-cello",
+ "thread": "He wanted Shakespeare from the time he was a teenager, he gave Hamlet all he had, on the first night it was not enough, he went back the next night, and he never stopped answering the part.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from giving all you have, to being asked for more",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2026-dogstar-tons-of-rock-3.jpg",
+    "face": {
+     "x": 0.2801,
+     "y": 0.2,
+     "w": 0.2592,
+     "h": 0.2838
+    },
+    "words": "What I learned is that as far as you can go, Hamlet just looks at you and goes, 'How about here?' It's beautiful and terrifying."
+   },
+   "animations": [
+    {
+     "words": "\"What I learned is that as far as you can go, Hamlet just looks at you and goes, 'How about here?' It's beautiful and terrifying.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and who Hamlet is",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, and who the Hamlet in them is.",
+   "turn": "from a film star, to a teenager who wants a part",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-looks-up.mp4",
+      "clip_start": 0.2,
+      "clip_end": 2.0,
+      "speed": 0.5
+     },
+     {
+      "id": "speaks",
+      "kind": "photo",
+      "src": "resource:2024-sdcc-12.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "hamlet",
+      "kind": "photo",
+      "src": "resource:1870s-edwin-booth-as-hamlet-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "toronto",
+      "kind": "photo",
+      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "said",
+      "text": "Rolling Stone, 2000",
+      "place": "bottom"
+     },
+     {
+      "id": "prince",
+      "text": "Hamlet",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves said these words to Rolling Stone magazine in the year two thousand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "What I learned"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.45
+      },
+      {
+       "action": "text",
+       "targets": [
+        "said"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Hamlet is the prince in Shakespeare's play, and a huge part for any actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hamlet"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "prince"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "To understand what Hamlet asked of Keanu, we go back to his teens in Toronto.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a huge part for any actor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "toronto"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-audition",
+   "title": "The audition",
+   "titleIsDefault": true,
+   "context": "The video goes back to his teens in Toronto; now how he got his first part in a play by Shakespeare.",
+   "turn": "from a boy who interrupts, to an actor who keeps Shakespeare with him",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1986-press-photo-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1904-abbey-death-of-mercutio.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1986-press-photo-tall.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2013-fantastic-fest-stage-lean-bw-tall.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "young",
+      "x": 0.08,
+      "y": 0.18,
+      "w": 0.5,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "mercutio",
+      "x": 0.24,
+      "y": 0.64,
+      "w": 0.62,
+      "h": 0.34
+     },
+     {
+      "id": "hand",
+      "x": 0.4,
+      "y": 0.12,
+      "w": 0.6,
+      "h": 0.56,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Another actor was trying out for Romeo and Juliet when Keanu interrupted the audition.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his teens in Toronto"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "young"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "He begged the director for the part of Mercutio, Romeo's friend.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Keanu interrupted"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "mercutio"
+       ],
+       "at": 0.5,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "The director, Lewis Baumander, remembers that nobody wants to play Mercutio.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the director"
+     },
+     "events": []
+    },
+    {
+     "words": "But Keanu did, and Baumander directed him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "nobody wants to play Mercutio"
+     },
+     "events": []
+    },
+    {
+     "words": "Years later, the head of a theatre heard that Keanu still recited Shakespeare before filming.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Keanu did"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hand"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-all-he-had",
+   "title": "All he had",
+   "titleIsDefault": true,
+   "context": "The head of a theatre heard that he recites Shakespeare; now the invitation to play Hamlet, and how hard he worked for it.",
+   "turn": "from a star, to a man with one thing in his head",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "theatre",
+      "src": "resource:2011-manitoba-theatre-centre-tall.jpg",
+      "year": 1994,
+      "caption": "Winnipeg, Canada"
+     },
+     {
+      "id": "street",
+      "src": "resource:2011-winnipeg-winter-street-tall.jpg",
+      "year": 1994
+     },
+     {
+      "id": "reads",
+      "src": "resource:2014-john-wick-hanks-reading-tall.jpg",
+      "year": 1994
+     },
+     {
+      "id": "inside",
+      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "year": 1994
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That theatre, in Winnipeg, Canada, asked him to play Hamlet, and he accepted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the head of a theatre"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He landed there in December nineteen ninety-four, as the star of the action film Speed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he accepted"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "With Baumander, he had already learned most of Hamlet's speeches in three weeks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He landed there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reads"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Richard Hurst, who practised with him, later said Keanu ate, read and slept the script.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hamlet's speeches"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "inside"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-first-night",
+   "title": "The first night",
+   "titleIsDefault": true,
+   "context": "He ate, read and slept the script; now the first night on the stage, when all that work was not enough.",
+   "turn": "from all he had, to not enough",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "door",
+      "kind": "photo",
+      "src": "resource:2011-manitoba-theatre-centre-door-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "told",
+      "kind": "photo",
+      "src": "resource:2025-tiff-01.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "face",
+        "x": 0.34,
+        "y": 0.06,
+        "w": 0.37,
+        "h": 0.33
+       }
+      ]
+     },
+     {
+      "id": "fear",
+      "kind": "photo",
+      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "eyes",
+        "x": 0.06,
+        "y": 0.26,
+        "w": 0.88,
+        "h": 0.5
+       }
+      ]
+     },
+     {
+      "id": "hamlet",
+      "kind": "photo",
+      "src": "resource:1870s-edwin-booth-as-hamlet-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "date",
+      "text": "12 January 1995"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "After all that work, the curtain went up on the twelfth of January.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "slept the script"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "date"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "In August, Keanu told a newspaper what the first night was like.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the curtain went up"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "told"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "\"On opening night, I couldn't breathe.\" \"I was like a deer caught in the floodlights.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what the first night was like"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fear"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "eyes"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "He had worked so hard, and still Hamlet asked for more.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "caught in the floodlights"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hamlet"
+       ],
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-nights-after",
+   "title": "The nights after",
+   "titleIsDefault": true,
+   "context": "On the first night Hamlet asked for more; now how he went back, was told he was bad, and got better.",
+   "turn": "from a bad night, to a part worth the fear",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2024-lana-primavera-10-cropped.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2019-e3-xbox-4.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "ready",
+      "x": 0.28,
+      "y": 0.13,
+      "w": 0.56,
+      "h": 0.42,
+      "person": true
+     },
+     {
+      "id": "looks",
+      "x": 0.25,
+      "y": 0.07,
+      "w": 0.44,
+      "h": 0.44,
+      "person": true
+     },
+     {
+      "id": "better",
+      "x": 0.22,
+      "y": 0.04,
+      "w": 0.46,
+      "h": 0.32,
+      "person": true
+     },
+     {
+      "id": "smile",
+      "x": 0.28,
+      "y": 0.06,
+      "w": 0.44,
+      "h": 0.46,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But he went back for the second night, and for a whole month.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "asked for more"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ready"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Still, the reviews were bad, he told the newspaper, and he understood why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he went back"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "\"... but a few critics came back later in the run, and I was better.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the reviews were bad"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "better"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "In the same interview, he said what it was to play Hamlet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I was better"
+     },
+     "events": []
+    },
+    {
+     "words": "\"To play that dude is, well, it's worth it ...\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what it was to play Hamlet"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-alone",
+   "title": "Alone in his room",
+   "titleIsDefault": true,
+   "context": "The part was worth the fear; now the years after the play, when he still says Hamlet's lines with nobody there.",
+   "turn": "from a full theatre, to an empty room",
+   "template": "brush_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2019-sao-paulo-portrait.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "Five years after the play, he still took Hamlet with him when he travelled.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "it's worth it"
+     },
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Alone in his room, he said the lines aloud.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "took Hamlet with him"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-melancholy",
+   "title": "What drew him to it",
+   "titleIsDefault": true,
+   "context": "He says the lines aloud alone; now what he told Rolling Stone draws him to the play.",
+   "turn": "from saying the lines, to why he says them",
+   "template": "clipping_photo",
+   "data": {
+    "src": "resource:2024-lana-primavera-tall.jpg",
+    "face": {
+     "x": 0.214,
+     "y": 0.16,
+     "w": 0.593,
+     "h": 0.51
+    },
+    "paper": "Rolling Stone",
+    "year": 2000,
+    "quote": "I love the melancholy, I guess, perhaps, of it"
+   },
+   "animations": [
+    {
+     "words": "He told Rolling Stone what drew him to the play.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said the lines aloud"
+     },
+     "events": [
+      {
+       "action": "clip_in",
+       "targets": [],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "\"I love the melancholy, I guess, perhaps, of it.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what drew him to the play"
+     },
+     "events": [
+      {
+       "action": "clip_out",
+       "targets": [],
+       "at": 0.85
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "He loves the melancholy of the play; now what the play taught him all the same, and that this is why he said the words.",
+   "turn": "from a part he once played, to a part that never lets him finish",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "bows",
+      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "year": 2000
+     },
+     {
+      "id": "walks",
+      "src": "resource:2019-e3-xbox-1.jpg",
+      "year": 2000,
+      "focus": {
+       "x": 0.32,
+       "y": 0.06,
+       "w": 0.32,
+       "h": 0.32
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He loved that sadness, though the play had taught him that Hamlet always wants more.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I love the melancholy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bows"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words that opened this video.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Hamlet always wants more"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "walks"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "walks"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2026-dogstar-tons-of-rock-3.jpg",
+    "face": {
+     "x": 0.2801,
+     "y": 0.2,
+     "w": 0.2592,
+     "h": 0.2838
+    },
+    "words": "What I learned is that as far as you can go, Hamlet just looks at you and goes, 'How about here?' It's beautiful and terrifying.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Hamlet never stopped asking him for more; a last new photo of him, a pause, then one question about what the viewer loves.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2009-berlin-portrait.jpg",
+    "cutout": {
+     "src": "resource:2009-berlin-portrait-cutout.png"
+    },
+    "face": {
+     "x": 0.3389,
+     "y": 0.0947,
+     "w": 0.2714,
+     "h": 0.2243
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What do you love that always asks you for more?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2026-dogstar-tons-of-rock-3.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026, Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-looks-up.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "2024-sdcc-12.jpg",
+   "credit": "Keanu Reeves at San Diego Comic-Con 2024, Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_12.jpg"
+  },
+  {
+   "file": "1870s-edwin-booth-as-hamlet-tall.jpg",
+   "credit": "Edwin Booth as Hamlet (cut), Wellcome Collection L0017284, CC BY 4.0, https://commons.wikimedia.org/wiki/File:E.T._Booth_as_%22Hamlet%22_Wellcome_L0017284.jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "1986-press-photo-tall.jpg",
+   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+  },
+  {
+   "file": "1904-abbey-death-of-mercutio.jpg",
+   "credit": "The Death of Mercutio, Edwin Austin Abbey, public domain, https://commons.wikimedia.org/wiki/File:Edwin_Austin_Abbey,_The_Death_of_Mercutio_-_Act_III,_Scene_I,_Romeo_and_Juliet.jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-stage-lean-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615292435).jpg"
+  },
+  {
+   "file": "2011-manitoba-theatre-centre-tall.jpg",
+   "credit": "Manitoba Theatre Centre, Winnipeg, 2011 (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408538681).jpg"
+  },
+  {
+   "file": "2011-winnipeg-winter-street-tall.jpg",
+   "credit": "A street in Winnipeg, 2011 (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408519827).jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-reading-tall.jpg",
+   "credit": "Keanu Reeves, John Wick red carpet, Fantastic Fest 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves,_John_Wick_Red_Carpet,_Fantastic_Fest_2014_Austin,_Texas_2014--11_(21131325711).jpg"
+  },
+  {
+   "file": "2016-festival-of-speed-tall.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+  },
+  {
+   "file": "2011-manitoba-theatre-centre-door-tall.jpg",
+   "credit": "Manitoba Theatre Centre, Winnipeg, 2011 (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408538681).jpg"
+  },
+  {
+   "file": "2025-tiff-01.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-bw-tall.jpg",
+   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-fists-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15290511881).jpg"
+  },
+  {
+   "file": "2024-lana-primavera-10-cropped.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:LanaDRPrimavera310524_(10_of_155)_(53765300307)_(cropped).jpg"
+  },
+  {
+   "file": "2019-e3-xbox-4.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(4).jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+  },
+  {
+   "file": "2009-tiff-bucajack-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-portrait.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+  },
+  {
+   "file": "2024-lana-primavera-tall.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  },
+  {
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+  },
+  {
+   "file": "2009-berlin-portrait.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "2009-berlin-portrait-cutout.png",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009 (cut out), Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  }
+ ]
+}
