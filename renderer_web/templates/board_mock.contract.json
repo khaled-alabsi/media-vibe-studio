@@ -44,7 +44,7 @@
     "show": {"targets": "column ids and card ids", "does": "the named columns and cards come in, in the order named; a card shows only when its own id is named (name a column, then its cards)",
              "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.3}}},
-    "drag": {"targets": "a card id, then the column id it is dropped into", "ordered_targets": true, "max_targets": 2,
+    "drag": {"targets": "a card id, then the column id it is dropped into", "target_slots": [{"title": "Card", "ids": "card"}, {"title": "Dropped into", "ids": "column"}],
              "does": "a pointer picks up the card, carries it to the column and drops it there; the cards left behind close the gap",
              "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.2, "maximum": 6, "default": 1.6}}},
     "note": {"targets": "a card id or a column id", "max_targets": 1,

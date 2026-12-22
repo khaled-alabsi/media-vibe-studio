@@ -41,7 +41,22 @@ function isMovedByHand(rule, before, after) {
     && newList.some((place, at) => isMoved(oldList[at], place, after.data.buckets));
 }
 
-function placeKeys(before, scene) {
+// Give me the scene whose steps on a key of the table (it is looked up, it is taken out) follow that key: with a new name when it alone was
+// renamed, gone when it was taken away. A key put in by an action is no key of the table from the start and stays as it is.
+function followKeys(before, scene) {
+  const [oldKeys, newKeys] = [before, scene].map((one) => (one.data?.entries || []).map((entry) => String(entry[0])));
+  const [lostList, foundList] = [oldKeys.filter((key) => !newKeys.includes(key)), newKeys.filter((key) => !oldKeys.includes(key))];
+  const isRenamed = oldKeys.length === newKeys.length && lostList.length === 1 && foundList.length === 1;
+  if (!isRenamed && newKeys.length >= oldKeys.length) {
+    return scene;
+  }
+  const isOnLost = (event) => ["get", "remove"].includes(event.action) && event.targets?.length === 1 && lostList.includes(String(event.targets[0]));
+  return {...scene, animations: scene.animations.map((animation) => ({...animation, events: (animation.events || []).flatMap((event) => (
+    !isOnLost(event) ? [event] : isRenamed ? [{...event, targets: foundList}] : []))}))};
+}
+
+function placeKeys(before, changed) {
+  const scene = followKeys(before, changed);
   let data = scene.data;
   if (!Number.isInteger(data.buckets) || data.buckets < 1) {
     return scene;
@@ -250,9 +265,25 @@ function followNodes(before, scene) {
   return {...scene, animations: scene.animations.map((animation) => ({...animation, events: (animation.events || []).map(follow).filter((event) => event !== null)}))};
 }
 
-export const PLACE_TOOLS = ["globe", "map", "place_dive"];      // the tools whose names find a place on earth
+// ---- the laptop: a speed is a new number on the screen that has one ----
 
-const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive};
+const hasNumberScreen = (scene) => (scene.data?.screens || []).some((screen) => screen.number && (screen.kind ?? "text") === "text");
+
+// Give me the scene in which a spill and a dial's position change no speed any more, once the last screen with a number went.
+function followNumberScreen(before, scene) {
+  if (!hasNumberScreen(before) || hasNumberScreen(scene)) {
+    return scene;
+  }
+  const dropSpeed = (list) => list.map(({speed: _speed, ...rest}) => rest);
+  const {spills, dials} = scene.data;
+  return {...scene, data: {...scene.data, ...(Array.isArray(spills) ? {spills: dropSpeed(spills)} : {}),
+          ...(Array.isArray(dials) ? {dials: dials.map((dial) => ({...dial, positions: dropSpeed(dial.positions || [])}))} : {})}};
+}
+
+export const PLACE_TOOLS =["globe", "map", "place_dive"];      // the tools whose names find a place on earth
+
+const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive,
+               laptop_xray: followNumberScreen};
 
 // Give me the words for what the tool's rule changed by itself between the two versions of a scene, or "".
 export function sayRuleChange(before, scene) {

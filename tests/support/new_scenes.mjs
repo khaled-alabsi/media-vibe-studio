@@ -15,6 +15,7 @@ import {buildListItem} from "../../studio/web/src/new_item.js";
 import {buildSceneFromTemplate, changeSceneContent, listIdWordByList, sayIdWordOfKey} from "../../studio/web/src/project_model.js";
 import {applyMatchingRules, expandSchemaRefs, findPlaceNames, followPlaces, isCopiedList, isRecord} from "../../studio/web/src/schema_rules.js";
 import {listCardEntries, listLooks} from "../../studio/web/src/tool_families.js";
+import {followRules} from "../../studio/web/src/tool_rules.js";
 
 let input = "";
 for await (const part of process.stdin) {
@@ -105,7 +106,8 @@ function listRemovedScenes(entry, resolution) {
   const scene = buildSceneFromTemplate({...entry, example: {...entry.example, starts_with: undefined}}, "scene-1", "New scene", resolution);
   return listRemovablePaths(entry, scene.data).flatMap((path) => {
     const data = removeFieldItem(scene.data, path, entry.dataSchema);
-    return data === null ? [] : [{name: `without ${path}`, scene: changeSceneContent(entry, scene, data, {isRemoval: true})}];
+    // the page follows the tool's own rules after every change (`changeScene` in App.jsx)
+    return data === null ? [] : [{name: `without ${path}`, scene: followRules(entry, scene, changeSceneContent(entry, scene, data, {isRemoval: true}))}];
   });
 }
 
