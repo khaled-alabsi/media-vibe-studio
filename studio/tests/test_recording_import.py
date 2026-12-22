@@ -11,11 +11,12 @@ import numpy as np
 import pytest
 import soundfile
 
-import recording_import_job_service
-import transcription_service
-from studio_errors import StudioHostError
+import recording_import_job_service                            # its import puts the program's `src/` on the path
 from test_studio_server import _call, _log_in, server_url  # noqa: F401  the shared server fixture and helpers
 from test_ways_server import _make_project
+
+from models.transcription_errors import TranscriptionHostError
+from services import transcription_service
 
 BASE = "game 2026-12-08 11-27-08"
 
@@ -117,7 +118,7 @@ def test_a_recording_with_a_file_missing_fails_the_job_in_plain_words(server_url
 
 def test_no_voice_to_text_server_fails_the_job_naming_the_setting(server_url, tmp_path, monkeypatch):
     def refuse(audio_bytes, language):
-        raise StudioHostError("The recording's words cannot be written down: set providers.transcription.url")
+        raise TranscriptionHostError("The recording's words cannot be written down: set providers.transcription.url")
 
     monkeypatch.setattr(transcription_service, "transcribe_words", refuse)
     _make_recording(tmp_path / "recordings")

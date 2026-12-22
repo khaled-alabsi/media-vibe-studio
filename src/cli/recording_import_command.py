@@ -5,13 +5,14 @@ keep the picture, the game sound, the voice and `words.json` in a Studio project
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 from typing import Callable
 
-import config
+from models.transcription_errors import TranscriptionHostError
+from models.transcription_errors import TranscriptionRefusedError
 from services import model_endpoint_client
 from services import recording_import_service
+from services import transcription_service
 
 
 def add_import_recording_arguments(parser: argparse.ArgumentParser) -> None:
@@ -28,10 +29,7 @@ def add_import_recording_arguments(parser: argparse.ArgumentParser) -> None:
 
 def build_transcriber(is_here: bool) -> Callable[[bytes, str], dict]:
     """Give me the function that writes a voice down with word times: the transcription server the settings name, or Whisper on
-    this machine when `is_here` or no server is named. The studio's voice-to-text module sits in `studio/server/`."""
-
-    sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
-    import transcription_service
+    this machine when `is_here` or no server is named."""
 
     if not is_here and model_endpoint_client.find_endpoints(kind="transcription"):
         print("Writing the words down with the transcription server of the settings.")
@@ -45,9 +43,6 @@ def cmd_import_recording(args: argparse.Namespace) -> int:
     """Take the recording in; exit 0 when it is in, 2 when a file of the recording is missing, 1 when the words could not be
     written down."""
 
-    sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
-    from studio_errors import StudioHostError, StudioRequestError
-
     try:
         result = recording_import_service.import_recording(
             source=args.source, media_dir=args.into, transcribe=build_transcriber(args.here), language=args.language,
@@ -55,7 +50,7 @@ def cmd_import_recording(args: argparse.Namespace) -> int:
     except recording_import_service.RecordingImportError as refused:
         print(f"ERROR: {refused}")
         return 2
-    except (StudioHostError, StudioRequestError) as failed:
+    except (TranscriptionHostError, TranscriptionRefusedError) as failed:
         print(f"ERROR: {failed}")
         return 1
     if result.cut_seconds is None:

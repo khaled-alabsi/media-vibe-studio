@@ -68,7 +68,7 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
 - `template_catalogue_service.py` reads every web template's contract file into the tools the page offers.
 - `known_names_service.py` reads the names the map's boxes take (its countries, its rivers, the things that can travel a route)
   from the files the map's page draws from; the catalogue gives them to the page as `knownNames` once, at the server's start.
-- `transcription_service.py` writes down the sound push to talk recorded: it sends the recording to the transcription
+- The program's `src/services/transcription_service.py` writes down the sound push to talk recorded: it sends the recording to the transcription
   model server (`providers.transcription.url`) and gives back one line of text; with no URL it refuses by the setting's
   name. The server side of it (`transcribe_audio_here`, run by `mvs serve-models`) decodes the sound with PyAV to mono
   16 kHz numbers and has faster-whisper's Whisper small (or the size `MVS_WHISPER_MODEL` names) turn it into the text.
@@ -552,7 +552,7 @@ font; the d2v template pages in the frame are not restyled.
   `{id, seconds, speechSeconds, taken: [{start, end}], recording}`; no name, no recording, a recording that is missing, is not
   sound or holds no speech answers 400, and no voice server answers 503. The page has no button for it yet.
   The catalogue's `speechModels` and `stockVoices` (by engine) feed the Voice tab's speech model menu.
-  `transcription_service.py` sends it to the transcription model server, where PyAV decodes it (faster-whisper's own
+  The program's `src/services/transcription_service.py` sends it to the transcription model server, where PyAV decodes it (faster-whisper's own
   reader does not work with the installed PyAV) and Whisper small writes it down on the processor.
 - `POST /api/projects/<folder>/export` writes the request folder and gives `{path, files, sceneCount, missingPictures,
   command}`; `GET .../export/download` is the same folder as a zip. `POST .../preview-video` starts the fast preview (with

@@ -15,13 +15,13 @@ import threading
 from pathlib import Path
 
 import repo_paths
-import transcription_service
 from maker_service import MEDIA_DIR_NAME
-from studio_errors import StudioHostError, StudioRequestError
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
 
+from models.transcription_errors import TranscriptionHostError, TranscriptionRefusedError  # noqa: E402
 from services import recording_import_service  # noqa: E402  d2v's service: finds the files, the game's end, the cut and the words
+from services import transcription_service  # noqa: E402  d2v's service: the words of a recording
 
 DEFAULT_SOURCE = Path.home() / "Movies" / "game-recorder"     # where the recorder writes (scripts/game_recorder_obs.py)
 JOB_LOCK = threading.Lock()                                   # guards JOB_DICT
@@ -70,7 +70,7 @@ def _run_job(job: dict,
                                    "cutSeconds": outcome.cut_seconds, "keptSeconds": outcome.kept_seconds,
                                    "wordCount": outcome.word_count, "sentenceCount": outcome.sentence_count,
                                    "text": outcome.text, "files": list(outcome.file_names)}})
-    except (recording_import_service.RecordingImportError, StudioHostError, StudioRequestError) as error:
+    except (recording_import_service.RecordingImportError, TranscriptionHostError, TranscriptionRefusedError) as error:
         with JOB_LOCK:                                        # the owner reads why: a missing file, no server for the words
             job.update({"status": "failed", "message": str(error)})
     except Exception as error:                                # any other failure is read, never a silent hang of the page's progress

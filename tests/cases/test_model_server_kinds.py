@@ -36,6 +36,8 @@ from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
+from models.transcription_errors import TranscriptionHostError
+from models.transcription_errors import TranscriptionRefusedError
 from services import image_cutout_service
 from services import image_generation_service
 from services import music_generation_service
@@ -44,15 +46,9 @@ from services import image_wire_service
 from services import model_endpoint_client
 from services import presenter_service
 from services import presenter_wire_service
+from services import transcription_service
 from services import transcription_wire_service
 from services import vidu_avatar_service
-
-# the studio's voice-to-text sits in `studio/server/`, beside the program
-sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
-
-import transcription_service  # noqa: E402
-from studio_errors import StudioHostError  # noqa: E402
-from studio_errors import StudioRequestError  # noqa: E402
 
 CPU = HostDeviceSpec("cpu", "cpu")
 NOT_INSTALLED = Path(tempfile.gettempdir()) / "mvs-no-such-cutout-model" / "silueta.onnx"   # the real model is never read
@@ -212,13 +208,13 @@ def test_a_transcription_server_that_fails_is_a_host_error_and_an_empty_recordin
             try:
                 transcription_service.transcribe_audio(audio_bytes=WEBM_START + b"xx", language="en")
                 harness.check("a failing server raises", False, "words came back")
-            except StudioHostError as failed:
+            except TranscriptionHostError as failed:
                 harness.check("the studio's error names the server's reason", "out of memory" in str(failed), str(failed))
             config.settings.providers = config.Settings(**{"providers": {"transcription": {"url": _build_url(server)}}}).providers
             try:
                 transcription_service.transcribe_audio(audio_bytes=b"", language="en")
                 harness.check("an empty recording is refused", False, "it was sent")
-            except StudioRequestError:
+            except TranscriptionRefusedError:
                 harness.check("an empty recording is refused here, before any request", transcriber.call_list == [],
                               str(transcriber.call_list))
     finally:
@@ -231,7 +227,7 @@ def test_with_no_transcription_url_the_recording_is_refused_naming_the_setting()
         try:
             transcription_service.transcribe_audio(audio_bytes=WEBM_START + b"xx", language="en")
             harness.check("a recording with no server named is refused", False, "words came back")
-        except StudioHostError as refused:
+        except TranscriptionHostError as refused:
             harness.check("the refusal names the setting to set", "providers.transcription.url" in str(refused), str(refused))
     finally:
         providers.restore()
@@ -240,7 +236,7 @@ def test_with_no_transcription_url_the_recording_is_refused_naming_the_setting()
 def test_the_server_refuses_a_transcription_request_with_no_recording_and_one_the_model_cannot_read():
     def unreadable(audio_bytes: bytes,
                    language: str) -> str:
-        raise StudioRequestError("The studio could not read this recording.")
+        raise TranscriptionRefusedError("The studio could not read this recording.")
 
     server = _build_server(HostHandles(transcribe=unreadable))
     with model_server_fakes.serving(server):

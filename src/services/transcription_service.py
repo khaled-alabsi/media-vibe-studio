@@ -18,20 +18,16 @@ from __future__ import annotations
 import importlib
 import io
 import os
-import sys
 import threading
 
 import numpy as np
 
-import repo_paths
-from studio_errors import StudioHostError, StudioRequestError
-
-sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
-
-from models.model_endpoint_errors import ModelEndpointError  # noqa: E402  d2v's error for a model server that did not answer
-from services import memory_release_service  # noqa: E402  gives a freed model's memory back to the machine
-from services import model_endpoint_client  # noqa: E402  d2v's client for a model server named in `providers.*.url`
-from services import transcription_wire_service  # noqa: E402
+from models.model_endpoint_errors import ModelEndpointError
+from models.transcription_errors import TranscriptionHostError
+from models.transcription_errors import TranscriptionRefusedError
+from services import memory_release_service
+from services import model_endpoint_client
+from services import transcription_wire_service
 
 MODEL_NAME = "small"                                      # Whisper small: reads English, German and Turkish well and starts in seconds
 MODEL_ENV_VAR = "MVS_WHISPER_MODEL"                       # names another Whisper size when set; "small" when not
@@ -76,7 +72,7 @@ def release_whisper() -> None:
 
 def decode_recording(audio_bytes: bytes) -> np.ndarray:
     """Give me the sound of a recording the browser made (webm, mp4, ogg or wav) as mono numbers between -1 and 1 at 16,000 a
-    second; bytes that are no sound raise StudioRequestError."""
+    second; bytes that are no sound raise TranscriptionRefusedError."""
 
     av = importlib.import_module("av")                        # host side only: the studio's own start needs no model package
     importlib.import_module("av.audio.resampler")
@@ -90,8 +86,8 @@ def decode_recording(audio_bytes: bytes) -> np.ndarray:
                 piece_list.extend(resampled.to_ndarray().reshape(-1) for resampled in resampler.resample(frame))
             piece_list.extend(resampled.to_ndarray().reshape(-1) for resampled in resampler.resample(None))
     except (av.error.FFmpegError, IndexError, ValueError) as error:    # the bytes are no sound the studio can read: say so, never crash
-        raise StudioRequestError("The studio could not read this recording. Try again; if it fails again, "
-                                 "the browser records in a form the studio does not know.") from error
+        raise TranscriptionRefusedError("The studio could not read this recording. Try again; if it fails again, "
+                                        "the browser records in a form the studio does not know.") from error
 
     return np.concatenate(piece_list).astype(np.float32) / 32768.0 if piece_list else np.zeros(0, dtype=np.float32)
 
@@ -99,31 +95,32 @@ def decode_recording(audio_bytes: bytes) -> np.ndarray:
 def _check_recording(audio_bytes: bytes,
                      max_bytes: int = MAX_AUDIO_BYTES) -> None:
     if not audio_bytes:
-        raise StudioRequestError("The recording is empty. Hold the microphone button while you speak, then let go.")
+        raise TranscriptionRefusedError("The recording is empty. Hold the microphone button while you speak, then let go.")
     if len(audio_bytes) > max_bytes and max_bytes == MAX_AUDIO_BYTES:
-        raise StudioRequestError("The recording is too long to write down. Speak for a minute or two at a time.")
+        raise TranscriptionRefusedError("The recording is too long to write down. Speak for a minute or two at a time.")
     if len(audio_bytes) > max_bytes:
-        raise StudioRequestError(f"The recording is too long to write down with word times ({len(audio_bytes) // 1_000_000} MB; "
-                                 f"at most {max_bytes // 1_000_000} MB). Send it as 16 kHz mono sound, or in parts.")
+        raise TranscriptionRefusedError(f"The recording is too long to write down with word times "
+                                        f"({len(audio_bytes) // 1_000_000} MB; "
+                                        f"at most {max_bytes // 1_000_000} MB). Send it as 16 kHz mono sound, or in parts.")
 
 
 def transcribe_audio(audio_bytes: bytes,
                      language: str) -> str:
     """Give me the words spoken in a recording the browser made, in one line of text; `language` is "en", "de" or "tr", and
     anything else lets the model find the language out. The server of `providers.transcription.url` writes it down;
-    StudioHostError naming that setting when none is named."""
+    TranscriptionHostError naming that setting when none is named."""
 
     endpoint_list = model_endpoint_client.find_endpoints(kind="transcription")
     if not endpoint_list:
-        raise StudioHostError(f"Push to talk cannot write the recording down: "
-                              f"{model_endpoint_client.describe_missing_url(kind='transcription')}.")
+        raise TranscriptionHostError(f"Push to talk cannot write the recording down: "
+                                     f"{model_endpoint_client.describe_missing_url(kind='transcription')}.")
     _check_recording(audio_bytes=audio_bytes)
     try:
         return transcription_wire_service.get_transcription(endpoint=endpoint_list[0],
                                                             audio_bytes=audio_bytes,
                                                             language=language if language in LANGUAGE_CODES else "")
     except ModelEndpointError as failed:
-        raise StudioHostError(f"The voice-to-text server did not write the recording down: {failed}") from failed
+        raise TranscriptionHostError(f"The voice-to-text server did not write the recording down: {failed}") from failed
 
 
 def transcribe_audio_here(audio_bytes: bytes,
@@ -134,7 +131,7 @@ def transcribe_audio_here(audio_bytes: bytes,
     _check_recording(audio_bytes=audio_bytes)
     sound = decode_recording(audio_bytes=audio_bytes)
     if sound.size == 0:
-        raise StudioRequestError("The recording holds no sound. Hold the microphone button while you speak, then let go.")
+        raise TranscriptionRefusedError("The recording holds no sound. Hold the microphone button while you speak, then let go.")
     spoken_language = language if language in LANGUAGE_CODES else None
     with TRANSCRIBE_LOCK:
         segment_iterator, _ = load_model().transcribe(audio=sound, language=spoken_language, beam_size=1, vad_filter=True)
@@ -147,19 +144,19 @@ def transcribe_words(audio_bytes: bytes,
                      language: str) -> dict:
     """Give me the verbose JSON of a recording: `text`, `language`, `duration`, every word with its `start` and `end` second
     in `words` and the sentences in `segments`. The server of `providers.transcription.url` writes it down (the recording is
-    sent as it is: the caller converts a long one to 16 kHz mono first); StudioHostError naming that setting when none is
+    sent as it is: the caller converts a long one to 16 kHz mono first); TranscriptionHostError naming that setting when none is
     named."""
 
     endpoint_list = model_endpoint_client.find_endpoints(kind="transcription")
     if not endpoint_list:
-        raise StudioHostError(f"The recording's words cannot be written down: "
-                              f"{model_endpoint_client.describe_missing_url(kind='transcription')}.")
+        raise TranscriptionHostError(f"The recording's words cannot be written down: "
+                                     f"{model_endpoint_client.describe_missing_url(kind='transcription')}.")
     _check_recording(audio_bytes=audio_bytes, max_bytes=MAX_WORDS_AUDIO_BYTES)
     try:
         return transcription_wire_service.get_transcription_words(endpoint=endpoint_list[0], audio_bytes=audio_bytes,
                                                                   language=language if language in LANGUAGE_CODES else "")
     except ModelEndpointError as failed:
-        raise StudioHostError(f"The voice-to-text server did not write the recording down: {failed}") from failed
+        raise TranscriptionHostError(f"The voice-to-text server did not write the recording down: {failed}") from failed
 
 
 def transcribe_words_here(audio_bytes: bytes,
@@ -170,7 +167,7 @@ def transcribe_words_here(audio_bytes: bytes,
     _check_recording(audio_bytes=audio_bytes, max_bytes=MAX_WORDS_AUDIO_BYTES)
     sound = decode_recording(audio_bytes=audio_bytes)
     if sound.size == 0:
-        raise StudioRequestError("The recording holds no sound, so there are no words to write down.")
+        raise TranscriptionRefusedError("The recording holds no sound, so there are no words to write down.")
     spoken_language = language if language in LANGUAGE_CODES else None
     with TRANSCRIBE_LOCK:
         segment_iterator, info = load_model().transcribe(audio=sound, language=spoken_language, beam_size=1, vad_filter=True,

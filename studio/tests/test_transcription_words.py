@@ -8,9 +8,10 @@ import types
 import numpy as np
 import pytest
 
-import transcription_service
-from studio_errors import StudioRequestError
-from test_draft_for_me import _make_wav
+from test_draft_for_me import _make_wav                      # its import puts the program's `src/` on the path
+
+from models.transcription_errors import TranscriptionRefusedError
+from services import transcription_service
 
 
 class _Word:
@@ -71,9 +72,9 @@ def test_a_ten_minute_recording_is_accepted_for_words_and_still_refused_for_push
     # 2.5 minutes at 48 kHz stereo (what OBS writes) is 28.8 MB: over the push-to-talk limit, inside the words limit
     obs_bytes = int(2.5 * 60 * 48000 * 2 * 2)
     transcription_service._check_recording(audio_bytes=b"0" * obs_bytes, max_bytes=transcription_service.MAX_WORDS_AUDIO_BYTES)
-    with pytest.raises(StudioRequestError, match="too long"):
+    with pytest.raises(TranscriptionRefusedError, match="too long"):
         transcription_service._check_recording(audio_bytes=b"0" * obs_bytes, max_bytes=transcription_service.MAX_AUDIO_BYTES)
-    with pytest.raises(StudioRequestError, match="too long"):
+    with pytest.raises(TranscriptionRefusedError, match="too long"):
         transcription_service._check_recording(audio_bytes=b"0" * (transcription_service.MAX_WORDS_AUDIO_BYTES + 1),
                                                max_bytes=transcription_service.MAX_WORDS_AUDIO_BYTES)
 
@@ -81,9 +82,9 @@ def test_a_ten_minute_recording_is_accepted_for_words_and_still_refused_for_push
 def test_a_recording_with_no_sound_or_unreadable_is_refused_on_the_words_path_too(monkeypatch):
     monkeypatch.setattr(transcription_service, "load_model", lambda: _StandInWhisper())
 
-    with pytest.raises(StudioRequestError, match="recording is empty"):
+    with pytest.raises(TranscriptionRefusedError, match="recording is empty"):
         transcription_service.transcribe_words_here(audio_bytes=b"", language="en")
-    with pytest.raises(StudioRequestError, match="could not read this recording"):
+    with pytest.raises(TranscriptionRefusedError, match="could not read this recording"):
         transcription_service.transcribe_words_here(audio_bytes=b"not sound", language="en")
 
 

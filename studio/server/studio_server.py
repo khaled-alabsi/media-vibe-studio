@@ -52,7 +52,6 @@ import scene_preview_service
 import scene_template_service
 import template_catalogue_service
 import thumbnail_service
-import transcription_service
 import youtube_upload_job_service
 import user_store
 import video_style_service
@@ -60,8 +59,10 @@ import video_template_store
 import voice_library_service
 import voice_server_service
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
+from models.transcription_errors import TranscriptionHostError, TranscriptionRefusedError  # noqa: E402
 from services import music_bed_service  # noqa: E402  the voice treatments the Voice tab offers
 from services import sound_effect_service  # noqa: E402  the sets of sound effects the Voice tab offers
+from services import transcription_service  # noqa: E402  push to talk: the words of a recording the page made
 from services import model_endpoint_client  # noqa: E402  the voice server the settings name, if any
 import atexit  # noqa: E402
 import config  # noqa: E402  d2v's settings: the studio points its voices at the server it starts
@@ -843,14 +844,14 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             part_list = [part for part in url_path[len("/api/"):].split("/") if part]
             try:
                 self._route_api(method=method, part_list=part_list)
-            except StudioRequestError as error:               # a request the studio cannot carry out: the page says why
+            except (StudioRequestError, TranscriptionRefusedError) as error:   # a request the studio cannot carry out: the page says why
                 self._send_json(status=HTTPStatus.BAD_REQUEST, body={"error": str(error)})
             except KeyError:                                  # the page left a part out of its request
                 self._send_json(status=HTTPStatus.BAD_REQUEST,
                                 body={"error": "The page left something out of its request. Reload the page and try again."})
             except StudioLoginError as error:                 # nobody logged in: the page shows its login screen
                 self._send_json(status=HTTPStatus.UNAUTHORIZED, body={"error": str(error)})
-            except StudioHostError as error:                  # a model host does not answer: the page says so in plain words
+            except (StudioHostError, TranscriptionHostError) as error:   # a model host does not answer: the page says so in plain words
                 self._send_json(status=HTTPStatus.SERVICE_UNAVAILABLE, body={"error": str(error)})
             except StudioAccessError as error:                # someone else's project
                 self._send_json(status=HTTPStatus.FORBIDDEN, body={"error": str(error)})

@@ -2,8 +2,7 @@
 models by URL (`providers.speech.url` and the others of `playbook.default.json`).
 
 It serves the voices, new music, pictures, background removal (the singer's mask too), pointing and SVG drawings (both on a
-Mac), presenter clips, video shots of Wan 2.1 and the voice split of Demucs of this machine and the
-studio's voice-to-text,
+Mac), presenter clips, video shots of Wan 2.1, the voice split of Demucs of this machine and voice-to-text,
 through the known providers' REST requests. Its own settings must name no URL for these kinds: a server whose
 `providers.*.url` points at itself would ask itself.
 
@@ -15,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import functools
-import importlib
 import signal
 import sys
 import threading
@@ -44,6 +42,7 @@ from services import saved_voice_service
 from services import server_model_service
 from services import svg_drawing_service
 from services import tiny_voca_speech_service
+from services import transcription_service
 from services import transcription_wire_service
 from services import tts_service
 from services import velvet_speech_service
@@ -54,9 +53,8 @@ from services import voice_split_service
 from services import zonos3_speech_service
 
 # `model_server/` is the repository's folder beside `src/`, so a program started through the installed `mvs` finds it
-# only once the repository's folder is on the path; the studio's voice-to-text sits in `studio/server/`
+# only once the repository's folder is on the path
 sys.path.append(str(config.PLAYBOOK_ROOT))
-sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
 
 from model_server import http_server # noqa: E402
 from model_server import idle_unloader  # noqa: E402
@@ -143,8 +141,7 @@ def _build_image_residency(spec: ImageModelSpec,
                               keep=functools.partial(image_generation_service.keep_image_model, name=spec.name))
 
 
-def build_residency_dict(device: HostDeviceSpec,
-                         transcription_service) -> dict[str, ModelResidencySpec]:
+def build_residency_dict(device: HostDeviceSpec) -> dict[str, ModelResidencySpec]:
     """Give me what the server does about each model's place in memory, by the model's id: the models it holds itself can
     be loaded and freed, the ones that run as a program of their own cannot, and Nano is another program's."""
 
@@ -233,9 +230,6 @@ def build_host_handles(device: HostDeviceSpec,
     background removal, 4xNomos8kDAT's photo enlarging, the presenter's clip and Whisper, each run on this machine and on `device`. The models of
     `missing_model_list` are not here: their requests answer that they are not installed."""
 
-    # imported by name here: the voice-to-text module loads av and faster-whisper, which no other command needs, and it is
-    # found only once its folder is on the path
-    transcription_service = importlib.import_module("transcription_service")
     missing_name_list = [model.name for model in missing_model_list]
     picture_model_name_list = [model.name for model in server_model_service.list_server_models()
                                if model.kind == "image" and model.name not in missing_name_list]
@@ -278,7 +272,7 @@ def build_host_handles(device: HostDeviceSpec,
                        describe_voice=_describe_voice,
                        missing_model_name_list=missing_name_list,
                        describe_model=model_facts_service.describe_model,
-                       residency_dict=build_residency_dict(device=device, transcription_service=transcription_service),
+                       residency_dict=build_residency_dict(device=device),
                        idle_policy=build_idle_policy())
 
 

@@ -1430,7 +1430,7 @@ same change that builds it, and each one names the test that covers it. The page
   `web/src/App.jsx`, `web/src/api_client.js` (`makePlan`, `transcribeAudio`), `web/src/app.css`,
   `server/maker_service.py` (`plan_scenes`, `parse_plan`, `find_fillable_tools`), `server/video_style_service.py`
   (each style with its tastes, the guidance compiled with the taste), `src/services/workflow_compile_service.py`
-  (`list_style_tastes`), `server/transcription_service.py`,
+  (`list_style_tastes`), `src/services/transcription_service.py`,
   `server/studio_server.py` (`POST /api/make/plan` with `style` and `taste`, `POST /api/transcribe/<language>`).
 - **Tests:** `tests/test_draft_for_me.py` (the request, the content kept or dropped, the recording, the routes, the
   tastes of each kind of video and a taste the style lacks), `tests/draft_for_me.test.mjs` (the places the scenes go,
@@ -1472,7 +1472,7 @@ same change that builds it, and each one names the test that covers it. The page
   duration, words: [{word, start, end}], segments: [{id, text, start, end}]}`; a server with no word function answers 400.
   Push to talk is unchanged. A recording for word times may be up to 256 MB (push to talk: 20 MB), and the client sends 16 kHz
   mono sound, so 10 minutes are 19 MB.
-- **Involved components:** `server/recording_import_job_service.py` (the job), `server/transcription_service.py`
+- **Involved components:** `server/recording_import_job_service.py` (the job), `src/services/transcription_service.py`
   (`transcribe_words`, `transcribe_words_here`), `server/studio_server.py` (`POST` and `GET
   /api/projects/<folder>/recording-import`); in the program `src/services/recording_import_service.py` (the files, the
   game's end, the cut, `words.json`), `src/services/transcription_wire_service.py` (`get_transcription_words`),

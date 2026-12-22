@@ -4,7 +4,6 @@ so no real model runs."""
 
 import io
 import json
-import sys
 import urllib.error
 import urllib.request
 import wave
@@ -14,10 +13,13 @@ import pytest
 
 import maker_service
 import template_catalogue_service
-import transcription_service
-import video_style_service
-from studio_errors import StudioHostError, StudioRequestError
+import video_style_service                                     # its import puts the program's `src/` on the path
+from studio_errors import StudioRequestError
 from test_maker import USERS, _call, _serve, fake_host, settings  # noqa: F401  the fixtures and helpers of the makers' tests
+
+import config
+from models.transcription_errors import TranscriptionHostError, TranscriptionRefusedError
+from services import transcription_service
 
 CATALOGUE = template_catalogue_service.load_template_catalogue()
 TEXT_CARD = next(entry for entry in CATALOGUE if entry["name"] == "text_card")
@@ -211,21 +213,19 @@ def test_a_recording_is_written_down_as_one_line_in_the_projects_language(monkey
 def test_an_empty_too_large_or_unreadable_recording_is_refused_in_plain_words(monkeypatch):
     monkeypatch.setattr(transcription_service, "load_model", lambda: _StandInWhisper())
 
-    with pytest.raises(StudioRequestError, match="recording is empty"):
+    with pytest.raises(TranscriptionRefusedError, match="recording is empty"):
         transcription_service.transcribe_audio_here(audio_bytes=b"", language="en")
-    with pytest.raises(StudioRequestError, match="too long"):
+    with pytest.raises(TranscriptionRefusedError, match="too long"):
         transcription_service.transcribe_audio_here(audio_bytes=b"0" * (transcription_service.MAX_AUDIO_BYTES + 1), language="en")
-    with pytest.raises(StudioRequestError, match="could not read this recording"):
+    with pytest.raises(TranscriptionRefusedError, match="could not read this recording"):
         transcription_service.transcribe_audio_here(audio_bytes=b"not sound", language="en")
 
 
 def test_no_transcription_server_named_says_which_setting_is_missing():
-    sys.path.insert(0, str(transcription_service.repo_paths.D2V_DIR / "src"))
-    import config
     saved_providers = config.settings.providers
     config.settings.providers = config.Settings(**{"providers": {"transcription": {"url": ""}}}).providers
     try:
-        with pytest.raises(StudioHostError, match="providers.transcription.url"):
+        with pytest.raises(TranscriptionHostError, match="providers.transcription.url"):
             transcription_service.transcribe_audio(audio_bytes=_make_wav(seconds=0.2), language="en")
     finally:
         config.settings.providers = saved_providers

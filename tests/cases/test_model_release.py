@@ -19,14 +19,10 @@ from services import pocket_english_speech_service
 from services import pocket_speech_service
 from services import pointing_service
 from services import tiny_voca_speech_service
+from services import transcription_service
 from services import tts_service
 from services import velvet_speech_service
 from services import zonos3_speech_service
-
-# the studio's voice-to-text sits in `studio/server/`, beside the program
-sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
-
-import transcription_service  # noqa: E402
 
 
 class _MemoryCounter:
