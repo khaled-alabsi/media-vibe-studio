@@ -3,7 +3,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {listPickedChoices} from "../web/src/field_pick.js";
+import {listPickedChoices, sayPickedName} from "../web/src/field_pick.js";
 import {changeSceneContent, sayLostActions} from "../web/src/project_model.js";
 
 const contract = JSON.parse(readFileSync(new URL("../../renderer_web/templates/app_screen.contract.json", import.meta.url), "utf8"));
@@ -60,6 +60,13 @@ test("a thing of no list has its colour in the bar too defect", () => {
   assert.equal(colour.value, "coral");
   assert.ok(colour.optionList.some(({value, label}) => value === "mint" && label === "Mint green"));
   assert.deepEqual(listPickedChoices(cabinet.data_schema, cabinet.example.data, "phone").map(({path}) => path), ["phone.colour"]);
+});
+
+test("a recording inside one thing is called by that thing defect", () => {
+  // Defect: the phone and the cabinet's screen were both "The recording" in the bar. Fix: the thing's own title names it.
+  const scene = {data: cabinet.example.data, animations: []};
+  assert.equal(sayPickedName(cabinet.data_schema, scene, "phone", "phone.src"), "Recording on the phone");
+  assert.equal(sayPickedName(cabinet.data_schema, scene, "desktop", "desktop.src"), "Recording on the cabinet's screen");
 });
 
 test("a chip keeps its colour when it moves", () => {

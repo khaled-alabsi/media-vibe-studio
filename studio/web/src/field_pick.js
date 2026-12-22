@@ -692,7 +692,8 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   const item = readScenePath(scene, field);
   const ownWords = [item?.title, item?.text].find((words) => typeof words === "string" && words.trim() !== "");
   const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
-  const boxTitle = boxSchema.title;
+  const isInOneThing = isPicture && !isOwnBox && isRecord(item) && !/\.\d+$/.test(field) && !ANIMATION_PATH.test(field);      // the phone's recording, beside the cabinet's
+  const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
   const writtenBy = ANIMATION_PATH.test(field) && item?.action ? actionDict[item.action]?.event_fields?.[String(textField).split(".").pop()]?.title : "";      // words the tool writes while their box is empty
   return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
