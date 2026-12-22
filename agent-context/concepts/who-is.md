@@ -495,8 +495,10 @@ you found: the scene, the old words, what was wrong, the new words.
 - A photo with a stranger in it, beside the subject or alone (a visitor in front of a wall, a passer-by), is not shown at words
   that speak of somebody, by name or not ("a friend said"): a viewer takes the stranger for that person. Cut the stranger out of
   the photo, or take another.
-- A caption, a name or a year never stands over lettering in the photo (a poster, a sponsor's wall, a shop sign): put it in
-  another place, or cut the lettering out of the photo.
+- A caption, a name or a year never stands over a face, or over lettering in the photo (a poster, a sponsor's wall, a shop
+  sign): put it in another place, or cut the lettering out of the photo. On a film, look at the first, the middle and the
+  last second it is shown before you choose the place, since the person moves; on a photo that fills the frame with a
+  face, look where the mouth stands.
 - Look at every picture you plan, whole, at the size the video shows it, and write beside it what a viewer sees in it
   and why it belongs to this person's story. A picture that could stand for any such thing, of anyone (an empty bed in
   any hospital, empty seats in any theatre, a street with nobody in it), is not a picture of this story: plan a drawing
