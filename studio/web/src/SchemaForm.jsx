@@ -290,9 +290,10 @@ function SuggestedTextBox({label, fieldKey, labelNode, value, maxLength, isBad, 
 
 // A field that may be left out (a range the board works out itself): a box to set it, and the field once it is set.
 export function OptionalField({label, isSet, onToggle, children}) {
+  const shownLabel = /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;      // "Set part of the recording", one sentence
   return (
     <div className="optional-field">
-      <Checkbox label={`Set ${label}`} aria-label={`Set ${label}`} name={nameInput(`set ${label}`)} checked={isSet} onChange={(event) => onToggle(event.currentTarget.checked)} />
+      <Checkbox label={`Set ${shownLabel}`} aria-label={`Set ${label}`} name={nameInput(`set ${label}`)} checked={isSet} onChange={(event) => onToggle(event.currentTarget.checked)} />
       {isSet && children}
     </div>
   );

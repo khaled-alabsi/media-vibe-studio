@@ -719,10 +719,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && readPickedValue(pickedField.field) !== undefined
     ? pickedField : null;
   // values a tap or a drag on the drawing changed, by path: the data's follow into the actions, a step's ("animations.1.events.0.at_x") are written as given
-  const writePicked = (valueByPath) => {
+  // `isMade`: the values make a new thing with the action that shows it, so the action is written first and the thing gets no animation of its own
+  const writePicked = (valueByPath, isMade = false) => {
     const entryList = Object.entries(valueByPath);
     const dataValues = Object.fromEntries(entryList.filter(([path]) => fieldPicking.readAnimationPlace(path) < 0));
     const stepValues = Object.fromEntries(entryList.filter(([path]) => fieldPicking.readAnimationPlace(path) >= 0));
+    if (isMade) {
+      const stepped = fieldPicking.writeScenePaths(scene, stepValues);
+      return model.changeSceneContent(sceneEntry, stepped, fieldPicking.writeScenePaths(stepped, dataValues).data);
+    }
     const followed = Object.keys(dataValues).length > 0
       ? model.changeSceneContent(sceneEntry, scene, fieldPicking.writeScenePaths(scene, dataValues).data) : scene;
     return fieldPicking.writeScenePaths(followed, stepValues);
@@ -971,11 +976,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
                       }
                     } : null}
-                    onFieldDragged={sceneEntry ? (pick, values, label = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values
+                    onFieldDragged={sceneEntry ? (pick, values, label = "", madeField = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values, and what the pull made
                       const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
-                      const changed = writePicked(written);
+                      const changed = writePicked(written, madeField !== "");
                       markUndo(label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
-                      keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
+                      if (madeField) {
+                        setPickedField({field: madeField, textField: fieldPicking.findNamePath(sceneEntry.dataSchema, madeField), sceneId: scene.id});
+                      } else {
+                        keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
+                      }
                       changeScene(changed);
                     } : null}
                     onRemedy={sceneEntry ? ({label, values}) => {      // the one press beside a red line: "Raise the highest value to 140"

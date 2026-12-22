@@ -376,6 +376,15 @@
   function canDragField(field) {
     return dragHandler !== null && dragFilter !== null && Boolean(dragFilter(field));
   }
+  // The ground a pull draws a new thing on (a place on a recording), which stays where it is itself: the studio shows a cross in place of
+  // the grab hand there, and a finger swipes over it until it is picked. The handler's answer may name what the pull made as `picks`.
+  let newPlaceField = null;
+  function setNewPlaceField(field) {
+    newPlaceField = field;
+  }
+  function makesNewPlace(field) {
+    return newPlaceField !== null && field === newPlaceField;
+  }
   // What the studio calls at a drag's end: the values the page's handler gives, or null when the page lets nothing move.
   function readDrag(field, move) {
     if (!dragHandler) {
@@ -1470,6 +1479,8 @@
     canDrag() { return dragHandler !== null; },
     setDragFilter,
     canDragField,
+    setNewPlaceField,
+    makesNewPlace,
     registerMover,
     setShownShares,
     setEffectBoxProvider,

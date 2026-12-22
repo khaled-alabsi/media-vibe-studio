@@ -624,7 +624,7 @@ export function sayPullHint(schema, data, path, isMovable) {
   const listPath = String(path).slice(0, Math.max(0, String(path).lastIndexOf(".")));
   const list = readFieldSchema(schema, listPath);
   if (isMovable) {
-    return list.pull_hint ?? "Pull it to move it.";
+    return readFieldSchema(schema, path).pull_hint ?? list.pull_hint ?? "Pull it to move it.";
   }
   const itemList = /\.\d+$/.test(path) && !ANIMATION_PATH.test(path) ? readFieldValue(data, listPath) : undefined;
   const isLinkList = Object.values(schema?.properties || {}).some((field) => field.joined_by === listPath);      // an arrow stands where its two ends are
@@ -635,6 +635,12 @@ export function sayPullHint(schema, data, path, isMovable) {
     return "Pull it onto another one to draw an arrow there.";
   }
   return sayOrderUnseen(schema, path) === "" ? "Pull it onto another one to take its place." : "";
+}
+
+// Give me the path of the words that name the list item at the path ("marks.2.label"), or "" when its list has no such box.
+export function findNamePath(schema, path) {
+  const shownText = /\.\d+$/.test(path) ? readFieldSchema(schema, path.slice(0, path.lastIndexOf("."))).shown_text : undefined;
+  return shownText ? `${path}.${shownText}` : "";
 }
 
 // Give me why a pull of the thing at the path changed nothing. `isMovable`: the page moves this thing, but not to where it was let go.

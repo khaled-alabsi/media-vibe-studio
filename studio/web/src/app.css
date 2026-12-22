@@ -145,6 +145,7 @@ small { font-size: var(--mantine-font-size-xs); }
               cursor: pointer; touch-action: none; }   /* a finger's drag on a word moves it; the view scrolls from the area under the board */
 .tool-layer.chosen { outline: 12px solid var(--mantine-primary-color-filled); outline-offset: -12px; }
 .tool-layer.can-grab { cursor: grab; }
+.tool-layer.can-draw { cursor: crosshair; }
 .tool-layer.grabbing { cursor: grabbing; }
 /* the thing a dragged one would be dropped on, in the frame's own pixels */
 /* a tall frame's side bands a phone's player cuts off: shaded, with a dashed line where the phone's picture ends */

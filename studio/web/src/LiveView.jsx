@@ -807,7 +807,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     }
     const point = readFramePoint(event);
     const found = findFieldAt(pageDocument, point.left, point.top, scale);
-    setGrabCursor(found && pageKit.canDragField(found.field) ? "can-grab" : "");
+    setGrabCursor(!found || !pageKit.canDragField(found.field) ? "" : pageKit.makesNewPlace?.(found.field) ? "can-draw" : "can-grab");
   };
   const findDropBox = (pageDocument, field, left, top) => {
     for (const element of pageDocument.elementsFromPoint(left, top)) {
@@ -854,6 +854,9 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       const isPageDrag = pageKit.canDrag() && fieldPick && pageKit.canDragField(fieldPick.field);
       // a finger pulls only the thing that is picked: on any other one it may mean to swipe
       const canTakePlace = event.pointerType !== "touch" || (Boolean(fieldPick) && fieldPickRef.current?.field === fieldPick.field);
+      if (isPageDrag && !canTakePlace && pageKit.makesNewPlace?.(fieldPick.field)) {
+        return;          // a finger over a recording that is not picked swipes to the next scene; once picked, it draws a place on it
+      }
       const isReorder = !isPageDrag && canTakePlace && Boolean(onFieldReordered) && /\.\d+$/.test(fieldPick?.field || "");
       if (fieldPick && (pageKit.canDrag() || isReorder)) {
         const elementList = listPulledElements([...pageDocument.querySelectorAll("[data-field]")], fieldPick.field);
@@ -909,7 +912,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     const shiftElements = () => {
       for (const [place, element] of drag.elementList.entries()) {
         element.style.translate = isDrawnByPage ? "" : drag.pullList[place](dx, dy);
-        element.style.zIndex = PULLED_LAYER;       // over what it is pulled across: a card is not lost behind the next column
+        // over what it is pulled across: a card is not lost behind the next column; what the page draws itself keeps its own layer
+        element.style.zIndex = isDrawnByPage ? drag.layerList[place] : PULLED_LAYER;
       }
     };
     if (drag.fieldPick) {
@@ -919,8 +923,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         setGrabCursor("grabbing");
         setDropBox(findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy)?.box || null);
       } else if (pageKit && typeof pageKit.canDragField === "function" && pageKit.canDragField(drag.fieldPick.field)) {
-        setGrabCursor("grabbing");
-        const x = drag.start.left + dx;
+        setGrabCursor(pageKit.makesNewPlace?.(drag.fieldPick.field) ? "can-draw" : "grabbing");
+        const x =drag.start.left + dx;
         const y = drag.start.top + dy;
         const values = pageKit.readDrag(drag.fieldPick.field, {dx, dy, x, y});
         const drawn = pageKit.drawDrag?.(drag.fieldPick.field, values);
@@ -959,7 +963,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         return;
       }
       const answer = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
-      const {show_animation: shownAnimation, note, ...values} = answer || {};
+      const {show_animation: shownAnimation, note, picks: madeField, ...values} = answer || {};
       const isChanged = Object.keys(values).length > 0;
       if (!isChanged) {
         pageKit?.drawDrag?.(drag.fieldPick.field, null);      // nothing changed: the page draws the thing where it stood
@@ -967,7 +971,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       if (answer && !isChanged) {
         onDroppedNowhere?.(drag.fieldPick, true, note);
       } else if (answer && onFieldDragged) {
-        onFieldDragged(drag.fieldPick, values, note);
+        onFieldDragged(drag.fieldPick, values, note, madeField);
         if (shownAnimation) {      // the drag changed the thing's start: the picture goes to where the start is seen
           onSeek(sceneIndex, shownAnimation - 1);
         }

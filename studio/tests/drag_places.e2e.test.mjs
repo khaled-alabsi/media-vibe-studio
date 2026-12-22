@@ -184,6 +184,40 @@ test("a party pulled onto a party keeps its name in its box and sends it a messa
   await context.close();
 });
 
+test("a pull over a recording makes a place in the animation on the screen, and its frame lies over the recording defect", async () => {
+  // Defect: the place got an animation of its own beside the action the pull wrote, and the pulled recording covered its own frame and every circle.
+  // Fix: the action is written first, and a thing whose pull the page draws keeps its layer.
+  const {context, page, project, readScene} = await openToolScene("screen_recording");
+  const before = project.scenes[0];
+  await page.getByRole("button", {name: /^Scene 1, animation 1/}).click();
+  await page.waitForFunction(() => document.querySelector("iframe[title='Scene page']")?.contentDocument?.querySelector("[data-field='src'] video")?.readyState >= 2, undefined, {timeout: SEEN_LIMIT_MS});
+  await page.waitForTimeout(1000);          // the page has drawn the animation chosen
+  const stage = await page.locator("iframe[title='Scene page']").last().boundingBox();
+  const at = (x, y) => [stage.x + stage.width * x, stage.y + stage.height * y];
+  await page.mouse.move(...at(0.3, 0.4));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.5, 0.7), {steps: 8});
+  const isFrameOnTop = await page.evaluate(() => {
+    const pageDocument = [...document.querySelectorAll("iframe[title='Scene page']")].pop().contentDocument;
+    const drawn = pageDocument.querySelector(".rec-new-place");
+    drawn.style.pointerEvents = "auto";
+    const box = drawn.getBoundingClientRect();
+    return pageDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === drawn;
+  });
+  assert.equal(isFrameOnTop, true, "the frame of the new place is hidden");
+  await page.mouse.up();
+  let after = before;
+  for (let tries = 0; tries < 60 && after.data.marks.length === before.data.marks.length; tries += 1) {     // the studio saves a moment after a change
+    await page.waitForTimeout(250);
+    after = await readScene();
+  }
+  const made = after.data.marks.at(-1);
+  assert.equal(after.animations.length, before.animations.length, "the place got an animation of its own");
+  assert.ok(after.animations[0].events.some((event) => event.action === "point" && event.targets.includes(made.id)), JSON.stringify(after.animations[0]));
+  await page.getByRole("button", {name: "In animation 1"}).waitFor();      // the bar of the new place
+  await context.close();
+});
+
 test("a matrix item dragged on the picture moves in the scene's numbers", async () => {
   const {context, page, project, readData} = await openToolScene("matrix");
   await page.getByRole("button", {name: /^Scene 1, animation 2/}).click();      // the animation that brings the item in

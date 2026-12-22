@@ -278,6 +278,14 @@
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), 0 0 14px var(--label-colour);
     opacity: 0;
   }
+  /* in a tall video the words stand in a row of their own under the recording, large enough for a phone */
+  .rec-label.in-row { box-sizing: border-box; font-size: calc(36px * var(--text-scale, 1)); }
+  /* the pen's line is thin: a wider one that is not seen takes the press on it, and the inside of a circle is the circle */
+  .rec-hit { fill: none; stroke: transparent; stroke-linecap: round; pointer-events: stroke; }
+  .rec-hit.is-round { pointer-events: all; }
+  /* the place a pull over the recording is making */
+  .rec-new-place { position: absolute; z-index: 5; box-sizing: border-box; border: 5px dashed var(--accent); border-radius: 10px;
+                   background: rgba(255, 255, 255, 0.14); pointer-events: none; }
 </style>
 </head>
 <body>
@@ -338,6 +346,11 @@
   const SEEK_STALL_MS = 600;
   // tall frame (full layout only): the whole recording on top at the frame's width, the place being zoomed shown large in a window under it
   const TALL_WINDOW_GAP_PX = 44;            // between the whole recording and the zoom window
+  const LABEL_ROW_GAP_PX = 18;              // tall: round each row of a place's words, between the recording and the window
+  const VIEW_FOLLOWS_SECONDS = 0.9;         // the view goes to a place pointed at out of its sight in this long
+  const HIT_WIDTH_PX = 34;                 // how wide the thin pen line is to a press
+  const SMALLEST_PULLED_SHARE = 0.015;      // a pull over the recording smaller than this makes no place
+  const MOST_PLACES = 6;                    // as many as `marks` holds in the contract
   const TALL_WINDOW_FILL_SHARE = 0.9;
   const TALL_WINDOW_MAX_ZOOM = 3.2;
   // on a TV (`layout` tv): the screen's largest share of the frame, where its middle stands, and the set round it
@@ -575,6 +588,31 @@
     });
   }
 
+  // Where the words of the places stand in rows, one under another, at each `point` of a tall video: `rowDict` holds, by event, the
+  // pixels each newly named place's words stand under the first row; `rowsHeight` is the height of the most rows shown together.
+  function placeLabelRows(eventList, labelById) {
+    const rowDict = new Map();
+    let rowsHeight = 0;
+    let shownList = [];
+    const measureRows = () => shownList.reduce((sum, id) => sum + labelById.get(id).offsetHeight + LABEL_ROW_GAP_PX, 0);
+    for (const event of eventList) {
+      if (event.action === "clear" && !event.targets?.length) {
+        shownList = [];
+      } else if (event.action === "point") {
+        shownList = event.keep ? shownList : [];
+        const topDict = {};
+        for (const id of (event.targets ?? []).filter((target) => labelById.has(target) && !shownList.includes(target))) {
+          topDict[id] = measureRows();
+          shownList = [...shownList, id];
+        }
+        rowDict.set(event, topDict);
+        rowsHeight = Math.max(rowsHeight, measureRows() - LABEL_ROW_GAP_PX);
+      }
+    }
+
+    return {rowDict, rowsHeight};
+  }
+
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     kit.applyTextScale(data.text_size ?? "normal");
@@ -727,11 +765,28 @@
     let windowFrame = null;
     let windowVideo = null;
     let placeBox = null;
-    const windowHeight = isTallFull ? Math.round(tallArea.top + tallArea.height - (top + height + TALL_WINDOW_GAP_PX)) : 0;
+    // the words of the places: beside the place on a recording that fills the video; in a tall video a wide recording is too small to hold
+    // them, so they stand in rows of their own between the recording and the window, as many as are shown together
+    const labelById = new Map();
+    for (const mark of markList.filter((candidate) => candidate.label)) {
+      const label = document.createElement("div");
+      label.className = isTallFull ? "rec-label in-row" : "rec-label";
+      label.textContent = mark.label;
+      label.style.setProperty("--label-colour", (mark.kind ?? "fault") === "fault" ? "var(--cross-out)" : "var(--accent)");
+      if (isTallFull) {
+        Object.assign(label.style, {left: `${left}px`, maxWidth: `${width}px`});
+      }
+      stage.appendChild(label);
+      kit.registerText(`label:${mark.id}`, label);
+      labelById.set(mark.id, label);
+    }
+    const {rowDict, rowsHeight} = isTallFull ? placeLabelRows(timeline.events, labelById) : {rowDict: new Map(), rowsHeight: 0};
+    const windowTop = top + height + (rowsHeight > 0 ? rowsHeight + 2 * LABEL_ROW_GAP_PX : TALL_WINDOW_GAP_PX);
+    const windowHeight = isTallFull ? Math.round(tallArea.top + tallArea.height - windowTop) : 0;
     if (isTallFull) {
       windowFrame = document.createElement("div");
       windowFrame.className = "rec-frame";
-      Object.assign(windowFrame.style, {left: `${left}px`, top: `${top + height + TALL_WINDOW_GAP_PX}px`, width: `${width}px`, height: `${windowHeight}px`});
+      Object.assign(windowFrame.style, {left: `${left}px`, top: `${windowTop}px`, width: `${width}px`, height: `${windowHeight}px`});
       windowVideo = document.createElement("video");
       Object.assign(windowVideo.style, {position: "absolute", left: "0", top: "0", width: "100%", height: "100%", objectFit: "fill", objectViewBox: cropInset({left: 0, top: 0, right: 1, bottom: 1})});
       windowVideo.muted = true;
@@ -813,6 +868,7 @@
                          up: {x: 0, y: -(clipFrameBox.top + clipFrameBox.height + bleed)}, down: {x: 0, y: stageBox.height - clipFrameBox.top + bleed}}[side];
       // in a tall video the clip stays in its place and waits unseen until its dip
       const waiting = isDip ? {opacity: 0} : offScreen;
+      kit.markField(clipFrame, `clips.${clipList.indexOf(clipData)}`, `clips.${clipList.indexOf(clipData)}.src`);
       gsap.set(clipFrame, waiting);
       masterTimeline.set(clipFrame, waiting, 0);
       clipById.set(clipData.id, {data: clipData, frame: clipFrame, video: clipVideo, backdropVideo: clipBackdropVideo, offScreen});
@@ -846,6 +902,7 @@
                                          toolName: "screen_recording", setting: data.tag});
         Object.assign(tag.element.style, {display: "block", opacity: "0"});
         kit.registerText(`text:${textData.id}`, tag.element);
+        kit.markField(tag.element, `texts.${textList.indexOf(textData)}`, `texts.${textList.indexOf(textData)}.text`);
         textById.set(textData.id, {data: textData, element: tag.element, film: null, isTag: true});
         continue;
       }
@@ -879,6 +936,7 @@
       const topPx = isTop ? textArea.top : isBottom ? textArea.bottom - elementHeight : (stageBox.height - elementHeight) / 2;
       Object.assign(element.style, {left: `${Math.round(leftPx)}px`, top: `${Math.round(topPx)}px`});
       kit.registerText(`text:${textData.id}`, element);
+      kit.markField(element, `texts.${textList.indexOf(textData)}`, `texts.${textList.indexOf(textData)}.text`);
       textById.set(textData.id, {data: textData, element, film, halfHeight: elementHeight / 2 - 1,
                                  slide: {x: isRight ? TEXT_SLIDE_PX : -TEXT_SLIDE_PX, y: 0}});
     }
@@ -968,19 +1026,75 @@
       return path;
     };
     const markById = new Map();
-    // a ring or arrow dragged on the studio's live view gets its new place on the recording, as shares of its size
-    kit.setDragFilter(/^marks\.\d+$/);
+    // pulled on the studio's live view: a ring or arrow gets its new place on the recording, words over it another corner, and a pull over
+    // the bare recording makes a place. The recording's box is read as it is drawn now: moved in, it is larger than it is laid out.
+    const roundShare = (value, high = 1) => Math.round(Math.max(0, Math.min(high, value)) * 1000) / 1000;
+    const findShareAt = (viewBox, x, y) => ({x: roundShare((x - viewBox.left) / viewBox.width), y: roundShare((y - viewBox.top) / viewBox.height)});
+    let newPlaceBox = null;                     // the frame drawn while a pull over the recording goes on, in the stage's pixels
+    const makePlace = (move) => {
+      const viewBox = view.getBoundingClientRect();
+      const [from, to] = [findShareAt(viewBox, move.x - move.dx, move.y - move.dy), findShareAt(viewBox, move.x, move.y)];
+      const place = {x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), width: roundShare(Math.abs(to.x - from.x)), height: roundShare(Math.abs(to.y - from.y))};
+      const stageRect = stage.getBoundingClientRect();
+      const pageScale = stageRect.width / stage.offsetWidth || 1;
+      newPlaceBox = {left: (viewBox.left + place.x * viewBox.width - stageRect.left) / pageScale, top: (viewBox.top + place.y * viewBox.height - stageRect.top) / pageScale,
+                     width: place.width * viewBox.width / pageScale, height: place.height * viewBox.height / pageScale};
+      if (markList.length >= MOST_PLACES) {
+        return {note: `No place was made: a scene points at ${MOST_PLACES} places at most`};
+      }
+      if (place.width < SMALLEST_PULLED_SHARE || place.height < SMALLEST_PULLED_SHARE) {
+        return {note: "No place was made: pull a frame round what to point at"};
+      }
+      const takenList = markList.map((mark) => mark.id);
+      const id = Array.from({length: MOST_PLACES + 1}, (_, index) => `place-${index + 1}`).find((candidate) => !takenList.includes(candidate));
+      const second = masterTimeline.time();
+      const animation = timeline.animations.find((candidate) => second <= candidate.end) ?? timeline.animations[timeline.animations.length - 1];
+      const ownEventList = timeline.events.filter((event) => event.animation === animation.index);
+      const pointing = ownEventList.filter((event) => event.action === "point").pop();
+      const step = pointing ? {[`${kit.findEventPath(timeline, pointing)}.targets`]: [...(pointing.targets ?? []), id]}
+        : {[`animations.${animation.index - 1}.events.${ownEventList.length}`]: {action: "point", targets: [id]}};
+
+      return {marks: [...markList, {id, ...place, shape: "circle", kind: "fault"}], ...step, picks: `marks.${markList.length}`, note: `Place ${markList.length + 1} added`};
+    };
+    const moveText = (field, textData, move) => {
+      const stageRect = stage.getBoundingClientRect();
+      const third = (share) => Math.max(0, Math.min(2, Math.floor(share * 3)));
+      const row = ["top", "middle", "bottom"][third((move.y - stageRect.top) / stageRect.height)];
+      const side = ["_left", "", "_right"][third((move.x - stageRect.left) / stageRect.width)];
+      const place = row === "middle" ? row : `${row}${side}`;
+
+      return place === (textData.place ?? "bottom") ? null : {[`${field}.place`]: place};
+    };
+    kit.setDragFilter(/^(?:marks\.\d+|texts\.\d+|src)$/);
+    kit.setNewPlaceField("src");
     kit.onDrag((field, move) => {
-      const found = /^marks\.(\d+)$/.exec(field);
-      const mark = found ? markList[Number(found[1])] : null;
-      if (!mark) {
+      if (field === "src") {
+        return makePlace(move);
+      }
+      const [, listName, index] = /^(marks|texts)\.(\d+)$/.exec(field) ?? [];
+      const thing = listName ? data[listName]?.[Number(index)] : undefined;
+      if (!thing) {
         return null;
       }
-      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
-      const share = (value, high) => Math.round(Math.max(0, Math.min(high, value)) * 1000) / 1000;
-      return {[`${field}.x`]: share(mark.x + move.dx / (width * zoom), 1 - mark.width),
-              [`${field}.y`]: share(mark.y + move.dy / (height * zoom), 1 - mark.height)};
+      if (listName === "texts") {
+        return moveText(field, thing, move);
+      }
+      const viewBox = view.getBoundingClientRect();
+      return {[`${field}.x`]: roundShare(thing.x + move.dx / viewBox.width, 1 - thing.width), [`${field}.y`]: roundShare(thing.y + move.dy / viewBox.height, 1 - thing.height)};
+    }, (field, values) => {
+      if (field !== "src") {
+        return false;
+      }
+      stage.querySelector(".rec-new-place")?.remove();
+      if (values !== null && newPlaceBox) {
+        const drawn = document.createElement("div");
+        drawn.className = "rec-new-place";
+        Object.assign(drawn.style, Object.fromEntries(Object.entries(newPlaceBox).map(([key, value]) => [key, `${value}px`])));
+        stage.appendChild(drawn);
+      }
+      return true;
     });
+    kit.markField(view, "src", "src");
     for (const mark of markList) {
       const kind = mark.kind ?? "fault";
       const box = {left: mark.x * width, top: mark.y * height, width: mark.width * width, height: mark.height * height};
@@ -988,22 +1102,18 @@
       const line = makePen(shape.line, kind);
       const length = line.getTotalLength();
       gsap.set(line, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
+      const hit = makePen(shape.line, kind);
+      hit.setAttribute("class", `rec-hit${shape.head ? "" : " is-round"}`);
+      hit.setAttribute("stroke-width", String(HIT_WIDTH_PX));
+      gsap.set(hit, {opacity: 0});
       const head = shape.head ? makePen(shape.head, kind) : null;
       if (head) {
         gsap.set(head, {opacity: 0});
       }
-      let label = null;
-      if (mark.label && !isTallFull) {
-        label = document.createElement("div");
-        label.className = "rec-label";
-        label.textContent = mark.label;
-        label.style.setProperty("--label-colour", kind === "fault" ? "var(--cross-out)" : "var(--accent)");
-        stage.appendChild(label);
-        kit.registerText(`label:${mark.id}`, label);
-      }
+      const label = labelById.get(mark.id) ?? null;
       const at = `marks.${data.marks.indexOf(mark)}`;
-      [line, head, label].forEach((element) => kit.markField(element, at, `${at}.label`));
-      markById.set(mark.id, {mark, line, length, head, label, anchor: shape.tail});
+      [line, hit, head, label].forEach((element) => kit.markField(element, at, `${at}.label`));
+      markById.set(mark.id, {mark, line, hit, length, head, label, anchor: shape.tail});
     }
     const findMark = (id) => {
       const found = markById.get(id);
@@ -1016,6 +1126,9 @@
     // the words of a mark sit at its circle's foot or its arrow's tail, wherever the zoom has moved that point, kept
     // inside the frame; above the point when it is low in the frame
     const placeLabels = () => {
+      if (isTallFull) {
+        return;                    // there each stands in its row
+      }
       const zoom = gsap.getProperty(view, "scaleX");
       const shiftX = gsap.getProperty(view, "x");
       const shiftY = gsap.getProperty(view, "y");
@@ -1060,10 +1173,28 @@
     let pointedList = [];
     const takeMarksAway = (start) => {
       pointedList.forEach((found) => {
-        [found.line, found.head, found.label].filter(Boolean)
+        [found.line, found.hit, found.head, found.label].filter(Boolean)
           .forEach((element) => masterTimeline.to(element, {opacity: 0, duration: 0.3}, start));
       });
       pointedList = [];
+    };
+    // a place pointed at while the view is moved in on another one is brought into the picture, unless a zoom of the same animation follows
+    let viewGoal = {scale: 1, x: 0, y: 0};
+    const isInSight = (mark) => {
+      const markLeft = viewOffset.x + viewGoal.x + mark.x * width * viewGoal.scale;
+      const markTop = viewOffset.y + viewGoal.y + mark.y * height * viewGoal.scale;
+      return markLeft >= -1 && markTop >= -1 && markLeft + mark.width * width * viewGoal.scale <= frameBox.width + 1
+        && markTop + mark.height * height * viewGoal.scale <= frameBox.height + 1;
+    };
+    const bringIntoSight = (event, newList, start) => {
+      const eventPlace = timeline.events.indexOf(event);
+      const isZoomNext = timeline.events.some((other, place) => place > eventPlace && other.animation === event.animation && other.action === "zoom");
+      if (isTallFull || viewGoal.scale <= 1.001 || isZoomNext || newList.every((found) => isInSight(found.mark))) {
+        return;
+      }
+      viewGoal = newList.length === 1 ? zoomOnto(newList[0].mark, true) : {scale: 1, x: 0, y: 0};
+      masterTimeline.to(zoomLayers, {...viewGoal, duration: VIEW_FOLLOWS_SECONDS, ease: "power2.inOut"}, start);
+      lastZoom = {start, end: start + VIEW_FOLLOWS_SECONDS, isZoomedIn: viewGoal.scale > 1.001};
     };
     if (firstZoomTarget) {
       const firstEntry = findMark(firstZoomTarget);
@@ -1085,8 +1216,14 @@
         const seconds = kit.readEventSeconds(event, 0.7);
         const newList = targets.map(findMark);
         pointedList = [...keptList, ...newList];
+        bringIntoSight(event, newList, start);
         newList.forEach((found) => {
           masterTimeline.set(found.line, {opacity: 1, strokeDashoffset: found.length}, start);
+          masterTimeline.set(found.hit, {opacity: 1}, start);
+          const rowTop = rowDict.get(event)?.[found.mark.id];
+          if (rowTop !== undefined) {
+            masterTimeline.set(found.label, {top: top + height + LABEL_ROW_GAP_PX + rowTop}, start);
+          }
           masterTimeline.to(found.line, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
           if (found.head) {
             masterTimeline.to(found.head, {opacity: 1, duration: 0.15}, start + seconds * 0.9);
@@ -1160,6 +1297,7 @@
           continue;
         }
         const goal = zoomed ? zoomOnto(zoomed.mark, pointedList.includes(zoomed)) : {scale: 1, x: 0, y: 0};
+        viewGoal = goal;
         masterTimeline.to(zoomLayers, {...goal, duration: seconds, ease: "power2.inOut"}, start);
         if (start >= lastZoom.start) {
           lastZoom = {start, end: start + seconds, isZoomedIn: Boolean(zoomed)};
@@ -1176,6 +1314,12 @@
       const outSeconds = Math.min(END_ZOOM_OUT_S, timeline.duration - outStart);
       if (outSeconds >= 0.2) {
         masterTimeline.to(zoomLayers, {scale: 1, x: 0, y: 0, duration: outSeconds, ease: "power2.inOut"}, outStart);
+        // the studio shows the last animation before the view goes out again, unless something of it still comes in after that
+        const lastAnimation = timeline.animations[timeline.animations.length - 1];
+        const isDone = timeline.events.every((event) => event.animation !== lastAnimation.index || kit.findEventStart(timeline, event) + kit.readEventSeconds(event, 0.7) <= outStart);
+        if (isDone && lastAnimation.start < outStart) {
+          kit.setAnimationMoment(lastAnimation.index, outStart);
+        }
       }
     }
 

@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {addBeside, addUnder, findItemMark, findListLimits, findUnderButton, isNamedByItsWords, listPickedChoices, removeFieldItem, sayPickedName, sayPullHint} from "../web/src/field_pick.js";
+import {addBeside, addUnder, findItemMark, findListLimits, findNamePath, findUnderButton, isNamedByItsWords, listPickedChoices, removeFieldItem, sayPickedName, sayPullHint} from "../web/src/field_pick.js";
 import {changeSceneContent, collectTargetChoices, sayLostActions} from "../web/src/project_model.js";
 import {findComingIn} from "../web/src/thing_actions.js";
 
@@ -46,6 +46,16 @@ test("the line under the picture says what a pull of the picked thing does defec
   assert.equal(hintOf(processPath, "branches.0", true), "Pull it onto another step to let it leave from there.", "the tool's own words");
   assert.equal(hintOf(venn, "items.0", true), "Pull it into the part of the circles it belongs to.");
   assert.equal(hintOf(readEntry("gauge"), "bars.0", true), "Pull it to move it.");
+});
+
+test("the line under a picked recording says that a pull makes a place, and the place made is ready for its words defect", () => {
+  // Defect: a place on a recording could be made in the form only, and the line under the picture said nothing of it. Fix: the recording has its own hint.
+  const recording = readEntry("screen_recording");
+  assert.equal(sayPullHint(recording.dataSchema, recording.example.data, "src", true), "Pull a frame over the recording to point at a place.");
+  assert.equal(sayPullHint(recording.dataSchema, recording.example.data, "marks.0", true), "Pull it to move it.");
+  assert.equal(sayPullHint(recording.dataSchema, recording.example.data, "texts.0", true), "Pull it to another corner, an edge or the middle.");
+  assert.equal(findNamePath(recording.dataSchema, "marks.2"), "marks.2.label");
+  assert.equal(findNamePath(recording.dataSchema, "crop"), "", "a thing with no words of its own");
 });
 
 test("a card's point and the whole's part are added from the bar defect", () => {
