@@ -463,9 +463,10 @@ describe("a full board (desktop)", () => {
     try {
       await openBoard(page, "Full board", false);
       for (let added = 3; added < 8; added += 1) {
-        const saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.length === added + 1);
+        const countList = [];
+        const saved = waitForSavedBoard(page, (scene) => { countList.push(scene?.data.cells.length); return scene && scene.data.cells.length === added + 1; });
         await page.getByRole("button", {name: "Add word", exact: true}).click();
-        await saved;
+        await saved.catch((error) => assert.fail(`${error.message}: word ${added + 1} was saved nowhere, the saves held ${countList} things`));
       }
       const addRow = page.getByRole("group", {name: "Add to the board"});
       for (const name of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram"]) {

@@ -80,7 +80,7 @@ async function logIn(page) {
 
 async function createProject(page, name) {
   await page.goto(serverUrl);
-  await page.getByRole("img", {name: "Media Vibe Studio"}).waitFor();
+  await page.getByRole("img", {name: "Media Vibe Studio", exact: true}).waitFor();
   await page.getByLabel("Project name").fill(name);
   await page.getByRole("radio", {name: /^Short/}).click();
   await page.getByRole("button", {name: "Create project"}).click();

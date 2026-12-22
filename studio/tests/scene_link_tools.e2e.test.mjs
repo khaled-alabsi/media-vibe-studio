@@ -453,7 +453,12 @@ describe("the round 6 tool fixes", () => {
         const length = details.getByLabel("How long it takes", {exact: true}).nth(1);
         await details.getByText("more than 0", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.notEqual(await length.getAttribute("aria-invalid"), "true");
+        // Defect: a 0 typed here jumped back to the old number, so 0.5 could not be typed. Fix: the box takes the old number only when it changes.
+        await length.fill("");
+        await length.pressSequentially("0.5");
+        assert.equal(await length.inputValue(), "0.5", "a number that starts with 0 can be typed");
         await length.fill("0");
+        await length.blur();                     // while the cursor is in the box a 0 may still become 0.5
         assert.equal(await length.getAttribute("aria-invalid"), "true", "0 is red");
         await length.fill("5");
         assert.notEqual(await length.getAttribute("aria-invalid"), "true", "5 days from day 2 fit in 10");

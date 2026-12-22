@@ -77,7 +77,7 @@ async function logIn(page, user, url = serverUrl) {
 
 async function createProject(page, name, kindLabel, url = serverUrl) {
   await page.goto(url);
-  await page.getByRole("img", {name: "Media Vibe Studio"}).waitFor();
+  await page.getByRole("img", {name: "Media Vibe Studio", exact: true}).waitFor();
   await page.getByLabel("Project name").fill(name);
   await page.getByRole("radio", {name: new RegExp(`^${kindLabel}`)}).click();
   await page.getByRole("button", {name: "Create project"}).click();

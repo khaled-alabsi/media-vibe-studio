@@ -315,7 +315,7 @@ for (const size of SIZE_LIST) {
       await page.getByRole("button", {name: "Remove animation 2"}).waitFor();
       const words = page.getByRole("textbox", {name: "What the voice says in animation 2"});
       await words.fill("one two");
-      await words.press("Home");
+      await words.evaluate((box) => box.setSelectionRange(0, 0));      // the Home key moves no cursor in a Mac's browser
       await words.press("Delete");
       assert.equal(await words.inputValue(), "ne two", "the key deleted a letter in the box");
       assert.equal(await page.getByRole("button", {name: "Remove animation 2"}).count(), 1, "and no animation was removed");

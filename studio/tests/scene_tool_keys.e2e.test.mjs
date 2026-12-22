@@ -424,10 +424,10 @@ describe("the round 7 tool fixes", () => {
         await expectNoSidewaysOverflow(page, "the globe's actions");
       });
 
-      test("a gauge shows only the fields and actions of its kind, and bars with no bar is refused in words defect", async () => {
+      test("a gauge shows only the fields and actions of its kind, and a dial made bars starts with one bar defect", async () => {
         // Defect: choosing "bars" dimmed the picture and said "Cannot read properties of undefined (reading 'length')"; the coloured
         // zones still showed for bars, "Bars that fill up" for a dial, and `highlight` (bars only) was offered on a dial.
-        // Fix: `shown_for` on the zones and the bars, `for_kinds` on highlight, and an `allOf` pair that wants at least one bar.
+        // Fix: `shown_for` on the zones and the bars, `for_kinds` on highlight, and the dial carried over as the first bar.
         const folder = await makeToolProject(page, `Gauge ${size.name}`, "gauge");
         await openTool(folder);
         const actionOptions = async () => (await optionList(eventOf(1, 1).getByRole("combobox").first())).map(([value]) => value);
@@ -447,19 +447,12 @@ describe("the round 7 tool fixes", () => {
 
         const previewed = waitForPreview(page, (scene) => scene.data.kind === "bars");
         await details.getByLabel("Dial or bars", {exact: true}).selectOption("bars");
-        assert.equal((await previewed).timeline, null, "d2v refuses bars with no bar, before the page runs");
-        await showPanel("View");
-        const note = page.getByRole("alert");
-        await note.waitFor({timeout: PREVIEW_LIMIT_MS});
-        assert.equal(await note.innerText(), "Cannot show this scene yet: Bars that fill up is needed");
+        assert.notEqual((await previewed).timeline, null, "the dial becomes the first bar, so the picture stays");
         await showPart("Tool");
         assert.equal(await listOf("Coloured zones of the dial").count(), 0, "bars show no zones");
         assert.equal(await listOf("Bars that fill up").count(), 1, "bars show the bars");
         assert.deepEqual(await actionOptions(), ["show", "set", "highlight"], "bars offer highlight");
 
-        const barSaved = waitForSave(page, (scene) => (scene.data.bars || []).length === 1);
-        await details.getByRole("button", {name: "Add Bars that fill up", exact: true}).click();
-        assert.deepEqual((await barSaved).data.bars, [{id: "bar", label: "Bar 1"}], "a new bar starts with a numbered name");
         const name = details.getByLabel("Name of the bar", {exact: true});
         assert.notEqual(await name.getAttribute("aria-invalid"), "true", "a bar with its name is not red");
         assert.equal(await details.getByRole("button", {name: "Remove Bars that fill up 1", exact: true}).count(), 0, "the last bar cannot be removed");

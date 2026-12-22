@@ -300,9 +300,12 @@ describe("the round 5 tool fixes", () => {
         let saved = waitForSave(page, (scene) => scene.data.mode === "clock");
         let previewed = waitForPreview(page, (scene) => scene.data.mode === "clock");
         await details.getByLabel("Kind of clock", {exact: true}).selectOption("clock");
-        await saved;
+        assert.equal((await saved).data.start, "09:00", "the clock starts at a time of day");
+        assert.notEqual((await previewed).timeline, null, "the picture stays");
         assert.notEqual(await start().getAttribute("type"), "number", "a clock starts at a time written as text");
-        assert.equal(await start().getAttribute("aria-invalid"), "true", "the 30 of the countdown is not a time");
+        assert.notEqual(await start().getAttribute("aria-invalid"), "true");
+        previewed = waitForPreview(page, (scene) => scene.data.start === "30");
+        await start().fill("30");
         const hint = details.getByText("A time of day such as 09:00", {exact: true});
         await expectRed(hint, "the hint of a start that is no time");
         assert.equal(await details.getByLabel("Time it starts at kind", {exact: true}).count(), 0, "no choice of the kind of value above the box");
@@ -310,7 +313,7 @@ describe("the round 5 tool fixes", () => {
         await showPanel("View");
         const note = page.getByRole("alert");
         await note.waitFor({timeout: PREVIEW_LIMIT_MS});
-        assert.equal(await note.innerText(), "Cannot show this scene yet: Time it starts at needs a text: A time of day such as 09:00");
+        assert.equal(await note.innerText(), "Cannot show this scene yet: Time it starts at is not allowed: A time of day such as 09:00");
         await shot("clock-start");
         await showPart("Tool");
         saved = waitForSave(page, (scene) => scene.data.start === "09:00");
@@ -321,12 +324,12 @@ describe("the round 5 tool fixes", () => {
         assert.notEqual((await previewed).timeline, null);
         saved = waitForSave(page, (scene) => scene.data.mode === "stopwatch");
         await details.getByLabel("Kind of clock", {exact: true}).selectOption("stopwatch");
-        await saved;
+        assert.equal((await saved).data.start, 0, "a stopwatch starts at no seconds");
         assert.equal(await start().getAttribute("type"), "number");
-        assert.equal(await start().getAttribute("aria-invalid"), "true", "09:00 is no number of seconds");
-        saved = waitForSave(page, (scene) => scene.data.start === 0);
-        await start().fill("0");
-        assert.equal((await saved).data.start, 0, "a number of seconds is saved as a number");
+        assert.notEqual(await start().getAttribute("aria-invalid"), "true");
+        saved = waitForSave(page, (scene) => scene.data.start === 5);
+        await start().fill("5");
+        assert.equal((await saved).data.start, 5, "a number of seconds is saved as a number");
         await expectNoSidewaysOverflow(page, "the clock's form");
       });
 

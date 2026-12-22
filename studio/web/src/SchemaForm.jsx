@@ -57,8 +57,12 @@ export function JsonField({label, value, isRequired = true, onChange}) {
 export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin, isOver = false, range = "", placeholder = "", onChange}) {
   const [typed, setTyped] = useState(value === undefined || value === null ? "" : String(value));
   const shown = value === undefined || value === null ? "" : String(value);
-  if (shown !== "" && Number(typed) !== value && typed !== shown) {
-    setTyped(shown);
+  const [lastValue, setLastValue] = useState(value);
+  if (lastValue !== value) {      // the number changed: by this box, or from outside (Undo, a pull on the picture). A "0" on its way to "0.6" changes none
+    setLastValue(value);
+    if (shown !== "" && Number(typed) !== value && typed !== shown) {
+      setTyped(shown);
+    }
   }
   const isNotNumber = shown !== "" && typeof value !== "number";     // a text where a number is wanted (a clock's "09:00" turned into a countdown)
   const isOutside = isNumberOutside({minimum: min, maximum: max, exclusiveMinimum: exclusiveMin}, value) || isNotNumber || isOver;
