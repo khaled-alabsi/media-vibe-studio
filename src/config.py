@@ -509,6 +509,10 @@ class RenderSettings(_Overlayable):
         "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_strip", "split_title",
         "video_shelf", "lobby_wall", "film_cans", "film_archive", "place_dive", "footage_mix",
         "role_run", "set_take", "transcript_quote", "year_ruler", "memorial_fade", "stage_bar", "tour_photos", "record_crate", "gold_disc_wall"])
+    # the templates drawn for the tall frame alone: in a wide one the first two refuse a photo whose chin leaves no room under it, the
+    # shelves stand as a strip in the middle third, and the wall's lower record runs under the edge (seen in the Studio, each with its own
+    # example). A wide run and a wide project do not offer them. A template is taken out here when it is made wide.
+    tall_only_templates: list[str] = Field(default_factory=lambda: ["set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall"])
 
 
 class ImageSettings(_Overlayable):

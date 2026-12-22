@@ -91,15 +91,14 @@
   "example": {
     "data": {"frames": [
       {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon"},
-      {"id": "break", "src": "sample:example-photo.jpg", "year": 1967},
-      {"id": "later", "src": "sample:example-photo.jpg", "year": 1972, "caption": "Rome", "focus": {"x": 0.35, "y": 0.15, "w": 0.3, "h": 0.3}}
+      {"id": "break", "src": "sample:example-young.jpg", "year": 1967},
+      {"id": "later", "src": "sample:example-later.jpg", "year": 1972, "caption": "Rome"}
     ]},
     "events": [
       {"animation": 1, "action": "caption", "targets": ["start"]},
       {"animation": 2, "action": "show", "targets": ["break"]},
       {"animation": 3, "action": "show", "targets": ["later"]},
-      {"animation": 3, "action": "caption", "targets": ["later"]},
-      {"animation": 4, "action": "focus", "targets": ["later"]}
+      {"animation": 3, "action": "caption", "targets": ["later"]}
     ]
   }
 }

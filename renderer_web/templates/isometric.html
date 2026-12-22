@@ -387,6 +387,7 @@
           masterTimeline.to(travel, {share: 1, duration: legSeconds, ease: "none"}, start + index * legSeconds);
         });
         masterTimeline.set(travel, {visible: 0}, start + targets.length * legSeconds);
+        kit.setAnimationMoment(event.animation, start + (targets.length - 0.5) * legSeconds);     // the packet half way along its last link
         packets.push({packet, travel, linkIds: targets});
       } else if (event.action === "highlight") {
         const glowSeconds = kit.readEventSeconds(event, GLOW_SECONDS);

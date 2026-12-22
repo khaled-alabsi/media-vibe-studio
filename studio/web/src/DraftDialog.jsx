@@ -7,6 +7,7 @@ import {useEffect, useRef, useState} from "react";
 import {Button, Modal, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {useMediaQuery} from "@mantine/hooks";
 import * as api from "./api_client.js";
+import {isMadeForFrame} from "./frame_shape.js";
 import {sayToolName} from "./project_model.js";
 import {PushToTalk} from "./PushToTalk.jsx";
 import {buildTasteOptions, findDefaultTaste, sayStyleName, sayTasteHelp} from "./video_style_choices.js";
@@ -42,7 +43,9 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
   const [problem, setProblem] = useState("");
   const [rowList, setRowList] = useState([]);       // the draft, each scene {tool, title, wordsText, content?, actions?}
   const isCurrent = useRef(true);
-  const toolOptions = catalogue.templates.map((entry) => ({value: entry.name, label: sayToolName(entry.name)}));
+  // a tool made for the other frame can stand in a draft the model made, but not be chosen
+  const toolOptions = catalogue.templates.map((entry) => ({value: entry.name, label: sayToolName(entry.name),
+                                                           disabled: !isMadeForFrame(entry, project.resolution)}));
   const after = project.scenes[sceneIndex];
 
   const draft = async (ideaText) => {

@@ -531,6 +531,18 @@
     return layoutMomentList;
   }
 
+  // The second a still picture of an animation is taken at, for an animation whose thing leaves again before its end (a box that goes
+  // back on its shelf, a packet that arrives): the page names the second where most of it is there. Any other animation is shown at its end.
+  const animationMomentDict = new Map();
+
+  function setAnimationMoment(animationIndex, timeSeconds) {
+    animationMomentDict.set(animationIndex, timeSeconds);
+  }
+
+  function findAnimationMoment(animationIndex, endSeconds) {
+    return Math.min(animationMomentDict.get(animationIndex) ?? endSeconds, endSeconds);
+  }
+
   // Every visible moving object that covers a visible text other than its own label, at the current moment; measured
   // on what its picture shows, as a packet's name passing a laptop's clear margin was counted as crossing it.
   function findCrossings() {
@@ -1182,6 +1194,8 @@
     buildFilmBackdrop,
     addLayoutMoment,
     listLayoutMoments,
+    setAnimationMoment,
+    findAnimationMoment,
     findCrossings,
     formatNumber,
     findEventStart,

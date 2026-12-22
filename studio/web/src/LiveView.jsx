@@ -84,10 +84,14 @@ export function placeAvatar(avatar, resolution) {
   return {left: isRight ? frameWidth - size - margin : margin, top: isBottom ? frameHeight - size - margin : margin, size};
 }
 
-// Give me the second to show an animation at: its end, when everything its actions do has happened.
-export function findAnimationSecond(timing, animationIndex) {
+// Give me the second to show an animation at: its end, when everything its actions do has happened, or the earlier one the tool's
+// page names (`kit`, once it drew the scene) for a thing that leaves again before the end.
+export function findAnimationSecond(timing, animationIndex, kit = null) {
   const animation = timing && timing.animations[animationIndex];
-  return animation ? animation.end : 0;
+  if (!animation) {
+    return 0;
+  }
+  return kit ? kit.findAnimationMoment(animationIndex + 1, animation.end) : animation.end;
 }
 
 function waitForPageKit(frameWindow) {
@@ -207,7 +211,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       kitRef.current = kit;
       // a recording answers its seek once its picture of that second is there; the page swaps in only then, so it never
       // shows the recording's first picture for a moment
-      await kit.seek(findAnimationSecond(timing, animationIndex));
+      await kit.seek(findAnimationSecond(timing, animationIndex, kit));
       drawnFrameRef.current = {reactKey, template: timeline.template};
       setIsDrawnHidden(isHidden);
       setDrawnReactKey(reactKey);       // a page made again for a view shown after a hidden drawing keeps its page key
@@ -233,17 +237,18 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
   }, [pageProblem, isDrawnNewest]);
 
-  // 3. Another animation chosen: the page seeks to it, and the playhead stands at its end.
+  // 3. Another animation chosen: the page seeks to it, and the playhead stands at the second shown.
+  const drawnKit = kitRef.current && loadedKey === pageKey ? kitRef.current : null;     // the page's own kit, once it drew this build
   useEffect(() => {
-    if (kitRef.current && loadedKey === pageKey && !isPlaying) {
-      kitRef.current.seek(findAnimationSecond(timing, animationIndex));
+    if (drawnKit && !isPlaying) {
+      drawnKit.seek(findAnimationSecond(timing, animationIndex, drawnKit));
     }
   }, [animationIndex, loadedKey]);
   useEffect(() => {
     if (!isPlaying) {
-      setPlayhead(findAnimationSecond(timing, animationIndex));
+      setPlayhead(findAnimationSecond(timing, animationIndex, drawnKit));
     }
-  }, [animationIndex, pageKey, isPlaying]);
+  }, [animationIndex, pageKey, loadedKey, isPlaying]);
 
   // 3b. A thing edited in the form or just added has to be on the picture: the page is asked whether it shows the thing at the
   // animation on the screen, and the picture moves only when it does not. A thing just added, or one the page has not drawn yet, is
@@ -266,7 +271,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     if (isSameBuild && markList.length === 0) {
       return;
     }
-    const secondList = scene.animations.map((_, place) => findAnimationSecond(timing, place));
+    const secondList = scene.animations.map((_, place) => findAnimationSecond(timing, place, kitRef.current));
     findShowingAnimation({markList, secondList, animationIndex, seek: (second) => kitRef.current.seek(second), isShown: isElementShown})
       .then((found) => {
         onShown(showRequest);
@@ -298,7 +303,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       } else {
         setIsPlaying(false);
         // the last instant of a scene is faded out: the picture rests on the finished last animation, as a click on it shows
-        const rest = findAnimationSecond(timing, timing.animations.length - 1);
+        const rest = findAnimationSecond(timing, timing.animations.length - 1, kitRef.current);
         kitRef.current.seek(rest);
         setPlayhead(rest);
         onSceneEnded();
@@ -474,7 +479,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const pickKey = picked ? picked.key : "";
   const [typingKey, setTypingKey] = useState("");   // the pick whose words are being written on the board itself
   const isTyping = pickKey !== "" && typingKey === pickKey && Boolean(pickedText);
-  const pickSecond = isPlaying ? -1 : findAnimationSecond(timing, animationIndex);
+  const pickSecond = isPlaying ? -1 : findAnimationSecond(timing, animationIndex, drawnKit);
   useEffect(() => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     if (!picked || !pageDocument || loadedKey !== pageKey || isPlaying) {

@@ -503,6 +503,15 @@ def test_text_listed_in_keep_stays_whole_inside_the_visible_window_at_every_mome
     harness.check("a keep box that reaches past the photo's edge is refused", harness.codes(outside_report) == {"BRUSH_BOX_OUTSIDE"}, str(outside_report.findings))
 
 
+def test_a_mark_stays_whole_beside_a_text_to_keep_that_is_wider_than_the_frame_defect():
+    # Defect: a wide photo whose text to keep is wider than the tall frame was centred on that text, so a mark that fits was refused as cut.
+    # Fix: where the marks and the text cannot both stay whole, the photo is placed for the marks.
+    wide_keep = {"x": 0.16, "y": 0.54, "w": 0.68, "h": 0.09}
+    answer = _read_page(event_list=[_mark("circle", "face")], time_list=[2.5], photo_size=(1600, 1000), keep_list=[wide_keep],
+                        spot_list=[{"id": "face", "x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21, "person": True, "note": "age 38"}])[0]
+    harness.check("the ring round the face is drawn", answer is not None and answer["total"] > 0, str(answer)[:300])
+
+
 def test_a_scene_with_no_paint_in_shows_the_whole_photo_from_the_first_moment():
     answer = _read_page(event_list=[_mark("circle", "face")], time_list=[0.0])[0]
     harness.check("the photo is whole at the start", answer["coverage"] > 0.995, str(answer["coverage"]))

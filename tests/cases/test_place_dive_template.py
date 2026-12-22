@@ -4,6 +4,7 @@ always covers the whole frame; no picture is drawn over 2 screen pixels per pict
 too little ground is refused by name; the country's and the place's names stay in the part of a Short a phone shows, at 34 px or
 more. These cases open pages in a browser, so the unit run stops them as integration cases: `--integration` runs them."""
 
+import re
 import tempfile
 from functools import lru_cache
 from pathlib import Path
@@ -429,6 +430,20 @@ def test_a_next_picture_with_too_little_ground_is_refused_by_name():
     error = str(result.get("error", ""))
     harness.check("the page refuses a picture it would enlarge more than 2 times, naming it and the next picture",
                   "region" in error and "enlarged" in error and "island" in error, error[:400] or str(result)[:200])
+
+
+def test_the_ground_a_refusal_asks_for_is_enough_defect():
+    # Defect: the refusal asked for the ground missing at the first moment over the limit, 40.3 km for a picture of 40 km, so each new
+    # width was refused again. Fix: it counts the picture's largest enlargement and asks for a width that is taken.
+    picture_list = _make_picture_list("wide")
+    picture_list[1]["width_km"] = round(picture_list[1]["width_km"] / 2)
+    error = str(_read_states(frame_name="wide", picture_list=picture_list).get("error", ""))
+    asked = re.search(r"must show at least (\d+) km", error)
+    harness.check("the refusal names the ground the next picture must show", asked is not None, error[:400])
+    if asked:
+        picture_list[1]["width_km"] = int(asked.group(1))
+        result = _read_states(frame_name="wide", picture_list=picture_list)
+        harness.check(f"a next picture of {asked.group(1)} km is drawn", "value" in result, str(result.get("error"))[:400])
 
 
 YAOUNDE = {"name": "Yaoundé", "lat": 3.848, "lon": 11.502}   # Cameroon's capital, 315 km from Lake Nyos

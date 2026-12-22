@@ -21,7 +21,7 @@ const waitUntilKnown = () => (isAvailable === null ? new Promise((resolve) => kn
 const promiseDict = new Map();  // a request's text -> the promise of its picture's address
 const addressDict = new Map();  // a request's text -> the address, once the picture is drawn
 let waitingList = [];           // {text, item, resolve, reject}
-let flushTimer = null;
+let flushTimer = null;          // set from the first picture asked for until every waiting one is answered
 
 async function sendBatch(batch) {
   try {
@@ -41,13 +41,13 @@ async function sendBatch(batch) {
   }
 }
 
-function flush() {
-  flushTimer = null;
-  const batchList = [];
+// One call at a time: the server draws one call's pictures after the other anyway, and a browser keeps 6 connections to a server, so
+// calls that wait there kept the scene's own picture and every save waiting until the tool list's pictures were drawn.
+async function flush() {
   while (waitingList.length) {
-    batchList.push(waitingList.splice(0, BATCH_SIZE));
+    await sendBatch(waitingList.splice(0, BATCH_SIZE));
   }
-  batchList.forEach(sendBatch);
+  flushTimer = null;
 }
 
 // Give me the promise of the address of a scene's picture. `item` is {scene, resolution, style, colours}. A scene the

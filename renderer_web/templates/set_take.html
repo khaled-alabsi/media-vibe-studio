@@ -225,6 +225,10 @@
     for (const {event, start} of eventList) {
       kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + SECONDS[event.action] + 0.1));
     }
+    // a still of the clap's animation shows the written board, its arm shut, just before it drops
+    if (clap) {
+      kit.setAnimationMoment(clap.event.animation, clap.start + CLAP_SECONDS + HOLD_AFTER_CLAP_SECONDS - 0.02);
+    }
   });
 </script>
 </body>

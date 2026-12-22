@@ -444,10 +444,27 @@
       return boxList;
     };
     kit.setEffectBoxProvider(measureEffectBoxes);
+    const wholeList = [];                 // when each effect can be seen whole: {animation, from, until}
     for (const cue of cueList) {
       if (cue.effect.kind === "world") {
         const settledSeconds = cue.holdSeconds ?? cue.effect.module.meta.duration / 2;
         kit.addLayoutMoment(cue.animation, Math.min(cue.start + settledSeconds, timeline.duration - LAYOUT_END_MARGIN_SECONDS));
+        wholeList.push({animation: cue.animation, from: cue.start + settledSeconds,
+                        until: cue.holdSeconds === null ? cue.start + cue.effect.module.meta.duration : cue.clearAt});
+      } else if (cue.entry.part !== "in") {
+        // a screen change is seen while the picture goes, half way to its dark moment
+        const darkSeconds = DARK_MOMENT[cue.entry.effect];
+        wholeList.push({animation: cue.animation, from: cue.start + darkSeconds / 2, until: cue.start + darkSeconds});
+      }
+    }
+    // a still of an animation shows as many of its effects as can be seen at one time: at its end, or earlier when more are there then
+    for (const {index, end} of timeline.animations) {
+      const ownList = wholeList.filter((whole) => whole.animation === index);
+      const countAt = (time) => ownList.filter((whole) => time >= whole.from && time < whole.until).length;
+      const best = ownList.map((whole) => whole.from).filter((time) => time <= end)
+        .reduce((found, time) => (countAt(time) > countAt(found) ? time : found), end);
+      if (best !== end) {
+        kit.setAnimationMoment(index, best);
       }
     }
 

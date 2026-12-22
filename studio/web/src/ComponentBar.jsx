@@ -5,6 +5,7 @@
 // tool changes only through "Change tool". The bar is one row at every width and scrolls sideways when it is longer.
 import {Button} from "@mantine/core";
 import {listBarTools} from "./bar_tools.js";
+import {isMadeForFrame} from "./frame_shape.js";
 import {Icon} from "./icons.jsx";
 import {Thumb} from "./Thumb.jsx";
 import {buildSceneFromTemplate, sayToolName} from "./project_model.js";
@@ -47,7 +48,8 @@ function Chip({component, label, title, onAdd, icon, thumb}) {
 
 // `project` gives the tools its scenes use; the examples are drawn the way the project draws its scenes.
 export function ComponentBar({catalogue, project, onAdd, onPickTool}) {
-  const toolList = listBarTools(project, catalogue.templates.map((entry) => entry.name));
+  const fittingList = catalogue.templates.filter((entry) => isMadeForFrame(entry, project.resolution));
+  const toolList = listBarTools(project, fittingList.map((entry) => entry.name));
   const findEntry = (name) => catalogue.templates.find((entry) => entry.name === name);
   const thumbOf = (name) => (
     <Thumb className="chip-thumb" label="" item={{scene: buildSceneFromTemplate(findEntry(name), "example", name, project.resolution),

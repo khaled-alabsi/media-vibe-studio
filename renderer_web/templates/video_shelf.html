@@ -308,6 +308,7 @@
       tip.end = tip.outFrom + OUT_SECONDS;
       tip.item.tips.push(tip);
       kit.addLayoutMoment(tip.event.animation, Math.min(sceneEnd - 0.15, tip.holdFrom + 0.5));
+      kit.setAnimationMoment(tip.event.animation, (tip.holdFrom + tip.outFrom) / 2);      // the box is out, before it goes back
     });
 
     // 5. The camera: slides slowly from the start to the first box named, on to each next one, and a little past the last.

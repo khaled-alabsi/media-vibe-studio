@@ -134,12 +134,11 @@
     "A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken."
   ],
   "example": {
-    "starts_with": ["country"],
     "data": {
       "name": "Santorini", "country": "Greece", "lat": 36.4, "lon": 25.43,
       "pictures": [
         {"id": "region", "src": "sample:example-space-region.jpg", "width_km": 150},
-        {"id": "island", "src": "sample:example-space-place.jpg", "width_km": 34}
+        {"id": "island", "src": "sample:example-space-place.jpg", "width_km": 60}
       ]
     },
     "events": [

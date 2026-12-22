@@ -13,14 +13,24 @@ def read_format(run_input: dict) -> str:
 
 
 def find_allowed_templates(run_input: dict) -> list[str]:
-    """Give me the templates the planner and the director may choose for this run: every template in a wide run, and
-    in a tall run only those that draw whole inside the tall frame."""
+    """Give me the templates the planner and the director may choose for this run: in a tall run only those that draw whole
+    inside the tall frame, and in a wide run every template but those drawn for the tall frame alone."""
 
     render = config.settings.render
     if read_format(run_input) == video_format.SHORTS:
         return [name for name in render.allowed_templates if name in render.tall_templates]
 
-    return list(render.allowed_templates)
+    return [name for name in render.allowed_templates if name not in render.tall_only_templates]
+
+
+def find_made_for(template: str) -> str:
+    """Give me the one frame a template is drawn for, "tall" or "wide", or "" when it draws in both."""
+
+    render = config.settings.render
+    if template in render.tall_only_templates:
+        return "tall"
+
+    return "" if template in render.tall_templates else "wide"
 
 
 def find_worker_templates(run_input: dict) -> list[str]:

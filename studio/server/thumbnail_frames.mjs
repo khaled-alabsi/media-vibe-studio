@@ -29,7 +29,8 @@ async function drawStill(browser, job, templatesDir, maxSide) {
     await page.goto(pathToFileURL(path.resolve(templatesDir, `${job.timeline.template}.html`)).href);
     await page.evaluate(async ([timeline, style]) => window.D2V.loadScene(timeline, style),
                         [{...job.timeline, layoutMode: ""}, job.style]);
-    await page.evaluate((second) => window.D2V.seek(second), job.second);
+    // the job's second is the end of the scene's first animation; the page may name an earlier one, where more of it is there
+    await page.evaluate((second) => window.D2V.seek(window.D2V.findAnimationMoment(1, second)), job.second);
     if (pageError) {
       throw pageError;
     }

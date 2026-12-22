@@ -494,21 +494,28 @@
       return {scale, list: topFull > 0 ? list.slice(topFull) : list};
     };
 
-    // 4. A picture is never drawn past MAX_ENLARGE: the scene is refused, naming the picture and what it needs
+    // 4. A picture is never drawn past MAX_ENLARGE: the scene is refused, naming the picture and what it needs. Its largest
+    // enlargement counts, not the first over the limit, so the width asked for is one that is enough
+    const mostEnlargedDict = new Map();       // a picture -> {enlargement, time}
     for (let time = 0; time <= planEnd; time += 1 / 30) {
       for (const layer of layersAt(time).list.filter((one) => one.picture)) {
-        if (layer.enlargement > MAX_ENLARGE + 0.005) {
-          const picture = layer.picture;
-          const next = pictureList[pictureList.indexOf(picture) + 1];
-          // the picture under is enlarged in step with the scale at which the next one covers the frame, which falls as the
-          // next one shows more ground: the next one must show this much more
-          const remedy = next ? `the next picture, ${next.id}, must show at least ${(next.width_km * layer.enlargement / MAX_ENLARGE).toFixed(1)} km across `
-                                + `(it shows ${next.width_km} km), or give a picture between the two`
-                              : "the scene goes on too long on it: end the scene sooner, or give the photo at the end";
-          throw new Error(`place_dive: the picture ${picture.id} (${picture.src.split("/").pop()}, ${picture.image.naturalWidth} px for `
-                          + `${picture.width_km} km) would be enlarged ${layer.enlargement.toFixed(2)} times at ${time.toFixed(1)} s, at most `
-                          + `${MAX_ENLARGE}: ${remedy}`);
+        if (layer.enlargement > (mostEnlargedDict.get(layer.picture)?.enlargement ?? MAX_ENLARGE + 0.005)) {
+          mostEnlargedDict.set(layer.picture, {enlargement: layer.enlargement, time});
         }
+      }
+    }
+    for (const picture of pictureList) {
+      const most = mostEnlargedDict.get(picture);
+      if (most) {
+        const next = pictureList[pictureList.indexOf(picture) + 1];
+        // the picture under is enlarged in step with the scale at which the next one covers the frame, which falls as the
+        // next one shows more ground: the next one must show this much more
+        const remedy = next ? `the next picture, ${next.id}, must show at least ${Math.ceil(next.width_km * most.enlargement / MAX_ENLARGE)} km across `
+                              + `(it shows ${next.width_km} km), or give a picture between the two`
+                            : "the scene goes on too long on it: end the scene sooner, or give the photo at the end";
+        throw new Error(`place_dive: the picture ${picture.id} (${picture.src.split("/").pop()}, ${picture.image.naturalWidth} px for `
+                        + `${picture.width_km} km) would be enlarged ${most.enlargement.toFixed(2)} times at ${most.time.toFixed(1)} s, at most `
+                        + `${MAX_ENLARGE}: ${remedy}`);
       }
     }
 

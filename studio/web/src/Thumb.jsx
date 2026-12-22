@@ -6,8 +6,9 @@ import {readKnownThumbnail, requestThumbnail} from "./thumbnail_client.js";
 
 const SETTLE_MS = 700;   // a scene being typed in is drawn again this long after its last change
 
-// `item` is {scene, resolution, style, colours}.
-export function Thumb({item, className = "", label = "Picture of the scene"}) {
+// `item` is {scene, resolution, style, colours}. `frame` is the shape of the box when it is another than the picture's: the
+// picture then stands whole in its middle.
+export function Thumb({item, frame = item.resolution, className = "", label = "Picture of the scene"}) {
   const boxRef = useRef(null);
   const text = JSON.stringify(item);
   const [address, setAddress] = useState(() => readKnownThumbnail(item));
@@ -44,7 +45,7 @@ export function Thumb({item, className = "", label = "Picture of the scene"}) {
     };
   }, [text, isSeen]);
 
-  const [width, height] = item.resolution;
+  const [width, height] = frame;
   return (
     <span ref={boxRef} className={`thumb ${className}`} data-thumb-state={state} data-thumb-shape={width < height ? "tall" : "wide"}
           style={{aspectRatio: `${width} / ${height}`}}>

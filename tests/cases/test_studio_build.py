@@ -1345,11 +1345,12 @@ def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
                   and studio_project_service.find_scene_header({"title": "A", "titleIsDefault": False}) == "A")
 
 
-def test_the_tools_a_kind_can_use_are_every_tool_in_a_long_and_the_tall_ones_in_a_short():
+def test_the_tools_a_kind_can_use_are_those_drawn_for_its_frame():
     long_list = studio_project_service.list_tools_for_kind("long")
     short_list = studio_project_service.list_tools_for_kind("short")
     harness.check("a Short offers tools, and the card of words is one of them", "text_card" in short_list)
-    harness.check("every tool of a Short is a tool of a Long", set(short_list) <= set(long_list))
+    harness.check("the tools of a Short that a Long does not offer are the ones drawn for the tall frame alone",
+                  set(short_list) - set(long_list) == set(config.settings.render.tall_only_templates), str(set(short_list) - set(long_list)))
     config.settings.render.tall_templates, tall_templates = ["pie"], config.settings.render.tall_templates
     try:
         harness.check("a tool that does not fit the tall frame is left out of a Short, and kept in a Long",

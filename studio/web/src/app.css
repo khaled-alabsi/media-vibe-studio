@@ -499,6 +499,10 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .thumb { display: block; position: relative; overflow: hidden; background: var(--mvs-frame-bg); border-radius: var(--mantine-radius-xs);
          border: 1px solid var(--mvs-stage-edge); box-sizing: border-box; }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a tool made for the other frame: its example stands whole in the middle, and the card cannot be chosen */
+.tool-row:disabled { cursor: not-allowed; }
+.tool-row:disabled:hover { background: transparent; }
+.tool-row .thumb img { object-fit: contain; }
 .thumb[data-thumb-state=failed] { background: var(--mantine-color-default-hover); }
 
 /* the look of a scene chosen from pictures */

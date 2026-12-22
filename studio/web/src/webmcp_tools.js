@@ -13,6 +13,7 @@
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
+import {sayFrameNote} from "./frame_shape.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listModelVoices, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
 import {BY_HAND_KEY, BY_PERSONALITY_MOOD, CUSTOM_PERSONALITY, changeAnimationMood} from "./personality_choices.js";
 import * as announcer from "./announcer_choices.js";
@@ -89,6 +90,16 @@ function findEntry(catalogue, toolName) {
   const entry = catalogue.templates.find((one) => one.name === toolName);
   if (!entry) {
     throw new Error(`The studio has no tool called "${toolName}". Use list_tools for the names.`);
+  }
+  return entry;
+}
+
+// Give me the tool a scene is to be drawn with; one made for the other frame is refused, as the page's picker does not offer it.
+function findToolForScene(catalogue, toolName, resolution) {
+  const entry = findEntry(catalogue, toolName);
+  const frameNote = sayFrameNote(entry, resolution);
+  if (frameNote) {
+    throw new Error(`${toolName}: ${frameNote} Choose another tool from list_tools.`);
   }
   return entry;
 }
@@ -261,8 +272,9 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return templateList.map((one) => ({template: one.styleName, taste: one.tasteName, title: one.title, kind: one.kind, scenes: one.sceneCount}));
       }, true),
     defineTool("list_tools",
-      "List the tools a scene can be drawn with (a pie chart, a flowchart, a chalkboard, ...), each with one line on what it is for. Use get_tool for one tool's content and actions.",
-      {}, [], () => readApp(host).catalogue.templates.map((entry) => ({name: entry.name, useFor: entry.hint || entry.useFor})), true),
+      "List the tools a scene can be drawn with (a pie chart, a flowchart, a chalkboard, ...), each with one line on what it is for. `onlyFor` says the one shape of video, tall or wide, a tool is made for. Use get_tool for one tool's content and actions.",
+      {}, [], () => readApp(host).catalogue.templates.map((entry) => ({name: entry.name, useFor: entry.hint || entry.useFor,
+                                                                       ...(entry.madeFor ? {onlyFor: entry.madeFor} : {})})), true),
     defineTool("get_tool",
       "Give one tool's contract: what its content looks like (a JSON schema), a working example, and the actions an animation can play on it.",
       {tool: {type: "string", description: "The tool's name from list_tools, such as pie_chart."}}, ["tool"], ({tool}) => {
@@ -465,7 +477,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
        title: {type: "string", maxLength: model.MAX_TITLE_CHARS, description: "The scene's title, printed in the video's corner."}},
       ["tool"], ({tool, after, title}) => {
         const {app, editor} = readEditor(host);
-        const entry = findEntry(app.catalogue, tool);
+        const entry = findToolForScene(app.catalogue, tool, editor.project.resolution);
         const afterIndex = after === undefined ? editor.project.scenes.length - 1 : readSceneIndex(editor.project, after);
         const added = model.addScene(editor.project, entry, afterIndex);
         const named = title === undefined ? added.project
@@ -514,7 +526,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
       {scene: sceneNumber, tool: {type: "string"}}, ["scene", "tool"], ({scene, tool}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
-        const entry = findEntry(app.catalogue, tool);
+        const entry = findToolForScene(app.catalogue, tool, editor.project.resolution);
         const changed = model.changeSceneTemplate(editor.project.scenes[index], entry, editor.project.resolution, editor.project);
         const oldCount = editor.project.scenes[index].animations.length;
         changeScene(editor, index, changed, "Tool changed");

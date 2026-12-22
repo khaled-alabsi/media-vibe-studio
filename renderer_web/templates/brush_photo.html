@@ -207,23 +207,24 @@
         // the push-in starts PUSH_IN_SHARE smaller; `scale` is never below the frame's cover size times (1 + PUSH_IN_SHARE), so it covers from its first moment
         const scaleAtStart = scale / (1 + PUSH_IN_SHARE);
         const startShare = scaleAtStart / scale;
-        // `lowestNeed` and `highestNeed` are the farthest the photo may stand either way for the marks and the text to keep to stay in their windows
-        const placeAxis = (frameSize, photoSize, middle, windowMiddle, lowestNeed, highestNeed) => {
+        // `needList` holds how far the photo may stand either way, [lowest, highest]: first for the marks and the text to keep to stay in their
+        // windows, then for the marks alone, which go first when both cannot stay
+        const placeAxis = (frameSize, photoSize, middle, windowMiddle, needList) => {
           const lowest = frameSize - middle - (photoSize - middle) * startShare;      // the photo still covers the frame at the start of the push-in
           const highest = -middle * (1 - startShare);
           // the photo always covers the frame (its scale is never below the cover size): at exactly that size the two limits meet,
           // and rounding must not let them cross
           const low = Math.min(lowest, highest);
           const high = highest;
-          const needLow = Math.max(low, lowestNeed);
-          const needHigh = Math.min(high, highestNeed);
+          const [needLow, needHigh] = needList.map(([lowestNeed, highestNeed]) => [Math.max(low, lowestNeed), Math.min(high, highestNeed)])
+            .find(([lowest, highest]) => lowest <= highest) || [low, high];
 
-          return needLow <= needHigh ? clamp(windowMiddle - middle, needLow, needHigh) : clamp(windowMiddle - middle, low, high);
+          return clamp(windowMiddle - middle, needLow, needHigh);
         };
-        const needOf = (axisLow, axisHigh) => {
+        const needOf = (axisLow, axisHigh, pairList) => {
           const lowList = [];
           const highList = [];
-          for (const [edges, limits] of [[markExtent, markWindow], [keepExtent, keepWindow]]) {
+          for (const [edges, limits] of pairList) {
             if (edges) {
               lowList.push(limits[axisLow] - edges[axisLow]);
               highList.push(limits[axisHigh] - edges[axisHigh]);
@@ -234,8 +235,10 @@
         };
         const middleX = (extent.left + extent.right) / 2;
         const middleY = (extent.top + extent.bottom) / 2;
-        const left = placeAxis(FRAME_W, photoLocal.width, middleX, (markWindow.left + markWindow.right) / 2, ...needOf("left", "right"));
-        const top = placeAxis(FRAME_H, photoLocal.height, middleY, (markWindow.top + markWindow.bottom) / 2, ...needOf("top", "bottom"));
+        const markPair = [markExtent, markWindow];
+        const listNeeds = (axisLow, axisHigh) => [needOf(axisLow, axisHigh, [markPair, [keepExtent, keepWindow]]), needOf(axisLow, axisHigh, [markPair])];
+        const left = placeAxis(FRAME_W, photoLocal.width, middleX, (markWindow.left + markWindow.right) / 2, listNeeds("left", "right"));
+        const top = placeAxis(FRAME_H, photoLocal.height, middleY, (markWindow.top + markWindow.bottom) / 2, listNeeds("top", "bottom"));
         const isInWindow = (edges, limits) => !edges || (edges.left + left >= limits.left && edges.right + left <= limits.right
                                                          && edges.top + top >= limits.top && edges.bottom + top <= limits.bottom);
         const fits = isInWindow(markExtent, markWindow) && isInWindow(keepExtent, keepWindow);

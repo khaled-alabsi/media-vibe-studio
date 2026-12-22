@@ -6,6 +6,7 @@ import {useState} from "react";
 import {Button, Modal, Text, TextInput, UnstyledButton} from "@mantine/core";
 import {useMediaQuery} from "@mantine/hooks";
 import {Thumb} from "./Thumb.jsx";
+import {findExampleFrame, isMadeForFrame, sayFrameNote} from "./frame_shape.js";
 import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_model.js";
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
@@ -21,16 +22,21 @@ export function shortUse(text) {
   return `${short}${rest ? "…" : ""}`;
 }
 
+// A tool made for the other frame shows its example in that frame, says so, and cannot be chosen.
 function ToolCard({entry, isCurrent, look, onPick}) {
-  const item = {scene: buildSceneFromTemplate(entry, "example", "", look.resolution), resolution: look.resolution,
+  const exampleFrame = findExampleFrame(entry, look.resolution);
+  const frameNote = sayFrameNote(entry, look.resolution);
+  const item = {scene: buildSceneFromTemplate(entry, "example", "", exampleFrame), resolution: exampleFrame,
                 style: look.style, colours: look.colours};
   return (
     <li>
-      <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={`Tool ${entry.name}`} onClick={() => onPick(entry)}>
-        <Thumb item={item} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
+      <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={`Tool ${entry.name}`} disabled={frameNote !== ""}
+                      onClick={() => onPick(entry)}>
+        <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
         <strong>{sayToolName(entry.name)}</strong>
         <small>{entry.hint || shortUse(entry.useFor)}</small>
         {entry.notice && <small className="tool-notice">{entry.notice}</small>}
+        {frameNote && <small className="tool-notice">{frameNote}</small>}
       </UnstyledButton>
     </li>
   );
@@ -38,19 +44,25 @@ function ToolCard({entry, isCurrent, look, onPick}) {
 
 // tools that do the same job: one card with the picture of one of them, and each of them as a style under it
 function FamilyCard({entry, family, memberList, current, look, onPick}) {
-  const item = {scene: buildSceneFromTemplate(entry, "example", "", look.resolution), resolution: look.resolution,
+  const exampleFrame = findExampleFrame(entry, look.resolution);
+  const item = {scene: buildSceneFromTemplate(entry, "example", "", exampleFrame), resolution: exampleFrame,
                 style: look.style, colours: look.colours};
+  const otherFrameList = memberList.filter((member) => !isMadeForFrame(member, look.resolution));
   return (
     <li className={family.tools.includes(current) ? "tool-row tool-family chosen" : "tool-row tool-family"}>
-      <Thumb item={item} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
+      <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
       <strong>{family.name}</strong>
       <small>{entry.hint || shortUse(entry.useFor)}</small>
       <div className="tool-styles" role="group" aria-label={`Styles of ${family.name}`}>
         {memberList.map((member) => (
           <Button key={member.name} size="compact-sm" variant={member.name === current ? "filled" : "default"} aria-label={`Tool ${member.name}`}
-                  title={member.hint || shortUse(member.useFor)} onClick={() => onPick(member)}>{sayToolName(member.name)}</Button>
+                  title={member.hint || shortUse(member.useFor)} disabled={otherFrameList.includes(member)}
+                  onClick={() => onPick(member)}>{sayToolName(member.name)}</Button>
         ))}
       </div>
+      {otherFrameList.map((member) => (
+        <small key={member.name} className="tool-notice">{`${sayToolName(member.name)}: ${sayFrameNote(member, look.resolution)}`}</small>
+      ))}
     </li>
   );
 }
