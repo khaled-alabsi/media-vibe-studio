@@ -47,12 +47,6 @@
     return {left, top, right, bottom};
   }
 
-  // The camera's middle points of one photo's move (`from`, `to`, shares of the photo) moved as little as needed so no face is
-  // ever cut by the frame while the camera travels and pushes in: every face whole when the frame holds them all; else the
-  // face nearest the point the plan aims the camera at (`move.from`) whole, and each other face whole or wholly out, so the
-  // plan, never a face's size, decides whose face is shown. `wideShown` and `closeShown` are the shares of the photo the
-  // frame shows at the move's start and end ({x, y}). A photo whose kept face the frame cannot hold whole is refused by
-  // name, `toolName` and `photoName` saying which.
   // The face of `faceList` nearest the point the plan aims the camera at (`move.from`): the one kept whole when not all fit.
   function findAimedFace(faceList, move) {
     const distanceToAim = (face) => Math.hypot(face.x + face.w / 2 - move.from.x, face.y + face.h / 2 - move.from.y);
@@ -74,7 +68,12 @@
     return clamp(fittingZoom, 1, wantedZoom);
   }
 
-  function holdFacesWhole({toolName, photoName, move, faceList, wideShown, closeShown}) {
+  // The camera's middle points of one photo's move (`from`, `to`, shares of the photo) moved as little as needed so no face is
+  // ever cut by the frame while the camera travels and pushes in: every face whole when the frame holds them all; else the
+  // face nearest the point the plan aims the camera at (`move.from`) whole, and each other face whole or wholly out, so the
+  // plan, never a face's size, decides whose face is shown. `wideShown` and `closeShown` are the shares of the photo the
+  // frame shows at the move's start and end ({x, y}). When no such place exists, {problem} says why, for a person to read.
+  function findFaceHold({move, faceList, wideShown, closeShown}) {
     if (faceList.length === 0) {
       return {from: move.from, to: move.to};
     }
@@ -91,9 +90,9 @@
       const isTooWide = keptBox.right - keptBox.left > closeShown.x;
       const side = isTooWide ? "width" : "height";
       const faceShare = isTooWide ? keptBox.right - keptBox.left : keptBox.bottom - keptBox.top;
-      throw new Error(`${toolName}: ${photoName}: the face its camera is aimed at, even with no room round it, is ${Math.round(100 * faceShare)}% `
-                      + `of the photo's ${side} and the frame shows ${Math.round(100 * (isTooWide ? closeShown.x : closeShown.y))}% of it, so the face would be cut; choose a photo where `
-                      + "the face is smaller, or show this one with a tool that draws a photo whole");
+      return {problem: `the face its camera is aimed at, even with no room round it, is ${Math.round(100 * faceShare)}% `
+                       + `of the photo's ${side} and the frame shows ${Math.round(100 * (isTooWide ? closeShown.x : closeShown.y))}% of it, so the face would be cut; choose a photo where `
+                       + "the face is smaller, or show this one with a tool that draws a photo whole"};
     }
     // 1. Across: the kept box whole, then each face left out of it either whole or wholly out, which splits the room into
     //    parts. On a crowd no place may keep every face with all its room, so the room round every face narrows step by step
@@ -115,9 +114,9 @@
     };
     const fittingShare = ROOM_STEP_LIST.filter((share) => share <= roomShare).find((share) => findPartList(share).partList.length > 0);
     if (fittingShare === undefined) {
-      throw new Error(`${toolName}: ${photoName}: its ${faceList.length} faces stand so that no place of the frame shows the face its camera is `
-                      + "aimed at whole while every other face is whole or wholly out; aim the camera at another face, or choose a photo "
-                      + "with fewer faces round it");
+      return {problem: `its ${faceList.length} faces stand so that no place of the frame shows the face its camera is `
+                       + "aimed at whole while every other face is whole or wholly out; aim the camera at another face, or choose a photo "
+                       + "with fewer faces round it"};
     }
     const {shareKeptBox, partList} = findPartList(fittingShare);
     // 2. Down the photo: the kept box whole.
@@ -134,5 +133,30 @@
     return {from: hold(move.from), to: hold(move.to)};
   }
 
-  window.PhotoCameraKit = {placeAxis, placePhoto, glideEvenly, holdFacesWhole, findZoomThatHoldsFace, ROOM_STEP_LIST};
+  // `findFaceHold` for a tool that moves its camera: a photo whose kept face the frame cannot hold whole is refused by name,
+  // `toolName` and `photoName` saying which.
+  function holdFacesWhole({toolName, photoName, move, faceList, wideShown, closeShown}) {
+    const {from, to, problem} = findFaceHold({move, faceList, wideShown, closeShown});
+    if (problem) {
+      throw new Error(`${toolName}: ${photoName}: ${problem}`);
+    }
+
+    return {from, to};
+  }
+
+  // The point ({x, y}, shares of the photo) a tool that only fills its frame with a photo puts in the frame's middle, as near
+  // the wanted point `aim` as whole faces allow; `shown` is the share of the photo the frame shows ({x, y}) when it is closest.
+  // It never refuses a photo: when no place holds the face whole, the face's own middle is the point.
+  function aimAtFaces({faceList, aim, shown}) {
+    const move = {from: aim, to: aim};
+    const {from, problem} = findFaceHold({move, faceList, wideShown: shown, closeShown: shown});
+    if (!problem) {
+      return from;
+    }
+    const face = findAimedFace(faceList, move);
+
+    return {x: face.x + face.w / 2, y: face.y + face.h / 2};
+  }
+
+  window.PhotoCameraKit = {placeAxis, placePhoto, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
 })();

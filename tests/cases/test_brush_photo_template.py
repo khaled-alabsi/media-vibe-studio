@@ -21,6 +21,7 @@ import config
 from models.scene_plan_request import ScenePlanRequest
 from models.validation_report import ValidationReport
 from schemas.visual_spec import VisualSpec
+from services import photo_face_service
 from services import timeline_compile_service
 from services import tool_index_service
 from services import web_template_contract_service
@@ -214,11 +215,14 @@ def _read_page(event_list: list[dict],
                photo_size: tuple[int, int] = PHOTO_SIZE,
                keep_list: list[dict] | None = None,
                photo_list: list[dict] | None = None,
-               animation_seconds: float = SECONDS_PER_EVENT) -> list[dict]:
-    """Open the page on a scene of `event_list` over a photo of `photo_size` (or the scene's `photo_list`) and give me what it drew at each second of `time_list`, in order."""
+               animation_seconds: float = SECONDS_PER_EVENT,
+               face_list: list[dict] | None = None) -> list[dict]:
+    """Open the page on a scene of `event_list` over a photo of `photo_size` (or the scene's `photo_list`) and give me what it drew at each second of `time_list`, in order. `face_list` is the faces the program would find on the single photo."""
 
     timeline, report = _compile(event_list=event_list, spot_list=spot_list, photo_size=photo_size, keep_list=keep_list, photo_list=photo_list, animation_seconds=animation_seconds)
     harness.check("the brush photo scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    if face_list is not None:
+        timeline["data"][photo_face_service.FACES_FIELD] = [{"src": timeline["data"]["src"], "faces": face_list}]
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
     look = dict(page_probe.theme.STYLES[page_probe.STYLE_NAME])
@@ -394,7 +398,7 @@ def test_the_photo_covers_the_whole_tall_frame_at_every_moment_and_never_stands_
             "style": look, "seek": 1.0, "expression": "async () => 1"}
     result = page_probe.probe_results([case])[0]
     harness.check("a photo that would need more than double enlargement to cover the frame is refused, naming why",
-                  "value" not in result and "enlarge it" in str(result.get("error", "")), str(result)[:300])
+                  "value" not in result and "it would be enlarged" in str(result.get("error", "")), str(result)[:300])
 
 
 def test_an_underline_stands_under_its_box_a_note_beside_it_and_the_note_has_tall_letters_and_the_words_given():
@@ -683,3 +687,16 @@ def test_a_photo_with_no_mark_is_placed_on_its_focus_and_the_single_photo_form_r
     harness.check("the photo's own middle is not there: the focus moved the photo", abs(photo["left"] + photo["width"] / 2 - (window["left"] + window["right"]) / 2) > 100, str(photo))
     single = _read_page(event_list=SCENE_EVENT_LIST, time_list=[0.0])[0]["state"]
     harness.check("a scene of the single photo form reports one photo, the first", single["photoCount"] == 1 and single["photoIndex"] == 0, f"{single['photoCount']} {single['photoIndex']}")
+
+
+def test_a_photo_with_no_mark_keeps_a_face_near_its_side_whole_from_its_first_to_its_last_moment_defect():
+    # Defect: a photo with no mark showed its middle, so the frame cut through a head standing near the photo's side.
+    # Fix: the photo moves as little as needed for the faces the program found on it to stand whole in the frame.
+    face = {"x": 0.03, "y": 0.2, "w": 0.18, "h": 0.16}
+    first, last = _read_page(event_list=[PAINT_EVENT], time_list=[0.0, 2.9], spot_list=[], face_list=[face])
+    for moment, photo in (("first", first["photo"]), ("last", last["photo"])):
+        face_left = photo["left"] + face["x"] * photo["width"]
+        face_right = photo["left"] + (face["x"] + face["w"]) * photo["width"]
+        harness.check(f"the face is whole at the {moment} moment", face_left >= 0 and face_right <= 1080, f"{face_left} {face_right} {photo}")
+    middle_left = (1080 - last["photo"]["width"]) / 2 + face["x"] * last["photo"]["width"]
+    harness.check("in the photo's middle the face would be cut", middle_left < 0, str(middle_left))

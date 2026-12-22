@@ -4,7 +4,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {movePlacesToNewPhoto} from "../web/src/new_photo.js";
-import {buildSceneFromTemplate, changeSceneContent} from "../web/src/project_model.js";
+import {buildSceneFromTemplate, changeSceneContent, sayLostActions} from "../web/src/project_model.js";
 
 const FACE = {x: 0.6, y: 0.1, w: 0.1, h: 0.2};
 const OTHER_FACE = {x: 0.2, y: 0.15, w: 0.12, h: 0.22};
@@ -27,6 +27,21 @@ test("the example's lit parts and its text to keep go when a photo of the person
   assert.deepEqual(move("spotlight_photo", (data) => { data.src = "resource:own.jpg"; }).moved.spots, []);
   const brush = move("brush_photo", (data) => { data.src = "resource:own.jpg"; }).moved;
   assert.deepEqual([brush.spots, brush.keep ?? []], [[], []]);
+});
+
+test("the note after a new photo says the example's places went, and says nothing of them when none did defect", () => {
+  // The defect: the note said only "Picture chosen" while the lit parts vanished from the picture.
+  // The fix: the note names it, and stays quiet for the person's own places, for a photo that stays and for a photo added.
+  const say = (name, change) => {
+    const {before, moved} = move(name, change);
+    const wrap = (data) => ({scenes: [{id: "s", template: name, data, animations: []}]});
+    return sayLostActions(wrap(before), wrap(moved), [readEntry(name)]);
+  };
+  assert.match(say("spotlight_photo", (data) => { data.src = "resource:own.jpg"; }), /^The places marked on the example's photo are gone/);
+  assert.match(say("lobby_wall", (data) => { data.frames[0].src = "resource:own.jpg"; }), /^The places marked/);
+  assert.equal(say("spotlight_photo", (data) => { data.spots = []; }), "");
+  assert.equal(say("role_run", (data) => { data.frames[0].src = "resource:own.jpg"; }), "");
+  assert.equal(say("lobby_wall", (data) => { data.frames.pop(); }), "");
 });
 
 test("a place the person moved stays, and nothing goes when the photo stays", () => {

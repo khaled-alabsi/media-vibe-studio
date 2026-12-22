@@ -22,6 +22,30 @@ const readAt = (data, path) => (path === "" ? data : path.split(".").reduce((val
 const joinPath = (path, key) => (path === "" ? String(key) : `${path}.${key}`);
 const hasOwnPhotoBox = (schema) => photoPlaces.PHOTO_KEYS.some((key) => schema?.properties?.[key]?.type === "string");
 
+// Give me every photo of the content, and every place on a photo as text (its box and its numbers), at any depth.
+function listPhotosAndPlaces(schema, value, path = "") {
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => listPhotosAndPlaces(schema?.items, item, path));
+  }
+  if (!isRecord(value) || !isRecord(schema?.properties)) {
+    return [];
+  }
+  const keys = photoPlaces.findPlaceKeys(schema);
+  const numberList = keys ? listNumberKeys(keys).map((key) => value[key]) : [];
+  const photoList = photoPlaces.PHOTO_KEYS.filter((key) => typeof value[key] === "string").map((key) => ({photo: value[key]}));
+  return [...photoList, ...(numberList.some((number) => number !== undefined) ? [{place: `${path} ${numberList.join(" ")}`}] : []),
+          ...Object.entries(schema.properties).flatMap(([key, childSchema]) => listPhotosAndPlaces(childSchema, value[key], joinPath(path, key)))];
+}
+
+// Say whether a photo was changed for another one and a place on the old one went with it. A photo added or taken out is no such change.
+export function isPlaceLeftWithOldPhoto(schema, before, after) {
+  const [oldList, newList] = [before, after].map((data) => listPhotosAndPlaces(schema, data));
+  const [oldPhotoList, newPhotoList] = [oldList, newList].map((list) => list.filter((entry) => entry.photo !== undefined).map((entry) => entry.photo));
+  const countPlace = (list, place) => list.filter((entry) => entry.place === place).length;      // two photos can hold the same place, so each is counted
+  return oldPhotoList.length === newPhotoList.length && oldPhotoList.some((photo, index) => photo !== newPhotoList[index])
+    && oldList.some(({place}) => place !== undefined && countPlace(newList, place) < countPlace(oldList, place));
+}
+
 // Give me the content with the example's places moved to the new photo. `before` and `after` are the content before and after the change, `animationList`
 // the scene's animations (they say which photo a spot stands on), and `findFaces(photo)` gives the faces known of a photo, the largest first.
 export function movePlacesToNewPhoto({schema, exampleData, before, after, animationList = [], findFaces = () => []}) {

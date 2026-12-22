@@ -5,7 +5,7 @@ import {stripMoodTags} from "./mood_tags.js";
 import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
 import {makeLink} from "./links.js";
-import {movePlacesToNewPhoto} from "./new_photo.js";
+import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -1336,17 +1336,25 @@ function listLostActions(oldEventList, eventList) {
 }
 
 // Give me the words for the actions a change of the content took along ("Also gone: swap in animation 2"), then for the animations left
-// with none, or "" when it took none. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
+// with none, or "" when it took none. Before them it says when a new photo took the example's places along. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
 // buttons take one action each and say so themselves.
 export function sayLostActions(before, after, templateList = []) {
   const oldScenes = new Map(before.scenes.map((scene) => [scene.id, scene]));
   const lostList = [];
+  let placeWords = "";
   for (const scene of after.scenes) {
     const old = oldScenes.get(scene.id);
-    if (!old || old === scene || old.template !== scene.template || scene.template === "chalkboard" || old.animations.length !== scene.animations.length) {
+    if (!old || old === scene || old.template !== scene.template || scene.template === "chalkboard") {
       continue;
     }
-    const actions = templateList.find((entry) => entry.name === scene.template)?.actions || {};
+    const entry = templateList.find((one) => one.name === scene.template);
+    if (entry?.dataSchema && isPlaceLeftWithOldPhoto(entry.dataSchema, old.data, scene.data)) {
+      placeWords = "The places marked on the example's photo are gone";
+    }
+    if (old.animations.length !== scene.animations.length) {
+      continue;
+    }
+    const actions = entry?.actions || {};
     scene.animations.forEach((animation, at) => {
       listLostActions(old.animations[at].events || [], animation.events || [])
         .forEach((name) => lostList.push(`${actions[name]?.menu_title || sayToolName(name)} in animation ${at + 1}`));
@@ -1354,7 +1362,7 @@ export function sayLostActions(before, after, templateList = []) {
   }
   const named = lostList.length > MOST_NAMED_ACTIONS + 1
     ? [...lostList.slice(0, MOST_NAMED_ACTIONS), `${lostList.length - MOST_NAMED_ACTIONS} more actions`] : lostList;
-  return [lostList.length > 0 ? `Also gone: ${joinWords(named)}` : "", sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
+  return [placeWords, lostList.length > 0 ? `Also gone: ${joinWords(named)}` : "", sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
 }
 
 // A kind of content the person has written nothing of yet starts from the contract's example of it (`example.by_kind`),

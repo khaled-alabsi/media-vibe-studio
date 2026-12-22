@@ -15,6 +15,7 @@
 <div id="stage"><div id="room"><canvas id="runCanvas"></canvas></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
 <script>
   // data: {frames: [{id, src}]}, in the order they pass, the best known role last.
   // events: run (none: every picture passes once, and the run rests on the last one). Its seconds are the whole run's length.
@@ -45,7 +46,13 @@
       const image = new Image();
       image.src = toPictureUrl(frame.src);
       await image.decode();
-      pictureList.push({...frame, image, coverScale: kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, frame.src)});
+      const coverScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, frame.src);
+      // the picture's middle stands in the frame's middle, moved as little as the faces the program found on it (`photo_faces`) need to
+      // stay whole, also when the camera has closed in
+      const faceEntry = (data.photo_faces || []).find((one) => one.src === frame.src);
+      const aim = PhotoCameraKit.aimAtFaces({faceList: faceEntry?.faces || [], aim: {x: 0.5, y: 0.5},
+                                             shown: {x: FRAME_W / (image.naturalWidth * coverScale * REST_ZOOM), y: FRAME_H / (image.naturalHeight * coverScale * REST_ZOOM)}});
+      pictureList.push({...frame, image, coverScale, aim});
     }
     const canvas = document.getElementById("runCanvas");
     canvas.width = FRAME_W;
@@ -61,12 +68,11 @@
     const slotSeconds = run.duration / pictureList.length;
     const restStart = run.start + slotSeconds * (pictureList.length - 1);
 
-    // 3. Drawing one picture so that it fills the frame, moved up by `lift` pixels and enlarged by `zoom` around its middle.
+    // 3. Drawing one picture so that it fills the frame, moved up by `lift` pixels and enlarged by `zoom` around its aim.
     const drawPicture = (picture, lift, zoom) => {
-      const scale = picture.coverScale * zoom;
-      const w = picture.image.naturalWidth * scale;
-      const h = picture.image.naturalHeight * scale;
-      context.drawImage(picture.image, (FRAME_W - w) / 2, (FRAME_H - h) / 2 - lift, w, h);
+      const {left, top, width, height} = PhotoCameraKit.placePhoto({photoWidth: picture.image.naturalWidth, photoHeight: picture.image.naturalHeight, scale: picture.coverScale * zoom,
+                                                                   middleX: picture.aim.x, middleY: picture.aim.y, areaWidth: FRAME_W, areaHeight: FRAME_H});
+      context.drawImage(picture.image, left, top - lift, width, height);
     };
 
     // 4. Drawing one moment: the picture of this time, and in the last part of its time the next one pushing it out upwards.

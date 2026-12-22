@@ -104,6 +104,7 @@
   <div id="vignette"></div><div id="flicker"></div><div id="blackout"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
 <script>
   // data: {frames: [{id, src, role, year, number?, focus_x?, focus_y?, zoom?}]}
   // events: light (one frame id: its light warms up and the camera follows it, the frame before goes dim), wide (none: every frame is lit
@@ -223,17 +224,17 @@
       box.appendChild(mat);
 
       // the photo fills the frame: scaled to cover it times `zoom`, the point (focus_x, focus_y) of the photo as near the frame's middle as the
-      // photo's edges allow; a photo that would be drawn over MAX_PIXEL_SIZE screen pixels per photo pixel is refused or zoomed less
+      // photo's edges and whole faces (`photo_faces`, found by the program) allow; a photo that would be drawn over MAX_PIXEL_SIZE screen pixels per photo pixel is refused or zoomed less
       const picture = sizeList[order];
       const coverScale = kit.findCoverScale(picture.naturalWidth, picture.naturalHeight, innerW, innerH, frame.src);
       const scale = Math.min(coverScale * Math.max(1, frame.zoom ?? 1), MAX_PIXEL_SIZE / (1 + PHOTO_PUSH));
       const shownW = picture.naturalWidth * scale;
       const shownH = picture.naturalHeight * scale;
-      const place = (size, boxSize, focus) => clamp(boxSize / 2 - (focus / 100) * size, boxSize - size, 0);
-      const focusX = frame.focus_x ?? 50;
-      const focusY = frame.focus_y ?? 50;
+      const faceEntry = (data.photo_faces || []).find((one) => one.src === frame.src);
+      const aim = PhotoCameraKit.aimAtFaces({faceList: faceEntry?.faces || [], aim: {x: (frame.focus_x ?? 50) / 100, y: (frame.focus_y ?? 50) / 100},
+                                             shown: {x: innerW / (shownW * (1 + PHOTO_PUSH)), y: innerH / (shownH * (1 + PHOTO_PUSH))}});
       const image = picture.cloneNode();
-      Object.assign(image.style, {left: `${place(shownW, innerW, focusX)}px`, top: `${place(shownH, innerH, focusY)}px`, width: `${shownW}px`, height: `${shownH}px`});
+      Object.assign(image.style, {left: `${PhotoCameraKit.placeAxis(innerW, shownW, aim.x)}px`, top: `${PhotoCameraKit.placeAxis(innerH, shownH, aim.y)}px`, width: `${shownW}px`, height: `${shownH}px`});
       photo.appendChild(image);
       const pushOriginX = clamp(innerW / 2 - parseFloat(image.style.left), 0, shownW);
       const pushOriginY = clamp(innerH / 2 - parseFloat(image.style.top), 0, shownH);

@@ -17,6 +17,7 @@
 <div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><canvas id="markCanvas"></canvas></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
 <script src="../kit/brush_kit.js"></script>
 <script>
   // data: {src, keep: [{x, y, w, h}], spots: [{id, x, y, w, h, note, person}]}; x, y, w, h are shares of the photo's width and height, the box of a thing
@@ -25,7 +26,8 @@
   // Several photos: `photos: [{src, from_animation, keep, focus: {x, y}}]` in place of `src` and `keep`. Photo n is on screen from its animation's start (or, when a
   // `paint_in` is the first event of that animation, from the start of that painting, over the photo before) to the start of photo n + 1. Every photo is placed
   // and pushed in like the single photo is, from its own start; a mark is drawn on the photo on screen at its animation and goes when the photo changes; a spot's
-  // box is read off the photo of the marks that name it. `focus` is the point the photo is centred on when it has no mark and no text to keep.
+  // box is read off the photo of the marks that name it. `focus` is the point the photo is centred on when it has no mark and no text to keep,
+  // held back so the faces found on it (`photo_faces`: [{src, faces: [{x, y, w, h}]}], added by the program) stay whole.
   // events: circle, underline, scribble_note (each names one spot), paint_in (none: the photo is painted in by broad strokes).
   // The scene shows the photo from its first moment, unless a `paint_in` event is the first: then the photo is painted in at that event.
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
@@ -197,9 +199,12 @@
           list.push(mark);
         }
         if (!extent) {
-          // no mark and no text to keep: the photo is centred on its focus point (its middle when none is given)
-          const focusX = focus.x * photoLocal.width;
-          const focusY = focus.y * photoLocal.height;
+          // no mark and no text to keep: the photo is centred on its focus point (its middle when none is given), moved as little as the
+          // faces the program found on it (`photo_faces`) need to stand whole in the frame
+          const faceEntry = (data.photo_faces || []).find((one) => one.src === photoSpec.src);
+          const aim = PhotoCameraKit.aimAtFaces({faceList: faceEntry?.faces || [], aim: focus, shown: {x: FRAME_W / photoLocal.width, y: FRAME_H / photoLocal.height}});
+          const focusX = aim.x * photoLocal.width;
+          const focusY = aim.y * photoLocal.height;
           extent = {left: focusX, top: focusY, right: focusX, bottom: focusY};
         }
 
@@ -237,8 +242,10 @@
         const middleY = (extent.top + extent.bottom) / 2;
         const markPair = [markExtent, markWindow];
         const listNeeds = (axisLow, axisHigh) => [needOf(axisLow, axisHigh, [markPair, [keepExtent, keepWindow]]), needOf(axisLow, axisHigh, [markPair])];
-        const left = placeAxis(FRAME_W, photoLocal.width, middleX, (markWindow.left + markWindow.right) / 2, listNeeds("left", "right"));
-        const top = placeAxis(FRAME_H, photoLocal.height, middleY, (markWindow.top + markWindow.bottom) / 2, listNeeds("top", "bottom"));
+        // marks and kept text stand in the middle of their window, a photo with neither in the middle of the frame
+        const middleWindow = markExtent || keepExtent ? markWindow : {left: 0, top: 0, right: FRAME_W, bottom: FRAME_H};
+        const left = placeAxis(FRAME_W, photoLocal.width, middleX, (middleWindow.left + middleWindow.right) / 2, listNeeds("left", "right"));
+        const top = placeAxis(FRAME_H, photoLocal.height, middleY, (middleWindow.top + middleWindow.bottom) / 2, listNeeds("top", "bottom"));
         const isInWindow = (edges, limits) => !edges || (edges.left + left >= limits.left && edges.right + left <= limits.right
                                                          && edges.top + top >= limits.top && edges.bottom + top <= limits.bottom);
         const fits = isInWindow(markExtent, markWindow) && isInWindow(keepExtent, keepWindow);
