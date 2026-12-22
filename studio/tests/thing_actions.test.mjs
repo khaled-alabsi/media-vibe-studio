@@ -96,7 +96,9 @@ test("the bar goes to a place where no other drawn thing stands defect", () => {
   assert.deepEqual(placeBar({...frame, drawnList: [names]}), {top: 380});
   assert.deepEqual(placeBar({...frame, drawnList: [names, {top: 520, bottom: 640}]}), {}, "the next row stands under the picked one");
   assert.deepEqual(placeBar({...frame, drawnList: [{top: 520, bottom: 640}]}), {top: 0});
-  assert.deepEqual(placeBar({...frame, drawnList: [names, {top: 420, bottom: 1060}]}), {top: 0}, "with no free place it stands where it always did");
+  assert.deepEqual(placeBar({...frame, drawnList: [names, {top: 420, bottom: 1060}]}), {top: 0}, "each place covers one thing: the first");
+  const scores = {top: 400, bottom: 500};
+  assert.deepEqual(placeBar({...frame, itemTop: 100, drawnList: [scores, scores, scores, {top: 900, bottom: 1000}]}), {}, "with no free place it covers the fewest things");
 });
 
 test("an action on a recording is offered only for a side that has one defect", () => {

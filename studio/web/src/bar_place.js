@@ -2,8 +2,8 @@ import {isShown} from "./stage_text.js";
 
 // Give me where the bar of the picked thing stands in the frame, in the frame's own pixels: under the picture ({top}) where the stage has room
 // there (`roomBelow`), so it covers nothing; else under the title ({top}), else, where it would hide the picked thing, right under that thing
-// ({top}), else at the frame's foot ({}). Of these the first is taken that covers none of the other drawn things (`drawnList`, each {top, bottom});
-// when each covers one, the first that leaves the picked thing free. `barHeight` holds the bar with its room above and below.
+// ({top}), else at the frame's foot ({}). Of those that leave the picked thing free, the one is taken that covers
+// the fewest of the other drawn things (`drawnList`, each {top, bottom}). `barHeight` holds the bar with its room above and below.
 export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight = Infinity, roomBelow = 0, drawnList = []}) {
   if (barHeight > 0 && roomBelow >= barHeight) {
     return {top: frameHeight};
@@ -17,8 +17,9 @@ export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, f
     {from: itemBottom, spot: {top: itemBottom}, leavesItemFree: hasRoomUnderItem},
     {from: footTop, spot: {}, leavesItemFree: isFootClear},
   ].filter(({leavesItemFree}) => leavesItemFree);
-  const isFree = ({from}) => !drawnList.some(({top, bottom}) => top < from + barHeight && bottom > from);
-  return (placeList.find(isFree) || placeList[0] || {spot: {}}).spot;
+  const countCovered = ({from}) => drawnList.filter(({top, bottom}) => top < from + barHeight && bottom > from).length;
+  const fewest = Math.min(...placeList.map(countCovered));
+  return placeList.find((place) => countCovered(place) === fewest)?.spot ?? {};
 }
 
 // Give me where the picked thing begins and ends ({itemTop, itemBottom}) over all its parts shown now, a row's name and its bars; {} when none is shown.

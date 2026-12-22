@@ -164,6 +164,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 .picture-item-bar[data-narrow=true] { gap: 5px; padding: 6px; }
 .picture-item-bar[data-narrow=true] .picture-item-name { max-width: 90px; }
+.picture-item-bar .picture-item-name:has(+ :last-child) { max-width: 400px; }     /* beside "Done" alone the name has the bar to itself */
 /* the thing picked on another tool's picture */
 .picked-outline { position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
                   outline: calc(3px * var(--inverse-scale)) solid var(--mantine-primary-color-filled);

@@ -1,8 +1,13 @@
 // The words of an Undo notice for a change to the things one action names, so "Undone: ..." says which action lost or
 // regained a thing: `Pie chart chosen for "Points at" in animation 4`, never one wording ("added to") for every action.
 
+const isNumber = (name) => /^-?\d+(\.\d+)?$/.test(name ?? "");
+
 export function sayTargetChange({addedName, takenName, actionWords, where}) {
   const action = actionWords ? ` "${actionWords}"` : " the action";
+  if (isNumber(addedName) && isNumber(takenName)) {      // a number typed over another: the note stands from its first letter on, so it names no number
+    return `Number of${action} in ${where} changed`;
+  }
   if (addedName !== undefined) {
     return `${addedName} chosen for${action} in ${where}`;
   }
