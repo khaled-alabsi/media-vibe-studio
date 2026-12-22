@@ -1,8 +1,11 @@
 """The tools that play a recording inside a drawing, in the studio: the recording, the words over it and each line is a thing of its own.
 Set `D2V_PAGES_UNDER_TEST` to a copy of the pages as they were to see each test fail on them."""
 
+import json
+
+import config
 from support import harness
-from support.page_probe import TALL, WIDE, make_case, probe
+from support.page_probe import TALL, WIDE, make_case, probe, probe_results
 
 FILM = "sample:screen-recording.mp4"
 ARCADE = {"marquee": "Game night", "games": [{"id": "snake", "name": "Snake Rush", "src": FILM}, {"id": "long", "name": "Lighthouse Keeper II", "src": FILM}],
@@ -58,6 +61,26 @@ def test_the_arcade_machine_marks_its_film_and_its_credit_lines_defect():
         harness.check(f"a film opens its recording, never the game's name, {frame_name}", found["films"] == [["games.0", "games.0.src"], ["games.1", "games.1.src"]], str(found["films"]))
         harness.check(f"each credit line is a thing of its own, {frame_name}", found["lines"] == [["credit.lines.0", "credit.lines.0"], ["credit.lines.1", "credit.lines.1"]], str(found["lines"]))
         harness.check(f"the sparks fly behind the words, {frame_name}", found["sparkIndex"] < found["wordsIndex"], str(found))
+
+
+def test_a_start_second_past_the_end_of_a_recording_is_refused_in_words_defect():
+    # Defect: a start at second 900 of a film of 6.7 seconds was taken without a word, and the film stood still. Fix: the page names the recording, the box and the length.
+    box_by_tool = {"arcade_machine": (["games", 1], "Second the recording starts at", "“Brick Smash”"), "game_cabinet": (["phone"], "Second the recording starts at", "on the phone"),
+                   "lineup": (["sides", 0], "Second the recording starts at", "“"), "versus": (["sides", 1], "Second the recording starts at", "“"),
+                   "screen_recording": ([], "Start second in the recording", "the recording"), "footage_mix": (["footage", 0], "Start second in the clip", "“first-clip”")}
+    case_list = []
+    for tool, (path, _, _) in box_by_tool.items():
+        example = json.loads((config.WEB_TEMPLATES_DIR / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
+        thing = example["data"]
+        for key in path:
+            thing = thing[key]
+        thing["src"] = FILM
+        thing["clip_start"] = 900
+        event_list = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"] if event["animation"] <= 3]
+        case_list.append(make_case(tool, example["data"], event_list, "return 1;"))
+    for (tool, (_, box_title, thing_name)), result in zip(box_by_tool.items(), probe_results(case_list)):
+        said = str(result.get("error", ""))
+        harness.check(f"{tool}: the refusal names the recording, the box and the length", all(words in said for words in (box_title, thing_name, "900", "6.7 seconds")), str(result)[:300])
 
 
 def test_one_long_name_leaves_the_other_names_large_defect():

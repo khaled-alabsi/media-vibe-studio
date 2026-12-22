@@ -597,6 +597,7 @@
     frame.appendChild(view);
     stage.appendChild(frame);
     await waitForEvent(video, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
+    kit.checkRecordingStart(video, data.clip_start, "the recording", "Start second in the recording");
 
     // `crop`: the part of the recording that is shown (fractions of the whole one); marks are then fractions of that part
     const crop = {x: data.crop?.x ?? 0, y: data.crop?.y ?? 0, width: data.crop?.width ?? 1, height: data.crop?.height ?? 1};
@@ -770,6 +771,7 @@
       clipFrame.appendChild(clipVideo);
       stage.appendChild(clipFrame);
       await waitForEvent(clipVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${clipData.src} did not load`);
+      kit.checkRecordingStart(clipVideo, clipData.clip_start, `the further recording “${clipData.id}”`, "Start second in the recording");
       const clipCrop = {x: clipData.crop?.x ?? 0, y: clipData.crop?.y ?? 0, width: clipData.crop?.width ?? 1, height: clipData.crop?.height ?? 1};
       const clipShapeWidth = clipVideo.videoWidth * clipCrop.width;
       const clipShapeHeight = clipVideo.videoHeight * clipCrop.height;

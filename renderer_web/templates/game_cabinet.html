@@ -657,6 +657,9 @@
 
     await Promise.all(Object.entries(recordingDict).map(([name, item]) =>
       waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS, `the ${name} recording ${item.spec.src} did not load`)));
+    for (const [name, item] of Object.entries(recordingDict)) {
+      kit.checkRecordingStart(item.video, item.spec.clip_start, name === "phone" ? "the recording on the phone" : "the recording on the cabinet");
+    }
     const aspectOf = (name) => recordingDict[name].video.videoWidth / recordingDict[name].video.videoHeight;
     const desktopAspect = Math.min(2.2, Math.max(1.2, aspectOf("desktop")));
     const phoneAspect = phone ? Math.min(0.8, Math.max(0.35, aspectOf("phone"))) : 0;

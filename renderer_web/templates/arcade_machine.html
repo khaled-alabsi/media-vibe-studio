@@ -456,6 +456,7 @@
 
     await Promise.all(videoList.map((item, index) =>
       waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS, `the recording ${gameList[index].src} of the game ${gameList[index].id} did not load`)));
+    videoList.forEach((item, index) => kit.checkRecordingStart(item.video, gameList[index].clip_start, `the recording of “${gameList[index].name}”`));
     const glassAspect = Math.min(1.8, Math.max(1.25, videoList[0].video.videoWidth / videoList[0].video.videoHeight));
 
     // 2. The place: the machine stands as big as the frame lets it, in the middle of the part of the frame the presenter leaves free.

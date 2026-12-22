@@ -102,6 +102,7 @@
       if (entry.isClip) {
         await Promise.all(entry.layers.map((one) => (one.media.readyState >= 2 ? Promise.resolve()
           : waitForEvent(one.media, "loadeddata", LOAD_LIMIT_MS, `footage_mix: the clip ${entry.item.src} did not load`))));
+        kit.checkRecordingStart(media, entry.item.clip_start, `the clip “${entry.item.id}”`, "Start second in the clip");
         entry.width = media.videoWidth;
         entry.height = media.videoHeight;
         entry.lastSecond = Math.max(0, media.duration - CLIP_END_MARGIN);

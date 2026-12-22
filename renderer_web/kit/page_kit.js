@@ -526,6 +526,15 @@
     return video;
   }
 
+  // Refuse a loaded recording told to start at or past its own end, where only its last picture would stand still. `recordingName` says which
+  // recording it is to a person ("the recording of “Snake Rush”"), `boxTitle` the box its start second stands in.
+  function checkRecordingStart(video, startSecond, recordingName, boxTitle = "Second the recording starts at") {
+    if (Number.isFinite(video.duration) && (startSecond ?? 0) > 0 && startSecond >= video.duration) {
+      throw new Error(`${recordingName} is only ${Number(video.duration.toFixed(1))} seconds long and is told to start at second ${startSecond}: `
+                      + `put a smaller number in “${boxTitle}”`);
+    }
+  }
+
   // Tell the layout check about a recording a template plays. `element` is its video. The film's own size is the element's box,
   // unless `measureDrawnSize()` is given: it returns {width, height}, the size the whole film is drawn at in layout pixels now
   // (a video that fits its box with `object-fit` draws the film larger or smaller than its box; what shows is then the box). `isCropped` is true when the
@@ -1465,6 +1474,7 @@
     setShownShares,
     setEffectBoxProvider,
     registerFilm,
+    checkRecordingStart,
     isFilmShapeOff,
     buildFilmBackdrop,
     addLayoutMoment,
