@@ -495,7 +495,7 @@ Use for: two contenders set against each other on one split screen, each half in
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":20},"note":{"type":"string","maxLength":32},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":28},"colour":{"type":"string","maxLength":9}}}},"banner":{"type":"string","maxLength":28},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":20},"note":{"type":"string","maxLength":32},"score":{"type":"integer","minimum":0,"maximum":30},"score_of":{"type":"integer","minimum":1,"maximum":30},"result":{"type":"string","maxLength":28},"colour":{"type":"string","maxLength":9}}}},"banner":{"type":"string","maxLength":28},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
@@ -1154,7 +1154,7 @@ Use for: two to five contenders set against each other at once, side by side or 
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"arcade":{"type":"boolean"},"big_score":{"type":"boolean"},"layout":{"enum":["row","parade","slideshow","fullscreen"]},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score":{"type":"integer","minimum":0,"maximum":30},"score_of":{"type":"integer","minimum":1,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"arcade":{"type":"boolean"},"big_score":{"type":"boolean"},"layout":{"enum":["row","parade","slideshow","fullscreen"]},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
@@ -1795,7 +1795,7 @@ Actions:
 - `highlight` (targets: row ids): rings the named rows; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
 
 ```json
-{"template":"score_screen","header":"Score screen","web_data":{"players":[{"id":"a","name":"Model A"},{"id":"b","name":"Model B"}],"rows":[{"id":"score","label":"Score","values":[{"text":"14 / 14","fill":1},{"text":"12 / 14","fill":0.86}]}],"banner":{"id":"result","text":"Model A wins on score."}},"animations":[{"animation":1,"events":[{"action":"show","targets":["a","b","score","result"]}]}]}
+{"template":"score_screen","header":"Score screen","web_data":{"players":[{"id":"a","name":"Model A"},{"id":"b","name":"Model B"}],"rows":[{"id":"score","label":"Score","values":[{"text":"14 / 14","fill":1,"best":true},{"text":"12 / 14","fill":0.86}]}],"banner":{"id":"result","text":"Model A wins on score."}},"animations":[{"animation":1,"events":[{"action":"show","targets":["a","b","score","result"]}]}]}
 ```
 
 ## `screen_recording`
@@ -2216,7 +2216,7 @@ Use for: two contenders set against each other: two models, two products, two te
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":32},"note":{"type":"string","maxLength":48},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30}}}},"between":{"type":"string","minLength":1,"maxLength":8},"crown":{"type":"string","minLength":1,"maxLength":12},"between_look":{"enum":["burst","circle"]},"arcade":{"type":"boolean"},"rank_medals":{"type":"boolean"},"big_score":{"type":"boolean"},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":32},"note":{"type":"string","maxLength":48},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]},"score":{"type":"integer","minimum":0,"maximum":30},"score_of":{"type":"integer","minimum":1,"maximum":30}}}},"between":{"type":"string","minLength":1,"maxLength":8},"crown":{"type":"string","minLength":1,"maxLength":12},"between_look":{"enum":["burst","circle"]},"arcade":{"type":"boolean"},"rank_medals":{"type":"boolean"},"big_score":{"type":"boolean"},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
