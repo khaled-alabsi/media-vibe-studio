@@ -1,6 +1,7 @@
 """`mvs build --project`: a Media Vibe Studio project turned into the run folder d2v reads, and into a video with no
 worker. The projects are made with the studio's own `project_store`, so the file's shape is the one the studio writes."""
 
+import copy
 import json
 import logging
 import shutil
@@ -18,7 +19,7 @@ from cli import build_command
 from models import output_contract
 from models.run_errors import BadTarget
 from services import avatar_look_service
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import presenter_place_service
 from services import run_input_service
 from services import studio_project_service
@@ -114,11 +115,16 @@ def test_the_build_is_told_the_longest_its_style_allows_defect():
     # Defect: a long place video's build drew on with 1149 s of narration under a 15-minute style, since the build was never
     # told the style's limit. Fix: the Studio writes the style's `longest_video_seconds` into the run's input as `longestSeconds`.
     project, _ = _make_project("long", {"shape": "none", "corner": "top-right", "size": "small"})
-    # a who-is project as the build takes it: every scene with its context and no title, and its background music
-    scene_list = [{**scene, "context": "What the viewer knows when this scene starts.", "titleIsDefault": True}
-                  for scene in project["scenes"]]
+    # a who-is project as the build takes it: every scene with its context, its turn and no title, every line with its link,
+    # and its background music
+    scene_list = [{**scene, "context": "What the viewer knows when this scene starts.", "titleIsDefault": True,
+                   "turn": "from full to dry"} for scene in copy.deepcopy(project["scenes"])]
+    words_before = ""
+    for animation in [animation for scene in scene_list for animation in scene["animations"] if animation["words"]]:
+        animation["link"] = {"kind": "goes_on", "picksUp": words_before}
+        words_before = animation["words"]
     styled_project = {**project, "concept": "who-is", "videoStyle": "who-is-place_long_15", "scenes": scene_list,
-                      "music": "aral-sea-dark-central-asia"}
+                      "thread": "The lake was lost for cotton.", "music": "aral-sea-dark-central-asia"}
     styled_root, _ = _write_folder(styled_project)
     plain_root, _ = _write_folder(project)
 

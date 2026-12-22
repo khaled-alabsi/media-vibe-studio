@@ -17,14 +17,14 @@ from graph.graph_assembly import build_graph_for_inspection
 from models.attempt_request import AttemptRequest
 from models.run_paths import RunPaths
 from models.workflow_errors import WorkflowRefused
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import workflow_compile_service
 from services.ignore_list_service import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
-WHO_IS_STEPS = ["timeline-research", "rank-events", "research-enhancement", "write-story", "script", "words-rule-check",
-                "narrate", "scene-plan", "words-against-plan", "draw-sketches", "work", "own-look",
-                "finalize"]  # thirteen, in order: the events are ranked before more media is searched and the story written
+WHO_IS_STEPS = ["timeline-research", "rank-events", "research-enhancement", "write-story", "script", "validate-script",
+                "words-rule-check", "narrate", "scene-plan", "words-against-plan", "draw-sketches", "work", "own-look",
+                "finalize"]  # fourteen, in order: the events are ranked before more media is searched and the story written
 
 
 def _make_context() -> Path:
@@ -467,7 +467,32 @@ def test_the_quotation_style_scores_its_quotations_in_a_step_of_its_own():
                       str(step_dict[step_id].reads))
 
 
-def test_who_is_actor_makes_its_thirteen_steps_in_order():
+def test_every_who_is_style_validates_its_script_and_is_told_the_techniques_defect():
+    # Defect: every video of the concept went out with facts thrown one after another; the owner: "this mistake happen all the
+    # time ... It seems like all workers ignore it". No step said how a link is made, and a style may replace the concept's text.
+    # Fix: a step of its own mends the script before the voice, and the techniques stand in parts that no style replaces.
+    style_list = workflow_compile_service.list_concept_styles(context_dir=config.AGENT_CONTEXT_DIR, concept="who-is")
+    harness.check("the concept has its styles", "quotation" in style_list and "who-is-place" in style_list, str(style_list))
+    for style in style_list:
+        workflow = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style=style)
+        step_list = _step_ids(workflow)
+        text_dict = {step.id: " ".join(part.text for part in step.parts) for step in workflow.steps}
+        harness.check(f"{style} validates the script after it is written and before the words rule check and the voice",
+                      "validate-script" in step_list
+                      and step_list.index("script") < step_list.index("validate-script")
+                      < step_list.index("words-rule-check") < step_list.index("narrate"), str(step_list))
+        harness.check(f"{style} tells the story step how events are joined", "Join the events with" in text_dict["write-story"],
+                      text_dict["write-story"][:300])
+        harness.check(f"{style} tells the script step how a fact is built in", "Put a fact inside what somebody does"
+                      in text_dict["script"], text_dict["script"][:300])
+        harness.check(f"{style} gives the new step its checklist and its gate",
+                      all(words in text_dict["validate-script"] for words in ("Go through the checklist", "The quality gate")),
+                      text_dict["validate-script"][:300])
+        harness.check(f"{style} has the build refuse a script that was not validated", workflow.design.get("script_validated") is True,
+                      str(workflow.design))
+
+
+def test_who_is_actor_makes_its_fourteen_steps_in_order():
     who_is = workflow_compile_service.compile_workflow(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
     harness.check("who-is researches, enhances the research, plans, writes, speaks, plans each scene sentence by sentence, "
                   "checks the words against the plan, draws the sketches, builds, reviews, checks the rules and joins",
