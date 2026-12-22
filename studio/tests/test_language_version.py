@@ -1,0 +1,59 @@
+"""Feature: a project made again in another language keeps its pictures and moves and gets the new voice, the new lines in the
+order of its spoken animations, and the new on-screen texts."""
+
+import pytest
+
+import language_version_service
+
+CONTENT = {
+    "name": "Who is place, horror: Lake Nyos", "language": "en", "voice": "zonos3:default_de4d191ca7574982", "voiceTake": 43,
+    "voiceSpeed": 1.0,
+    "scenes": [
+        {"id": "s01-hook", "data": {"texts": [{"id": "name", "text": "Lake Nyos", "place": "top_left"}]},
+         "animations": [{"words": "One night.", "events": [{"action": "show", "targets": ["aerial"], "at": 0.0}]},
+                        {"words": "Then the lake.", "events": []}]},
+        {"id": "s08-closing", "data": {"name": "Lake Nyos", "country": "Cameroon", "city": {"name": "Yaoundé"}},
+         "animations": [{"words": "", "seconds": 1.5, "events": [{"action": "rise", "targets": [], "at": 0.0}]},
+                        {"words": "Since that night.", "events": []}]},
+    ],
+}
+
+
+def _build(**changes):
+    arguments = {"content": CONTENT, "language": "ar", "voice": "higgs:arabic-thaddeus",
+                 "line_dict": {"s01-hook": ["ليلة واحدة.", "ثم البحيرة."], "s08-closing": ["منذ تلك الليلة."]},
+                 "text_dict": {"Lake Nyos": "بحيرة نيوس", "Cameroon": "الكاميرون", "Yaoundé": "ياوندي"},
+                 "name": "Who is place, horror: Lake Nyos (Arabic)"}
+    arguments.update(changes)
+
+    return language_version_service.build_language_content(**arguments)
+
+
+def test_the_new_language_voice_lines_texts_and_name_are_set_and_the_silent_animation_keeps_its_place():
+    made = _build()
+
+    assert (made["language"], made["voice"], made["name"]) == ("ar", "higgs:arabic-thaddeus",
+                                                               "Who is place, horror: Lake Nyos (Arabic)")
+    assert "voiceTake" not in made and made["voiceSpeed"] == 1.0
+    assert [animation["words"] for animation in made["scenes"][0]["animations"]] == ["ليلة واحدة.", "ثم البحيرة."]
+    assert [animation["words"] for animation in made["scenes"][1]["animations"]] == ["", "منذ تلك الليلة."]
+    assert made["scenes"][0]["animations"][0]["events"] == CONTENT["scenes"][0]["animations"][0]["events"]
+    assert made["scenes"][0]["data"]["texts"][0]["text"] == "بحيرة نيوس"
+    assert made["scenes"][1]["data"] == {"name": "بحيرة نيوس", "country": "الكاميرون", "city": {"name": "ياوندي"}}
+
+
+def test_the_content_it_was_made_from_is_not_changed():
+    _build()
+
+    assert CONTENT["language"] == "en" and CONTENT["scenes"][0]["animations"][0]["words"] == "One night."
+    assert CONTENT["scenes"][0]["data"]["texts"][0]["text"] == "Lake Nyos"
+
+
+def test_a_scene_with_another_number_of_lines_than_spoken_animations_is_refused_by_name():
+    with pytest.raises(ValueError, match="scene s01-hook has 2 spoken animations and 1 lines"):
+        _build(line_dict={"s01-hook": ["ليلة واحدة."], "s08-closing": ["منذ تلك الليلة."]})
+
+
+def test_lines_for_a_scene_the_project_does_not_have_are_refused_by_name():
+    with pytest.raises(ValueError, match="s99-extra"):
+        _build(line_dict={"s01-hook": ["ا", "ب"], "s08-closing": ["ج"], "s99-extra": ["د"]})
