@@ -25,6 +25,7 @@ FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enu
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
+NESTED_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)\[\]\.(\w+)$")  # `columns[].cards[].id`: the ids of the items of each item's own list
 PLAIN_LIST_PATH = re.compile(r"^(\w+)\[\]$")                    # `branches[]`: every value of a list of plain texts is an id
 SUM_OF_PATH = re.compile(r"^(\w+)\[\]\.(\w+)$")                 # `groups[].count`: a number of every item of a list
 
@@ -36,6 +37,9 @@ def _list_ids_of_example(contract: object, kind: str) -> list[str]:
     plain = PLAIN_LIST_PATH.match(contract.id_paths.get(kind, ""))
     if plain:
         return [str(value) for value in contract.example["data"].get(plain.group(1), [])]
+    nested = NESTED_LIST_ID_PATH.match(contract.id_paths.get(kind, ""))
+    if nested:
+        return [str(child[nested.group(3)]) for item in contract.example["data"].get(nested.group(1), []) for child in item.get(nested.group(2), [])]
     found = ANY_LIST_ID_PATH.match(contract.id_paths.get(kind, ""))
     if not found:
         return []

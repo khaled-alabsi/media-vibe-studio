@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["look", "stops"],
     "properties": {
-      "look": {"title": "Look of the route", "enum": ["game_map", "metro", "road_trip", "puzzle", "climb", "board_game"]},
+      "look": {"title": "Look of the route", "hint": "With three stops or more; two stops are two cards in every look", "enum": ["game_map", "metro", "road_trip", "puzzle", "climb", "board_game"]},
       "stops": {
         "title": "Stops of the route",
         "shown_text": "label",
