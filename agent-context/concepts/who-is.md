@@ -269,7 +269,7 @@ how you build a fact into the story.
   Say "died", never a medical or a softer word that leaves the listener asking what happened (`script.md`, "Say what every
   unfamiliar word does"). When no source gives the reason, say what is known of how it happened, and never a circumstance that
   sounds like a reason and is none. ❌ "But Ava was stillborn at eight months, on Christmas Eve." (eight months is no reason to
-  die, and "stillborn" is not understood) ✅ "But on Christmas Eve, Ava died in her mother's womb, before she could be born."
+  die, and "stillborn" is not understood) ✅ "But Ava died in her mother's womb, about a month before she was due."
   The owner: "I don't understand that his daughter died. Why? ... born in eight months, it's not a reason that it must die.
   So just say it died ... just say the reason, that people understand."
 - Lead over a change of scene with two sentences: the last one ends on a thing that is still open, and the first one of the

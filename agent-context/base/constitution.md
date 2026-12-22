@@ -336,10 +336,9 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     a project over: one tool builds at most 2 scenes of a video (one more for every 8 scenes of a long video), two
     scenes in a row never share a tool, and the brush paints one circle in a whole video. Many events of one kind go on
     one scene of their tool (a life's events on one reel), never on several scenes of it.
-    **The wind effect comes at most once in a whole video.** By wind effect we mean the fast, blurred sideways sweep that
-    brings the next photo: each `stop` of `tour_photos` after its first photo is one. So a tour of three photos already
-    has one too many, though it is one scene of one tool. Show the photos with a tool that has no sweep. Only a style whose
-    own file keeps the sweeps (`who-is-singer`, its life scene) may have more. The program refuses the rest.
+    **The wind effect comes at most once in a whole video.** It is the fast, blurred sideways sweep to the next photo: each
+    `stop` of `tour_photos` after the first is one, so a tour of three photos has one too many. Only `who-is-singer`'s life
+    scene may have more; the program refuses the rest.
 
 34. **Name a thing once on screen.** A place, a person or a year written on the picture is not written again beside it
     or in a list under it. **Why:** a globe wrote London on the map and again in a list under the globe, and the owner:

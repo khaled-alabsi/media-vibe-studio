@@ -13,14 +13,14 @@ ALWAYS_CHANGING_TOOLS = ("transcript_quote", "depth_photo")  # the card that wri
 START_ANIMATION_FIELD ="from_animation"                     # the animation at which a scene's next photo comes in
 
 
-def _list_start_animations(value: object) -> list[int]:
+def _list_start_animations(scene_data: object) -> list[int]:
     """Give me every animation number at which a photo of the scene's data comes in."""
 
-    if isinstance(value, dict):
-        own_list = [int(value[START_ANIMATION_FIELD])] if value.get(START_ANIMATION_FIELD) else []
-        return own_list + [number for part in value.values() for number in _list_start_animations(part)]
-    if isinstance(value, list):
-        return [number for part in value for number in _list_start_animations(part)]
+    if isinstance(scene_data, dict):
+        own_list = [int(scene_data[START_ANIMATION_FIELD])] if scene_data.get(START_ANIMATION_FIELD) else []
+        return own_list + [number for part in scene_data.values() for number in _list_start_animations(part)]
+    if isinstance(scene_data, list):
+        return [number for part in scene_data for number in _list_start_animations(part)]
 
     return []
 
