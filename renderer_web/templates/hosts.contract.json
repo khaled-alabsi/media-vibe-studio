@@ -14,7 +14,7 @@
                    "hint": "A picture of yours that opens over a host's hand", "description": "pictures of the request's own that a hologram can open, named by their id in the event's targets like a show; left out when the shows are enough",
                    "items": {"type": "object", "additionalProperties": false, "required": ["id", "src"],
                              "properties": {"id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
-                                            "src": {"title": "The picture", "type": "string", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+                                            "src": {"title": "The picture", "type": "string", "hint": "Shown whole, in its own colours", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
                                                     "description": "`resource:<file>`: one of the request's pictures"}}}},
       "steps": {"title": "What the hosts do", "type": "array", "maxItems": 60, "steps_of": {"list": "cast", "by": "who", "at": "animation", "boxes": ["feeling", "move"]},
                 "hint": "What a host does from a moment of an animation on: feeling, move, eyes, head", "description": "what a host does from a moment of an animation on: a feeling on the face, a body move, where the eyes look, a head move; each holds until the host's next step changes it. A host with no step looks at the other host, neutral, standing calmly; the speaker of an animation talks with the move `talk` unless a step gives it another move",
