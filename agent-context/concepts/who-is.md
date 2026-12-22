@@ -815,7 +815,7 @@ you found: the scene, the old words, what was wrong, the new words.
 - A sentence of the plan that lists two changes has two events, never one.
 - Every scene's first animation holds an event, also when the tool shows its photo from the first moment (a time
   rail's first frame, a spotlight photo, a memorial, the question's pause): the build refuses a first animation with
-  none ("animation 1 shows nothing"), only after the voice is made. Give it the move, caption or focus at the word that
+  none before it draws anything. Give it the move, caption or focus at the word that
   names its thing, and put a lead-in sentence into the same animation as the words that bring the tool's first event
   (a memorial's death, a caption's place). Before the build, list each scene's first animation with its events.
 - A film reel's `caption` shows only at a `caption` event that names its frame: give every caption one, at the word that
