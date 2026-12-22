@@ -172,8 +172,10 @@ def test_a_hosts_scene_names_an_unknown_host_or_show_by_name():
     no_subject = copy.deepcopy(spec)
     no_subject["web_data"]["shots"] = [{"animation": 1, "size": "close"}]
     _, report = _compile_hosts(spec=no_subject, speaker_list=["ada", "ada", "ada"])
-    harness.check("a close shot that frames no one is refused", harness.codes(report) == {"EVENT_TARGET_UNKNOWN"},
-                  report.findings)
+    harness.check("a close shot that frames no one is refused", harness.codes(report) == {"SPEC_SCHEMA"}, report.findings)
+    no_subject["web_data"]["shots"] = [{"animation": 1, "size": "close", "on": "vex"}]
+    _, report = _compile_hosts(spec=no_subject, speaker_list=["ada", "ada", "ada"])
+    harness.check("a close shot of a host outside the cast is refused", harness.codes(report) == {"EVENT_TARGET_UNKNOWN"}, report.findings)
 
 
 def test_the_robot_hosts_dance_and_hold_holograms_and_a_too_fast_beat_is_refused():

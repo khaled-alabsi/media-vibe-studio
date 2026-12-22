@@ -546,9 +546,9 @@ def check_hosts_steps(scene_data: dict,
                                                    f"{step[field]}, who is not in this scene's cast",
                            fix=f"name one of the cast: {cast_text}, or add {step[field]} to `cast`")
     for shot in scene_data.get("shots") or []:
-        if shot["size"] != "two-shot" and shot.get("on") not in cast_list:
+        if shot["size"] != "two-shot" and "on" in shot and shot["on"] not in cast_list:       # a shot with no `on` is refused by the contract's shape
             report.add("EVENT_TARGET_UNKNOWN", f"hosts: the {shot['size']} shot of animation {shot['animation']} frames "
-                                               f"{shot.get('on') or 'no one'}",
+                                               f"{shot['on']}, who is not in this scene's cast",
                        fix=f"give a {shot['size']} shot `on`, one of the cast: {cast_text}")
 
     # 2. Holograms: a known show, from a host's hand, moved and closed only while one is open.

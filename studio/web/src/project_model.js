@@ -1,8 +1,9 @@
 // The project's scenes and animations changed by the editor's buttons. Every function takes a project or a scene and gives
 // back a new one, never changing what it was given, so the page can save and show each version.
-import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
+import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, pickFieldsForValue, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
 import {stripMoodTags} from "./mood_tags.js";
 import {carryContent} from "./look_content.js";
+import {carryKind} from "./kind_change.js";
 import {makeLink} from "./links.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
@@ -566,7 +567,8 @@ export function listOfferedActions(entry, data) {
   const nameList = Object.keys(entry.actions || {}).filter((name) => isNeededDataHeld(entry.actions[name].needs_data, data));
   const kindKey = (entry.dataSchema || {}).kind_field || "kind";
   const kindList = (((entry.dataSchema || {}).properties || {})[kindKey] || {}).enum || [];
-  const chosenKind = (data || {})[kindKey];
+  const isKindNeeded = ((entry.dataSchema || {}).required || []).includes(kindKey);
+  const chosenKind = (data || {})[kindKey] ?? (data === undefined || isKindNeeded ? undefined : kindList[0]);     // a kind that may be left out is then the first (a plane)
   if (!kindList.includes(chosenKind)) {
     return nameList;
   }
@@ -858,26 +860,66 @@ function findRemovedIds(entry, oldData, data) {
   return removedMap;
 }
 
-// Give me the content without the list items (at any depth, found by the schema) whose box chooses an id of `removedMap`: a route
-// whose end was removed, a plain list's value that names a removed id.
-function dropRemovedChoosers(schema, value, removedMap) {
-  const isRemoved = (field, id) => isIdValue(id) && readChoicePaths(field).some((path) => removedMap.get(path)?.has(String(id)));
+// Give me the names of the content's own parts (the game cabinet's `phone`) that the old content held, the new one lost and an action
+// names by that very name (`fixed_targets`).
+function findRemovedParts(entry, oldData, data) {
+  const nameList = Object.keys(entry.actions || {}).flatMap((name) => listFixedTargets(entry, name)).map(String);
+  const isPart = (name) => Object.hasOwn(entry.dataSchema?.properties || {}, name);
+  return new Set(nameList.filter((name) => isPart(name) && oldData?.[name] !== undefined && data?.[name] === undefined));
+}
+
+// Does a box name something that was removed: an id it chooses from a list (`choose_from`, or `held_by` for fixed names a list holds: a
+// host of the cast), or a part of the content by its name (a mark on the phone)?
+function isRemovedChoice(field, value, removedMap, partSet) {
+  if (!isIdValue(value) || !isPlainRecord(field)) {
+    return false;
+  }
+  return [...readChoicePaths(field), field.held_by].some((path) => removedMap.get(path)?.has(String(value)))
+    || (Array.isArray(field.enum) && field.enum.includes(value) && partSet.has(String(value)));
+}
+
+// Give me the content without the list items (at any depth, found by the schema) whose box names something removed: a route whose end was
+// removed, a plain list's value that names a removed id, a step of a host who left. A box of fixed names that may be left out (where
+// another host looks) only loses its value.
+function dropRemovedChoosers(schema, value, removedMap, partSet) {
   if (Array.isArray(value) && isPlainRecord(schema?.items)) {
     const itemSchema = schema.items;
-    const keptList = value.filter((item) => !isRemoved(itemSchema, item)
-      && !(isPlainRecord(item) && Object.entries(itemSchema.properties || {}).some(([key, field]) => isRemoved(field, item[key]))));
-    return keptList.map((item) => dropRemovedChoosers(itemSchema, item, removedMap));
+    const isNeeded = (key, item) => (itemSchema.required || []).includes(key) || pickFieldsForValue(itemSchema, item).requiredKeySet.has(key);     // a close shot needs its host
+    const listGoneFields = (item) => (isPlainRecord(item)
+      ? Object.entries(itemSchema.properties || {}).filter(([key, field]) => isRemovedChoice(field, item[key], removedMap, partSet)) : []);
+    const isLeftWhole = (item) => listGoneFields(item).every(([key, field]) => typeof field.held_by === "string" && !isNeeded(key, item));
+    return value.filter((item) => !isRemovedChoice(itemSchema, item, removedMap, partSet) && isLeftWhole(item))
+      .map((item) => {
+        const goneKeyList = listGoneFields(item).map(([key]) => key);
+        const kept = goneKeyList.length === 0 ? item : Object.fromEntries(Object.entries(item).filter(([key]) => !goneKeyList.includes(key)));
+        return dropRemovedChoosers(itemSchema, kept, removedMap, partSet);
+      });
   }
   if (isPlainRecord(schema) && isPlainRecord(value)) {
     const kept = {...value};
     for (const [key, field] of Object.entries(schema.properties || {})) {
       if (kept[key] !== undefined) {
-        kept[key] = dropRemovedChoosers(field, kept[key], removedMap);
+        kept[key] = dropRemovedChoosers(field, kept[key], removedMap, partSet);
       }
     }
     return kept;
   }
   return value;
+}
+
+// Give me the event with each of its settings that names something removed (the host who raises a hologram) set to what the setting starts
+// with, or taken away when it may be left out.
+function followRemovedSettings(entry, event, data, removedMap, partSet) {
+  const goneList = listEventFields(entry, event.action).filter(({key, schema}) => isRemovedChoice(schema, event[key], removedMap, partSet));
+  const followed = {...event};
+  for (const {key, schema} of goneList) {
+    if (schema.required === true) {
+      followed[key] = startEventField(entry, data, schema);
+    } else {
+      delete followed[key];
+    }
+  }
+  return goneList.length === 0 ? event : followed;
 }
 
 // Give me the scene with the ids its old content held and the new one lost taken out of every action's targets (an action left with no
@@ -887,15 +929,17 @@ function followRemovedIds(entry, scene, data) {
     return {...scene, data};
   }
   let current = data;
+  const partSet = findRemovedParts(entry, scene.data, data);
   for (let round = 0; round < 8; round += 1) {
     const removedMap = findRemovedIds(entry, scene.data, current);
-    const next = removedMap.size === 0 ? current : dropRemovedChoosers(entry.dataSchema, current, removedMap);
+    const next = removedMap.size === 0 && partSet.size === 0 ? current : dropRemovedChoosers(entry.dataSchema, current, removedMap, partSet);
     if (JSON.stringify(next) === JSON.stringify(current)) {
       break;
     }
     current = next;
   }
-  const lostSet = new Set([...findRemovedIds(entry, scene.data, current).values()].flatMap((idSet) => [...idSet]));
+  const lostMap = findRemovedIds(entry, scene.data, current);
+  const lostSet = new Set([...partSet, ...[...lostMap.values()].flatMap((idSet) => [...idSet])]);
   if (lostSet.size === 0) {
     return {...scene, data: current};
   }
@@ -907,7 +951,8 @@ function followRemovedIds(entry, scene, data) {
     .some((slot, place) => readSlotKind(slot) === "ids" && slot.optional === undefined && isGone(event.targets[place]));
   const kept = {...scene, data: current,
                 animations: scene.animations.map((animation) => (animation.events === undefined ? animation
-                  : {...animation, events: animation.events.filter((event) => !needsGone(event))}))};
+                  : {...animation, events: animation.events.filter((event) => !needsGone(event))
+                    .map((event) => followRemovedSettings(entry, event, current, lostMap, partSet))}))};
   const followed = changeEventTargets(kept, (target) => (isGone(target) ? undefined : target));
   // an action the removal left with fewer targets than it needs (a compare of two points, now one) goes too
   const untouchedSet = new Set(scene.animations.flatMap((animation) => animation.events || []));
@@ -1072,6 +1117,10 @@ function followAddedIds(entry, scene, oldData) {
 // is added to the action that shows its siblings.
 export function changeSceneContent(entry, scene, changedData) {
   const data = followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, changedData));
+  const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
+  if (carried) {
+    return dropUnofferedEvents(entry, carried);
+  }
   const kindActions = entry.example?.starts_by_kind?.[data?.kind];
   if (kindActions && data.kind !== scene.data?.kind) {
     return {...scene, data: fitMapKeys(entry.dataSchema, fillEmptyKind(entry, data)), animations: buildKindAnimations(scene.animations, kindActions)};
@@ -1134,7 +1183,51 @@ export function sayEmptiedAnimations(before, after) {
   if (places.length === 0) {
     return "";
   }
-  return places.length === 1 ? `Animation ${places[0]} now does nothing` : `Animations ${places.join(" and ")} now do nothing`;
+  return places.length === 1 ? `Animation ${places[0]} now does nothing` : `Animations ${joinWords(places)} now do nothing`;
+}
+
+// "2", "2 and 3", "2, 3 and 4".
+function joinWords(wordList) {
+  return wordList.length < 2 ? wordList.join("") : `${wordList.slice(0, -1).join(", ")} and ${wordList[wordList.length - 1]}`;
+}
+
+const MOST_NAMED_ACTIONS = 3;     // the note stands for 8 seconds: three actions are read in that time, more are counted
+
+// Give me the names of the actions an animation held before and lost, in order; none when it now holds an action it did not have (it was
+// moved, or its content starts afresh in another kind), since then nothing was only taken away.
+function listLostActions(oldEventList, eventList) {
+  const lostList = [];
+  let place = 0;
+  for (const event of oldEventList) {
+    if (eventList[place]?.action === event.action) {
+      place += 1;
+    } else {
+      lostList.push(event.action);
+    }
+  }
+  return place === eventList.length ? lostList : [];
+}
+
+// Give me the words for the actions a change of the content took along ("Also gone: swap in animation 2"), then for the animations left
+// with none, or "" when it took none. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
+// buttons take one action each and say so themselves.
+export function sayLostActions(before, after, templateList = []) {
+  const oldScenes = new Map(before.scenes.map((scene) => [scene.id, scene]));
+  const lostList = [];
+  for (const scene of after.scenes) {
+    const old = oldScenes.get(scene.id);
+    if (!old || old === scene || old.template !== scene.template || scene.template === "chalkboard" || old.animations.length !== scene.animations.length) {
+      continue;
+    }
+    const actions = templateList.find((entry) => entry.name === scene.template)?.actions || {};
+    scene.animations.forEach((animation, at) => {
+      listLostActions(old.animations[at].events || [], animation.events || [])
+        .forEach((name) => lostList.push(`${actions[name]?.menu_title || sayToolName(name)} in animation ${at + 1}`));
+    });
+  }
+  const named = lostList.length > MOST_NAMED_ACTIONS + 1
+    ? [...lostList.slice(0, MOST_NAMED_ACTIONS), `${lostList.length - MOST_NAMED_ACTIONS} more actions`] : lostList;
+  return [lostList.length > 0 ? `Also gone: ${joinWords(named)}` : "", sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
 }
 
 // A kind of content the person has written nothing of yet starts from the contract's example of it (`example.by_kind`),
@@ -1622,6 +1715,16 @@ export function listEventFields(entry, actionName) {
   return isPlainRecord(fieldDict) ? Object.entries(fieldDict).filter(([, schema]) => isPlainRecord(schema)).map(([key, schema]) => ({key, schema})) : [];
 }
 
+// Give me the choices of a box of fixed names whose contract says which list holds them (`held_by`: a host is chosen only while the cast
+// holds them): a name the list can hold is offered while it does; a name of another kind (the camera, the middle) always is.
+export function listHeldChoices(dataSchema, data, schema) {
+  const named = readListIdPath(schema.held_by);
+  const itemSchema = named ? dataSchema?.properties?.[named.listKey]?.items : undefined;
+  const nameList = (named?.idKey === null ? itemSchema?.enum : itemSchema?.properties?.[named?.idKey]?.enum) || [];
+  const heldList = listChoicesFrom(dataSchema, data, schema.held_by).map((choice) => String(choice.id));
+  return schema.enum.filter((option) => !nameList.includes(option) || heldList.includes(String(option)));
+}
+
 // Give me the value a new event starts with for one setting the contract's `event_fields` makes required: its `default`, else the first
 // id of the list it chooses from, else the first of its choices, else an empty text.
 function startEventField(entry, data, schema) {
@@ -1829,7 +1932,9 @@ function makeLinkLabeler(dataSchema, data, idPath) {
 // `target_ids` names (flowchart `send`: `edge`; every kind of id when it has none). An action with both lists (the transform plane's
 // `show`: its parts, then the shapes of the scene) offers its fixed names first and then the ids of the kinds `target_ids` names.
 export function listActionTargetIds(entry, actionName, data, priorEvents = []) {
-  const fixedList = listFixedTargets(entry, actionName);
+  // a fixed name that is a part of the content (the cabinet's phone) is offered only while the content holds that part
+  const isPartHeld = (name) => !Object.hasOwn(entry.dataSchema?.properties || {}, name) || data === undefined || data?.[name] !== undefined;
+  const fixedList = listFixedTargets(entry, actionName).filter(isPartHeld);
   if (fixedList.length > 0) {
     const idKindList = ((entry.actions || {})[actionName] || {}).target_ids;
     if (idKindList === undefined) {

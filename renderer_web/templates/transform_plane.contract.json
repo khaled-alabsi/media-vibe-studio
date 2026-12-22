@@ -5,6 +5,7 @@
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
+    "kind_field": "dimension",
     "properties": {
       "dimension": {
         "title": "Plane or space",
@@ -495,6 +496,7 @@
       "does": "the unit square (in space the cube) after the matrix is shaded and its area (volume) is written; the panel adds det = ... with a note (areas grow, shrink, stay the same, are flipped, or are squashed flat); a negative determinant shades red. Say in the voice that the area is the determinant"
     },
     "eigen": {
+      "for_kinds": ["2d"],
       "hint": "The directions that keep their line are lit; the other arrows fade",
       "targets": "[] or [next]",
       "target_hint": "Nothing: the matrix now. next: the matrix after the next step",
@@ -503,11 +505,13 @@
       "does": "plane only: each real eigenvector is lit as a line through the origin with a glow, its unit arrow is shown dashed and named v1, v2, and a solid arrow lies on the line and only grows, shrinks or flips along it, never leaving it; the other arrows of a fan fade; with no real eigenvector (a rotation) the picture says 'no arrow stays on its line', with every direction (a number times the identity) 'every arrow stays on its line'. With `next`, put it before the step it waits for: the lines are lit while the grid moves and the arrow on each line is seen to stretch. Lit lines belong to the matrix standing at that moment and fade at the next step"
     },
     "eigenvalues": {
+      "for_kinds": ["2d"],
       "hint": "Each eigenvector's factor is written at the tip of its arrow",
       "targets": "none",
       "does": "each lit eigenvector gets its factor written at the tip of its arrow, live: ×3 and ×0.5, and ×-3 where the arrow flips over to the other side of the origin. That number is the eigenvalue"
     },
     "equation": {
+      "for_kinds": ["2d"],
       "hint": "A v = λ v is written under the matrix",
       "targets": "[] or [numbers]",
       "target_hint": "Nothing: A v = λ v. numbers: one line per eigenvector, A v1 = 3 v1",
@@ -516,6 +520,7 @@
       "does": "the equation is written under the matrix: A v = λ v, or with numbers one line per lit eigenvector, A v1 = 3 v1. A new step or an undo clears it"
     },
     "camera": {
+      "for_kinds": ["3d"],
       "hint": "Space only: the camera glides to a new view",
       "targets": "[yaw, elevation]",
       "target_hint": "Space only: the new turn and height in degrees",

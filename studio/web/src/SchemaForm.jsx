@@ -11,7 +11,7 @@ import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText,
-  findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
+  findStartBetween, listChoicesFrom, listHeldChoices, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
 } from "./project_model.js";
 import {
   applyMatchingRules, changePairPlace, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
@@ -19,6 +19,7 @@ import {
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
+import {carryKeyGroup} from "./kind_change.js";
 import {carryNumbers, nameKind} from "./value_kinds.js";
 
 // Give me the empty value a schema asks for, to add a new item to a list.
@@ -304,9 +305,9 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
   if (schema.enum) {
     const titleDict = schema.enum_titles || {};
     // `held_by` names a list of the content: a fixed choice is offered only while that list holds it (a hologram floats to a host
-    // who is in the studio), beside the start value (the middle) and the one chosen now
-    const heldList = typeof schema.held_by === "string" ? listChoicesFrom(contentContext.schema, contentContext.data, schema.held_by).map((choice) => String(choice.id)) : null;
-    const offeredList = heldList === null ? schema.enum : schema.enum.filter((option) => heldList.includes(String(option)) || option === schema.default || option === value);
+    // who is in the studio), beside the names no list holds (the middle, the camera) and the one chosen now
+    const heldList = typeof schema.held_by === "string" ? listHeldChoices(contentContext.schema, contentContext.data, schema) : schema.enum;
+    const offeredList = schema.enum.filter((option) => heldList.includes(option) || option === value);
     const optionList = offeredList.map((option) => ({value: String(option), label: String(titleDict[option] ?? option)}));
     const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);     // a choice with a start (a move) has no "(none)": it is always one of its kinds
     return (
@@ -900,8 +901,9 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     for (const key of groupList.flatMap((one) => one.required)) {
       delete updated[key];
     }
+    const carried = carryKeyGroup(record, group.required);      // the client and its server become the first two parties
     for (const key of group.required) {
-      updated[key] = buildEmptyValue(schema.properties[key]);
+      updated[key] = carried ? carried[key] : buildEmptyValue(schema.properties[key]);
     }
     markUndo("Content changed");
     onChange(updated);

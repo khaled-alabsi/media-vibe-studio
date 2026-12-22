@@ -148,8 +148,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
-      const emptied = model.sayEmptiedAnimations(project, next);
-      setNotice({label: emptied && !/action/i.test(label) ? `${label}. ${emptied}` : label});
+      const lost = /action/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
+      setNotice({label: lost ? `${label}. ${lost}` : label});
     }
     markedUndo.current = "";
     setProject(next);

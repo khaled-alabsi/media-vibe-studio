@@ -48,26 +48,40 @@ SEEN_SCRIPT = """
 """
 
 
-def _make_new_scenes() -> list[dict]:
-    """Give me each tool's new scene in each frame, as the Studio's page makes it."""
+# The changes of a content that keep what the new kind can show, as the form makes them.
+KIND_CHANGES = [
+    {"tool": "clock", "set": {"mode": "clock"}},
+    {"tool": "clock", "set": {"mode": "stopwatch"}},
+    {"tool": "gauge", "set": {"kind": "bars"}},
+    {"tool": "transform_plane", "set": {"dimension": "3d"}},
+    {"tool": "data_structure", "set": {"kind": "stack"}},
+    {"tool": "request_response", "group": ["parties", "messages"]},
+    {"tool": "game_cabinet", "remove": ["phone"]},
+    {"tool": "hosts", "set": {"cast": ["milo"]}},
+]
+
+
+def _make_new_scenes(change_list: list[dict] | None = None) -> list[dict]:
+    """Give me each tool's new scene in each frame, as the Studio's page makes it, or one scene for each change of `change_list`."""
 
     wanted = [name for name in os.environ.get("D2V_NEW_SCENE_TOOLS", "").split(",") if name]
     entry_list = [entry for entry in template_catalogue_service.load_template_catalogue() if not wanted or entry["name"] in wanted]
     run = subprocess.run(["node", str(config.PLAYBOOK_ROOT / "tests" / "support" / "new_scenes.mjs")],
-                         input=json.dumps({"entryList": entry_list, "resolutionList": list(FRAME_NAMES)}),
+                         input=json.dumps({"entryList": entry_list, "resolutionList": list(FRAME_NAMES), "changeList": change_list}),
                          capture_output=True, text=True, timeout=60, check=False)
     harness.check("the Studio's page code makes the new scenes", run.returncode == 0, run.stderr[-600:])
 
     return json.loads(run.stdout) if run.returncode == 0 else []
 
 
-def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
-    # Defect: eight tools' examples were refused, or dark, in a scene just added: for photos of the other frame's shape, or for steps longer than an
-    # animation with no words. Fix: each example is made for both frames and for animations with no words.
+def _check_scenes_draw(item_list: list[dict]) -> None:
+    """Check that each scene passes the program's checks, that its page draws it and that each of its animations shows something."""
+
     case_list, name_list = [], []
-    for item in _make_new_scenes():
+    for item in item_list:
         resolution = tuple(item["resolution"])
-        name = f"{item['tool']} {FRAME_NAMES[resolution]}"
+        kind = next((item["scene"]["data"][key] for key in ("mode", "kind", "dimension") if key in item["scene"]["data"]), "")
+        name = f"{item['tool']} {kind} {FRAME_NAMES[resolution]}"
         preview = scene_preview_service.build_scene_preview(scene=item["scene"], resolution=resolution, style_name=STYLE_NAME,
                                                             project_dir=None)
         harness.check(f"{name}: the checks take the new scene", preview["timeline"] is not None, str(preview["findings"])[:500])
@@ -85,3 +99,15 @@ def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
         harness.check(f"{name}: the page draws the new scene", "value" in result, str(result.get("error"))[:500])
         empty_list = [number for number, count in enumerate(result.get("value", []), start=1) if count == 0]
         harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen at the end of animation {empty_list}")
+
+
+def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
+    # Defect: eight tools' examples were refused, or dark, in a scene just added: for photos of the other frame's shape, or for steps longer than an
+    # animation with no words. Fix: each example is made for both frames and for animations with no words.
+    _check_scenes_draw(_make_new_scenes())
+
+
+def test_a_scene_whose_kind_changed_or_lost_a_part_still_draws_defect():
+    # Defect: a countdown made a clock, a dial made bars, a plane made space, a client and server made several parties, and a cabinet without its
+    # phone were refused until boxes were filled in by hand. Fix: the change carries the values and the actions into the new kind.
+    _check_scenes_draw(_make_new_scenes(change_list=KIND_CHANGES))
