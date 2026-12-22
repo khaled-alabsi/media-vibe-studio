@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 import full_video_service
+import language_version_service
 import project_store
 from studio_errors import StudioRequestError
 
@@ -256,11 +257,16 @@ def read_thumbnail(samples_dir: Path,
 def start_from_sample(projects_dir: Path,
                       samples_dir: Path,
                       folder_name: str,
-                      user_name: str) -> dict:
-    """Make the user's own project from a sample, under a name no project has yet, and give it back. The sample is not changed."""
+                      user_name: str,
+                      language_version: dict | None = None) -> dict:
+    """Make the user's own project from a sample, under a name no project has yet, and give it back. The sample is not changed.
+    With `language_version` (`language`, `voice`, `line_dict`, `text_dict` and `name`, as `language_version_service` takes
+    them) the project is the sample made again in that language: the same pictures and moves, the new voice, lines and texts."""
 
     sample_dir = _find_sample_dir(samples_dir=samples_dir, folder_name=folder_name)
     content = json.loads((sample_dir / project_store.PROJECT_FILE).read_text(encoding="utf-8"))
+    if language_version is not None:
+        content = language_version_service.build_language_content(content=content, **language_version)
     media_dict = find_sample_media(samples_dir=samples_dir, folder_name=folder_name)
 
     # the project's copy reads a media folder: one of links, each under its scene's name, to the file that holds it

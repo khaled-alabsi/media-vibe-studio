@@ -311,6 +311,24 @@ def test_a_sample_started_in_an_empty_projects_folder_keeps_its_own_name(made, t
     assert (started["folder"], started["name"]) == ("visits-by-city", "Visits by city")
 
 
+def test_starting_from_a_sample_in_another_language_keeps_the_pictures_and_sets_the_voice_and_the_lines(made):
+    projects_dir, samples_dir = made
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+    language_version = {"language": "ar", "voice": "higgs:arabic-thaddeus", "name": "Visits by city (Arabic)",
+                        "line_dict": {"scene-1": ["الكلمات الأولى."], "scene-2": ["الكلمات الثانية."]},
+                        "text_dict": {"Part 1": "الجزء الأول", "Part 2": "الجزء الثاني"}}
+
+    started = sample_store.start_from_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city",
+                                             user_name=OTHER, language_version=language_version)
+
+    assert (started["language"], started["voice"], started["name"]) == ("ar", "higgs:arabic-thaddeus", "Visits by city (Arabic)")
+    assert [scene["animations"][0]["words"] for scene in started["scenes"]] == ["الكلمات الأولى.", "الكلمات الثانية."]
+    assert [scene["data"]["text"] for scene in started["scenes"]] == ["الجزء الأول", "الجزء الثاني"]
+    assert (projects_dir / started["folder"] / "media" / PICTURE).read_bytes() == PICTURE.encode("utf-8")
+    sample_scenes = json.loads((samples_dir / "visits-by-city" / project_store.PROJECT_FILE).read_text(encoding="utf-8"))["scenes"]
+    assert sample_scenes[0]["animations"][0]["words"] == "Words 1.", "the sample stays in its own language"
+
+
 def test_a_long_project_name_still_counts_up_to_a_free_folder_defect(tmp_path):
     # Defect (found while building samples): a name of 60 letters or more has its number cut off by the folder name's length, so
     # "<name> 2" and "<name> 3" were the same folder and the search for a free name never ended. Fix: the name is shortened
