@@ -492,8 +492,9 @@ you found: the scene, the old words, what was wrong, the new words.
   eighty" as a new close portrait of the singer comes in and the light closes on her face. ✅ The same words over the
   stage photo already shown, with no face marked. The owner: "Here dead mother look exactly like her, or you used wrong
   image".
-- A photo in which another person stands beside the subject is not shown at words that name somebody else: a viewer takes the
-  stranger for the one named. Cut the photo to the subject, or take another.
+- A photo with a stranger in it, beside the subject or alone (a visitor in front of a wall, a passer-by), is not shown at words
+  that speak of somebody, by name or not ("a friend said"): a viewer takes the stranger for that person. Cut the stranger out of
+  the photo, or take another.
 - A caption, a name or a year never stands over lettering in the photo (a poster, a sponsor's wall, a shop sign): put it in
   another place, or cut the lettering out of the photo.
 - Look at every picture you plan, whole, at the size the video shows it, and write beside it what a viewer sees in it
@@ -895,7 +896,8 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a sentence that names another person (a mother, a father, a partner) while the screen lights,
   marks or zooms the subject's face, or brings in a new portrait of the subject: read every sentence with a family word
   or another person's name beside its stills, and ask whose face a viewer would take it for.
-- Refuse as `major` a photo with a stranger beside the subject at words that name somebody else, and a caption over lettering in
+- Refuse as `major` a photo with a stranger in it, beside the subject or alone, at words that speak of somebody else ("a friend
+  said"), and a caption over lettering in
   the photo.
 - Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
   stills of the whole video.
