@@ -222,6 +222,19 @@
     }
   }
 
+  // Write the years of a life into the element, "1931 – 2019", or the one year that is given, each marked with its own box (`born`, `died`).
+  function writeLifeYears(element, {born, died}) {
+    element.textContent = "";
+    for (const [key, year] of [["born", born], ["died", died]]) {
+      if (year === undefined || year === null) {
+        continue;
+      }
+      const yearElement = Object.assign(document.createElement("span"), {textContent: String(year)});
+      markField(yearElement, key, key);
+      element.append(...(element.childNodes.length > 0 ? [" – "] : []), yearElement);
+    }
+  }
+
   // A page whose marked things may be dragged in the studio's live view gives the handler that turns a drag into data:
   // handler(field, {dx, dy, x, y}), the move and its end in the page's own pixels, returns the values to write keyed by
   // dotted path ({"tasks.2.start": 5}) or null when that thing does not move so. The page knows its own scale (days,
@@ -1223,6 +1236,7 @@
     },
     registerText,
     markField,
+    writeLifeYears,
     onDrag,
     readDrag,
     canDrag() { return dragHandler !== null; },

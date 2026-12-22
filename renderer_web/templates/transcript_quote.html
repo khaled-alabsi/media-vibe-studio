@@ -9,7 +9,7 @@
      own tone comes up under the chin with a large quotation mark, and the person's words are written on it large, each word
      coming in as it is spoken. No subtitles are burned over this scene: the card is where the words stand. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
-  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #card { position: absolute; box-sizing: border-box; padding: 30px 36px 28px 36px;
           border-radius: 6px; will-change: transform; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.35));
           background: var(--paper, #f4efe6); }
@@ -123,6 +123,7 @@
     }
     const cardTop = cardBottom - card.offsetHeight;
     kit.registerText("words", wordsBlock);
+    [[canvas, "src"], [card, "words"], [wordsBlock, "words"]].forEach(([element, key]) => kit.markField(element, key, key));
 
     // 3. The paper takes the tone of the photo where it stands, mixed with white.
     drawPhoto(restPlace);

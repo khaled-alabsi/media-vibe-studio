@@ -108,6 +108,8 @@
       box.append(disc, sleeve);
       holder.append(box);
       kit.registerText(`sleeve:${record.id}`, words);
+      const at = `records.${number}`;
+      [[box, "title"], [title, "title"], [year, "year"]].forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
 
       return {...record, box, disc, words, restTop, restScale: 1 - number * BACK_SHRINK, pulls: []};
     });

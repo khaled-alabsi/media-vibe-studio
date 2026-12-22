@@ -10,7 +10,7 @@
      the words, then it claps and drops away and the face stays. */
   @font-face { font-family: "Caveat Brush"; src: url("../../assets/downloaded/fonts/CaveatBrush-Regular.ttf"); }
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
-  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #finder { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   #slate { position: absolute; will-change: transform; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45)); }
@@ -118,12 +118,15 @@
     const slateWidth = FRAME_W - 2 * (SAFE.left + TILT_ROOM_PX);
     Object.assign(slate.style, {left: `${SAFE.left + TILT_ROOM_PX}px`, width: `${slateWidth}px`});
     document.documentElement.style.setProperty("--ink", kit.resolveColour(data.ink, "#14213d"));
-    const rowList = (data.rows || []).map((row) => {
+    kit.markField(canvas, "src", "src");
+    const rowList = (data.rows || []).map((row, number) => {
       const element = Object.assign(document.createElement("div"), {className: `row ${row.big ? "big" : "small"}`});
       const label = Object.assign(document.createElement("span"), {className: "label", textContent: row.label || ""});
       const ink = Object.assign(document.createElement("span"), {className: "ink", textContent: row.text});
       element.append(label, ink);
       board.append(element);
+      const at = `rows.${number}`;
+      [[element, "text"], [label, "label"], [ink, "text"]].forEach(([part, key]) => kit.markField(part, at, `${at}.${key}`));
 
       return {id: row.id, element, label, ink};
     });

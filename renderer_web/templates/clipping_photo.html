@@ -8,7 +8,7 @@
   /* One photo of the person, pushing in slowly, and a newspaper clipping that drops onto it with what the press wrote: the paper's name,
      the year and the quoted words, on yellowed paper with torn edges. The clipping lies in the part of the frame the face leaves free. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #070605; }
-  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #clipping { position: absolute; width: 800px; padding: 46px 54px 54px; color: #231d14; opacity: 0;
               background: radial-gradient(ellipse at 30% 20%, #f3ead6 0%, #eadcbc 70%, #dccb9f 100%);
               box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35);
@@ -85,6 +85,9 @@
     clipping.querySelector(".paper").textContent = data.paper;
     clipping.querySelector(".year").textContent = data.year ? String(data.year) : "";
     clipping.querySelector(".quote").textContent = `“${data.quote}”`;
+    // the clipping's own paper counts as its quote, so a click on it never reaches the photo behind it
+    [[canvas, "src"], [clipping, "quote"], ...["paper", "year", "quote"].map((key) => [clipping.querySelector(`.${key}`), key])]
+      .forEach(([element, key]) => kit.markField(element, key, key));
     const clippingW = clipping.offsetWidth;
     const clippingH = clipping.offsetHeight;
     const photoAtStart = placePhoto(baseScale);

@@ -6,12 +6,25 @@ import json
 from pathlib import Path
 
 from support import harness
-from support.page_probe import WIDE, make_case, probe
+from support.page_probe import TALL, WIDE, make_case, probe
+
+import config
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "renderer_web" / "templates"
 MARKS_SCRIPT = """
   return [...document.querySelectorAll("[data-field]")].map((element) => element.getAttribute("data-field"));
 """
+# the marks with the box each word is typed into
+WORD_MARKS_SCRIPT = """
+  return [...document.querySelectorAll("[data-field]")]
+    .flatMap((element) => [element.getAttribute("data-field"), element.getAttribute("data-field-text") || ""]).filter((path) => path !== "");
+"""
+
+
+def find_frame(tool: str) -> tuple[int, int]:
+    """Give me the frame the tool is drawn in: a tall one for a tool made only for tall videos, else a wide one."""
+
+    return TALL if tool in config.settings.render.tall_only_templates else WIDE
 
 
 def wanted_marks(data: dict, list_paths: list[str]) -> list[str]:
@@ -64,6 +77,22 @@ MARKED = {
     "screen_recording": ["marks"],
     "pc_build": ["blocks", "model.title"],
     "laptop_xray": ["blocks", "model.title"],
+    "record_crate": ["records"],
+    "gold_disc_wall": ["records"],
+    "sketch_strip": ["sketches"],
+    "set_take": ["rows", "src"],
+    "stage_bar": ["kicker", "song", "name", "src"],
+    "memorial_fade": ["name", "born", "died", "place", "src"],
+    "memorial_photo": ["name", "born", "died", "place", "src"],
+    "clipping_photo": ["paper", "year", "quote", "src"],
+    "transcript_quote": ["words", "src"],
+}
+
+# tool: what the picture shows at the end of its example, of a tool that shows one item at a time
+MARKED_AT_THE_END = {
+    "stage_bar": ["shots.1"],
+    "tour_photos": ["stops.1", "stops.1.year", "stops.1.place"],
+    "year_ruler": ["frames.2", "frames.2.year", "frames.2.caption"],
 }
 
 
@@ -75,10 +104,27 @@ def test_each_page_marks_every_thing_it_draws():
         example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
         events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
                   for event in example["events"] if event["animation"] <= 3]
-        cases.append(make_case(tool, example["data"], events, MARKS_SCRIPT, time=8.7, resolution=WIDE))
+        cases.append(make_case(tool, example["data"], events, MARKS_SCRIPT, time=8.7, resolution=find_frame(tool)))
         wanted.append((tool, wanted_marks(example["data"], list_paths)))
     for (tool, paths), found in zip(wanted, probe(cases)):
         if found is None:
             continue
         missing = [path for path in paths if path not in found]
         harness.check(f"{tool} marks every thing it draws", not missing, f"no mark for {missing}; marked {sorted(set(found))}")
+
+
+def test_a_page_that_shows_one_item_at_a_time_marks_the_one_on_screen():
+    # Defect: a click on the photo or the year of these pages picked nothing, since the same canvas and words serve every item in turn.
+    # Fix: the page gives them the mark of the item on screen, with the box each word is typed into.
+    cases = []
+    for tool in MARKED_AT_THE_END:
+        example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
+        events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]]
+        cases.append(make_case(tool, example["data"], events, WORD_MARKS_SCRIPT, time=8.7, resolution=find_frame(tool)))
+    for (tool, paths), found in zip(MARKED_AT_THE_END.items(), probe(cases)):
+        if found is None:
+            continue
+        missing = [path for path in paths if path not in found]
+        harness.check(f"{tool} marks what is on screen", not missing, f"no mark for {missing}; marked {sorted(set(found))}")
+        first_item = paths[0].rsplit(".", 1)[0] + ".0"
+        harness.check(f"{tool} no longer marks its first item", first_item not in found, f"marked {sorted(set(found))}")

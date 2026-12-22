@@ -12,13 +12,13 @@
      count to it, and the next photo pushes the one before out to the left, the way the ruler moves, while the band's colour turns into
      the next photo's. A tab of the page's colour slides in from the left with a place or a name. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: var(--page, #ffffff); }
-  #photoCanvas { position: absolute; left: 0; pointer-events: none; }
+  #photoCanvas { position: absolute; left: 0; }
   #band { position: absolute; left: 0; top: 0; width: 100%; background: var(--page, #ffffff); }
   #seam { position: absolute; left: 0; width: 100%; pointer-events: none; }
   #year { position: absolute; color: var(--ink, #111111); font: 800 124px/1 "Inter", system-ui, sans-serif; letter-spacing: -0.03em;
           font-variant-numeric: tabular-nums; white-space: nowrap; }
   #rulerCanvas { position: absolute; left: 0; pointer-events: none; }
-  #tabClip { position: absolute; left: 0; overflow: hidden; pointer-events: none; }
+  #tabClip { position: absolute; left: 0; overflow: hidden; }
   #tab { display: inline-flex; align-items: stretch; background: var(--page, #ffffff); color: var(--ink, #111111); white-space: nowrap; will-change: transform; }
   #tab .bar { width: 14px; background: var(--accent, #e11d2a); }
   /* the tab's capitals stand 40 px tall at 56 px type: a Short's words are at least 34 px tall (constitution rule 8) */
@@ -269,6 +269,8 @@
       if (!captioned) {
         tabClip.style.opacity = "0";
       }
+      const at = `frames.${frameList.indexOf(frame)}`;
+      [[canvas, "src"], [band, "year"], [yearElement, "year"], [tab, "caption"]].forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
       // what a test or a reviewer reads off the page: which frame is on, how far it is pushed in, the year shown and the tab
       window.yearRulerState = {time, frameId: frame.id, frameNumber: number + 1, frameCount: shownList.length, pushed, yearShown: Math.round(yearNow),
                                scaleNow, maxPixelSize: Math.max(MAX_PIXEL_SIZE, frame.baseScale * (1 + PUSH_IN_SHARE)),

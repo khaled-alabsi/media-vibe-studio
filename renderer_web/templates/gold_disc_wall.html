@@ -182,6 +182,8 @@
       award.append(disc, plate);
       holder.append(award);
       kit.registerText(`plate:${record.id}`, words);
+      const at = `records.${number}`;
+      [[award, "title"], [title, "title"], [year, "year"]].forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
 
       return {...record, certified, disc, glint, plate, words, part,
               // the room the plate's words take: the plate less its padding (`.plate .words`, 26 px a side)

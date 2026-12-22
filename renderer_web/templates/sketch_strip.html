@@ -149,6 +149,7 @@
         const image = Object.assign(document.createElement("img"), {src: toPictureUrl(sketch.src)});
         Object.assign(image.style, {width: `${frameSide}px`, height: `${frameSide}px`});
         strip.append(image);
+        kit.markField(image, `sketches.${sketchList.indexOf(sketch)}`, `sketches.${sketchList.indexOf(sketch)}.src`);
       }
     }
     const stopOffset = (safe.top + safe.bottom) / 2 - (stopIndex * framePitch + frameSide / 2);

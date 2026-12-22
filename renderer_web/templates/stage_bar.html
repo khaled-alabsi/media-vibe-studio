@@ -138,6 +138,8 @@
     }
     kit.registerText("bar:song", song);
     kit.registerText("bar:name", name);
+    // the bar's own dark glass counts as its song, so a click on it never reaches the photo behind it
+    [[photo, "src"], [bar, "song"], [kicker, "kicker"], [song, "song"], [name, "name"]].forEach(([element, key]) => kit.markField(element, key, key));
 
     // 3. The events in the order of their words, and the stage photos of the window, which share the time from the bar's coming to the end.
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
@@ -183,6 +185,7 @@
       const sinceWindow = Math.max(0, time - windowStart);
       const number = Math.min(shotList.length - 1, Math.floor(sinceWindow / shotSeconds));
       const inShot = sinceWindow - number * shotSeconds;
+      kit.markField(windowBox, `shots.${number}`, `shots.${number}.src`);
       drawShot(shotList[number], PhotoCameraKit.glideEvenly(inShot / shotSeconds), 1);
       if (number > 0 && inShot < SHOT_CHANGE_SECONDS) {
         drawShot(shotList[number - 1], 1, 1 - smoothstep(inShot / SHOT_CHANGE_SECONDS));

@@ -11,7 +11,7 @@
      place, swings, and is pulled up again. Nothing with the date stays on a photo: the owner sent back every tag that did
      ("Something that is stuck on the image, I don't like it"). */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #000; }
-  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   /* the pass hangs from the frame's top edge and swings round that point */
   #pass { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform;
           white-space: nowrap; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45)); }
@@ -164,6 +164,8 @@
         yearLine.textContent = yearText;
         placeLine.textContent = placeText;
       }
+      const at = `stops.${data.stops.indexOf(stopById.get(stop.id))}`;
+      [[canvas, "src"], [pass, "place"], [yearLine, "year"], [placeLine, "place"]].forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
       const hasPass = yearText !== "" || placeText !== "";
       const dropTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
       const upTime = Math.min(dropTime + PASS_SHOWN_SECONDS, stop.end - PASS_UP_SECONDS);
