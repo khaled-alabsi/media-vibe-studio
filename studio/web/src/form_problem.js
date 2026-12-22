@@ -8,10 +8,6 @@ import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 const PATH_AFTER_TOOL = /^(the data|\w+(?:\/\w+)*): /;     // d2v's schema finding: "<tool>: <path or "the data">: <message>"
 const NAMED_TARGET = /^(?:animation \d+: )?`[^`]+` names (.+)$/;   // d2v's finding about an action: "<tool>: `enter` names sam"
 
-export const PAGE_PROBLEM_CHARS = 80;      // the first words of a page's own error that the live view shows; the whole text stays under More
-const PAGE_PROBLEM_SENTENCE_CHARS = 160;   // the longest written sentence shown whole
-const PAGE_PROBLEM_START = "This scene cannot be drawn";
-
 // Give me a field's name when its contract has no title: the key with its underscores as spaces.
 export function makeFieldLabel(key) {
   return String(key).replace(/_/g, " ");   // app.css writes its first letter as a capital on screen
@@ -104,21 +100,6 @@ function nameField(labelList) {
   const last = labelList[labelList.length - 1];
   const inside = labelList.slice(0, -1);
   return inside.length > 0 ? `${last} (${inside.join(", ")})` : last;
-}
-
-// Give me what the tool's page said when it could not draw a scene, as {detail, raw}: `detail` is a plain sentence with the
-// page's first words ("This scene cannot be drawn: task build runs from 8 to 13, outside 0 to 10"), `raw` the page's whole text
-// without the backticks round code words, kept to show under More.
-export function sayPageProblem(message) {
-  const raw = removeBackticks(message ?? "").trim();
-  let first = raw.split("\n")[0].trim();
-  // a written sentence ends with what to do about it, so it is kept whole while it is short enough to read
-  const isSentence = first.endsWith(".") && first.length <= PAGE_PROBLEM_SENTENCE_CHARS;
-  if (!isSentence && first.length > PAGE_PROBLEM_CHARS) {
-    const lastSpace = first.lastIndexOf(" ", PAGE_PROBLEM_CHARS);
-    first = `${first.slice(0, lastSpace > 0 ? lastSpace : PAGE_PROBLEM_CHARS).replace(/[\s,:]+$/, "")}…`;
-  }
-  return {detail: first === "" ? PAGE_PROBLEM_START : `${PAGE_PROBLEM_START}: ${first}`, raw};
 }
 
 // Give me "Action 2 of animation 1 names sam, which the content no longer holds" for the checker's "dialogue: `enter` names sam": the

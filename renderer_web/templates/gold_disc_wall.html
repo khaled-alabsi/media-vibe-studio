@@ -228,8 +228,9 @@
     const hasWhole = awardList.length > 0;
     if (hasWhole && wholeBegin < lastStart + LIT_BEFORE_WHOLE_MIN_SECONDS) {
       const needed = LIT_BEFORE_WHOLE_MIN_SECONDS + WHOLE_IN_SECONDS + WHOLE_END_MARGIN_SECONDS;
-      throw new Error(`gold_disc_wall: the last song is named at ${lastStart.toFixed(1)} s and the scene ends at ${sceneEnd.toFixed(1)} s; `
-                      + `the zoom out to the whole wall needs ${needed.toFixed(1)} s after the last song: name it earlier in its sentence, or give the scene a short sentence or a pause after it`);
+      throw new Error(`gold_disc_wall: the scene ends too soon after the last song: it is named at ${lastStart.toFixed(1)} s, the scene ends at `
+                      + `${sceneEnd.toFixed(1)} s, and the zoom out to the whole wall needs ${needed.toFixed(1)} s. Name the song earlier in its sentence, or `
+                      + "give the scene one more short sentence.");
     }
     const glideList = [];
     awardList.forEach((award, number) => {

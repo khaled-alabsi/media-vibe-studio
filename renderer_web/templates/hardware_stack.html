@@ -253,7 +253,7 @@
         return;
       }
       if (!Number.isFinite(spot.gb)) {
-        throw new Error(`part ${part.id} sits on ${spot.block} with no size; give its gigabytes, or set \`measured\` to false`);
+        throw new Error(`part ${part.id} sits on ${spot.block} with no size. Give its gigabytes, or say that its size is not known (\`measured\` false).`);
       }
       list.push({kind: part.kind, label: part.title, gb: spot.gb, from, to: from + spot.gb, partId: part.id, placeIndex});
     }));

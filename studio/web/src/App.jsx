@@ -12,7 +12,7 @@ import {ComponentBar} from "./ComponentBar.jsx";
 import {PickSheet, PickedItemContext} from "./ChalkboardForm.jsx";
 import {Icon} from "./icons.jsx";
 import {decideDeleteKey, readKeyPlace} from "./keyboard_shortcuts.js";
-import {sayPageProblem} from "./form_problem.js";
+import {sayPageProblem} from "./page_problem.js";
 import {LiveView} from "./LiveView.jsx";
 import {LoginScreen} from "./LoginScreen.jsx";
 import {LogoMark} from "./Logo.jsx";
@@ -170,7 +170,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const changeScene = (next) => changeProject(model.replaceScene(project, selectedIndex, next));
   const reportPageProblem = (sceneId, message) => {
-    const said = message ? sayPageProblem(message) : null;
+    const failed = project.scenes.find((item) => item.id === sceneId);
+    const said = message ? sayPageProblem(message, catalogue.templates.find((item) => item.name === failed?.template), failed?.data) : null;
     setPageProblemDict((old) => (JSON.stringify(old[sceneId] || null) === JSON.stringify(said) ? old : {...old, [sceneId]: said}));
   };
   const select = (index) => {

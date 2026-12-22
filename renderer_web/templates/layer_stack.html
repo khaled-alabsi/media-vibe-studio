@@ -230,7 +230,7 @@
                                                            boxShadow: `0 0 26px ${accent}`, duration: lightSeconds}, start));
       } else if (["down", "up", "send"].includes(event.action)) {
         if (event.action === "send" && !isPair) {
-          throw new Error("send needs pair: true (two stacks joined by a wire); one stack takes down or up");
+          throw new Error("A send goes from one stack to the other over the wire, and the scene has one stack. Switch the second stack on (`pair` true), or use down or up.");
         }
         if (event.action === "send" && targets.length > 1) {
           throw new Error("send takes only the packet text; to stop at a layer use down or up with a layer id");

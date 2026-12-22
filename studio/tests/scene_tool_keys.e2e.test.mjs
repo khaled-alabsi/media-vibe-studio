@@ -315,7 +315,7 @@ describe("the round 7 tool fixes", () => {
         await showPanel("View");
         const wordNote = page.getByRole("alert");
         await wordNote.waitFor({timeout: PREVIEW_LIMIT_MS});
-        assert.match(await wordNote.innerText(), /^This scene cannot be drawn: org\.eclipse\.elk\.graph\.json\.JsonImportException/);
+        assert.match(await wordNote.innerText(), /^This scene cannot be drawn\. Its tool stopped on something in the content\./);
         const overflow = await wordNote.evaluate((element) => element.scrollWidth - element.clientWidth);
         assert.ok(overflow <= 1, `the note holds its long word: ${overflow} px too wide`);
         await shot("long-word");

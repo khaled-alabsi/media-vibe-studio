@@ -105,8 +105,9 @@
     const slateTop = chinY + CHIN_GAP_PX;
     const slateBottom = FRAME_H - SAFE.bottom + BORDER_BELOW_SAFE_PX;
     if (slateBottom - slateTop < MIN_BOARD_ROOM_PX) {
-      throw new Error(`${data.src}: the chin stands at row ${Math.round(chinY)}, which leaves ${Math.round(slateBottom - slateTop)} px for the `
-                      + `clapperboard (at least ${MIN_BOARD_ROOM_PX}); choose a portrait that shows the chest under the face`);
+      throw new Error(`${data.src}: there is no room for the clapperboard under the face (the chin is at row ${Math.round(chinY)} of the frame, which leaves `
+                      + `${Math.max(0, Math.round(slateBottom - slateTop))} px of the ${MIN_BOARD_ROOM_PX} it needs). Choose a portrait that shows the chest `
+                      + "under the face, or correct the box of the face if it reaches below the chin.");
     }
     const slate = document.getElementById("slate");
     const arm = document.getElementById("arm");

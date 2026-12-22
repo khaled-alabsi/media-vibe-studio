@@ -343,7 +343,7 @@
         topIndex = frameIndex;
       } else if (event.action === "pop") {
         if (topIndex < 0) {
-          throw new Error("pop on an empty stack");
+          throw new Error("A pop takes the top frame off the stack, and the stack is empty at that moment. Push a frame before it, or take the pop away.");
         }
         const frameId = stackOrder[topIndex];
         const part = partOf(frameId);

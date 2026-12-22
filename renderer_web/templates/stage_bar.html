@@ -107,7 +107,9 @@
     const endChinY = endPlace.top + (face.y + face.h) * endPlace.height;
     const barTop = FRAME_H - SAFE.bottom - BAR_HEIGHT_PX;
     if (Math.max(chinY, endChinY) + CHIN_GAP_PX > barTop) {
-      throw new Error(`${data.src}: the chin stands at row ${Math.round(Math.max(chinY, endChinY))}, and the bar starts at row ${barTop}; choose a portrait with the face higher in the picture`);
+      throw new Error(`${data.src}: the face stands too low in the picture, so the bar would cover the chin (the chin is at row `
+                      + `${Math.round(Math.max(chinY, endChinY))} of the frame and the bar starts at row ${barTop}). Choose a portrait with the face higher up, `
+                      + "or correct the box of the face if it reaches below the chin.");
     }
     const bar = document.getElementById("bar");
     Object.assign(bar.style, {top: `${barTop}px`, height: `${BAR_HEIGHT_PX}px`, padding: `0 ${SAFE.side}px`, gap: `${WINDOW_GAP_PX}px`});

@@ -283,7 +283,7 @@
     // queue under them kept the page from zooming in
     const scale = findScale(layout, box);
     if (scale < MIN_SCALE) {
-      throw new Error(`the graph needs ${layout.width}x${layout.height} px, too large to fit the frame readably`);
+      throw new Error(`The drawing has too many boxes to be read in one picture (it would be ${Math.round(layout.width)} x ${Math.round(layout.height)} px). Take boxes away, or shorten their names.`);
     }
     const offsetX = box.left + (box.width - layout.width * scale) / 2;
     const offsetY = box.top + (box.height - layout.height * scale) / 2;

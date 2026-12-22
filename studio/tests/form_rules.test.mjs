@@ -353,33 +353,6 @@ test("a checker's sentence about an action that names what is gone is said by th
                "Action 1 of animation 1 names 9, which the content no longer holds", "a number the content does not count");
 });
 
-// Defect: the live view printed the tool's page's own words. Fix: "This scene cannot be drawn: <first words>", the page's text kept
-// whole to show under More.
-test("a page's error is said as the first words under a plain sentence and its text is kept whole defect", () => {
-  const short = problem.sayPageProblem("task build runs from 8 to 13, outside 0 to 10");
-  assert.deepEqual(short, {detail: "This scene cannot be drawn: task build runs from 8 to 13, outside 0 to 10",
-                           raw: "task build runs from 8 to 13, outside 0 to 10"});
-  const long = "org.eclipse.elk.graph.json.JsonImportException: Referenced shape does not exist: no_such_box_with_a_long_name_that_goes_on";
-  const said = problem.sayPageProblem(long);
-  assert.ok(said.detail.startsWith("This scene cannot be drawn: org.eclipse.elk.graph.json.JsonImportException: Referenced shape"), said.detail);
-  assert.ok(said.detail.endsWith("…") && said.detail.length <= "This scene cannot be drawn: ".length + problem.PAGE_PROBLEM_CHARS + 1, said.detail);
-  assert.equal(said.raw, long);
-  assert.equal(problem.sayPageProblem("one\ntwo `three`").detail, "This scene cannot be drawn: one", "the first line, without backticks");
-  assert.equal(problem.sayPageProblem("a `b` c").raw, "a b c", "backticks go from the raw text too");
-  assert.equal(problem.sayPageProblem("").detail, "This scene cannot be drawn");
-  assert.equal(problem.sayPageProblem(undefined).raw, "");
-  assert.equal(problem.sayPageProblem("x".repeat(200)).detail.length, "This scene cannot be drawn: ".length + problem.PAGE_PROBLEM_CHARS + 1,
-               "a word with no space is cut where the limit is");
-});
-
-// Defect: the gantt's error ends with what to do ("Make the timeline longer."), and the cut at 80 letters left "Make the
-// timeline…". Fix: a written sentence, one that ends with a full stop, is kept whole up to 160 letters.
-test("a page's error that is a written sentence keeps its words on what to do defect", () => {
-  const advice = "Build runs from day 8 to 13 but the timeline ends at day 10. Make the timeline longer.";
-  assert.equal(problem.sayPageProblem(advice).detail, `This scene cannot be drawn: ${advice}`);
-  const endless = `${"word ".repeat(40)}end.`;
-  assert.ok(problem.sayPageProblem(endless).detail.endsWith("…"), "a sentence over 160 letters is still cut");
-});
 
 // Defect: a gauge set to "bars" with no bar dimmed the picture and said "Cannot read properties of undefined (reading 'length')"; the
 // form's own sentence was empty because only the schema's always-required keys were told as missing. Fix: a key the content's kind

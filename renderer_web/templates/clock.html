@@ -110,8 +110,8 @@
       }
       if (Number.isNaN(time)) {
         throw new Error(isClock
-          ? `${JSON.stringify(value)} is not a time of day such as 09:00; a clock starts and runs to times of day`
-          : `${JSON.stringify(value)} is not a number of seconds; a countdown or a stopwatch starts and runs to seconds`);
+          ? `${JSON.stringify(value)} is not a time of day. Write its start and each time it runs to such as 09:00.`
+          : `${JSON.stringify(value)} is not a number of seconds. Write the start and each time it runs to such as 90, or choose the clock for a time of day.`);
       }
       return time;
     };

@@ -100,9 +100,8 @@
       wordsBlock.style.fontSize = `${size}px`;
     }
     if (card.offsetHeight > room) {
-      throw new Error(`${data.src}: the words "${String(data.words).slice(0, 40)}..." need a card ${card.offsetHeight} px tall at `
-                      + `${WORDS_PX.least} px, and only ${Math.round(room)} px stand between the chin and the safe frame's bottom; `
-                      + `cut the quotation to its strongest sentence, or choose a portrait with the head higher`);
+      throw new Error(`${data.src}: the quotation is too long for the room under the face (its card is ${card.offsetHeight} px tall in its smallest letters, `
+                      + `the room ${Math.max(0, Math.round(room))} px). Cut the quotation to its strongest sentence, or choose a portrait with the head higher up.`);
     }
     const cardTop = cardBottom - card.offsetHeight;
     kit.registerText("words", wordsBlock);

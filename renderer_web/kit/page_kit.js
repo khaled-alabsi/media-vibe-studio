@@ -994,9 +994,9 @@
   function findCoverScale(photoWidth, photoHeight, areaWidth, areaHeight, name, maxScale = MAX_FILL_SCALE) {
     const scale = Math.max(areaWidth / photoWidth, areaHeight / photoHeight);
     if (scale > maxScale) {
-      throw new Error(`${name} is ${photoWidth} x ${photoHeight}: filling the ${areaWidth} x ${areaHeight} frame would `
-                      + `enlarge it ${scale.toFixed(2)} times (at most ${maxScale}); choose a larger photo of the `
-                      + "frame's shape, or show it in a frame of a film_reel");
+      throw new Error(`${name} is ${photoWidth} x ${photoHeight}, too small to fill the ${areaWidth} x ${areaHeight} frame and stay sharp: it would be `
+                      + `enlarged ${scale.toFixed(2)} times, at most ${maxScale}. Choose a photo of at least ${Math.ceil(areaWidth / maxScale)} x `
+                      + `${Math.ceil(areaHeight / maxScale)}, or show it in a frame of a film_reel.`);
     }
 
     return scale;

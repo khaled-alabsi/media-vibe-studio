@@ -372,11 +372,11 @@ describe("the usability fixes", () => {
         await openProject(page, folder);
         const strip = page.locator(".frame-note[role='alert']");
         await strip.waitFor({timeout: VIEW_READY_LIMIT_MS});
-        assert.match(await strip.innerText(), /^This scene cannot be drawn: a resize event needs resize in the data/);
+        assert.match(await strip.innerText(), /^This scene cannot be drawn: A resize event needs resize in the data/);
         await showPart("Scene");
         const problems = page.getByRole("list", {name: "Problems"});
         await problems.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.match(await problems.innerText(), /This scene cannot be drawn: a resize event needs resize in the data/);
+        assert.match(await problems.innerText(), /This scene cannot be drawn: A resize event needs resize in the data/);
         await shot("problems");
       });
     });

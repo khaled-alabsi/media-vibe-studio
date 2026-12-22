@@ -177,4 +177,4 @@ def test_the_still_card_of_the_ending_stands_whole_from_the_first_moment_and_the
 def test_a_quote_too_long_for_the_room_under_the_chin_is_refused_by_name():
     long_result = _read_pages(face=LOW_FACE, words=TOO_LONG_WORDS, time_list=[5.5])[0]
     harness.check("a quotation too long for the room under the chin is refused, and the refusal says to cut it",
-                  "cut the quotation" in long_result.get("error", ""), str(long_result)[:400])
+                  "Cut the quotation" in long_result.get("error", ""), str(long_result)[:400])
