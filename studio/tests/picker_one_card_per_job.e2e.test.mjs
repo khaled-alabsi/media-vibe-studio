@@ -76,21 +76,31 @@ test("tools that do the same job share one card, and every one of them can still
   await page.getByRole("button", {name: "Change tool"}).click({timeout: SEEN_LIMIT_MS});
   const picker = page.getByRole("dialog");
 
-  const styles = picker.getByRole("group", {name: "Styles of Tree"});
+  const styles = picker.getByRole("group", {name: "Styles of Idea and its parts"});
   await styles.waitFor({timeout: SEEN_LIMIT_MS});
   for (const name of ["tree", "mind_map", "breakdown"]) {
     assert.equal(await picker.locator(`button[aria-label="Tool ${name}"]`).count(), 1, name);
     assert.equal(await styles.locator(`button[aria-label="Tool ${name}"]`).count(), 1, name);
   }
   // one card: the family has one picture, not three
-  const card = picker.getByRole("listitem").filter({has: page.getByRole("group", {name: "Styles of Tree"})});
+  const card = picker.getByRole("listitem").filter({has: page.getByRole("group", {name: "Styles of Idea and its parts"})});
   assert.equal(await card.count(), 1);
   assert.equal(await card.locator(".tool-thumb").count(), 1);
-  // a search shows each tool by itself again, with its own picture
+  // a search shows the family once too, with the picture of the look it found
   await picker.getByLabel("Search tools").fill("mind map");
-  await picker.locator('button[aria-label="Tool mind_map"] .tool-thumb').waitFor({timeout: SEEN_LIMIT_MS});
+  await picker.getByRole("button", {name: "Idea and its parts, drawn as mind map"}).waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await card.count(), 1);
   await picker.getByLabel("Search tools").fill("");
   await styles.locator('button[aria-label="Tool mind_map"]').click();
   await picker.waitFor({state: "detached", timeout: SEEN_LIMIT_MS});
-  await page.frameLocator("iframe[title='Scene page']").getByText("A web page", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
+  const stage = page.frameLocator("iframe[title='Scene page']");
+  await stage.getByText("A web page", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
+
+  // the form offers the same looks: a click draws the scene that way and keeps its content
+  await page.getByLabel("Name of the middle", {exact: false}).or(page.locator('[data-field-path="centre.label"] input, [data-field-path="centre.label"] textarea')).first().fill("Our shop");
+  await stage.getByText("Our shop", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
+  await page.getByRole("radio", {name: "Drawn as tree"}).click();
+  await stage.getByText("Our shop", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await page.getByRole("radio", {name: "Drawn as tree"}).getAttribute("aria-checked"), "true");
+  assert.match(await page.locator(".undo-notice").innerText(), /^Drawn as tree\./);
 });

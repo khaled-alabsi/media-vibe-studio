@@ -15,7 +15,10 @@ export function isExampleContent(scene, entry, resolution) {
   if (entry.name === "chalkboard") {
     return listExampleThingsLeft(scene.data || {}, exampleData).length > 0;
   }
-  return JSON.stringify(scene.data) === JSON.stringify(exampleData);
+  // a tool of several kinds or cards has an example for each
+  const {by_kind: kindDict = {}, other_cards: cardList = []} = entry.example || {};
+  const sceneText = JSON.stringify(scene.data);
+  return [exampleData, ...Object.values(kindDict), ...cardList.map((card) => card.data)].some((data) => JSON.stringify(data) === sceneText);
 }
 
 // Give me the names of the content fields of the scene that still hold exactly the tool's example value, in the example's order. A

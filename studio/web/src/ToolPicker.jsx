@@ -11,7 +11,7 @@ import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_mod
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
 import {rankToolMatch, searchWordsOf} from "./tool_search.js";
-import {listCards, listKindEntries} from "./tool_families.js";
+import {listCardEntries, listCards, listKindEntries} from "./tool_families.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
 const ALL_GROUPS = "All";
@@ -23,18 +23,19 @@ export function shortUse(text) {
 }
 
 // A tool made for the other frame shows its example in that frame, says so, and cannot be chosen.
-function ToolCard({entry, isCurrent, look, onPick}) {
+// `title` and `hint` are the card's own where one tool stands as several cards; `label` is its name for a screen reader.
+function ToolCard({entry, title = sayToolName(entry.name), hint = entry.hint, label = `Tool ${entry.name}`, isCurrent, look, onPick}) {
   const exampleFrame = findExampleFrame(entry, look.resolution);
   const frameNote = sayFrameNote(entry, look.resolution);
   const item = {scene: buildSceneFromTemplate(entry, "example", "", exampleFrame), resolution: exampleFrame,
                 style: look.style, colours: look.colours};
   return (
     <li>
-      <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={`Tool ${entry.name}`} disabled={frameNote !== ""}
+      <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={label} disabled={frameNote !== ""}
                       onClick={() => onPick(entry)}>
-        <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
-        <strong>{sayToolName(entry.name)}</strong>
-        <small>{entry.hint || shortUse(entry.useFor)}</small>
+        <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${title}`} />
+        <strong>{title}</strong>
+        <small>{hint || shortUse(entry.useFor)}</small>
         {entry.notice && <small className="tool-notice">{entry.notice}</small>}
         {frameNote && <small className="tool-notice">{frameNote}</small>}
       </UnstyledButton>
@@ -50,8 +51,11 @@ function FamilyCard({entry, family, memberList, current, look, onPick}) {
   const otherFrameList = memberList.filter((member) => !isMadeForFrame(member, look.resolution));
   return (
     <li className={family.tools.includes(current) ? "tool-row tool-family chosen" : "tool-row tool-family"}>
-      <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
-      <strong>{family.name}</strong>
+      <UnstyledButton className="tool-family-picture" aria-label={`${family.name}, drawn as ${sayToolName(entry.name)}`} disabled={otherFrameList.includes(entry)}
+                      onClick={() => onPick(entry)}>
+        <Thumb item={item} frame={look.resolution} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
+        <strong>{family.name}</strong>
+      </UnstyledButton>
       <small>{entry.hint || shortUse(entry.useFor)}</small>
       <div className="tool-styles" role="group" aria-label={`Styles of ${family.name}`}>
         {memberList.map((member) => (
@@ -121,7 +125,15 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
   // a search lists the best match first, whatever the group; with no search the tools stand in their groups
   const isFlat = Boolean(words);
   const flatList = isFlat ? matchList.filter((entry) => shownGroupList.some((group) => group.entries.includes(entry))) : [];
+  const cardGroupList = listCards(isFlat ? [{name: "", entries: flatList}] : shownGroupList, current, catalogue.templates, {isSearch: isFlat});
+  const drawCards = (cardList) => cardList.map((card) => (card.family
+    ? <FamilyCard key={card.family.name} {...card} current={current} look={look} onPick={onPick} /> : cardOf(card.entry)));
   const cardOf = (entry) => {
+    const ownCardList = listCardEntries(entry);
+    if (ownCardList.length > 0) {
+      return ownCardList.map((card, at) => <ToolCard key={card.title} {...card} label={at === 0 ? undefined : `Tool ${entry.name} ${card.title}`} isCurrent={entry.name === current}
+                                                     look={look} onPick={onPick} />);
+    }
     const kindList = listKindEntries(entry);
     return kindList.length > 0
       ? <KindCard key={entry.name} entry={entry} kindList={kindList} isCurrent={entry.name === current} look={look} onPick={onPick} />
@@ -148,14 +160,10 @@ export function ToolPicker({catalogue, current, title, hint, look, readyScenes =
             <ul className="tool-list">{readyList.map((template) => <ReadySceneCard key={template.folder} template={template} look={look} onPick={onPickReady} />)}</ul>
           </section>
         )}
-        {isFlat ? <ul className="tool-list">{flatList.map(cardOf)}</ul> : listCards(shownGroupList, current).map((group) => (
+        {isFlat ? cardGroupList.map((group) => <ul key="found" className="tool-list">{drawCards(group.cards)}</ul>) : cardGroupList.map((group) => (
           <section key={group.name} aria-label={group.name}>
             <Text className="tool-group-title" fw={600} size="sm" c="dimmed">{group.name}</Text>
-            <ul className="tool-list">
-              {group.cards.map((card) => (card.family
-                ? <FamilyCard key={card.family.name} {...card} current={current} look={look} onPick={onPick} />
-                : cardOf(card.entry)))}
-            </ul>
+            <ul className="tool-list">{drawCards(group.cards)}</ul>
           </section>
         ))}
         {matchList.length === 0 && <Text c="dimmed" mt="sm">No tool matches “{search.trim()}”.</Text>}

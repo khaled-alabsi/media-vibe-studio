@@ -107,7 +107,10 @@ export function estimateProjectSeconds(project) {
 }
 
 // a tool the page calls otherwise than its code does
-const TOOL_NAMES = {text_card: "word card"};
+const TOOL_NAMES = {
+  text_card: "word card", gantt: "schedule", matrix: "four corners", venn: "what they share", memory: "stack and heap", isometric: "devices in 3D",
+  board_mock: "task board", transform_plane: "matrix moves the grid", svg_drawing: "drawing that moves", pixel_fx: "game effects", unit_chart: "counted things",
+};
 
 // Give me a tool's name as the page shows it: "scene 3d" for "scene_3d".
 export function sayToolName(name) {
@@ -228,11 +231,13 @@ export function carryAvatar(scene) {
 
 // Give me the scene drawn with another tool: the tool's example data and actions, the scene's words and moods kept. A scene still
 // named by its first tool takes the new tool's name (numbered among the scenes of `project` when it is given). With
-// `keepsContent` the names and numbers go over to a tool of the same job (`look_content.js`) instead of the example.
-export function changeSceneTemplate(scene, entry, resolution, project = null, {keepsContent = false} = {}) {
+// `keepsContent` the names and numbers go over to a tool of the same job (`look_content.js`) instead of the example; `onCarried` is told
+// what went over, or null.
+export function changeSceneTemplate(scene, entry, resolution, project = null, {keepsContent = false, onCarried = () => {}} = {}) {
   const exampleData = copyExampleData(entry, resolution);
   const exampleEvents = groupExampleEvents(entry);
   const carried = keepsContent ? carryContent(scene, entry, exampleData, exampleEvents) : null;
+  onCarried(carried);
   const eventsByAnimation = carried ? carried.eventsByAnimation : exampleEvents;
   const lastSpokenAnimationCount = scene.animations.reduce((found, animation, at) => (animation.words.trim() !== "" ? at : found), -1) + 1;   // an old empty animation past the new tool's animations is dropped
   const animationCount = Math.max(lastSpokenAnimationCount, eventsByAnimation.length);

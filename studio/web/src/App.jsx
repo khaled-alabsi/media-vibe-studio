@@ -28,7 +28,9 @@ import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
+import {makeToolMemory, switchTool} from "./look_switch.js";
 import {findNewAnimation} from "./shown_animation.js";
+import {findFamily} from "./tool_families.js";
 import {createLatestOnly} from "./latest_only.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
@@ -118,11 +120,12 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const panelsRef = useRef(null);
   const playRunRef = useRef(0);
   const markedUndo = useRef("");                          // the words a button gave a moment before its change arrives
+  const markedNote = useRef("");                          // what its notice says after them, once: Undo's own notice leaves it out
   const undoRef = useRef(null);
   const typedBoxRef = useRef(null);                         // the box being typed in: its typing is one Undo step until the cursor leaves it
   const isTypingOnRef = useRef(false);                      // a further letter of that box is on its way: it makes no Undo step
   const deleteSceneRef = useRef(null);
-  const toolContentRef = useRef(new Map());   // what each scene held in a tool it was changed away from, so changing back within the visit brings it again
+  const toolMemoryRef = useRef(makeToolMemory());   // what each scene held in a tool it was changed away from, so changing back within the visit brings it again
   const isPhone = Boolean(useMediaQuery(PHONE_QUERY, false, {getInitialValueInEffect: false}));
   const scene = project.scenes[selectedIndex];
 
@@ -156,7 +159,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
       const lost = /action/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
-      setNotice({label: lost ? `${label}. ${lost}` : label});
+      setNotice({label: [label, markedNote.current, lost].filter(Boolean).join(". ")});
     }
     markedUndo.current = "";
     setProject(next);
@@ -200,11 +203,12 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // click, so a change that never comes marks nothing later); Undo puts back the newest project kept, and saves it.
   // A mark made in a capture handler (typing) lasts until the next task: the change it marks arrives in the bubble
   // handler, and the browser runs queued microtasks between the two.
-  const markUndo = (label, {isUntilNextTask = false} = {}) => {
+  const markUndo = (label, {isUntilNextTask = false, note = ""} = {}) => {
     if (isTypingOnRef.current) {
       return;
     }
     markedUndo.current = label;
+    markedNote.current = note;
     if (isUntilNextTask) {
       setTimeout(() => { if (markedUndo.current === label) markedUndo.current = ""; }, 0);
     } else {
@@ -323,12 +327,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     }
   };
   const changeTool = (entry) => {
-    markUndo("Tool changed");
-    const changed = model.changeSceneTemplate(scene, entry, project.resolution, project, {keepsContent: !isExampleScene});
-    toolContentRef.current.set(`${scene.id}:${scene.template}`, {data: scene.data, animations: scene.animations});
-    const held = toolContentRef.current.get(`${scene.id}:${entry.name}`);
-    changeScene(held ? {...changed, ...held} : changed);
-    setAnimationIndex(0);
+    const changed = switchTool({scene, entry, resolution: project.resolution, project, isExample: isExampleScene, memory: toolMemoryRef.current});
+    markUndo(changed.label, {note: changed.note});
+    changeScene(changed.scene);
+    setAnimationIndex(findFamily(scene.template)?.tools.includes(entry.name) ? Math.min(animationIndex, changed.scene.animations.length - 1) : 0);
     setPickMode("");
     chooseComponent("tool");
   };
@@ -951,7 +953,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}
                         animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onEditPlace={requestShow} onChange={changeScene}
-                        onProjectChange={changeProject} onPickTool={() => setPickMode("change")}
+                        onProjectChange={changeProject} onPickTool={() => setPickMode("change")} onPickLook={changeTool}
                         onShowOnStage={showPictureOnStage} onAddDrawing={addDrawingScene} />
           </PickedItemContext.Provider>
           </PartBoundary>

@@ -1,15 +1,40 @@
-// Tools that do the same job. The picker shows each family as one card, with every tool of it as a style on that card;
-// the first one named is the card's picture.
+import {sayToolName} from "./project_model.js";
+
+// Tools that do the same job are one tool with looks: the picker shows each family as one card, with every tool of it as a look on that
+// card, and the form of a scene offers the looks of its tool. The first one named is the look a new scene starts with.
 export const TOOL_FAMILIES = [
   {name: "Compare", tools: ["versus", "face_off", "duel_rows", "lineup", "score_screen"]},
-  {name: "Conversation", tools: ["dialogue", "retro_dialogue", "hosts"]},
-  {name: "Section title", tools: ["chapter", "split_title"]},
-  {name: "Tree", tools: ["tree", "mind_map", "breakdown"]},
-  {name: "Steps", tools: ["process_path", "board_path", "cycle"]},
-  {name: "Computer memory", tools: ["pc_build", "hardware_stack", "laptop_xray"]},
-  {name: "Game", tools: ["arcade_machine", "game_cabinet"]},
-  {name: "Map", tools: ["map", "globe"]},
+  {name: "Conversation", tools: ["hosts", "dialogue", "retro_dialogue"]},
+  {name: "Title card", tools: ["chapter", "split_title", "kinetic_text"]},
+  {name: "Idea and its parts", tools: ["tree", "mind_map", "breakdown"]},
+  {name: "Boxes with arrows", tools: ["flowchart", "process_path", "state_machine"]},
+  {name: "Road with stops", tools: ["agenda", "board_path", "cycle"]},
+  {name: "What a computer holds", tools: ["hardware_stack", "pc_build", "laptop_xray"]},
+  {name: "Recording", tools: ["screen_recording", "arcade_machine", "game_cabinet"]},
+  {name: "Places", tools: ["map", "globe", "place_dive"]},
+  {name: "In memory", tools: ["memorial_photo", "memorial_fade"]},
+  {name: "Somebody's works", tools: ["lobby_wall", "video_shelf", "film_archive", "film_cans", "record_crate", "gold_disc_wall"]},
+  {name: "A life in pictures", tools: ["film_reel", "year_ruler", "tour_photos", "sketch_strip", "role_run"]},
+  {name: "Look here on a photo", tools: ["spotlight_photo", "brush_photo", "face_tour", "depth_photo"]},
+  {name: "Somebody's words", tools: ["transcript_quote", "clipping_photo"]},
+  {name: "Who is it", tools: ["set_take", "stage_bar"]},
+  {name: "Bar chart", tools: ["bar_panels", "racing_bars"]},
+  {name: "Flow of amounts", tools: ["sankey", "funnel"]},
+  {name: "Table", tools: ["results_table", "heat_map"]},
+  {name: "List", tools: ["data_structure", "linked_list"]},
 ];
+
+// Give me the family of a tool, or null when it stands alone.
+export function findFamily(toolName) {
+  return TOOL_FAMILIES.find((family) => family.tools.includes(toolName)) || null;
+}
+
+// Give me the catalogue's entries of the looks a scene with this tool can take, its own among them; none when there is no other.
+export function listLooks(entryList, toolName) {
+  const nameList = findFamily(toolName)?.tools ?? [];
+  const lookList = nameList.map((name) => entryList.find((entry) => entry.name === name)).filter(Boolean);
+  return lookList.length > 1 ? lookList : [];
+}
 
 // A tool that does several jobs by its `kind` box offers each as a card of its own: give me {title, entry} per kind its
 // example names (`example.by_kind`), the entry drawn with that kind's content and actions and naming a new scene by the
@@ -23,25 +48,37 @@ export function listKindEntries(entry) {
   });
 }
 
-// Give me the groups of the picker as cards: a card is one tool, or a family with every tool of it the groups hold. A
-// family stands where its first tool stands; `current` is the card's tool when it belongs to the family.
-export function listCards(groupList, current) {
-  const entryDict = Object.fromEntries(groupList.flatMap((group) => group.entries).map((entry) => [entry.name, entry]));
+// A tool that draws two different things (a room of things, or 1 in 3 dots) stands in the picker as a card for each: give me {title, hint, entry} per
+// card, first the tool's own (named by `example.card_name` where it has one), then its `example.other_cards`; none for any other tool.
+export function listCardEntries(entry) {
+  const {card_name: ownTitle, other_cards: otherList = [], ...example} = entry.example || {};
+  if (otherList.length === 0) {
+    return [];
+  }
+  const own = {title: ownTitle ?? sayToolName(entry.name), hint: entry.example.card_hint ?? entry.hint, entry: ownTitle ? {...entry, sceneName: ownTitle} : entry};
+  return [own, ...otherList.map(({title, hint, data, events}) => ({title, hint, entry: {...entry, sceneName: title, example: {...example, starts_with: undefined, data, events}}}))];
+}
+
+// Give me the groups of the picker as cards: a card is one tool, or a family with every look of it in `entryList` (the whole
+// catalogue), also where the group holds only some of them. A family stands where its first tool of the groups stands. Its picture is the look
+// `current` when that is the scene's tool, else the family's first look, or the one that stands first in a search's answer (`isSearch`).
+export function listCards(groupList, current, entryList, {isSearch = false} = {}) {
   const placedList = new Set();
   return groupList
     .map((group) => ({
       name: group.name,
       cards: group.entries.flatMap((entry) => {
-        const family = TOOL_FAMILIES.find((candidate) => candidate.tools.includes(entry.name));
-        const memberList = family ? family.tools.map((name) => entryDict[name]).filter(Boolean) : [];
-        if (memberList.length < 2) {
+        const lookList = listLooks(entryList, entry.name);
+        if (lookList.length === 0) {
           return [{entry, family: null, memberList: []}];
         }
+        const family = findFamily(entry.name);
         if (placedList.has(family.name)) {
           return [];
         }
         placedList.add(family.name);
-        return [{entry: memberList.find((member) => member.name === current) || memberList[0], family, memberList}];
+        const shown = isSearch ? entry : lookList.find((look) => look.name === current) || lookList[0];
+        return [{entry: shown, family, memberList: lookList}];
       }),
     }))
     .filter((group) => group.cards.length > 0);
