@@ -372,13 +372,14 @@ describe("the round 5 tool fixes", () => {
         await openTool(folder);
         const optionTexts = (event) => event.getByRole("combobox").locator("option").allInnerTexts();
         assert.deepEqual(await optionTexts(eventOf(3, 1)),
-                         ["show", "highlight", "done", "cross out", "compare", "swap", "set", "point", "count"], "an array's own, cross out in words");
+                         ["Show", "Light up", "Turn green for good", "Cross out", "Compare two cells", "Swap two cells", "Change a value", "Move an arrow", "Change the counter"],
+                         "an array's own, in words");
         const saved = waitForSave(page, (scene) => scene.data.kind === "stack");
         await details.getByLabel("Array, stack or queue", {exact: true}).selectOption("stack");
         const scene = await saved;
         assert.deepEqual(scene.animations.flatMap((animation) => animation.events.map((event) => event.action)), ["show", "count", "cross_out", "count", "done"],
                          "compare and point are gone");
-        assert.deepEqual(await optionTexts(eventOf(3, 1)), ["show", "highlight", "done", "cross out", "count", "push", "pop"]);
+        assert.deepEqual(await optionTexts(eventOf(3, 1)), ["Show", "Light up", "Turn green for good", "Cross out", "Change the counter", "Put on top (push)", "Take off the top (pop)"]);
         assert.equal(await eventOf(3, 1).getByRole("combobox").inputValue(), "cross_out", "the value stays the contract's name");
         await shot("stack-actions");
       });
