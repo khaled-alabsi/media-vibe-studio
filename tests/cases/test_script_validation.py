@@ -36,6 +36,24 @@ def test_a_script_whose_lines_take_each_other_up_passes():
                   refusal_list == [], str(refusal_list))
 
 
+def test_a_link_in_plain_arabic_matches_a_line_written_with_its_vowel_marks_defect():
+    # Defect: an Arabic line written with vowel marks (the spoken text) was cut into single letters at every mark, so the
+    # words a later line picks up, written plain, were never found in it and every link was refused. Fix: the vowel marks are
+    # left out of both before the words are compared.
+    project = copy.deepcopy(PROJECT)
+    project["scenes"][1]["animations"] = [{"words": "تَقَعُ فِي شَمَالِ غَرْبِ الْكَامِيرُونْ."}]
+    project["scenes"][2]["animations"][0] = {"words": "وَتَبْعُدُ عَنْهَا الْعَاصِمَةُ.",
+                                             "link": {"kind": "goes_on", "picksUp": "في شمال غرب الكاميرون"}}
+    project["scenes"][2]["animations"][1]["link"]["picksUp"] = "العاصمة"
+    project["scenes"][2]["animations"][1]["words"] = "ثُمَّ كَانَتِ الْعَاصِمَةُ بَعِيدَةْ."
+    refusal_list = studio_project_service.list_script_validation_refusals(project)
+    harness.check("plain Arabic words are found in the line written with vowel marks", refusal_list == [], str(refusal_list))
+    project["scenes"][2]["animations"][0]["link"]["picksUp"] = "في جنوب شرق الكاميرون"
+    harness.check("words the line before never said are still refused",
+                  len(studio_project_service.list_script_validation_refusals(project)) == 1,
+                  str(studio_project_service.list_script_validation_refusals(project)))
+
+
 def test_a_script_nobody_validated_is_refused_once_with_the_step_to_do_defect():
     # Defect: scripts of facts thrown one after another reached the voice in every who-is video, since nothing in the project
     # showed whether anybody had checked how the lines hold together.

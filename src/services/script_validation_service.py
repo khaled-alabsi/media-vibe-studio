@@ -4,14 +4,18 @@ spoken line takes up from the line before it. The step "validate-script" writes 
 from __future__ import annotations
 
 import re
+import unicodedata
 
 LINK_KINDS = ("cause", "question", "contrast", "goes_on")    # how one line leads to the next, the words of instructions/story_check.md
 
 
 def _spell_plain(text: str) -> str:
-    """Give me the words of `text` in small letters with one space between them, so case and punctuation do not matter."""
+    """Give me the words of `text` in small letters with one space between them, so case, punctuation and the marks on letters
+    (the vowel marks of an Arabic line, an accent) do not matter."""
 
-    return " ".join(re.findall(r"[^\W_]+", text.lower()))
+    unmarked = "".join(letter for letter in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(letter) != "Mn")
+
+    return " ".join(re.findall(r"[^\W_]+", unmarked))
 
 
 def _list_spoken_lines(scene: dict) -> list[tuple[int, dict]]:

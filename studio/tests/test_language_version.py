@@ -64,6 +64,25 @@ def test_a_spoken_animation_with_no_events_can_be_left_out_and_the_lines_then_ma
     assert len(CONTENT["scenes"][0]["animations"]) == 2, "the content it was made from keeps its animation"
 
 
+def test_the_thread_the_turns_and_the_links_of_the_script_are_set_on_the_project_scenes_and_spoken_lines():
+    validation = {"thread": "خيط القصة", "turns": {"s01-hook": "من اسم إلى بحيرة"},
+                  "links": {"s01-hook": [None, {"kind": "goes_on", "picksUp": "ليلة واحدة"}],
+                            "s08-closing": [{"kind": "cause", "picksUp": "ثم البحيرة"}]}}
+
+    made = _build(validation=validation)
+
+    assert made["thread"] == "خيط القصة"
+    assert made["scenes"][0]["turn"] == "من اسم إلى بحيرة" and "turn" not in made["scenes"][1]
+    assert [animation.get("link") for animation in made["scenes"][0]["animations"]] == [None, {"kind": "goes_on", "picksUp": "ليلة واحدة"}]
+    assert [animation.get("link") for animation in made["scenes"][1]["animations"]] == [None, {"kind": "cause", "picksUp": "ثم البحيرة"}], \
+        "the silent animation takes no link"
+
+
+def test_links_for_a_scene_with_another_number_of_spoken_lines_are_refused_by_name():
+    with pytest.raises(ValueError, match="scene s01-hook has 2 spoken animations and 1 links"):
+        _build(validation={"thread": "x", "turns": {}, "links": {"s01-hook": [None]}})
+
+
 def test_the_voice_speed_is_set_when_given_and_left_as_it_was_when_not():
     assert _build(voice_speed=1.1)["voiceSpeed"] == 1.1
     assert _build()["voiceSpeed"] == 1.0

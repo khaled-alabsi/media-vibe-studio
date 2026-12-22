@@ -25,6 +25,22 @@ def _remove_dropped_animations(scene: dict,
                            if not any(animation is dropped for dropped in dropped_list)]
 
 
+def _set_validation(scene: dict,
+                    spoken_animation_list: list[dict],
+                    validation: dict) -> None:
+    """Write into `scene`, in place, its turn and the link of each of its spoken animations, as `validation` gives them."""
+
+    if scene["id"] in validation.get("turns", {}):
+        scene["turn"] = validation["turns"][scene["id"]]
+    link_list = validation.get("links", {}).get(scene["id"], [])
+    if len(spoken_animation_list) != len(link_list):
+        raise ValueError(f"scene {scene['id']} has {len(spoken_animation_list)} spoken animations and "
+                         f"{len(link_list)} links were given")
+    for animation, link in zip(spoken_animation_list, link_list):
+        if link is not None:
+            animation["link"] = link
+
+
 def _translate_texts(node: object,
                      text_dict: dict[str, str]) -> None:
     """Replace in place every on-screen text of `node` that is exactly a key of `text_dict` with its value."""
@@ -48,14 +64,17 @@ def build_language_content(content: dict,
                            name: str,
                            subtitle_dict: dict[str, list[str]] | None = None,
                            drop_dict: dict[str, list[int]] | None = None,
-                           voice_speed: float | None = None) -> dict:
+                           voice_speed: float | None = None,
+                           validation: dict | None = None) -> dict:
     """Give me `content` as a project in `language`: the narrator `voice`, each spoken animation's words replaced in order by
     the lines of its scene (`line_dict`, by the scene's id), every on-screen text that is a key of `text_dict` replaced by its
     value, and the project's `name`. With `subtitle_dict` (the same shape as `line_dict`) each spoken animation also shows its
     own subtitle line while the voice speaks its words. With `drop_dict` (a scene's id and the places, counted from 0 among its
     spoken animations, of the ones left out, so a language that needs longer to say a story can leave out a sentence) those
     animations are removed before the lines are set, their events with them. A scene whose
-    number of spoken animations is not the number of its lines, or of its subtitle lines, is refused by name."""
+    number of spoken animations is not the number of its lines, or of its subtitle lines, is refused by name. With `validation`
+    (`thread`, `turns` by scene id, and `links` by scene id: one `{"kind", "picksUp"}` or None for each spoken animation) the
+    project carries what the script check asks for, written for the new words."""
 
     unknown_scene_list = sorted(set(line_dict) - {scene["id"] for scene in content["scenes"]})
     if unknown_scene_list:
@@ -84,5 +103,9 @@ def build_language_content(content: dict,
             for animation, subtitle in zip(spoken_animation_list, subtitle_list):
                 animation["subtitle"] = subtitle
         _translate_texts(node=scene.get("data", {}), text_dict=text_dict)
+        if validation is not None:
+            _set_validation(scene=scene, spoken_animation_list=spoken_animation_list, validation=validation)
+    if validation is not None:
+        made["thread"] = validation["thread"]
 
     return made

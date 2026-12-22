@@ -33,7 +33,9 @@ def main() -> int:
     parser.add_argument("--lines", required=True, help="a JSON file of the new words, by scene id")
     parser.add_argument("--texts", required=True, help="a JSON file of the on-screen texts and their translations")
     parser.add_argument("--subtitles", help="a JSON file of the subtitle lines, by scene id, when they differ from the spoken words")
-    parser.add_argument("--voice-speed", type=float, help="the narrator's speed, when the new language needs a faster one to fit")
+    parser.add_argument("--validation", help="a JSON file {thread, turns by scene id, links by scene id: one {kind, picksUp} or null "
+                                             "for each spoken sentence} that the script check asks for, written for the new words")
+    parser.add_argument("--voice-speed",type=float, help="the narrator's speed, when the new language needs a faster one to fit")
     parser.add_argument("--drop",help="a JSON file {scene id: [places, from 0, among its spoken animations]} of the sentences "
                                        "left out because the new language needs longer to say them, their events with them")
     parser.add_argument("--name", required=True, help="the new project's name")
@@ -44,6 +46,8 @@ def main() -> int:
                         "text_dict": text_dict, "name": arguments.name}
     if arguments.subtitles:
         language_version["subtitle_dict"] = json.loads(Path(arguments.subtitles).read_text(encoding="utf-8"))
+    if arguments.validation:
+        language_version["validation"] = json.loads(Path(arguments.validation).read_text(encoding="utf-8"))
     if arguments.voice_speed is not None:
         language_version["voice_speed"] = arguments.voice_speed
     if arguments.drop:
