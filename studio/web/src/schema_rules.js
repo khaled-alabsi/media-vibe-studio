@@ -699,6 +699,19 @@ export function isPairSchema(schema) {
     && schema.minItems === placeList.length && schema.maxItems === placeList.length;
 }
 
+// Give me a pair after the box at `index` changed to `next` (nothing when it was emptied), as {value, emptiedList}. `held` is the pair
+// before, `emptiedList` the places whose boxes the person emptied, `emptyValueList` what each place holds while its box is empty. The value
+// is nothing once every box is empty, so the pair is left out; a zero that was typed is no emptied box.
+export function changePairPlace({held, emptiedList, index, next, emptyValueList}) {
+  const before = Array.isArray(held) ? held : [];
+  const isEmptied = (place) => (place === index ? next === undefined
+    : before[place] === undefined || (emptiedList.includes(place) && before[place] === emptyValueList[place]));      // an undo filled the box again
+  const placeList = emptyValueList.map((_, place) => place);
+  const nowEmptied = placeList.filter(isEmptied);
+  const value = placeList.map((place) => (nowEmptied.includes(place) ? emptyValueList[place] : place === index ? next : before[place]));
+  return {value: nowEmptied.length === placeList.length ? undefined : value, emptiedList: nowEmptied};
+}
+
 // Give me the place of a list's item as the list's `distinct` key reads it (`{keys: ["column", "row"], unset: ["index", 0]}`): the
 // value of each key, or the value an unset key stands for ("index": the item's own place in the list). Nothing for an item that holds
 // none of the keys (a tile that stands on the line): it has no place of its own to share.

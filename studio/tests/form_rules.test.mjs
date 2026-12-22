@@ -36,6 +36,19 @@ test("the app screen shows a box only for the kinds and the device its contract 
   assert.equal(isUrlShown({}), true, "a record with no device yet is the first choice, a browser");
 });
 
+test("a pair whose two boxes are both emptied is left out, and a zero that was typed is kept defect", () => {
+  // Defect: a function plot's vertical axis, emptied to be "fitted to the curves" as its help says, was kept as 0 to 0, and the scene could not be drawn.
+  // Fix: a pair with every box emptied is no pair; one box emptied still holds its empty value, and a typed zero is no emptied box.
+  const change = (held, emptiedList, index, next) => rules.changePairPlace({held, emptiedList, index, next, emptyValueList: [0, 0]});
+  const once = change([-4, 4], [], 0, undefined);
+  assert.deepEqual(once, {value: [0, 4], emptiedList: [0]});
+  assert.deepEqual(change(once.value, once.emptiedList, 1, undefined), {value: undefined, emptiedList: [0, 1]});
+  assert.deepEqual(change([-4, 0], [], 1, undefined), {value: [-4, 0], emptiedList: [1]});
+  assert.deepEqual(change([0, 4], [], 1, undefined), {value: [0, 0], emptiedList: [1]}, "the 0 of the first box was typed: the pair stays");
+  assert.deepEqual(change(undefined, [0, 1], 0, 2), {value: [2, 0], emptiedList: [1]}, "a pair left out, then one box typed");
+  assert.deepEqual(change([-4, 4], [0, 1], 0, undefined), {value: [0, 4], emptiedList: [0]}, "after an undo the second box holds 4 again");
+});
+
 test("a JSON box shows a change made elsewhere, and keeps a text that is half typed defect", () => {
   // Defect: after a place of a screen recording was dragged on the picture, its JSON box still showed the old place.
   assert.equal(rules.isJsonTextOutdated('{"y": 0.18}', {y: 0.032}), true);

@@ -14,7 +14,7 @@ import {
   findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
 } from "./project_model.js";
 import {
-  applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces,fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
+  applyMatchingRules, changePairPlace, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces,fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
@@ -483,10 +483,17 @@ function TupleField({label, schema, value, onChange}) {
 
 // A pair whose places each have their own kind (`prefixItems`: a key as text or a number, then the bucket as a whole number): one row of
 // boxes, each named by its place's title and built from its own place's schema, so a number is a number and nothing swaps places.
-function PairField({label, schema, value, isStarred, onChange}) {
+// A pair the content may leave out (`isRequired` false) is left out once both its boxes are emptied.
+function PairField({label, schema, value, isRequired, isStarred, onChange}) {
+  const [emptiedList, setEmptiedList] = useState([]);
   const placeList = schema.prefixItems;
   const held = Array.isArray(value) ? value : [];
-  const changePlace = (index, next) => onChange(placeList.map((place, at) => (at === index ? (next === undefined ? buildEmptyValue(place) : next) : held[at] ?? buildEmptyValue(place))));
+  const changePlace = (index, next) => {
+    const emptyValueList = placeList.map(buildEmptyValue);
+    const changed = changePairPlace({held, emptiedList, index, next, emptyValueList});
+    setEmptiedList(changed.emptiedList);
+    onChange(changed.value ?? (isRequired ? emptyValueList : undefined));
+  };
   return (
     <fieldset className="field-tuple">
       <legend>{label}</legend>
@@ -1011,7 +1018,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
     return <ObjectField label={label} schema={schema} value={value} onChange={onChange} isTop={isTop} example={example} />;
   }
   if (schema.type === "array" && isPairSchema(schema)) {
-    return <PairField label={label} schema={schema} value={value} isStarred={isStarred} onChange={onChange} />;
+    return <PairField label={label} schema={schema} value={value} isRequired={isRequired} isStarred={isStarred} onChange={onChange} />;
   }
   if (schema.type === "array" && isRecord(schema.grid_of)) {
     return <GridField label={label} schema={schema} value={value} onChange={onChange} />;
