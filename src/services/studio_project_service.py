@@ -1138,7 +1138,7 @@ def list_step_file_refusals(project: dict,
     if workflow is None:                                      # a workflow that cannot be built: the style check says why
         return []
 
-    return step_file_service.list_refusals(workflow=workflow, project_dir=project_dir, is_voice_only=is_voice_only)
+    return step_file_service.list_refusals(workflow=workflow, project_dir=project_dir, project=project, is_voice_only=is_voice_only)
 
 
 def list_video_style_refusals(project: dict) -> list[str]:

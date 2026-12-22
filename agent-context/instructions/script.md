@@ -299,6 +299,11 @@ You have no tools. Everything you need is in the message.
   scenes". A name with no explanation ("Here are the workers.") or one that only says it is a part ("each worker does
   one job") leaves the viewer holding a word they cannot use. Explain it once; later animations use it as it is. A word
   everyone already knows ("file", "screen") needs no explanation.
+- **Say what happened to a person in the plainest words, and say why.** A death, an illness or an accident is told in the
+  words a listener says themselves ("died", "a heart attack"), with the reason your sources give, or with how it happened when
+  they give no reason. A word of medicine, a softer word or a mere circumstance leaves the listener asking what happened.
+  ❌ "The twins were stillborn at seven months." ✅ "The twins died in her womb, two months before they were due." ❌ "He passed
+  after a haemorrhage, at home." ✅ "He bled inside his brain and died at home."
 - **Tell a process from the top down.** When the outline's scenes explain a process (steps that happen in order), the
   scene that gives the overview says the whole process in one go, its steps in order, one short phrase each, and says
   that the next scenes take them one by one ("A video goes through four steps: plan, write, draw and put together.

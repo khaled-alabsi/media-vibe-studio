@@ -12,7 +12,8 @@ from services import studio_project_service
 PROJECT = {"concept": "who-is", "videoStyle": "quotation"}
 STEPS_BEFORE_THE_VOICE = ("quote-hunt", "select-quotation", "timeline-research", "rank-events", "research-enhancement", "write-story",
                           "script", "validate-script", "words-rule-check")
-STEPS_BEFORE_THE_DRAWING = ("scene-plan", "words-against-plan", "draw-sketches")
+SEARCHED_IN_VAIN = "Recording of the person: none, searched Wikimedia Commons and the Internet Archive for the name"
+STEPS_BEFORE_THE_DRAWING =("scene-plan", "words-against-plan", "draw-sketches")
 
 
 def _write_step_files(step_list: tuple[str, ...],
@@ -22,7 +23,7 @@ def _write_step_files(step_list: tuple[str, ...],
     project_dir = Path(tempfile.mkdtemp())
     (project_dir / "flow").mkdir()
     for step in step_list:
-        text = words_check if step == "words-rule-check" else "done"
+        text = {"words-rule-check": words_check, "research-enhancement": SEARCHED_IN_VAIN}.get(step, "done")
         (project_dir / "flow" / f"{step}.md").write_text(text, encoding="utf-8")
 
     return project_dir
@@ -71,10 +72,48 @@ def test_an_empty_file_is_a_skipped_step():
     harness.check("the empty file's step is named", len(refusal_list) == 1 and "rank-events" in refusal_list[0], str(refusal_list))
 
 
-def test_other_styles_and_the_page_ask_for_no_step_files():
+def test_every_style_of_the_concept_keeps_its_step_files():
+    for video_style in ("who-is-actor", "who-is-singer", "who-is-place", "who-is-politician"):
+        refusal_list = _list_refusals(Path(tempfile.mkdtemp()), project={**PROJECT, "videoStyle": video_style})
+        harness.check(f"a skipped step of a {video_style} video is refused", len(refusal_list) == 1 and "rank-events" in refusal_list[0],
+                      str(refusal_list))
+
+
+def test_a_new_version_of_a_finished_video_needs_no_step_files():
+    project_dir = _write_step_files(())
+    version_file = project_dir / "flow" / "version-of.md"
+    version_file.write_text("full/video-1.mp4\n", encoding="utf-8")
+    harness.check("a finished video that is not there frees nothing", len(_list_refusals(project_dir)) == 1)
+    (project_dir / "full").mkdir()
+    (project_dir / "full" / "video-1.mp4").write_bytes(b"video")
+    harness.check("a version of a video that is there passes", _list_refusals(project_dir) == [], str(_list_refusals(project_dir)))
+
+
+def test_a_quotation_video_plays_a_free_recording_of_its_person_defect():
+    # Defect: a quotation video held no sound and no film of the actor, and nobody had written down whether one was searched;
+    # the owner: when an audio or video clip of the person is available, it must be in the video.
+    # Fix: the research step's file names the recording found or where it was searched, and the build refuses a video without it.
+    project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
+    research_file = project_dir / "flow" / "research-enhancement.md"
+    research_file.write_text("Ten photos found.", encoding="utf-8")
+    harness.check("a search nobody wrote down is refused", any("Recording of the person" in line
+                                                                for line in _list_refusals(project_dir, is_voice_only=True)))
+    research_file.write_text("- Recording of the person: none", encoding="utf-8")
+    harness.check("\"none\" with no place searched is refused", any("not where" in line for line in _list_refusals(project_dir, is_voice_only=True)))
+    research_file.write_text("- Recording of the person: none, searched Commons and DVIDS for his name", encoding="utf-8")
+    harness.check("a search that found none passes", _list_refusals(project_dir, is_voice_only=True) == [])
+    research_file.write_text("Recording of the person: `media/2014-panel.mp4`, CC BY", encoding="utf-8")
+    refusal_list = _list_refusals(project_dir, is_voice_only=True)
+    harness.check("a recording left out of the video is refused by name", len(refusal_list) == 1 and "2014-panel.mp4" in refusal_list[0],
+                  str(refusal_list))
+    playing_project = {**PROJECT, "scenes": [{"data": {"src": "resource:2014-panel.mp4@3-9"}}]}
+    harness.check("a recording in a scene passes", _list_refusals(project_dir, is_voice_only=True, project=playing_project) == [])
+
+
+def test_other_concepts_and_the_page_ask_for_no_step_files():
     empty_dir = Path(tempfile.mkdtemp())
-    harness.check("a style that keeps none passes", _list_refusals(empty_dir, project={**PROJECT, "videoStyle": "who-is-actor"}) == [])
     harness.check("a project with no concept passes", _list_refusals(empty_dir, project={}) == [])
+    harness.check("a concept that keeps none passes", _list_refusals(empty_dir, project={"concept": "teaching"}) == [])
     parser = cli.build_parser()
     harness.check("the page's build says so", parser.parse_args(["build", "--project", "p.json", "--from-page"]).is_from_page is True)
     harness.check("an agent's build does not", parser.parse_args(["build", "--project", "p.json"]).is_from_page is False)

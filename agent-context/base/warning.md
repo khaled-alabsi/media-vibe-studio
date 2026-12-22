@@ -3,6 +3,15 @@
 Things that can potentially waste time and cause issues, but not inevitably and not always. Consider each one only
 when it is relevant to your work. The constitution's opening says what this file is; the feedback protocol adds to it.
 
+- A drawing ordered for a mood or a season (a window in winter for a death at Christmas) is the filler below in another dress:
+  it passed the picture critics, and the owner took it out of the finished video: "remove this generated Christmas image". Show
+  the person's own photo at such a sentence.
+- A limit the constitution sets for one tool is read as being about that tool alone: a rule that named the brush did not stop a
+  video that swept, blurred, to four photos in a row, and the owner had to say it again. Before the build, count each effect a
+  viewer notices over the whole video, whatever tool makes it.
+- A narrator with no mood set can still act: the voice reads feeling out of an exclamation mark and out of a sentence of one or
+  two words ("She was."). The owner had asked for no feeling before, and heard it again. Read the build's "sounds acted" notes.
+
 - A picture a model drew fills a gap and becomes the filler the owner refuses: a drawn figure in a hospital gown, used
   once for a plastic surgeon and once for a illness, brought the words "Where this shitty image about plastic surgery
   came from". A drawing is judged as a photo is: of the real thing of this person's story, named by the words, or it does
