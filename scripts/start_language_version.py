@@ -1,7 +1,7 @@
 """Make a sample project again in another language and print the new project's folder.
 
     .venv/bin/python scripts/start_language_version.py --sample who-is-place-lake-nyos --language ar \
-        --voice higgs:arabic-thaddeus --lines <lines.json> --texts <texts.json> [--subtitles <subtitles.json>] \
+        --voice higgs:arabic-thaddeus --lines <lines.json> --texts <texts.json> [--subtitles <subtitles.json>] [--drop <drop.json>] \
         --name "<the new project's name>"
 
 `lines.json` is `{"<scene id>": ["<the words of its first spoken animation>", ...], ...}`; a silent animation (a pause, a rise)
@@ -33,6 +33,8 @@ def main() -> int:
     parser.add_argument("--lines", required=True, help="a JSON file of the new words, by scene id")
     parser.add_argument("--texts", required=True, help="a JSON file of the on-screen texts and their translations")
     parser.add_argument("--subtitles", help="a JSON file of the subtitle lines, by scene id, when they differ from the spoken words")
+    parser.add_argument("--drop", help="a JSON file {scene id: [places, from 0, among its spoken animations]} of the sentences "
+                                       "left out because the new language needs longer to say them; one with an event is refused")
     parser.add_argument("--name", required=True, help="the new project's name")
     arguments = parser.parse_args()
     line_dict = json.loads(Path(arguments.lines).read_text(encoding="utf-8"))
@@ -41,6 +43,8 @@ def main() -> int:
                         "text_dict": text_dict, "name": arguments.name}
     if arguments.subtitles:
         language_version["subtitle_dict"] = json.loads(Path(arguments.subtitles).read_text(encoding="utf-8"))
+    if arguments.drop:
+        language_version["drop_dict"] = json.loads(Path(arguments.drop).read_text(encoding="utf-8"))
     project = sample_store.start_from_sample(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR,
                                              samples_dir=repo_paths.DEFAULT_SAMPLES_DIR, folder_name=arguments.sample,
                                              user_name=OWNER_NAME, language_version=language_version)

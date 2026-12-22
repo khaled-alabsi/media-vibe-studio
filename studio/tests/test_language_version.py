@@ -56,6 +56,19 @@ def test_subtitle_lines_with_another_number_than_the_lines_are_refused_by_name()
         _build(subtitle_dict={"s01-hook": ["ليلة واحدة"], "s08-closing": ["منذ تلك الليلة"]})
 
 
+def test_a_spoken_animation_with_no_events_can_be_left_out_and_the_lines_then_match_the_rest():
+    made = _build(drop_dict={"s01-hook": [1]}, line_dict={"s01-hook": ["ليلة واحدة."], "s08-closing": ["منذ تلك الليلة."]})
+
+    assert [animation["words"] for animation in made["scenes"][0]["animations"]] == ["ليلة واحدة."]
+    assert len(made["scenes"][1]["animations"]) == 2, "a scene with nothing left out keeps all its animations"
+    assert len(CONTENT["scenes"][0]["animations"]) == 2, "the content it was made from keeps its animation"
+
+
+def test_a_spoken_animation_with_events_cannot_be_left_out_by_name():
+    with pytest.raises(ValueError, match="animation 0 of scene s01-hook shows something"):
+        _build(drop_dict={"s01-hook": [0]}, line_dict={"s01-hook": ["ثم البحيرة."], "s08-closing": ["منذ تلك الليلة."]})
+
+
 def test_the_content_it_was_made_from_is_not_changed():
     _build()
 
