@@ -389,15 +389,16 @@ class NarrationSettings(_Overlayable):
     # Kokoro has no German and no Turkish. Turkish: Pocket TTS's bright female voice with an emotion per animation, which the
     # was chosen over Chatterbox and Piper's male voice. English: playbook.default.json sets
     # Chatterbox copying Kokoro's bf_emma as the default; these bare values are the Kokoro voice a machine without that file speaks in
-    engines: dict[str, str] = Field(default_factory=lambda: {"en": "kokoro", "de": "piper", "tr": "pocket"})
+    # Arabic: Higgs TTS 3 copying the Arabic reference recording (`mvs serve-higgs`), the owner's choice of 2026-12-22
+    engines: dict[str, str] = Field(default_factory=lambda: {"en": "kokoro", "de": "piper", "tr": "pocket", "ar": "higgs"})
     voices: dict[str, str] = Field(default_factory=lambda: {"en": "af_heart", "de": "de_DE-thorsten-medium",
-                                                            "tr": "female_1"})
+                                                            "tr": "female_1", "ar": "arabic-thaddeus"})
     # the voice a new technical term is said in, of the other sex than the narrator's: the owner heard the term in the
     # narrator's own voice and asked for "different voices for this terminology voice, not always the same female"
     # English men speak in Kokoro's Eric first: the owner's favourite male voice of the fast models ("set this voice as
     # my favourite male voice for quick model")
     term_voices: dict[str, str] = Field(default_factory=lambda: {"en": "am_eric", "de": "de_DE-kerstin-low",
-                                                                 "tr": "male_1"})
+                                                                 "tr": "male_1", "ar": "arabic-thaddeus"})
     # the voices a script's characters speak in, besides the narrator's, by language and kind; the owner asked for
     # "Multiple voices". A language with none of a kind gives that character the narrator's voice, with a console note
     character_voices: dict[str, dict[str, list[str]]] = Field(default_factory=lambda: {
@@ -453,7 +454,9 @@ class NarrationSettings(_Overlayable):
     # animations at 12.7) with the slowed lead-in and the pause before the term, which every video has now. German's two whole
     # videos: 17.7 (the city budget above) and 15.77 (a 45 s ask that came out 53.3 s at 17.5), whose middle, 16.7, is
     # the pace set.
-    chars_per_second: dict[str, float] = Field(default_factory=lambda: {"en": 15.5, "de": 16.7, "tr": 15.5})
+    # Arabic: 15.6, Higgs TTS 3 on the vowels text of the Lake Nyos lines, 2,990 characters in 191.2 s of speech (bench-lab
+    # `experiments/voice-models/records.jsonl`, 34 lines)
+    chars_per_second: dict[str, float] = Field(default_factory=lambda: {"en": 15.5, "de": 16.7, "tr": 15.5, "ar": 15.6})
 
 
 class OutputKindSettings(_Overlayable):

@@ -72,11 +72,15 @@ def _find_matched_pairs(script_word_list: list[str],
     return pair_list
 
 
+ARABIC_LETTER_FOLD = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه"})   # a speech reader writes one Arabic letter in several forms: the four alefs, the two yas and the two last letters of a word
+
+
 def build_folded_text(text: str) -> str:
     """Give me the text in one spelling to compare in: no capitals and no accents ("Fünf" and "funf" are one word), "ß" as
-    "ss", and the apostrophes of both kinds as one."""
+    "ss", the apostrophes of both kinds as one, and the Arabic letters that are written in several forms as one."""
 
     prepared = text.replace("İ", "i").replace("ı", "i").replace("ß", "ss").replace("’", "'").replace("‘", "'")
+    prepared = prepared.translate(ARABIC_LETTER_FOLD)
     decomposed = unicodedata.normalize("NFKD", prepared.casefold())
 
     return "".join(char for char in decomposed if not unicodedata.combining(char))

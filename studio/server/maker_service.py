@@ -43,7 +43,7 @@ import jsonschema
 import repo_paths
 from studio_errors import StudioHostError, StudioRequestError
 
-LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish"}   # the languages d2v has voices for
+LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish", "ar": "Arabic"}   # the languages d2v has voices for
 DEFAULT_VOICE = "bf_emma"                                 # d2v's English narrator, a British woman
 PRESENTER_CREDITS = repo_paths.PRESENTERS_DIR / "credits.json"   # each face's own Kokoro voice (`voice_id`)
 MEDIA_DIR_NAME = "media"                                  # a project's made voices, pictures and faces

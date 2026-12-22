@@ -39,7 +39,7 @@ const AVATAR_SHAPES = [["none", "None"], ["circle", "Circle"]];
 const AVATAR_CORNERS = [["top-right", "Top right"], ["top-left", "Top left"], ["bottom-right", "Bottom right"],
                         ["bottom-left", "Bottom left"]];
 const AVATAR_SIZES = [["small", "Small"], ["large", "Large"]];
-const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"]];   // the languages d2v has voices for
+const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"], ["ar", "Arabic"]];   // the languages d2v has voices for
 const PERSONALITY_HELP = "A personality gives every line the mood it is said in, and how strong each mood sounds, with any voice or speech "
   + "model. You write no mood tags: a mood you pick for one animation stays. Choose Custom to write the mood tags yourself, such as "
   + "[excited], or put them in with the buttons under the words.";

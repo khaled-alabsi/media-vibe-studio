@@ -16,7 +16,7 @@ from services import presenter_service
 from validators import outline_validator
 
 PHASE = "enumerate"                                           # the `context_map.json` key of the planner's instruction
-LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish"}   # how the language is named to the model
+LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish", "ar": "Arabic"}   # how the language is named to the model
 
 OUTLINE_HUMAN_MESSAGE = PromptTemplate.from_template("""\
 Plan this {product}.

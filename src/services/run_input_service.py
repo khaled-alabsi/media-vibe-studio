@@ -15,7 +15,7 @@ from utils import json_store_utils
 
 MAX_DOCUMENT_WORDS = 8000                                     # above this the planner gets headings and first sentences
 PARAGRAPH_BREAK = re.compile(r"\n\s*\n")                      # a blank line separates two paragraphs
-SUPPORTED_LANGUAGES = ("en", "de", "tr")                      # requirement 2.5: English first, others where a voice exists
+SUPPORTED_LANGUAGES = ("en", "de", "tr", "ar")                # requirement 2.5: English first, others where a voice exists
 LEAD_IN_KEY = "leadInSeconds"                                 # the silence before the first word a studio project's style sets
 
 

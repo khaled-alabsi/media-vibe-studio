@@ -21,7 +21,7 @@ import * as announcer from "./announcer_choices.js";
 const CUSTOM_SUMMARY = "No personality: you write the mood tags, such as [excited], in the animation's words, and the voice speaks each part in that mood.";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
-const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
+const LANGUAGE_LIST = ["en", "de", "tr", "ar"];                 // the languages d2v has voices for (SceneDetails.jsx)
 const OLD_SCREEN = "old_screen";
 const SCREEN_FILTER_LIST = ["", OLD_SCREEN, "off"];
 const AVATAR_SHAPE_LIST = ["none", "circle"];

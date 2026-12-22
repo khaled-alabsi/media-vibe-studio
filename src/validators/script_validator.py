@@ -64,6 +64,7 @@ LANGUAGE_WORDS = {
     "en": frozenset({"the", "and", "is", "of", "to", "a", "in", "it", "that", "with", "on", "are"}),
     "de": frozenset({"der", "die", "das", "und", "ist", "nicht", "ein", "eine", "mit", "auf", "zu", "wird"}),
     "tr": frozenset({"ve", "bir", "bu", "da", "de", "ile", "için", "çok", "olan", "gibi", "en", "daha"}),
+    "ar": frozenset({"في", "من", "على", "إلى", "هذا", "هذه", "التي", "الذي", "أن", "كان", "عن", "مع"}),
 }
 
 

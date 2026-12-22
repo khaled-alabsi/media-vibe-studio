@@ -18,8 +18,10 @@ from support import harness
 
 from services import higgs_speech_service
 from services import model_facts_service
+from services import run_input_service
 from services import tts_service
 from services import voice_catalogue_service
+from utils import spoken_word_match_utils
 
 
 def _serve_stand_in_higgs() -> tuple[ThreadingHTTPServer, list[dict]]:
@@ -82,6 +84,17 @@ def test_a_missing_higgs_server_is_said_with_the_command_that_starts_it():
     finally:
         del os.environ[higgs_speech_service.HIGGS_URL_ENV]
     harness.check("the refusal names serve-higgs", "serve-higgs" in message, message)
+
+
+def test_arabic_is_a_language_of_the_program_spoken_by_higgs_and_read_back_with_or_without_vowel_marks():
+    engine, voice = tts_service.find_voice("ar")
+    harness.check("an Arabic video is narrated by higgs in the Arabic voice", (engine, voice) == ("higgs", "arabic-thaddeus"),
+                  f"{engine}, {voice}")
+    harness.check("a run accepts the language ar", "ar" in run_input_service.SUPPORTED_LANGUAGES)
+    marked = spoken_word_match_utils.build_word_list(text="فِي لَيْلَةٍ وَاحِدَةٍ، قَتَلَ غَازُ بُحَيْرَةِ", language="ar")
+    plain = spoken_word_match_utils.build_word_list(text="في ليله واحده قتل غاز بحيره", language="ar")
+    harness.check("the words of a line are the same with its vowel marks and with the letters a speech reader writes",
+                  marked == plain and len(plain) == 6, f"{marked} against {plain}")
 
 
 def test_the_model_server_lists_higgs_with_its_licence_conditions_and_its_credit():

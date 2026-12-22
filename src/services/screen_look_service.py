@@ -30,6 +30,7 @@ SCREEN_WORDS_DICT = {
     "en": {"total": "TOTAL", "add_to_cart": "Add to cart", "chat": "Chat"},
     "de": {"total": "SUMME", "add_to_cart": "In den Warenkorb", "chat": "Chat"},
     "tr": {"total": "TOPLAM", "add_to_cart": "Sepete ekle", "chat": "Sohbet"},
+    "ar": {"total": "المجموع", "add_to_cart": "أضف إلى السلة", "chat": "محادثة"},
 }
 # a picture on a screen is one of the libraries' looks; an icon is an SVG Pillow cannot draw, and a screen in a screen
 # has no use
