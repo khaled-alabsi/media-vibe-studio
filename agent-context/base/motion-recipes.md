@@ -112,8 +112,8 @@ template for an action its entry lacks. A video with no motion (a still picture)
   - Face tour: `face_tour` visits each face of a group photo the words name, with one small name card at a time.
   - Memorial: `memorial_photo` turns the photo black and white into a framed portrait at the words of the person's
     death, with the name, the years and the place under it. Once in a video, only for the video's own person.
-  - Never a newspaper clipping laid on the photo (`clipping_photo` is kept from workers): a clipping over a photo is a
-    picture on a picture (constitution rule 4). When the voice quotes the press, the photo's caption card names the
+  - Never a newspaper clipping laid on the photo (`clipping_photo` is a person's choice, and an agent's build refuses it): a clipping over
+    a photo is a picture on a picture (constitution rule 4). When the voice quotes the press, the photo's caption card names the
     paper and the year, and the subtitles carry the words.
   - Depth pop: `depth_photo` cuts the person out of the photo, so the person stands forward while the background drifts
     back and blurs, when the voice names who the person is or what made them known.

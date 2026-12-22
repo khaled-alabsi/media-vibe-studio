@@ -115,7 +115,12 @@ FILM_STRIP_SETTING = "opening_film_strip"                     # a style's design
 FILM_STRIP_TOOL = "sketch_strip"                              # the tool that draws that strip
 ROLE_RUN_TOOLS = (FILM_STRIP_TOOL, "role_run")                # the tools that run a person's drawn roles past before their face: the strip, and the film-set look's own
 TOOLS_LEFT_OUT_SETTING = "tools_left_out"                     # a style's design setting: the tools no scene of its videos is made with
-GOODBYE_SETTING = "goodbye_line"                              # a style's design setting: false, the video ends on its story with no thanks and no goodbye
+WORKER_TOOL_ADVICE_DICT = {                                    # what an agent does instead of a tool only a person picks
+    "title": "say the title over the first scene's picture and take the card out",
+    "clipping_photo": "a clipping on a photo is a picture on a picture (constitution rule 4). Show the person's photo in a `year_ruler`, "
+                      "`footage_mix` or `spotlight_photo` scene, its caption the paper and the year, and let the subtitles carry the words",
+}
+GOODBYE_SETTING = "goodbye_line"                             # a style's design setting: false, the video ends on its story with no thanks and no goodbye
 GOODBYE_PHRASES = ("goodbye", "good bye", "thank you for watching", "thanks for watching", "see you next time",
                    "see you in the next")                     # how a line says goodbye, in small letters
 FILMS_FILL_SETTING = "films_fill_the_frame"                   # a style's design setting: a film played over the whole video has the video's shape
@@ -1161,6 +1166,15 @@ def list_step_file_refusals(project: dict,
         return []
 
     return step_file_service.list_refusals(workflow=workflow, project_dir=project_dir, project=project, is_voice_only=is_voice_only)
+
+
+def list_worker_tool_refusals(project: dict) -> list[str]:
+    """Give me every scene an agent made with a tool only a person picks (`render.worker_blocked_templates`), one sentence each."""
+
+    blocked_scene_list = [scene for scene in project.get("scenes") or [] if scene.get("template") in config.settings.render.worker_blocked_templates]
+
+    return [f"the scene {scene.get('id')!r} is made with `{scene['template']}`, a tool only a person picks: "
+            f"{WORKER_TOOL_ADVICE_DICT.get(scene['template'], 'make it with another tool')}" for scene in blocked_scene_list]
 
 
 def list_video_style_refusals(project: dict) -> list[str]:

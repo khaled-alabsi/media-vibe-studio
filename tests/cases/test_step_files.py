@@ -110,6 +110,19 @@ def test_a_quotation_video_plays_a_free_recording_of_its_person_defect():
     harness.check("a recording in a scene passes", _list_refusals(project_dir, is_voice_only=True, project=playing_project) == [])
 
 
+def test_an_agents_video_with_a_newspaper_clipping_is_refused_defect():
+    # Defect: five quotation videos went to the owner with a newspaper clipping laid on a photo, a picture on a picture; the planner
+    # was never offered that tool, but a project an agent wrote by hand was built with it.
+    # Fix: an agent's build names each scene made with a tool only a person picks. The page's build, a person's, asks nothing.
+    project = {**PROJECT, "scenes": [{"id": "s01-words", "template": "transcript_quote"}, {"id": "s05-critic", "template": "clipping_photo"}]}
+    refusal_list = studio_project_service.list_worker_tool_refusals(project)
+    harness.check("the clipping's scene is refused by name", len(refusal_list) == 1 and "s05-critic" in refusal_list[0]
+                  and "clipping_photo" in refusal_list[0], str(refusal_list))
+    harness.check("the refusal says what to use", "year_ruler" in "".join(refusal_list), str(refusal_list))
+    plain_project = {**PROJECT, "scenes": project["scenes"][:1]}
+    harness.check("a video without it passes", studio_project_service.list_worker_tool_refusals(plain_project) == [])
+
+
 def test_other_concepts_and_the_page_ask_for_no_step_files():
     empty_dir = Path(tempfile.mkdtemp())
     harness.check("a project with no concept passes", _list_refusals(empty_dir, project={}) == [])
