@@ -2,18 +2,35 @@
 
 from __future__ import annotations
 
+import math
 import re
 import textwrap
 
 LINE_CHARS = 42                                               # the usual subtitle line limit for readable captions
 CUE_CHARS = 2 * LINE_CHARS                                    # two lines per cue at most
-GERMAN_MONTHS = "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
+SHORT_PIECE_CHARS = 20                                        # a cue shorter than this passes before it is read
+JOINING_WORD_CHARS = 3                                        # "and", "the", "of", "der": a word this short belongs to the next one
+SENTENCE_ENDS =(".", "!", "?")
+GERMAN_MONTHS ="Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
 NOT_IN_GERMAN_DATE = rf"(?!(?<=\d\.)\s+(?:{GERMAN_MONTHS})\b)"  # "12. Dezember": that stop ends no sentence
 SPLIT_POINT = re.compile(rf"(?<=[.!?;:,]){NOT_IN_GERMAN_DATE}\s+")  # cues break after punctuation first
 
 
+def _find_even_cut(text: str) -> int:
+    """Give me the place to end the first piece of a text over the limit, so that all its pieces are about the same length."""
+
+    even_length = len(text) / math.ceil(len(text) / CUE_CHARS)
+    space_places = [place for place in range(1, CUE_CHARS + 1) if text[place] == " "]
+    if not space_places:
+        return CUE_CHARS
+    # "Romeo and | Juliet" reads badly: a piece ends on a word that joins nothing, which the small words of a language do
+    good_places = [place for place in space_places if len(text[:place].split()[-1]) > JOINING_WORD_CHARS]
+
+    return min(good_places or space_places, key=lambda place: abs(place - even_length))
+
+
 def _split_text(text: str) -> list[str]:
-    """Cut an animation's text into pieces of at most two subtitle lines, at punctuation where possible."""
+    """Cut an animation's text into pieces of at most two subtitle lines, at punctuation where possible, no piece a lone word."""
 
     pieces, current = [], ""
     for part in SPLIT_POINT.split(text.strip()):
@@ -21,11 +38,14 @@ def _split_text(text: str) -> list[str]:
         if len(candidate) <= CUE_CHARS:
             current = candidate
             continue
-        if current:
+        # a few words before or after a comma are gone before they are read: they are cut together with their neighbour
+        is_lone_rest = min(len(current), len(part)) < SHORT_PIECE_CHARS and not current.endswith(SENTENCE_ENDS)
+        if is_lone_rest:
+            part = candidate
+        elif current:
             pieces.append(current)
         while len(part) > CUE_CHARS:
-            cut = part.rfind(" ", 0, CUE_CHARS)
-            cut = cut if cut > 0 else CUE_CHARS
+            cut = _find_even_cut(text=part)
             pieces.append(part[:cut].strip())
             part = part[cut:].strip()
         current = part

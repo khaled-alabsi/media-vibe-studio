@@ -1,0 +1,50 @@
+"""A line too long for one subtitle is shown in parts a viewer has time to read: no part holds a lone leftover word."""
+
+from support import harness
+
+from utils import srt_utils
+
+AUDITION_LINE = "Another actor was trying out for Romeo and Juliet when Keanu interrupted the audition."
+
+
+def _split_line(text: str) -> list[str]:
+    cues = srt_utils.build_cues(animations=[{"text": text, "start": 0.0, "end": 6.0}], offset=0.0)
+
+    return [cue["text"] for cue in cues]
+
+
+def test_a_long_line_leaves_no_word_alone_on_the_screen_defect():
+    # Defect: a line two characters over the limit filled the first subtitle and showed "audition." alone for half a second.
+    # Fix: a line over the limit is cut into parts of about the same length, and no part ends on a small joining word.
+    pieces = _split_line(text=AUDITION_LINE)
+
+    harness.check("the line is shown in two parts of about the same length",
+                  len(pieces) == 2 and abs(len(pieces[0]) - len(pieces[1])) <= 12, str(pieces))
+    harness.check("the cut does not leave \"Romeo and\" at the end of the first part",
+                  pieces[0] == "Another actor was trying out for Romeo", str(pieces))
+
+
+def test_a_short_end_after_a_comma_is_not_shown_alone_defect():
+    # Defect: a last word after a comma ("..., too.") stood alone, since a comma was always taken as a good place to cut.
+    # Fix: a part shorter than a few words is joined with the part beside it, and the two are cut in the middle.
+    pieces = _split_line(text="The teacher asked the whole class to read the scene again from the very first page, too.")
+    opening_pieces = _split_line(text="Then, the teacher asked the whole class to read the scene again from the very first page.")
+
+    harness.check("the last part holds more than the word after the comma",
+                  len(pieces) == 2 and min(len(piece) for piece in pieces) >= 30, str(pieces))
+    harness.check("the first part holds more than the word before the comma",
+                  len(opening_pieces) == 2 and min(len(piece) for piece in opening_pieces) >= 30, str(opening_pieces))
+
+
+def test_a_short_sentence_of_its_own_stays_alone():
+    pieces = _split_line(text="He read the scene again from the first page to the last while the class was waiting. He left.")
+
+    harness.check("a short whole sentence keeps its own subtitle", pieces[-1] == "He left.", str(pieces))
+
+
+def test_every_part_fits_two_lines_and_no_word_is_lost():
+    long_line = " ".join([AUDITION_LINE.rstrip(".")] * 4) + "."
+    pieces = _split_line(text=long_line)
+
+    harness.check("every part fits the limit", all(len(piece) <= srt_utils.CUE_CHARS for piece in pieces), str(pieces))
+    harness.check("the parts together are the whole line", " ".join(pieces) == long_line, str(pieces))
