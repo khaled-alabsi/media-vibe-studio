@@ -265,6 +265,13 @@ how you build a fact into the story.
   the subject's own words when the note holds them. Only then does the next event come. ❌ "But Ava was stillborn on Christmas
   Eve that year. The grief was too much for the couple, and they broke up." while the note holds his own answer on being a
   father ("I miss it."). The owner: "What with then doughter eva? Its broken script".
+- Say a death in words every listener understands the first time, and say why the person died, as far as the note holds it.
+  Say "died", never a medical or a softer word that leaves the listener asking what happened (`script.md`, "Say what every
+  unfamiliar word does"). When no source gives the reason, say what is known of how it happened, and never a circumstance that
+  sounds like a reason and is none. ❌ "But Ava was stillborn at eight months, on Christmas Eve." (eight months is no reason to
+  die, and "stillborn" is not understood) ✅ "But Ava died in her mother's womb, about a month before she was due."
+  The owner: "I don't understand that his daughter died. Why? ... born in eight months, it's not a reason that it must die.
+  So just say it died ... just say the reason, that people understand."
 - Lead over a change of scene with two sentences: the last one ends on a thing that is still open, and the first one of the
   next scene names that thing. ❌ "He never sent the letter. In nineteen eighty he moved to Rome." ✅ "He never sent the
   letter. It was still in his coat when he moved to Rome in nineteen eighty."
@@ -300,7 +307,19 @@ do you tell me this now?" or could stop watching.
   that very thing?
 - For every scene: what does it turn for the subject, from what to what? A scene that ends where it began only informs.
 - For every fact: what is its job? It is in the way, it is a reason, it can be lost, or it came of something.
-- Do two sentences in a row begin with a year or a time?
+- For every sentence, with its line of the research note open beside it: does it say more than that line says? Look at each word
+  that says how much, how often, how sure or who ("always", "everyone", "refused", "the first", "because", "nobody"), and take the
+  weaker word the source holds.
+- For every sentence that gives somebody's words or thoughts: does it, or the sentence before it, say when they were said and to
+  whom? For every "he", "she", "they", "it", "this" and "that": which person or thing does a listener take it for, and is it the
+  right one?
+- For every death: do the words say plainly that the person died, and why ("Script technique")?
+
+Then run `mvs check-script <the script file>`. It counts what a program can count: the thread, turn and open lines, a source for
+every line, link words that do not stand in the line before, sentences over 15 words, two lines in a row that open on a time, and
+the length. Mend until it names nothing. **Why:** 13 rounds of the words rule check on two scripts found 67 broken rules, and 41 were
+of four kinds: a claim stronger than its source (17), what a program can count (11), reported words with no word on when they
+were said (7) and a pointing word with nothing to point at (6). Each round cost a fresh checker's whole reading.
 
 **3. Mend every fault**, with the smallest change that works, in this order: turn the sentence round, so it opens on what the
 one before ended on; write the real link in the words, from the research note; put the fact inside what somebody does in the
@@ -473,6 +492,10 @@ you found: the scene, the old words, what was wrong, the new words.
   eighty" as a new close portrait of the singer comes in and the light closes on her face. ✅ The same words over the
   stage photo already shown, with no face marked. The owner: "Here dead mother look exactly like her, or you used wrong
   image".
+- A photo in which another person stands beside the subject is not shown at words that name somebody else: a viewer takes the
+  stranger for the one named. Cut the photo to the subject, or take another.
+- A caption, a name or a year never stands over lettering in the photo (a poster, a sponsor's wall, a shop sign): put it in
+  another place, or cut the lettering out of the photo.
 - Look at every picture you plan, whole, at the size the video shows it, and write beside it what a viewer sees in it
   and why it belongs to this person's story. A picture that could stand for any such thing, of anyone (an empty bed in
   any hospital, empty seats in any theatre, a street with nobody in it), is not a picture of this story: plan a drawing
@@ -556,6 +579,16 @@ you found: the scene, the old words, what was wrong, the new words.
 - Every line's mood is `neutral`, which asks the voice for no mood at all; `calm` is a mood too. **Why:** the owner,
   of a draft spoken calm over piano music: "Why the sound has some emotional effect? ... Didn't I tell you don't add
   any?" That was about the voice's mood, not the music.
+- The narrator reads a quoted outburst as plainly as every other line, the person's own "Damn it!" included. The voice acts an
+  exclamation mark even with no mood set, so the program sends a neutral line to the voice with full stops in its place; the
+  subtitles keep the mark. The owner: "The voice should be without mood, without feeling. The speaker wouldn't say damn it,
+  there was a sudden feeling in the voice."
+- After the voice is made, read the build's notes and settle each one before anything is drawn:
+  - "sounds acted": the line stands far above the narrator's usual pitch. Listen to it. Very short lines ("She was.") and
+    outbursts are the usual ones: join a short line to its neighbour, or word it anew, and have it spoken again.
+  - A line heard as other words: listen, then word it anew. Never put "too", "to" or "for" right after a name: "Keanu too
+    ethnic" is heard as "Keanu the second".
+  - "nothing new on screen": the scene plan gets a picture or a move in that stretch.
 - Every video of this concept has background music that fits the person, made new for it: in the spirit of the
   person's best-known work (for an actor, the feel of his best-known films or stage work), never a copy of that work's
   music, so it carries no copyright problem. The owner: "We need also some background's music. Something fit to his
@@ -814,10 +847,15 @@ you found: the scene, the old words, what was wrong, the new words.
   scene's first and last sentence. It refuses as `major` a story of someone saving or helping others that does not say
   who was in danger, from whom, what the person did and what came of it, and a death the script leaves after one sentence:
   it looks in the note for what the death did to the subject and for the subject's own words on it, and names them in the fix.
+  It refuses as `major` a death told in a word a listener may not know, or in a softer word, or with a circumstance in the place
+  of the reason: it says in its own words what a listener who hears the line once believes happened, and why.
 - It tests the script validation's answers, never trusts them: it covers each line's `link`, reads the line and the one before
   it, and says for itself how the second follows. It refuses as `major` a link that holds only in the `link` field and not in
   the words a listener hears, a link the research note does not hold, a fact with no job in the story, a thread the spoken words
   do not begin and do not come back to near the end, and a script with no `script-validation.md`.
+- A line whose words change after the check found 0 broken goes back to the same checker, with the line before and the line
+  after it, before its voice is made. The checker reads those three as part of the whole and writes the new count of broken
+  rules at the end of its file. A line changed for the voice alone (heard wrongly, sounding acted) is a changed line too.
 - When a script goes to a second round of this check, give the new critic the decisions the earlier rounds settled, each
   with the rule that settled it ("the closing line names the song by its title, since the letter before it already said
   nobody would play it: rule 35"), and tell it not to reopen them. A fix that puts back words an earlier round took out
@@ -857,6 +895,12 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a sentence that names another person (a mother, a father, a partner) while the screen lights,
   marks or zooms the subject's face, or brings in a new portrait of the subject: read every sentence with a family word
   or another person's name beside its stills, and ask whose face a viewer would take it for.
+- Refuse as `major` a photo with a stranger beside the subject at words that name somebody else, and a caption over lettering in
+  the photo.
+- Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
+  stills of the whole video.
+- Refuse as `major` a line spoken with a feeling the lines round it do not have. Read the build's "sounds acted" notes, and listen
+  to each line named, to every quoted outburst and to the line before and after it.
 - Refuse as `major` a face cut by the edge of any picture's frame, a small window inside a scene too (constitution rule
   12): look at every window's stills across its whole move, not only the main picture. The owner, of a singer's face
   slid half out of the opening's stage window: "Faces are moved in this video out of the box".

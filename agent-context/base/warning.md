@@ -3,6 +3,10 @@
 Things that can potentially waste time and cause issues, but not inevitably and not always. Consider each one only
 when it is relevant to your work. The constitution's opening says what this file is; the feedback protocol adds to it.
 
+- A drawing for a mood or a season (a Christmas window for a death at Christmas) passes the picture critics and is still the
+  filler below. The owner: "remove this generated Christmas image". Show a real photo.
+- A rule that names one tool (the brush) does not make you count another tool's effect (four blurred sweeps in a row). Before
+  the build, count each effect over the whole video.
 - A picture a model drew fills a gap and becomes the filler the owner refuses: a drawn figure in a hospital gown, used
   once for a plastic surgeon and once for a illness, brought the words "Where this shitty image about plastic surgery
   came from". A drawing is judged as a photo is: of the real thing of this person's story, named by the words, or it does

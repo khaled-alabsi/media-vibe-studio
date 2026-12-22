@@ -147,6 +147,10 @@ tickets").
   `unclear_step`, `major` when later animations rely on it: "Here are the workers. Each worker does one job." names the word
   and never says what a worker does. The `fix` gives the explanation in a few words with one example ("a worker is one
   step of the program with one job, like the planner, who chooses the scenes").
+- **Say back each death, illness and accident as a listener understood it.** Write in your own words what happened to the
+  person and why, from one hearing of the sentence. When you cannot, because of a word of medicine ("stillborn", "a
+  haemorrhage"), a softer word ("passed") or a circumstance in the place of a reason ("at seven months"), it is an
+  `unclear_step` and `major`, and the `fix` says it with "died" and the reason the sources give, or how it happened.
 - **Check every animation against the script's "Words you never write".** An animation that says "these" or "this" for a thing
   its cue does not show, uses a term of the lesson before the animation that explains it, promises with a teaser that means
   nothing yet ("the arrows disappear but the rule stays"), or asks about an everyday case whose numbers it never gives

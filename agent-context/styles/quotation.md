@@ -29,8 +29,13 @@ Every video of this style:
 - Tells the story behind the words as one story with a thread, then goes deeper into the person the words open. The
   owner: "The whole thing should sound like a story and not like throwing fact or reading some boring document. We want
   interesting things only, deep things."
-- Is told by one narrator voice over photos; no host on screen. The person's own recordings may play between the
-  narrator's lines.
+- Is told by one narrator voice over photos; no host on screen.
+- Holds a film or a sound of the person whenever one exists that may legally be used: their own voice in place of a narrator's
+  line, or a film clip of them filling the frame. The build refuses a video that leaves a found one out, and one whose search
+  nobody wrote down. The owner: "The quotation style ... must: if available, is there an audio or video clip, they should be
+  embedded."
+- Has one plain voice from the first word to the last: the narrator acts no feeling, in the person's quoted words neither.
+- Shows the wind effect (the blurred sweep to the next photo) at most once, best never.
 - Is a tall YouTube Short of about 170 seconds, never 180 or more, in English.
 - Says the quotation once, at the start. The end says in one or two sentences that this is why the person said it, then
   shows the words once more as a very short still card on the opening's photo, with no voice and no animation, then asks
@@ -199,6 +204,19 @@ outside the card; when the sentence is only what happened, take the sentence the
 - Research the life around the words of the chosen quotation: the events that led to them, the moment itself, what came of
   it, and the parts of the life that show the character the words open. The rest of the life gets one line each.
 
+## Research enhancement
+
+- Search a film and a sound of the person that may be used with credit, before you search any other missing picture: Wikimedia
+  Commons (`"<name>" filetype:video` and `filetype:audio`), the Internet Archive, DVIDS and other public archives, YouTube and
+  Vimeo with the Creative Commons filter, and the channels of the festivals, stations and charities that filmed them.
+- Check who made it before you take it. A free licence on a page counts only when the uploader filmed it: a channel that uploads
+  other stations' interviews, or a fan's cut of films, cannot give a licence away. Read the description and the channel's other
+  videos, look for another station's logo in the picture, and write what you found.
+- Watch and hear the whole recording. Prefer the person speaking, on something the story tells; a clip with no words of theirs
+  is shown as moving picture at a sentence it fits.
+- Write one line into this step's file: `Recording of the person: media/<file>`, or
+  `Recording of the person: none, searched <each place with the words you typed>`. The build reads it.
+
 ## Event ranking
 
 - Score each event by what it adds to the chosen quotation: why the words were said, what they cost, what came of them. An
@@ -224,6 +242,7 @@ outside the card; when the sentence is only what happened, take the sentence the
 - Beside each scene's year and place, list the events of the notes it tells, by their ids.
 - A scene whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a missing picture
   the moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
+- Give the recording the research found its place: the scene whose event it shows or speaks of, with the seconds you take.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
 - No agenda and no year line: the video tells one story, not a life in time order.
 - The opening's `opening_image` is the portrait of "The parts of the video".
@@ -320,6 +339,9 @@ outside the card; when the sentence is only what happened, take the sentence the
   stills of the words' scene, and check that the card writes the person's words large, that each word comes in as it
   is spoken, that no subtitle repeats them under the card, and that nothing on the card names a source, a year or a
   place before the voice says it.
+- Refuse as `major` a video with no film and no sound of the person when `flow/research-enhancement.md` names one, or names fewer
+  places searched than "Research enhancement" lists.
+- Refuse as `major` a blurred sweep to the next photo that is seen more than once, and a quoted outburst the narrator acts.
 - Refuse as `major` a video whose last scene, the one that asks the question, is not a `depth_photo` scene: read the
   last scene's tool in the project, and look at its stills for the background blurring and darkening while the person
   comes forward. The owner: "I want the depth photo to be always used at the last scene."

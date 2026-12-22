@@ -20,7 +20,9 @@ from services import phase_file_service
 from services import presenter_service
 from services import run_input_service
 from services import tts_service
+from services import unchanged_picture_service
 from services import voice_line_check_service
+from services import voice_pitch_service
 from steps import mood_director_service
 from steps import validation_service
 from utils import json_store_utils
@@ -131,6 +133,11 @@ def narrate_node(state: RunState,
         ctx.log.warning(failed_line)
     for unfinished_line in voice_line_check_service.find_unfinished_lines(timing):
         ctx.log.warning(unfinished_line)
+    if is_voiced:
+        for feeling_line in voice_pitch_service.find_feeling_lines(timing=timing, output_root=ctx.paths.output_root):
+            ctx.log.warning(feeling_line)
+    for unchanged_line in unchanged_picture_service.find_unchanged_stretches(timing=timing, output_root=ctx.paths.output_root):
+        ctx.log.warning(unchanged_line)
 
     # STEP 4: judge the file, and say once when the animations miss the asked length; an image asks for none
     asked = float(run_input["durationSeconds"])

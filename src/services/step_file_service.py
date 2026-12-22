@@ -3,6 +3,7 @@ folder `flow` beside the project, and the words check's file ends on no broken r
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -16,6 +17,11 @@ VOICE_STEP = "narrate"                                        # the step that ma
 DRAWING_STEP = "work"                                         # the step that draws the scenes
 WORDS_CHECK_STEP = "words-rule-check"                         # the step whose file must end on 0 broken rules
 BROKEN_COUNT_PATTERN = re.compile(r"rules broken:\s*(\d+)", re.IGNORECASE)
+VERSION_FILE = "version-of.md"                                # names the finished video this project is a new version of
+RECORDING_SETTING = "person_recording_played"                 # a level's design setting: a free recording of the person is in the video when one exists
+MEDIA_STEP = "research-enhancement"                           # the step whose file says which recording was found, or where it was searched
+RECORDING_PATTERN = re.compile(r"^[-*\s]*recording of the person:\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)
+NO_RECORDING_PATTERN = re.compile(r"none\W+searched\s+\S+\s+\S+", re.IGNORECASE)
 
 
 def _list_needed_steps(workflow: CompiledWorkflowSpec,
@@ -45,13 +51,49 @@ def _find_words_check_refusal(check_text: str,
     return ""
 
 
+def _find_recording_refusal(research_text: str,
+                            shown_name: str,
+                            project: dict) -> str:
+    """Give me why the video does not keep its rule on a real recording of its person, in one sentence: nobody wrote down the
+    search, a search that found nothing does not say where it looked, or the recording found is not in the project. Empty when
+    it is kept."""
+
+    line_list = RECORDING_PATTERN.findall(research_text)
+    if not line_list:
+        return (f"{shown_name} has no line \"Recording of the person: <file>\": search a film or a sound of the person whose licence "
+                f"allows reuse, and write the file, or \"Recording of the person: none, searched <the places and the words>\"")
+    found = line_list[-1].strip()
+    if found.lower().startswith("none"):
+        return "" if NO_RECORDING_PATTERN.match(found) else (f"{shown_name} says no recording of the person was found, and not where it "
+                                                             "was searched: write \"none, searched <the places and the words>\"")
+    file_name = found.strip("`").split()[0].strip("`,;").rsplit("/", maxsplit=1)[-1]
+    if file_name not in json.dumps(project, ensure_ascii=False):
+        return (f"the recording of the person {file_name!r} ({shown_name}) is not in the video: play its picture in a scene, or its "
+                "sound in place of a narrator's line (`recording`)")
+
+    return ""
+
+
+def _is_version_of_finished_video(project_dir: Path) -> bool:
+    """Tell me whether this project is a new version of a video that was finished before: `flow/version-of.md` names its file."""
+
+    version_file = project_dir / STEP_FILES_DIR / VERSION_FILE
+    if not version_file.is_file():
+        return False
+    finished_name = version_file.read_text(encoding="utf-8").strip().splitlines()[:1]
+
+    return bool(finished_name) and (project_dir / finished_name[0].strip()).is_file()
+
+
 def list_refusals(workflow: CompiledWorkflowSpec,
                   project_dir: Path,
+                  project: dict,
                   is_voice_only: bool) -> list[str]:
-    """Give me every step of the workflow that was skipped before this build, in one sentence, and why the words check does not
-    let the voice be made; nothing when the workflow keeps no step files."""
+    """Give me every step of the workflow that was skipped before this build, in one sentence, why the words check does not let the
+    voice be made, and why a recording of the person is missing; nothing when the workflow keeps no step files or the project is a
+    version of a finished video."""
 
-    if not workflow.design.get(STEP_FILES_SETTING):
+    if not workflow.design.get(STEP_FILES_SETTING) or _is_version_of_finished_video(project_dir):
         return []
     text_dict = {}
     for step_id in _list_needed_steps(workflow=workflow, is_voice_only=is_voice_only):
@@ -62,7 +104,13 @@ def list_refusals(workflow: CompiledWorkflowSpec,
     if skipped_list:
         refusal_list.append(f"these steps left no file in `{STEP_FILES_DIR}/` beside the project: {', '.join(skipped_list)}. Do each "
                             f"one (`mvs workflow` prints its text) and write what it made into `{STEP_FILES_DIR}/<step>"
-                            f"{STEP_FILE_SUFFIX}`")
+                            f"{STEP_FILE_SUFFIX}`. A new version of a finished video needs none: name that video's file, "
+                            f"seen from the project's folder, in `{STEP_FILES_DIR}/{VERSION_FILE}`")
+    if workflow.design.get(RECORDING_SETTING) and text_dict.get(MEDIA_STEP):
+        recording_refusal = _find_recording_refusal(research_text=text_dict[MEDIA_STEP],
+                                                    shown_name=f"{STEP_FILES_DIR}/{MEDIA_STEP}{STEP_FILE_SUFFIX}",
+                                                    project=project)
+        refusal_list += [recording_refusal] if recording_refusal else []
     if text_dict.get(WORDS_CHECK_STEP):
         words_refusal = _find_words_check_refusal(check_text=text_dict[WORDS_CHECK_STEP],
                                                   shown_name=f"{STEP_FILES_DIR}/{WORDS_CHECK_STEP}{STEP_FILE_SUFFIX}")
