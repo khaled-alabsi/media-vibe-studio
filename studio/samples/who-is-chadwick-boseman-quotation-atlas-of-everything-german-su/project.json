@@ -1,0 +1,801 @@
+{
+ "name": "Chadwick Boseman: you never want to make someone feel they owe you (quotation, Atlas of Everything, German subtitles)",
+ "thread": "Boseman wanted to thank the man who paid for his studies and ask him for nothing more, so he waited twenty years to say it in person, and the words he spoke are the reason.",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "chadwick-boseman-noble-strings",
+ "pictures": [
+  {
+   "file": "2016-07-23-sdcc-boseman-skidmore-28017825484-cropped.jpg",
+   "credit": "Chadwick Boseman at the Marvel panel, San Diego Comic-Con, 23 July 2016, by Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Chadwick_Boseman_(28017825484)_(cropped).jpg"
+  },
+  {
+   "file": "2014-09-deauville-boseman-portrait-georges-biard-4x.png",
+   "credit": "Chadwick Boseman, Deauville American Film Festival, September 2014, by Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Chadwick_Boseman_Deauville_2014.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2017-07-22-sdcc-boseman-skidmore-35411712094-cropped-2.jpg",
+   "credit": "Chadwick Boseman, San Diego Comic-Con, 22 July 2017, by Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Chadwick_Boseman_(35411712094).jpg"
+  },
+  {
+   "file": "howard-university-founders-library-tall-4x.jpg",
+   "credit": "Founders Library, Howard University, 2006, by D Monack, public domain, https://commons.wikimedia.org/wiki/File:Founders_Library,_Howard_University.jpg; cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1998-phylicia-rashad.jpg",
+   "credit": "Phylicia Rashad, 1997, by Kingkongphoto and www.celebrity-photos.com, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Phylicia_Rashad_1998.jpg"
+  },
+  {
+   "file": "1999-12-03-white-house-denzel-washington-tall.jpg",
+   "credit": "Denzel Washington at the White House, 3 December 1999, by William Vasta, White House Photo Office, public domain, https://commons.wikimedia.org/wiki/File:42-WHPO-P78052-26A.jpg; cut"
+  },
+  {
+   "file": "2017-07-22-sdcc-boseman-skidmore-36245604005-cropped-2.jpg",
+   "credit": "Chadwick Boseman at San Diego Comic-Con, 22 July 2017, by Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Chadwick_Boseman_(36245604005)_cropped_2.jpg"
+  },
+  {
+   "file": "2014-09-12-deauville-get-on-up-veronese-4x.png",
+   "credit": "Mick Jagger, Brian Grazer, Chadwick Boseman and Tate Taylor at the Get on Up photocall, Deauville, 12 September 2014, by Isabelle Veronese, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Get_on_Up_(15285760432).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2020-08-29-boseman-njart-wide-paper.jpg",
+   "credit": "Chadwick Boseman, ink drawing, 29 August 2020, by Nayan j Nath, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chadwick_Boseman_njart.jpg; its white paper made larger"
+  },
+  {
+   "file": "2016-02-24-sachyn-mital-portrait-tall-4x.png",
+   "credit": "Chadwick Boseman, 24 February 2016, by Sachyn Mital, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Chadwick_Boseman_by_Sachyn_Mital.jpg; cut and enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2013-04-02-white-house-obama-greets-boseman-4x.png",
+   "credit": "President Barack Obama and Chadwick Boseman at the White House, 2 April 2013, by Lawrence Jackson, official White House photo, public domain, https://commons.wikimedia.org/wiki/File:P040213LJ-0289.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2013-04-02-white-house-obama-greets-boseman-4x-cutout.png",
+   "credit": "President Barack Obama and Chadwick Boseman at the White House, 2 April 2013, by Lawrence Jackson, official White House photo, public domain, https://commons.wikimedia.org/wiki/File:P040213LJ-0289.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0, and cut out"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "turn": "from a rule about owing that nobody has explained to the question of who gave what to whom",
+   "title": "The words",
+   "context": "The video's first seconds: his own words over his photo, before anything is said about them.",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2016-07-23-sdcc-boseman-skidmore-28017825484-cropped.jpg",
+    "face": {
+     "x": 0.363,
+     "y": 0.092,
+     "w": 0.277,
+     "h": 0.254
+    },
+    "words": "You never want to make someone feel like they owe you something else. They've already given you whatever it is they were supposed to give you."
+   },
+   "animations": [
+    {
+     "words": "\"You never want to make someone feel like they owe you something else.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "\"They've already given you whatever it is they were supposed to give you.\"",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "owe you something else"
+     },
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-who",
+   "turn": "from words with no speaker to Boseman, a man who owed a thanks he waited years to give",
+   "title": "Who said it, and when",
+   "context": "The words were just heard; now who said them, when and where, who they were about, and a bridge to the story.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "then",
+      "kind": "photo",
+      "src": "resource:2017-07-22-sdcc-boseman-skidmore-35411712094-cropped-2.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "face",
+        "x": 0.285,
+        "y": 0.035,
+        "w": 0.39,
+        "h": 0.33
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Chadwick Boseman"
+     },
+     {
+      "id": "said",
+      "text": "Rolling Stone, 2018",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Chadwick Boseman, the star of Black Panther, said these words in twenty eighteen.",
+     "subtitle": "Chadwick Boseman, der Star von Black Panther, sagte diese Worte 2018.",
+     "link": {
+      "kind": "question",
+      "picksUp": "whatever it is they were supposed to give you"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "then"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "He told them to Rolling Stone in a West Hollywood bar.",
+     "subtitle": "Er sagte sie dem Rolling Stone in einer Bar in West Hollywood.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "said these words in twenty eighteen"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "text",
+       "targets": [
+        "said"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "The man he meant had paid for his studies in nineteen ninety-eight.",
+     "subtitle": "Der Mann, den er meinte, hatte 1998 sein Studium bezahlt.",
+     "link": {
+      "kind": "question",
+      "picksUp": "told them to Rolling Stone"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "To see why he waited years to thank him in person, we go back.",
+     "subtitle": "Um zu verstehen, warum er Jahre wartete, bis er ihm persönlich dankte, gehen wir zurück.",
+     "link": {
+      "kind": "question",
+      "picksUp": "had paid for his studies in nineteen ninety-eight"
+     },
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-help",
+   "turn": "from a student who could not pay to a man who paid and a thanks that stayed unsaid for twenty years",
+   "title": "The help",
+   "context": "The bridge sent us back to nineteen ninety-eight; now the summer in Oxford, who paid, and the letter he wrote.",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "howard",
+      "src": "resource:howard-university-founders-library-tall-4x.jpg",
+      "year": 1998,
+      "caption": "Howard University",
+      "focus": {
+       "x": 0.353,
+       "y": 0.2,
+       "w": 0.276,
+       "h": 0.28
+      }
+     },
+     {
+      "id": "rashad",
+      "src": "resource:1998-phylicia-rashad.jpg",
+      "year": 1998
+     },
+     {
+      "id": "denzel",
+      "src": "resource:1999-12-03-white-house-denzel-washington-tall.jpg",
+      "year": 1998,
+      "focus": {
+       "x": 0.3,
+       "y": 0.13,
+       "w": 0.42,
+       "h": 0.3
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At Howard University, nine theatre students won places at a summer program in Oxford.",
+     "subtitle": "An der Howard University gewannen neun Theaterstudenten Plätze bei einem Sommerprogramm in Oxford.",
+     "link": {
+      "kind": "question",
+      "picksUp": "to thank him in person"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "howard"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "howard"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "Boseman was one of them, and none of them could pay.",
+     "subtitle": "Boseman war einer von ihnen, und keiner von ihnen konnte zahlen.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won places at a summer program in Oxford"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "howard"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Their teacher, Phylicia Rashad, phoned her famous friends for help.",
+     "subtitle": "Ihre Lehrerin Phylicia Rashad rief ihre berühmten Freunde um Hilfe an.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "none of them could pay"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rashad"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "One friend paid the tuition for Boseman and others.",
+     "subtitle": "Ein Freund bezahlte die Studiengebühren für Boseman und andere.",
+     "link": {
+      "kind": "question",
+      "picksUp": "phoned her famous friends for help"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "Boseman learned that the friend who paid was the dopest actor on the planet.",
+     "subtitle": "Boseman erfuhr, dass der Freund, der gezahlt hatte, der coolste Schauspieler des Planeten war.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "One friend paid the tuition"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "That actor was Denzel Washington.",
+     "subtitle": "Dieser Schauspieler war Denzel Washington.",
+     "link": {
+      "kind": "question",
+      "picksUp": "the dopest actor on the planet"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "denzel"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Boseman wrote him a thank-you letter.",
+     "subtitle": "Boseman schrieb ihm einen Dankesbrief.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "That actor was Denzel Washington"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "denzel"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Then he stayed quiet for twenty years.",
+     "subtitle": "Dann blieb er zwanzig Jahre lang still.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wrote him a thank-you letter"
+     },
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-thanks",
+   "turn": "from twenty years of silence to the thanks said in person and in public",
+   "title": "The thanks",
+   "context": "He kept quiet for twenty years; now what he said in the bar about waiting, and the two times he thanked Washington aloud.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "bar",
+      "kind": "photo",
+      "src": "resource:2017-07-22-sdcc-boseman-skidmore-36245604005-cropped-2.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "tribute",
+      "kind": "photo",
+      "src": "resource:1999-12-03-white-house-denzel-washington-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "dface",
+        "x": 0.3,
+        "y": 0.13,
+        "w": 0.42,
+        "h": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In that bar, he said he had been waiting to meet Washington, to tell him.",
+     "subtitle": "In jener Bar sagte er, er habe darauf gewartet, Washington zu treffen, um es ihm zu sagen.",
+     "link": {
+      "kind": "question",
+      "picksUp": "stayed quiet for twenty years"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bar"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He added that he needed no more help.",
+     "subtitle": "Er fügte hinzu, dass er keine Hilfe mehr brauche.",
+     "link": {
+      "kind": "question",
+      "picksUp": "to tell him"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "At the Black Panther premiere, he thanked Washington in person.",
+     "subtitle": "Bei der Premiere von Black Panther dankte er Washington persönlich.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he needed no more help"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tribute"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At Washington's tribute in twenty nineteen, he said there was no Black Panther without him.",
+     "subtitle": "Bei Washingtons Ehrung 2019 sagte er, es gäbe ohne ihn keinen Black Panther.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he thanked Washington in person"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "dface"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-gave",
+   "turn": "from the man who was helped to the man who gave, while ill and telling nobody",
+   "title": "What he gave",
+   "context": "Washington gave him a summer and he thanked him; now what Boseman gave to others, and what it cost him that almost nobody knew.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2014-09-12-deauville-get-on-up-veronese-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2016-02-24-sachyn-mital-portrait-tall-4x.png",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "boseman",
+      "x": 0.5,
+      "y": 0.08,
+      "w": 0.15,
+      "h": 0.32,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Boseman gave to others, too.",
+     "subtitle": "Boseman gab auch anderen.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "no Black Panther without him"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "boseman"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In September twenty eighteen, he visited sick children at Saint Jude Children's Research Hospital.",
+     "subtitle": "Im September 2018 besuchte er kranke Kinder im Saint Jude Children's Research Hospital.",
+     "link": {
+      "kind": "question",
+      "picksUp": "gave to others"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He gave hospitals four point two million dollars of protective equipment in April twenty twenty.",
+     "subtitle": "Im April 2020 gab er Krankenhäusern Schutzausrüstung im Wert von 4,2 Millionen Dollar.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "visited sick children"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "He gave while fighting an illness he told almost nobody about.",
+     "subtitle": "Er gab, während er gegen eine Krankheit kämpfte, von der er fast niemandem erzählte.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He gave hospitals four point two million dollars of protective equipment"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "In twenty sixteen, he was diagnosed with colon cancer.",
+     "subtitle": "2016 wurde bei ihm Darmkrebs festgestellt.",
+     "link": {
+      "kind": "question",
+      "picksUp": "an illness he told almost nobody about"
+     },
+     "mood": "neutral",
+     "events": []
+    },
+    {
+     "words": "His family later said he made his films between surgeries and chemotherapy.",
+     "subtitle": "Seine Familie sagte später, er habe seine Filme zwischen Operationen und Chemotherapie gedreht.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he was diagnosed with colon cancer"
+     },
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "turn": "from the giving to the end of his life",
+   "title": "August 2020",
+   "context": "He gave while fighting cancer, telling almost nobody; now how it ended.",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2020-08-29-boseman-njart-wide-paper.jpg",
+    "face": {
+     "x": 0.26,
+     "y": 0.13,
+     "w": 0.4,
+     "h": 0.31
+    },
+    "name": "Chadwick Boseman",
+    "died": 2020
+   },
+   "animations": [
+    {
+     "words": "He died of the cancer in August twenty twenty.",
+     "subtitle": "Er starb im August 2020 an dem Krebs.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "surgeries and chemotherapy"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.45,
+       "seconds": 1.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-why",
+   "turn": "from his death back to the bar, where the words mean that he asked nothing more of the man who paid",
+   "title": "Why he waited",
+   "context": "The whole story is told; now the narrator says what it had to do with the words of the opening.",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "learned",
+      "src": "resource:2014-09-deauville-boseman-portrait-georges-biard-4x.png",
+      "year": 2018
+     },
+     {
+      "id": "why",
+      "src": "resource:2016-02-24-sachyn-mital-portrait-tall-4x.png",
+      "year": 2018
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In that bar, he wanted his thanks to ask nothing more of Washington.",
+     "subtitle": "In jener Bar wollte er, dass sein Dank nichts mehr von Washington verlangte.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He died of the cancer in August twenty twenty"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "learned"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he spoke those words.",
+     "subtitle": "Deshalb sprach er diese Worte.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he wanted his thanks to ask nothing more of Washington"
+     },
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "why"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07b-words-again",
+   "title": "The words again",
+   "context": "The story is told and the reason said; the words once more, on the opening's photo, before the question.",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2016-07-23-sdcc-boseman-skidmore-28017825484-cropped.jpg",
+    "face": {
+     "x": 0.363,
+     "y": 0.092,
+     "w": 0.277,
+     "h": 0.254
+    },
+    "words": "You never want to make someone feel like they owe you something else. They've already given you whatever it is they were supposed to give you.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08-question",
+   "title": "The question",
+   "context": "He waited twenty years to thank the man who helped him; a last new photo of him, a pause, then one question to the viewer.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2013-04-02-white-house-obama-greets-boseman-4x.png",
+    "cutout": {
+     "src": "resource:2013-04-02-white-house-obama-greets-boseman-4x-cutout.png"
+    },
+    "face": {
+     "x": 0.33,
+     "y": 0.19,
+     "w": 0.28,
+     "h": 0.26
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Is there someone you are still waiting to thank?",
+     "subtitle": "Gibt es jemanden, dem du noch danken möchtest?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
