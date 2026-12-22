@@ -8,7 +8,7 @@
   .bp-label { position: absolute; width: 360px; margin-left: -180px; text-align: center; font-size: calc(46px * var(--text-scale, 1));
               font-weight: 700; color: var(--text); }
   .bp-note { display: block; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); margin-top: 4px; }
-  .bp-piece { position: absolute; width: 160px; height: 64px; margin: -32px 0 0 -80px; border-radius: 32px; color: #fff; font-size: 30px;
+  .bp-piece { position: absolute; width: 172px; height: 76px; margin: -38px 0 0 -86px; box-sizing: border-box; border-radius: 38px; color: #fff; font-size: 30px;
               font-weight: 700; display: flex; align-items: center; justify-content: center; border: 6px solid #fff;
               box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); text-align: center; line-height: 1; }
 </style>
@@ -22,7 +22,10 @@
   // data: {stops: [{id, label, note?}], pieces: [{id, name, colour?}], text_size?}
   // events: show  the road draws itself, the stops pop up, the pieces stand on the first stop
   //         move  targets: [piece id, stop id]; the piece walks along the road to the stop, which lights on arrival
-  const STOP_REACH_PX = 240;               // a piece let go this near a stop goes to it: a piece stands 90 px and more above its stop
+  const STOP_REACH_PX = 240;               // a piece let go this near a stop goes to it: a piece stands 90 px and more from its stop
+  const NAME_GAP_PX = 84;                  // from a stop's middle to its name: its circle is 58 px, then 26 px of air
+  const PIECE_GAP_PX = 96;                 // from a stop's middle to the middle of the nearest piece: 58 px of circle and half a piece
+  const PIECE_STEP_PX = 80;                // from one piece's middle to the next: a piece is 76 px high with its white edge
   const PIECE_COLOURS = ["#2563eb", "#ea580c", "#16a34a"];
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -53,7 +56,9 @@
     const span = W * 0.8;
     const centreY = H * 0.5;
     const swing = H * 0.16;
-    const points = data.stops.map((stop, index) => ({x: count > 1 ? left + span * index / (count - 1) : W / 2, y: centreY + (index % 2 === 0 ? swing : -swing)}));
+    // the road comes to an upper stop from below and to a lower one from above: the name stands on the other side, the pieces on the road's side
+    const isUpper = (index) => index % 2 === 1;
+    const points = data.stops.map((stop, index) => ({x: count > 1 ? left + span * index / (count - 1) : W / 2, y: centreY + (isUpper(index) ? -swing : swing)}));
     let d = `M ${points[0].x} ${points[0].y}`;
     for (let index = 1; index < count; index += 1) {
       const a = points[index - 1];
@@ -89,7 +94,8 @@
       const label = document.createElement("div");
       label.className = "bp-label";
       label.style.left = `${points[index].x}px`;
-      label.style.top = `${points[index].y + 84}px`;
+      label.style.top = `${points[index].y + (isUpper(index) ? -NAME_GAP_PX : NAME_GAP_PX)}px`;
+      label.style.transform = isUpper(index) ? "translateY(-100%)" : "";
       label.innerHTML = `<span class="name"></span><span class="bp-note"></span>`;
       label.querySelector(".name").textContent = stop.label;
       label.querySelector(".bp-note").textContent = stop.note || "";
@@ -112,9 +118,11 @@
       const state = {along: 0};
       const place = () => {
         const spot = road.getPointAtLength(state.along);
-        // pieces on the same stop stand one above the other, never on top of each other
+        // pieces on the same stop stand one above the other: above a lower stop and under an upper one, always one step apart, on the way too
+        const height = (centreY + swing - spot.y) / (2 * swing);        // 0 at a lower stop, 1 at an upper one
+        const [lower, upper] = [-PIECE_GAP_PX - (data.pieces.length - 1 - index) * PIECE_STEP_PX, PIECE_GAP_PX + index * PIECE_STEP_PX];
         element.style.left = `${spot.x}px`;
-        element.style.top = `${spot.y - 90 - index * 72}px`;
+        element.style.top = `${spot.y + lower + (upper - lower) * height}px`;
       };
       place();
       return {piece, element, state, place};

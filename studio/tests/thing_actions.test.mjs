@@ -7,7 +7,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {placeBar} from "../web/src/bar_place.js";
 import {findListLimits} from "../web/src/field_pick.js";
-import {findExchangedName, listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
+import {findExchangedName, listThingActions, sayToggled, toggleThingAction} from "../web/src/thing_actions.js";
 import {findMissingTargets} from "../web/src/target_check.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
@@ -44,10 +44,25 @@ test("the thing a moved one changes places with is named defect", () => {
   scene.data = {phrases: [{id: "a", text: "We bake at night"}, {id: "b", text: "Bread is **ready** at six"}]};
   assert.equal(findExchangedName(entry, scene, "say", 1), "Bread is ready at six");
   assert.equal(findExchangedName(entry, scene, "say", 2), "", "nothing stands in an empty animation");
+  // Defect: a stop of the agenda, which an action names by its number, was called "2". Fix: it is called by the name on the picture.
+  const agenda = readEntry("agenda");
+  const route = makeScene(agenda, [[{action: "show"}, {action: "light", targets: [1]}], [{action: "light", targets: [2]}]]);
+  assert.equal(findExchangedName(agenda, route, "light", 1), agenda.example.data.stops[1].label);
   const flow = readEntry("flowchart");
   const [first, second] = flow.example.data.nodes;
   const chart = makeScene(flow, [[{action: "show", targets: [first.id]}], [{action: "show", targets: [second.id]}]]);
   assert.equal(findExchangedName(flow, chart, "show", 1), "", "an action that takes several gives none back");
+});
+
+test("a light taken over from another stop is said so defect", () => {
+  // Defect: "Light a stop" pressed for one stop took the light from the stop that had it, and the note said only "added".
+  // Fix: the note names the stop that lost it.
+  const agenda = readEntry("agenda");
+  const [first, second] = agenda.example.data.stops.map((stop) => stop.label);
+  const route = makeScene(agenda, [[{action: "show"}, {action: "light", targets: [1]}], []]);
+  assert.equal(sayToggled(agenda, route, 0, "stops.1", "light", second), `${second}: "Light a stop" in animation 1, in place of ${first}`);
+  assert.equal(sayToggled(agenda, route, 1, "stops.1", "light", second), `${second}: "Light a stop" added to animation 2`);
+  assert.equal(sayToggled(agenda, route, 0, "stops.0", "light", first), `${first}: "Light a stop" taken out of animation 1`);
 });
 
 test("an arrow is named by its two ends, and one thing taken out of an action for all leaves the others", () => {

@@ -704,6 +704,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .phone-tabs .mantine-Tabs-tab { flex-direction: column; gap: 2px; }
   .phone-tabs .mantine-Tabs-tabSection { margin: 0; }
   .tool-list { grid-template-columns: minmax(0, 1fr); }
+  .tool-thumb[data-thumb-shape=tall] { width: 50%; margin-inline: auto; }     /* the card's words stand on the screen with its picture */
   .tool-sections { flex: none; overflow: visible; }
   .tool-picker-body { overflow: auto; }
   .plan-row-head { grid-template-columns: minmax(0, 1fr); }

@@ -69,10 +69,10 @@ test("removing a branch of the mind map takes it and its smaller branches out of
 });
 
 test("one removal that leaves an action with no target removes that action", () => {
-  const scene = sceneOf(MIND, MIND_DATA, [{animation: 1, action: "highlight", targets: ["tags"]}]);
+  const scene = sceneOf(MIND, MIND_DATA, [{animation: 1, action: "show", targets: ["web", "html"]}, {animation: 1, action: "highlight", targets: ["tags"]}]);
   const centre = {...MIND_DATA.centre, children: MIND_DATA.centre.children.map((child) => (child.id === "html" ? {id: "html", label: "HTML"} : child))};
   const changed = model.changeSceneContent(MIND, scene, {centre});
-  assert.deepEqual(changed.animations[0].events, []);
+  assert.deepEqual(changed.animations[0].events, [{action: "show", targets: ["web", "html"]}]);
 });
 
 test("a new place is added to the action that shows the other places", () => {

@@ -148,7 +148,10 @@ function findExchangedEvent(entry, scene, action, to) {
 // Give me the name of the thing that comes back from the animation at `to` when another is moved there by the action, "" when none does.
 export function findExchangedName(entry, scene, action, to) {
   const id = findExchangedEvent(entry, scene, action, to)?.targets?.[0];
-  return id === undefined ? "" : dropStars(collectTargetChoices(entry, scene.data).find((choice) => String(choice.id) === String(id))?.label ?? id);
+  const rule = findTargetNumberRule(entry, action, scene.data);
+  const counted = id !== undefined && rule?.list ? scene.data[rule.list]?.[id - (rule.from ?? 0)] : undefined;      // a stop named by its number
+  const countedName = typeof counted === "object" ? counted?.[entry.dataSchema.properties[rule.list].shown_text] : counted;
+  return id === undefined ? "" : countedName !== undefined ? dropStars(String(countedName)) : dropStars(collectTargetChoices(entry, scene.data).find((choice) => String(choice.id) === String(id))?.label ?? id);
 }
 
 // Give me the scene with the thing at `field` named by the action in the animation at `to` and no longer in the one at `from`. An action that holds
@@ -172,6 +175,14 @@ export function moveThingAction(entry, scene, field, action, from, to) {
     ? goalList.map((event, at) => (at === goalPlace ? {...event, targets: isExchange ? [target] : [...event.targets, target]} : event)) : [...goalList, {...source, targets: [target]}];
   return followSaidWords(entry, scene, {...scene, animations: scene.animations.map((animation, at) => (at === from ? {...animation, events: leftList}
     : at === to ? {...animation, events: takenList} : animation))});
+}
+
+// Give me the note for `toggleThingAction`: the action came to the thing (`name`), left it, or went over to it from the one thing it held before.
+export function sayToggled(entry, scene, place, field, action, name) {
+  const {label, isOn} = listThingActions(entry, scene, place, field).find((each) => each.action === action);
+  const heldName = isOn ? "" : findExchangedName(entry, scene, action, place);
+  const where = isOn ? `taken out of animation ${place + 1}` : heldName ? `in animation ${place + 1}, in place of ${heldName}` : `added to animation ${place + 1}`;
+  return `${name}: "${label}" ${where}`;
 }
 
 // Give me the scene with the action switched on for the thing at `field` in the animation at `place`, or off when it names it there. On: it

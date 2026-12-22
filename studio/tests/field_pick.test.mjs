@@ -123,7 +123,7 @@ test("the note after a pull of a number says the number, not that a thing moved 
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.left_value": 11, "slices.0.left_text": "11 of 14"}), "Search set to 11", "the words follow their number");
   assert.equal(sayPull(schema, pie, pie, "start", {start: "07:00"}), "Set to 07:00");
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.pulled_out": true}), "Moved Search");
-  assert.equal(sayPull(schema, pie, pie, "slices.0", {"animations.1.events.0.targets.1": "repair"}), "Moved Search", "a stop's name is no number");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"animations.1.events.0.targets.1": "repair"}), "Moved Search in animation 2", "a stop's name is no number, and the move belongs to that animation");
 });
 
 test("a thing with no words is named by its picture in the note", () => {

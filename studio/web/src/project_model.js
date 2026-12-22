@@ -10,6 +10,7 @@ import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
 import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
+import {followRemovedPlaces} from "./removed_places.js";
 import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
 import {dropStars} from "./word_sizes.js";
 
@@ -905,9 +906,9 @@ function dropRemovedChoosers(schema, value, removedMap, partSet) {
     const listGoneFields = (item) => (isPlainRecord(item)
       ? Object.entries(itemSchema.properties || {}).filter(([key, field]) => isRemovedChoice(field, item[key], removedMap, partSet)) : []);
     const isLeftWhole = (item) => listGoneFields(item).every(([key, field]) => typeof field.held_by === "string" && !isNeeded(key, item));
-    // an item that needs one of a list of chosen ids at least (a thing's circles) goes with the last of them
-    const isEmptied = (item, before) => isPlainRecord(before) && Object.keys(before).some((key) => Array.isArray(before[key]) && before[key].length > 0 && item[key]?.length === 0
-      && isNeeded(key, before) && (itemSchema.properties?.[key]?.minItems ?? 0) > 0);
+    // an item that needs a number of chosen ids at least (a thing's circles, a triangle's three corners) goes when a removal leaves it fewer
+    const isEmptied = (item, before) => isPlainRecord(before) && Object.keys(before).some((key) => Array.isArray(before[key]) && item[key]?.length < before[key].length
+      && item[key].length < (itemSchema.properties?.[key]?.minItems ?? 0) && (isNeeded(key, before) || item[key].length > 0));
     return value.filter((item) => !isRemovedChoice(itemSchema, item, removedMap, partSet) && isLeftWhole(item))
       .flatMap((item) => {
         const goneKeyList = listGoneFields(item).map(([key]) => key);
@@ -943,8 +944,47 @@ function followRemovedSettings(entry, event, data, removedMap, partSet) {
   return goneList.length === 0 ? event : followed;
 }
 
+// Give me, for each lost id, the id of the thing that stands in its place: the next one of its list that is still there, else the one before it.
+function findHeirs(oldData, data, removedMap) {
+  return new Map([...removedMap].flatMap(([idPath, lostSet]) => {
+    const oldList = collectIds(oldData, idPath);
+    const heldSet = new Set(collectIds(data, idPath).map(String));
+    return [...lostSet].flatMap((id) => {
+      const at = oldList.findIndex((one) => String(one) === id);
+      const heir = [...oldList.slice(at + 1), ...oldList.slice(0, at).reverse()].find((one) => heldSet.has(String(one)));
+      return heir === undefined ? [] : [[id, heir]];
+    });
+  }));
+}
+
+// Give me the content in which a list that may not be so short (a flow picture needs one flow) has its lost items back, each with the thing that
+// stands in the removed one's place; `full` is the content before they went. What would then join a thing to itself, or two things twice, stays away.
+function refillNeededLists(schema, full, data, removedMap) {
+  const heirMap = findHeirs(full.before, data, removedMap);
+  return Object.entries(schema?.properties || {}).reduce((filled, [listKey, field]) => {
+    const [oldList, list] = [full.after?.[listKey], filled?.[listKey]];
+    if (!Array.isArray(oldList) || !Array.isArray(list) || oldList.length < (field.minItems ?? 0) || list.length >= (field.minItems ?? 0)) {
+      return filled;
+    }
+    const boxList = Object.entries(field.items?.properties || {}).filter(([, box]) => readChoicePaths(box).length > 0);
+    const seenSet = new Set();
+    const isNew = (item) => {
+      const chosenList = boxList.map(([key]) => String(item[key]));
+      const isOwn = new Set(chosenList).size === chosenList.length && !seenSet.has(chosenList.join("->"));
+      seenSet.add(chosenList.join("->"));
+      return isOwn;
+    };
+    const refilled = boxList.length === 0 ? [] : oldList.map((item) => boxList.reduce((held, [key, box]) => (
+      isRemovedChoice(box, item[key], removedMap, new Set()) && heirMap.has(String(item[key])) ? {...held, [key]: heirMap.get(String(item[key]))} : held), item)).filter(isNew);
+    return refilled.length < field.minItems ? filled : {...filled, [listKey]: refilled};
+  }, data);
+}
+
+const countEvents = (animationList) => animationList.reduce((count, animation) => count + (animation.events || []).length, 0);
+
 // Give me the scene with the ids its old content held and the new one lost taken out of every action's targets (an action left with no
 // target is removed), and the content without the items that chose a lost id (a route whose end is gone, and what chose that route).
+// A scene that would then do nothing at all does what it did with the thing that stands in the removed one's place.
 function followRemovedIds(entry, scene, data) {
   if (scene.data === undefined || scene.data === null) {
     return {...scene, data};
@@ -959,6 +999,7 @@ function followRemovedIds(entry, scene, data) {
     }
     current = next;
   }
+  current = refillNeededLists(entry.dataSchema, {before: scene.data, after: data}, current, findRemovedIds(entry, scene.data, current));
   const lostMap = findRemovedIds(entry, scene.data, current);
   const lostSet = new Set([...partSet, ...[...lostMap.values()].flatMap((idSet) => [...idSet])]);
   if (lostSet.size === 0) {
@@ -979,7 +1020,12 @@ function followRemovedIds(entry, scene, data) {
   const untouchedSet = new Set(scene.animations.flatMap((animation) => animation.events || []));
   const isTooFew = (event) => !untouchedSet.has(event) && Array.isArray(event.targets)
     && event.targets.length < (entry.actions?.[event.action]?.min_targets ?? 0);
-  return {...followed, animations: followed.animations.map((animation) => ({...animation, events: (animation.events || []).filter((event) => !isTooFew(event))}))};
+  const left = {...followed, animations: followed.animations.map((animation) => ({...animation, events: (animation.events || []).filter((event) => !isTooFew(event))}))};
+  if (countEvents(left.animations) > 0 || countEvents(scene.animations) === 0) {
+    return left;
+  }
+  const heirMap = findHeirs(scene.data, current, lostMap);
+  return changeEventTargets({...scene, data: current}, (target) => (isGone(target) ? heirMap.get(String(target)) : target));
 }
 
 // Give me the scene with a changed arrow named in every action by its new ends: an id path `edges[].from->to` names each arrow by the two
@@ -1372,15 +1418,25 @@ function hasShorterList(before, after) {
   return isRecord(before) && isRecord(after) && Object.keys(before).some((key) => hasShorterList(before[key], after[key]));
 }
 
+// Can what begins with animation 1 (a backdrop) begin with animation 2 instead? Not when a list has things for both: two photos cannot begin together.
+function canStartWithNext(schema, data) {
+  return Object.entries(schema?.properties || {}).every(([key, field]) => {
+    const numberSet = new Set(collectAnimationNumbers(field, data?.[key]));
+    return !(numberSet.has(1) && numberSet.has(2));
+  });
+}
+
 // Give me the scene without the animations a removal left with nothing: actions before and none now, no words, no length of their own, and no number of
-// the content that names them. The later numbers in the content follow. A scene keeps at least one animation.
+// the content that names them. The later numbers in the content follow. A scene keeps at least one animation. The first one may not show nothing, so it
+// goes though the content names it: what began there begins with the next one.
 function dropEmptiedAnimations(entry, oldScene, scene) {
   if (scene.animations.length !== oldScene.animations.length) {
     return scene;
   }
   const namedSet = new Set(collectAnimationNumbers(entry.dataSchema, scene.data));
+  const isHeld = (at) => namedSet.has(at + 1) && !(at === 0 && canStartWithNext(entry.dataSchema, scene.data));
   const isLeftEmpty = (animation, at) => (animation.events || []).length === 0 && (oldScene.animations[at].events || []).length > 0
-    && countWords(animation.words) === 0 && !hasOwnSeconds(animation) && !namedSet.has(at + 1);
+    && countWords(animation.words) === 0 && !hasOwnSeconds(animation) && !isHeld(at);
   const goneList = scene.animations.map((animation, at) => (isLeftEmpty(animation, at) ? at + 1 : 0)).filter((number) => number > 0);
   if (goneList.length === 0 || goneList.length === scene.animations.length) {
     return scene;
@@ -1439,7 +1495,7 @@ function followSceneContent(entry, oldScene, changedData) {
   }
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
-    const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
+    const withoutRemoved = followRemovedIds(entry, followRemovedPlaces(entry, followChangedArrowIds(entry, scene, data), data), data);
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
     const linkedPaths = isLinkNamed ? listJoinedIdPaths(entry) : [];      // the actions name the new box and its arrows already, in the old arrow's place
     const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, new Set([...oneByOne.handledSet, ...linkedPaths])), scene.data);

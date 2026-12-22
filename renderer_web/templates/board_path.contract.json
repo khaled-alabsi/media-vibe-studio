@@ -27,7 +27,7 @@
   "actions": {
     "show": {"targets": "none", "does": "the road draws itself from the first stop to the last, the stops pop up along it and the pieces stand on the first stop; a scene with no show has every part there from its first frame",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 1.2}}},
-    "move": {"targets": "a piece id, then a stop id", "ordered_targets": true, "max_targets": 2,
+    "move": {"targets": "a piece id, then a stop id", "target_slots": [{"title": "Piece", "ids": "piece"}, {"title": "Walks to", "ids": "stop"}],
              "does": "the named piece walks along the road to the named stop; the stop lights when it arrives",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 1}}}
   },

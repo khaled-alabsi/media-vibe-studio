@@ -39,7 +39,7 @@ function HereMenu({name, here}) {
                 title={`What ${name} does in animation ${here.number}`}>{words}</Button>
       </Menu.Target>
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
-        <Menu.Label>{name}, while animation {here.number} is spoken</Menu.Label>
+        <Menu.Label>What “{name}” does in animation {here.number}</Menu.Label>
         {here.actionList.map(({action, label, isOn}) => (
           <Menu.Item key={action} aria-label={isOn ? `${label} (on)` : label} leftSection={isOn ? <Icon name="check" /> : <span className="menu-no-tick" />}
                      onClick={() => here.onToggle(action)}>{label}</Menu.Item>

@@ -364,24 +364,6 @@ export function addUnder(data, path, textKey, schema) {
           field: [...partList, "children", childList.length].join(".")};
 }
 
-// the lists whose entries join or hang on things of another list by id
-const LINK_KEYS = {edges: ["from", "to"], transitions: ["from", "to"], links: ["from", "to"], arcs: ["from", "to"], pendulums: ["body"]};
-
-// Give me the data with nothing naming `goneId` any more: its joins go, and an item that had it as a parent forgets it.
-function dropReferences(data, listKey, goneId) {
-  const links = Object.fromEntries(Object.entries(LINK_KEYS)
-    .filter(([key]) => Array.isArray(data[key]))
-    .map(([key, ends]) => [key, data[key].filter((link) => !ends.some((end) => link[end] === goneId))]));
-  const list = data[listKey].map((item) => (Array.isArray(item.parents)
-    ? {...item, parents: item.parents.filter((parent) => parent !== goneId)} : item));
-  const without = {...data, ...links, [listKey]: list};
-  if (listKey === "blocks" && Array.isArray(data.parts)) {     // a memory part says in which blocks it lies
-    without.parts = data.parts.map((part) => (Array.isArray(part.place)
-      ? {...part, place: part.place.filter((place) => place.block !== goneId)} : part));
-  }
-  return without;
-}
-
 // May the text at the path be left out: words with a place of their own (a chapter's line under its title) that the content does not need?
 function isOptionalText(data, partList, schema) {
   const [key] = partList;
@@ -403,14 +385,11 @@ export function removeFieldItem(data, path, schema) {
     return null;
   }
   const without = changeAt(data, partList.slice(0, -1), (held) => held.filter((_, at) => at !== place));
-  // only a list of the content itself is followed by place, and by the ids that name its items
+  // only a list of the content itself is followed by place; what names the item by its id goes in `changeSceneContent`, as after a removal in the form
   if (partList.length !== 2) {
     return without;
   }
-  const goneId = list[place]?.id;
-  const followed = followPlaces(schema, goneId === undefined ? without : dropReferences(without, partList[0], goneId),
-                                partList[0], {kind: "remove", index: place});
-  return followIndexes(schema, followed, partList[0], place);
+  return followIndexes(schema, followPlaces(schema, without, partList[0], {kind: "remove", index: place}), partList[0], place);
 }
 
 // Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest, isPair},
@@ -689,7 +668,9 @@ export function sayPull(schema, oldData, newData, path, values) {
   const valueList = Object.entries(values).filter(([box]) => !(box.endsWith("_text") && box.replace(/_text$/, "_value") in values));     // words that follow their number
   const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
   if (!valueList.every(([box, value]) => PULLED_NUMBER.test(box) && isNumber(value))) {
-    return sayDrop(schema, oldData, newData, path);
+    const animationSet = new Set(valueList.map(([box]) => /^animations\.(\d+)\./.exec(box)?.[1]));      // a walk belongs to one animation: the note says which
+    const [place] = animationSet;
+    return `${sayDrop(schema, oldData, newData, path)}${animationSet.size === 1 && place !== undefined ? ` in animation ${Number(place) + 1}` : ""}`;
   }
   const setList = valueList.map(([box, value]) => {
     const itemPath = /^[^.]+\.\d+/.exec(box)?.[0] ?? "";
