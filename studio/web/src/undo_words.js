@@ -3,8 +3,12 @@
 
 const isNumber = (name) => /^-?\d+(\.\d+)?$/.test(name ?? "");
 
-export function sayTargetChange({addedName, takenName, actionWords, where}) {
+// `typedBox`: the title of the box when its words are typed and not chosen.
+export function sayTargetChange({addedName, takenName, actionWords, where, typedBox}) {
   const action = actionWords ? ` "${actionWords}"` : " the action";
+  if (typedBox) {                                        // the note stands from the first letter on, so it cannot say the words
+    return `${typedBox} of${action} in ${where} changed`;
+  }
   if (isNumber(addedName) && isNumber(takenName)) {      // a number typed over another: the note stands from its first letter on, so it names no number
     return `Number of${action} in ${where} changed`;
   }

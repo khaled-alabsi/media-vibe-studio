@@ -440,7 +440,11 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     const takenId = [...oldSet].find((id) => !targets.map(String).includes(id));
     const nameOf = (id) => sayTarget(id, choiceById.get(id));
     const actionWords = toActionOptions([events[eventIndex].action], entry)[0].label;
-    markUndo(sayTargetChange({addedName: addedId === undefined ? undefined : nameOf(addedId),
+    const oldTargets = events[eventIndex].targets || [];
+    const changedSlot = entry.name === "chalkboard" ? undefined
+      : listTargetSlots(entry, events[eventIndex].action, data).find((_, place) => String(targets[place] ?? "") !== String(oldTargets[place] ?? ""));
+    markUndo(sayTargetChange({typedBox: changedSlot && readSlotKind(changedSlot) === "text" ? changedSlot.title : undefined,
+                              addedName: addedId === undefined ? undefined : nameOf(addedId),
                               takenName: takenId === undefined ? undefined : nameOf(takenId), actionWords, where}));
     if (entry.name === "chalkboard") {
       onAnimationsChange(setChalkTargets(animationList, animationIndex, eventIndex, targets));

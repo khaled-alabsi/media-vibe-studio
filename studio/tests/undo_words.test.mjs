@@ -17,6 +17,12 @@ test("a number typed over another in an action is a number changed defect", () =
   assert.equal(sayTargetChange({addedName: "5", takenName: "92", actionWords: "Move to a value", where: "animation 2"}), 'Number of "Move to a value" in animation 2 changed');
 });
 
+test("words typed in a box of an action are named by that box defect", () => {
+  // Defect: "POST /buy" typed on a packet said "P chosen for "Send down the left stack"", its first letter only. Fix: the note names the box.
+  assert.equal(sayTargetChange({addedName: "P", takenName: "GET /home", actionWords: "Send down the left stack", where: "animation 2", typedBox: "Packet text"}),
+               'Packet text of "Send down the left stack" in animation 2 changed');
+});
+
 test("a thing unticked, and a change with neither, keep their own words", () => {
   assert.equal(sayTargetChange({takenName: "Fruit", actionWords: "Show", where: "animation 2"}), 'Fruit taken off "Show" in animation 2');
   assert.equal(sayTargetChange({where: "animation 1"}), "Action of animation 1 changed");
