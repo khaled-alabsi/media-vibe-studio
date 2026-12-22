@@ -468,67 +468,42 @@
     },
     {
       "id": "s07-choices",
-      "title": "Part 7: the choices behind the words, as stops of a tour",
-      "template": "tour_photos",
-      "context": "The choices the words speak of, one stop to each, each with its year and place.",
+      "title": "Part 7: the choices behind the words, one photo to each",
+      "template": "spotlight_photo",
+      "context": "The choices the words speak of, one photo to each, each with its year and place.",
       "data": {
-        "genre": "rock",
-        "stops": [
+        "photos": [
           {
-            "id": "stop-1",
             "src": "resource:template-s07-choices-1.jpg",
-            "year": 1995,
-            "place": "Place",
-            "from": {
-              "x": 0.5,
-              "y": 0.7
-            },
-            "to": {
-              "x": 0.5,
-              "y": 0.3
-            }
+            "from_animation": 1
           },
           {
-            "id": "stop-2",
             "src": "resource:template-s07-choices-2.jpg",
-            "year": 1996,
-            "place": "Place",
-            "from": {
-              "x": 0.62,
-              "y": 0.45
-            },
-            "to": {
-              "x": 0.6,
-              "y": 0.4
-            }
+            "from_animation": 4
           },
           {
-            "id": "stop-3",
             "src": "resource:template-s07-choices-3.jpg",
-            "year": 1997,
-            "place": "Place",
-            "from": {
-              "x": 0.5,
-              "y": 0.55
-            },
-            "to": {
-              "x": 0.5,
-              "y": 0.45
-            }
+            "from_animation": 5
           },
           {
-            "id": "stop-4",
             "src": "resource:template-s07-choices-4.jpg",
-            "year": 1998,
-            "place": "Place",
-            "from": {
-              "x": 0.5,
-              "y": 0.45
-            },
-            "to": {
-              "x": 0.5,
-              "y": 0.6
-            }
+            "from_animation": 6
+          }
+        ],
+        "spots": [
+          {
+            "id": "choice-1",
+            "x": 0.3,
+            "y": 0.25,
+            "w": 0.4,
+            "h": 0.25
+          },
+          {
+            "id": "choice-4",
+            "x": 0.3,
+            "y": 0.25,
+            "w": 0.4,
+            "h": 0.25
           }
         ]
       },
@@ -538,11 +513,20 @@
           "mood": "neutral",
           "events": [
             {
-              "action": "stop",
+              "action": "light_up",
+              "targets": []
+            }
+          ]
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
               "targets": [
-                "stop-1"
-              ],
-              "at": 0.0
+                "choice-1"
+              ]
             }
           ]
         },
@@ -559,46 +543,24 @@
         {
           "words": "The choice the person made, said plainly, with its year and place.",
           "mood": "neutral",
-          "events": [
-            {
-              "action": "stop",
-              "targets": [
-                "stop-2"
-              ],
-              "at": 0.0
-            }
-          ]
-        },
-        {
-          "words": "The choice the person made, said plainly, with its year and place.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "stop",
-              "targets": [
-                "stop-3"
-              ],
-              "at": 0.0
-            }
-          ]
-        },
-        {
-          "words": "The choice the person made, said plainly, with its year and place.",
-          "mood": "neutral",
-          "events": [
-            {
-              "action": "stop",
-              "targets": [
-                "stop-4"
-              ],
-              "at": 0.0
-            }
-          ]
+          "events": []
         },
         {
           "words": "The choice the person made, said plainly, with its year and place.",
           "mood": "neutral",
           "events": []
+        },
+        {
+          "words": "The choice the person made, said plainly, with its year and place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "focus",
+              "targets": [
+                "choice-4"
+              ]
+            }
+          ]
         },
         {
           "words": "The choice the person made, said plainly, with its year and place.",
