@@ -285,7 +285,7 @@ test("renaming a list item's id renames it in every animation's action, and a mo
     typing = model.changeSceneContent(kinetic, typing, {phrases: [{...first, id: typed}, second]});
   }
   assert.deepEqual(targetsOf(typing), [[["intro"]], [["p2"]]]);
-  assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [second, first]})), [[["p1"]], [["p2"]]], "a move renames nothing");
+  assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [second, first]})), [[["p2"]], [["p1"]]], "a move renames nothing: the phrases are said in the list's new order");
   assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [{...first, id: "p2"}, second]})), [[["p1"]], [["p2"]]],
                    "a name another item holds is not followed");
   assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [{...first, id: "a"}, {...second, id: "b"}]})),

@@ -10,8 +10,10 @@
       "part": {"title": "Small line above the title", "type": "string", "maxLength": 24, "hint": "For example Part 2"},
       "title": {"title": "Title", "type": "string", "minLength": 1, "maxLength": 32},
       "line": {"title": "Line under the title on the card", "type": "string", "maxLength": 60},
-      "left_colour": {"title": "Left colour", "type": "string", "maxLength": 9, "pattern": "^(#[0-9a-fA-F]{6})?$", "colour": {}, "hint": "Left empty: blue"},
-      "right_colour": {"title": "Right colour", "type": "string", "maxLength": 9, "pattern": "^(#[0-9a-fA-F]{6})?$", "colour": {}, "hint": "Left empty: orange"}
+      "left_colour": {"title": "Colour of the left half", "type": "string", "maxLength": 9, "pattern": "^(primary|success|danger|warning|#[0-9a-fA-F]{6})?$", "stands_open": true,
+                      "colour": {"primary": "Main colour", "success": "Green", "warning": "Orange", "danger": "Red"}, "hint": "Left empty: blue"},
+      "right_colour": {"title": "Colour of the right half", "type": "string", "maxLength": 9, "pattern": "^(primary|success|danger|warning|#[0-9a-fA-F]{6})?$", "stands_open": true,
+                       "colour": {"primary": "Main colour", "success": "Green", "warning": "Orange", "danger": "Red"}, "hint": "Left empty: orange"}
     }
   },
   "ids": {},

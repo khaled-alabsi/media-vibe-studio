@@ -20,7 +20,7 @@ FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enu
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range", "tall_frame_maximum",
                           "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of", "joined_by", "order_unseen", "words_into",
                           "stands_open", "copies_beside", "comes_with", "first_comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind",
-                          "kept_for_old", "finds_place", "made_from", "said_by", "look_of_place", "picked_choice", "runs_across", "are_speakers", "steps_of")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "kept_for_old", "finds_place", "made_from", "said_by", "look_of_place", "picked_choice", "runs_across", "are_speakers", "steps_of", "word_sizes")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -338,9 +338,11 @@ def _is_slot_whole(slot: object, is_last: bool, is_optional_tail: bool, contract
     if not (isinstance(slot, dict) and isinstance(slot.get("title"), str) and 0 < len(slot["title"]) <= 24):
         return False
     kind_list = [key for key in SLOT_KIND_KEYS if key in slot]
-    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for"}:
+    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for", "word_sizes"}:
         return False
     kind, value = kind_list[0], slot[kind_list[0]]
+    if "word_sizes" in slot and not (kind == "text" and isinstance(slot["word_sizes"], dict) and slot["word_sizes"] and set(slot["word_sizes"]) <= {"*", "**"}):
+        return False                 # the sizes a button gives the words of a typed sentence
     if "shown_for" in slot and not (isinstance(slot["shown_for"], dict) and bool(slot["shown_for"])
                                     and all(isinstance(choice_list, list) and choice_list for choice_list in slot["shown_for"].values())):
         return False                 # the places only one kind of the content has (a gauge's bar, which only a gauge of bars has)

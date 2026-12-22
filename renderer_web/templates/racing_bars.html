@@ -225,7 +225,7 @@
       const value = Math.max(0, Math.round((valueOf(shownPeriod, item.id) + move.dx / barMax * largest) / step) * step);
       return {[`periods.${shownPeriod}.values.${item.id}`]: Number(value.toFixed(decimals))};
     });
-    kit.onSeek((time) => {
+    const findPosition = (time) => {
       let position = plays.length > 0 ? plays[0].from : 0;
       for (const play of plays) {
         if (time >= play.end) {
@@ -234,6 +234,23 @@
           position = play.from + (play.to - play.from) * (time - play.start) / (play.end - play.start);
         }
       }
+      return position;
+    };
+    // the second each period stands on the picture in each animation: at the animation's end, else on the way of a play through it
+    for (const animation of timeline.animations.filter(({end}) => end > shownAt)) {
+      const last = findPosition(animation.end);
+      periods.forEach((_, place) => {
+        const play = plays.find(({start, from, to}) => start >= animation.start && start < animation.end && from !== to && (place - from) * (place - to) <= 0);
+        const passing = play && play.start + (play.end - play.start) * (place - play.from) / (play.to - play.from);
+        if (last === place) {
+          kit.addFieldMoment(`periods.${place}`, animation.index, animation.end);
+        } else if (passing !== undefined && passing <= animation.end) {
+          kit.addFieldMoment(`periods.${place}`, animation.index, passing);
+        }
+      });
+    }
+    kit.onSeek((time) => {
+      const position = findPosition(time);
       const low = Math.floor(position);
       const high = Math.min(periods.length - 1, low + 1);
       const share = position - low;

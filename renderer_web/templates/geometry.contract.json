@@ -298,8 +298,8 @@
       "hint": "A sentence appears under the figure",
       "targets": "[text]",
       "target_kinds": [],
-      "target_hint": "One sentence; words between ** ** are written large in the highlight colour",
-      "target_slots": [{"title": "Words of the sentence", "text": 120, "default": "The three angles always add up to **180°**"}],
+      "target_hint": "One sentence",
+      "target_slots": [{"title": "Words of the sentence", "text": 120, "word_sizes": {"**": "Large"}, "default": "The three angles always add up to **180°**"}],
       "does": "a sentence appears under the figure; it replaces the earlier caption or equation",
       "event_fields": {
         "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 4, "default": 0.8}

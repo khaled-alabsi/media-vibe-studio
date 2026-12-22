@@ -3,7 +3,7 @@ tap on a row opens that racer in the studio's form, and a bar dragged sideways g
 period the frame shows. Set `D2V_PAGES_UNDER_TEST` to a copy of the pages as they were to see each test fail on them."""
 
 from support import harness
-from support.page_probe import TALL, WIDE, make_case, probe
+from support.page_probe import ANIMATION_LIST, TALL, WIDE, make_case, probe
 
 RACE = {"items": [{"id": "a", "name": "Apples"}, {"id": "b", "name": "Bananas"}],
         "periods": [{"label": 2000, "values": {"a": 5, "b": 3}}, {"label": 2020, "values": {"a": 4, "b": 9}}]}
@@ -17,6 +17,40 @@ SCRIPT = """
   const drag = (dx) => (window.D2V.canDrag() ? window.D2V.readDrag("items.1", {dx, dy: 0, x: bar.right + dx, y: bar.top}) : "no drag");
   return {marks, longer: drag(2 * oneValue), past: drag(-10 * oneValue), nudge: drag(1)};
 """
+
+
+LONG_RACE = {"items": RACE["items"],
+             "periods": [{"label": "September", "values": {"a": 5, "b": 3}}, {"label": "October", "values": {"a": 7, "b": 6}},
+                         {"label": "November", "values": {"a": 4, "b": 9}}]}
+RUN_THROUGH = [(1, {"action": "show"}), (2, {"action": "play"})]
+# each period's moments, with what the picture shows at that second and where a pulled bar writes
+MOMENT_SCRIPT = """
+  const seen = [];
+  for (const moment of window.D2V.listFieldMoments()) {
+    await window.D2V.seek(moment.time);
+    const marks = [...document.querySelectorAll('[data-field="items.1"][data-field-text*="values"]')];
+    seen.push({...moment, label: document.querySelector(".period").textContent,
+               number: marks[0].textContent, box: marks[0].getAttribute("data-field-text")});
+  }
+  return seen;
+"""
+
+
+def test_the_second_each_period_is_on_the_picture_is_named_defect():
+    # Defect: a period in the middle of a race ran by inside one animation, so the Studio, which shows an animation's end, never showed the
+    # numbers typed for it. Fix: the page names the second each period stands on the picture, and the Studio goes there while its box is edited.
+    for found in probe([make_case("racing_bars", LONG_RACE, RUN_THROUGH, MOMENT_SCRIPT)]):
+        if not found:
+            continue
+        shown_list = [(moment["field"], moment["animation"], moment["label"], moment["number"], moment["box"]) for moment in found]
+        harness.check("every period has its second, the first one in the animation before the race too",
+                      shown_list == [("periods.0", 1, "September", "3", "periods.0.values.b"), ("periods.0", 2, "September", "3", "periods.0.values.b"),
+                                     ("periods.1", 2, "October", "6", "periods.1.values.b"), ("periods.2", 2, "November", "9", "periods.2.values.b"),
+                                     ("periods.2", 3, "November", "9", "periods.2.values.b")],
+                      str(shown_list))
+        span_dict = {animation["index"]: (animation["start"], animation["end"]) for animation in ANIMATION_LIST}
+        harness.check("each second lies in its animation",
+                      all(span_dict[moment["animation"]][0] <= moment["time"] <= span_dict[moment["animation"]][1] for moment in found), str(found))
 
 
 def test_each_racer_is_marked_and_a_dragged_bar_sets_its_value_in_the_shown_period():

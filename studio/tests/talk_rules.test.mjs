@@ -31,6 +31,14 @@ test("a bubble moved earlier in the list is said earlier defect", () => {
   assert.deepEqual(saidOf(changeSceneContent(entry, ownOrder, {...talk.data, lines: [answer, question]})), ["", "a", "q"], "an order of the person's own, which the list now has, stays");
 });
 
+test("a phrase moved earlier in the list comes earlier in the video defect", () => {
+  // Defect: "Move earlier" on a phrase of the moving words changed the form's list and nothing in the video. Fix: the phrases are said in the list's order.
+  const words = readEntry("kinetic_text");
+  const [first, second] = words.example.data.phrases;
+  const scene = {id: "scene-1", template: "kinetic_text", data: words.example.data, animations: [say(first.id), say(second.id)].map((events) => ({words: "", events}))};
+  assert.deepEqual(saidOf(changeSceneContent(words, scene, {phrases: [second, first]})), [second.id, first.id]);
+});
+
 test("the voice says what a bubble reads until somebody writes other words defect", () => {
   // Defect: the words of a bubble had to be typed again for the voice. Fix: an animation with no words of its own takes its bubble's.
   const talk = makeTalk();

@@ -515,7 +515,7 @@ class RenderSettings(_Overlayable):
     tall_only_templates: list[str] = Field(default_factory=lambda: ["set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall"])
     # the templates whose picture shows no headline of the scene (it covers the whole frame): the Studio offers no line under it there.
     # `test_headline_tools --integration` draws every template and compares.
-    no_headline_templates: list[str] = Field(default_factory=lambda: ["split_title"])
+    no_headline_templates: list[str] = Field(default_factory=lambda: ["split_title", "face_off", "footage_mix", "stat_blocks", "laptop_xray", "arcade_machine"])
 
 
 class ImageSettings(_Overlayable):

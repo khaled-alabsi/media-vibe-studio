@@ -148,7 +148,7 @@ def _is_word_of_the_studios_form(
     animation of its own (`comes_with`; empty when none does), the action that shows a list's items together, given to the scene with the first item (`first_comes_with`), the action that gives a list's item its value, copied from the one beside a new item (`valued_by`), the action that says a list's items in the list's order (`said_by`), the box of an item the bar over the picture offers (`picked_choice`), whether a list's items stand side by side (`runs_across`) or can say an animation (`are_speakers`), whose steps a list holds (`steps_of`), the looks an item takes from its place in the list and keeps when it moves (`look_of_place`), whether a new item starts as a copy of the one beside it (`starts_like_last`), the boxes a new item takes over from the one beside it (`copies_beside`), the number a list's
     items must fit in, raised when they do not (`makes_room`), the end of an item that a new one behind it takes half of (`splits_beside`), the boxes a list stands in place of (`takes_over`), the kind of the
     owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures; `takes_pictures` beside it: both), the choice the chosen file sets (`sets_kind`), whether only a
-    scene that has the box already shows it, since its part moved to another tool (`kept_for_old`), whether a name finds its place on earth (`finds_place`), whether an empty box is shown at once and not behind "More settings" (`stands_open`), the photo a picture was made from, which goes when that photo changes (`made_from`), or the look's named
+    scene that has the box already shows it, since its part moved to another tool (`kept_for_old`), whether a name finds its place on earth (`finds_place`), whether an empty box is shown at once and not behind "More settings" (`stands_open`), the sizes a text's words can be given by a button (`word_sizes`), the photo a picture was made from, which goes when that photo changes (`made_from`), or the look's named
     colours a colour box offers, by the words each is shown with (`colour`)? A field that is named like one
     has a schema (a dict) for its value, so it is told apart by the value's kind. The words each choice is shown by
     (`enum_titles`) and the sentence each choice shows when chosen (`enum_hints`) are told apart by the schema they sit in, in
@@ -163,7 +163,9 @@ def _is_word_of_the_studios_form(
         return isinstance(child, list) and bool(child) and all(isinstance(name, str) for name in child)
     if key in ("starts_like_last", "takes_pictures", "has_no_direction", "kept_for_old", "finds_place", "stands_open", "runs_across", "are_speakers"):
         return child is True
-    if key == "steps_of":                   # the list whose items these steps move, the boxes that name the item and the animation, and the boxes the bar offers
+    if key == "word_sizes":                 # what the stars round words do, by the button that sets them: {"**": "Large", "*": "Small"}
+        return isinstance(child, dict) and bool(child) and set(child) <= {"*", "**"} and all(isinstance(title, str) for title in child.values())
+    if key == "steps_of":              # the list whose items these steps move, the boxes that name the item and the animation, and the boxes the bar offers
         return isinstance(child, dict) and set(child) == {"list", "by", "at", "boxes"}
     if key == "media":
         return child == "recording"

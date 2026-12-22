@@ -7,10 +7,10 @@
     "additionalProperties": false,
     "required": ["phrases"],
     "properties": {
-      "phrases": {"title": "Phrases that move", "comes_with": "say","type": "array", "minItems": 1, "maxItems": 4, "shown_text": "text",
+      "phrases": {"title": "Phrases that move", "comes_with": "say", "said_by": "say", "type": "array", "minItems": 1, "maxItems": 4, "shown_text": "text",
                   "items": {"type": "object", "additionalProperties": false, "required": ["id", "text"],
                             "properties": {"id": {"title": "Name to refer to it", "type": "string"},
-                                           "text": {"title": "Words of the phrase", "type": "string", "minLength": 1, "maxLength": 60,
+                                           "text": {"title": "Words of the phrase", "type": "string", "minLength": 1, "maxLength": 60, "word_sizes": {"**": "Large", "*": "Small"},
                                                     "description": "**word** is strong (large, accent), *word* is soft (small, muted)"}}}}
     }
   },
