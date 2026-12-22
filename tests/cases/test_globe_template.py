@@ -282,6 +282,31 @@ def test_a_globe_never_stands_still_defect():
     harness.check("the halfway and the end still differ", halfway["landHash"] != samples[-1]["landHash"], str(halfway["landHash"]))
 
 
+def test_a_pin_pulled_over_the_globe_takes_the_place_it_is_let_go_on_defect():
+    # Defect: a pin of the globe could not be pulled, while a pin of the flat map can, and a click on it picked nothing. Fix: the
+    # pin is marked as its place, and a pull gives the longitude and latitude under the point where it is let go; beside the
+    # globe there is no place, so the pull is refused.
+    data = {"start_lon": 20, "start_lat": 45, "places": [{"id": "a", "label": "Here", "lon": 10, "lat": 40}, {"id": "b", "label": "There", "lon": 35, "lat": 52}]}
+    script = """
+      const pinList = [...document.querySelectorAll('circle[data-field^="places."]')];
+      if (pinList.length !== 2) { return {marks: pinList.length}; }
+      const [from, to] = pinList.map((pin) => { const box = pin.getBoundingClientRect(); return {x: box.left + box.width / 2, y: box.top + box.height / 2}; });
+      const read = (point) => window.D2V.readDrag("places.0", {dx: point.x - from.x, dy: point.y - from.y, x: point.x, y: point.y});
+      return {marks: pinList.map((pin) => pin.dataset.field), canPull: window.D2V.canDragField("places.0"), there: read(to), beside: read({x: from.x, y: -4000})};"""
+    case_list = [page_probe.make_case("globe", data, [(1, {"action": "mark", "targets": ["a", "b"]})], script, time=8.7, resolution=resolution)
+                 for resolution in (page_probe.WIDE, page_probe.TALL)]
+    for frame_name, found in zip(("wide", "tall"), page_probe.probe(case_list)):
+        if found is None:
+            continue
+        harness.check(f"{frame_name}: each pin is marked as its place", found["marks"] == ["places.0", "places.1"], str(found))
+        if "there" not in found:
+            continue
+        place = found["there"] or {}
+        harness.check(f"{frame_name}: the pin takes the place it was let go on",
+                      found["canPull"] and abs(place.get("places.0.lon", 0) - 35) < 0.3 and abs(place.get("places.0.lat", 0) - 52) < 0.3, str(found))
+        harness.check(f"{frame_name}: beside the globe there is no place", found["beside"] is None, str(found))
+
+
 def test_each_arc_shows_which_way_it_goes_defect():
     # Defect: the outbound and the return arc looked the same, so a viewer could not tell which way each went. Fix: a small
     # soft head stands at the end each arc has reached, clear of the pin it lands on, pointing along the arc.

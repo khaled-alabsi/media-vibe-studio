@@ -251,6 +251,8 @@
         const label = document.createElement("div");
         label.className = "place-label";
         stage.appendChild(label);
+        const pinField = `places.${data.places.indexOf(place)}`;
+        kit.markField(pin, pinField, `${pinField}.label`);
         spot = {point: [place.lon, place.lat], pin, label, lineList: [], placeList: [], weight: 0, pinAmount: 0, sideIndex: null};
         spotList.push(spot);
       }
@@ -298,7 +300,7 @@
 
     // 3. the globe's size and place: a wide frame as it always was; a tall one a close-up centred on the content area, or,
     // when the labels have no room on the globe, as wide as the content area above a list of the names
-    const layout = {radius: RADIUS, centre: {x: frame.width / 2, y: 570}, isLegend: false, isCloseUp: false};
+    const layout = {radius: RADIUS, centre: {x: frame.width / 2, y: 570}, roll: 0, isLegend: false, isCloseUp: false};   // `roll` in radians, as last drawn
     const closeUpRadius = TALL_CLOSE_UP_WIDTHS * frame.width;
     const drift = {amount: 0};
     function buildLegend() {
@@ -488,6 +490,7 @@
       // 3. the roll (north stays up within the drift's few degrees) and the radius
       const roll = isTall ? DRIFT_ROLL_DEGREES * Math.PI / 180 * drift.amount : 0;
       const radius = layout.radius;
+      layout.roll = roll;
       projection.rotate([-facing[0], -facing[1]]).scale(radius).translate([layout.centre.x, layout.centre.y]);
       sea.attr("cx", layout.centre.x).attr("cy", layout.centre.y).attr("r", radius);
       globeGroup.attr("transform", `rotate(${roll * 180 / Math.PI} ${layout.centre.x} ${layout.centre.y})`);
@@ -632,6 +635,29 @@
         applyLayout(true);
       }
     }
+
+    // A pin (or its name) pulled over the globe takes the place it is let go on; beside the globe there is none. The globe as it is
+    // turned at this moment decides, its roll undone first.
+    kit.setDragFilter(/^places\.\d+$/);
+    kit.onDrag((field, move) => {
+      const found = /^places\.(\d+)$/.exec(field);
+      const place = found ? places.get(data.places[Number(found[1])]?.id) : null;
+      const toPage = svg.node().getScreenCTM();
+      if (!place || !toPage) {
+        return null;
+      }
+      const readPoint = (x, y) => new DOMPoint(x, y).matrixTransform(toPage.inverse());
+      const end = readPoint(move.x, move.y);
+      const start = readPoint(move.x - move.dx, move.y - move.dy);
+      const {pin} = place.spot;
+      const letGo = [Number(pin.getAttribute("cx")) + end.x - start.x, Number(pin.getAttribute("cy")) + end.y - start.y];
+      if (Math.hypot(letGo[0] - layout.centre.x, letGo[1] - layout.centre.y) >= layout.radius) {
+        return null;
+      }
+      const [lon, lat] = projection.invert(rotatePoint(letGo, -layout.roll, layout.centre));
+      const round = (value) => Math.round(value * 100) / 100;
+      return {[`${field}.lon`]: round(lon), [`${field}.lat`]: round(lat)};
+    });
 
     // every frame: rotate, redraw the land, then the arcs, pins and names
     kit.onSeek(() => {
