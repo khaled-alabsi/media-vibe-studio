@@ -676,6 +676,18 @@
     return Math.min(animationMomentDict.get(animationIndex) ?? endSeconds, endSeconds);
   }
 
+  // The seconds a thing of the content stands on the picture only inside an animation (a period a race passes through): the studio goes there
+  // while that thing's box is edited, since the animation's end shows another.
+  const fieldMomentList = [];
+
+  function addFieldMoment(field, animationIndex, timeSeconds) {
+    fieldMomentList.push({field, animation: animationIndex, time: timeSeconds});
+  }
+
+  function listFieldMoments() {
+    return fieldMomentList;
+  }
+
   // Every visible moving object that covers a visible text other than its own label, at the current moment; measured
   // on what its picture shows, as a packet's name passing a laptop's clear margin was counted as crossing it.
   function findCrossings() {
@@ -1422,6 +1434,8 @@
     listLayoutMoments,
     setAnimationMoment,
     findAnimationMoment,
+    addFieldMoment,
+    listFieldMoments,
     findCrossings,
     formatNumber,
     findEventStart,

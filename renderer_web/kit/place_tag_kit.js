@@ -72,6 +72,7 @@
       throw new Error(`${toolName}: the tag look "${look}" is not one of ${LOOKS.join(", ")}`);
     }
     const element = Object.assign(document.createElement("div"), {className: `place-tag look-${look}`});
+    element.dir = "auto";                 // words that start with Arabic read right to left ("663 مليون دولار": the number first, at the right)
     fillTagWords(element, text);
     element.dataset.look = look;
     if (accent) {

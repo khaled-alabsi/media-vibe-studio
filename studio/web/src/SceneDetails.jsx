@@ -207,7 +207,7 @@ function SlotPicker({slotList, choiceList, positionLists, placeLabelLists = [], 
           const kind = readSlotKind(slot);
           const current = held[place] === undefined || held[place] === null ? "" : String(held[place]);
           if (kind === "text") {
-            return boxOf(slot, place, {type: "string", minLength: 1, maxLength: slot.text}, current, (next) => changeAt(place, next ?? ""));
+            return boxOf(slot, place, {type: "string", minLength: 1, maxLength: slot.text, word_sizes: slot.word_sizes}, current, (next) => changeAt(place, next ?? ""));
           }
           if (kind === "value") {
             return boxOf(slot, place, {type: ["string", "number"]}, held[place] ?? "", (next) => changeAt(place, next ?? ""));

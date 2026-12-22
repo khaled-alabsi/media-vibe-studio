@@ -48,6 +48,7 @@ READ_SCRIPT = """
               fontPx: parseFloat(getComputedStyle(shown[0]).fontSize), count: shown.length, look: shown[0].dataset.look,
               background: getComputedStyle(shown[0]).backgroundColor, lineWidth: parseFloat(line.width) || 0,
               textTransform: getComputedStyle(shown[0]).textTransform, glowImage: glow.backgroundImage,
+              direction: getComputedStyle(shown[0]).direction,
               glowWidth: parseFloat(glow.width) || 0, clipPath: shown[0].style.clipPath};
     }
   }
@@ -321,6 +322,17 @@ def test_a_decade_in_the_line_look_keeps_its_small_s_as_spoken_defect():
         tag = _read_tag(tool=tool, tag_setting=STYLE_TAG, tag_words="the 1960s")
         harness.check(f"{tool}: the decade tag reads THE 1960s on the screen", bool(tag) and tag["shownText"] == "THE 1960s",
                       str(tag and tag["shownText"]))
+
+
+def test_a_tag_that_starts_with_arabic_reads_right_to_left_defect():
+    # Defect: an Arabic video's tag "663 مليون دولار" was drawn left to right, so its number stood at the left end and the words
+    # read as "million dollars 663". Fix: the kit gives each tag `dir="auto"`, so words that start with Arabic run right to left.
+    arabic_tag = _read_tag(tool="spotlight_photo", tag_setting=STYLE_TAG, tag_words="663 مليون دولار")
+    english_tag = _read_tag(tool="spotlight_photo", tag_setting=STYLE_TAG, tag_words="the 1960s")
+    harness.check("the Arabic tag runs right to left", bool(arabic_tag) and arabic_tag["direction"] == "rtl",
+                  str(arabic_tag and arabic_tag["direction"]))
+    harness.check("the English tag still runs left to right", bool(english_tag) and english_tag["direction"] == "ltr",
+                  str(english_tag and english_tag["direction"]))
 
 
 def test_a_footage_mix_tag_takes_the_style_s_look_and_corner():

@@ -10,7 +10,7 @@
       "total": {"title": "Number of icons in all", "type": "integer", "minimum": 2, "maximum": 200},
       "columns": {"title": "Icons in a row", "type": "integer", "minimum": 2, "maximum": 25},
       "icon": {"title": "Dots or squares", "enum": ["dot", "square"]},
-      "caption": {"title": "Caption of the chart", "type": "string", "maxLength": 48, "description": "**words** in it are written large in the accent colour"},
+      "caption": {"title": "Caption of the chart", "type": "string", "maxLength": 48, "word_sizes": {"**": "Large"}, "description": "**words** in it are written large in the accent colour"},
       "groups": {"title": "Groups of icons", "comes_with": "fill","type": "array", "minItems": 0, "maxItems": 3,
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "count"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "count": {"title": "Number of icons", "type": "integer", "minimum": 1, "fits_in": {"sum_of": "groups[].count", "inside": "total"}},
