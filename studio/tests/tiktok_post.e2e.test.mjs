@@ -7,6 +7,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 
+import "./no_local_settings.mjs";
 import { fillUploadPage, openBrowser, openFilledUploadPage, publish, TikTokPostError } from "../../scripts/tiktok_post.mjs";
 
 const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload";
