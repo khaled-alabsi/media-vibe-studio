@@ -39,6 +39,7 @@ EDGE_PX = 2                                                   # a box may stand 
 OVERLAP_PX = 4                                                # two words may share this much of a side (anti-aliasing and a rotated stamp's corner)
 GB_TOLERANCE = 0.06                                           # a gauge's segment is read back to this many gigabytes
 SPEED_TOLERANCE = 0.06
+SCENE_FADE_SECONDS = 0.5                                      # every scene fades in over this long (page_kit.js TAIL_FADE_SECONDS): at second 0 nothing is seen yet
 READ_SCRIPT = """
 const shown = (element) => { let value = 1; for (let node = element; node && node !== document.body; node = node.parentElement) { value *= parseFloat(getComputedStyle(node).opacity); } return value; };
 const rect = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom}; };
@@ -353,11 +354,11 @@ def test_a_scene_that_starts_filled_has_the_laptop_open_with_its_words_and_parts
     filled_data = _make_data()
     filled_data["start"] = "filled"
     event_list = [_event(1, "show", ["gpu", "cpu", "ram", "model"]), _event(1, "label", ["gpu"]), _event(2, "fill", ["oncard", "inram"])]
-    filled = _read_page(event_list=event_list, time=0.0, data=filled_data)
+    filled = _read_page(event_list=event_list, time=SCENE_FADE_SECONDS, data=filled_data)
     opening = _read_page(event_list=event_list, time=0.0)
     if not (filled and opening):
         return
-    filled_text = {word["text"] for word in filled["words"]}
+    filled_text ={word["text"] for word in filled["words"]}
     wanted = {"RTX A2000", "4 GB", "Main memory", "32 GB", "Core i7", "Qwen3.6 35B A3B", "11.7 GB"}
     harness.check("at time 0 the labels of every block and of the file are in", wanted <= filled_text, str(sorted(wanted - filled_text)))
     legend_text = [legend["text"] for legend in filled["legends"] if legend["shown"] > 0.95]

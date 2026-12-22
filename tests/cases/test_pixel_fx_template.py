@@ -207,7 +207,7 @@ def _check_each_effect_draws(format_name: str) -> None:
     scene_dir, start_list = _render_each_effect(format_name=format_name)
     if not (scene_dir / "video.mp4").exists():
         return
-    quiet = _cut_frame(scene_dir=scene_dir, second=0.0)
+    quiet = _cut_frame(scene_dir=scene_dir, second=start_list[1] - 0.1)      # between two effects: at second 0 the scene has not faded in yet
     quiet_vivid = _count_vivid(frame=quiet)
     quiet_brightness = _find_mean_brightness(frame=quiet)
     harness.check(f"the {format_name} frame before any effect is the sky: dim and not black",
