@@ -368,14 +368,15 @@ describe("the tool fixes", () => {
         // Defect: the kinetic text box held "**word**" and "*word*" with no line saying which is large and which small;
         // the chalkboard's "Stage" said nothing of what a stage is.
         // Fix: the first sentence of the contract's help for a field shows under the box.
-        const kinetic = await makeToolProject(page, `Help kinetic ${size.name}`, "kinetic_text");
-        await openTool(kinetic);
-        await details.getByText("**word** is strong (large, accent), *word* is soft (small, muted)", {exact: true}).first()
-          .waitFor({timeout: SEEN_LIMIT_MS});
+        // The stars of the kinetic text are the buttons Large and Small today, so a state machine shows the line of a field.
+        const machine = await makeToolProject(page, `Help states ${size.name}`, "state_machine");
+        await openTool(machine);
+        await details.getByText("Mark the state the machine begins in", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
         await shot("help");
-        await expectNoSidewaysOverflow(page, "the kinetic text form with its help lines");
+        await expectNoSidewaysOverflow(page, "the state machine's form with its help lines");
         const board = await makeToolProject(page, `Help board ${size.name}`, "chalkboard");
         await openTool(board);
+        await details.locator(".cell-more .disclosure-header", {hasText: "Look and place on the board"}).first().click();
         await details.getByText(/^Things with 1 stand first on the board/).first().waitFor({timeout: SEEN_LIMIT_MS});
         await expectNoSidewaysOverflow(page, "the chalkboard form with its help line");
       });

@@ -14,7 +14,7 @@ export function PictureTyping({target, onClose, onNote}) {
   const {box, rect, fontSize, clickedWord} = target;
   const inputRef = useRef(null);
   const [firstValue] = useState(() => box.value);
-  const [value, setValue] = useState(firstValue);
+  const [value, setValue] = useState(firstValue || target.ownWords || "");     // an empty box shows the words the tool draws there; they are kept only once typed on
   const [height, setHeight] = useState(rect.height);
   const [isCut, setIsCut] = useState(false);
   const cursorRef = useRef(null);            // where the cursor belongs after letters over the limit were left out

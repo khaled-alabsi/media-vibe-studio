@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/picture_typing_box.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseTypingBox, findTypingSize} from "../web/src/picture_typing.js";
+import {chooseTypingBox, findToolsOwnWords, findTypingSize} from "../web/src/picture_typing.js";
 import {isNumberText, listBoxesOfText} from "../web/src/stage_text.js";
 
 test("two cells with the same value: the box of the marked cell under the point is typed into, not the first box with that text defect", () => {
@@ -21,6 +21,17 @@ test("the box over a big number is as large as the number defect", () => {
   const title = findTypingSize({drawnWidth: 900, drawnHeight: 120, isNumber: false, scale});
   assert.equal(title.fontSize, 24 / scale);
   assert.ok(title.width >= 900 && title.height >= 120, JSON.stringify(title));
+});
+
+test("a box left empty is typed into from the words the tool draws in its place defect", () => {
+  // Defect: a double-click on "hash(key)", which the tool writes while its box is empty, opened an empty white box over it.
+  // Fix: the typing box starts with the words the picture shows; an arrow with no word, a number and a filled box start as they did.
+  const press = (words) => ({box: {value: "", type: "text"}, words, isMarked: true, isMade: false});
+  assert.equal(findToolsOwnWords(press("hash(key)")), "hash(key)");
+  assert.equal(findToolsOwnWords({...press("hash(key)"), box: {value: "MD5", type: "text"}}), "", "a filled box holds its own words");
+  assert.equal(findToolsOwnWords({...press("35"), box: {value: "", type: "number"}}), "");
+  assert.equal(findToolsOwnWords({...press("HK"), isMade: true}), "", "letters made of a name are not its words");
+  assert.equal(findToolsOwnWords({...press("Paris"), isMarked: false}), "", "words with no mark belong to something else");
 });
 
 test("without a mark the one box holding a drawn text is typed into", () => {

@@ -96,15 +96,13 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   const box = page.getByRole("textbox", {name: "Write the picked thing"});
   await box.waitFor({timeout: SEEN_LIMIT_MS});
   assert.equal(await box.inputValue(), "Mercury");
-  assert.equal(await box.getAttribute("maxlength"), "30");
-  // a paste that does not fit says how much was left out
-  await box.evaluate((input) => {
-    input.setSelectionRange(input.value.length, input.value.length);
-    const clipboard = new DataTransfer();
-    clipboard.setData("text", "x".repeat(40));
-    input.dispatchEvent(new ClipboardEvent("paste", {clipboardData: clipboard, bubbles: true}));
-  });
-  await page.getByText("17 characters of what you pasted did not fit").waitFor({timeout: SEEN_LIMIT_MS});
+  // words that do not fit are left out, and the box says so
+  await box.focus();
+  await box.evaluate((input) => input.setSelectionRange(input.value.length, input.value.length));
+  await page.keyboard.insertText("x".repeat(40));
+  await page.getByText("Only 30 letters fit here. The rest was left out.").first().waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await box.inputValue(), `Mercury${"x".repeat(23)}`);
+  await box.fill("Mercury");
   // the second of three can move both ways
   assert.equal(await page.getByRole("toolbar", {name: "Mercury picked"}).getByRole("button", {name: "Move earlier"}).isDisabled(), false);
   // and the answer is moved and another added from under the picture, with no trip to the form

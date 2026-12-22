@@ -2,7 +2,7 @@
 // Moving presses the item's own buttons in the details, so their rules and Undo are the same; adding makes a new thing
 // beside the picked one, unless the list's own Add says it is full.
 
-import React from "react";
+import React, {useLayoutEffect, useRef, useState} from "react";
 import {ActionIcon, Button, Menu, NativeSelect} from "@mantine/core";
 
 import {placeBar} from "./bar_place.js";
@@ -95,9 +95,16 @@ function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
 const STAGE_EDGE_PX = 16;     // the bar keeps 8 px from each side of the stage; the name gives way first
 const FULL_BAR_PX = 800;    // the bar with every button in words, measured at 1440 px with a name of 160 px
 const CHOICE_PX = 130;      // what a list to choose from takes besides
+const ONE_ROW_PX = 48;      // the bar's height with its buttons in one row, until it is measured
+const ROOM_AROUND_PX = 16;    // above and below the bar together
 
-// On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen.
-export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight, roomBelow = 0, drawnList = [], roomWidth = Infinity, isUnder = false}) {
+// On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen,
+// `pixelSize` how many of the frame's pixels one pixel of the screen is.
+export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, pixelSize = 0, frameHeight, roomBelow = 0, drawnList = [], roomWidth = Infinity, isUnder = false}) {
+  const barRef = useRef(null);
+  const [ownHeight, setOwnHeight] = useState(ONE_ROW_PX);
+  useLayoutEffect(() => { setOwnHeight(barRef.current.offsetHeight); });      // buttons that find no room in the row go on in a second one
+  const barHeight = (ownHeight + ROOM_AROUND_PX) * pixelSize;
   const isNarrow = !isUnder && !fieldPick.isPair && roomWidth < FULL_BAR_PX + fieldPick.choiceList.length * CHOICE_PX;
   const isNameChosen = fieldPick.choiceList.some((choice) => choice.path === fieldPick.field && !choice.isNamed);      // a host's list says its name already
   const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : ["Move earlier", "Move later"];
@@ -128,7 +135,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
     takeKeys();
   };
   return (
-    <div className={isUnder ? "under-item-bar" : "picture-item-bar"} data-narrow={isNarrow ? "true" : undefined} role="toolbar" aria-label={`${fieldPick.name} picked`}
+    <div ref={barRef} className={isUnder ?"under-item-bar" : "picture-item-bar"} data-narrow={isNarrow ? "true" : undefined} role="toolbar" aria-label={`${fieldPick.name} picked`}
          onClick={(event) => event.stopPropagation()}
          style={isUnder ? undefined
                         : {maxWidth: Number.isFinite(roomWidth) ? roomWidth - STAGE_EDGE_PX : undefined,

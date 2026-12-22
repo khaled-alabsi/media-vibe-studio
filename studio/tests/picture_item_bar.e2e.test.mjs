@@ -112,6 +112,30 @@ test("a slice clicked on the picture is moved, added to and removed from the bar
   assert.deepEqual(await readNames(), ["Search", "Direct", "Gym"], "typing named the new slice");
 });
 
+// The defect: with many buttons (a step of a process path: a colour, "Add a side path") the bar was wider than a small laptop's stage,
+// so the bin and "Done" were cut off. The fix: the name gives way first, then the buttons go on in a second row.
+test("every button of a full bar stands on the stage at 1100 and 1440 px defect", async () => {
+  const {page, clickText} = await openToolScene("process_path");
+  for (const width of [1440, 1100]) {
+    await page.setViewportSize({width, height: 800});
+    await clickText("Request");
+    const bar = page.getByRole("toolbar", {name: "Request picked"});
+    await bar.getByRole("button", {name: "Colour of the step"}).click({timeout: SEEN_LIMIT_MS});
+    await page.getByRole("menuitem", {name: "Second colour"}).click();
+    await bar.getByRole("button", {name: "Colour of the step: Second colour"}).waitFor({timeout: SEEN_LIMIT_MS});
+    const stage = await page.getByTestId("drop-area").boundingBox();
+    const box = await bar.boundingBox();
+    assert.ok(box.x >= stage.x && box.x + box.width <= stage.x + stage.width + 1, `the bar stands on the stage at ${width} px`);
+    for (const button of await bar.getByRole("button").all()) {
+      const place = await button.boundingBox();
+      const words = await button.innerText() || await button.getAttribute("aria-label");
+      assert.ok(place.x >= box.x && place.x + place.width <= box.x + box.width + 1 && place.y >= box.y && place.y + place.height <= box.y + box.height + 1,
+                `"${words}" stands inside the bar at ${width} px: ${JSON.stringify({place, box})}`);
+    }
+    await bar.getByRole("button", {name: "Done"}).click();
+  }
+});
+
 // The defect: a stage of a ring pulled to another place was no longer picked, so the next press on Delete or Remove did nothing
 // or took the stage that had moved aside. The fix keeps the pulled stage picked at its new place, where a tool's page moves it itself.
 test("a stage pulled to another place of the ring stays the picked one, and Remove takes it defect", async () => {
