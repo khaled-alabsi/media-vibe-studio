@@ -390,6 +390,7 @@ describe("D4: a server older than the pictures", () => {
     // The page asked a server of the earlier version for pictures 26 times and got a 404 each time. The catalogue now says whether the server draws
     // pictures, and the page asks only then: with no such word the scene list shows flat blocks, asks for nothing and the page works as before.
     const {context, page} = await openPage(DESKTOP);
+    await page.goto("about:blank");      // the page that logged in knows the real catalogue, and asks for pictures until it is loaded again
     const asked = [];
     const consoleErrors = [];
     page.on("request", (request) => { if (request.url().includes("/api/thumbnails")) { asked.push(request.url()); } });
