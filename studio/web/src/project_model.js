@@ -9,6 +9,7 @@ import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
 import {sayAction} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
+import {followSaidOrder, followSaidWords, keepLookOfPlace} from "./talk_rules.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -1331,7 +1332,7 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces} = {
   const before = oldScene.data;
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
-  const changed = fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data)));
+  const changed = followSaidWords(entry, oldScene, fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data))));
   if (JSON.stringify(data) === JSON.stringify(changedData)) {
     return changed;
   }
@@ -1344,7 +1345,7 @@ function followSceneContent(entry, oldScene, changedData) {
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
   const scene = taken.animations === oldScene.animations ? oldScene : {...oldScene, animations: taken.animations};
   const joined = followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, taken.data));
-  const data = followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, joined));
+  const data = keepLookOfPlace(entry.dataSchema, scene.data, followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, joined)));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
     return dropUnofferedEvents(entry, carried);
@@ -1358,7 +1359,8 @@ function followSceneContent(entry, oldScene, changedData) {
     const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
     const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, oneByOne.handledSet), scene.data);
-    return dropUnofferedEvents(entry, {...withAdded, data: fitMapKeys(entry.dataSchema, withAdded.data)});
+    const inOrder = followSaidOrder(entry, scene, withAdded);
+    return dropUnofferedEvents(entry, {...inOrder, data: fitMapKeys(entry.dataSchema, inOrder.data)});
   }
   const changed = {...scene, data: fitMapKeys(entry.dataSchema, followRenamedChoice(entry.dataSchema, data, renamed))};
   const renameArrow = findArrowRenamer(entry, renamed);
@@ -1438,12 +1440,28 @@ function listLostActions(oldEventList, eventList) {
   return place === eventList.length ? lostList : [];
 }
 
+// Give me the shown texts of the items that went because the item they chose went (the lines of a deleted person: `by` chooses from the people), in quotes.
+function listItemsGoneAlong(schema, before, data) {
+  const readIds = (content, listKey) => (Array.isArray(content?.[listKey]) ? content[listKey].map((item) => item?.id) : []);
+  return Object.entries(schema?.properties || {}).flatMap(([listKey, field]) => {
+    const keptSet = new Set(readIds(data, listKey));
+    const choiceList = Object.entries(field.items?.properties || {}).filter(([, box]) => typeof box.choose_from === "string" && /^\w+\[\]\.id$/.test(box.choose_from));
+    const hasLostChoice = (item) => choiceList.some(([key, box]) => {
+      const chosenList = box.choose_from.split("[]")[0];
+      return chosenList !== listKey && readIds(before, chosenList).includes(item[key]) && !readIds(data, chosenList).includes(item[key]);
+    });
+    const oldItemList = Array.isArray(before?.[listKey]) && Array.isArray(data?.[listKey]) ? before[listKey] : [];
+    return oldItemList.filter((item) => item?.id !== undefined && !keptSet.has(item.id) && item[field.shown_text] && hasLostChoice(item)).map((item) => `"${item[field.shown_text]}"`);
+  });
+}
+
 // Give me the words for the actions a change of the content took along ('Also gone: "Swap two cells" in animation 2'), then for the animations left
 // with none, or "" when it took none. Before them it says when a new photo took the example's places along. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
 // buttons take one action each and say so themselves.
 export function sayLostActions(before, after, templateList = []) {
   const oldScenes = new Map(before.scenes.map((scene) => [scene.id, scene]));
   const lostList = [];
+  const goneList = [];
   let placeWords = "";
   for (const scene of after.scenes) {
     const old = oldScenes.get(scene.id);
@@ -1454,6 +1472,7 @@ export function sayLostActions(before, after, templateList = []) {
     if (entry?.dataSchema && isPlaceLeftWithOldPhoto(entry.dataSchema, old.data, scene.data)) {
       placeWords = "The places marked on the example's photo are gone";
     }
+    goneList.push(...listItemsGoneAlong(entry?.dataSchema, old.data, scene.data));
     if (old.animations.length !== scene.animations.length) {
       continue;
     }
@@ -1463,9 +1482,10 @@ export function sayLostActions(before, after, templateList = []) {
         .forEach((name) => lostList.push(`"${sayAction(entry?.name, name, actions[name])}" in animation ${at + 1}`));
     });
   }
-  const named = lostList.length > MOST_NAMED_ACTIONS + 1
-    ? [...lostList.slice(0, MOST_NAMED_ACTIONS), `${lostList.length - MOST_NAMED_ACTIONS} more actions`] : lostList;
-  return [placeWords, lostList.length > 0 ? `Also gone: ${joinWords(named)}` : "", sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
+  const nameFirst = (wordList, more) => joinWords(wordList.length > MOST_NAMED_ACTIONS + 1
+    ? [...wordList.slice(0, MOST_NAMED_ACTIONS), `${wordList.length - MOST_NAMED_ACTIONS} more${more}`] : wordList);
+  return [placeWords, goneList.length > 0 ? `Gone with it: ${nameFirst(goneList, "")}` : "", lostList.length > 0 ? `Also gone: ${nameFirst(lostList, " actions")}` : "",
+          sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
 }
 
 // A kind of content the person has written nothing of yet starts from the contract's example of it (`example.by_kind`),

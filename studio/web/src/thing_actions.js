@@ -5,6 +5,7 @@ import {readFieldValue} from "./field_pick.js";
 import {sayAction} from "./menu_words.js";
 import {buildNewAction, collectTargetChoices, completeEvent, describeTargetRule, findTargetNumberRule, listActionTargetIds, listFixedTargets,
         listOfferedActions, listTargetSlots} from "./project_model.js";
+import {followSaidWords} from "./talk_rules.js";
 
 const MARK = "\u0001";                                            // stands round a word of the picked thing, so an id made from it is known again
 const LIST_ITEM_PATH = /^(?!animations\.)(.+)\.(\d+)$/;            // an item of a list of the content, never a step of an animation
@@ -107,6 +108,43 @@ export function listThingActions(entry, scene, place, field) {
     return target === undefined ? [] : [{action, label, target,
                                          isOn: (events || []).some((event) => event.action === action && isNamed(entry, scene.data, event, target))}];
   });
+}
+
+// Give me the other animations the picked thing can be moved to from the one at `place`, as {action, placeList}: the one action that names it there,
+// and every animation where that action does not name it yet. null when none or several name it there, since then it is not clear what moves.
+export function listOtherAnimations(entry, scene, place, field) {
+  const onList = listThingActions(entry, scene, place, field)
+    .filter(({action, target}) => (scene.animations[place].events || []).some((event) => event.action === action && (event.targets || []).some((id) => String(id) === String(target))));
+  if (onList.length !== 1) {
+    return null;
+  }
+  const [{action, target}] = onList;
+  const isThere = (animation) => (animation.events || []).some((event) => event.action === action && (event.targets || []).some((id) => String(id) === String(target)));
+  const placeList = scene.animations.flatMap((animation, at) => (at === place || isThere(animation) ? [] : [at]));
+  return placeList.length > 0 ? {action, placeList} : null;
+}
+
+// Give me the scene with the thing at `field` named by the action in the animation at `to` and no longer in the one at `from`. An action that holds
+// one thing gives the one it holds there back in exchange; the voice's words go along with a bubble they read.
+export function moveThingAction(entry, scene, field, action, from, to) {
+  const target = listThingActions(entry, scene, from, field).find((each) => each.action === action)?.target;
+  const isMoved = (event) => event.action === action && (event.targets || []).some((id) => String(id) === String(target));
+  const source = (scene.animations[from]?.events || []).find(isMoved);
+  if (target === undefined || !source || !scene.animations[to] || to === from) {
+    return scene;
+  }
+  const goalList = scene.animations[to].events || [];
+  const goalPlace = goalList.findLastIndex((event) => event.action === action);
+  const goal = goalList[goalPlace];
+  const {maxTargets} = describeTargetRule(entry, action, scene.data);
+  const isExchange = goal !== undefined && maxTargets === 1;
+  const keptTargets = isExchange ? goal.targets : source.targets.filter((id) => String(id) !== String(target));
+  const leftList = scene.animations[from].events.flatMap((event) => (event !== source ? [event] : keptTargets.length > 0 ? [{...event, targets: keptTargets}] : []));
+  const isJoined = goal !== undefined && !isExchange && (maxTargets === undefined || goal.targets.length < maxTargets);
+  const takenList = isExchange || isJoined
+    ? goalList.map((event, at) => (at === goalPlace ? {...event, targets: isExchange ? [target] : [...event.targets, target]} : event)) : [...goalList, {...source, targets: [target]}];
+  return followSaidWords(entry, scene, {...scene, animations: scene.animations.map((animation, at) => (at === from ? {...animation, events: leftList}
+    : at === to ? {...animation, events: takenList} : animation))});
 }
 
 // Give me the scene with the action switched on for the thing at `field` in the animation at `place`, or off when it names it there. On: it
