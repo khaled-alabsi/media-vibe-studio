@@ -255,7 +255,8 @@
   .gc-chip-value { font-size: calc(34px * var(--text-scale, 1)); line-height: 1.3; white-space: nowrap; }
 
   /* a verdict stamp: a sticker with words only, on the cabinet's screen */
-  .gc-stamp { position: absolute; width: max-content; pointer-events: none; }
+  .gc-stamp { position: absolute; width: max-content; }
+  .gc-burst { pointer-events: none; }
   .gc-stamp-card {
     position: relative;
     box-sizing: border-box;
@@ -292,6 +293,8 @@
     stroke-linejoin: round;
     filter: drop-shadow(0 0 5px currentColor);
   }
+  .gc-hit { fill: none; stroke: transparent; stroke-linecap: round; pointer-events: stroke; }
+  .gc-hit.is-round { pointer-events: all; }      /* the inside of a circle is the circle */
   .gc-pen.is-fault { color: var(--gc-fault); stroke: var(--gc-fault); }
   .gc-pen.is-strength { color: var(--gc-strength); stroke: var(--gc-strength); }
   .gc-label {
@@ -332,7 +335,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {name, desktop: {src, clip_start?, speed?}, phone?: {src, clip_start?, speed?}, chips?: [{id, label, value, tone?}],
+  // data: {name, desktop: {src, clip_start?, speed?}, phone?: {src, clip_start?, speed?, colour?}, chips?: [{id, label, value, tone?}],
   // stamps?: [{id, text, mood}], marks?: [{id, on?, x, y, width, height, shape?, kind?, label?}], look?, colour?, text_size?}
   // events: show brings the named parts in (chip ids, cabinet, phone; none: the cabinet, the phone, every chip); play and
   // pause run and stop the named recordings (desktop, phone; none: every recording); point draws the named places on
@@ -372,6 +375,9 @@
     tangerine: ["#ff9340", "#d4670f", "#a9dcff"],
     pink: ["#ff5fa8", "#d13a85", "#b7ecd5"],
   };
+  const PHONE_COLOURS = {sky: "#8fd3ff", coral: "#ffb4a8", pink: "#ffc7dd", mint: "#b7ecd5"};
+  const CHIP_COLOURS = {sky: "--gc-chip-1", mint: "--gc-chip-2", pink: "--gc-chip-3", peach: "--gc-chip-4"};      // in the order the chips take them by their place
+  const HIT_WIDTH_PX = 40;                  // in the studio a pen line is pressed from this wide a band round it, since the recording under it can be pressed too
 
   const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -491,7 +497,7 @@
       const [body, deep, phone] = CABINET_COLOURS[data.colour ?? "coral"];
       Object.assign(variableDict, {
         "--gc-paper": "#f4f8fc", "--gc-ink": "#1b2233", "--gc-panel": "#ffffff", "--gc-trim": "#2b3550",
-        "--gc-body": body, "--gc-body-deep": deep, "--gc-phone": phone, "--gc-shade": "#ffd9e6",
+        "--gc-body": body, "--gc-body-deep": deep, "--gc-phone": PHONE_COLOURS[data.phone?.colour] ?? phone, "--gc-shade": "#ffd9e6",
         "--gc-marquee-text": deep, "--gc-ball": "#ff4f6d",
         "--gc-chip-1": "#bfe7ff", "--gc-chip-2": "#c6f4e0", "--gc-chip-3": "#ffd5e5", "--gc-chip-4": "#ffe3c4",
         "--gc-good": "#5cf08f", "--gc-bad": "#d3d8e2", "--gc-fault": "#e5383b", "--gc-strength": "#13b765",
@@ -542,7 +548,7 @@
     const roomWidth = isTall ? contentWidth - 2 * TALL_FIT_MARGIN_PX : contentWidth;
     const roomHeight = isTall ? contentHeight - 2 * TALL_FIT_MARGIN_PX : contentHeight;
     stage.classList.toggle("gc-tall", isTall);
-    applyLook(data, stage, kit);
+    const isLight = applyLook(data, stage, kit);
     await document.fonts.load('16px "Press Start 2P"');
     const buildElement = (tag, className, parent) => {
       const element = document.createElement(tag);
@@ -569,10 +575,15 @@
     const marqueeText = buildElement("div", "gc-marquee-text gc-pixel", marquee);
     marqueeText.textContent = data.name;
     kit.registerText("name", marqueeText);
+    kit.markField(marquee, "name", "name");
+    if (isLight) {                           // the video's own look gives the cabinet its colours, so there is nothing to choose
+      kit.markField(cabinet, "colour", "colour");
+    }
     const bezel = buildElement("div", "gc-bezel", cabinet);
     const screen = buildElement("div", "gc-screen", bezel);
     const recordingDict = {desktop: {spec: data.desktop, video: makeVideo(data.desktop.src), screen}};
     screen.appendChild(recordingDict.desktop.video);
+    kit.markField(screen, "desktop", "desktop.src");
     buildElement("div", "gc-glare", screen);
     const panel = buildElement("div", "gc-panel", cabinet);
     buildElement("div", "gc-stick-base", panel);
@@ -592,6 +603,8 @@
       const phoneScreen = buildElement("div", "gc-phone-screen", phone);
       recordingDict.phone = {spec: data.phone, video: makeVideo(data.phone.src), screen: phoneScreen};
       phoneScreen.appendChild(recordingDict.phone.video);
+      kit.markField(phone, "phone", isLight ? "phone.colour" : "phone.src");
+      kit.markField(phoneScreen, "phone", "phone.src");
       buildElement("div", "gc-home", phone);
       const keyTop = buildElement("div", "gc-key", phone);
       Object.assign(keyTop.style, {top: "90px", height: "40px"});
@@ -602,7 +615,7 @@
     const chipList = (data.chips ?? []).map((chip, index) => {
       const element = buildElement("div", "gc-chip", stage);
       const tone = chip.tone ?? "plain";
-      element.style.setProperty("--chip-fill", tone === "good" ? "var(--gc-good)" : tone === "bad" ? "var(--gc-bad)" : `var(--gc-chip-${(index % 4) + 1})`);
+      element.style.setProperty("--chip-fill", tone === "good" ? "var(--gc-good)" : tone === "bad" ? "var(--gc-bad)" : `var(${CHIP_COLOURS[tone] ?? Object.values(CHIP_COLOURS)[index % 4]})`);
       element.style.color = tone === "good" ? "var(--gc-good-ink)" : tone === "bad" ? "var(--gc-bad-ink)" : "var(--gc-ink)";
       const text = buildElement("div", "gc-chip-text", element);
       const label = buildElement("span", "gc-chip-label", text);
@@ -611,6 +624,7 @@
       value.textContent = chip.value;
       kit.registerText(`chip:${chip.id}`, text);
       kit.markField(element, `chips.${index}`, `chips.${index}.label`);
+      kit.markField(value, `chips.${index}`, `chips.${index}.value`);
       return {chip, element, tilt: index % 2 === 0 ? -1.6 : 1.6};
     });
 
@@ -822,7 +836,20 @@
       hostDict[name] = {svg, left: box.left - stageBox.left, top: box.top - stageBox.top, width: box.width, height: box.height};
     }
     const markById = new Map();
-    for (const mark of data.marks ?? []) {
+    // a circle or an arrow dragged on the studio's live view gets its new place on its recording, as shares of its size
+    kit.setDragFilter(/^marks\.\d+$/);
+    kit.onDrag((field, move) => {
+      const mark = data.marks?.[Number(/^marks\.(\d+)$/.exec(field)?.[1] ?? -1)];
+      if (!mark) {
+        return null;
+      }
+      const host = hostDict[mark.on ?? "desktop"];
+      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
+      const share = (value, high) => Math.round(Math.max(0, Math.min(high, value)) * 1000) / 1000;
+      return {[`${field}.x`]: share(mark.x + move.dx / (host.width * zoom), 1 - mark.width),
+              [`${field}.y`]: share(mark.y + move.dy / (host.height * zoom), 1 - mark.height)};
+    });
+    for (const [index, mark] of (data.marks ?? []).entries()) {
       const host = hostDict[mark.on ?? "desktop"];
       if (!host) {
         throw new Error(`the place ${mark.id} is on the phone, and the scene has no phone recording`);
@@ -840,6 +867,10 @@
       const line = makePen(shape.line);
       const length = line.getTotalLength();
       gsap.set(line, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
+      const hit = makePen(shape.line);
+      hit.setAttribute("class", `gc-hit${shape.head ? "" : " is-round"}`);
+      hit.setAttribute("stroke-width", String(HIT_WIDTH_PX));
+      gsap.set(hit, {opacity: 0});
       const head = shape.head ? makePen(shape.head) : null;
       if (head) {
         gsap.set(head, {opacity: 0});
@@ -859,7 +890,8 @@
         label.style.left = `${Math.min(host.left + host.width - labelWidth - 10, Math.max(host.left + 10, pointX - labelWidth / 2))}px`;
         label.style.top = `${isAbove ? pointY - LABEL_GAP_PX - labelHeight - (mark.shape === "arrow" ? 0 : 2 * LABEL_GAP_PX) : pointY + LABEL_GAP_PX}px`;
       }
-      markById.set(mark.id, {mark, line, length, head, label});
+      [line, hit, head, label].forEach((element) => kit.markField(element, `marks.${index}`, `marks.${index}.label`));
+      markById.set(mark.id, {mark, line, hit, length, head, label});
     }
     const findMark = (id) => {
       const found = markById.get(id);
@@ -909,7 +941,7 @@
     let pointedList = [];
     const takeMarksAway = (start) => {
       pointedList.forEach((found) => {
-        [found.line, found.head, found.label].filter(Boolean)
+        [found.line, found.hit, found.head, found.label].filter(Boolean)
           .forEach((element) => masterTimeline.to(element, {opacity: 0, duration: 0.3}, start));
       });
       pointedList = [];
@@ -956,6 +988,7 @@
         pointedList = targets.map(findMark);
         pointedList.forEach((found) => {
           masterTimeline.set(found.line, {opacity: 1, strokeDashoffset: found.length}, start);
+          masterTimeline.set(found.hit, {opacity: 1}, start);
           masterTimeline.to(found.line, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
           if (found.head) {
             masterTimeline.to(found.head, {opacity: 1, duration: 0.15}, start + seconds * 0.9);

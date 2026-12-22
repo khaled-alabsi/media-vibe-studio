@@ -1,6 +1,6 @@
 {
   "template": "game_cabinet",
-  "hint": "Not for recordings, which play full screen: a game on an arcade cabinet with chips and a stamp",
+  "hint": "Your game's recording on an arcade cabinet, with number chips beside it and a stamp",
   "use_for": "NOT CHOSEN for a recording of a game or an app: a recording plays full screen with `screen_recording`, never inside a cabinet, a phone or any frame, and this tool cannot be used without a recording. It draws a game on an arcade cabinet with its recording on the screen, a phone beside it, stat chips and a verdict stamp. Wide and tall video",
   "data_schema": {
     "type": "object",
@@ -20,8 +20,11 @@
                     "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1}
                   }},
       "phone": {"title": "Recording on the phone", "type": "object", "additionalProperties": false, "required": ["src"],
-                "hint": "Left out: no phone beside the cabinet",
+                "hint": "Left out: no phone beside the cabinet", "picked_choice": "colour",
                 "properties": {
+                  "colour": {"title": "Colour of the phone", "enum": ["sky", "coral", "pink", "mint"],
+                             "enum_titles": {"sky": "Sky blue", "coral": "Light coral", "pink": "Light pink", "mint": "Mint green"},
+                             "hint": "Used by the Light colours; left out, it goes with the cabinet's"},
                   "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
                           "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
                                              {"value": "sample:", "title": "The sample recording"}],
@@ -30,6 +33,7 @@
                   "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1}
                 }},
       "chips": {"title": "Stat chips round the screen", "type": "array", "maxItems": 6, "shown_text": "label",
+                "picked_choice": "tone", "look_of_place": {"tone": ["sky", "mint", "pink", "peach"]},
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "label", "value"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
@@ -37,10 +41,12 @@
                                       "hint": "For example Lives or Level"},
                             "value": {"title": "The number", "type": "string", "minLength": 1, "maxLength": 10,
                                       "hint": "For example 9 min or 24/24"},
-                            "tone": {"title": "Colour of the chip", "enum": ["plain", "good", "bad"], "default": "plain",
-                                     "enum_titles": {"plain": "A friendly colour of its own", "good": "Green: a good number", "bad": "Grey: a poor number"}}
+                            "tone": {"title": "Colour of the chip", "enum": ["plain", "good", "bad", "sky", "mint", "pink", "peach"], "default": "plain",
+                                     "enum_titles": {"plain": "A friendly colour, by its place", "good": "Green: a good number", "bad": "Grey: a poor number",
+                                                     "sky": "Sky blue", "mint": "Mint green", "pink": "Pink", "peach": "Peach"}}
                           }}},
       "stamps": {"title": "Verdict stamps", "comes_with": "stamp","type": "array", "maxItems": 6, "shown_text": "text",
+                 "order_unseen": "The stamps land on one spot: \"In animation\" moves one earlier or later", "picked_choice": "mood",
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "mood"],
                            "properties": {
                              "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
@@ -52,6 +58,7 @@
                                       "hint": "Pick it by the result, not by the words"}
                            }}},
       "marks": {"title": "Places to point at", "comes_with": "point","type": "array", "maxItems": 8, "shown_text": "label",
+                "order_unseen": "A place stands where it is pulled to: \"In animation\" moves it earlier or later", "picked_choice": "shape, kind",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y", "width", "height"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},

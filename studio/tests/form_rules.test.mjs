@@ -26,7 +26,7 @@ test("the app screen shows a box only for the kinds and the device its contract 
   const shownKeys = (record) => Object.keys(elementSchema.properties).filter((key) => isShown(key, record));
   assert.deepEqual(shownKeys({kind: "heading"}), ["id", "kind", "text"]);
   assert.deepEqual(shownKeys({kind: "input"}), ["id", "kind", "text", "placeholder", "secret"]);
-  assert.deepEqual(shownKeys({kind: "message"}), ["id", "kind", "text", "side"]);
+  assert.deepEqual(shownKeys({kind: "message"}), ["id", "kind", "text", "side", "colour"]);
   assert.deepEqual(shownKeys({kind: "notice"}), ["id", "kind", "text", "tone"]);
   assert.deepEqual(shownKeys({}), ["id", "kind", "text"], "a record with no kind yet is the first choice, a heading");
   const screenSchema = readEntry("app_screen").dataSchema;

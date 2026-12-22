@@ -18,6 +18,39 @@ READ_ARCADE = """
 """
 
 
+CABINET = {"name": "Snake Rush", "desktop": {"src": FILM}, "phone": {"src": FILM, "colour": "mint"}, "colour": "sky",
+           "chips": [{"id": "build", "label": "Build", "value": "9 min", "tone": "pink"}, {"id": "tests", "label": "Tests", "value": "24/24"}],
+           "marks": [{"id": "score", "x": 0.3, "y": 0.3, "width": 0.3, "height": 0.2, "label": "Score never moves"}], "stamps": [{"id": "wow", "text": "Works", "mood": "good"}]}
+READ_CABINET = """
+  const isSeen = (element) => { let share = 1; for (let node = element; node?.nodeType === 1; node = node.parentElement) { share *= parseFloat(getComputedStyle(node).opacity); } return share > 0.05; };
+  const at = (x, y) => { const marked = document.elementsFromPoint(x, y).map((element) => element.closest("[data-field]")).find((element) => element && isSeen(element));
+                         return marked ? [marked.getAttribute("data-field"), marked.getAttribute("data-field-text")] : null; };
+  const boxOf = (selector) => document.querySelector(selector).getBoundingClientRect();
+  const middle = (selector) => { const box = boxOf(selector); return at(box.left + box.width / 2, box.top + box.height / 2); };
+  const screen = boxOf(".gc-screen");
+  const colourOf = (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor;
+  return {name: middle(".gc-marquee-text"), corner: at(screen.right - 12, screen.top + 12), middle: at(screen.left + screen.width * 0.45, screen.top + screen.height * 0.4),
+          words: middle(".gc-label"), phone: middle(".gc-phone-screen"), phoneBody: middle(".gc-home"), panel: middle(".gc-slot"), chipLabel: middle(".gc-chip-label"), chipValue: middle(".gc-chip-value"),
+          stamp: middle(".gc-stamp-text"), pulled: D2V.readDrag("marks.0", {dx: screen.width * 0.1, dy: -screen.height * 0.1, x: 0, y: 0}),
+          phoneColour: colourOf(".gc-phone"), chipColour: colourOf(".gc-chip")};
+"""
+
+
+def test_every_part_of_the_game_cabinet_is_a_thing_of_its_own_defect():
+    # Defect: only chips and stamps were marked, so words typed on the red circle or on a recording became the game's name. Fix: each part has its own box.
+    show = [(1, {"action": "show", "targets": ["build"]}), (2, {"action": "point", "targets": ["score"]})]
+    for frame_name, frame in (("wide", WIDE), ("tall", TALL)):
+        found = probe([make_case("game_cabinet", CABINET, show, READ_CABINET, resolution=frame)])[0]
+        for part, wanted in (("name", ["name", "name"]), ("corner", ["desktop", "desktop.src"]), ("middle", ["marks.0", "marks.0.label"]), ("words", ["marks.0", "marks.0.label"]),
+                             ("phone", ["phone", "phone.src"]), ("phoneBody", ["phone", "phone.colour"]), ("panel", ["colour", "colour"]),
+                             ("chipLabel", ["chips.0", "chips.0.label"]), ("chipValue", ["chips.0", "chips.0.value"])):
+            harness.check(f"a press on the {part} finds its own box, {frame_name}", found[part] == wanted, str(found[part]))
+        harness.check(f"a pulled place moves on its recording, {frame_name}", found["pulled"] == {"marks.0.x": 0.4, "marks.0.y": 0.2}, str(found["pulled"]))
+        harness.check(f"the phone and a chip have the colours given, {frame_name}", [found["phoneColour"], found["chipColour"]] == ["rgb(183, 236, 213)", "rgb(255, 213, 229)"], str(found))
+    stamped = probe([make_case("game_cabinet", CABINET, [(1, {"action": "show", "targets": ["build"]}), (2, {"action": "stamp", "targets": ["wow"]})], READ_CABINET)])[0]
+    harness.check("a stamp over the recording is picked, not the recording", stamped["stamp"] == ["stamps.0", "stamps.0.text"], str(stamped["stamp"]))
+
+
 def test_the_arcade_machine_marks_its_film_and_its_credit_lines_defect():
     # Defect: a click on the playing recording picked nothing, and the credit's lines were one thing. Fix: each is marked, the film with its own box.
     for frame_name, frame in (("wide", WIDE), ("tall", TALL)):

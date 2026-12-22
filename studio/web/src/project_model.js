@@ -1334,7 +1334,10 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
         return kindList.length === 0 || kindList.some((kind) => entry.ids[kind] === idPath);
       };
       const namesEnd = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && takesLines(event) && event.targets.some((id) => endSet.has(String(id)));
-      const spot = spotList.find(namesAll) || spotList.filter(namesOne).pop() || spotList.filter(namesEnd).pop();
+      // a new thing beside a shown one (a second button of a form) comes in with it, not with whatever comes last
+      const before = idList.slice(0, idList.indexOf(addedList[0])).reverse().find((id) => oldSet.has(id));
+      const namesNeighbour = (spot) => before !== undefined && namesOne(spot) && spot.event.targets.map(String).includes(before);
+      const spot = spotList.find(namesAll) || spotList.find(namesNeighbour) || spotList.filter(namesOne).pop() || spotList.filter(namesEnd).pop();
       if (spot) {
         animationList = animationList.map((animation, animationPlace) => (animationPlace !== spot.animationPlace ? animation : {...animation,
           events: animation.events.map((event, eventPlace) => (eventPlace === spot.eventPlace ? {...event, targets: [...event.targets, ...addedList]} : event))}));
@@ -1464,10 +1467,29 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces, isR
   const before = oldScene.data;
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
-  const followed = fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data)));
+  const followed = fitNumbers(entry, oldScene, followScores(entry, oldScene, dropUnfitTargets(entry, oldScene, followSceneContent(entry, oldScene, data))));
   const changed = followSpeakers(entry, oldScene, followSaidWords(entry, oldScene, followed));
   const isPlaceMoved = JSON.stringify(data) !== JSON.stringify(changedData);
   return isRemoval || isPlaceMoved || hasShorterList(before, changed.data) ? dropEmptiedAnimations(entry, oldScene, changed) : changed;
+}
+
+// Give me the scene without the targets an action could name before and cannot any more, since the thing is of another kind now (`target_kinds`: the
+// press on a button that became a text); an action left with none goes, as it does with a deleted thing.
+function dropUnfitTargets(entry, oldScene, scene) {
+  const kindDict = Object.fromEntries(Object.entries(entry.actions || {}).filter(([, action]) => action.target_kinds?.length > 0).map(([name, action]) => [name, action.target_kinds]));
+  if (Object.keys(kindDict).length === 0 || !isPlainRecord(oldScene.data) || !isPlainRecord(scene.data)) {
+    return scene;
+  }
+  const [oldKindMap, kindMap] = [oldScene.data, scene.data].map((data) => new Map(collectTargetChoices(entry, data).map(({id, itemKind}) => [String(id), itemKind])));
+  const isUnfit = (action, target) => kindMap.has(String(target)) && !kindDict[action].includes(kindMap.get(String(target))) && kindDict[action].includes(oldKindMap.get(String(target)));
+  const animations = scene.animations.map((animation) => {
+    if (!(animation.events || []).some(({action, targets = []}) => kindDict[action] && targets.some((target) => isUnfit(action, target)))) {
+      return animation;
+    }
+    const events = animation.events.map((event) => (kindDict[event.action] && event.targets ? {...event, targets: event.targets.filter((target) => !isUnfit(event.action, target))} : event));
+    return {...animation, events: events.filter((event, place) => event.targets?.length !== 0 || animation.events[place].targets?.length === 0)};
+  });
+  return {...scene, animations};
 }
 
 // Give me the id paths of the boxes and of the arrows of every list whose items arrows join.

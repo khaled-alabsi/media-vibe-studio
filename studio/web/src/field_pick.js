@@ -458,8 +458,23 @@ export function listPickedChoices(schema, data, path) {
   const place = partList.pop();
   const listPath = partList.join(".");
   const itemList = readFieldValue(data, listPath);
-  if (typeof place !== "number" || !Array.isArray(itemList)) {
-    return [];
+  const offerBoxes = (thingSchema, thing, pickedChoice) => {
+    const keyList = String(pickedChoice ?? "").split(",").map((key) => key.trim())
+      .filter((key) => thingSchema.properties?.[key] && isShownForRecord(thingSchema.properties[key], thingSchema, thing));      // no colour for a heading, which has none
+    return keyList.map((key) => {
+      const box = thingSchema.properties[key];
+      if (isColourBox(box)) {
+        return offerColours(`${path}.${key}`, box);
+      }
+      const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
+        : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
+      return {path: `${path}.${key}`, title: box.title, value: thing?.[key] ?? box.default, optionList};
+    });
+  };
+  if (typeof place !== "number" || !Array.isArray(itemList)) {      // a thing of no list: a choice that stands alone (the cabinet's colour), or one with boxes (its phone)
+    return Array.isArray(ownField.enum)
+      ? [{path, title: ownField.title, value: readFieldValue(data, path) ?? ownField.default, optionList: ownField.enum.map((name) => ({value: name, label: sayChoice(ownField, name)}))}]
+      : offerBoxes(ownField, readFieldValue(data, path), ownField.picked_choice);
   }
   const listField = readFieldSchema(schema, listPath);
   const itemSchema = readFieldSchema(schema, path);
@@ -468,16 +483,7 @@ export function listPickedChoices(schema, data, path) {
     return [{path, title: itemSchema.title || "Change to", value: itemList[place],
              optionList: itemSchema.enum.filter((name) => !isTaken(name)).map((name) => ({value: name, label: sayChoice(itemSchema, name)}))}];
   }
-  const keyList = String(listField.picked_choice ?? "").split(",").map((key) => key.trim()).filter((key) => itemSchema.properties?.[key]);
-  return keyList.map((key) => {
-    const box = itemSchema.properties[key];
-    if (isColourBox(box)) {
-      return offerColours(`${path}.${key}`, box);
-    }
-    const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
-      : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
-    return {path: `${path}.${key}`, title: box.title, value: itemList[place]?.[key] ?? box.default, optionList};
-  });
+  return offerBoxes(itemSchema, itemList[place], listField.picked_choice);
 }
 
 // The mark of the thing whose number is the largest of its list (`marks_most: {"key": "seconds", "words": "Mark as the slowest"}`): the picked one gets
