@@ -81,11 +81,12 @@ def render_scene(timeline_path: Path,
     # a layout-only timeline (the layout tests) is made when its report is written: it makes no video
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
     is_layout_only = timeline.get("layoutOnly") is True
+    is_open_only = timeline.get("openOnly") is True              # the page only builds the scene: it writes no file
     made_file = scene_dir / ("layout-report.json" if is_layout_only else "video.mp4")
-    is_made = completed.returncode == 0 and made_file.is_file()
+    is_made = completed.returncode == 0 and (is_open_only or made_file.is_file())
     error = "" if is_made else _trim_error(output) or f"the renderer exited {completed.returncode} and printed nothing"
     # the scene's filter ("Old screen") is laid over the finished video, after the page's own measures were taken
-    if is_made and not is_layout_only:
+    if is_made and not is_layout_only and not is_open_only:
         try:
             screen_filter_service.apply_filter(filter_name=timeline.get("screenFilter") or screen_filter_service.NO_FILTER,
                                                video_path=made_file)

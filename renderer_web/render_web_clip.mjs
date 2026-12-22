@@ -134,6 +134,13 @@ async function main() {
       await openScene("free");
     }
   }
+  // A timeline with `openOnly` asks one thing: does the page take this scene? The page names what it refuses (a photo too
+  // small, a clip shown past its end) while it builds the scene, so the build asks for every scene before it draws one.
+  if (timeline.openOnly === true) {
+    await browser.close();
+    console.log(`opened ${timeline.scene}`);
+    return;
+  }
 
   // 2. Measure the layout at each animation's settled moment, and keep that frame as the animation's keyframe; then inside each
   //    animation, just before each of its later events starts.
