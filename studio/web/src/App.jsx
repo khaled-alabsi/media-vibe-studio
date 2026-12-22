@@ -967,11 +967,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       changeScene(writePicked(values));
                     } : null}
                     onDroppedNowhere={sceneEntry ? (pick, isMovable) => {      // a pull that changed nothing says so
-                      const name = fieldPicking.sayItemName(sceneEntry.dataSchema, scene.data, pick.field) || "It";
-                      const unseen = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field);
-                      setNotice({label: unseen ? `Nothing moved. ${unseen}`
-                                               : isMovable ? `${name} stays where it was: it cannot stand there`
-                                                           : `${name} stays where it was: let it go on another one to take its place`, isUndone: true});
+                      setNotice({label: fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, isMovable), isUndone: true});
                     } : null}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab !== "scenes"}
                     pickSheet={isPhone && picked && boardAdd

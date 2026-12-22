@@ -479,6 +479,23 @@ export function sayItemName(schema, data, path) {
   return typeof words === "string" ? dropStars(words.trim()) : "";
 }
 
+// Give me why a pull of the thing at the path changed nothing. `isMovable`: the page moves this thing, but not to where it was let go.
+export function sayNothingMoved(schema, data, path, isMovable) {
+  const unseen = sayOrderUnseen(schema, path);
+  if (unseen) {
+    return `Nothing moved. ${unseen}`;
+  }
+  const isAnimation = ANIMATION_PATH.test(path);
+  const name = isAnimation ? "" : sayItemName(schema, data, path);
+  if (isMovable) {
+    return `${name || "It"} stays where it was: it cannot stand there`;
+  }
+  const found = /^(.+)\.\d+$/.exec(path);
+  const list = found && !isAnimation ? readFieldValue(data, found[1]) : undefined;
+  return Array.isArray(list) && list.length > 1 ? `${name || "It"} stays where it was: let it go on another one to take its place`
+    : `${name || "This"} does not move: double-click it to type another`;
+}
+
 // Is the box at the path one that takes a picture or a recording? Its value names a file, which no person types or reads.
 export function isPictureField(schema, path) {
   return Array.isArray(readFieldSchema(schema, path).prefix_choices);
