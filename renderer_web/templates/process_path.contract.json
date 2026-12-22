@@ -27,7 +27,7 @@
       },
       "branches": {
         "title": "Side paths under the steps",
-        "type": "array", "maxItems": 5, "shown_text": "title", "picked_choice": "kind",
+        "type": "array", "maxItems": 5, "shown_text": "title", "runs_across": "wide", "picked_choice": "kind",
         "pull_hint": "Pull it onto another step to let it leave from there.",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "from", "title"],

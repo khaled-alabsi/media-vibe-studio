@@ -68,7 +68,8 @@ function HereMenu({name, here}) {
 // `isAlone`: no name stands before it (a phone's row under the picture), so a colour that is the picked thing itself says whose it is.
 function ChoiceMenu({choice, isAlone}) {
   const chosen = choice.optionList.find((option) => option.value === choice.value);
-  const shownWords = choice.isColour ? `${isAlone ? choice.title : "Colour"}${choice.value === "" ? "" : `: ${chosen?.label ?? choice.value}`}` : chosen?.label ?? String(choice.value ?? choice.title);
+  const shownWords = choice.isColour ? `${isAlone ? choice.title : "Colour"}${choice.value === "" ? "" : `: ${chosen?.label ?? choice.value}`}`
+    : chosen?.label ?? String(choice.value ?? (isAlone ? choice.title : choice.title.replace(/ of the .+$/, "")));      // the thing's name stands beside it
   return (
     <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
       <Menu.Target>

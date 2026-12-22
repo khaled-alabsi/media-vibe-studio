@@ -580,7 +580,8 @@ export function sayPullHint(schema, data, path, isMovable) {
     return list.pull_hint ?? "Pull it to move it.";
   }
   const itemList = /\.\d+$/.test(path) && !ANIMATION_PATH.test(path) ? readFieldValue(data, listPath) : undefined;
-  if (!Array.isArray(itemList) || itemList.length < 2) {
+  const isLinkList = Object.values(schema?.properties || {}).some((field) => field.joined_by === listPath);      // an arrow stands where its two ends are
+  if (!Array.isArray(itemList) || itemList.length < 2 || isLinkList) {
     return "";
   }
   if (typeof list.joined_by === "string") {

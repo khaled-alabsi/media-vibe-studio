@@ -155,6 +155,34 @@ def test_the_side_paths_of_one_step_stay_readable_in_a_tall_frame_defect():
                       found["top"] >= found["area"]["top"] - 1 and found["bottom"] <= found["area"]["bottom"] + 1, str(found))
 
 
+READ_WORDS_AND_SIDE_ARROWS = """
+const area = D2V.contentArea();
+const cardList = [...document.querySelectorAll(".pp-card")];
+const from = document.querySelector('.pp-card[data-field="steps.1"]').getBoundingClientRect();
+const startList = [...document.querySelectorAll("svg path[data-field^='branches.']")].map((path) => path.getPointAtLength(0));
+return {outside: cardList.filter((card) => {
+          const box = card.getBoundingClientRect();
+          return [...card.querySelectorAll(".pp-title, .pp-note")].some((words) => words.getBoundingClientRect().top < box.top + 4
+                                                                                   || words.getBoundingClientRect().bottom > box.bottom - 4);
+        }).map((card) => card.textContent),
+        loose: startList.filter((point) => point.y < from.top || point.y > from.bottom || Math.abs(point.x - from.right) > 8).length, arrows: startList.length,
+        bottom: Math.max(...cardList.map((card) => card.getBoundingClientRect().bottom)), top: Math.min(...cardList.map((card) => card.getBoundingClientRect().top)),
+        area: {top: area.top, bottom: area.bottom}};
+"""
+
+
+def test_a_step_beside_many_side_paths_holds_its_words_and_their_arrows_start_at_it_defect():
+    # The defect: in a tall video with five side paths of one step, a step with a small line under its name ran out of its low card, and
+    # the arrows of the outer side paths began in empty space above and below their step. The fix: a step's card is as high as its
+    # own words need, and every side arrow starts at the edge of its step.
+    data = make_path(4, 5)
+    data["steps"] = [{**data["steps"][0], "note": "a person asks to buy"}, {**data["steps"][1], "note": "by amount"}, *data["steps"][2:]]
+    found, = probe([make_case("process_path", data, show_path(data), READ_WORDS_AND_SIDE_ARROWS, resolution=TALL)])
+    harness.check("every card holds its words", found["outside"] == [], str(found["outside"]))
+    harness.check("each of the five side arrows starts at its step", found["arrows"] == 5 and found["loose"] == 0, str(found))
+    harness.check("the drawing stays inside the content area", found["top"] >= found["area"]["top"] - 1 and found["bottom"] <= found["area"]["bottom"] + 1, str(found))
+
+
 def test_the_last_card_of_a_path_with_side_paths_is_whole_at_the_end_defect():
     # The defect: in a wide video five steps with two side paths filled the row, and at the end of a short last animation the last
     # card was cut at the right: the camera was still zooming out. The fix: the camera shows the whole row before that animation ends.

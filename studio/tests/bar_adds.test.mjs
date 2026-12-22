@@ -42,6 +42,7 @@ test("the line under the picture says what a pull of the picked thing does defec
   assert.equal(hintOf(flowchart, "nodes.0"), "Pull it onto another one to draw an arrow there.");
   assert.equal(hintOf(breakdown, "parts.0"), "Pull it onto another one to take its place.");
   assert.equal(hintOf(breakdown, "whole"), "", "a thing that stands alone cannot be pulled");
+  assert.equal(hintOf(flowchart, "edges.0"), "", "an arrow stands where its two boxes are");
   assert.equal(hintOf(processPath, "branches.0", true), "Pull it onto another step to let it leave from there.", "the tool's own words");
   assert.equal(hintOf(venn, "items.0", true), "Pull it into the part of the circles it belongs to.");
   assert.equal(hintOf(readEntry("gauge"), "bars.0", true), "Pull it to move it.");
