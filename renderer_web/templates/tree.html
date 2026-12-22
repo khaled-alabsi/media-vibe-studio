@@ -13,6 +13,7 @@
     box-sizing: border-box;
     padding: 0 22px;
     white-space: pre;
+    text-align: center;
     font-weight: 600;
     color: var(--text);
     background: var(--node-fill);
@@ -57,6 +58,10 @@
   const MAX_TALL_GAP_FACTOR = 2.2;        // a tall frame spreads levels and neighbours apart up to this many times
                                           // LEVEL_GAP and SIBLING_GAP
   const SIBLING_GAP = 40;
+  const CLOSER_GAP_SHARES = [0.7, 0.45, 0.3];   // a tree larger than its room keeps this share of its gaps before its words get smaller
+  const WORTH_IT = 1.03;                  // a change of the layout that makes the words less than 3% larger is not made
+  const BREAK_NAMES_BELOW_SCALE = 0.85;   // words smaller than this share of their size: long names take two lines when that makes them larger
+  const BREAK_FROM_LETTERS = 13;          // a name of this many letters or more is a long one
   // what a teacher's `look` means in numbers (the defaults are what the tree always drew)
   const SPACING_FACTORS = {tight: 0.6, normal: 1, roomy: 1.5};
   const LINE_WIDTHS_PX = {thin: 2, normal: 3, thick: 5};
@@ -134,6 +139,34 @@
     return {root: tree};
   }
 
+  // The new root after the node at `field` is let go in the free room of its own row: it stands before or after the sibling it was let go beside,
+  // and `note` says so. null where it stands there already, or where the drag ended outside the row.
+  function moveBeside(root, field, move, isRight) {
+    const parentField = field.replace(/\.children\.\d+$/, "");
+    const from = Number(field.match(/\d+$/)?.[0]);
+    if (Number.isNaN(from)) {
+      return null;
+    }
+    const siblingList = [...document.querySelectorAll(".tree-label")].flatMap((element) => {
+      const place = element.dataset.field.startsWith(`${parentField}.children.`) ? element.dataset.field.slice(parentField.length + 10) : "";
+      return /^\d+$/.test(place) && Number(place) !== from ? [{place: Number(place), box: element.getBoundingClientRect()}] : [];
+    }).sort((a, b) => a.place - b.place);
+    const [across, along] = isRight ? [move.y, move.x] : [move.x, move.y];
+    const isInRow = siblingList.some(({box}) => (isRight ? along > box.left - box.width / 2 && along < box.right + box.width / 2
+                                                         : along > box.top - box.height && along < box.bottom + box.height));
+    const to = siblingList.filter(({box}) => across > (isRight ? box.top + box.height / 2 : box.left + box.width / 2)).length;
+    if (!isInRow || to === from) {
+      return null;
+    }
+    const tree = JSON.parse(JSON.stringify(root));
+    const parent = (parentField.match(/\d+/g) || []).reduce((item, place) => item.children[Number(place)], tree);
+    const [moved] = parent.children.splice(from, 1);
+    const neighbour = parent.children[Math.min(to, parent.children.length - 1)];
+    const isBefore = to < parent.children.length;
+    parent.children.splice(to, 0, moved);
+    return {root: tree, note: `“${moved.label}” moved ${isBefore ? "before" : "after"} “${neighbour.label}”`};
+  }
+
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     kit.growInWideFrame();
     const frame = kit.frame();
@@ -156,8 +189,12 @@
     const hierarchy = d3.hierarchy(timeline.data.root);
     // where each node stands in the data (`root`, `root.children.1`): the studio picks a node by this path
     hierarchy.each((node) => {
-      node.size = measureLabel(node.data.label, labelFontPx, node.data.note);
       node.dataPath = node.parent ? `${node.parent.dataPath}.children.${node.parent.children.indexOf(node)}` : "root";
+    });
+    const measureNodes = (isBroken) => hierarchy.each((node) => {
+      const {label, note} = node.data;
+      node.shownLabel = isBroken && label.length >= BREAK_FROM_LETTERS ? kit.breakInTwo(label) : label;
+      node.size = measureLabel(node.shownLabel, labelFontPx, note);
     });
 
     // 1. Lay the tree out for one direction and one gap between levels, and fit it into the content region, never
@@ -177,6 +214,7 @@
 
       return {isRight: isRightward, minAcross, spanX, spanY, deepest: deepestAlong, widest: widestAcross,
               depth: hierarchy.height, leafCount: hierarchy.leaves().length,
+              redo: () => arrange(isRightward, levelGap, siblingGap),      // the nodes hold the places of the last one arranged
               scale: Math.min(1, CONTENT.width / spanX, CONTENT.height / spanY)};
     };
     // a direction the data names is drawn, in a wide frame and in a tall one; with none named, a wide frame draws
@@ -184,32 +222,58 @@
     // height, a deep one downward), downward when they fit alike
     const namedDirection = timeline.data.direction === "right" || timeline.data.direction === "down" ? timeline.data.direction : null;
     const namedIsRight = timeline.data.direction === "right";
-    let arranged = arrange(namedIsRight, levelGapBase);
-    if (isTall) {
-      if (!namedDirection) {
-        const other = arrange(!namedIsRight, levelGapBase);
-        arranged = other.scale > arranged.scale + 0.001 ? other : arranged;
+    const chooseLayout = () => {
+      let arranged = arrange(namedIsRight, levelGapBase);
+      if (isTall) {
+        if (!namedDirection) {
+          const other = arrange(!namedIsRight, levelGapBase);
+          arranged = other.scale > arranged.scale + 0.001 ? other : arranged;
+        }
+        // and the levels, and the neighbours in a level, spread apart over the length of the frame the tree leaves free
+        const alongContent = arranged.isRight ? CONTENT.width : CONTENT.height;
+        const acrossContent = arranged.isRight ? CONTENT.height : CONTENT.width;
+        const roomyLevelGap = (alongContent / arranged.scale - arranged.deepest) / Math.max(1, arranged.depth)
+                              - arranged.deepest;
+        const roomySiblingGap = (acrossContent / arranged.scale - arranged.widest) / Math.max(1, arranged.leafCount - 1)
+                                - arranged.widest;
+        const compact = arranged;
+        arranged = arrange(compact.isRight,
+                           Math.min(levelGapBase * MAX_TALL_GAP_FACTOR, Math.max(levelGapBase, roomyLevelGap)),
+                           Math.min(siblingGapBase * MAX_TALL_GAP_FACTOR, Math.max(siblingGapBase, roomySiblingGap)));
+        if (arranged.scale < compact.scale - 0.001) {          // the spread made the tree no larger: keep the tight one
+          arranged = arrange(compact.isRight, levelGapBase);
+        }
       }
-      // and the levels, and the neighbours in a level, spread apart over the length of the frame the tree leaves free
-      const alongContent = arranged.isRight ? CONTENT.width : CONTENT.height;
-      const acrossContent = arranged.isRight ? CONTENT.height : CONTENT.width;
-      const roomyLevelGap = (alongContent / arranged.scale - arranged.deepest) / Math.max(1, arranged.depth)
-                            - arranged.deepest;
-      const roomySiblingGap = (acrossContent / arranged.scale - arranged.widest) / Math.max(1, arranged.leafCount - 1)
-                              - arranged.widest;
-      const compact = arranged;
-      arranged = arrange(compact.isRight,
-                         Math.min(levelGapBase * MAX_TALL_GAP_FACTOR, Math.max(levelGapBase, roomyLevelGap)),
-                         Math.min(siblingGapBase * MAX_TALL_GAP_FACTOR, Math.max(siblingGapBase, roomySiblingGap)));
-      if (arranged.scale < compact.scale - 0.001) {          // the spread made the tree no larger: keep the tight one
-        arranged = arrange(compact.isRight, levelGapBase);
+      if (arranged.scale >= 1) {
+        return arranged;
+      }
+      // a tree larger than its room moves closer together before its words get smaller: the widest gaps that give the largest words
+      const {isRight: isRightward} = arranged;
+      const scaleOf = (share) => arrange(isRightward, levelGapBase * share, siblingGapBase * share).scale;
+      const most = Math.max(arranged.scale, ...CLOSER_GAP_SHARES.map(scaleOf));
+      if (most <= arranged.scale * WORTH_IT) {
+        return arranged.redo();
+      }
+      const share = CLOSER_GAP_SHARES.find((each) => scaleOf(each) >= most / WORTH_IT);
+      return arrange(isRightward, levelGapBase * share, siblingGapBase * share);
+    };
+    measureNodes(false);
+    let arranged = chooseLayout();
+    if (arranged.scale < BREAK_NAMES_BELOW_SCALE) {
+      const plainScale = arranged.scale;
+      measureNodes(true);                       // long names on two lines
+      arranged = chooseLayout();
+      if (arranged.scale < plainScale * WORTH_IT) {
+        measureNodes(false);
+        arranged = chooseLayout();
       }
     }
     const {isRight, minAcross, spanX, spanY, scale} = arranged;
     if (scale < 0.6) {
       // a direction that was chosen may be the whole fault: say so when the other one would be read
       const otherWay = namedDirection && arrange(!namedIsRight, levelGapBase).scale >= 0.6;
-      throw new Error("the tree is too large to be read in one picture: remove a box or shorten the names"
+      const longest = hierarchy.descendants().map((node) => node.data.label).reduce((best, label) => (label.length > best.length ? label : best), "");
+      throw new Error(`the tree is too large to be read in one picture: remove a box or shorten the names, the longest is “${longest}”`
                       + (otherWay ? `, or choose "${namedIsRight ? "Top to bottom" : "Left to right"}"` : ""));
     }
     const offsetX = CONTENT.left + (CONTENT.width - spanX * scale) / 2;
@@ -254,7 +318,7 @@
         box.style.borderWidth = "0px";
         box.style.background = "transparent";
       }
-      const {textElement, noteElement} = fillLabel(box, node.data.label, node.data.note);
+      const {textElement, noteElement} = fillLabel(box, node.shownLabel, node.data.note);
       // the box is the node; the words (and the note) are marked with the node's place too, each with its own text field
       kit.markField(box, node.dataPath, noteElement ? undefined : `${node.dataPath}.label`);
       if (noteElement) {
@@ -269,7 +333,11 @@
     }
     // in the studio, a node dragged onto another node hangs under it
     kit.setDragFilter(/\.children\.\d+$/);
-    kit.onDrag((field, move) => hangUnder(timeline.data.root, field, findDropField(field, move)));
+    // and one let go in the free room of its row takes that place among its siblings
+    kit.onDrag((field, move) => {
+      const dropField = findDropField(field, move);
+      return dropField ? hangUnder(timeline.data.root, field, dropField) : moveBeside(timeline.data.root, field, move, isRight);
+    });
     for (const part of parts.values()) {
       if (!part.node.parent) {
         continue;

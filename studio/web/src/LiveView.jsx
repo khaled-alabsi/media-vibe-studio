@@ -23,6 +23,7 @@ import {PictureTyping} from "./PictureTyping.jsx";
 import {ItemBar} from "./ItemBar.jsx";
 import {PickedOutline} from "./PickedOutline.jsx";
 import {PickedTextBox} from "./PickedTextBox.jsx";
+import {listPulledElements, measurePull} from "./pull_shift.js";
 import {findTypingTarget} from "./picture_typing.js";
 import {findRemedy, listImpossible} from "./impossible_values.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
@@ -869,9 +870,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       const isPageDrag = pageKit.canDrag() && fieldPick && pageKit.canDragField(fieldPick.field);
       const isReorder = !isPageDrag && event.pointerType !== "touch" && Boolean(onFieldReordered) && /\.\d+$/.test(fieldPick?.field || "");
       if (fieldPick && (pageKit.canDrag() || isReorder)) {
-        // a name marked inside its marked box goes along with the box: moved by itself too, it ran twice as far
-        const markedList = [...pageDocument.querySelectorAll("[data-field]")].filter((element) => element.getAttribute("data-field") === fieldPick.field);
-        const elementList = markedList.filter((element) => !markedList.some((other) => other !== element && other.contains(element)));
+        const elementList = listPulledElements([...pageDocument.querySelectorAll("[data-field]")], fieldPick.field);
         layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, startPx, fieldPick, elementList, start: point,
                                 isReorder, isMoving: false, isDone: false};
       }
@@ -918,11 +917,12 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     const [dx, dy] = drag.fieldPick ? [(event.clientX - drag.x) / scale, (event.clientY - drag.y) / scale] : readLayerShift(drag, event);
     drag.layerList = drag.layerList || drag.elementList.map((element) => element.style.zIndex);
+    drag.pullList = drag.pullList || drag.elementList.map(measurePull);
     // a page that draws the pull itself (a needle turning) keeps the thing where it draws it; any other page's thing is shifted
     let isDrawnByPage = false;
     const shiftElements = () => {
-      for (const element of drag.elementList) {
-        element.style.translate = isDrawnByPage ? "" : `${dx}px ${dy}px`;
+      for (const [place, element] of drag.elementList.entries()) {
+        element.style.translate = isDrawnByPage ? "" : drag.pullList[place](dx, dy);
         element.style.zIndex = PULLED_LAYER;       // over what it is pulled across: a card is not lost behind the next column
       }
     };

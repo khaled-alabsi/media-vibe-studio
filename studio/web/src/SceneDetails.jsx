@@ -13,7 +13,7 @@ import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
 import {ToolLooks} from "./ToolLooks.jsx";
 import {shortUse} from "./ToolPicker.jsx";
-import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
+import {isExampleContent, isFaceInAnyScene, listExampleWordsLeft, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {sayAction, sayPart} from "./menu_words.js";
 import {listSpeakers} from "./thing_steps.js";
 import {readKnownFaces} from "./photo_faces.js";
@@ -623,8 +623,11 @@ function Section({title, children, isOpen = true}) {
   );
 }
 
+const MOST_EXAMPLE_WORDS = 4;            // so many words left of the example are named in its line
+
 function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, lookColours, madePictures, animationIndex, onAnimationIndex, onEditPlace, onChange, onPickTool,
                        onPickLook}) {
+  const exampleWordList = listExampleWordsLeft(scene, entry, frame);
   return (
     <>
       <Section title="Scene title">
@@ -650,9 +653,14 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
         <ToolLooks entryList={entryList} current={entry.name} look={exampleLook} onPick={onPickLook} />
       </Section>
       <Section title="Content">
-        {isExampleContent(scene, entry, frame) && (
-          <Text size="sm" c="dimmed" className="example-line">This is the tool's example: change it to your own.</Text>
-        )}
+        {isExampleContent(scene, entry, frame)
+          ? <Text size="sm" c="dimmed" className="example-line">This is the tool's example: change it to your own.</Text>
+          : exampleWordList.length > 0 && (
+            <Text size="sm" c="dimmed" className="example-line">
+              Still from the example: {exampleWordList.slice(0, MOST_EXAMPLE_WORDS).map((words) => `“${words}”`).join(", ")}
+              {exampleWordList.length > MOST_EXAMPLE_WORDS && ` and ${exampleWordList.length - MOST_EXAMPLE_WORDS} more`}.
+            </Text>
+          )}
         {/* whatever is edited here is on the picture: with the cursor in a box, the picture is asked to show the thing the box belongs
             to, and moves only when it is not on it. The chalkboard moves the picture to what it adds by itself. */}
         <div onFocus={(event) => {

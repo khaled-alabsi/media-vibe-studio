@@ -31,7 +31,8 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // A mind map: one idea in the centre, its branches around it, each branch's own ideas beyond it.
-  // data: {centre: {id, label, children: [{id, label, children: [{id, label}]}]}}
+  // data: {centre: {id, label, children: [{id, label, colour?, children: [{id, label}]}]}}   colour: one of the look's names or #rrggbb, for a
+  //       branch and its smaller branches; left out, a branch takes the colour of its place
   // events: show      targets: ids; a branch grows out from its parent, then its label appears
   //                   seconds?: how long one idea takes to grow, step?: the gap between two ideas (both: the animation's share
   //                   of the ideas named, 0.8 at most)
@@ -61,6 +62,7 @@
   const EDGE_MARGIN = 40;                 // a label keeps this far from the frame's sides and bottom
   const TOP_LIMIT = 142;                  // and below the header: the content region's top (page_kit.css)
   const LABEL_GAP = 10;                   // two labels keep at least this far apart
+  const WIDE_LABEL_GAP = 44;              // and this far in a wide frame, which has the room: a lit idea is drawn 8% larger, and a line shows between two
   const SPREAD_ROUNDS = 400;              // how many times the labels are moved apart before the layout is taken as it is
   const BRANCH_SHOWN_PX = 72;             // a first-ring branch shows at least this much line between the two labels,
                                           // about 60 once a tall scene is zoomed to fit
@@ -185,18 +187,6 @@
     }
   }
 
-  // A name of two or more words on two lines, broken where the longer line is shortest: a branch's name on one line
-  // takes the width its smaller branches need.
-  function breakInTwo(text) {
-    const wordList = text.split(" ");
-    const lineList = wordList.slice(1).map((_, cut) => [wordList.slice(0, cut + 1).join(" "),
-                                                        wordList.slice(cut + 1).join(" ")]);
-    const measure = (lines) => Math.max(...lines.map((line) => line.length));
-
-    return lineList.length ? lineList.reduce((best, lines) => (measure(lines) < measure(best) ? lines : best)).join("\n")
-                           : text;
-  }
-
   // The outline of a map in `bounds`: {placeList, isFitting}. Each place holds the label's middle {x, y} and, under the
   // centre, `route`, the line from its parent: down a rail, then across into the label. The branches stand one under
   // the other on the left; each one's smaller branches flow into rows to its right.
@@ -262,15 +252,15 @@
 
   // Moves the labels (each {x, y, width, height, isFixed}, x and y the label's middle) apart, and inside `bounds`
   // ({left, top, right, bottom}).
-  function spreadLabels(labels, bounds) {
+  function spreadLabels(labels, bounds, gap) {
     for (let round = 0; round < SPREAD_ROUNDS; round += 1) {
       let isMoved = false;
       for (let first = 0; first < labels.length; first += 1) {
         for (let second = first + 1; second < labels.length; second += 1) {
           const a = labels[first];
           const b = labels[second];
-          const roomX = Math.abs(a.x - b.x) - (a.width + b.width) / 2 - LABEL_GAP;
-          const roomY = Math.abs(a.y - b.y) - (a.height + b.height) / 2 - LABEL_GAP;
+          const roomX = Math.abs(a.x - b.x) - (a.width + b.width) / 2 - gap;
+          const roomY = Math.abs(a.y - b.y) - (a.height + b.height) / 2 - gap;
           if (roomX >= 0 || roomY >= 0) {
             continue;
           }
@@ -339,7 +329,11 @@
       const branchIndex = node.depth === 0 ? -1 : (node.depth === 1 ? node.parent.children.indexOf(node)
                                                                      : node.parent.parent.children.indexOf(node.parent));
 
-      return branchIndex < 0 ? css.getPropertyValue("--accent").trim() : branchColours[branchIndex % branchColours.length];
+      if (branchIndex < 0) {
+        return css.getPropertyValue("--accent").trim();
+      }
+      const branch = node.depth === 1 ? node : node.parent;
+      return kit.resolveColour(branch.data.colour, branchColours[branchIndex % branchColours.length]);
     };
     // where an idea stands in the scene's data, list numbers counted from 0
     const findFieldOf = (node) => (node.parent ? `${findFieldOf(node.parent)}.children.${node.parent.children.indexOf(node)}`
@@ -392,7 +386,7 @@
                 width: part.label.offsetWidth, height: part.label.offsetHeight, isFixed: part.node.depth === 0};
       });
       pushClearOfCentre(placeList, placeList.find((place) => place.isFixed), frame);
-      spreadLabels(placeList, bounds);
+      spreadLabels(placeList, bounds, isTallFrame ? LABEL_GAP : WIDE_LABEL_GAP);
 
       return placeList;
     };
@@ -418,7 +412,8 @@
     if (isOutline) {
       for (const part of parts.values()) {
         if (part.node.depth === 1) {
-          part.label.textContent = breakInTwo(part.node.data.label);
+          // a branch's name on one line takes the width its smaller branches need
+          part.label.textContent = kit.breakInTwo(part.node.data.label);
           part.label.style.textAlign = "center";
         }
       }

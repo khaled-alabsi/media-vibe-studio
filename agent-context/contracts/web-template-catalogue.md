@@ -1354,7 +1354,7 @@ Use for: one idea in the centre with the parts it is made of around it, and each
 `web_data` shape:
 
 ```json
-{"required":["centre"],"properties":{"centre":{"required":["id","label","children"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":20},"children":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":20},"children":{"type":"array","maxItems":4,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":16}}}}}}}}}}}
+{"required":["centre"],"properties":{"centre":{"required":["id","label","children"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":20},"children":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the branch and its smaller branches; by its place around the centre when left out"},"children":{"type":"array","maxItems":4,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":16}}}}}}}}}}}
 ```
 
 Ids:

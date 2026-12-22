@@ -111,7 +111,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
     }
   };
   const addUnder = () => {
-    fieldPick.onAddUnder();
+    fieldPick.under.onAdd();
     takeKeys();
   };
   return (
@@ -133,7 +133,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
           {fieldPick.mark.isMarked ? `This is the ${fieldPick.mark.title}` : `Mark as the ${fieldPick.mark.title}`}
         </Button>
       )}
-      {fieldPick.onAddUnder && <Button size="compact-md" variant="default" onClick={addUnder}>Add under</Button>}
+      {fieldPick.under && <Button size="compact-md" variant="default" disabled={fieldPick.under.isFull} title={fieldPick.under.isFull ? "It holds as many as fit" : undefined} onClick={addUnder}>{fieldPick.under.words}</Button>}
       {fieldPick.onRemove && !fieldPick.isPair && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
         <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`}
                     title={fieldPick.fewest ? `The list keeps at least ${fieldPick.fewest}` : `Remove ${fieldPick.name}`}

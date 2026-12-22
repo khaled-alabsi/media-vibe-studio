@@ -1103,6 +1103,15 @@
     return waitList.length ? Promise.all(waitList) : undefined;
   }
 
+  // A name of two or more words on two lines, broken where the longer line is shortest; a name of one word stays as it is.
+  function breakInTwo(text) {
+    const wordList = text.split(" ");
+    const lineList = wordList.slice(1).map((_, cut) => [wordList.slice(0, cut + 1).join(" "), wordList.slice(cut + 1).join(" ")]);
+    const measure = (lines) => Math.max(...lines.map((line) => line.length));
+
+    return lineList.length ? lineList.reduce((best, lines) => (measure(lines) < measure(best) ? lines : best)).join("\n") : text;
+  }
+
   // A colour a tool's setting names: one of the look's names ("primary", "success", "danger" ...) or a colour of the
   // teacher's own, written #rrggbb. `fallback` stands for a setting left out or a name the look does not have.
   const OWN_COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -1382,6 +1391,7 @@
     makeRandom,
     createCamera,
     resolveColour,
+    breakInTwo,
     findInkOn,
     findSideInk,
     applyTextScale,

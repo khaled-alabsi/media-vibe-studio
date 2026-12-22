@@ -62,9 +62,14 @@ function changeAt(node, partList, change) {
   return holder;
 }
 
-// Give me the data with the value at the path set to `value`.
+// Give me the data with the value at the path set to `value`; undefined empties that box: its thing no longer holds it.
 export function writeFieldValue(data, path, value) {
-  return changeAt(data, splitPath(path), () => value);
+  if (value !== undefined) {
+    return changeAt(data, splitPath(path), () => value);
+  }
+  const partList = splitPath(path);
+  const key = partList.pop();
+  return changeAt(data, partList, ({[key]: dropped, ...rest}) => rest);
 }
 
 // A path that starts with "animations." ("animations.1.events.0.at_x", a point a step of the animations names) is a place in
@@ -268,6 +273,17 @@ export function addBeside(data, path, textKey, schema) {
   return {data: added, field: [...listPartList, place + 1].join("."), textKey: key};
 }
 
+// Give me the bar's button that hangs a new thing under the one at `path`, as {words, isFull}; null where nothing can hang under it (the smaller
+// branches of a mind map are its last ones).
+export function findUnderButton(schema, data, path) {
+  const listField = readFieldSchema(schema, path).properties?.children;
+  if (!listField) {
+    return null;
+  }
+  const held = readFieldValue(data, `${path}.children`);
+  return {words: listField.add_title ?? "Add under", isFull: Array.isArray(held) && listField.maxItems !== undefined && held.length >= listField.maxItems};
+}
+
 // Give me the data with a new child under the item at the path (a tree's or a mind map's box), as {data, field}, or null
 // when the path holds no item.
 export function addUnder(data, path, textKey) {
@@ -349,20 +365,26 @@ export function findListLimits(schema, data, path) {
 // Is the box at the path one whose value is chosen from a list and never typed (a host of the cast)?
 export function isChoiceField(schema, path) {
   const field = readFieldSchema(schema, path);
-  return Array.isArray(field.enum) || isRecord(field.colour);
+  return Array.isArray(field.enum) || isColourBox(field);
 }
+
+// Is this the schema of a box that holds a colour? A thing with a box named `colour` holds that one among its properties instead.
+const isColourBox = (field) => isRecord(field.colour) && field.type === "string";
 
 // Give me the list the picked item at `path` is changed by, as {path, title, value, optionList: [{value, label}]}: the item itself when it is one of
 // fixed names (a host; a name another item holds is left out where no two may be the same), a colour with a place of its own (a half of the split
 // title), or the box its list names (`picked_choice: "by"`: who says a bubble). null for an item with no such box.
 export function findItemChoice(schema, data, path) {
-  const ownField = readFieldSchema(schema, path);
-  if (isRecord(ownField.colour)) {
-    const value = readFieldValue(data, path) ?? "";
-    const isOwnColour = value !== "" && ownField.colour[value] === undefined;
-    return {path, title: ownField.title, value, isNamed: true,
-            optionList: [{value: "", label: "As the tool draws it"}, ...Object.entries(ownField.colour).map(([name, label]) => ({value: name, label})),
+  const offerColours = (colourPath, field) => {
+    const value = readFieldValue(data, colourPath) ?? "";
+    const isOwnColour = value !== "" && field.colour[value] === undefined;
+    return {path: colourPath, title: field.title, value, isNamed: true,
+            optionList: [{value: "", label: "As the tool draws it"}, ...Object.entries(field.colour).map(([name, label]) => ({value: name, label})),
                          ...(isOwnColour ? [{value, label: `My colour ${value}`}] : [])]};
+  };
+  const ownField = readFieldSchema(schema, path);
+  if (isColourBox(ownField)) {
+    return offerColours(path, ownField);
   }
   const partList = splitPath(path);
   const place = partList.pop();
@@ -381,6 +403,9 @@ export function findItemChoice(schema, data, path) {
   const box = itemSchema.properties?.[listField.picked_choice];
   if (!box) {
     return null;
+  }
+  if (isColourBox(box)) {
+    return offerColours(`${path}.${listField.picked_choice}`, box);
   }
   const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
     : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));

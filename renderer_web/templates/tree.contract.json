@@ -54,7 +54,7 @@
           "style": {"title": "Colour of the node", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
                     "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
                     "hint": "Left empty it is the look's main colour"},
-          "children": {"title": "Nodes below it", "type": "array", "maxItems": 5, "shown_text": "label", "items": {"$ref": "#/$defs/node"}}
+          "children": {"title": "Nodes below it", "type": "array", "maxItems": 5, "shown_text": "label", "picked_choice": "style", "items": {"$ref": "#/$defs/node"}}
         }
       }
     }

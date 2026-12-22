@@ -80,8 +80,12 @@ export function followSpeakers(entry, oldScene, scene) {
 // Give me the content in which a person whose place in the list changed keeps what the place gave it (`look_of_place: {shirt: ["primary",
 // "secondary"]}`: by turns), written into its own boxes, and a new one takes a look nobody has.
 export function keepLookOfPlace(schema, before, data) {
-  return Object.entries(schema?.properties || {}).reduce((kept, [listKey, {look_of_place: lookDict}]) => {
+  return Object.entries(schema?.properties || {}).reduce((kept, [listKey, {look_of_place: lookDict, type, properties}]) => {
     const [oldList, newList] = [before?.[listKey], kept?.[listKey]];
+    if (type === "object" && properties && isRecord(newList)) {              // a list inside one thing (the branches of a map's main idea)
+      const inner = keepLookOfPlace({properties}, oldList, newList);
+      return inner === newList ? kept : {...kept, [listKey]: inner};
+    }
     if (!isRecord(lookDict) || !Array.isArray(oldList) || !Array.isArray(newList) || oldList.map((item) => item.id).join() === newList.map((item) => item.id).join()) {
       return kept;
     }
