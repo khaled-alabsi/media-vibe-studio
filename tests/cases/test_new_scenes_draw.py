@@ -1,0 +1,87 @@
+"""A new scene draws: every tool's example, made into a scene by the Studio's own page code, with no words yet, passes the program's checks
+and shows something at the end of each of its animations, in a wide and in a tall frame. The pages open in a browser: run with
+`--integration`. `D2V_NEW_SCENE_TOOLS=pie,tree` draws only these tools."""
+
+import json
+import os
+import subprocess
+import sys
+
+from support import harness
+from support import page_probe
+
+import config
+
+sys.path.insert(0, str(config.PLAYBOOK_ROOT / "studio" / "server"))
+import scene_preview_service  # noqa: E402  the Studio's own maker of a scene's timeline
+import template_catalogue_service  # noqa: E402  the tools as the Studio lists them
+
+STYLE_NAME = "dark"
+FRAME_NAMES = {page_probe.WIDE: "wide", page_probe.TALL: "tall"}
+
+# At the end of each animation: how many things a person sees. A thing is a text, a picture, a line or a filled box that is on the frame
+# and not faded out, the page's own backdrop (as large as the frame, first on the stage) left out.
+SEEN_SCRIPT = """
+  const secondList = SECONDS;
+  const isSeen = (element) => {
+    let opacity = 1;
+    for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") { return false; }
+      opacity *= Number.parseFloat(style.opacity || "1");
+    }
+    const box = element.getBoundingClientRect();
+    return opacity > 0.2 && box.width + box.height > 4 && box.right > 0 && box.bottom > 0 && box.left < innerWidth && box.top < innerHeight;
+  };
+  const isDrawing = (element) => {
+    const style = getComputedStyle(element);
+    const isText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== "");
+    const isShape = ["IMG", "CANVAS", "VIDEO", "path", "line", "circle", "rect", "polygon", "ellipse", "image", "polyline"].includes(element.tagName);
+    return isText || isShape || style.backgroundImage !== "none" || style.borderTopWidth !== "0px";
+  };
+  const countList = [];
+  for (const second of secondList) {
+    await window.D2V.seek(second);
+    countList.push([...document.querySelectorAll("#stage *")].filter((element) => isDrawing(element) && isSeen(element)).length);
+  }
+  return countList;
+"""
+
+
+def _make_new_scenes() -> list[dict]:
+    """Give me each tool's new scene in each frame, as the Studio's page makes it."""
+
+    wanted = [name for name in os.environ.get("D2V_NEW_SCENE_TOOLS", "").split(",") if name]
+    entry_list = [entry for entry in template_catalogue_service.load_template_catalogue() if not wanted or entry["name"] in wanted]
+    run = subprocess.run(["node", str(config.PLAYBOOK_ROOT / "tests" / "support" / "new_scenes.mjs")],
+                         input=json.dumps({"entryList": entry_list, "resolutionList": list(FRAME_NAMES)}),
+                         capture_output=True, text=True, timeout=60, check=False)
+    harness.check("the Studio's page code makes the new scenes", run.returncode == 0, run.stderr[-600:])
+
+    return json.loads(run.stdout) if run.returncode == 0 else []
+
+
+def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
+    # Defect: eight tools' examples were refused, or dark, in a scene just added: for photos of the other frame's shape, or for steps longer than an
+    # animation with no words. Fix: each example is made for both frames and for animations with no words.
+    case_list, name_list = [], []
+    for item in _make_new_scenes():
+        resolution = tuple(item["resolution"])
+        name = f"{item['tool']} {FRAME_NAMES[resolution]}"
+        preview = scene_preview_service.build_scene_preview(scene=item["scene"], resolution=resolution, style_name=STYLE_NAME,
+                                                            project_dir=None)
+        harness.check(f"{name}: the checks take the new scene", preview["timeline"] is not None, str(preview["findings"])[:500])
+        if preview["timeline"] is None:
+            continue
+        timing = preview["timing"]
+        timeline, _ = scene_preview_service.compile_scene_timeline(scene=item["scene"], timing=timing, resolution=resolution,
+                                                                   style_name=STYLE_NAME, fps=15)
+        second_list = [round(animation["end"] - 0.05, 3) for animation in timing["animations"]]
+        script = SEEN_SCRIPT.replace("SECONDS", json.dumps(second_list))
+        case_list.append({"templatesDir": str(page_probe.PAGES), "timeline": timeline, "style": preview["style"], "seek": 0,
+                          "expression": f"async () => {{{script}}}"})
+        name_list.append(name)
+    for name, result in zip(name_list, page_probe.probe_results(case_list)):
+        harness.check(f"{name}: the page draws the new scene", "value" in result, str(result.get("error"))[:500])
+        empty_list = [number for number, count in enumerate(result.get("value", []), start=1) if count == 0]
+        harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen at the end of animation {empty_list}")
