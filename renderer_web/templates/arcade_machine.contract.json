@@ -25,7 +25,7 @@
                             "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1},
                             "result": {"title": "How the game turned out", "enum": ["good", "bad"],
                                        "enum_titles": {"good": "Good: green with a check", "bad": "Bad: amber with a cross"},
-                                       "hint": "Left out: the game is never lit. Shown on the menu only once a judge names it"}
+                                       "hint": "Shown on the menu once the action Judge names the game"}
                           }}},
       "credit": {"title": "Credit screen", "type": "object", "additionalProperties": false, "required": ["lines"],
                  "hint": "Left out: no credit screen, and no credits event",
