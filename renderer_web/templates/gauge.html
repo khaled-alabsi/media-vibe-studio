@@ -123,16 +123,14 @@
     // A reading is a number of the action that set it, so its words are marked with that action at each moment: the last `set` before
     // `time` that `isOwn` takes, whose number stands at `place` of its targets. Before the first one it has no box.
     const markReading = (element, time, isOwn, place) => {
-      const setEvent = timeline.events.filter((event) => event.action === "set" && isOwn(event) && kit.findEventStart(timeline, event) <= time)
-        .sort((first, second) => kit.findEventStart(timeline, second) - kit.findEventStart(timeline, first))[0];
-      if (setEvent) {
-        const field = kit.findEventPath(timeline, setEvent);
-        kit.markField(element, field, `${field}.targets.${place}`);
-      } else {
-        element.removeAttribute("data-field");
-        element.removeAttribute("data-field-text");
-      }
+      const setEvent = kit.findLastEvent(timeline, "set", time, isOwn);
+      const field = setEvent ? kit.findEventPath(timeline, setEvent) : null;
+      kit.markField(element, field, `${field}.targets.${place}`);
     };
+    let shownTime = 0;                      // the moment on the screen: a pull changes the action whose result stands there
+    // a pulled number goes in steps that read at a glance, and never finer than the decimals the meter writes
+    const pullStep = Math.max(10 ** -decimals, kit.findPullStep(maximum - minimum));
+    const readPulled = (value, low = minimum, high = maximum) => kit.roundToStep(Math.max(low, Math.min(high, value)), pullStep);
 
     if (data.kind === "dial") {
       // 1. The dial: coloured zones on a track, a needle, and the value written under the hub.
@@ -148,17 +146,24 @@
       track.setAttribute("stroke-width", String(arcWidth));
       track.setAttribute("fill", "none");
       svg.appendChild(track);
-      let zoneStart = minimum;
-      for (const zone of data.zones || [{to: maximum, style: "primary"}]) {
+      const zoneList = data.zones || [{to: maximum, style: "primary"}];
+      const zoneArcList = zoneList.map((zone, index) => {
         const arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        arc.setAttribute("d", describeArc(DIAL_RADIUS, angleOf(zoneStart), angleOf(zone.to)));
         arc.setAttribute("stroke", colourOf(zone.style));
         arc.setAttribute("stroke-width", String(arcWidth));
         arc.setAttribute("fill", "none");
         arc.setAttribute("opacity", "0.85");
         svg.appendChild(arc);
-        zoneStart = zone.to;
-      }
+        if (data.zones) {
+          kit.markField(arc, `zones.${index}`, `zones.${index}.to`);
+        }
+        return arc;
+      });
+      // each zone runs from the end of the one before it to its own end
+      const drawZones = (endList) => zoneArcList.forEach((arc, index) => {
+        arc.setAttribute("d", describeArc(DIAL_RADIUS, angleOf(index === 0 ? minimum : endList[index - 1]), angleOf(endList[index])));
+      });
+      drawZones(zoneList.map((zone) => zone.to));
       // small marks across the arc at equal steps; with the scale on, each mark carries its number
       const scaleLabelList = [];
       const tickSteps = TICK_STEPS[look.show_ticks ?? "none"] ?? 0;
@@ -252,11 +257,41 @@
         document.fonts.ready.then(fitReading);      // the bold face loads when its words are first drawn: measure again after it
       }
       // the needle and the written value follow the reading on every frame
+      const drawReading = (value) => {
+        needle.setAttribute("transform", `rotate(${angleOf(value) * 180 / Math.PI} ${DIAL_CENTRE.x} ${DIAL_CENTRE.y})`);
+        valueText.textContent = formatValue(value);
+      };
       kit.onSeek((time) => {
-        markReading(valueText, time, () => true, 0);
-        const angleDegrees = angleOf(reading.value) * 180 / Math.PI;
-        needle.setAttribute("transform", `rotate(${angleDegrees} ${DIAL_CENTRE.x} ${DIAL_CENTRE.y})`);
-        valueText.textContent = formatValue(reading.value);
+        shownTime = time;
+        [valueText, needle].forEach((element) => markReading(element, time, () => true, 0));
+        drawReading(reading.value);
+      });
+      // In the studio the needle is pulled round the dial, and a border of two zones along the arc: each takes the number at the
+      // place on the dial where it is let go. A zone pulled near its start moves the border it shares with the zone before.
+      const valueAt = (point) => {
+        const turn = kit.findTurn(DIAL_CENTRE, kit.findDrawingPoint(svg, point));
+        const angle = (turn > 180 ? turn - 360 : turn) * Math.PI / 180;
+        return minimum + (maximum - minimum) * (angle - START_ANGLE) / (END_ANGLE - START_ANGLE);
+      };
+      kit.setDragFilter((field) => /^(zones\.\d+|animations\.\d+\.events\.\d+)$/.test(field));
+      kit.onDrag((field, move) => {
+        const found = /^zones\.(\d+)$/.exec(field);
+        if (!found) {
+          return {[`${field}.targets.0`]: readPulled(valueAt(move))};
+        }
+        const index = Number(found[1]);
+        const grabbed = valueAt({x: move.x - move.dx, y: move.y - move.dy});
+        const isStartNearer = index > 0 && grabbed - zoneList[index - 1].to < zoneList[index].to - grabbed;
+        const border = isStartNearer ? index - 1 : index;
+        const low = (border === 0 ? minimum : zoneList[border - 1].to) + pullStep;
+        const high = border === zoneList.length - 1 ? maximum : zoneList[border + 1].to - pullStep;
+        return {[`zones.${border}.to`]: readPulled(valueAt(move), low, high)};
+      }, (field, values) => {
+        const [path, value] = Object.entries(values || {})[0] || ["", null];
+        const zoneFound = /^zones\.(\d+)/.exec(path);
+        drawZones(zoneList.map((zone, index) => (zoneFound && index === Number(zoneFound[1]) ? value : zone.to)));
+        drawReading(values && !zoneFound ? value : reading.value);
+        return values !== null;
       });
       return;
     }
@@ -344,14 +379,37 @@
         throw new Error(`the bars have no action ${event.action}; they know show, set and highlight`);
       }
     }
+    const drawBar = (found, value) => {
+      // a bar that has its own highest value fills against that one
+      const share = (value - minimum) / ((found.bar.max ?? maximum) - minimum);
+      found.fill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`;
+      found.valueText.textContent = formatBarValue(found.bar, value);
+    };
     kit.onSeek((time) => {
+      shownTime = time;
       for (const found of bars.values()) {
         markReading(found.valueText, time, (event) => event.targets[0] === found.bar.id, 1);
-        // a bar that has its own highest value fills against that one
-        const share = (found.reading.value - minimum) / ((found.bar.max ?? maximum) - minimum);
-        found.fill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`;
-        found.valueText.textContent = formatBarValue(found.bar, found.reading.value);
+        drawBar(found, found.reading.value);
       }
+    });
+    // in the studio a bar pulled sideways ends where it is let go: the number of the action that filled it changes. A pull up or
+    // down, or of the bar's name, takes the bar to another one's place, as in every list.
+    kit.setDragFilter(/^bars\.\d+$/);
+    kit.onDrag((field, move) => {
+      const found = bars.get(data.bars[Number(field.split(".")[1])]?.id);
+      const setEvent = found && kit.findLastEvent(timeline, "set", shownTime, (event) => event.targets[0] === found.bar.id);
+      const track = found?.trackElement.getBoundingClientRect();
+      const isOnTrack = track && move.y - move.dy >= track.top && move.y - move.dy <= track.bottom;
+      if (!setEvent || !isOnTrack || Math.abs(move.dx) <= Math.abs(move.dy)) {
+        return null;
+      }
+      const barMaximum = found.bar.max ?? maximum;
+      const value = setEvent.targets[1] + move.dx / track.width * (barMaximum - minimum);
+      return {[`${kit.findEventPath(timeline, setEvent)}.targets.1`]: readPulled(value, minimum, barMaximum)};
+    }, (field, values) => {
+      const found = bars.get(data.bars[Number(field.split(".")[1])]?.id);
+      drawBar(found, values ? Object.values(values)[0] : found.reading.value);
+      return values !== null;
     });
   });
 </script>

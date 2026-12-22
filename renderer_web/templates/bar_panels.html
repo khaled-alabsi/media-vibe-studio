@@ -87,6 +87,7 @@
   // Grouped (the default, the owner's design rule): ONE diagram, each case a row, the measures' bars under each other in that row,
   // a legend with each measure's colour and unit, every measure on its own scale. `grouped: false` gives one panel per measure instead.
   const PANEL_GAP_PX = 40;
+  const SHORT_BAR_GRIP_PX = 40;             // a bar shorter than this is still taken hold of this far from its start, in the studio
   const HEAD_HEIGHT_PX = 100;
   const LABEL_WIDTH_PX = 190;               // one panel per measure: the case names' column is at least this wide, left of the first panel's bars
   const VALUE_ROOM_PX = 150;                // one panel per measure: the room after a bar's end for its number, at least this wide
@@ -537,6 +538,47 @@
       });
     });
     }
+
+    // In the studio a bar is picked as its case, and pulled sideways it ends where it is let go: its number changes (of a smallest and a
+    // biggest, the biggest). Pulled up or down, a case goes to the place of another one, as in every list.
+    const pullList = cases.flatMap((item, caseIndex) => series.map((_, seriesIndex) => {
+      const {bars, values} = rowOf.get(item.id);
+      const value = item.values[seriesIndex];
+      markNumber(bars[seriesIndex], value, caseIndex, seriesIndex);
+      return {bar: bars[seriesIndex], number: values[seriesIndex], value, caseIndex, seriesIndex, width: bars[seriesIndex].offsetWidth,
+              left: parseFloat(values[seriesIndex].element.style.left), path: `cases.${caseIndex}.values.${seriesIndex}${Array.isArray(value) ? ".1" : ""}`};
+    }));
+    // how many pixels one of a measure's units is: read from its longest bar, since a short bar is drawn at least 8 px long
+    const pxPerUnitList = series.map((_, seriesIndex) => {
+      const longest = pullList.filter((pull) => pull.seriesIndex === seriesIndex).reduce((most, pull) => (highOf(pull.value) > highOf(most.value) ? pull : most));
+      return longest.width / (highOf(longest.value) || 1);
+    });
+    const drawPull = (pull, high) => {
+      const width = Math.max(8, high * pxPerUnitList[pull.seriesIndex]);
+      pull.bar.style.width = `${high === highOf(pull.value) ? pull.width : width}px`;
+      pull.number.element.style.left = `${pull.left + (pull.number.length > 0 && high !== highOf(pull.value) ? width - pull.width : 0)}px`;
+      pull.number.element.textContent = writeAmount(Array.isArray(pull.value) ? [lowOf(pull.value), high] : high);
+    };
+    kit.setDragFilter(/^cases\.\d+$/);
+    kit.onDrag((field, move) => {
+      const start = {x: move.x - move.dx, y: move.y - move.dy};
+      const pull = pullList.filter(({caseIndex}) => field === `cases.${caseIndex}`).find(({bar}) => {
+        const box = bar.getBoundingClientRect();
+        return start.y >= box.top && start.y <= box.bottom && start.x >= box.left && start.x <= Math.max(box.right, box.left + SHORT_BAR_GRIP_PX);
+      });
+      if (!pull || Math.abs(move.dx) <= Math.abs(move.dy)) {
+        return null;
+      }
+      const zoom = kit.readLastFit().zoom || 1;
+      const measureValueList = cases.flatMap((item) => [item.values[pull.seriesIndex]].flat());
+      const step = kit.findPullStep(scaleMaxOf[pull.seriesIndex], measureValueList);
+      const wanted = highOf(pull.value) + move.dx / zoom / pxPerUnitList[pull.seriesIndex];
+      return {[pull.path]: kit.roundToStep(Math.max(Array.isArray(pull.value) ? lowOf(pull.value) : 0, wanted), step)};
+    }, (field, values) => {
+      const [path, high] = Object.entries(values || {})[0] || ["", 0];
+      pullList.filter(({caseIndex}) => field === `cases.${caseIndex}`).forEach((pull) => drawPull(pull, pull.path === path ? high : highOf(pull.value)));
+      return values !== null;
+    });
 
     if (noteElement) {
       panelList.push(noteElement);                      // the note comes in with the panels

@@ -519,6 +519,19 @@
                         + "branch, fast_forward and conflict");
       }
     }
+    // In the studio a commit is pulled to the lane of another branch. Let go on a commit of its own branch it takes that one's place in the
+    // order, as in every list.
+    kit.setDragFilter(/^commits\.\d+$/);
+    kit.onDrag((field, move) => {
+      const part = commitParts.get(data.commits[Number(field.split(".")[1])].id);
+      const end = kit.findDrawingPoint(svg, move);
+      const start = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});
+      const across = isTall ? "x" : "y";
+      const wanted = part[across] + end[across] - start[across];
+      const awayOf = (lane) => Math.abs(placeOf(part.column, lane)[across] - wanted);
+      const nearest = data.branches.reduce((best, _, lane) => (awayOf(lane) < awayOf(best) ? lane : best), part.lane);
+      return nearest === part.lane ? null : {[`${field}.branch`]: data.branches[nearest]};
+    });
   });
 </script>
 </body>

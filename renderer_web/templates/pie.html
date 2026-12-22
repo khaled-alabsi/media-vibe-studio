@@ -259,12 +259,62 @@
     });
     // in the studio, a slice dragged away from the pie's middle is pulled out and one dragged back towards it goes in; a
     // drag that starts on the legend, away from the pie, or moves less than PULL_DRAG_PX along the slice changes nothing
+    // A drag that starts at the line between two slices and goes across it moves that border: what one slice gains the other gives, so
+    // the whole stays the same.
+    const BORDER_GRIP_PX = 40;                         // how far beside the line a drag still takes hold of the border
+    const partList = [...parts.values()].sort((first, second) => first.arc.startAngle - second.arc.startAngle);      // in the order drawn
+    const valueStep = kit.findPullStep(total, data.slices.map((slice) => slice.value));
+    const readBorderPull = (start, end) => {
+      const reach = Math.hypot(start.x - centre.x, start.y - centre.y);
+      const turnOf = (point) => kit.findTurn(centre, point) * Math.PI / 180;
+      const between = (angle, from) => (((angle - from) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      if (partList.length < 2 || reach < innerRadius || reach > radius + PULL_PX) {
+        return null;
+      }
+      // the line where the pie starts stays where it is: the first slice always begins there
+      const borderList = partList.slice(0, -1).map((part, index) => ({part, next: partList[index + 1],
+                                                        away: Math.abs(between(turnOf(start) - part.arc.endAngle + Math.PI, 0) - Math.PI)}));
+      const {part, next, away} = borderList.reduce((nearest, border) => (border.away < nearest.away ? border : nearest));
+      const across = {x: Math.cos(part.arc.endAngle), y: Math.sin(part.arc.endAngle)};      // the way the angle runs at the line
+      const move = {x: end.x - start.x, y: end.y - start.y};
+      if (away * reach > BORDER_GRIP_PX || Math.abs(move.x * across.x + move.y * across.y) <= Math.hypot(move.x, move.y) * Math.SQRT1_2) {
+        return null;
+      }
+      const both = part.arc.data.value + next.arc.data.value;
+      const swept = between(turnOf(end), part.arc.startAngle) / (2 * Math.PI) * total;
+      const isPastBoth = swept > both;                 // let go past the far side of one of the two: that one keeps the smallest share
+      const isBackwards = isPastBoth && swept - both > total - swept;
+      const wanted = isBackwards ? 0 : isPastBoth ? both : swept;
+      const value = kit.roundToStep(Math.max(valueStep, Math.min(both - valueStep, wanted)), valueStep);
+      const fieldOf = (item) => `slices.${data.slices.indexOf(item.arc.data)}.value`;
+      return {[fieldOf(part)]: value, [fieldOf(next)]: Number((both - value).toPrecision(12))};
+    };
+    const drawBorderPull = (values) => {
+      const valueOf = (slice) => values?.[`slices.${data.slices.indexOf(slice)}.value`] ?? slice.value;
+      let angle = startAngle;
+      for (const part of partList) {
+        const slice = part.arc.data;
+        const sweep = valueOf(slice) / total * 2 * Math.PI;
+        part.shown = {startAngle: angle, endAngle: angle + sweep};
+        angle += sweep;
+        const share = part.label.querySelector(".share");
+        if (share) {
+          share.textContent = writeShare({...slice, value: valueOf(slice)});
+        }
+      }
+      drawSlices();
+    };
     kit.setDragFilter(/^slices\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^slices\.(\d+)$/.exec(field);
       const slice = found ? data.slices[Number(found[1])] : null;
       const part = slice ? parts.get(slice.id) : null;
-      const start = {x: move.x - move.dx, y: move.y - move.dy};
+      const end = kit.findDrawingPoint(svg, move);
+      const start = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});
+      const borderPull = readBorderPull(start, end);
+      if (borderPull) {
+        return borderPull;
+      }
       if (!part || Math.hypot(start.x - centre.x, start.y - centre.y) > radius + PULL_PX) {
         return null;
       }
@@ -273,6 +323,10 @@
         return null;
       }
       return {[`${field}.pulled_out`]: outward > 0};
+    }, (field, values) => {
+      const isBorder = Object.keys(values || {}).some((path) => path.endsWith(".value"));
+      drawBorderPull(isBorder ? values : null);
+      return isBorder;
     });
     if (!isTall && !isInsideLabel) {
       // a label moved off the circle gets a thin line from its slice's edge, so the reader still sees whose it is
@@ -351,17 +405,18 @@
         throw new Error(`the pie has no action ${event.action}; it knows show and highlight`);
       }
     }
-    kit.onSeek(() => {
+    function drawSlices() {
       for (const part of parts.values()) {
-        const endAngle = part.arc.startAngle + (part.arc.endAngle - part.arc.startAngle) * part.sweep.share;
-        const shape = d3.arc().innerRadius(innerRadius).outerRadius(radius)
-          .startAngle(part.arc.startAngle).endAngle(endAngle)();
+        const {startAngle: fromAngle, endAngle: toAngle} = part.shown ?? part.arc;      // `shown`: while a border is pulled in the studio
+        const endAngle = fromAngle + (toAngle - fromAngle) * part.sweep.share;
+        const shape = d3.arc().innerRadius(innerRadius).outerRadius(radius).startAngle(fromAngle).endAngle(endAngle)();
         part.path.setAttribute("d", part.sweep.share > 0 ? shape : "");
         const dx = part.pull.distance * Math.sin(part.middleAngle);
         const dy = -part.pull.distance * Math.cos(part.middleAngle);
         part.path.setAttribute("transform", `translate(${centre.x + dx} ${centre.y + dy})`);
       }
-    });
+    }
+    kit.onSeek(drawSlices);
   });
 </script>
 </body>

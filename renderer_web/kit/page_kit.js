@@ -265,9 +265,47 @@
   // degrees), the studio does not. A drag at a moment after the thing was moved changes that move, since that is the place
   // the person sees; where the drag can only change the thing's start, `show_animation` beside the values names the
   // animation (its `index`) the studio then goes to, where the start is seen. A video never drags.
+  // `drawer(field, values)` (optional) draws those values while the pull goes on and returns true, so a needle turns under
+  // the pointer; where it returns false, or there is none, the studio shifts the pulled thing's own elements. `values` is null
+  // where the pull changes nothing: the page then draws what its data says.
   let dragHandler = null;
-  function onDrag(handler) {
+  let dragDrawer = null;
+  function onDrag(handler, drawer = null) {
     dragHandler = typeof handler === "function" ? handler : null;
+    dragDrawer = typeof drawer === "function" ? drawer : null;
+  }
+  // What the studio calls at each step of a pull: has the page drawn these values itself?
+  function drawDrag(field, values) {
+    return dragDrawer !== null && dragDrawer(field, values) === true;
+  }
+  // A place on a photo (`x`, `y`, `w`, `h` as shares of it) after a pull, kept whole on the photo; `photoRect` is where the
+  // photo stands in the frame at that moment.
+  function movePhotoPlace(field, place, move, photoRect) {
+    const zoom = lastFit?.zoom || 1;
+    const inside = (value, most) => Number(Math.max(0, Math.min(most, value)).toFixed(3));
+
+    return {[`${field}.x`]: inside(place.x + move.dx / zoom / photoRect.width, 1 - place.w),
+            [`${field}.y`]: inside(place.y + move.dy / zoom / photoRect.height, 1 - place.h)};
+  }
+  // A point of the page's own pixels in the coordinates of a drawing (an svg), whatever fit the kit laid over it.
+  function findDrawingPoint(svg, {x, y}) {
+    const point = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+
+    return {x: point.x, y: point.y};
+  }
+  // How far round `centre` a point of a drawing lies, in degrees clockwise from the top, from 0 to under 360.
+  function findTurn(centre, point) {
+    return (Math.atan2(point.x - centre.x, centre.y - point.y) * 180 / Math.PI + 360) % 360;
+  }
+  // The step a pulled number goes in on a scale this long: a hundredth of it, as a power of ten (1 on 0 to 100, 10 on 0 to
+  // 1,000); at least 1 when every number there is a whole one.
+  function findPullStep(span, numberList = []) {
+    const step = 10 ** Math.floor(Math.log10((span || 1) / 100));
+
+    return numberList.length > 0 && numberList.every(Number.isInteger) ? Math.max(1, step) : step;
+  }
+  function roundToStep(value, step) {
+    return Number((Math.round(value / step) * step).toFixed(Math.max(0, -Math.floor(Math.log10(step)))));
   }
   // Which marked things the page's handler moves, so the studio can show a grab hand over them: a pattern of their
   // fields (/^slices\.\d+$/) or a function of a field.
@@ -320,6 +358,13 @@
     }
 
     return event.start;
+  }
+
+  // The step whose result stands on the screen at `time`: the last one begun of this action that `isOwn` takes, or null.
+  function findLastEvent(timeline, action, time, isOwn = () => true) {
+    const begunList = timeline.events.filter((event) => event.action === action && isOwn(event) && findEventStart(timeline, event) <= time);
+
+    return begunList.reduce((last, event) => (last === null || findEventStart(timeline, event) >= findEventStart(timeline, last) ? event : last), null);
   }
 
   // The seconds from an event's start to its animation's end: an event's motion that fills its time ends with the animation.
@@ -1264,6 +1309,13 @@
     writeLifeYears,
     onDrag,
     readDrag,
+    drawDrag,
+    movePhotoPlace,
+    findDrawingPoint,
+    findTurn,
+    findPullStep,
+    roundToStep,
+    findLastEvent,
     canDrag() { return dragHandler !== null; },
     setDragFilter,
     canDragField,

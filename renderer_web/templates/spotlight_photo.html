@@ -470,6 +470,30 @@
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
+    // In the studio the light is pulled to another place of the photo; the camera stays where it is until the light is let go.
+    const spotOfField = (field) => [...spotById.values()].find((spot) => pathOfSpot(spot) === field);
+    const ownLitBoxDict = Object.fromEntries([...spotById.values()].map((spot) => [spot.id, spot.litBox]));
+    kit.setDragFilter((field) => Boolean(spotOfField(field)));
+    // the spot's own box with its middle in the middle of the light the person sees, which is larger round a face
+    const readLitPlace = (spot) => {
+      const lit = ownLitBoxDict[spot.id] ?? spot;
+      return {lit, x: lit.x + (lit.w - spot.w) / 2, y: lit.y + (lit.h - spot.h) / 2, w: spot.w, h: spot.h};
+    };
+    kit.onDrag((field, move) => {
+      const spot = spotOfField(field);
+      const values = kit.movePhotoPlace(field, readLitPlace(spot), move, window.spotlightState.photoRect);
+      const middleX = values[`${field}.x`] + spot.w / 2, middleY = values[`${field}.y`] + spot.h / 2;
+      const isOnFace = segmentList[window.spotlightState.photoNumber - 1].foundFaceList.some((one) => middleX >= one.x && middleX <= one.x + one.w
+                                                                                              && middleY >= one.y && middleY <= one.y + one.h);
+      // a light taken off a face is a face's light no more: it would go to the largest face of the photo
+      return spot.person && !isOnFace ? {...values, [`${field}.person`]: false} : values;
+    }, (field, values) => {
+      const spot = spotOfField(field);
+      const {lit, x, y} = readLitPlace(spot);
+      spot.litBox = values ? {x: lit.x + values[`${field}.x`] - x, y: lit.y + values[`${field}.y`] - y, w: lit.w, h: lit.h} : ownLitBoxDict[spot.id];
+      drawMoment(window.spotlightState.time);
+      return values !== null;
+    });
     console.log(`spotlight_photo: ${segmentList.map((one) => `${one.photoW}x${one.photoH} at ${one.baseScale.toFixed(3)}`).join(", ")} screen px per photo px, ${cardList.length} cards`);
 
     // 5. The layout report looks at the picture once each event's change is done, and once each next photo has come up.

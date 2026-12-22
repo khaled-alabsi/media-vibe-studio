@@ -891,8 +891,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       }
                     } : null}
                     onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
-                      const changed = writePicked(fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data));
-                      markUndo(fieldPicking.sayDrop(sceneEntry.dataSchema, scene.data, changed.data, pick.field));
+                      const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
+                      const changed = writePicked(written);
+                      markUndo(fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
                       keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
                       changeScene(changed);
                     } : null}

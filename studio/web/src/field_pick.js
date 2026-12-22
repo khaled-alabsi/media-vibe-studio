@@ -54,7 +54,8 @@ function changeAt(node, partList, change) {
     return change(node);
   }
   const [part, ...restList] = partList;
-  const holder = Array.isArray(node) ? [...node] : {...(node || {})};
+  const isNewList = (node === undefined || node === null) && typeof part === "number";      // the first item of a list the scene left out
+  const holder = Array.isArray(node) || isNewList ? [...(node || [])] : {...(node || {})};
   holder[part] = changeAt(holder[part], restList, change);
   return holder;
 }
@@ -407,10 +408,19 @@ export function sayPickedName(schema, scene, field, textField) {
   }
   const isOwnBox = field === textField;
   const item = readScenePath(scene, field);
-  const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (typeof item?.title === "string" ? item.title.trim() : "");
+  const ownWords = [item?.title, item?.text].find((words) => typeof words === "string" && words.trim() !== "");
+  const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
   const boxTitle = textField ? readFieldSchema(schema, textField).title : undefined;
   const boxName = isPicture ? boxTitle : typeof value === "number" ? `${boxTitle ?? "Number"} ${value}` : "";
-  return itemName || boxName || "This item";
+  return itemName || boxName || sayPlaceName(schema, field) || "This item";
+}
+
+// Give me the name of a thing that has no words of its own, from the form: "Ramps, number 1" for an item of a list, the title of a box
+// alone, or "" for a step of an animation.
+function sayPlaceName(schema, field) {
+  const found = /^(.+)\.(\d+)$/.exec(field);
+  const {title} = ANIMATION_PATH.test(field) ? {} : readFieldSchema(schema, found ? found[1] : field);
+  return title ? `${title}${found ? `, number ${Number(found[2]) + 1}` : ""}` : "";
 }
 
 // Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links
@@ -428,7 +438,25 @@ export function sayDrop(schema, oldData, newData, path) {
     };
     return `Arrow from ${nameOf(link.from)} to ${nameOf(link.to)} added`;
   }
-  return `Moved ${sayItemName(schema, oldData, path) || "it"}`;
+  return `Moved ${sayItemName(schema, oldData, path) || sayPlaceName(schema, path) || "it"}`;
+}
+
+// The boxes of a number a pull sets (a needle's reading, a slice's share, a bar's length, where a zone ends, a clock's time), not those of a place.
+const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.(value|to|values\.\d+(\.\d+)?))$/;
+
+// Give me what a pull on the picture did, for the note and for Undo: "Set to 62", "Search set to 60, Social set to 13", else as `sayDrop`.
+export function sayPull(schema, oldData, newData, path, values) {
+  const valueList = Object.entries(values);
+  const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
+  if (!valueList.every(([box, value]) => PULLED_NUMBER.test(box) && isNumber(value))) {
+    return sayDrop(schema, oldData, newData, path);
+  }
+  const setList = valueList.map(([box, value]) => {
+    const itemPath = /^[^.]+\.\d+/.exec(box)?.[0] ?? "";
+    return {name: itemPath && !box.startsWith("animations.") ? sayItemName(schema, oldData, itemPath) : "", value};
+  });
+  return setList.every(({name}) => name === "") ? `Set to ${setList.map(({value}) => value).join(" and ")}`
+    : setList.map(({name, value}) => `${name || "It"} set to ${value}`).join(", ");
 }
 
 // Give me the data with the list item at the path ("choices.1") moved to the place of the one at `targetPath`, as it is

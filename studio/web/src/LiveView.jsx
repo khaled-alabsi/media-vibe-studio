@@ -60,7 +60,8 @@ const SIDE_TOOLS_MIN_PX = 150;                     // the room beside the board 
 const PHONE_ADD_WORD = {chart: "Diagram", plot: "Drawn"};   // the words of the two long add buttons on a phone, where eight stand in two rows
 const DRAG_START_PX = 6;                           // a press that moves less than this is a click
 const BAR_HEIGHT_PX = 64;                          // the picked item's bar on the picture, with its room above and below, in screen pixels
-const TOUCH_DRAG_START_PX = 8;                     // a finger's tap wobbles more than a mouse press: a touch drag starts past this
+const PULLED_LAYER = "1000";                       // the layer of a pulled thing on its page, over every part a tool draws
+const TOUCH_DRAG_START_PX = 8;                    // a finger's tap wobbles more than a mouse press: a touch drag starts past this
 const SWIPE_PX = 60;                               // a sideways swipe on the stage this long changes the scene
 const SIZE_HANDLE_PX = 30;                         // the avatar's size handle on screen
 const AVATAR_GROW_RATIO = 1.5;                     // dragging the size handle out to 1.5 times the circle's radius makes it large
@@ -857,9 +858,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       }
     }
     const [dx, dy] = drag.fieldPick ? [(event.clientX - drag.x) / scale, (event.clientY - drag.y) / scale] : readLayerShift(drag, event);
-    for (const element of drag.elementList) {
-      element.style.translate = `${dx}px ${dy}px`;
-    }
+    drag.layerList = drag.layerList || drag.elementList.map((element) => element.style.zIndex);
+    // a page that draws the pull itself (a needle turning) keeps the thing where it draws it; any other page's thing is shifted
+    let isDrawnByPage = false;
+    const shiftElements = () => {
+      for (const element of drag.elementList) {
+        element.style.translate = isDrawnByPage ? "" : `${dx}px ${dy}px`;
+        element.style.zIndex = PULLED_LAYER;       // over what it is pulled across: a card is not lost behind the next column
+      }
+    };
     if (drag.fieldPick) {
       const pageDocument = frameRef.current && frameRef.current.contentDocument;
       const pageKit = pageDocument && pageDocument.defaultView && pageDocument.defaultView.D2V;
@@ -871,9 +878,11 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         const x = drag.start.left + dx;
         const y = drag.start.top + dy;
         const values = pageKit.readDrag(drag.fieldPick.field, {dx, dy, x, y});
-        setDropBox(values ? findDropBox(pageDocument, drag.fieldPick.field, x, y) : null);
+        isDrawnByPage = Boolean(pageKit.drawDrag?.(drag.fieldPick.field, values));
+        setDropBox(values && !isDrawnByPage ? findDropBox(pageDocument, drag.fieldPick.field, x, y) : null);
       }
     }
+    shiftElements();
   };
   const onToolLayerUp = (event) => {
     endGrab();
@@ -883,9 +892,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     drag.isDone = true;             // the click that follows a let-go is no tap
-    for (const element of drag.elementList) {
+    drag.elementList.forEach((element, place) => {
       element.style.translate = "";
-    }
+      element.style.zIndex = drag.layerList?.[place] ?? "";
+    });
     if (drag.fieldPick) {
       const dx = (event.clientX - drag.x) / scale;
       const dy = (event.clientY - drag.y) / scale;
@@ -901,6 +911,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         return;
       }
       const answer = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
+      if (!answer) {
+        pageKit?.drawDrag?.(drag.fieldPick.field, null);      // nothing changed: the page draws the thing where it stood
+      }
       const {show_animation: shownAnimation, ...values} = answer || {};
       if (answer && onFieldDragged) {
         onFieldDragged(drag.fieldPick, values);

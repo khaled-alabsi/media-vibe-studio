@@ -52,6 +52,8 @@
   const MARK_GAP = 24;                    // between the caption and the first label in a tall frame
   const TALL_CAPTION_HEIGHT = 60;         // tall: a caption at 48 px
   const TALL_MARK_PITCH = 64;             // tall: a label at 46 px and the space under it
+  const HAND_GRIP_WIDTH = 56;             // the see-through line over a hand: 22 px on a desktop's stage, where a hand is 4
+  const RING_STEPS = [[60, 1], [600, 5], [Infinity, 30]];   // a pulled ring goes in seconds up to a minute, then in 5, then in 30
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
@@ -133,6 +135,7 @@
     let hourHand = null;
     let minuteHand = null;
     let ring = null;
+    let ringTrack = null;                   // the whole circle under the ring: it takes the pull where the ring is empty
     const readout = document.createElement("div");
     readout.className = "readout";
     stage.appendChild(readout);
@@ -147,17 +150,25 @@
                                  stroke: textColour, "stroke-width": stroke(tick % 3 === 0 ? 8 : 4),
                                  "stroke-linecap": "round"}));
       }
-      hourHand = make("line", {x1: centreX, y1: centreY, x2: centreX, y2: centreY - radius * 0.5, stroke: textColour,
-                               "stroke-width": stroke(16), "stroke-linecap": "round"});
-      minuteHand = make("line", {x1: centreX, y1: centreY, x2: centreX, y2: centreY - radius * 0.78,
-                                 stroke: accent, "stroke-width": stroke(9), "stroke-linecap": "round"});
+      // a hand is a drawn line and a wide see-through one over it, so a finger can take hold of it in the studio
+      const makeHand = (length, width, colour) => {
+        const hand = make("g", {});
+        for (const [lineColour, lineWidth] of [[colour, stroke(width)], ["transparent", stroke(HAND_GRIP_WIDTH)]]) {
+          hand.appendChild(make("line", {x1: centreX, y1: centreY, x2: centreX, y2: centreY - length, stroke: lineColour,
+                                         "stroke-width": lineWidth, "stroke-linecap": "round"}));
+        }
+        return hand;
+      };
+      hourHand = makeHand(radius * 0.5, 16, textColour);
+      minuteHand = makeHand(radius * 0.78, 9, accent);
       parts.push(hourHand, minuteHand, make("circle", {cx: centreX, cy: centreY, r: stroke(14), fill: accent}));
       readout.style.top = `${centreY + radius + CLOCK_READOUT_DROP}px`;
       readout.style.fontSize = `${clockReadoutSize}px`;
     } else {
       const ringRadius = radius - 30 * lineScale;
-      parts.push(make("circle", {cx: centreX, cy: centreY, r: ringRadius, fill: "none", stroke: nodeStroke,
-                                 "stroke-width": stroke(26), "stroke-opacity": 0.2}));
+      ringTrack = make("circle", {cx: centreX, cy: centreY, r: ringRadius, fill: "none", stroke: nodeStroke,
+                                  "stroke-width": stroke(26), "stroke-opacity": 0.2});
+      parts.push(ringTrack);
       ring = make("circle", {cx: centreX, cy: centreY, r: ringRadius, fill: "none", stroke: accent,
                              "stroke-width": stroke(26), "stroke-linecap": "round",
                              transform: `rotate(-90 ${centreX} ${centreY})`});
@@ -232,7 +243,7 @@
     // 3. Every frame: the value at that time, the hands or the ring, and the readout.
     const two = (number) => String(Math.floor(number)).padStart(2, "0");
     const total = isClock ? 0 : Math.max(startValue, ...runs.map((run) => Math.max(run.from, run.to)), 1);
-    kit.onSeek((time) => {
+    const findValue = (time) => {
       let value = startValue;
       for (const run of runs) {
         if (time >= run.end) {
@@ -241,6 +252,9 @@
           value = run.from + (run.to - run.from) * (time - run.start) / (run.end - run.start);
         }
       }
+      return value;
+    };
+    const drawValue = (value) => {
       if (isClock) {
         const minutes = ((value % 1440) + 1440) % 1440;
         const minuteAngle = (minutes % 60) / 60 * 360;
@@ -255,6 +269,47 @@
         const whole = Math.ceil(seconds - 0.001);
         readout.textContent = `${two(whole / 60)}:${two(whole % 60)}`;
       }
+    };
+
+    // 4. In the studio: the hands, the ring and the time written belong to the box of the time that stands on the screen, the last
+    //    run's or the start's. A hand is pulled round the face (the minute hand keeps the hour, the hour hand the minutes), the ring
+    //    to the seconds left at that place.
+    let shownTime = 0;
+    const findTimeBox = () => {
+      const run = kit.findLastEvent(timeline, "run", shownTime);
+      const field = run ? kit.findEventPath(timeline, run) : "start";
+      return {field, path: run ? `${field}.targets.0` : field, value: run ? parseTime(run.targets[0]) : startValue};
+    };
+    kit.onSeek((time) => {
+      shownTime = time;
+      drawValue(findValue(time));
+      const {field, path} = findTimeBox();
+      [hourHand, minuteHand, ring, ringTrack].forEach((element) => kit.markField(element, field, path));
+      kit.markField(readout, field, isClock ? path : null);      // seconds are written as minutes, so they are typed in the form
+    });
+    kit.setDragFilter((field) => field === findTimeBox().field);
+    kit.onDrag((field, move) => {
+      const {path, value} = findTimeBox();
+      const centre = {x: centreX, y: centreY};
+      const turn = kit.findTurn(centre, kit.findDrawingPoint(svg, move)) / 360;
+      if (!isClock) {
+        const step = RING_STEPS.find(([most]) => total <= most)[1];
+        return {[path]: Math.min(total, kit.roundToStep(turn * total, step))};
+      }
+      const grabbed = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});
+      const grabbedTurn = kit.findTurn(centre, grabbed);
+      const awayFrom = (handTurn) => Math.abs((grabbedTurn - handTurn + 540) % 360 - 180);
+      const minutes = value % 60;
+      const isPastHourHand = Math.hypot(grabbed.x - centreX, grabbed.y - centreY) > radius * 0.6;
+      const isMinuteHand = isPastHourHand || awayFrom(minutes * 6) < awayFrom((value % 720) / 2);
+      const halfDay = Math.floor(value / 720) * 720;
+      const hour = Math.floor((value % 720) / 60);
+      const pulled = isMinuteHand ? halfDay + hour * 60 + Math.round(turn * 60) % 60
+                                  : halfDay + ((Math.round(turn * 12 - minutes / 60) + 12) % 12) * 60 + minutes;
+      return {[path]: `${two(pulled / 60)}:${two(pulled % 60)}`};
+    }, (field, values) => {
+      drawValue(values ? parseTime(Object.values(values)[0]) : findValue(shownTime));
+      return values !== null;
     });
   });
 </script>

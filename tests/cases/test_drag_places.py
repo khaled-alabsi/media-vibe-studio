@@ -40,6 +40,110 @@ LATER_CASES = [
 ]
 
 
+# The thing the tool is about, pulled where it stands. Each row: the tool, what the case shows, the content (None for the example's),
+# the events (None for the example's), and a script that gives the pull as [field, from, to] in the page's own pixels; `at` turns a share of
+# a turn (clockwise from the top) and a distance into a point round a centre. The last part is what the page must answer.
+PULL_SCRIPT = """
+  const box = (selector, place = 0) => document.querySelectorAll(selector)[place].getBoundingClientRect();
+  const middle = (rect) => ({x: rect.left + rect.width / 2, y: rect.top + rect.height / 2});
+  const at = (centre, share, distance) => ({x: centre.x + distance * Math.sin(share * 2 * Math.PI), y: centre.y - distance * Math.cos(share * 2 * Math.PI)});
+  const markOf = (point) => { for (const element of document.elementsFromPoint(point.x, point.y)) {
+    const marked = element.closest("[data-field]"); if (marked) { return marked.getAttribute("data-field"); } } return ""; };
+  const [from, to] = (() => {PULL})();
+  const field = markOf(from);
+  const move = {dx: to.x - from.x, dy: to.y - from.y, x: to.x, y: to.y};
+  const values = window.D2V.canDragField(field) ? window.D2V.readDrag(field, move) : "not pulled";
+  const isDrawn = values && values !== "not pulled" ? window.D2V.drawDrag(field, values) : false;
+  // the pull is read again once it is drawn, as the studio does at each step and at the let-go: what is drawn must not change the answer
+  const again = window.D2V.canDragField(field) ? window.D2V.readDrag(field, move) : "not pulled";
+  return {field, values, again, isDrawn};
+"""
+GAUGE_CENTRE = "const c = {x: 960, y: 600}; const share = (value) => (value - 50) / 100 * 0.75;"
+CLOCK_CENTRE = "const c = {x: 960, y: 560};"
+CLOCK_DATA = {"mode": "clock", "start": "09:00"}
+CLOCK_EVENTS = [(1, {"action": "show"}), (2, {"action": "run", "targets": ["10:15"]})]
+BAR_DATA = {"kind": "bars", "min": 0, "max": 100, "unit": "%", "bars": [{"id": "gpu", "label": "GPU"}, {"id": "cpu", "label": "CPU"}]}
+BAR_EVENTS = [(1, {"action": "show"}), (2, {"action": "set", "targets": ["gpu", 40]})]
+PLANE_CENTRE = "const s = window.TP.state(); const p = (x, y) => ({x: s.origin[0] + x * s.scale, y: s.origin[1] - y * s.scale});"
+RAMP_EVENTS = [(1, {"action": "highlight", "targets": ["ball"]})]
+CARD_PULL = ('const c = box("[data-field=\\"CARD\\"]"); const t = box(".bm-column", COLUMN);'
+             "return [{x: c.left + 20, y: c.top + 20}, {x: t.left + 60, y: t.top + 200}];")
+PIECE_PULL = ('const p = box("[data-field=\\"pieces.0\\"]"); const s = box("circle[data-field=\\"stops.STOP\\"]");'
+              "return [middle(p), {x: middle(s).x + 15, y: middle(s).y - 60}];")
+SPOT_PULL = ('const b = box("[data-field=\\"spots.1\\"]"); const photo = window.STATE.photoRect;'
+             "return [middle(b), {x: middle(b).x + 0.1 * photo.width, y: middle(b).y}];")
+PULLS = [
+    ("gauge", "the needle", None, None, GAUGE_CENTRE + "return [at(c, share(92), 200), at(c, share(40), 300)];",
+     {"animations.1.events.0.targets.0": 40}),
+    ("gauge", "the border of two zones", None, None, GAUGE_CENTRE + "return [at(c, share(59), 380), at(c, share(70), 380)];", {"zones.0.to": 70}),
+    ("gauge", "a border pulled past the next zone", None, None, GAUGE_CENTRE + "return [at(c, share(59), 380), at(c, share(95), 380)];", {"zones.0.to": 84}),
+    ("gauge", "a bar's end", BAR_DATA, BAR_EVENTS,
+     'const b = document.querySelector("[data-field=\\"bars.0\\"]:not(.bar-label)").getBoundingClientRect();'
+     "return [{x: b.left + b.width * 0.4 - 6, y: b.top + 20}, {x: b.left + b.width * 0.7 - 6, y: b.top + 24}];",
+     {"animations.1.events.0.targets.1": 70}),
+    ("clock", "the minute hand", CLOCK_DATA, CLOCK_EVENTS, CLOCK_CENTRE + "return [at(c, 0.25, 200), at(c, 0.75, 200)];",
+     {"animations.1.events.0.targets.0": "10:45"}),
+    ("clock", "the hour hand", CLOCK_DATA, CLOCK_EVENTS, CLOCK_CENTRE + "return [at(c, 10.25 / 12, 100), at(c, 4.25 / 12, 100)];",
+     {"animations.1.events.0.targets.0": "04:15"}),
+    ("clock", "the hour hand before it runs", CLOCK_DATA, [(1, {"action": "show"})], CLOCK_CENTRE + "return [at(c, 9 / 12, 100), at(c, 7 / 12, 100)];",
+     {"start": "07:00"}),
+    ("clock", "the ring of a countdown", None, None, CLOCK_CENTRE + "return [at(c, 0.02, 270), at(c, 0.5, 270)];",
+     {"animations.1.events.0.targets.0": 15}),
+    ("pie", "the border of two slices", None, None,
+     'const g = [...document.querySelectorAll("svg g[data-field]")]; const t = g[1].querySelector("path").getAttribute("transform").match(/[-0-9.]+/g).map(Number);'
+     "const c = {x: t[0], y: t[1]}; return [at(c, 0.728, 300), at(c, 0.8, 300)];", {"slices.1.value": 28, "slices.2.value": 20}),
+    ("bar_panels", "a bar's end", None, None,
+     "const b = box(\".bp-bar\", 0); return [{x: b.left + b.width / 2, y: b.top + b.height / 2}, {x: b.left + b.width * 1.5, y: b.top + b.height / 2 + 5}];",
+     {"cases.0.values.0": 334}),
+    ("transform_plane", "the tip of a typed matrix's first arrow", None, [(1, {"action": "show", "targets": ["fan"]}), (2, {"action": "matrix", "targets": [2, 0, 0, 1]})],
+     PLANE_CENTRE + "return [p(1.95, 0), p(3, 1)];", {"animations.1.events.0.targets.0": 3, "animations.1.events.0.targets.2": 1}),
+    ("transform_plane", "the tip of an arrow before any step", {"dimension": "2d", "range": 4}, [(1, {"action": "show", "targets": ["grid"]})],
+     PLANE_CENTRE + "return [p(0, 0.95), p(1, 2)];", {"start_matrix": [[1, 1], [0, 2]]}),
+    ("transform_plane", "a square on the stretched grid", {"dimension": "2d", "range": 4, "shapes": [{"id": "sq", "kind": "polygon", "shown": True}]},
+     [(1, {"action": "stretch", "targets": ["x", 2]})], PLANE_CENTRE + "return [p(1.5, 0.3), p(-0.5, 1.3)];", {"shapes.0.at": [-1, 1]}),
+    ("physics", "the middle of a ramp", None, RAMP_EVENTS, "return [{x: 650, y: 600}, {x: 750, y: 550}];", {"ramps.0.x": 750, "ramps.0.y": 550}),
+    ("physics", "the end of a ramp", None, RAMP_EVENTS, "return [{x: 876, y: 790}, {x: 996, y: 790}];",
+     {"ramps.0.x": 710, "ramps.0.y": 600, "ramps.0.length": 696, "ramps.0.angle": 34}),
+    ("board_mock", "a card that was pulled to a column", None, None, CARD_PULL.replace("CARD", "columns.0.cards.0").replace("COLUMN", "2"),
+     {"animations.1.events.0.targets.1": "no"}),
+    ("board_mock", "a card that was not pulled yet", None, None, CARD_PULL.replace("CARD", "columns.0.cards.1").replace("COLUMN", "1"),
+     {"columns.0.cards": [{"id": "r1", "title": "Laptop", "note": "1,800 euros"}], "columns.1.cards": [{"id": "r2", "title": "Chairs", "note": "600 euros"}]}),
+    ("board_path", "a piece that moved", None, None, PIECE_PULL.replace("STOP", "2"), {"animations.1.events.0.targets.1": "repair"}),
+    ("board_path", "a piece at the start", None, [(1, {"action": "show"})], PIECE_PULL.replace("STOP", "1"),
+     {"animations.2.events.0": {"action": "move", "targets": ["big", "check"]}}),
+    ("git_history", "a commit", None, None,
+     'const d = box("circle[data-field=\\"commits.2\\"]"); const o = box("circle[data-field=\\"commits.0\\"]");'
+     "return [middle(d), {x: middle(d).x, y: middle(o).y + 10}];", {"commits.2.branch": "main"}),
+    ("spotlight_photo", "the light", None, None, SPOT_PULL.replace("STATE", "spotlightState"), {"spots.1.x": 0.26, "spots.1.y": 0.545}),
+    ("spotlight_photo", "the light taken off a face", None, [(1, {"action": "light_up", "targets": []}), (2, {"action": "focus", "targets": ["face"]})],
+     'const b = window.spotlightState.spotBoxList.face; const photo = window.spotlightState.photoRect; const from = {x: b.left + b.width / 2, y: b.top + b.height / 2};'
+     "return [from, {x: photo.left + 0.2 * photo.width, y: from.y}];", {"spots.0.x": 0.143, "spots.0.y": 0.16, "spots.0.person": False}),
+    ("brush_photo", "a mark", None, None, SPOT_PULL.replace("STATE", "brushState"), {"spots.1.x": 0.495, "spots.1.y": 0.545}),
+]
+# these pages leave the pull to the studio, which shifts the pulled thing itself
+SHIFTED_TOOLS = {"board_mock", "board_path", "git_history"}
+
+
+def test_the_thing_a_tool_is_about_is_pulled_where_it_stands_defect():
+    # Defect: a needle, a clock's hand, a border of two slices, a bar's end and an arrow of the plane took no pull; only their number in the
+    # form changed them. Fix: the page reads the number at the point where the thing is let go, and draws the pull while it goes on.
+    cases = []
+    for tool, _, data, event_list, pull, _ in PULLS:
+        example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
+        example_event_list = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
+                              for event in example["events"] if event["animation"] <= 3 and event["action"] != "highlight"]
+        cases.append(make_case(tool, data or example["data"], event_list or example_event_list, PULL_SCRIPT.replace("PULL", pull),
+                               time=8.7, resolution=WIDE))
+    for (tool, thing, _, _, _, wanted), found in zip(PULLS, probe(cases)):
+        if found is None:
+            continue
+        shown = found
+        harness.check(f"{tool}: {thing} goes to where it is let go", found["values"] == wanted, str(shown))
+        harness.check(f"{tool}: {thing} still goes there once the pull is drawn", found["again"] == wanted, str(shown))
+        harness.check(f"{tool}: {thing} is drawn by the page or shifted by the studio while it is pulled",
+                      found["isDrawn"] is (tool not in SHIFTED_TOOLS), str(shown))
+
+
 def test_a_thing_dragged_after_it_was_moved_changes_that_move_and_not_its_unseen_start_defect():
     # Defect: an item that had slid to a new place in animation 3 stayed there when it was dragged, and its start in animation 2 changed unseen.
     # Fix: the page answers with the move the person sees the end of; a body that rolled away starts where it is let go, and the

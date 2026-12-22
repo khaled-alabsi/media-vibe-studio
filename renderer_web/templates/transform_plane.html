@@ -56,6 +56,8 @@
   const BACK_EDGE_OPACITY = 0.28;          // the three edges of a cube that lie behind it
   const FILL_OPACITY = 0.2;
   const SPIN_DEGREES_PER_SECOND = 6;
+  const ARROW_GRIP_PX = 34;                // round an arrow's tip, where a pull in the studio takes hold of it
+  const WHOLE_SNAP = 0.15;                 // a pulled place this near a whole number of the grid goes to it
   const SAMPLE_STEP = 12;                  // px between two obstacle samples on a line
   const HAT = {i: "î", j: "ĵ", k: "k̂"};
   const SUB = ["₀", "₁", "₂", "₃", "₄"];
@@ -207,7 +209,7 @@
     const isGhostShown = look.show_ghost !== false;
     const unitStep = data.grid_step === undefined ? 1 : data.grid_step;
     const matrixName = data.matrix_name || "A";
-    const startMatrix = data.start_matrix || eye(dims);
+    let startMatrix = data.start_matrix || eye(dims);      // changed only while an arrow is pulled in the studio
     if (startMatrix.length !== dims || startMatrix.some((row) => row.length !== dims)) { fail(`start_matrix must be ${dims} x ${dims}`); }
 
     // the numbers a person reads: no -0, the minus sign of print, at most `decimals` decimals
@@ -503,11 +505,15 @@
       if (spec.kind === "polygon") {
         const base = spec.points || SHAPE_PRESETS[spec.preset || "square"];
         if (!base) { fail(`polygon ${spec.id}: preset ${spec.preset} is not square, triangle, f or house`); }
-        const scale = spec.scale === undefined ? 1 : spec.scale; const at = spec.at || [0, 0];
-        shape.points = base.map((point) => [point[0] * scale + at[0], point[1] * scale + at[1]]);
+        const scale = spec.scale === undefined ? 1 : spec.scale;
+        shape.standAt = (at) => { shape.points = base.map((point) => [point[0] * scale + at[0], point[1] * scale + at[1]]); };
+        shape.standAt(spec.at || [0, 0]);
       } else if (spec.kind === "circle") {
-        const radius = spec.radius === undefined ? 1 : spec.radius; const at = spec.at || [0, 0];
-        shape.points = Array.from({length: 96}, (_, k) => [at[0] + radius * Math.cos(TAU * k / 96), at[1] + radius * Math.sin(TAU * k / 96)]);
+        const radius = spec.radius === undefined ? 1 : spec.radius;
+        shape.standAt = (at) => {
+          shape.points = Array.from({length: 96}, (_, k) => [at[0] + radius * Math.cos(TAU * k / 96), at[1] + radius * Math.sin(TAU * k / 96)]);
+        };
+        shape.standAt(spec.at || [0, 0]);
       } else if (spec.kind === "vector") {
         shape.to = spec.to;
         if (!Array.isArray(spec.to) || spec.to.length !== dims) { fail(`vector ${spec.id} needs "to" with ${dims} numbers`); }
@@ -556,6 +562,7 @@
       const tag = makeTag(`basis:${letter}`, SIZE.name);
       tag.setText(HAT[letter]);
       return {axis, shaft: linePath(arrowLayer, COLOUR.basis[axis], SIZE.arrow), head: makeSvg(arrowLayer, "path", {fill: COLOUR.basis[axis], stroke: "none"}),
+              grip: is3 ? null : makeSvg(arrowLayer, "circle", {r: ARROW_GRIP_PX, fill: "transparent"}),      // takes the pull of the arrow's tip in the studio
               tag, colour: COLOUR.basis[axis]};
     });
     const numberList = [];
@@ -893,10 +900,15 @@
     const followShare = (step) => (step.segment ? clamp(step.segment.state.p, 0, 1)
       : clamp(step.doomed.reduce((sum, segment) => sum + (1 - segment.state.p), 0) / step.doomed.length, 0, 1));
 
+    let isPulled = false;                              // while a pull in the studio draws its own values
     let lastFrameTime = null;
     // Mark the panel's words with the boxes they come from: the title and the letter of the step shown, and each number of a matrix the
     // person typed. A matrix the page works out (of a turn, or of two steps together) has no box of its own.
-    const markPanel = ({path, isTyped, isWholeMatrix, showStep}) => {
+    // The two arrows are the matrix's columns: they carry the mark of the typed matrix that stands alone on the plane, or of the matrix
+    // the plane starts with while no step was made. After other steps no box holds what they show.
+    const markPanel = ({time, path, isTyped, isWholeMatrix, showStep}) => {
+      const arrowField = is3 ? null : time < 0 ? "start_matrix" : isTyped && isWholeMatrix ? path : null;
+      basisList.forEach(({shaft, head, grip}) => [shaft, head, grip].forEach((element) => kit.markField(element, arrowField, null)));
       kit.markField(titleEl, path || "panel_title", path ? `${path}.text` : "panel_title");
       for (const [block, isOwn] of [[stepBlock, showStep], [totalBlock, isWholeMatrix]]) {
         kit.markField(block.name, isOwn ? path : null, `${path}.name`);
@@ -947,10 +959,17 @@
         const geometry = arrowGeometry(origin, tip, SIZE.head, SIZE.headWide);
         arrow.shaft.setAttribute("d", geometry.shaft); arrow.head.setAttribute("d", geometry.head);
         arrow.shaft.setAttribute("opacity", vis.basis); arrow.head.setAttribute("opacity", vis.basis);
+        if (arrow.grip) {
+          arrow.grip.setAttribute("cx", tip[0]); arrow.grip.setAttribute("cy", tip[1]);
+          arrow.grip.setAttribute("opacity", vis.basis);
+        }
         if (vis.basis > 0.3) { sampleSegment(obstacleList, origin, tip); }
         arrow.tipScreen = tip;
       });
       lastView.M = M; lastView.tips = tipList;
+      if (!isPulled) {                                 // what a pull is measured from: the plane as its data says, never as the pull draws it
+        lastView.rest = {M, tips: tipList};
+      }
 
       // shapes
       const ghostBits = [];
@@ -1203,6 +1222,58 @@
     }
 
     kit.onSeek(drawScene);
+
+    // ---- 14. Pulls in the studio (a plane only): an arrow's tip gives its column of the matrix, a shape or its own arrow stands where it is let go ----
+    if (!is3) {
+      const snap = (value) => {
+        const whole = Math.round(value);
+        return Math.abs(value - whole) <= WHOLE_SNAP ? whole : kit.roundToStep(value, range > 10 ? 1 : 0.1);
+      };
+      const worldAt = (point) => {
+        const found = kit.findDrawingPoint(svg, point);
+        return [(clamp(found.x, insideLimit.left, insideLimit.right) - centreX) / unitPx, (centreY - clamp(found.y, insideLimit.top, insideLimit.bottom)) / unitPx];
+      };
+      const shapeOfField = (field) => shapeList[Number((/^shapes\.(\d+)$/.exec(field) || [])[1])];
+      const segmentOfField = (field) => preparedList.find(({event, segment}) => segment && kit.findEventPath(timeline, event) === field)?.segment;
+      kit.setDragFilter((field) => /^(start_matrix|animations\..+)$/.test(field) || Boolean(shapeOfField(field) && shapeOfField(field).kind !== "fan"));
+      kit.onDrag((field, move) => {
+        const from = worldAt({x: move.x - move.dx, y: move.y - move.dy});
+        const to = worldAt(move);
+        const shape = shapeOfField(field);
+        const {M, tips} = lastView.rest;
+        if (shape) {
+          const back = Math.abs(det(M)) > 1e-4 ? inverse(M) : null;      // a plane squashed flat has no way back to the shape's own place
+          if (!back) {
+            return null;
+          }
+          const [across, up] = mv(back, [to[0] - from[0], to[1] - from[1]]);
+          const [key, place] = shape.kind === "vector" ? ["to", shape.spec.to] : ["at", shape.spec.at || [0, 0]];
+          return {[`${field}.${key}`]: [snap(place[0] + across), snap(place[1] + up)]};
+        }
+        const awayOf = (arrow) => Math.hypot(tips[arrow.axis][0] - from[0], tips[arrow.axis][1] - from[1]);
+        const {axis} = basisList.reduce((nearest, arrow) => (awayOf(arrow) < awayOf(nearest) ? arrow : nearest));
+        const column = to.map(snap);
+        return field === "start_matrix"
+          ? {start_matrix: (data.start_matrix || eye(dims)).map((row, r) => row.map((value, c) => (c === axis ? column[r] : value)))}
+          : {[`${field}.targets.${axis}`]: column[0], [`${field}.targets.${axis + 2}`]: column[1]};
+      }, (field, values) => {
+        const shape = shapeOfField(field);
+        if (shape) {
+          const place = values ? Object.values(values)[0] : null;
+          if (shape.kind === "vector") { shape.to = place || shape.spec.to; } else { shape.standAt(place || shape.spec.at || [0, 0]); }
+        } else if (field === "start_matrix") {
+          startMatrix = values?.start_matrix || data.start_matrix || eye(dims);
+        } else {
+          const segment = segmentOfField(field);
+          segment.typed = segment.typed || segment.S;
+          segment.S = segment.typed.map((row, r) => row.map((value, c) => values?.[`${field}.targets.${r * dims + c}`] ?? value));
+          segment.path = pathFor(segment.S);
+        }
+        isPulled = values !== null;
+        drawScene();
+        return isPulled;
+      });
+    }
 
     // the faint box over the whole content area keeps the kit's tall fit from rescaling the picture as parts come and go
     const extentBox = document.createElement("div");

@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
-        sayOrderUnseen, sayPickedName} from "../web/src/field_pick.js";
+        sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
@@ -78,11 +78,27 @@ test("a state pulled onto another gets an arrow to it, and the note names both d
   assert.equal(sayOrderUnseen(schema, "states.1"), "");
 });
 
+test("the note after a pull of a number says the number, not that a thing moved defect", () => {
+  // Defect: a needle pulled to 62 said "Moved it". Fix: a pull that sets numbers names each with its thing, or the number alone.
+  const schema = {properties: {slices: {shown_text: "label"}}};
+  const pie = {slices: [{label: "Search", value: 52}, {label: "Social", value: 21}]};
+  assert.equal(sayPull(schema, pie, pie, "animations.1.events.0", {"animations.1.events.0.targets.0": 62}), "Set to 62");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.value": 60, "slices.1.value": 13}), "Search set to 60, Social set to 13");
+  assert.equal(sayPull(schema, pie, pie, "zones.0", {"zones.0.to": 70}), "Set to 70");
+  assert.equal(sayPull(schema, pie, pie, "start", {start: "07:00"}), "Set to 07:00");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.pulled_out": true}), "Moved Search");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"animations.1.events.0.targets.1": "repair"}), "Moved Search", "a stop's name is no number");
+});
+
 test("a thing with no words is named by its picture in the note", () => {
   const scene = {objects: [{id: "a", src: "photo:barista"}, {id: "b", src: "resource:IMG_1.png"}]};
   const moved = {objects: scene.objects.map((object) => ({...object, x: 9}))};
   assert.equal(sayDrop({properties: {}}, scene, moved, "objects.0"), "Moved barista");
   assert.equal(sayDrop({properties: {}}, scene, moved, "objects.1"), "Moved it");
+  const ramps = {properties: {ramps: {title: "Ramps", type: "array"}}};
+  assert.equal(sayDrop(ramps, {ramps: [{x: 1}]}, {ramps: [{x: 2}]}, "ramps.0"), "Moved Ramps, number 1");
+  assert.equal(sayPickedName(ramps, {data: {ramps: [{x: 1}]}}, "ramps.0", ""), "Ramps, number 1");
+  assert.equal(sayPickedName(ramps, {data: {}, animations: [{events: [{action: "matrix", text: "Lean"}]}]}, "animations.0.events.0", ""), "Lean");
 });
 
 test("a pull that changes a thing's own values leaves it at its place", () => {
