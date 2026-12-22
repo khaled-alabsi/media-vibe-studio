@@ -278,6 +278,36 @@ test("the first photo of several is the scene's own photo, and the last one left
   assert.deepEqual(one.data, {...others, src, keep});
 });
 
+test("a removed photo takes the empty animation it came in with along defect", () => {
+  // Defect: a photo added and removed again left an animation with no words that showed nothing, and with the first of three photos removed
+  // the next one still started later, so the scene was refused.
+  // Fix: the animation a photo came in with goes when nobody wrote in it, the later photos keep their moment, and the first one starts the scene.
+  const brush = readEntry("brush_photo");
+  const scene = sceneOf(brush, brush.example.data, brush.example.events);
+  const count = scene.animations.length;
+  const addPhoto = (current, photos) => model.changeSceneContent(brush, current, {...current.data, photos});
+  const two = addPhoto(scene, [{src: "", from_animation: 1}]);
+  const [first, second] = two.data.photos;
+  const three = addPhoto(two, [first, {...second, src: "photo:second"}, {src: "photo:third", from_animation: 1}]);
+  const startsOf = (current) => (current.data.photos || []).map((photo) => [photo.src, photo.from_animation]);
+
+  assert.deepEqual(addPhoto(two, [first]).animations, scene.animations, "added and removed: the scene is as it was");
+  assert.deepEqual(addPhoto(two, [second]).animations.length, count, "the first of two removed: the one left needs no moment to come in at");
+
+  const withoutSecond = addPhoto(three, [three.data.photos[0], three.data.photos[2]]);
+  assert.deepEqual(startsOf(withoutSecond), [[first.src, 1], ["photo:third", count + 1]]);
+  assert.equal(withoutSecond.animations.length, count + 1);
+
+  const withoutFirst = addPhoto(three, three.data.photos.slice(1));
+  assert.deepEqual(startsOf(withoutFirst), [["photo:second", 1], ["photo:third", count + 1]]);
+  assert.equal(withoutFirst.animations.length, count + 1);
+
+  const spoken = {...three, animations: three.animations.map((animation, at) => (at === count ? {...animation, words: "Then came the storm."} : animation))};
+  const withoutSpoken = addPhoto(spoken, [spoken.data.photos[0], spoken.data.photos[2]]);
+  assert.deepEqual(withoutSpoken.animations.map((animation) => animation.words).filter(Boolean), ["Then came the storm."], "words the person wrote stay");
+  assert.deepEqual(startsOf(withoutSpoken), [[first.src, 1], ["photo:third", count + 2]]);
+});
+
 test("a room grows with the things in it defect", () => {
   // Defect: a fifth thing in a room of four pushed another one out, and the picture was refused.
   // Fix: `makes_room` names the number the things must fit in, and an added thing raises it.

@@ -1124,7 +1124,7 @@ function followOneByOne(entry, scene, oldData) {
 
 // Give me {data, animations} after a change of a list that stands in place of boxes beside it (`takes_over: ["src"]`: several photos, one after
 // another, in place of the one photo). The first item added makes the one photo the list's first; every item added at the end comes in with an
-// animation of its own at the scene's end; a list with one item left gives it back to the boxes.
+// animation of its own at the scene's end; an item removed takes that animation along while it is empty; a list with one item left gives it back to the boxes.
 function followTakenOver(schema, scene, changedData) {
   let [data, animations] = [changedData, scene.animations];
   for (const [listKey, field] of Object.entries(schema?.properties || {})) {
@@ -1141,11 +1141,29 @@ function followTakenOver(schema, scene, changedData) {
       const before = oldList.length === 0 ? [{...taken, [placeKey]: 1}] : newList.slice(0, -1);
       animations = [...animations, {words: "", mood: animations[animations.length - 1]?.mood ?? "calm", events: []}];
       data = {...others, [listKey]: [...before, {...newList[newList.length - 1], [placeKey]: animations.length}]};
-    } else if (newList.length === 1) {
-      data = {...others, ...Object.fromEntries(takenKeyList.filter((key) => newList[0][key] !== undefined).map((key) => [key, newList[0][key]]))};
+    } else {
+      ({data, animations} = dropComingAnimations({schema, data, animations, listKey, placeKey, oldList}));
+      const [left] = data[listKey] || [];
+      if (newList.length === 1) {
+        data = {...others, ...Object.fromEntries(takenKeyList.filter((key) => left[key] !== undefined).map((key) => [key, left[key]]))};
+      }
     }
   }
   return {data, animations};
+}
+
+// Give me {data, animations} after items were removed from a list whose items come in one after another, each at the animation its `placeKey` names:
+// the first item left starts the scene, and an animation that only brought an item in (no words, no action, no length of its own) goes when no item
+// comes in there any more, with every later number one lower.
+function dropComingAnimations({schema, data, animations, listKey, placeKey, oldList}) {
+  const itemList = (data[listKey] || []).map((item, place) => (place === 0 ? {...item, [placeKey]: 1} : item));
+  const startSet = new Set(itemList.map((item) => item[placeKey]));
+  const isEmpty = (animation) => animation && countWords(animation.words) === 0 && (animation.events || []).length === 0 && !hasOwnSeconds(animation);
+  const goneList = oldList.map((item) => item[placeKey]).filter((number) => number > 1 && !startSet.has(number) && isEmpty(animations[number - 1]));
+  return goneList.sort((one, other) => other - one).reduce((left, number) => ({
+    data: moveAnimationNumbers(schema, left.data, number, -1),
+    animations: left.animations.filter((_, at) => at !== number - 1),
+  }), {data: {...data, [listKey]: itemList}, animations});
 }
 
 // Give me the content with room for every item of a list that must fit a number beside it (`makes_room: "total"`: the things in a room of 4).
@@ -1338,7 +1356,7 @@ export function sayEmptiedAnimations(before, after) {
   const places = [];
   for (const scene of after.scenes) {
     const old = oldScenes.get(scene.id);
-    if (old && old.template === scene.template) {
+    if (old && old.template === scene.template && old.animations.length === scene.animations.length) {     // with another count, the same place is another animation
       scene.animations.forEach((animation, at) => {
         if ((old.animations[at]?.events || []).length > 0 && (animation.events || []).length === 0) {
           places.push(at + 1);
