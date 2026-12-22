@@ -28,15 +28,17 @@ function findAddButton(list) {
 
 // What the picked thing does in the animation on the screen: a menu of the tool's actions, each with a tick while it names the thing.
 // A thing that does nothing in it is there since an earlier one, or comes in with a later one: the button says so.
-function HereMenu({name, here}) {
+// `level`: how little room the bar has (see MOST_TIGHT); its label always says the whole sentence.
+function HereMenu({name, here, level}) {
   const doesSomething = here.actionList.some((each) => each.isOn) || here.speaker?.isOn || here.stepList.some((each) => each.value !== "");
   const isElsewhere = !doesSomething && here.comesIn && here.comesIn !== here.number;
   const words = !isElsewhere ? `In animation ${here.number}` : here.comesIn < here.number ? `Here since animation ${here.comesIn}` : `Comes in animation ${here.comesIn}`;
+  const shortWords = level < 2 ? words : words.replace("Here since", "Since").replace(" animation", level < MOST_TIGHT ? " animation" : "");
   return (
     <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
       <Menu.Target>
         <Button size="compact-md" variant={doesSomething ? "light" : "default"} leftSection={<Icon name="animation" />}
-                title={`What ${name} does in animation ${here.number}`}>{words}</Button>
+                aria-label={shortWords === words ? undefined : words} title={`What ${name} does in animation ${here.number}`}>{shortWords}</Button>
       </Menu.Target>
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
         <Menu.Label>What “{name}” does in animation {here.number}</Menu.Label>
@@ -93,9 +95,8 @@ function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
 }
 
 const STAGE_EDGE_PX = 16;     // the bar keeps 8 px from each side of the stage; the name gives way first
-const FULL_BAR_PX = 800;    // the bar with every button in words, measured at 1440 px with a name of 160 px
-const CHOICE_PX = 130;      // what a list to choose from takes besides
-const ONE_ROW_PX = 48;      // the bar's height with its buttons in one row, until it is measured
+const ONE_ROW_PX = 48;      // the bar's height with its buttons in one row
+const MOST_TIGHT = 3;       // 1: the move buttons are arrows and the name is short; 2: "Done" is a tick, and the words are shorter; 3: the animation is its number alone
 const ROOM_AROUND_PX = 16;    // above and below the bar together
 
 // On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen,
@@ -103,9 +104,20 @@ const ROOM_AROUND_PX = 16;    // above and below the bar together
 export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, pixelSize = 0, frameHeight, roomBelow = 0, drawnList = [], roomWidth = Infinity, isUnder = false}) {
   const barRef = useRef(null);
   const [ownHeight, setOwnHeight] = useState(ONE_ROW_PX);
-  useLayoutEffect(() => { setOwnHeight(barRef.current.offsetHeight); });      // buttons that find no room in the row go on in a second one
+  // the bar covers as little of the drawing as it can: as long as its buttons do not fit into one row, it takes shorter ones (before anything is painted),
+  // and only what finds no room then goes on in a second row. Another picked thing, or another width, starts with the words again.
+  const contentKey = JSON.stringify([fieldPick.field, fieldPick.name, roomWidth, fieldPick.here?.number, fieldPick.here?.comesIn, fieldPick.choiceList.map((choice) => choice.value), fieldPick.isFull]);
+  const [tightness, setTightness] = useState({key: "", level: 0});
+  const level = tightness.key === contentKey ? tightness.level : 0;
+  useLayoutEffect(() => {
+    const height = barRef.current.offsetHeight;
+    setOwnHeight(height);
+    if (!isUnder && height > ONE_ROW_PX * 1.5 && level < MOST_TIGHT) {
+      setTightness({key: contentKey, level: level + 1});
+    }
+  });
   const barHeight = (ownHeight + ROOM_AROUND_PX) * pixelSize;
-  const isNarrow = !isUnder && !fieldPick.isPair && roomWidth < FULL_BAR_PX + fieldPick.choiceList.length * CHOICE_PX;
+  const isNarrow = level > 0;
   const isNameChosen = fieldPick.choiceList.some((choice) => choice.path === fieldPick.field && !choice.isNamed);      // a host's list says its name already
   const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : ["Move earlier", "Move later"];
   const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList});
@@ -142,12 +154,12 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
                            ...(spot.top === undefined ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
                                                       : {top: `calc(${spot.top}px + 8px * var(--inverse-scale))`})}}>
       {!isUnder && !isNameChosen && <span className="picture-item-name">{fieldPick.name}</span>}
-      {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
+      {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} level={level} />}
       {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
       {fieldPick.choiceList.map((choice) => <ChoiceMenu key={choice.path} choice={choice} isAlone={isUnder && choice.path === fieldPick.field} />)}
       {canMove && <MoveButton icon={fieldPick.isAcross ? "left" : "up"} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
       {canMove && <MoveButton icon={fieldPick.isAcross ? "right" : "down"} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
-      {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull ? "Add (list full)" : "Add"}</Button>}
+      {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? "Add (list full)" : "Add"}</Button>}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} title={fieldPick.mark.title}
                 leftSection={fieldPick.mark.isMarked ? <Icon name="check" /> : undefined} onClick={fieldPick.mark.onMark}>{fieldPick.mark.words}</Button>
@@ -160,7 +172,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
                     onClick={fieldPick.fewest ? fieldPick.onKeptRemove : fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
       )}
       {fieldPick.fewest > 0 && fieldPick.onRemove && !fieldPick.isPair && !isUnder && <span className="picture-item-least">{fieldPick.fewest} at least</span>}
-      {!isUnder && <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>}
+      {!isUnder && (level < 2 ? <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>
+        : <ActionIcon size={30} variant="subtle" aria-label="Done" title="Done" onClick={fieldPick.onClear}><Icon name="check" /></ActionIcon>)}
     </div>
   );
 }

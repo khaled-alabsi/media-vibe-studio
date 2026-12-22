@@ -61,7 +61,7 @@ after(async () => {
 });
 
 // Open a new project whose one scene is the tool's example, with what a test does and reads in it.
-async function openToolScene(toolName) {
+async function openToolScene(toolName, projectName = `Item bar ${toolName}`) {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   await page.goto(serverUrl);
   await page.getByLabel("User name").fill("admin");
@@ -69,7 +69,7 @@ async function openToolScene(toolName) {
   await page.getByRole("button", {name: "Log in"}).click();
   await page.getByRole("button", {name: "Create project"}).waitFor();
   const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
-  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: `Item bar ${toolName}`, kind: "long"}})).json();
+  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: projectName, kind: "long"}})).json();
   const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
   project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === toolName), "scene-1", "Item bar")];
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
@@ -134,6 +134,46 @@ test("every button of a full bar stands on the stage at 1100 and 1440 px defect"
     }
     await bar.getByRole("button", {name: "Done"}).click();
   }
+});
+
+// The defect: on a small laptop the bar of a block took a second row, and with it a second strip of the drawing, though shorter buttons fit into one.
+// The fix: a bar that was measured to take a second row shows its move buttons as arrows, then "Done" as a tick.
+test("the bar of a block stands in one row at 1100 and 1440 px defect", async () => {
+  const {page, clickText} = await openToolScene("hardware_stack");
+  const blockName = (await (await page.request.get(`${serverUrl}/api/templates`)).json()).templates.find((entry) => entry.name === "hardware_stack").example.data.blocks[0].title;
+  for (const width of [1440, 1100]) {
+    await page.setViewportSize({width, height: 800});
+    await clickText(blockName);
+    const bar = page.getByRole("toolbar", {name: `${blockName} picked`});
+    await bar.waitFor({timeout: SEEN_LIMIT_MS});
+    const box = await bar.boundingBox();
+    assert.ok(box.height < 60, `the bar is one row high at ${width} px: ${box.height}`);
+    await bar.getByRole("button", {name: "Done"}).click();
+  }
+});
+
+// The defect: a memory with more in it than it holds was refused with the page's own words ("gpu adds up to 61.6 GB"), and nothing led to the box.
+// The fix: the red line under the picture names the memory by its title, stands alone, and its button puts the cursor into the box.
+test("a memory that is too full is named in one red line that opens its box defect", async () => {
+  const {page, readData, saveAfter} = await openToolScene("hardware_stack", "Item bar full memory");
+  const data = await readData();
+  const [part] = data.parts;
+  const block = data.blocks.find((one) => one.id === part.place[0].block);
+  const slot = page.locator(".panel-details [data-field-path='parts.0.place.0.gb'] input").first();
+  await page.getByText("Building the view…").waitFor({state: "hidden", timeout: SAVED_LIMIT_MS});
+  await saveAfter(() => slot.evaluate((input) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "900");
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+    input.dispatchEvent(new Event("change", {bubbles: true}));
+    input.blur();
+  }));
+  const line = page.getByTestId("content-fault");
+  await line.waitFor({timeout: SEEN_LIMIT_MS});
+  assert.match(await line.innerText(), new RegExp(`^${block.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} holds`));
+  await line.getByRole("button", {name: "Show its box"}).click();
+  await page.waitForFunction(() => document.activeElement?.closest("[data-field-path]")?.dataset.fieldPath === "parts.0.place.0.gb", null, {timeout: SEEN_LIMIT_MS});
+  await page.waitForTimeout(3000);            // the page's own refusal comes once the scene is drawn again
+  assert.equal(await page.locator(".frame-note[role='alert']").count(), 0, "the page's own error does not say it a second time");
 });
 
 // The defect: a stage of a ring pulled to another place was no longer picked, so the next press on Delete or Remove did nothing

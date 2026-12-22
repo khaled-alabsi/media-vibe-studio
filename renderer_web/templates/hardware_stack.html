@@ -262,7 +262,7 @@
       const list = segmentsOf.get(block.id);
       const held = list.length > 0 ? list[list.length - 1].to : 0;
       if (held > block.gb + CAPACITY_SLACK_GB) {
-        throw new Error(`what sits in ${block.id} adds up to ${fmtGb(held)} GB, more than its ${fmtGb(block.gb)} GB`);
+        throw new Error(`what sits in ${block.title} adds up to ${fmtGb(held)} GB, more than its ${fmtGb(block.gb)} GB`);
       }
     });
     // a block whose cells hold an exact amount (something in it, or a size that is not whole) draws its last cell as narrow as the room left in it
@@ -315,7 +315,16 @@
         const swatch = document.createElement("span");
         swatch.className = `hs-swatch k-${item.kind}`;
         const text = document.createElement("span");
-        text.textContent = item.words;
+        if (item.name) {                    // a share under its block: its name and its gigabytes are picked and typed on each by itself
+          const name = Object.assign(document.createElement("span"), {textContent: item.name});
+          const size = Object.assign(document.createElement("span"), {textContent: item.size});
+          text.append(name, ...(item.size ? [" ", size] : []));
+          kit.markField(name, ...item.nameMark);
+          kit.markField(size, ...item.sizeMark);
+          chip.sizeElement = size;
+        } else {
+          text.textContent = item.words;
+        }
         chip.append(swatch, text);
         row.appendChild(chip);
 
@@ -337,17 +346,27 @@
 
       return {widest, natural, height};
     };
-    const wordsOfSegment = (segment) => (segment.isUnmeasured ? segment.label : `${segment.label} ${fmtGb(segment.gb)} GB`);
-    const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
-    // the key calls the context what its parts call it ("Prompt memory"), when they share one title: two names for one thing confused
-    const contextTitleList = [...new Set(parts.filter((part) => part.kind === "context" && part.title).map((part) => part.title))];
+    // where a share stands in the content: [its item, the box of its name] and [its item, the box of its gigabytes]
+    const marksOf = (block, segment) => {
+      const blockPlace = `blocks.${blocks.indexOf(block)}`;
+      if (!segment.partId) {
+        return {nameMark: [blockPlace, `${blockPlace}.used_label`], sizeMark: [blockPlace, `${blockPlace}.used_gb`]};
+      }
+      const partPlace = `parts.${parts.findIndex((part) => part.id === segment.partId)}`;
+      const sharePlace = `${partPlace}.place.${segment.placeIndex}`;
+
+      return {nameMark: [partPlace, `${partPlace}.title`], sizeMark: [sharePlace, `${sharePlace}.${segment.isUnmeasured ? "share" : "gb"}`]};
+    };
+    const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, name: segment.label,
+      size: segment.isUnmeasured ? "" : `${fmtGb(segment.gb)} GB`, ...marksOf(block, segment)}));
+    // the key calls a kind what its parts call it ("Prompt memory"), when they share one title: two names for one thing confused
+    const titlesOfKind = (kind) => [...new Set(parts.filter((part) => part.kind === kind && part.measured !== false && part.title).map((part) => part.title))];
     // the hatched key names what is hatched (a model's file, a context) by its parts' one title, never a fixed "Context"
     const unmeasuredTitleList = [...new Set(parts.filter((part) => part.measured === false && part.title).map((part) => part.title))];
     const keyWordsOf = (kind) => {
-      if (kind === "context" && contextTitleList.length === 1) return contextTitleList[0];
-      if (kind === UNKNOWN_KIND && unmeasuredTitleList.length === 1) return unmeasuredTitleList[0];
+      const titleList = kind === UNKNOWN_KIND ? unmeasuredTitleList : titlesOfKind(kind);
 
-      return KIND_WORDS[kind];
+      return titleList.length === 1 ? titleList[0] : KIND_WORDS[kind];
     };
     const legendItems = legendKindList.map((kind) => ({kind, words: keyWordsOf(kind)}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
@@ -426,6 +445,8 @@
       element.innerHTML = `<div class="hs-co-scan"></div><div class="hs-co-sweep"></div><div class="hs-co-text"></div>
                            <span class="hs-cb tl"></span><span class="hs-cb tr"></span><span class="hs-cb bl"></span><span class="hs-cb br"></span>`;
       const textHolder = element.querySelector(".hs-co-text");
+      const eventPlace = kit.findEventPath(timeline, event);
+      kit.markField(element, eventPlace, `${eventPlace}.text`);
       lineList.forEach((line, lineIndex) => {
         const row = document.createElement("div");
         row.className = lineList.length === 1 ? "hs-co-one" : lineIndex === 0 ? "hs-co-l1" : "hs-co-l2";
@@ -720,10 +741,11 @@
     let barBlock = null;
     const cellList = [];                                    // every cell of every block, in order, for the file to fill
     const partHoldOf = new Map();                           // part id -> {sliceList, chipList}: what the part is on every block it sits on
+    const pullableList = [];                                // for the studio's pulls: each block with its shares and where its gigabytes stand
     let nextTop = top;
     blocks.forEach((block, index) => {
       const blockPlan = plan.blockPlanList[index];
-      const colour = css.getPropertyValue(`--stroke-${BLOCK_COLOURS[index % BLOCK_COLOURS.length]}`).trim() || accent;
+      const colour = kit.resolveColour(block.style, css.getPropertyValue(`--stroke-${BLOCK_COLOURS[index % BLOCK_COLOURS.length]}`).trim() || accent);
       const width = blockPlan.width;
       const y = nextTop;
       nextTop += blockPlan.height + blockGap;
@@ -780,30 +802,39 @@
       // What the block holds: a slice for each thing in each cell it reaches (or along the bar), and the words under the cells.
       const segmentList = segmentsOf.get(block.id);
       const sliceList = [];                                  // {segment, element}, hidden until the block comes in (used) or the part is filled
-      const addSlice = (segment, box, shareFrom, shareTo, inset) => {
+      const makeSlice = (segment, box, shareFrom, shareTo, inset) => {
         const element = document.createElement("div");
         element.className = `hs-seg k-${segment.kind}`;
         const inner = box.width - 2 * inset;
         const sliceWidth = Math.max(bar ? MIN_BAR_SLICE_PX : MIN_SLICE_PX, Math.round(inner * (shareTo - shareFrom)));
         Object.assign(element.style, {left: `${box.left + inset + Math.round(inner * shareFrom)}px`, top: `${box.top + inset}px`,
                                       width: `${sliceWidth}px`, height: `${box.height - 2 * inset}px`});
-        stage.appendChild(element);
-        gsap.set(element, {opacity: 0, scaleX: segment.partId ? 0 : 1});
-        sliceList.push({segment, element});
+        kit.markField(element, ...marksOf(block, segment).sizeMark);
+
+        return {segment, element};
       };
-      if (segmentList.length > 0 && bar) {
-        const track = {left: bar.barLeft, top: cellsTop, width: bar.barWidth, height: cellHeight};
-        segmentList.forEach((segment) => addSlice(segment, track, segment.from / block.gb, Math.min(1, segment.to / block.gb), BAR_INSET_PX));
-      } else {
-        segmentList.forEach((segment) => cellBoxList.forEach((box, cellIndex) => {
+      // the slices of these shares, each where its gigabytes stand in the block
+      const makeSlices = (shareList) => {
+        if (bar) {
+          const track = {left: bar.barLeft, top: cellsTop, width: bar.barWidth, height: cellHeight};
+
+          return shareList.map((segment) => makeSlice(segment, track, segment.from / block.gb, Math.min(1, segment.to / block.gb), BAR_INSET_PX));
+        }
+
+        return shareList.flatMap((segment) => cellBoxList.flatMap((box, cellIndex) => {
           const lo = cellIndex * unit;
           const from = Math.max(segment.from, lo);
           const to = Math.min(segment.to, lo + box.room);
-          if (to - from > FILL_EPSILON) {
-            addSlice(segment, box, (from - lo) / box.room, (to - lo) / box.room, SEG_INSET_PX[isArcade ? "arcade" : "plain"]);
-          }
+
+          return to - from > FILL_EPSILON
+            ? [makeSlice(segment, box, (from - lo) / box.room, (to - lo) / box.room, SEG_INSET_PX[isArcade ? "arcade" : "plain"])] : [];
         }));
-      }
+      };
+      makeSlices(segmentList).forEach((slice) => {
+        stage.appendChild(slice.element);
+        gsap.set(slice.element, {opacity: 0, scaleX: slice.segment.partId ? 0 : 1});
+        sliceList.push(slice);
+      });
       let chipList = [];
       if (blockPlan.labelsHeight > 0) {
         const built = buildRow(labelItemsOf(block), sizes);
@@ -813,6 +844,8 @@
         built.chipList.forEach((chip) => gsap.set(chip, {opacity: 0}));
         chipList = built.chipList.map((chip, chipIndex) => ({segment: segmentList[chipIndex], element: chip}));
       }
+      pullableList.push({block, segmentList, sliceList, chipList, makeSlices, roomList: bar ? [{element: bar.track, lo: 0, room: block.gb}]
+        : cells.map((element, cellIndex) => ({element, lo: cellIndex * unit, room: cellBoxList[cellIndex].room})), previewList: []});
       const ring = document.createElement("div");
       ring.className = "hs-ring";
       Object.assign(ring.style, {left: `${left - 8}px`, top: `${y - 8}px`, width: `${width + 16}px`, height: `${blockPlan.height + 16}px`});
@@ -838,6 +871,65 @@
       const usedUnitCount = isExactBlock(block) ? Math.ceil((Number(block.used_gb) || 0) / unit - FILL_EPSILON) : 0;
       cells.filter((cell) => !bar).slice(usedUnitCount).forEach((cell) => cellList.push({cell, left: parseFloat(cell.style.left), top: parseFloat(cell.style.top),
                                                                                            width: parseFloat(cell.style.width)}));
+    });
+
+    // In the studio the end of a share is pulled: it takes as many more gigabytes as the pointer went over, never more than the block has room for.
+    const findPulled = (field, start) => {
+      for (const pullable of pullableList) {
+        const segment = pullable.segmentList.find((one) => !one.isUnmeasured && marksOf(pullable.block, one).sizeMark[0] === field);
+        const isOnSlice = segment && pullable.sliceList.some(({segment: owner, element}) => {
+          const rect = element.getBoundingClientRect();
+
+          return owner === segment && start.x >= rect.left && start.x <= rect.right && start.y >= rect.top && start.y <= rect.bottom;
+        });
+        if (isOnSlice) {
+          return {pullable, segment};
+        }
+      }
+
+      return null;
+    };
+    kit.setDragFilter(/^(blocks\.\d+|parts\.\d+\.place\.\d+)$/);
+    kit.onDrag((field, move) => {
+      const start = {x: move.x - move.dx, y: move.y - move.dy};
+      const pulled = findPulled(field, start);
+      if (!pulled) {
+        return null;                                        // a block pulled by its card goes to another place of the stack
+      }
+      const {pullable, segment} = pulled;
+      const {block, segmentList} = pullable;
+      const othersGb = segmentList.filter((one) => one !== segment && !one.isUnmeasured).reduce((sum, one) => sum + one.gb, 0);
+      const roomGb = Math.floor((block.gb - othersGb) * 10 + FILL_EPSILON) / 10;
+      const step = kit.findStoreStep(pullable.roomList);
+      const wanted = kit.roundToStep(segment.gb + kit.findAmountAt(pullable.roomList, move) - kit.findAmountAt(pullable.roomList, start), step);
+
+      return {[marksOf(block, segment).sizeMark[1]]: Math.min(roomGb, Math.max(segment.partId ? step : 0, wanted))};
+    }, (field, values) => {
+      const [path, gb] = Object.entries(values || {})[0] || ["", 0];
+      for (const pullable of pullableList) {
+        const {block, segmentList, sliceList, chipList, makeSlices} = pullable;
+        const isPulled = segmentList.some((segment) => marksOf(block, segment).sizeMark[1] === path);
+        pullable.previewList.forEach(({element}) => element.remove());
+        pullable.previewList = [];
+        let end = 0;
+        const drawnList = segmentList.map((segment) => {
+          const size = marksOf(block, segment).sizeMark[1] === path ? gb : segment.gb;
+          const from = end;
+          end += size;
+
+          return {...segment, gb: size, from, to: Math.min(block.gb, end)};
+        });
+        if (isPulled) {
+          pullable.previewList = makeSlices(drawnList);
+          pullable.previewList.forEach(({element}) => sliceList[sliceList.length - 1].element.after(element));
+        }
+        sliceList.forEach(({element}) => { element.style.visibility = isPulled ? "hidden" : ""; });
+        chipList.forEach(({element}, place) => {
+          element.sizeElement.textContent = drawnList[place].isUnmeasured ? "" : `${fmtGb(drawnList[place].gb)} GB`;
+        });
+      }
+
+      return values !== null;
     });
 
     // 3. The file: its tag under the stack, and a fill for each cell it takes (the rest on a bar disk, if there is one).

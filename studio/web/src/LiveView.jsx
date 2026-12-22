@@ -118,7 +118,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
-                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null, onRemedy = null,
+                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null, onRemedy = null, onOpenBox = null,
                           showRequest = null, onShown = () => {}, notice = null}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
@@ -134,7 +134,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   const [sideRoom, setSideRoom] = useState(0);        // the dark room beside the board, were it as tall as the whole view
   const [loadedKey, setLoadedKey] = useState("");
   const remedy = findRemedy(scene.template, scene.data, scene.animations);
-  const faultList = Object.values(listImpossible(scene.template, scene.data, scene.animations));   // what the content says that cannot be, also in red at its box
+  const faultList = Object.entries(listImpossible(scene.template, scene.data, scene.animations));   // what the content says that cannot be, also in red at its box
   const [pageNoteList, setPageNoteList] = useState([]);  // what the drawn page says to the person ("This photo is too small ..."), never drawn in the video
   const [lastGood, setLastGood] = useState(null);     // the newest build the tool's page drew
   const [lastBuilt, setLastBuilt] = useState(null);    // the newest build d2v made, drawn or not
@@ -1049,6 +1049,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   // that the action names a value the content does not hold, the live view says it by the action and its animation, as the Problems list does.
   const firstMissing = pageProblem && entry ? findMissingTargets(entry, scene)[0] : undefined;
   const pageProblemText = firstMissing ? sayMissingTarget(firstMissing).headline : pageProblem && pageProblem.detail;
+  const isProblemInRedLine = !firstMissing && faultList.length > 0;      // the red line under the picture says what is wrong and opens its box: the page's error would say it twice
   const animationCount = scene.animations.length;
   const animationWords = (scene.animations[animationIndex] || {}).words;
   const avatarClass = component === "avatar" ? "avatar chosen" : "avatar";
@@ -1204,7 +1205,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
           )}
           {!isBoardEmpty && (isBuilding || (timeline && loadedKey !== pageKey && !pageProblem)) && <p className="frame-note">Building the view…</p>}
           {firstFinding && <p className="frame-note" role="alert">Cannot show this scene yet: {problemText}</p>}
-          {pageProblem && <p className="frame-note" role="alert">{pageProblemText}</p>}
+          {pageProblem && !isProblemInRedLine && <p className="frame-note" role="alert">{pageProblemText}</p>}
         </div>
         {watchVideo && (
           <div className="stage-video" data-testid="stage-video">
@@ -1225,9 +1226,10 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
           </div>
         )}
       </div>
-      {faultList.length > 0 && !pageProblem && (
+      {faultList.length > 0 && (
         <Text className="stage-line" size="sm" c="red" role="status" data-testid="content-fault">
-          {faultList[0]}.
+          {faultList[0][1]}.
+          {onOpenBox && <Button size="compact-sm" variant="default" ml="xs" onClick={() => onOpenBox(faultList[0][0])}>Show its box</Button>}
           {remedy && onRemedy && <Button size="compact-sm" variant="default" ml="xs" onClick={() => onRemedy(remedy)}>{remedy.label}</Button>}
         </Text>
       )}

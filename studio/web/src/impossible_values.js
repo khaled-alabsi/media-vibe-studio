@@ -16,7 +16,8 @@ function sayFullBlocks(data) {
     const held = placeList.filter((place) => place.block === block.id && isNumber(place.gb));
     const total = sumOf([block.used_gb, ...held.map((place) => place.gb)]);
     if (isNumber(block.gb) && held.length > 0 && total > block.gb + SIZE_SLACK) {
-      faults[held.at(-1).path] = `${block.title || block.id} holds ${writeNumber(block.gb)} GB, and this makes ${writeNumber(total)} GB`;
+      const largest = held.reduce((most, place) => (place.gb >= most.gb ? place : most));      // the box to look at first: the share that takes the most
+      faults[largest.path] =`${block.title || block.id} holds ${writeNumber(block.gb)} GB, and this makes ${writeNumber(total)} GB`;
     }
   }
   return faults;

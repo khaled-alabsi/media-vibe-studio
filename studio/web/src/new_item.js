@@ -134,11 +134,16 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
     return fitPart(made, itemSchema, "", beside, dataSchema, data);
   }
   const wordKeyList = ["id", "text", "label", listSchema.shown_text];
-  const copied = listSchema.starts_like_last === true && isRecord(beside)
+  const begun = listSchema.starts_like_last === true && isRecord(beside)
     ? {...structuredClone(Object.fromEntries(Object.entries(beside).filter(([key]) => !wordKeyList.includes(key)))),
        ...Object.fromEntries(Object.entries(made).filter(([key]) => wordKeyList.includes(key)))}
     : Array.isArray(listSchema.copies_beside) && isRecord(beside)
       ? {...made, ...Object.fromEntries(listSchema.copies_beside.filter((key) => beside[key] !== undefined).map((key) => [key, structuredClone(beside[key])]))} : made;
+  const freeKey = listSchema.takes_free;                 // a kind nobody in the list has yet, so the new thing has a colour of its own; a memory no other share sits in
+  const freeBox = itemSchema.properties?.[freeKey];
+  const kindList = freeBox?.enum ?? (freeBox?.choose_from ? listChoicesFrom(dataSchema, data, freeBox.choose_from).map(({id}) => id) : []);
+  const freeKind = kindList.find((kind) => itemList.every((item) => item?.[freeKey] !== kind));
+  const copied = freeKind ? {...begun, [freeKey]: freeKind} : begun;
   const idPattern = itemSchema.properties?.id?.pattern;
   const isIdRefused = typeof copied.id === "string" && copied.id !== "" && idPattern !== undefined && !new RegExp(idPattern, "u").test(copied.id);
   const takenIdSet = new Set();

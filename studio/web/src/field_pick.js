@@ -537,7 +537,21 @@ export function sayItemName(schema, data, path) {
   const shownText = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
   const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
-  return typeof words === "string" ? dropStars(words.trim()) : "";
+  return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayShareName(schema, data, path);
+}
+
+// Give me the name of a share of a thing, by the thing and the place it sits in ("Model in Graphics card"): its list says which box holds the
+// place (`named_in: "block"`). "" for any other item.
+function sayShareName(schema, data, path) {
+  const found = /^(.+)\.\w+\.\d+$/.exec(String(path));
+  const placeKey = found && readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).named_in;
+  if (!placeKey) {
+    return "";
+  }
+  const placeId = readFieldValue(data, `${path}.${placeKey}`);
+  const place = listChoicesFrom(schema, data, readFieldSchema(schema, `${path}.${placeKey}`).choose_from).find(({id}) => id === placeId);
+  const owner = sayItemName(schema, data, found[1]);
+  return owner && place ? `${owner} in ${place.label}` : "";
 }
 
 // Has the thing at the path words of its own that name it everywhere (the text its list, or a single thing's own schema, shows it by)? The form then
@@ -661,7 +675,7 @@ export function sayDrop(schema, oldData, newData, path) {
 }
 
 // The boxes of a number a pull sets (a needle's reading, a slice's share, a bar's length, where a zone ends, a clock's time), not those of a place.
-const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.((?:\w+_)?value|to|values\.\d+(\.\d+)?))$/;
+const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.((?:\w+_)?value|(?:\w+_)?gb|to|values\.\d+(\.\d+)?))$/;
 
 // Give me what a pull on the picture did, for the note and for Undo: "Set to 62", "Search set to 60, Social set to 13", else as `sayDrop`.
 export function sayPull(schema, oldData, newData, path, values) {
@@ -673,7 +687,12 @@ export function sayPull(schema, oldData, newData, path, values) {
     return `${sayDrop(schema, oldData, newData, path)}${animationSet.size === 1 && place !== undefined ? ` in animation ${Number(place) + 1}` : ""}`;
   }
   const setList = valueList.map(([box, value]) => {
-    const itemPath = /^[^.]+\.\d+/.exec(box)?.[0] ?? "";
+    const sharePath = /^(.+\.\d+)\.gb$/.exec(box)?.[1];
+    const itemPath = sharePath ?? /^[^.]+\.\d+/.exec(box)?.[0] ?? "";
+    const boxTitle = /_gb$/.test(box) ? readFieldSchema(schema, box).title : undefined;      // one of several sizes of a thing: the note says which
+    if (boxTitle) {
+      return {name: `${sayItemName(schema, oldData, itemPath)}: “${boxTitle}”`, value};
+    }
     return {name: itemPath && !box.startsWith("animations.") ? sayItemName(schema, oldData, itemPath) : "", value};
   });
   return setList.every(({name}) => name === "") ? `Set to ${setList.map(({value}) => value).join(" and ")}`

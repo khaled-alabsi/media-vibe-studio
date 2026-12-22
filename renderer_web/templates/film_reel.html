@@ -547,11 +547,13 @@
           continue;
         }
         const at = kit.findEventStart(timeline, event);
+        const eventPlace = kit.findEventPath(timeline, event);
         if (event.text && entry.captionShown) {
           // new words for a caption already on its photo: the old words go, the new ones come in where they stood
           const next = document.createElement("div");
           next.className = "fr-caption";
           next.textContent = event.text;
+          kit.markField(next, eventPlace, `${eventPlace}.text`);
           entry.box.appendChild(next);
           kit.registerText(`caption:${target}:${event.animation}`, next);
           masterTimeline.to(entry.caption, {opacity: 0, duration: 0.2}, at);
@@ -563,6 +565,7 @@
         }
         if (event.text) {
           entry.caption.textContent = event.text;
+          kit.markField(entry.caption, eventPlace, `${eventPlace}.text`);      // these words are the action's own, not the photo's
         }
         entry.captionShown = true;
         masterTimeline.fromTo(entry.caption, {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.5),
@@ -581,6 +584,8 @@
       const at = kit.findEventStart(timeline, event);
       const quote = document.createElement("div");
       quote.className = "fr-quote";
+      const eventPlace = kit.findEventPath(timeline, event);
+      kit.markField(quote, eventPlace, `${eventPlace}.text`);
       quote.textContent = `“${event.text.replace(/^["“]|["”]$/g, "")}”`;
       if (entry.firstCaption) {
         // the band lies under the frame's caption, and its words stand above it
