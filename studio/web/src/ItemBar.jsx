@@ -94,9 +94,15 @@ function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
     : <Button size="compact-md" variant="default" leftSection={<Icon name={icon} />} disabled={isDisabled} onClick={onMove}>{words}</Button>;
 }
 
-const STAGE_EDGE_PX = 16;     // the bar keeps 8 px from each side of the stage; the name gives way first
+// "Mark as the slowest" in a bar with little room: "Slowest".
+function sayMarkShort(words) {
+  const short = words.replace(/^Mark as (the )?/, "");
+  return short.charAt(0).toUpperCase() + short.slice(1);
+}
+
+const STAGE_EDGE_PX = 16;    // the bar keeps 8 px from each side of the stage; the name gives way first
 const ONE_ROW_PX = 48;      // the bar's height with its buttons in one row
-const MOST_TIGHT = 3;       // 1: the move buttons are arrows and the name is short; 2: "Done" is a tick, and the words are shorter; 3: the animation is its number alone
+const MOST_TIGHT = 3;       // 1: the move buttons are arrows and the name is short; 2: "Done" is a tick, and the words are shorter; 3: the animation is its number alone, and a mark its last words
 const ROOM_AROUND_PX = 16;    // above and below the bar together
 
 // On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen,
@@ -161,8 +167,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
       {canMove && <MoveButton icon={fieldPick.isAcross ? "right" : "down"} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
       {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? "Add (list full)" : "Add"}</Button>}
       {fieldPick.mark && (
-        <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} title={fieldPick.mark.title}
-                leftSection={fieldPick.mark.isMarked ? <Icon name="check" /> : undefined} onClick={fieldPick.mark.onMark}>{fieldPick.mark.words}</Button>
+        <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} title={fieldPick.mark.title} aria-label={fieldPick.mark.words}
+                leftSection={fieldPick.mark.isMarked ? <Icon name="check" /> : undefined} onClick={fieldPick.mark.onMark}>{level < MOST_TIGHT ? fieldPick.mark.words : sayMarkShort(fieldPick.mark.words)}</Button>
       )}
       {fieldPick.under && <Button size="compact-md" variant="default" disabled={fieldPick.under.isFull} title={fieldPick.under.isFull ? "It holds as many as fit" : undefined} onClick={addUnder}>{fieldPick.under.words}</Button>}
       {fieldPick.onRemove && !fieldPick.isPair && !isUnder && (      /* under a phone's picture, the line above has remove and Done */

@@ -152,6 +152,19 @@ test("the bar of a block stands in one row at 1100 and 1440 px defect", async ()
   }
 });
 
+// The defect: at 1100 px the bar of a station took a second row, for "Mark as the slowest" beside "Add a time".
+// The fix: at its tightest the bar says "Slowest"; the button's name stays the whole sentence.
+test("the bar of a station stands in one row at 1100 px defect", async () => {
+  const {page, clickText} = await openToolScene("conveyor");
+  await page.setViewportSize({width: 1100, height: 800});
+  await clickText("Build");
+  const bar = page.getByRole("toolbar", {name: "Build picked"});
+  await bar.getByRole("button", {name: "Mark as the slowest"}).waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await bar.getByRole("button", {name: "Add a time"}).count(), 1);
+  const box = await bar.boundingBox();
+  assert.ok(box.height < 60, `the bar is one row high: ${box.height}`);
+});
+
 // The defect: a memory with more in it than it holds was refused with the page's own words ("gpu adds up to 61.6 GB"), and nothing led to the box.
 // The fix: the red line under the picture names the memory by its title, stands alone, and its button puts the cursor into the box.
 test("a memory that is too full is named in one red line that opens its box defect", async () => {
