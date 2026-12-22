@@ -629,7 +629,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return {source: `resource:${kept.file}`, ...(index === -1 ? {} : {scene})};
       }),
     defineTool("set_avatar",
-      "Set the presenter's face in one scene: none, or a circle in a corner (small), or large. Leave out what stays.",
+      "Set the presenter's face in one scene: none, or a circle in a corner, small or large. Leave out what stays.",
       {scene: sceneNumber, shape: {type: "string", enum: AVATAR_SHAPE_LIST}, corner: {type: "string", enum: AVATAR_CORNER_LIST},
        size: {type: "string", enum: AVATAR_SIZE_LIST}, face: {type: "string", description: "A face from get_options; leave out for the project's face."}},
       ["scene"], ({scene, shape, corner, size, face}) => {

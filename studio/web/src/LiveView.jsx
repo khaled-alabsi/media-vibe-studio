@@ -29,9 +29,8 @@ import {findRemedy, listImpossible} from "./impossible_values.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
+import {placeAvatar} from "./avatar_place.js";
 
-const AVATAR_SHARE = {small: 0.22, large: 0.5};   // the avatar's width as a share of the frame's shorter side
-const AVATAR_MARGIN_SHARE = 0.03;                  // its distance from the frame's edge, as a share of the same side
 // TikTok's and YouTube's players enlarge a tall video to fill a taller phone and cut this much off each side
 // (config.py shorts_safe_side_px); the preview shades it, so nothing that matters is placed there
 const PHONE_SIDE_BAND_PX = 120;
@@ -70,24 +69,6 @@ const SWIPE_PX = 60;                               // a sideways swipe on the st
 const SIZE_HANDLE_PX = 30;                         // the avatar's size handle on screen
 const AVATAR_GROW_RATIO = 1.5;                     // dragging the size handle out to 1.5 times the circle's radius makes it large
 const AVATAR_SHRINK_RATIO = 0.75;                  // and in to three quarters of it makes it small
-
-// Give me the avatar's circle in frame pixels: {left, top, size}, or null for none. A face is always round, so its
-// width and height are one size.
-export function placeAvatar(avatar, resolution) {
-  if (!avatar || avatar.shape === "none") {
-    return null;
-  }
-  const [frameWidth, frameHeight] = resolution;
-  const side = Math.min(frameWidth, frameHeight);
-  const size = Math.round(side * (AVATAR_SHARE[avatar.size] || AVATAR_SHARE.small));
-  const margin = Math.round(side * AVATAR_MARGIN_SHARE);
-  if (avatar.size === "large") {
-    return {left: Math.round((frameWidth - size) / 2), top: frameHeight - size - margin * 3, size};
-  }
-  const isRight = (avatar.corner || "top-right").endsWith("right");
-  const isBottom = (avatar.corner || "top-right").startsWith("bottom");
-  return {left: isRight ? frameWidth - size - margin : margin, top: isBottom ? frameHeight - size - margin : margin, size};
-}
 
 // Give me the second to show an animation at: its end, when everything its actions do has happened, or the earlier one the tool's
 // page names (`kit`, once it drew the scene) for a thing that leaves again before the end.
@@ -133,7 +114,7 @@ function PlayTime({timeline, sceneIndex}) {
 // the editor keeps it so the scene's Problems list shows it too, and `onPageProblem(message)` hands it the page's own words.
 // `entry` is the scene's tool: its form's words say what is wrong with the content while the scene cannot be built.
 // `playToken` is "" while nothing plays all scenes in a row; a new token (one for each scene of the row) starts this scene's play when it is drawn.
-export function LiveView({project, scene, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
+export function LiveView({project, scene, videoKind, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
@@ -407,7 +388,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     dragRef.current = null;
     if (drag && drag.isMoving) {
       isDraggedRef.current = true;
-      onAvatarChange({corner: findDropCorner(readFramePoint(event).frameRect, event.clientX, event.clientY), size: "small"});
+      onAvatarChange({corner: findDropCorner(readFramePoint(event).frameRect, event.clientX, event.clientY)});
     }
     setDragPoint(null);
   };
@@ -1049,7 +1030,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
   };
 
-  const avatarBox = placeAvatar(scene.avatar, project.resolution);
+  const avatarBox = placeAvatar(scene.avatar, videoKind, project.resolution);
   // a chalkboard with no word, formula or diagram is shown as an empty board with a line saying what to do, never as the last
   // drawing faded under the checker's finding
   const isBoardEmpty = Boolean(boardAdd) && boardAdd.isEmpty;
@@ -1179,7 +1160,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                   style={guide.axis === "x" ? {left: guide.at, width: 1 / scale} : {top: guide.at, height: 1 / scale}} />
           ))}
           {isDragging && AVATAR_CORNERS.map((corner) => {
-            const spot = placeAvatar({...scene.avatar, corner, size: "small"}, project.resolution);
+            const spot = placeAvatar({...scene.avatar, corner}, videoKind, project.resolution);
             return <span key={corner} className={corner === dragPoint.corner ? "corner-target near" : "corner-target"} data-corner={corner}
                          aria-hidden="true" style={{left: spot.left, top: spot.top, width: spot.size, height: spot.size}} />;
           })}

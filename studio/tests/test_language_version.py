@@ -48,7 +48,19 @@ def test_subtitle_lines_are_set_on_the_spoken_animations_while_the_spoken_words_
     assert [animation["words"] for animation in made["scenes"][0]["animations"]] == ["ليلة واحدة.", "ثم البحيرة."]
     assert [animation.get("subtitle") for animation in made["scenes"][0]["animations"]] == ["ليلة واحدة", "ثم البحيرة"]
     assert [animation.get("subtitle") for animation in made["scenes"][1]["animations"]] == [None, "منذ تلك الليلة"]
-    assert "subtitle" not in _build()["scenes"][0]["animations"][0], "with no subtitle lines the words are the subtitles"
+    assert "subtitle" not in _build(language="en")["scenes"][0]["animations"][0], "with no subtitle lines the words are the subtitles"
+
+
+def test_an_arabic_project_with_no_subtitle_lines_shows_each_spoken_line_without_its_vowel_marks_defect():
+    # Defect: an Arabic version made without a subtitles file showed the spoken lines with every vowel mark on the screen, so each
+    # video needed its subtitles written out a second time by hand. Fix: with no subtitle lines an Arabic project shows each spoken
+    # line with the vowel marks taken off, and a line with none keeps its letters.
+    made = _build(line_dict={"s01-hook": ["لَيْلَةٌ وَاحِدَةْ.", "ثُمَّ الْبُحَيْرَةُ."], "s08-closing": ["مُنْذُ تِلْكَ اللَّيْلَةِ."]})
+    english_made = _build(language="en", line_dict={"s01-hook": ["One night.", "Then the lake."], "s08-closing": ["Since."]})
+
+    assert [animation.get("subtitle") for animation in made["scenes"][0]["animations"]] == ["ليلة واحدة.", "ثم البحيرة."]
+    assert [animation.get("subtitle") for animation in made["scenes"][1]["animations"]] == [None, "منذ تلك الليلة."]
+    assert [animation.get("subtitle") for animation in english_made["scenes"][0]["animations"]] == [None, None]
 
 
 def test_subtitle_lines_with_another_number_than_the_lines_are_refused_by_name():

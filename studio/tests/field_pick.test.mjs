@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
-        sayActionNumber, sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
+        sayActionNumber, sayNothingMoved, sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
@@ -97,6 +97,20 @@ test("a state pulled onto another gets an arrow to it, and the note names both d
   assert.equal(sayDrop(schema, shelf, {...shelf, states: [...shelf.states].reverse()}, "states.0"), "Moved On the shelf");
   assert.equal(sayOrderUnseen({properties: {items: {order_unseen: "The actions decide"}}}, "items.1"), "The actions decide");
   assert.equal(sayOrderUnseen(schema, "states.1"), "");
+});
+
+test("a pull that changes nothing names another place only when there is one defect", () => {
+  // Defect: the number of a gauge's bar, pulled, said "It stays where it was: let it go on another one to take its place", with no
+  // other one there. Fix: a thing that stands alone says how it is changed instead.
+  const schema = {properties: {bars: {shown_text: "label"}, rooms: {order_unseen: "The actions decide"}}};
+  const one = {bars: [{label: "CPU load"}], caption: "Load"};
+  const two = {bars: [{label: "CPU load"}, {label: "Memory"}]};
+  assert.equal(sayNothingMoved(schema, one, "animations.1.events.0", false), "This does not move: double-click it to type another");
+  assert.equal(sayNothingMoved(schema, one, "caption", false), "Load does not move: double-click it to type another");
+  assert.equal(sayNothingMoved(schema, one, "bars.0", false), "CPU load does not move: double-click it to type another");
+  assert.equal(sayNothingMoved(schema, two, "bars.0", false), "CPU load stays where it was: let it go on another one to take its place");
+  assert.equal(sayNothingMoved(schema, two, "bars.0", true), "CPU load stays where it was: it cannot stand there");
+  assert.equal(sayNothingMoved(schema, {rooms: ["a", "b"]}, "rooms.0", false), "Nothing moved. The actions decide");
 });
 
 test("the note after a pull of a number says the number, not that a thing moved defect", () => {
