@@ -22,7 +22,6 @@ import soundfile
 from PIL import Image
 
 from model_server import idle_unloader
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.model_residency import OTHER_PROGRAM_CONTROL
 from model_server.model_residency import SERVER_CONTROL
@@ -35,6 +34,7 @@ from model_server.video_job_registry import COMPLETED
 from model_server.video_job_registry import FAILED
 from model_server.video_job_registry import VideoJobRegistry
 from model_server.video_job_registry import VideoJobState
+from models.host_device import HostDeviceSpec
 from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 from models.speech_request import SpeechRequest
@@ -165,7 +165,7 @@ def _find_unavailable_reason(handles: HostHandles,
 
 
 def _build_model_entry(handles: HostHandles,
-                       device: HostDevice,
+                       device: HostDeviceSpec,
                        model_id: str,
                        kind: str,
                        is_installed: bool) -> dict:
@@ -192,7 +192,7 @@ def _build_model_entry(handles: HostHandles,
 
 
 def _list_model_entry_list(handles: HostHandles,
-                           device: HostDevice,
+                           device: HostDeviceSpec,
                            is_every_model_listed: bool) -> list[dict]:
     """Give me the models of the list: the ones this machine has, and with `is_every_model_listed` the ones the server
     serves but this machine lacks as well, each with `"installed": false`."""
@@ -214,7 +214,7 @@ def _list_model_entry_list(handles: HostHandles,
 
 
 def build_models_reply(handles: HostHandles,
-                       device: HostDevice,
+                       device: HostDeviceSpec,
                        query: str = "") -> RouteReply:
     """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
     image model, and the transcription, presenter, background removal, pointing, SVG drawing and music models when they
@@ -231,7 +231,7 @@ def build_models_reply(handles: HostHandles,
 
 
 def _find_model_entry(handles: HostHandles,
-                      device: HostDevice,
+                      device: HostDeviceSpec,
                       model_id: str) -> dict | None:
     """Give me the entry of the model `model_id` among every model the server serves, or None when it serves none."""
 
@@ -262,7 +262,7 @@ def _build_model_record(handles: HostHandles,
 
 
 def build_model_reply(handles: HostHandles,
-                      device: HostDevice,
+                      device: HostDeviceSpec,
                       model_id: str) -> RouteReply:
     """Give me the whole record of the model `model_id` as `GET /v1/models/{id}` answers it, whether this machine has it or
     not: the entry of the list and what the host knows of the model; HTTP 404 for an id the server does not serve."""
@@ -296,7 +296,7 @@ def _read_model_change_body(request_body: bytes) -> tuple[bool, bool]:
 def build_model_change_reply(request: RouteRequest,
                              model_id: str,
                              handles: HostHandles,
-                             device: HostDevice,
+                             device: HostDeviceSpec,
                              model_lock: threading.Lock) -> RouteReply:
     """Give me the answer of `PATCH /v1/models/{id}`: with `{"loaded": true}` the model is loaded after the other loaded
     models of its kind are freed (not with `"keep_others": true`), with `{"loaded": false}` it is freed, all while no other

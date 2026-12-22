@@ -21,16 +21,16 @@ from support import model_server_fakes
 import cli
 import config
 from cli import serve_models_command
-from model_server import device_service
 from model_server import endpoint_replies
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
+from models.host_device import HostDeviceSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
+from services import device_service
 from services import model_endpoint_client
 from services import model_fetch_service
 from services import saved_voice_service
@@ -221,10 +221,10 @@ def test_the_speech_body_is_written_and_read_by_one_pair_of_functions_and_a_bad_
 
 
 def test_the_device_is_mlx_on_apple_silicon_cuda_when_torch_sees_a_card_and_else_the_cpu():
-    case_list = [("Darwin", "arm64", False, HostDevice("mlx", "mps")), ("Darwin", "arm64", True, HostDevice("mlx", "mps")),
-                 ("Linux", "x86_64", True, HostDevice("cuda", "cuda")), ("Windows", "AMD64", True, HostDevice("cuda", "cuda")),
-                 ("Linux", "x86_64", False, HostDevice("cpu", "cpu")), ("Darwin", "x86_64", False, HostDevice("cpu", "cpu")),
-                 ("Linux", "aarch64", False, HostDevice("cpu", "cpu"))]
+    case_list = [("Darwin", "arm64", False, HostDeviceSpec("mlx", "mps")), ("Darwin", "arm64", True, HostDeviceSpec("mlx", "mps")),
+                 ("Linux", "x86_64", True, HostDeviceSpec("cuda", "cuda")), ("Windows", "AMD64", True, HostDeviceSpec("cuda", "cuda")),
+                 ("Linux", "x86_64", False, HostDeviceSpec("cpu", "cpu")), ("Darwin", "x86_64", False, HostDeviceSpec("cpu", "cpu")),
+                 ("Linux", "aarch64", False, HostDeviceSpec("cpu", "cpu"))]
     for system, machine, is_cuda, expected in case_list:
         found = device_service.find_device(system=system, machine=machine, is_cuda_available=is_cuda)
         harness.check(f"{system} {machine}, CUDA {is_cuda}: {expected.backend}", found == expected, str(found))
@@ -235,7 +235,7 @@ def _build_test_server(engine: _StandInEngine) -> http_server.ModelServer:
     handles = HostHandles(speech_engine_name_list=["kokoro", "pocket"],
                           speak=lambda request: engine(text=request.text, voice=request.voice, speed=request.speed,
                                                        language=request.language, mood=request.mood))
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
 
     return server
@@ -276,7 +276,7 @@ def test_a_body_that_is_not_json_is_refused_and_an_engine_that_fails_answers_500
     messages: list[str] = []
     server = http_server.build_model_server(host="127.0.0.1", port=0,
                                             handles=HostHandles(speech_engine_name_list=["kokoro"], speak=failing),
-                                            device=HostDevice("cpu", "cpu"))
+                                            device=HostDeviceSpec("cpu", "cpu"))
     server.log = messages.append
     with model_server_fakes.serving(server):
         url = f"http://127.0.0.1:{server.server_address[1]}/v1/audio/speech"
@@ -322,7 +322,7 @@ def test_serve_models_is_a_command_that_serves_the_engines_it_knows_on_the_port_
     default_args = cli.build_parser().parse_args(["serve-models"])
     harness.check("the default port is 8791 and the default host is this machine only",
                   (default_args.port, default_args.host) == (8791, "127.0.0.1"), str((default_args.port, default_args.host)))
-    server = serve_models_command.build_models_server(args=args, device=HostDevice("cpu", "cpu"), missing_model_list=[])
+    server = serve_models_command.build_models_server(args=args, device=HostDeviceSpec("cpu", "cpu"), missing_model_list=[])
     server.log = lambda line: None
     with model_server_fakes.serving(server):
         endpoint = ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
@@ -493,7 +493,7 @@ def test_a_sound_is_saved_through_the_server_listed_with_the_stock_voices_and_a_
     saved_dir = Path(tempfile.mkdtemp())
     handles = HostHandles(speech_engine_name_list=["zonos3"], list_voices=voice_catalogue_service.list_voices,
                           save_voice=saved_voice_service.save_voice)
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None
     with _narration_with(saved_voices_dir=str(saved_dir)), model_server_fakes.serving(server):
         endpoint = ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
@@ -542,7 +542,7 @@ def test_a_voice_made_from_a_description_is_saved_and_a_form_with_no_name_or_no_
         return b"RIFF-voice"
 
     def serve(**handle_dict) -> http_server.ModelServer:
-        server = http_server.build_model_server(host="127.0.0.1", port=0, device=HostDevice("cpu", "cpu"),
+        server = http_server.build_model_server(host="127.0.0.1", port=0, device=HostDeviceSpec("cpu", "cpu"),
                                                 handles=HostHandles(save_voice=saved_voice_service.save_voice,
                                                                     voice_describing_model_name="velvetvoice",
                                                                     **handle_dict))

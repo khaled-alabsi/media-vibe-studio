@@ -11,12 +11,12 @@ from support import harness
 from support import model_server_fakes
 
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
+from models.host_device import HostDeviceSpec
 from models.picture_request import PictureRequest
 from services import image_wire_service
 
-CPU = HostDevice("cpu", "cpu")
+CPU = HostDeviceSpec("cpu", "cpu")
 
 
 def _build_form(field_dict: dict[str, str],

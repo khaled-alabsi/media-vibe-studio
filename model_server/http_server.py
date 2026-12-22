@@ -12,11 +12,11 @@ from typing import Callable
 
 from model_server import endpoint_replies
 from model_server import idle_unloader
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.route_reply import RouteReply
 from model_server.route_request import RouteRequest
 from model_server.video_job_registry import VideoJobRegistry
+from models.host_device import HostDeviceSpec
 
 MODELS_PATH = endpoint_replies.MODELS_PATH
 MODELS_PREFIX = MODELS_PATH + "/"                             # the path of one model: `/v1/models/<id>`
@@ -142,7 +142,7 @@ class ModelServer(ThreadingHTTPServer):
 
 
 def _build_route_dict(handles: HostHandles,
-                      device: HostDevice,
+                      device: HostDeviceSpec,
                       model_lock: threading.Lock,
                       registry: VideoJobRegistry | None) -> dict[tuple[str, str], RouteFunction]:
     """Give me the routes of the kinds `handles` serves, and the model list."""
@@ -217,7 +217,7 @@ def _build_route_dict(handles: HostHandles,
 def build_model_server(host: str,
                        port: int,
                        handles: HostHandles,
-                       device: HostDevice) -> ModelServer:
+                       device: HostDeviceSpec) -> ModelServer:
     """Give me the server bound to `host` and `port` (0: a free port, read from `server_address`) that serves the kinds
     of model `handles` has a function for, one model at a time."""
 

@@ -11,7 +11,6 @@ import shutil
 from pathlib import Path
 
 import config
-import retired_names_service
 from models import output_contract
 from models import output_kind
 from models import video_format
@@ -40,6 +39,7 @@ from services import timeline_compile_service
 from services import validation_service
 from services import video_format_service
 from utils import json_store_utils
+from utils import retired_names_utils
 from validators import scene_validator
 
 RENDER_CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "render"  # one folder per distinct (timeline, code, renderer)
@@ -438,7 +438,7 @@ def draw_chalkboard_scene_again(ctx: RunContext,
     scene_dir = build_scene_dir(ctx, slug)
     timeline_path = scene_dir / "timeline.json"
     old_timeline = timeline_path.read_text(encoding="utf-8")
-    timeline = retired_names_service.upgrade_retired_names(json.loads(old_timeline))
+    timeline = retired_names_utils.upgrade_retired_names(json.loads(old_timeline))
     timeline["board"] = lesson["board"]
     timeline["marked"] = lesson["marked"]
     timeline["carried"] = lesson["carried"]

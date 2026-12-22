@@ -26,10 +26,10 @@ import config
 from cli import serve_models_command
 from model_server import endpoint_replies
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.multipart_form import MultipartFormRefusedError
 from model_server.multipart_form import read_multipart_form
+from models.host_device import HostDeviceSpec
 from models.image_generation_errors import PictureNotMadeError
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
@@ -54,7 +54,7 @@ import transcription_service  # noqa: E402
 from studio_errors import StudioHostError  # noqa: E402
 from studio_errors import StudioRequestError  # noqa: E402
 
-CPU = HostDevice("cpu", "cpu")
+CPU = HostDeviceSpec("cpu", "cpu")
 NOT_INSTALLED = Path(tempfile.gettempdir()) / "mvs-no-such-cutout-model" / "silueta.onnx"   # the real model is never read
 WEBM_START = b"\x1a\x45\xdf\xa3"
 

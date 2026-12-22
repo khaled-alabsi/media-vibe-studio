@@ -17,7 +17,7 @@ from support import harness
 
 import config
 from cli import serve_models_command
-from model_server.host_device import HostDevice
+from models.host_device import HostDeviceSpec
 from models.server_model_errors import ModelInstallFailedError
 from models.server_model_errors import SvgNotMadeError
 from models.server_model_spec import ServerModelSpec
@@ -210,7 +210,7 @@ def test_the_server_warns_at_its_start_for_each_missing_model_and_does_not_list_
                              "requests answer HTTP 503 until `mvs setup-model-server` installs it", warning)
     missing_model_list = [background_removal_service.BEN3_MODEL,
                           ServerModelSpec(kind="image", name="klein", repository="r", file_patterns=("*",), does="d")]
-    handles = serve_models_command.build_host_handles(device=HostDevice("cpu", "cpu"),
+    handles = serve_models_command.build_host_handles(device=HostDeviceSpec("cpu", "cpu"),
                                                       missing_model_list=missing_model_list)
     harness.check("the missing models are handed to the server by name",
                   handles.missing_model_name_list == ["ben3", "klein"], str(handles.missing_model_name_list))

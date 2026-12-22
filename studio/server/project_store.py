@@ -16,7 +16,7 @@ import repo_paths
 from studio_errors import StudioAccessError, StudioRequestError
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
-import retired_names_service  # noqa: E402  (found through the program's `src/` folder added just above)
+from utils import retired_names_utils  # noqa: E402  (found through the program's `src/` folder added just above)
 
 PROJECT_FILE = "project.json"                             # the whole project, read and written whole
 FOLDER_NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")   # a folder name that is safe on every system
@@ -82,7 +82,7 @@ def _load_project_file(project_file: Path) -> dict:
     """Give me a saved project; one copied into its folder by hand (a style's `template/`) takes the folder's name and
     the file's own time of change, which the page writes for every project it makes."""
 
-    project = retired_names_service.upgrade_retired_names(json.loads(project_file.read_text(encoding="utf-8")))   # a project saved with the old key opens
+    project = retired_names_utils.upgrade_retired_names(json.loads(project_file.read_text(encoding="utf-8")))   # a project saved with the old key opens
     changed_at = datetime.datetime.fromtimestamp(project_file.stat().st_mtime).astimezone().isoformat(timespec="seconds")
 
     return {"updatedAt": changed_at, **project, "folder": project_file.parent.name}

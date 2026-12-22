@@ -29,17 +29,13 @@ from models.model_endpoint_errors import ModelEndpointError
 from models.server_launch_settings import ServerLaunchSettings
 from models.speech_request import SpeechRequest
 from services import chatterbox_speech_service
+from services import device_service
 from services import memory_release_service
 from services import model_endpoint_client
 from services import model_fetch_service
 from services import saved_voice_service
 from services import stock_voice_service
 from services import voice_personality_service
-
-# `model_server/` is the repository's folder beside `src/`, found once the repository's folder is on the path
-sys.path.append(str(config.PLAYBOOK_ROOT))
-
-from model_server import device_service  # noqa: E402
 
 ZONOS3_ENGINE = "zonos3"                                      # the engine name this voice is spoken under
 SEED = 7                                                      # the same line comes out the same, so the cache holds

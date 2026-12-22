@@ -13,8 +13,8 @@ from support import model_server_fakes
 
 import config
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
+from models.host_device import HostDeviceSpec
 from models.speech_request import SpeechRequest
 from services import announcer_mix_service
 from services import announcer_opening_service
@@ -68,7 +68,7 @@ def serving_announcer_voice(answer_list: list[str] | None,
     transcriber = Transcriber(answer_list or [""], is_cycling=is_cycling)
     handles = HostHandles(speech_engine_name_list=list(engine_name_list), speak=speak, transcribe=transcriber,
                           transcription_model_name=transcription_wire_service.TRANSCRIPTION_MODEL)
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None
     saved_providers, saved_cache, saved_opening_cache = config.settings.providers, tts_service.CACHE_DIR, announcer_opening_service.CACHE_DIR
     saved_pitch, saved_loudness = announcer_mix_service.apply_pitch_and_tempo, announcer_mix_service.set_loudness

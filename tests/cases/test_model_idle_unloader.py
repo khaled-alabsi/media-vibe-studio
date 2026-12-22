@@ -15,7 +15,6 @@ from support import model_server_fakes
 import config
 from model_server import http_server
 from model_server import idle_unloader
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.idle_unloader import IdlePolicy
 from model_server.idle_unloader import ModelUseClock
@@ -23,8 +22,9 @@ from model_server.model_residency import ModelResidencySpec
 from model_server.model_residency import OWN_PROCESS_CONTROL
 from model_server.model_residency import SERVER_CONTROL
 from model_server.route_request import RouteRequest
+from models.host_device import HostDeviceSpec
 
-CPU = HostDevice("cpu", "cpu")
+CPU = HostDeviceSpec("cpu", "cpu")
 
 
 class FakeModel:

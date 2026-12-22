@@ -11,16 +11,16 @@ from support import model_server_fakes
 
 from cli import serve_models_command
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.multipart_form import read_multipart_form
+from models.host_device import HostDeviceSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
 from services import transcription_wire_service
 
-CPU = HostDevice("cpu", "cpu")
+CPU = HostDeviceSpec("cpu", "cpu")
 WAV_START = b"RIFF"
 WORD_DOCUMENT = {"text": "Go snail go.", "language": "en", "duration": 1.8,
                  "words": [{"word": "Go", "start": 0.1, "end": 0.4}, {"word": "snail", "start": 0.5, "end": 0.9},

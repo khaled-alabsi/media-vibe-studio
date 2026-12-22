@@ -17,8 +17,8 @@ from support import model_server_fakes
 
 import config
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
+from models.host_device import HostDeviceSpec
 from services import pocket_english_speech_service
 from services import tts_service
 
@@ -206,7 +206,7 @@ def test_a_locked_cloning_model_is_said_in_one_plain_sentence_through_the_server
         recording = _write_recording(folder)
         fakes = _Fakes(has_voice_cloning=False, recording=recording)
         messages: list[str] = []
-        server = http_server.build_model_server(host="127.0.0.1", port=0, device=HostDevice("cpu", "cpu"),
+        server = http_server.build_model_server(host="127.0.0.1", port=0, device=HostDeviceSpec("cpu", "cpu"),
                                                 handles=HostHandles(
                                                     speech_engine_name_list=sorted(tts_service.ENGINES),
                                                     speak=tts_service.synthesize_speech))

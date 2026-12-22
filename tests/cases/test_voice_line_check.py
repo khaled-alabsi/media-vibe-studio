@@ -19,9 +19,9 @@ from support import model_server_fakes
 import cli
 import config
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from models import voice_line_check_result
+from models.host_device import HostDeviceSpec
 from models.voice_line_check_result import VoiceCheckRunState
 from services import narration_service
 from services import transcription_wire_service
@@ -60,7 +60,7 @@ def _serving_transcriber(transcriber: _Transcriber):
     it for the block; the other providers stay as they are."""
 
     handles = HostHandles(transcribe=transcriber, transcription_model_name=transcription_wire_service.TRANSCRIPTION_MODEL)
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None
     saved_providers = config.settings.providers
     named_dict = {**saved_providers.model_dump(exclude_unset=True),

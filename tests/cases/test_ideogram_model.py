@@ -28,7 +28,7 @@ from support import model_server_fakes
 import cli
 from cli import serve_models_command
 from model_server import http_server
-from model_server.host_device import HostDevice
+from models.host_device import HostDeviceSpec
 from models.ideogram_draw_request import IdeogramDrawRequest
 from models.image_generation_errors import PictureNotMadeError
 from models.image_model_spec import PictureNeedRequest
@@ -39,9 +39,9 @@ from services import image_generation_service
 from services import model_endpoint_client
 from services import server_model_service
 
-MAC = HostDevice("mlx", "mps")
-NVIDIA = HostDevice("cuda", "cuda")
-CPU = HostDevice("cpu", "cpu")
+MAC = HostDeviceSpec("mlx", "mps")
+NVIDIA = HostDeviceSpec("cuda", "cuda")
+CPU = HostDeviceSpec("cpu", "cpu")
 WEIGHTS_DIR = "/stand-in/models/ideogram-weights"
 GIB = 1024 ** 3
 ABSENT = object()                                         # `sys.modules` holds no entry of this name
@@ -228,7 +228,7 @@ def _find_ideogram_server_spec():
     return next(model for model in server_model_service.list_server_models() if model.name == "ideogram")
 
 
-def _build_server(device: HostDevice,
+def _build_server(device: HostDeviceSpec,
                   missing_model_list: list | None = None,
                   draw_picture=None) -> http_server.ModelServer:
     """Give me a model server with the host's real handles for `device` (its models by name, its facts and its reasons a

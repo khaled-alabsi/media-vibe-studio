@@ -22,10 +22,12 @@ import threading
 from http.server import ThreadingHTTPServer
 
 import config
+from models.host_device import HostDeviceSpec
 from models.image_model_spec import ImageModelSpec
 from models.server_model_spec import ServerModelSpec
 from services import background_removal_service
 from services import chatterbox_speech_service
+from services import device_service
 from services import ideogram_image_service
 from services import image_generation_service
 from services import ming_speech_service
@@ -56,12 +58,10 @@ from services import zonos3_speech_service
 sys.path.append(str(config.PLAYBOOK_ROOT))
 sys.path.append(str(config.PLAYBOOK_ROOT / "studio" / "server"))
 
-from model_server import device_service  # noqa: E402
-from model_server import http_server  # noqa: E402
+from model_server import http_server # noqa: E402
 from model_server import idle_unloader  # noqa: E402
 from model_server.idle_unloader import IdlePolicy  # noqa: E402
 from model_server import model_residency  # noqa: E402
-from model_server.host_device import HostDevice  # noqa: E402
 from model_server.host_handles import HostHandles  # noqa: E402
 from model_server.model_residency import ModelResidencySpec  # noqa: E402
 
@@ -126,7 +126,7 @@ def _build_own_process_residency(model_id: str,
 
 
 def _build_image_residency(spec: ImageModelSpec,
-                           device: HostDevice) -> ModelResidencySpec:
+                           device: HostDeviceSpec) -> ModelResidencySpec:
     """Give me the residency of an image model: a diffusers pipeline is held by this server, an mflux model draws in a program
     of its own."""
 
@@ -143,7 +143,7 @@ def _build_image_residency(spec: ImageModelSpec,
                               keep=functools.partial(image_generation_service.keep_image_model, name=spec.name))
 
 
-def build_residency_dict(device: HostDevice,
+def build_residency_dict(device: HostDeviceSpec,
                          transcription_service) -> dict[str, ModelResidencySpec]:
     """Give me what the server does about each model's place in memory, by the model's id: the models it holds itself can
     be loaded and freed, the ones that run as a program of their own cannot, and Nano is another program's."""
@@ -227,7 +227,7 @@ def build_residency_dict(device: HostDevice,
     return {residency.model_id: residency for residency in residency_list}
 
 
-def build_host_handles(device: HostDevice,
+def build_host_handles(device: HostDeviceSpec,
                        missing_model_list: list[ServerModelSpec]) -> HostHandles:
     """Give me what this machine serves: every voice engine of the program, the image models it holds, BEN3's
     background removal, 4xNomos8kDAT's photo enlarging, the presenter's clip and Whisper, each run on this machine and on `device`. The models of
@@ -290,7 +290,7 @@ def build_idle_policy() -> IdlePolicy:
 
 
 def build_models_server(args: argparse.Namespace,
-                        device: HostDevice,
+                        device: HostDeviceSpec,
                         missing_model_list: list[ServerModelSpec]) -> http_server.ModelServer:
     """Give me the model server bound to the command line's host and port, with this machine's models, not yet taking
     requests."""

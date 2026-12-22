@@ -20,11 +20,11 @@ from support import harness
 from support import model_server_fakes
 
 import config
-from model_server import device_service
 from model_server import zonos3_cuda_server
-from model_server.host_device import HostDevice
+from models.host_device import HostDeviceSpec
 from models.server_launch_settings import ServerLaunchSettings
 from models.speech_request import SpeechRequest
+from services import device_service
 from services import model_fetch_service
 from services import saved_voice_service
 from services import stock_voice_service
@@ -53,7 +53,7 @@ def _computer_with(backend: str):
     """`device_service.detect_device` answering that this computer runs its models on `backend`, for the block."""
 
     saved_detector = device_service.detect_device
-    device_service.detect_device = lambda: HostDevice(backend=backend, torch_device=backend)
+    device_service.detect_device = lambda: HostDeviceSpec(backend=backend, torch_device=backend)
     try:
         yield
     finally:

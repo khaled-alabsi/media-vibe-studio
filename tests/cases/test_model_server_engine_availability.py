@@ -21,8 +21,8 @@ from support import model_server_fakes
 import config
 from cli import serve_models_command
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
+from models.host_device import HostDeviceSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
@@ -205,7 +205,7 @@ def test_a_speech_engine_this_machine_cannot_run_is_listed_not_available_and_a_r
 
     handles = HostHandles(speech_engine_name_list=["kokoro", "ming"], speak=speak,
                           find_unavailable_reason={"ming": reason}.get)
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None
     body = {"model": "ming", "voice": "kawaii", "input": "Hello.", "language": "en", "response_format": "wav"}
     with model_server_fakes.serving(server):

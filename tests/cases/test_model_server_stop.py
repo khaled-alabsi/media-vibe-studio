@@ -10,10 +10,10 @@ from support import harness
 
 from cli import serve_models_command
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
+from models.host_device import HostDeviceSpec
 
-CPU = HostDevice("cpu", "cpu")
+CPU = HostDeviceSpec("cpu", "cpu")
 SVG_FORM = (b"--x\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\nunlimited-svg\r\n"
             b"--x\r\nContent-Disposition: form-data; name=\"image\"; filename=\"p.png\"\r\nContent-Type: image/png\r\n\r\n"
             b"PNG\r\n--x--\r\n")

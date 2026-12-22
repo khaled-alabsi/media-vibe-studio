@@ -125,8 +125,8 @@ def serving_speech_engines():
     stand-in has the server speak it. The provider settings are put back at the end."""
 
     from model_server import http_server
-    from model_server.host_device import HostDevice
     from model_server.host_handles import HostHandles
+    from models.host_device import HostDeviceSpec
     from services import tts_service
 
     def speak_with_the_engine_held(request):
@@ -137,7 +137,7 @@ def serving_speech_engines():
                                                    language=request.language, mood=request.mood or "calm")
 
     handles = HostHandles(speech_engine_name_list=sorted(tts_service.ENGINES), speak=speak_with_the_engine_held)
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
     saved_providers = config.settings.providers
     with serving(server):
@@ -156,15 +156,15 @@ def serving_presenter(make_clip):
     that replaces the face model by a stand-in has the server run it. The provider settings are put back at the end."""
 
     from model_server import http_server
-    from model_server.host_device import HostDevice
     from model_server.host_handles import HostHandles
+    from models.host_device import HostDeviceSpec
     from services import presenter_wire_service
 
     # the server names the presenter model first; the stand-ins of these tests make every model's clip the same way
     handles = HostHandles(make_clip=lambda model, face_path, audio_path, clip_path: make_clip(face_path, audio_path,
                                                                                               clip_path),
                           presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL])
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
     saved_providers = config.settings.providers
     with serving(server):
@@ -184,8 +184,8 @@ def serving_picture_models(draw_picture=None, model_names=None):
     with that, and with none a request to draw is refused by raising. The provider settings are put back at the end."""
 
     from model_server import http_server
-    from model_server.host_device import HostDevice
     from model_server.host_handles import HostHandles
+    from models.host_device import HostDeviceSpec
     from services import image_generation_service
 
     def refuse_to_draw(request):
@@ -193,7 +193,7 @@ def serving_picture_models(draw_picture=None, model_names=None):
 
     listed = list(model_names) if model_names is not None else [spec.name for spec in image_generation_service.MODEL_LIST]
     handles = HostHandles(picture_model_name_list=listed, draw_picture=draw_picture or refuse_to_draw)
-    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
     saved_providers = config.settings.providers
     with serving(server):

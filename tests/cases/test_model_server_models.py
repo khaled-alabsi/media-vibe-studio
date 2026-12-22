@@ -15,13 +15,13 @@ from support import harness
 from support import model_server_fakes
 
 from model_server import http_server
-from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from model_server.model_residency import ModelResidencySpec
+from models.host_device import HostDeviceSpec
 from services import tts_service
 from services import voice_catalogue_service
 
-CPU = HostDevice("cpu", "cpu")
+CPU = HostDeviceSpec("cpu", "cpu")
 PICTURE_NAME_LIST = ["klein", "zimage"]
 FACTS_DICT = {
     "kokoro": {"kind": "speech", "install_name": "kokoro", "name": "Kokoro-82M", "maker": "hexgrad",
