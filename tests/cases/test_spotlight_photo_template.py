@@ -254,6 +254,18 @@ def test_the_caption_card_stays_120_px_in_from_each_side_of_a_tall_frame_defect(
                   words["left"] >= TALL_SIDE_PX and words["right"] <= labelled["frame"]["width"] - TALL_SIDE_PX, str(words))
 
 
+def test_a_long_note_stands_whole_inside_a_tall_frame_defect():
+    # Defect: a Short's caption "Messages for River" ran past the right edge of the frame, its last letter cut off: the card kept every
+    # note on one line of one size. Fix: a long note goes on over a second line, and one long word is set smaller until it fits.
+    event_list = [{"action": "light_up", "targets": []}, {"action": "label", "targets": ["face"]}]
+    for note in ("Messages for River", "Llanfairpwllgwyngyll", "San Francisco Bay Area, 2001"):
+        spot_list = [{**SPOT_LIST[0], "note": note}]
+        (labelled,) = _read_pages(photo_size=(2400, 3000), event_list=event_list, time_list=[5.5], extra_data={"spots": spot_list})
+        words = labelled["cardWords"] if labelled and labelled["card"] else {"left": 0, "right": 0}
+        harness.check(f"\"{note}\" stands inside the sides a phone cuts off",
+                      words["left"] >= TALL_SIDE_PX and 0 < words["right"] <= page_probe.TALL[0] - TALL_SIDE_PX, str(words))
+
+
 def test_a_small_photo_covers_the_frame_and_is_never_zoomed_past_what_covering_needs_defect():
     # Defect: a small photo was drawn smaller than the frame over a blurred copy of itself, a picture on top of a picture
     # (constitution rule 4). Fix: it covers the whole frame, and the camera's focus zooms no closer than covering needs.
