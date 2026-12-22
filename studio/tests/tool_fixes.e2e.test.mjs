@@ -173,13 +173,14 @@ describe("the tool fixes", () => {
         const folder = await makeToolProject(page, `Kind ${size.name}`, "text_card");
         await openTool(folder);
         const animationTwoAction = details.getByLabel("Action 1 of animation 2", {exact: true});
-        assert.deepEqual(await animationTwoAction.locator("option").allInnerTexts(), ["show", "stamp", "fact"], "a myth card offers its own actions");
+        const readOffered = () => animationTwoAction.locator("option").evaluateAll((list) => list.map((option) => option.value));
+        assert.deepEqual(await readOffered(), ["show", "stamp", "fact"], "a myth card offers its own actions");
         const saved = waitForSave(page, (scene) => scene.data.kind === "quote");
         await details.getByLabel("Kind of card", {exact: true}).selectOption("quote");
         const scene = await saved;
         assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], ["author"]],
                          "the myth card's stamp is gone, and the quote brings its own actions");
-        assert.deepEqual(await animationTwoAction.locator("option").allInnerTexts(), ["show", "author"], "a quote offers its own actions");
+        assert.deepEqual(await readOffered(), ["show", "author"], "a quote offers its own actions");
         await shot("kind");
       });
 

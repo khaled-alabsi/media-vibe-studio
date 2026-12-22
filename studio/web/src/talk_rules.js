@@ -57,6 +57,26 @@ export function followSaidWords(entry, oldScene, scene) {
   return {...scene, animations};
 }
 
+// Give me the scene in which the one put in a speaker's place (`are_speakers`: the hosts' cast) says that one's animations, and the narrator those
+// of a speaker who is gone.
+export function followSpeakers(entry, oldScene, scene) {
+  return listFields(entry).filter(([, field]) => field.are_speakers === true).reduce((followed, [listKey]) => {
+    const [oldList, newList] = [oldScene.data?.[listKey] || [], scene.data?.[listKey] || []];
+    const changedList = oldList.length === newList.length ? oldList.filter((name, at) => newList[at] !== name) : [];
+    const goneSet = new Set(oldList.filter((name) => !newList.includes(name)));
+    if (goneSet.size === 0) {
+      return followed;
+    }
+    return {...followed, animations: followed.animations.map((animation) => {
+      if (!goneSet.has(animation.speaker)) {
+        return animation;
+      }
+      const {speaker, ...others} = animation;
+      return changedList.length === 1 ? {...animation, speaker: newList[oldList.indexOf(speaker)]} : others;
+    })};
+  }, scene);
+}
+
 // Give me the content in which a person whose place in the list changed keeps what the place gave it (`look_of_place: {shirt: ["primary",
 // "secondary"]}`: by turns), written into its own boxes, and a new one takes a look nobody has.
 export function keepLookOfPlace(schema, before, data) {

@@ -43,6 +43,7 @@ import {StartScreen} from "./StartScreen.jsx";
 import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
+import {findSpeakerOfThing, listThingSteps, writeThingStep} from "./thing_steps.js";
 import {listOtherAnimations, listThingActions, moveThingAction, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
@@ -788,6 +789,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const shownPlace = Math.min(animationIndex, scene.animations.length - 1);
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field) : {};
+  const ownSpeaker = fieldItem && sceneEntry ? findSpeakerOfThing(sceneEntry, scene.data, fieldItem.field) : "";
   const itemChoice = fieldItem && sceneEntry ? fieldPicking.findItemChoice(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const otherAnimations = fieldItem && sceneEntry && sceneEntry.name !== "chalkboard" ? listOtherAnimations(sceneEntry, scene, shownPlace, fieldItem.field) : null;
   const fieldPick = fieldItem
@@ -803,6 +805,17 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            const {label, isOn} = listThingActions(sceneEntry, scene, shownPlace, fieldItem.field).find((each) => each.action === action);
            markUndo(`${fieldName}: "${label}" ${isOn ? "taken out of" : "added to"} animation ${shownPlace + 1}`);
            changeScene(toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action));
+         },
+         speaker: ownSpeaker && {isOn: scene.animations[shownPlace].speaker === ownSpeaker, onToggle: () => {
+           const {speaker, ...others} = scene.animations[shownPlace];
+           const isOff = speaker === ownSpeaker;
+           markUndo(isOff ? `The narrator says animation ${shownPlace + 1}` : `${fieldName} says animation ${shownPlace + 1}`);
+           changeScene({...scene, animations: scene.animations.map((animation, at) => (at !== shownPlace ? animation : isOff ? others : {...animation, speaker: ownSpeaker}))});
+         }},
+         stepList: listThingSteps(sceneEntry, scene, shownPlace, fieldItem.field),
+         onStep: (key, value) => {
+           markUndo(`${fieldName} changed in animation ${shownPlace + 1}`);
+           changeScene(writeThingStep(sceneEntry, scene, shownPlace, fieldItem.field, key, value));
          },
          otherList: (otherAnimations?.placeList || []).map((place) => ({place, words: scene.animations[place].words.trim()})),
          onMoveTo: (place) => {

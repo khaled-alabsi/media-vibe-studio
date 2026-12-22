@@ -9,7 +9,7 @@ import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
 import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
-import {followSaidOrder, followSaidWords, keepLookOfPlace} from "./talk_rules.js";
+import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -1337,7 +1337,8 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces} = {
   const before = oldScene.data;
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
-  const changed = followSaidWords(entry, oldScene, fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data))));
+  const followed = fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data)));
+  const changed = followSpeakers(entry, oldScene, followSaidWords(entry, oldScene, followed));
   if (JSON.stringify(data) === JSON.stringify(changedData)) {
     return changed;
   }

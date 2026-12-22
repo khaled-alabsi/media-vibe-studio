@@ -39,12 +39,23 @@ class _BaseFakeSpeaker:
 
     is_tag_written = True
 
-    def __init__(self, language, voice, personality="", draft_engine="kokoro", voice_speed=None):
+    def __init__(self, language, voice, personality="", draft_engine="kokoro", voice_speed=None, speaker_name_list=()):
         pass
 
     @staticmethod
     def choose_scene_moods(scene_list):
         return scene_list
+
+
+def test_a_host_of_the_scene_says_an_animation_in_a_voice_of_its_kind_defect(monkeypatch):
+    # Defect: only a woman and a man were known, so a host's line was said by the narrator and no host's mouth moved.
+    # Fix: the hosts are speakers too, in the draft and in the full video, each with a voice of its kind.
+    scene_list = [{"animations": [{"words": "Hi.", "speaker": "milo"}, {"words": "Hello.", "speaker": "ada"}, {"words": "So."}]}]
+    used_list = preview_video_service.studio_project_service.list_speakers_used(scene_list=scene_list)
+
+    assert used_list == ["ada", "milo"]
+    speaker = preview_video_service.Speaker(language="en", voice="", speaker_name_list=used_list)
+    assert speaker.person_voices["ada"][1] == "f" and speaker.person_voices["milo"][1] == "m"      # Kokoro names a voice by its kind: af_, bm_
 
 
 def test_each_animations_time_comes_from_its_sound_with_the_pauses_between():

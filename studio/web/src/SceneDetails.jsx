@@ -15,6 +15,7 @@ import {ToolLooks} from "./ToolLooks.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {sayAction, sayPart} from "./menu_words.js";
+import {listSpeakers} from "./thing_steps.js";
 import {readKnownFaces} from "./photo_faces.js";
 import {useUndoMark} from "./undo_mark.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
@@ -511,7 +512,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
 
 // What the voice says in one animation, and its mood. With a personality chosen, the personality gives the mood and tags in the words are
 // not spoken; with Custom, the buttons under the words put a mood tag in at the caret place.
-function AnimationWords({project, scene, animation, animationIndex, animationCount, moods, personalityList, announcerStyles, isSelected, onSelect, onChange, onRemove}) {
+function AnimationWords({project, scene, sceneSpeakers, animation, animationIndex, animationCount, moods, personalityList, announcerStyles, isSelected, onSelect, onChange, onRemove}) {
   const wordsRef = useRef(null);
   const caretAfterTagRef = useRef(null);
   const isAnnouncer = findAnnouncerChoice(scene, announcerStyles) !== NO_ANNOUNCER;
@@ -543,7 +544,7 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
         ) : (
           <>
             <NativeSelect className="mood-select" value={animation.speaker || "narrator"} aria-label={`Who speaks animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-speaker`}
-                          data={[{value: "narrator", label: "Narrator"}, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
+                          data={[{value: "narrator", label: "Narrator"}, ...sceneSpeakers, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
                           onChange={(event) => onChange({...animation, speaker: event.currentTarget.value})} />
             <NativeSelect className="mood-select" value={findMoodChoice(animation, isPersonalityGiving)} aria-label={`Mood of animation ${animationIndex + 1}`}
                           name={`animation-${animationIndex + 1}-mood`} data={listMoodChoices(moods, isPersonalityGiving)}
@@ -686,7 +687,7 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
           One animation is one sentence the voice says; the picture changes when the next animation starts.
         </Text>
         {scene.animations.map((animation, index) => (
-          <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} animation={animation} animationIndex={index}
+          <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} sceneSpeakers={listSpeakers(catalogue.templates.find((each) => each.name === scene.template), scene.data)} animation={animation} animationIndex={index}
                      animationCount={scene.animations.length}
                      moods={moods} personalityList={catalogue.personalities} announcerStyles={catalogue.announcerStyles} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
                      onChange={(next) => onChange(replaceAnimation(scene, index, next))}

@@ -6,7 +6,8 @@ import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {findItemChoice, findListLimits, isChoiceField, sayPickedName} from "../web/src/field_pick.js";
-import {changeSceneContent, sayLostActions} from "../web/src/project_model.js";
+import {changeSceneContent, listActionTargetIds, sayLostActions} from "../web/src/project_model.js";
+import {findSpeakerOfThing, listSpeakers, listThingSteps, writeThingStep} from "../web/src/thing_steps.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
 
@@ -35,6 +36,37 @@ test("a picked bubble offers who says it defect", () => {
   assert.equal(findItemChoice(dataSchema, example.data, "characters.0"), null);
   assert.equal(isChoiceField(dataSchema, "lines.0.text"), false, "its words are typed");
   assert.notEqual(findListLimits(dataSchema, example.data, "characters.0").orderUnseen, "", "the order of the people is not seen, so no move is offered");
+});
+
+test("a host speaks an animation, and makes a face or a move in it, from the bar defect", () => {
+  // Defect: who speaks was Narrator, Woman or Man, never a host, and the bar said nothing of what a host does. Fix: the hosts are speakers, and the bar writes the host's step.
+  const entry = readEntry("hosts");
+  const {data} = entry.example;
+  const talk = {id: "scene-1", template: "hosts", data, animations: [{words: "", events: []}, {words: "", speaker: "ada", events: []}, {words: "", events: []}]};
+  assert.deepEqual(listSpeakers(entry, data), [{value: "ada", label: "Ada"}, {value: "milo", label: "Milo"}]);
+  assert.equal(findSpeakerOfThing(entry, data, "cast.0"), "ada");
+  assert.equal(findSpeakerOfThing(readEntry("dialogue"), readEntry("dialogue").example.data, "characters.0"), "");
+  const stepBoxes = listThingSteps(entry, talk, 1, "cast.0");
+  assert.deepEqual(stepBoxes.map(({key, value}) => [key, value]), [["feeling", ""], ["move", ""]]);
+  const smiling = writeThingStep(entry, talk, 1, "cast.0", "feeling", "happy");
+  assert.deepEqual(smiling.data.steps.filter((step) => step.animation === 2 && step.who === "ada"), [{animation: 2, who: "ada", look: "camera", feeling: "happy"}], "the step she has there takes it");
+  const waving = writeThingStep(entry, talk, 2, "cast.0", "move", "wave");
+  assert.deepEqual(waving.data.steps.at(-1), {animation: 3, who: "ada", move: "wave"});
+  assert.deepEqual(writeThingStep(entry, waving, 2, "cast.0", "move", "").data.steps, data.steps, "taken away again, no empty step is left");
+  assert.equal(changeSceneContent(entry, talk, {...data, cast: ["bit", "milo"]}).animations[1].speaker, "bit", "another host in her place says her lines");
+  assert.equal(changeSceneContent(entry, talk, {...data, cast: ["milo"]}).animations[1].speaker, undefined, "without her the narrator speaks");
+});
+
+test("a picture of one's own opens over a host's hand defect", () => {
+  // Defect: the glowing picture showed rockets and planets only. Fix: pictures added to the scene stand in the same list of shows.
+  const entry = readEntry("hosts");
+  const {data} = entry.example;
+  const talk = {id: "scene-1", template: "hosts", data, animations: [{words: "", events: [{action: "show"}]}]};
+  const added = changeSceneContent(entry, talk, {...data, pictures: [{id: "loaf", src: "sample:example-photo.jpg"}]});
+  const shown = added.animations.flatMap((animation) => animation.events).find((event) => event.action === "hologram");
+  assert.deepEqual({targets: shown?.targets, from: shown?.from}, {targets: ["loaf"], from: "ada"}, "a new picture is shown at once");
+  assert.ok(listActionTargetIds(entry, "hologram", added.data).includes("loaf"));
+  assert.ok(listActionTargetIds(entry, "hologram", added.data).includes("earth"));
 });
 
 test("the note after a host is removed says who raises the picture now defect", () => {

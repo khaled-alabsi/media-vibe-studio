@@ -338,29 +338,23 @@ describe("the round 12 tool fixes", () => {
         await expectNoSidewaysOverflow(page, "the scatter's form");
       });
 
-      test("a trend and a curve are offered only while the content holds them, and a new bell curve is one that shows defect", async () => {
-        // Defect: "trend" and "curve" were offered with no trend line or curve, and unticking the trend line left an action that stopped the scene;
-        // ticking "Set Bell curve" started a curve of height 0, a flat line.
-        // Fix: each action is offered only while the content holds its part (and leaves the animations when the part goes), and a new curve starts with
-        // values that draw a bell.
+      test("a scatter offers the trend line and no bell curve, and unticking the line's box still draws it defect", async () => {
+        // Defect: "trend" and "curve" were offered with no trend line or curve, and unticking the trend line left an action that stopped the scene.
+        // Fix: the line is worked out from the dots when the box is empty; the bell curve has a card of its own (function_plot), so a new scatter has no box for one.
         const folder = await makeToolProject(page, `Curve ${size.name}`, "scatter");
         await openDrawn(folder);
         const firstAction = details.getByRole("combobox", {name: "Action 1 of animation 1", exact: true});
-        let options = await optionTexts(firstAction);
-        assert.equal(options.includes("Draw the bell curve"), false, `no curve in the content, so no curve: ${JSON.stringify(options)}`);
-        assert.equal(options.includes("Draw the trend line"), true, "the trend line is worked out from the dots");
-        await details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).check();
-        const curve = details.getByRole("checkbox", {name: "Set Bell curve", exact: true});
-        const withCurve = await changeAndSave((scene) => scene.data.curve !== undefined, () => curve.check());
-        assert.deepEqual(withCurve.data.curve, {mean: 50, deviation: 15, height: 60}, "a bell with a height that shows");
-        options = await optionTexts(firstAction);
-        assert.equal(options.includes("Draw the bell curve"), true, "now a curve can be drawn");
+        const offeredList = await firstAction.locator("option").evaluateAll((list) => list.map((option) => option.value));
+        assert.equal(offeredList.includes("curve"), false, `no curve in the content, so no curve: ${JSON.stringify(offeredList)}`);
+        assert.equal(offeredList.includes("trend"), true, "the trend line is worked out from the dots");
+        assert.equal(await details.getByRole("checkbox", {name: "Set Bell curve", exact: true}).count(), 0, "the bell curve has a card of its own");
+        await changeAndSave((scene) => scene.data.trend !== undefined, () => details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).check());
         const without = await changeAndSave((scene) => scene.data.trend === undefined, () => details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).uncheck());
         assert.equal(without.animations.some((animation) => animation.events.some((event) => event.action === "trend")), true, "the line is still drawn, worked out from the dots");
         assert.equal(await waitForNewPicture(), "drawn", "and the scene still draws");
         await showPart("Tool");
-        await shot("scatter-curve");
-        await expectNoSidewaysOverflow(page, "the scatter's curve");
+        await shot("scatter-trend");
+        await expectNoSidewaysOverflow(page, "the scatter's trend line");
       });
 
       test("the terminal's lines are numbered in the order they play and a new line has words defect", async () => {

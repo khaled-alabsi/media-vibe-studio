@@ -299,7 +299,17 @@ def _build_outline(project: dict,
             "learningGoals": [], "introduction": None, "agenda": None, "items": item_list}
 
 
-SPEAKER_KINDS = {"woman": "female", "man": "male"}      # the people an animation may be given to, and their kind of voice
+SPEAKER_KINDS = {"woman": "female", "man": "male",      # the people an animation may be given to, and their kind of voice: two people,
+                 "ada": "female", "milo": "male", "bit": "female", "byte": "male",      # and the hosts of a `hosts` scene (assets/hosts/catalog.json)
+                 "vex": "male", "nova": "female", "pixel": "female"}
+
+
+def list_speakers_used(scene_list: list[dict]) -> list[str]:
+    """Give me the people besides the narrator who say an animation of these scenes, in the order the full video gives out its voices."""
+
+    used_set = {animation.get("speaker") for scene in scene_list for animation in scene["animations"]}
+
+    return [name for name in SPEAKER_KINDS if name in used_set]
 
 
 def _build_script_animation(animation: dict,
@@ -363,15 +373,14 @@ def _build_script(project: dict,
         if scene.get("announcer"):
             script_scene["announcer"] = scene["announcer"]       # its animations are the lines of an announcer opening
         scene_list.append(script_scene)
-    used = {animation["speaker"] for scene in scene_list for animation in scene["animations"]}
-    character_list = [{"id": name, "name": name.capitalize(), "voice": kind, "language": "", "face": ""}
-                      for name, kind in SPEAKER_KINDS.items() if name in used]
+    character_list = [{"id": name, "name": name.capitalize(), "voice": SPEAKER_KINDS[name], "language": "", "face": ""}
+                      for name in list_speakers_used(scene_list=scene_list)]
 
     return {"schemaVersion": 1, "characters": character_list, "scenes": scene_list}
 
 
 def _read_speaker(animation: dict) -> str:
-    """Give me who says an animation: a person the page offers ("woman", "man"), else the narrator."""
+    """Give me who says an animation: a person the page offers ("woman", "man", a host of the scene), else the narrator."""
 
     return animation.get("speaker") if animation.get("speaker") in SPEAKER_KINDS else "narrator"
 

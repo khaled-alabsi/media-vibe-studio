@@ -7,10 +7,16 @@
     "additionalProperties": false,
     "required": ["cast"],
     "properties": {
-      "cast": {"title": "Hosts in the studio", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "runs_across": true,
+      "cast": {"title": "Hosts in the studio", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "runs_across": true, "are_speakers": true,
                "items": {"title": "Who stands here", "enum": ["ada", "milo", "bit", "byte", "vex", "nova", "pixel"]},
                "description": "who stands in the studio, left to right; the outer hosts face the middle a little and the camera, a middle host faces the camera. ada and milo are people, bit and byte robots, vex, nova and pixel the cyberpunk-retro crew: keep a group together (ada with milo, bit with byte, vex, nova and pixel)"},
-      "steps": {"title": "What the hosts do", "type": "array", "maxItems": 60,
+      "pictures": {"title": "Your own glowing pictures", "type": "array", "maxItems": 6, "comes_with": "hologram", "shown_text": "id",
+                   "hint": "A picture of yours that opens over a host's hand", "description": "pictures of the request's own that a hologram can open, named by their id in the event's targets like a show; left out when the shows are enough",
+                   "items": {"type": "object", "additionalProperties": false, "required": ["id", "src"],
+                             "properties": {"id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                                            "src": {"title": "The picture", "type": "string", "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+                                                    "description": "`resource:<file>`: one of the request's pictures"}}}},
+      "steps": {"title": "What the hosts do", "type": "array", "maxItems": 60, "steps_of": {"list": "cast", "by": "who", "at": "animation", "boxes": ["feeling", "move"]},
                 "hint": "What a host does from a moment of an animation on: feeling, move, eyes, head", "description": "what a host does from a moment of an animation on: a feeling on the face, a body move, where the eyes look, a head move; each holds until the host's next step changes it. A host with no step looks at the other host, neutral, standing calmly; the speaker of an animation talks with the move `talk` unless a step gives it another move",
                 "items": {"type": "object", "additionalProperties": false, "required": ["animation", "who"],
                           "properties": {"animation": {"title": "Animation it happens in", "type": "integer", "minimum": 1, "animation_number": true},
@@ -41,11 +47,11 @@
                       "description": "the stage the hosts stand on; `studio` when left out. `synthwave` is the 80s retro-cyberpunk look: magenta and cyan lights, a grid floor rolling toward the camera, a striped sun on the horizon, scan lines over the picture"}
     }
   },
-  "ids": {"host": "cast[]"},
+  "ids": {"host": "cast[]", "picture": "pictures[].id"},
   "actions": {
     "show": {"targets": "none", "does": "the studio's lights come up: the rings and the floating lights glow in behind the hosts; give it in animation 1",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.9}}},
-    "hologram": {"hint": "The chosen host raises a hand and a glowing picture opens above it, playing the show you pick until the next one", "targets": "one show of the list below", "max_targets": 1,
+    "hologram": {"hint": "The chosen host raises a hand and a glowing picture opens above it, playing the show you pick until the next one", "targets": "one show of the list below, or one picture id", "target_ids": "picture", "max_targets": 1,
                  "fixed_targets": ["rocket_launch", "booster_return", "orbit_refuel", "transfer_window", "trip", "mars_landing", "earth", "mars", "rocket"],
                  "event_fields": {"from": {"title": "Raised by", "type": "string", "choose_from": "cast[]", "required": true},
                                   "text": {"title": "Label under it", "type": "string", "maxLength": 32},

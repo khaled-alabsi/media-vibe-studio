@@ -161,6 +161,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .menu-no-tick { display: inline-block; width: 16px; }     /* the room of a tick, so the menu's words stand in one line */
 /* a menu of the bar: a long name wraps inside it, and it scrolls where the screen is too low for every animation */
 .item-menu { max-width: min(340px, calc(100vw - 16px)); max-height: 60vh; overflow-y: auto; overflow-wrap: anywhere; }
+.item-menu-step { padding: 4px 12px 8px; }
 .item-menu-words { display: block; color: var(--mantine-color-dimmed); font-size: var(--mantine-font-size-xs); }
 .picture-item-bar > * { flex: none; }
 .picture-item-bar > .picture-item-name { flex: 0 1 auto; min-width: 40px; }     /* a long name gives way, so every button stays on the stage */

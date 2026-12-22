@@ -3,7 +3,7 @@
 // beside the picked one, unless the list's own Add says it is full.
 
 import React from "react";
-import {ActionIcon, Button, Menu} from "@mantine/core";
+import {ActionIcon, Button, Menu, NativeSelect} from "@mantine/core";
 
 import {placeBar} from "./bar_place.js";
 import {Icon} from "./icons.jsx";
@@ -31,7 +31,7 @@ function HereMenu({name, here}) {
   return (
     <Menu position="bottom" withinPortal closeOnItemClick={false} transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
       <Menu.Target>
-        <Button size="compact-md" variant={here.actionList.some((each) => each.isOn) ? "light" : "default"} leftSection={<Icon name="animation" />}
+        <Button size="compact-md" variant={here.actionList.some((each) => each.isOn) || here.speaker?.isOn || here.stepList.some((each) => each.value !== "") ? "light" : "default"} leftSection={<Icon name="animation" />}
                 title={`What ${name} does in animation ${here.number}`}>In animation {here.number}</Button>
       </Menu.Target>
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
@@ -39,6 +39,14 @@ function HereMenu({name, here}) {
         {here.actionList.map(({action, label, isOn}) => (
           <Menu.Item key={action} aria-label={isOn ? `${label} (on)` : label} leftSection={isOn ? <Icon name="check" /> : <span className="menu-no-tick" />}
                      onClick={() => here.onToggle(action)}>{label}</Menu.Item>
+        ))}
+        {here.speaker && (
+          <Menu.Item aria-label={here.speaker.isOn ? "Says this animation's words (on)" : "Says this animation's words"} leftSection={here.speaker.isOn ? <Icon name="check" /> : <span className="menu-no-tick" />}
+                     onClick={here.speaker.onToggle}>Says this animation's words</Menu.Item>
+        )}
+        {here.stepList.map(({key, title, value, optionList}) => (
+          <NativeSelect key={key} className="item-menu-step" label={title} name={`here-${key}`} value={value} onChange={(event) => here.onStep(key, event.currentTarget.value)}
+                        data={[{value: "", label: "As before"}, ...optionList]} />
         ))}
         {here.otherList.length > 0 && <Menu.Divider />}
         {here.otherList.length > 0 && <Menu.Label>Move it to</Menu.Label>}
@@ -112,8 +120,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
                         : {maxWidth: Number.isFinite(roomWidth) ? roomWidth - STAGE_EDGE_PX : undefined,
                            ...(spot.top === undefined ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
                                                       : {top: `calc(${spot.top}px + 8px * var(--inverse-scale))`})}}>
-      {!isUnder && <span className="picture-item-name">{fieldPick.name}</span>}
-      {fieldPick.here && fieldPick.here.actionList.length > 0 && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
+      {!isUnder && fieldPick.choice?.path !== fieldPick.field && <span className="picture-item-name">{fieldPick.name}</span>}      {/* a host's list says its name already */}
+      {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
       {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
       {fieldPick.choice && <ChoiceMenu choice={fieldPick.choice} />}
       {canMove && <MoveButton icon={fieldPick.isAcross ? "left" : "up"} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}

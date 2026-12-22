@@ -28,6 +28,7 @@ import animation_timing_service
 import repo_paths
 import scene_preview_service
 from services import screen_filter_service
+from services import studio_project_service
 from studio_errors import StudioRequestError
 
 PREVIEW_DIR_NAME = "preview"                              # under the project's folder: the cache and the finished video
@@ -77,9 +78,6 @@ def _resample(samples: np.ndarray,
     return scipy.signal.resample_poly(samples, to_rate // common, from_rate // common).astype(np.float32)
 
 
-SPEAKER_KINDS = {"woman": "female", "man": "male"}      # the people an animation may be given to, and their kind of voice
-
-
 class Speaker:
     """Speaks one sentence through the model server of d2v's `providers.speech.url`, which keeps each sentence it spoke
     for the same sentence, voice and speed."""
@@ -88,14 +86,14 @@ class Speaker:
                  voice: str,
                  personality: str = "",
                  draft_engine: str = DEFAULT_DRAFT_ENGINE,
-                 voice_speed: object = None) -> None:
+                 voice_speed: object = None,
+                 speaker_name_list: tuple[str, ...] | list[str] = ("woman", "man")) -> None:
         sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
         import config                                         # d2v's settings, read once
         from services import tts_service                      # imported when the first preview starts, not at server start
 
         from models import voice_line_check_result
         from services import narration_service, voice_line_check_service, voice_personality_service
-        from services import studio_project_service
         from steps import mood_director_service
 
         self.mood_director_service = mood_director_service
@@ -144,8 +142,9 @@ class Speaker:
         project_speed = studio_project_service.find_voice_speed(speed=voice_speed)
         self.narrator_speed = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, project_speed / final_pace))
         # the voices of the people an animation may be given to besides the narrator: the next unused voice of their kind
+        character_list = [{"id": name, "name": name, "voice": studio_project_service.SPEAKER_KINDS[name]} for name in speaker_name_list]
         self.person_voices = self.tts_service.find_speaker_voices(
-            characters=[{"id": name, "name": name, "voice": kind} for name, kind in SPEAKER_KINDS.items()],
+            characters=character_list,
             language=language, face_voice=kokoro_voice)
 
     def speak(self, text: str,
@@ -512,7 +511,8 @@ def make_preview(project: dict,
     # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
     speaker = Speaker(language=language, voice=project.get("voice") or "", personality=project.get("personality") or "",
-                      draft_engine=draft_engine, voice_speed=project.get("voiceSpeed"))
+                      draft_engine=draft_engine, voice_speed=project.get("voiceSpeed"),
+                      speaker_name_list=studio_project_service.list_speakers_used(scene_list=scene_list))
     spoken_scene_list = speaker.choose_scene_moods(scene_list=scene_list)       # a personality's moods; the scenes drawn stay as they are
     track_list, timeline_list, timing_list = [], [], []
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures

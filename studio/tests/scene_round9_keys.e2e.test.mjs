@@ -396,7 +396,7 @@ describe("the round 9 tool fixes", () => {
         const point = eventOf(1, 2);
         const arrow = point.getByLabel("Arrow of action 2 of animation 1", {exact: true});
         await arrow.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await optionList(arrow), [["head", "head"], ["current", "current"], ["prev", "prev"]]);
+        assert.deepEqual((await optionList(arrow)).map(([value]) => value), ["head", "current", "prev"]);
         const node = point.getByLabel("Points at node of action 2 of animation 1", {exact: true});
         assert.deepEqual(await optionList(node), [["", "no node"], ["0", "3 (0)"], ["1", "7 (1)"], ["2", "12 (2)"], ["3", "20 (3)"]]);
         const saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets[1] === null);

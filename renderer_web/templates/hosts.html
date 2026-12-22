@@ -76,6 +76,10 @@
   const REFERENCE_ASPECT = 16 / 9;       // the shots are framed for a frame this wide; a narrower frame sees as much sideways
   const RESOURCES = "../../assets/hosts/";
   const HOST_SPACING_METRES = 0.38;      // each of two hosts stands this far from the middle
+  const TALL_SPACING_METRES = 0.3;       // in a tall frame they stand closer, so the camera comes nearer
+  const TALL_RATIO = 1;                  // a frame narrower than this many times its height is tall
+  const TALL_WIDTH_SHARE = 0.77;         // tall: the hosts stand inside this share of the width, clear of the 120 px a phone's player cuts off at each side
+  const HOST_ROOM_METRES = 0.34;         // from a host's middle to the outside of the arm
   const HOST_HALF_WIDTH_METRES = 0.32;   // a click this far to either side of a host's middle picks the host: less than half the way to the next one
   const HAIR_OVER_EYES_METRES = 0.25;    // and up to this far over the eyes, where the hair or a robot's head ends
   const HOST_TURN_DEGREES = 26;          // and turns this far toward the other
@@ -815,6 +819,26 @@
     },
   };
 
+  // A picture of the person's own as a show: it stands whole over the glowing base in a thin glowing frame, in its own colours.
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const PICTURE_WIDTH = 1.9;             // of a show's sphere of radius 1: a picture is at most this wide
+  const PICTURE_HEIGHT = 1.75;           // and this tall, from just over the base
+  const PICTURE_BASE = -0.85;
+  async function loadPictureShow(source) {
+    const texture = await new THREE.TextureLoader().loadAsync(toPictureUrl(source));
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const {naturalWidth, naturalHeight} = texture.image;
+    const scale = Math.min(PICTURE_WIDTH / naturalWidth, PICTURE_HEIGHT / naturalHeight);
+    const [width, height] = [naturalWidth * scale, naturalHeight * scale];
+    const group = new THREE.Group();
+    const picture = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({map: texture, side: THREE.DoubleSide, toneMapped: false}));
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(width + 0.05, height + 0.05), new THREE.MeshBasicMaterial({color: HOLOGRAM_CYAN, side: THREE.DoubleSide, toneMapped: false}));
+    edge.position.z = -0.01;
+    group.add(edge, picture);
+    group.position.y = PICTURE_BASE + height / 2;
+    return {group, update() {}};
+  }
+
   function buildHologramFrame(scene) {
     // the projection that holds a show: a cone of light from the hand to a glowing base, and the show above it
     const holder = new THREE.Group();
@@ -929,7 +953,7 @@
       const offset = index - (castList.length - 1) / 2;
       // a robot's flat screen face is unreadable from the side, so it stands turned less toward its partner
       const turnShare = description.look.stand_turn_share ?? 1;
-      character.place = {x: offset * 2 * HOST_SPACING_METRES, facing: -side * HOST_TURN_DEGREES * turnShare};
+      character.place = {x: offset * 2 * (WIDTH < HEIGHT * TALL_RATIO ? TALL_SPACING_METRES : HOST_SPACING_METRES), facing: -side * HOST_TURN_DEGREES * turnShare};
       character.handSide = side < 0 ? 1 : -1;             // the hand toward the partner (the right one when alone)
       character.partnerSide = side < 0 ? 1 : -1;
       scene.add(character.holder);
@@ -1017,10 +1041,11 @@
         throw new Error(`the hosts template has no action ${event.action}`);
       }
     }
-    hologramList.forEach((hologram) => {
+    for (const hologram of hologramList) {
       hologram.end = Math.min(hologram.end, sceneEnd);
-      hologram.show = SHOW_BUILDERS[hologram.show]();
-    });
+      const picture = (data.pictures || []).find((one) => one.id === hologram.show);
+      hologram.show = picture ? await loadPictureShow(picture.src) : SHOW_BUILDERS[hologram.show]();
+    }
     const frame = buildHologramFrame(scene);
     renderer.localClippingEnabled = true;
     hologramList.forEach((hologram) => clipShow(hologram.show, frame.planeList));
@@ -1090,6 +1115,7 @@
       if (shot.size === "two-shot" || !hostDict[shot.on]) {
         const eyeList = Object.values(hostDict).map((character) => eyeAtRest(character, measureTime));
         const middle = eyeList.reduce((sum, eye) => sum.add(eye), new THREE.Vector3()).multiplyScalar(1 / eyeList.length);
+        shot.halfRow = Math.max(...eyeList.map((eye) => Math.abs(eye.x - middle.x))) + HOST_ROOM_METRES;
         shot.lookAt = middle.clone().add(new THREE.Vector3(0, -framing.drop, 0));
         // a row of three is half as wide again as a pair, so the camera stands back to keep both ends in the frame
         const rowShare = Math.max(1, (castList.length - 1) * 0.75);
@@ -1115,7 +1141,12 @@
       // the lens is the field of view going up and down. A frame narrower than 16 : 9 would see less sideways with
       // it, and cut the hosts off at its sides, so the field is widened to keep the sideways view the 16 : 9 frame
       // has; the picture then also shows more above and below
-      const halfFieldTan = Math.tan(THREE.MathUtils.degToRad(shot.lens) / 2) * Math.max(1, REFERENCE_ASPECT / camera.aspect);
+      const lensTan = Math.tan(THREE.MathUtils.degToRad(shot.lens) / 2);
+      const wideTan = lensTan * Math.max(1, REFERENCE_ASPECT / camera.aspect);
+      // the row of hosts in a tall frame: only as wide a view as the row needs, so they stand as large as the width allows
+      const rowTan = shot.halfRow && camera.aspect < TALL_RATIO
+        ? shot.halfRow / (shot.position.distanceTo(shot.lookAt) * (1 - SHOT_PUSH_SHARE) * TALL_WIDTH_SHARE) / camera.aspect : Infinity;
+      const halfFieldTan = Math.max(lensTan, Math.min(wideTan, rowTan));
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfFieldTan));
       camera.updateProjectionMatrix();
       camera.lookAt(shot.lookAt);
