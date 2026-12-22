@@ -123,6 +123,19 @@ def test_the_clipping_lies_clear_of_the_face_and_the_subtitles_then_slides_away(
                           state["scaleNow"] <= state["maxPixelSize"] + SCALE_TOLERANCE, str(state["scaleNow"]))
 
 
+def test_the_clipping_stands_beside_the_photo_never_on_it_defect():
+    # Defect: where the face left room, the clipping was laid on the photo, a picture on a picture, which rule 4 of the constitution forbids.
+    # Fix: the photo always draws back to a print with a paper edge, and the clipping stands under it, in a wide frame at its side.
+    for resolution in (page_probe.TALL, page_probe.WIDE):
+        for face in (FACE, {"x": 0.7, "y": 0.6, "w": 0.28, "h": 0.35}, {"x": 0.15, "y": 0.04, "w": 0.7, "h": 0.74}):
+            lying = _read_pages(template="clipping_photo", photo_size=(1600, 1700), time_list=[3.0], face=face, resolution=resolution)[0]
+            paper, photo = lying["clippingBox"], lying["shownPart"]
+            is_apart = (paper["top"] >= photo["top"] + photo["height"] - EDGE_PX or paper["left"] >= photo["left"] + photo["width"] - EDGE_PX)
+            harness.check(f"{resolution}, face at {face['x']}: the clipping lies on no part of the photo", is_apart, f"clipping {paper}, photo {photo}")
+            harness.check(f"{resolution}, face at {face['x']}: the photo stays large, at least a quarter of the frame",
+                          photo["width"] * photo["height"] >= 0.25 * resolution[0] * resolution[1], str(photo))
+
+
 def test_the_depth_photo_brings_the_person_forward_and_pushes_the_background_back():
     for photo_size in ((2400, 3000), (500, 400)):
         flat, deep = _read_pages(template="depth_photo", photo_size=photo_size, time_list=[0.0, 3.8])
