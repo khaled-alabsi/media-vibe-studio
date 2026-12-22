@@ -33,7 +33,8 @@
   // `still` true: the words come back at the end as a silent card, standing whole on a photo that does not move, with no rise and no word by word.
   // events: mark (none: the card comes up with its quotation mark, and the words start to come in, one by one, as they are spoken).
   const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, as in set_take
-  const SAFE = {left: 120, bottom: 420};   // a Short's safe frame, constitution rule 8
+  const SAFE_LEFT = 120;                   // a Short's safe frame, constitution rule 8
+  const SAFE_BOTTOM = {tall: 420, wide: 80};   // a wide video has no player's title over its bottom, so the card stands lower there, off the face
   const CHIN_GAP_PX = 30;                  // the least room between the chin and the card's top; the quotation mark rises beside the chin
   const RISE_SECONDS = 0.5;                // the card comes up in this long
   const WORDS_DONE_BEFORE_END_S = 0.3;     // the last word is in this long before the last spoken line ends, so it is read whole
@@ -53,6 +54,7 @@
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
     const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const SAFE = {left: SAFE_LEFT, bottom: kit.contentArea().isTall ? SAFE_BOTTOM.tall : SAFE_BOTTOM.wide};
     const data = timeline.data;
     const isStill = data.still === true;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
@@ -64,15 +66,31 @@
     await image.decode();
     const photoW = image.naturalWidth;
     const photoH = image.naturalHeight;
-    const baseScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
+    const part = kit.findPhotoPart(photoW, photoH, 1 + PUSH_IN_SHARE);      // the whole frame, or a print in it for a small photo
+    const baseScale = Math.max(part.width / photoW, part.height / photoH);
     const face = data.face;
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d", {willReadFrequently: true});
     context.imageSmoothingQuality = "high";
-    const placeAt = (scale) => PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face.x + face.w / 2, middleY: 0.5,
-                                                         areaWidth: FRAME_W, areaHeight: FRAME_H});
+    const placeAt = (scale) => {
+      const place = PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face.x + face.w / 2, middleY: 0.5,
+                                               areaWidth: part.width, areaHeight: part.height});
+
+      return {...place, left: part.left + place.left, top: part.top + place.top};
+    };
+    const drawPhoto = (place) => {
+      if (part.isPrint) {
+        kit.drawPrintEdge(context, part);
+      }
+      context.save();
+      context.beginPath();
+      context.rect(part.left, part.top, part.width, part.height);
+      context.clip();
+      context.drawImage(image, place.left, place.top, place.width, place.height);
+      context.restore();
+    };
 
     // 2. The card stands on the bottom of the safe frame, as tall as its words need; the words take the largest size at which
     //    the card stays under the chin, and a quote too long for that room at the least size is refused by name.
@@ -107,7 +125,7 @@
     kit.registerText("words", wordsBlock);
 
     // 3. The paper takes the tone of the photo where it stands, mixed with white.
-    context.drawImage(image, restPlace.left, restPlace.top, restPlace.width, restPlace.height);
+    drawPhoto(restPlace);
     const sample = context.getImageData(SAFE.left, cardTop, FRAME_W - 2 * SAFE.left, card.offsetHeight).data;
     const sum = [0, 0, 0];
     for (let index = 0; index < sample.length; index += 4) {
@@ -163,7 +181,7 @@
       const place = placeAt(baseScale * (1 + (isStill ? 0 : PUSH_IN_SHARE) * clamp(time / sceneEnd, 0, 1)));
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, FRAME_W, FRAME_H);
-      context.drawImage(image, place.left, place.top, place.width, place.height);
+      drawPhoto(place);
       const riseShare = isStill ? 1 : rise ? settleBack((time - rise.start) / RISE_SECONDS) : 0;
       const isRisen = isStill || (Boolean(rise) && time >= rise.start);
       card.style.visibility = isRisen ? "visible" : "hidden";
@@ -176,7 +194,7 @@
         word.style.opacity = share.toFixed(3);
         shownCount += share >= 1 ? 1 : 0;
       });
-      window.transcriptQuoteState = {time, scaleNow: place.width / photoW, chinY, card: {top: cardTop, bottom: cardBottom, risen: isRisen},
+      window.transcriptQuoteState = {time, scaleNow: place.width / photoW, part, noteList: kit.listNotes(), chinY, card: {top: cardTop, bottom: cardBottom, risen: isRisen},
                                      wordsPx: size, shownCount, wordCount: wordList.length, paper, frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);

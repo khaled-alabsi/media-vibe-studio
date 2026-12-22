@@ -886,6 +886,7 @@
       titleLineContentTop = header.offsetTop + line.offsetTop + line.offsetHeight + CONTENT_GAP_UNDER_LINE_PX;
       document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
     }
+    noteList = [];
     masterTimeline = gsap.timeline({paused: true});
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
@@ -1000,6 +1001,43 @@
     }
 
     return scale;
+  }
+
+  const PRINT_PIXEL_SIZE = 1.25;          // a photo shown as a print is drawn at most this many screen pixels per photo pixel, so it stays sharp
+  const PRINT_MARGIN_PX = 60;             // a print keeps this far from a wide frame's edges, its paper edge included
+  const PRINT_EDGE_PX = 16;               // the light paper edge round a print, as memorial_photo's
+  const PRINT_EDGE_RGB = "236, 232, 223";
+
+  // The part of the frame a photo of `photoWidth` x `photoHeight` covers: the whole frame, or, for a photo that would be enlarged past
+  // MAX_FILL_SCALE for it, a print of its own shape in the middle, as large as it stays sharp ({left, top, width, height, isPrint}). `growth` is
+  // how much larger than covering that part the tool draws the photo at most. A print is said to the person who makes the video.
+  function findPhotoPart(photoWidth, photoHeight, growth = 1) {
+    if (Math.max(frameWidth / photoWidth, frameHeight / photoHeight) <= MAX_FILL_SCALE) {
+      return {left: 0, top: 0, width: frameWidth, height: frameHeight, isPrint: false};
+    }
+    const area = contentArea();
+    const room = area.isTall ? area : {left: PRINT_MARGIN_PX, top: PRINT_MARGIN_PX, width: frameWidth - 2 * PRINT_MARGIN_PX, height: frameHeight - 2 * PRINT_MARGIN_PX};
+    const scale = Math.min(PRINT_PIXEL_SIZE / growth, room.width / photoWidth, room.height / photoHeight);
+    const width = photoWidth * scale;
+    const height = photoHeight * scale;
+    sayNote(`This photo is ${photoWidth} x ${photoHeight} pixels, too small to fill the picture and stay sharp, so it stands in a frame. `
+            + `A photo of at least ${Math.ceil(frameWidth / MAX_FILL_SCALE)} x ${Math.ceil(frameHeight / MAX_FILL_SCALE)} pixels fills it.`);
+
+    return {left: room.left + (room.width - width) / 2, top: room.top + (room.height - height) / 2, width, height, isPrint: true};
+  }
+
+  // The paper edge round a print at `rect` ({left, top, width, height}) on a canvas, `share` of it (0 none, 1 all).
+  function drawPrintEdge(context, rect, share = 1) {
+    const edge = PRINT_EDGE_PX * share;
+    context.fillStyle = `rgba(${PRINT_EDGE_RGB}, ${share})`;
+    context.fillRect(rect.left - edge, rect.top - edge, rect.width + 2 * edge, rect.height + 2 * edge);
+  }
+
+  // A line for the person who makes the video, never drawn in it: the Studio shows it under the picture.
+  let noteList = [];
+
+  function sayNote(text) {
+    noteList = [...noteList.filter((note) => note !== text), text];
   }
 
   // An event that names several parts brings them in one after the other, and the last one is in at most
@@ -1165,6 +1203,10 @@
     applyTextScale,
     readEventSeconds,
     findCoverScale,
+    findPhotoPart,
+    drawPrintEdge,
+    sayNote,
+    listNotes() { return noteList; },
     readEventStep,
     defineTemplate(templateBuilder) { buildScene = templateBuilder; },
     frame() { return {width: frameWidth, height: frameHeight}; },

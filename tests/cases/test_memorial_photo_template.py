@@ -104,6 +104,16 @@ def test_a_long_name_stays_out_of_the_side_bands_a_phone_cuts_off_defect():
     harness.check("no line of words stands in the side bands", in_band_list == [], str(in_band_list))
 
 
+def test_a_photo_too_small_to_fill_the_frame_stands_as_a_sharp_print_from_the_start_and_a_line_says_so_defect():
+    # Defect: a portrait of 500 x 640 stopped the scene, since the photo fills the frame in the first seconds, though it ends as a small print.
+    # Fix: such a photo is the print from its first moment, in colour, and a line says why.
+    before, after = _read_pages(photo_size=(500, 640), time_list=[1.0, 8.5])
+    harness.check("before the death's words it is a print in colour", before["grey"] == 0 and before["photoRect"]["w"] < 0.7 * before["frame"]["width"], str(before))
+    harness.check("it does not move", before["photoRect"] == after["photoRect"] and after["grey"] == 1, f"{before['photoRect']} {after['photoRect']}")
+    harness.check("it is sharp", before["scaleNow"] <= before["maxPixelSize"] + SCALE_TOLERANCE, str(before["scaleNow"]))
+    harness.check("a line says so", len(before["noteList"]) == 1 and "500 x 640" in before["noteList"][0], str(before["noteList"]))
+
+
 def test_the_photo_fills_the_frame_in_colour_then_becomes_a_black_and_white_portrait_with_the_name_and_years():
     # a small photo covers the frame too (constitution rule 4: never padded with a blurred copy of itself), drawn no larger
     # than covering needs

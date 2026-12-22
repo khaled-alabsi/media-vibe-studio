@@ -18,8 +18,8 @@
 <script>
   // data: {src, cutout: {src}, face: {x, y, w, h}}; the cut-out is the person cut out of `src`, the same size, its background clear.
   // events: pop (none: the background goes back and the person comes forward), settle (none: both layers go back to the flat photo).
-  const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
-  const PERSON_FORWARD = 0.07;             // the person is this much larger once forward
+  const CUTOUT_SHAPE_TOLERANCE = 0.02;     // a cut-out has its photo's shape, but for a pixel lost in rounding
+  const PERSON_FORWARD = 0.07;            // the person is this much larger once forward
   const BACK_SHRINK = 0.03;                // and the background this much smaller, as if further away
   const BACK_BLUR_PX = 16;                 // how soft the background goes
   const BACK_DARK = 0.5;                   // how dark the background goes
@@ -50,22 +50,28 @@
     await Promise.all([image.decode(), person.decode()]);
     const photoW = image.naturalWidth;
     const photoH = image.naturalHeight;
+    // a cut-out of another shape was cut out of another photo: laid over this one it would show a stretched stranger
+    const isOwnCutout = Math.abs(person.naturalWidth / person.naturalHeight / (photoW / photoH) - 1) < CUTOUT_SHAPE_TOLERANCE;
+    if (!isOwnCutout) {
+      kit.sayNote("The cut-out was made from another photo, so only the photo is shown. Make one from this photo with \"Cut out\" in the Picture tab, then choose it as the cut-out.");
+    }
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
-    const baseScale = Math.min(Math.max(FRAME_W / photoW, FRAME_H / photoH), MAX_PIXEL_SIZE / (1 + PERSON_FORWARD));
+    // the photo covers its part of the frame also while the background is pushed back and drifts, so no edge of it ever shows
+    const roomToGoBack = (1 + 2 * DRIFT_SHARE) / (1 - BACK_SHRINK);
+    const part = kit.findPhotoPart(photoW, photoH, roomToGoBack * (1 + PERSON_FORWARD));
+    const baseScale = Math.max(part.width / photoW, part.height / photoH) * roomToGoBack;
     const face = data.face || {x: 0.3, y: 0.15, w: 0.4, h: 0.4};
     const faceMiddleX = (face.x + face.w / 2) * photoW;
     const faceMiddleY = (face.y + face.h / 2) * photoH;
     // where a layer drawn at `scale` stands, its face's middle held where the base placement puts it, moved by `shiftX` pixels
-    const along = (size, frameSize, middle, scale) => (size >= frameSize ? clamp(frameSize / 2 - middle * scale, frameSize - size, 0) : (frameSize - size) / 2);
-    const baseLeft = along(photoW * baseScale, FRAME_W, faceMiddleX, baseScale);
-    const baseTop = along(photoH * baseScale, FRAME_H, faceMiddleY, baseScale);
-    const anchorX = baseLeft + faceMiddleX * baseScale;
-    const anchorY = baseTop + faceMiddleY * baseScale;
-    const placeLayer = (scale, shiftX) => ({left: anchorX - faceMiddleX * scale + shiftX, top: anchorY - faceMiddleY * scale,
+    const anchorX = clamp(part.width / 2 - faceMiddleX * baseScale, part.width - photoW * baseScale, 0) + faceMiddleX * baseScale;
+    const anchorY = clamp(part.height / 2 - faceMiddleY * baseScale, part.height - photoH * baseScale, 0) + faceMiddleY * baseScale;
+    const placeLayer = (scale, shiftX) => ({left: part.left + clamp(anchorX - faceMiddleX * scale + shiftX, part.width - photoW * scale, 0),
+                                            top: part.top + clamp(anchorY - faceMiddleY * scale, part.height - photoH * scale, 0),
                                             width: photoW * scale, height: photoH * scale});
 
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
@@ -78,12 +84,19 @@
     const drawMoment = (time) => {
       const forward = pop ? smoothstep((time - pop.start) / pop.duration) : 0;
       const back = settle ? smoothstep((time - settle.start) / settle.duration) : 0;
-      const depth = forward * (1 - back);
+      const depth = isOwnCutout ? forward * (1 - back) : 0;      // with no cut-out of its own the photo stays flat and sharp
       const drift = pop ? clamp((time - pop.start) / Math.max(0.1, sceneEnd - pop.start), 0, 1) * depth : 0;
-      const backLayer = placeLayer(baseScale * (1 - BACK_SHRINK * depth), -DRIFT_SHARE * FRAME_W * drift);
-      const personLayer = placeLayer(baseScale * (1 + PERSON_FORWARD * depth), DRIFT_SHARE * FRAME_W * 0.5 * drift);
+      const backLayer = placeLayer(baseScale * (1 - BACK_SHRINK * depth), -DRIFT_SHARE * part.width * drift);
+      const personLayer = placeLayer(baseScale * (1 + PERSON_FORWARD * depth), DRIFT_SHARE * part.width * 0.5 * drift);
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, FRAME_W, FRAME_H);
+      if (part.isPrint) {
+        kit.drawPrintEdge(context, part);
+      }
+      context.save();
+      context.beginPath();
+      context.rect(part.left, part.top, part.width, part.height);
+      context.clip();
       context.filter = `blur(${BACK_BLUR_PX * depth}px) brightness(${1 - BACK_DARK * depth})`;
       context.drawImage(image, backLayer.left, backLayer.top, backLayer.width, backLayer.height);
       context.filter = "none";
@@ -91,10 +104,11 @@
       context.shadowColor = `rgba(0, 0, 0, ${0.75 * depth})`;
       context.shadowBlur = 60 * depth;
       context.shadowOffsetY = 24 * depth;
-      context.drawImage(person, personLayer.left, personLayer.top, personLayer.width, personLayer.height);
+      if (isOwnCutout) context.drawImage(person, personLayer.left, personLayer.top, personLayer.width, personLayer.height);
+      context.restore();
       context.restore();
       // what a test or a reviewer reads off the page
-      window.depthState = {time, depth, personScale: personLayer.width / photoW, backScale: backLayer.width / photoW, maxPixelSize: MAX_PIXEL_SIZE,
+      window.depthState = {time, depth, personScale: personLayer.width / photoW, backScale: backLayer.width / photoW, part, backLayer, noteList: kit.listNotes(),
                            frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);

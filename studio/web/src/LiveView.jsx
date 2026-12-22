@@ -148,6 +148,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const [scale, setScale] = useState(0.2);
   const [sideRoom, setSideRoom] = useState(0);        // the dark room beside the board, were it as tall as the whole view
   const [loadedKey, setLoadedKey] = useState("");
+  const [pageNoteList, setPageNoteList] = useState([]);   // what the drawn page says to the person ("This photo is too small ..."), never drawn in the video
   const [lastGood, setLastGood] = useState(null);     // the newest build the tool's page drew
   const [lastBuilt, setLastBuilt] = useState(null);    // the newest build d2v made, drawn or not
   const [failedKey, setFailedKey] = useState("");
@@ -215,6 +216,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       drawnFrameRef.current = {reactKey, template: timeline.template};
       setIsDrawnHidden(isHidden);
       setDrawnReactKey(reactKey);       // a page made again for a view shown after a hidden drawing keeps its page key
+      setPageNoteList(kit.listNotes ? kit.listNotes() : []);      // a page with a kit of its own (motion's) has none
       setLastGood(shown);
       setLoadedKey(pageKey);
       if (isNewest) {
@@ -1156,6 +1158,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           </div>
         )}
       </div>
+      {pageNoteList.length > 0 && !pageProblem && loadedKey === pageKey && (
+        <Text className="stage-line" size="sm" role="status" data-testid="page-note">{pageNoteList.join(" ")}</Text>
+      )}
       <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
         {drawTool
           ? ({line: "Drag across the board to draw a straight line. Escape stops.", pen: "Drag across the board to draw. Escape stops.",

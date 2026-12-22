@@ -7,7 +7,7 @@
 <style>
   /* A group photo toured face by face: the camera zooms in on one person and pans to the next. Once the camera rests on a face, a
      small name card fades in beside it, and it fades out before the camera moves on, so one card shows at a time. The photo is
-     never drawn larger than MAX_PIXEL_SIZE screen pixels per photo pixel. */
+     never zoomed past MAX_PIXEL_SIZE screen pixels per photo pixel, or past what covering the frame needs. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
   #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
   #world img { display: block; width: 100%; height: 100%; }
@@ -24,12 +24,14 @@
 <div id="stage"><div id="room"><div id="world"><img id="photo" alt=""></div><div id="cards"></div></div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
 <script>
   // data: {src, faces: [{id, name, role?, x, y, w, h}]}; x, y, w, h are shares of the photo's width and height, the box of the face.
   // events: visit (one face id: the camera zooms in on that face, then a small name card fades in beside it),
   // overview (none: the camera pulls back to the whole photo, with no card). The scene opens on the whole photo, with no card.
   const MAX_PIXEL_SIZE = 1.25;         // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
-  const MIN_USEFUL_ZOOM = 1.12;        // a zoom smaller than this is no move: the camera stays on the whole photo
+  const PRINT_EDGE_PX = 16;            // the paper edge round a photo too small to fill the frame
+  const MIN_USEFUL_ZOOM = 1.12;       // a zoom smaller than this is no move: the camera stays on the whole photo
   const FACE_SHARE_OF_WIDTH = 0.4;     // a zoomed face is this share of the content area's width, when the photo's pixels allow it
   const FACE_SHARE_OF_HEIGHT = 0.4;
   const MOVE_SECONDS = 1.0;
@@ -69,14 +71,18 @@
     const PHOTO_W = photoImage.naturalWidth;
     const PHOTO_H = photoImage.naturalHeight;
     Object.assign(world.style, {width: `${PHOTO_W}px`, height: `${PHOTO_H}px`});
-    // a wide frame's whole view covers the frame edge to edge when the photo's pixels allow it, so no dark band stands
-    // beside the photo (constitution rule 4); the frame cuts what the photo has more above and below its faces
+    // the photo covers the frame edge to edge, on the whole view and on a face, so no dark band stands beside it (constitution
+    // rule 4); the frame cuts what the photo has more above and below its faces, or at its sides
     const coverScale = Math.max(FRAME_W / PHOTO_W, FRAME_H / PHOTO_H);
-    const coversWideFrame = !area.isTall && coverScale <= MAX_PIXEL_SIZE;
-    // otherwise the whole photo fits the content area, and is never drawn over MAX_PIXEL_SIZE; what the zoom may add on top
-    // of that is the cap: a photo whose pixels are already stretched to the most has no zoom at all
-    const baseScale = coversWideFrame ? coverScale : Math.min(MAX_PIXEL_SIZE, area.width / PHOTO_W, area.height / PHOTO_H);
-    const zoomCap = MAX_PIXEL_SIZE / baseScale;
+    const isCovering = !kit.findPhotoPart(PHOTO_W, PHOTO_H).isPrint;
+    // a photo too small for that stands whole in the content area as a print with a paper edge, never drawn over MAX_PIXEL_SIZE;
+    // what the zoom may add is the cap: a photo whose pixels are already stretched to the most has no zoom at all
+    const baseScale = isCovering ? coverScale : Math.min(MAX_PIXEL_SIZE, area.width / PHOTO_W, area.height / PHOTO_H);
+    if (!isCovering) {
+      world.style.boxShadow = `0 0 0 ${PRINT_EDGE_PX / baseScale}px #ece8df`;
+    }
+    const mostScale = Math.max(MAX_PIXEL_SIZE, baseScale);
+    const zoomCap = mostScale / baseScale;
     const isZoomOn = zoomCap >= MIN_USEFUL_ZOOM;
     world.dataset.baseScale = baseScale.toFixed(4);
     world.dataset.zoomCap = zoomCap.toFixed(4);
@@ -88,10 +94,10 @@
 
     // 2. Where the camera can stand: {scale, x, y} puts the photo at `scale` with its top left corner at x, y. A photo wider than
     // the frame covers it side to side, a photo taller than the content area covers that area, and a smaller one stands in its middle.
-    // The rows the photo covers: the whole frame's when it covers a wide frame, the content area's otherwise.
+    // The rows the photo covers: the whole frame's when it covers the frame, the content area's otherwise.
     const areaMiddleX = area.left + area.width / 2;
-    const rowsTop = coversWideFrame ? 0 : area.top;
-    const rowsBottom = coversWideFrame ? FRAME_H : area.bottom;
+    const rowsTop = isCovering ? 0 : area.top;
+    const rowsBottom = isCovering ? FRAME_H : area.bottom;
     const rowsMiddleY = (rowsTop + rowsBottom) / 2;
     const placeCamera = (photoX, photoY, scale) => {
       const spanX = scale * PHOTO_W;
@@ -104,30 +110,30 @@
       return {scale, x, y};
     };
     // a tall frame's whole view of a photo wider than it: the photo as tall as the frame, panned from one side of the group to
-    // the other (`share` 0 to 1), so no empty band is left above and below it (constitution rule 4); a photo whose pixels
-    // cannot fill that height keeps the whole photo in the middle, over the room's dark
-    const fillScale = FRAME_H / PHOTO_H;
-    const canFillHeight = area.isTall && fillScale <= MAX_PIXEL_SIZE && fillScale * PHOTO_W > FRAME_W;
-    const panCamera = (share) => ({scale: fillScale, x: -share * (fillScale * PHOTO_W - FRAME_W), y: 0});
-    // a covered wide frame's whole view is centred on the middle of the faces, so the frame cuts sky or floor, never a head
+    // the other (`share` 0 to 1), so no empty band is left above and below it (constitution rule 4)
+    const canPan = isCovering && area.isTall && coverScale * PHOTO_W > FRAME_W + 1;
+    const panCamera = (share) => ({scale: coverScale, x: -share * (coverScale * PHOTO_W - FRAME_W), y: 0});
+    // a covered frame's whole view is centred on the middle of the faces, so the frame cuts sky or floor, never a head
     const faceMiddleYList = data.faces.map((face) => face.y + face.h / 2);
-    const facesMiddleY = coversWideFrame ? (Math.min(...faceMiddleYList) + Math.max(...faceMiddleYList)) / 2 : 0.5;
-    const overviewCamera = canFillHeight ? panCamera(0.5) : placeCamera(PHOTO_W / 2, facesMiddleY * PHOTO_H, baseScale);
+    const facesMiddleY = isCovering ? (Math.min(...faceMiddleYList) + Math.max(...faceMiddleYList)) / 2 : 0.5;
+    const overviewCamera = canPan ? panCamera(0.5) : placeCamera(PHOTO_W / 2, facesMiddleY * PHOTO_H, baseScale);
     const faceList = data.faces.map((face, order) => ({...face, order}));
     const faceById = new Map(faceList.map((face) => [face.id, face]));
     const placeCameraOnFace = (face) => {
-      if (!isZoomOn) {
-        return overviewCamera;
-      }
       const faceWidthPx = face.w * PHOTO_W;
       const faceHeightPx = face.h * PHOTO_H;
       const wantedScale = Math.min(FACE_SHARE_OF_WIDTH * area.width / faceWidthPx, FACE_SHARE_OF_HEIGHT * area.height / faceHeightPx);
-      const scale = clamp(wantedScale, baseScale, MAX_PIXEL_SIZE);
-      if (scale < baseScale * MIN_USEFUL_ZOOM) {
+      const zoomedScale = isZoomOn ? clamp(wantedScale, baseScale, mostScale) : baseScale;
+      const isUsefulZoom = zoomedScale >= baseScale * MIN_USEFUL_ZOOM;
+      if (!isUsefulZoom && !canPan) {
         return overviewCamera;
       }
+      const scale = isUsefulZoom ? zoomedScale : baseScale;      // with no zoom a photo wider than a tall frame still moves to the face
+      // the visited face in the middle, moved as little as the faces beside it need to be whole or wholly out
+      const aim = PhotoCameraKit.aimAtFaces({faceList: data.faces, aim: {x: face.x + face.w / 2, y: face.y + face.h / 2},
+                                             shown: {x: FRAME_W / (scale * PHOTO_W), y: (rowsBottom - rowsTop) / (scale * PHOTO_H)}});
 
-      return placeCamera((face.x + face.w / 2) * PHOTO_W, (face.y + face.h / 2) * PHOTO_H, scale);
+      return placeCamera(aim.x * PHOTO_W, aim.y * PHOTO_H, scale);
     };
     const isSameCamera = (first, second) => Math.abs(first.scale - second.scale) < 0.001
                                             && Math.abs(first.x - second.x) < 0.5 && Math.abs(first.y - second.y) < 0.5;
@@ -233,7 +239,7 @@
     stopList.forEach((stop, order) => {
       const until = order + 1 < stopList.length ? stopList[order + 1].at : sceneEnd;
       const face = stop.event.action === "visit" ? faceById.get(stop.event.targets[0]) : null;
-      const isPanned = !face && canFillHeight;
+      const isPanned = !face && canPan;
       const nextCamera = face ? placeCameraOnFace(face) : isPanned ? panCamera(0) : overviewCamera;
       const isMove = !isSameCamera(camera, nextCamera);
       let moveAt = stop.at;

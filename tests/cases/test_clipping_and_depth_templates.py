@@ -21,7 +21,8 @@ from services import tool_index_service
 from services import web_template_contract_service
 
 TEMPLATE_LIST = ["clipping_photo", "depth_photo"]
-SCALE_TOLERANCE = 0.002                                       # a drawn scale may pass the limit by this much (rounding)
+MAX_PIXEL_SIZE = 1.25                                         # the most screen pixels one photo pixel is drawn over in these scenes
+SCALE_TOLERANCE = 0.002                                      # a drawn scale may pass the limit by this much (rounding)
 SUBTITLE_TOP_SHARE = 0.885                                    # the burned-in subtitles start this far down the tall frame
 EDGE_PX = 2                                                   # two boxes may touch by this much (anti-aliasing)
 FACE = {"x": 0.3, "y": 0.1, "w": 0.4, "h": 0.35}
@@ -48,7 +49,8 @@ def _write_pictures(width: int,
 def _read_pages(template: str,
                 photo_size: tuple[int, int],
                 time_list: list[float],
-                face: dict | None = None) -> list[dict | None]:
+                face: dict | None = None,
+                resolution: tuple[int, int] = page_probe.TALL) -> list[dict | None]:
     """Compile a scene of `template` over a photo of `photo_size`, its two actions on two 4 second animations, open the page, seek to each
     of `time_list` and give me the page's state at each; `face` replaces the data's face box."""
 
@@ -60,7 +62,7 @@ def _read_pages(template: str,
     plan = ScenePlanRequest(template=template, cast_dict={}, on_screen_dict={}, resource_dir=_write_pictures(*photo_size))
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                                  {"slug": "s01-photo", "duration": 8.6, "animations": animation_list},
-                                                                 page_probe.TALL, 15, plan)
+                                                                 resolution, 15, plan)
     harness.check(f"the {template} scene over a {photo_size[0]} x {photo_size[1]} photo compiles", report.ok,
                   str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
@@ -71,6 +73,17 @@ def _read_pages(template: str,
 
     return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
                               "expression": f"async () => {{{READ_SCRIPT_BY_TEMPLATE[template]}}}"} for time in time_list])
+
+
+def _check_no_edge_shows(name: str,
+                         part: dict,
+                         photo: dict) -> None:
+    """Check that the photo covers its part of the frame, so none of the photo's edges shows inside it."""
+
+    is_covered = (photo["left"] <= part["left"] + EDGE_PX and photo["top"] <= part["top"] + EDGE_PX
+                  and photo["left"] + photo["width"] >= part["left"] + part["width"] - EDGE_PX
+                  and photo["top"] + photo["height"] >= part["top"] + part["height"] - EDGE_PX)
+    harness.check(f"{name}: the photo covers its part of the frame", is_covered, f"part {part}, photo {photo}")
 
 
 def test_each_contract_and_example_hold_together_and_every_tool_list_knows_them():
@@ -113,8 +126,42 @@ def test_the_clipping_lies_clear_of_the_face_and_the_subtitles_then_slides_away(
 def test_the_depth_photo_brings_the_person_forward_and_pushes_the_background_back():
     for photo_size in ((2400, 3000), (500, 400)):
         flat, deep = _read_pages(template="depth_photo", photo_size=photo_size, time_list=[0.0, 3.8])
+        _check_no_edge_shows(name=f"depth_photo {photo_size}", part=deep["part"], photo=deep["backLayer"])
         harness.check(f"{photo_size}: before pop the photo is flat", flat["depth"] == 0 and abs(flat["personScale"] - flat["backScale"]) < 1e-6, str(flat))
         harness.check(f"{photo_size}: after pop the person is larger than the background", deep["depth"] == 1 and deep["personScale"] > deep["backScale"],
                       str(deep))
         harness.check(f"{photo_size}: the person is drawn at most 1.25 screen pixels per photo pixel",
-                      deep["personScale"] <= deep["maxPixelSize"] + SCALE_TOLERANCE, str(deep["personScale"]))
+                      deep["personScale"] <= MAX_PIXEL_SIZE + SCALE_TOLERANCE, str(deep["personScale"]))
+
+
+def test_a_cut_out_of_another_photo_is_not_laid_over_this_one_defect():
+    # Defect: after a new photo was chosen the example's cut-out was stretched over it, so a stranger stood in the picture.
+    # Fix: a cut-out of another shape is left out, the photo stays flat, and a line says how to make its own.
+    folder = _write_pictures(2400, 3001)
+    Image.new(mode="RGBA", size=(1600, 900), color=(200, 150, 120, 255)).save(folder / "cutout.png")
+    state = _read_pages(template="depth_photo", photo_size=(2400, 3001), time_list=[3.8])[0]
+    harness.check("the photo stays flat", state["depth"] == 0, str(state))
+    harness.check("a line names the way to its own cut-out", len(state["noteList"]) == 1 and "Cut out" in state["noteList"][0], str(state["noteList"]))
+
+
+def test_a_photo_covers_the_frame_and_a_small_one_stands_in_a_paper_frame_with_a_line_that_says_so_defect():
+    # Defect: a photo smaller than the frame left black bands beside it (depth_photo), a face near the photo's side or a large face left up
+    # to half of the frame black (clipping_photo), and nothing said why.
+    # Fix: the photo covers the whole frame; one that would be enlarged more than twice stands whole in a paper frame, and a line says so.
+    face_list = [FACE, {"x": 0.7, "y": 0.6, "w": 0.28, "h": 0.35}, {"x": 0.15, "y": 0.04, "w": 0.7, "h": 0.74}]
+    for resolution in (page_probe.TALL, page_probe.WIDE):
+        for face in face_list:
+            name = f"{resolution[0]} x {resolution[1]}, face at {face['x']}, {face['y']}"
+            start, lying = _read_pages(template="clipping_photo", photo_size=(1600, 1700), time_list=[0.0, 3.0], face=face, resolution=resolution)
+            whole = {"left": 0, "top": 0, "width": resolution[0], "height": resolution[1]}
+            _check_no_edge_shows(name=f"clipping_photo at the start, {name}", part=whole, photo=start["photo"])
+            _check_no_edge_shows(name=f"clipping_photo with the clipping, {name}", part=lying["shownPart"], photo=lying["photo"])
+            harness.check(f"clipping_photo, {name}: with the clipping the photo covers the frame, or all of it stands in a paper frame",
+                          lying["isPrint"] or lying["shownPart"]["width"] == resolution[0], str(lying["shownPart"]))
+            harness.check(f"{name}: a photo large enough is told nothing", start["noteList"] == [], str(start["noteList"]))
+        for template in TEMPLATE_LIST:
+            small = _read_pages(template=template, photo_size=(500, 400), time_list=[0.0], resolution=resolution)[0]
+            part = small["part"] if template == "depth_photo" else small["shownPart"]
+            harness.check(f"{template}, {resolution}: a small photo stands inside the frame", 0 < part["left"] and part["left"] + part["width"] < resolution[0], str(part))
+            harness.check(f"{template}, {resolution}: a line says so with the photo's size and the size it takes",
+                          len(small["noteList"]) == 1 and "500 x 400" in small["noteList"][0] and "at least" in small["noteList"][0], str(small["noteList"]))

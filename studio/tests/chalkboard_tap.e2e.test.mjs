@@ -62,6 +62,21 @@ async function findPiecePoint(page, pieceId) {
   await page.frameLocator('iframe[title="Scene page"]:not(.loading)').locator(`[data-piece="${pieceId}"]`).first()
     .waitFor({state: "attached", timeout: VIEW_READY_LIMIT_MS}).catch(() => {});
   const frame = page.locator('iframe[title="Scene page"]:not(.loading)');
+  // the board stands still first: the strip under it changes its height with the pick, and the board moves with it
+  await frame.evaluate((element) => new Promise((resolve) => {
+    let last = "";
+    const look = () => {
+      const box = element.getBoundingClientRect();
+      const now = [box.x, box.y, box.width].join(" ");
+      if (now === last) {
+        resolve();
+      } else {
+        last = now;
+        requestAnimationFrame(() => requestAnimationFrame(look));
+      }
+    };
+    look();
+  }));
   const frameBox = await frame.boundingBox();
   const inner = await frame.evaluate((element, wanted) => {
     const piece = element.contentDocument.querySelector(`[data-piece="${wanted}"]`);
@@ -377,7 +392,16 @@ for (const [kindName, options] of SIZE_LIST) {
           .some((control) => control.textContent.includes(label) && control.getAttribute("aria-expanded") === "false"), "Words, formulas and diagrams");
         await showView(page, isPhone);
         // a second press on the picked word types on the board (round 26), so the pick is let go first
-        await page.keyboard.press("Escape");
+        // (a phone has no Escape: a finger taps the dark stage beside the board, low down, since a second touch on the word's own
+        // place within 300 ms would be a double tap, which sends no click)
+        if (isPhone) {
+          const frameBox = await page.getByTestId("frame").boundingBox();
+          const stageBox = await page.getByTestId("drop-area").boundingBox();
+          await tapAt(page, {x: (stageBox.x + frameBox.x) / 2, y: frameBox.y + frameBox.height * 0.7}, isPhone);
+        } else {
+          await page.keyboard.press("Escape");
+        }
+        await page.getByTestId("pick-box").waitFor({state: "detached", timeout: 10000});
         await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
         await openPickedCard(page, isPhone);
         await card.locator("input:focus").waitFor({timeout: 10000});

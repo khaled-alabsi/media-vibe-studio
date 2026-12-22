@@ -54,7 +54,7 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
 
-    // 1. The photo, filling the frame around the face, never drawn over 1.25 screen pixels per photo pixel.
+    // 1. The photo, covering the frame round the face (rule 4); one too small for that covers a print in the frame's middle.
     const image = new Image();
     image.src = toPictureUrl(data.src);
     await image.decode();
@@ -65,20 +65,22 @@
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
-    const baseScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);   // the photo always covers the frame (rule 4)
+    const part = kit.findPhotoPart(photoW, photoH, 1 + PUSH_IN_SHARE);
+    const baseScale = Math.max(part.width / photoW, part.height / photoH);
     const face = data.face || {x: 0.3, y: 0.15, w: 0.4, h: 0.4};
     const faceMiddleX = (face.x + face.w / 2) * photoW;
     const faceMiddleY = (face.y + face.h / 2) * photoH;
     const placePhoto = (scale) => {
       const width = photoW * scale;
       const height = photoH * scale;
-      const along = (size, frameSize, middle) => (size >= frameSize ? clamp(frameSize / 2 - middle * scale, frameSize - size, 0) : (frameSize - size) / 2);
 
-      return {left: along(width, FRAME_W, faceMiddleX), top: along(height, FRAME_H, faceMiddleY), width, height};
+      return {left: part.left + clamp(part.width / 2 - faceMiddleX * scale, part.width - width, 0),
+              top: part.top + clamp(part.height / 2 - faceMiddleY * scale, part.height - height, 0), width, height};
     };
 
-    // 2. The clipping's words, and its place: in the band above or below the face, whichever is taller, clear of the subtitles.
-    // When neither band holds it, the clipping lies low and the photo glides up and grows smaller above it, on the plain dark room.
+    // 2. The clipping's words, and its place: in the band above or below the face, whichever is taller, clear of the subtitles, else beside
+    // the face at its wider side. Where the face leaves room for it nowhere, the clipping lies low and the whole photo draws back above it
+    // (in a wide frame beside it) into a print with a paper edge, so the photo never ends in the middle of the frame.
     const clipping = document.getElementById("clipping");
     clipping.querySelector(".paper").textContent = data.paper;
     clipping.querySelector(".year").textContent = data.year ? String(data.year) : "";
@@ -93,20 +95,30 @@
     const lowTop = FRAME_H * SUBTITLE_TOP_SHARE - BAND_GAP_PX - clippingH;
     const isBelow = roomBelow >= roomAbove;
     const isRoomy = Math.max(roomAbove, roomBelow) >= clippingH;
-    const restTop = isBelow || !isRoomy ? lowTop : roomAbove + BAND_GAP_PX - clippingH;
-    const restLeft = (FRAME_W - clippingW) / 2;
-    // the photo's place while the clipping lies on it: unchanged when a band holds the clipping, else smaller with the face above it
+    const faceLeft = photoAtStart.left + face.x * photoAtStart.width;
+    const roomLeft = faceLeft - 2 * BAND_GAP_PX;
+    const roomRight = FRAME_W - faceLeft - face.w * photoAtStart.width - 2 * BAND_GAP_PX;
+    const isPrintBeside = !isRoomy && Math.max(roomLeft, roomRight) < clippingW && !kit.contentArea().isTall;      // a wide frame has its room at the side
+    const isBeside = isPrintBeside || (!isRoomy && Math.max(roomLeft, roomRight) >= clippingW);
+    const besideTop = Math.max(BAND_GAP_PX, (FRAME_H * SUBTITLE_TOP_SHARE - clippingH) / 2);
+    const restTop = isBeside ? besideTop : isBelow || !isRoomy ? lowTop : roomAbove + BAND_GAP_PX - clippingH;
+    const restLeft = !isBeside ? (FRAME_W - clippingW) / 2 : isPrintBeside || roomRight >= roomLeft ? FRAME_W - BAND_GAP_PX - clippingW : BAND_GAP_PX;
+    // the photo's place while the clipping lies there: unchanged when there is room for the clipping, else the whole photo as a print above it,
+    // in a wide frame at its left
     const restPhoto = (() => {
-      if (isRoomy) {
+      if (isRoomy || (isBeside && !isPrintBeside)) {
         return null;
       }
-      const faceRoom = lowTop - BAND_GAP_PX - FRAME_H * 0.06;
-      const scale = Math.min(baseScale, faceRoom / (face.h * photoH));
+      const printRoom = isPrintBeside ? {width: FRAME_W - clippingW - 3 * BAND_GAP_PX, height: FRAME_H * SUBTITLE_TOP_SHARE - BAND_GAP_PX}
+        : {width: FRAME_W - 2 * BAND_GAP_PX, height: lowTop - 2 * BAND_GAP_PX};
+      const scale = Math.min(baseScale, printRoom.width / photoW, printRoom.height / photoH);
       const width = photoW * scale;
       const height = photoH * scale;
 
-      return {scale, left: FRAME_W / 2 - faceMiddleX * scale, top: lowTop - BAND_GAP_PX - (face.y + face.h) * height, width, height};
+      return {left: BAND_GAP_PX + (printRoom.width - width) / 2, top: BAND_GAP_PX + (printRoom.height - height) / 2, width, height};
     })();
+    const mixRect = (from, to, share) => ({left: from.left + (to.left - from.left) * share, top: from.top + (to.top - from.top) * share,
+                                           width: from.width + (to.width - from.width) * share, height: from.height + (to.height - from.height) * share});
 
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
@@ -121,14 +133,19 @@
       const goOut = clipOut ? smoothstep((time - clipOut.start) / clipOut.duration) : 0;
       const lying = comeIn * (1 - goOut);
       const full = placePhoto(baseScale * push);
-      const photo = restPhoto === null ? full : {left: full.left + (restPhoto.left - full.left) * lying, top: full.top + (restPhoto.top - full.top) * lying,
-                                                 width: full.width + (restPhoto.width * push - full.width) * lying,
-                                                 height: full.height + (restPhoto.height * push - full.height) * lying};
+      const photo = restPhoto === null ? full : mixRect(full, restPhoto, lying);
+      const shownPart = restPhoto === null ? part : mixRect(part, restPhoto, lying);      // what shows of the photo: all of it once it is a print
       const scale = photo.width / photoW;
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, FRAME_W, FRAME_H);
+      kit.drawPrintEdge(context, shownPart, part.isPrint ? 1 : restPhoto === null ? 0 : lying);
+      context.save();
+      context.beginPath();
+      context.rect(shownPart.left, shownPart.top, shownPart.width, shownPart.height);
+      context.clip();
       context.drawImage(image, photo.left, photo.top, photo.width, photo.height);
-      if (lying > 0) {
+      context.restore();
+      if (lying > 0 && restPhoto === null) {      // a photo beside its clipping keeps its light
         context.fillStyle = `rgba(0, 0, 0, ${DIM_LEVEL * lying})`;
         context.fillRect(0, 0, FRAME_W, FRAME_H);
       }
@@ -139,7 +156,7 @@
                                      transform: `rotate(${tilt}deg) scale(${dropScale})`});
       const box = clipping.getBoundingClientRect();
       // what a test or a reviewer reads off the page
-      window.clippingState = {time, lying, scaleNow: scale, maxPixelSize: MAX_PIXEL_SIZE, isBelow,
+      window.clippingState = {time, lying, scaleNow: scale, maxPixelSize: MAX_PIXEL_SIZE, isBelow, shownPart, photo, isPrint: part.isPrint || restPhoto !== null, noteList: kit.listNotes(),
                               clippingBox: {left: box.left, top: box.top, width: box.width, height: box.height},
                               faceBox: {left: photo.left + face.x * photo.width, top: photo.top + face.y * photo.height,
                                         width: face.w * photo.width, height: face.h * photo.height},

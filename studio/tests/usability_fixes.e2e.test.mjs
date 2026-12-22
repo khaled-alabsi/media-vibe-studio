@@ -267,11 +267,11 @@ describe("the usability fixes", () => {
 
       test("a kept picture says what to do with it (defect)", async () => {
         // Defect: no line said that a kept picture shows in the video only when a picture box of the tool takes it, and the list wrote the code word
-        // "resource:" before each picture's name. Fix: one hint above the list that names the choice "A picture you made"; each picture shows its name and a small picture.
+        // "resource:" before each picture's name. Fix: one hint that names the button "Choose from this project"; each picture shows its name and a small picture.
         await showPart("Picture");
         const list = page.getByRole("list", {name: "Pictures and recordings of this project"});
         await list.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.match(await page.locator(".panel-details").innerText(), /choose "A picture you made" in a picture box of the tool/);
+        assert.match(await page.locator(".panel-details").innerText(), /press "Choose from this project" at its picture or recording/);
         const text = await list.innerText();
         assert.ok(text.includes("picture-0123456789abcdef.png") && !text.includes("resource:"), "the picture's name is shown with no code word before it");
         assert.ok(await list.locator("img.made-thumb").count() > 0, "a small picture stands beside the name");

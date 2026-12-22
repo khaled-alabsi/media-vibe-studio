@@ -219,9 +219,9 @@ def test_a_face_box_past_the_photos_edge_two_boxes_on_one_face_and_a_visit_of_tw
 
 
 def test_a_large_photo_zooms_to_one_and_a_quarter_screen_pixels_per_photo_pixel_and_no_further():
-    result = _read_page(photo_size=(3000, 1500), event_list=[_visit("left"), _visit("right")], time=2.9, face_list=SMALL_FACE_LIST)
-    harness.check("the page reads the photo's pixel size", result is not None and abs(result["baseScale"] - 840 / 3000) < 0.0005, str(result))
-    harness.check("the zoom cap is 1.25 over the scale of the whole photo",
+    result = _read_page(photo_size=(4000, 2000), event_list=[_visit("left"), _visit("right")], time=2.9, face_list=SMALL_FACE_LIST)
+    harness.check("the page draws the whole view as tall as the frame", result is not None and abs(result["baseScale"] - 1920 / 2000) < 0.0005, str(result))
+    harness.check("the zoom cap is 1.25 over the scale of the whole view",
                   abs(result["zoomCap"] - MAX_PIXEL_SIZE / result["baseScale"]) < 0.01 and result["isZoomOn"], str(result))
     harness.check("on a face the camera draws the photo at exactly 1.25 screen pixels per photo pixel, where a 90 pixel face would otherwise be drawn larger",
                   abs(result["drawnScale"] - MAX_PIXEL_SIZE) < SCALE_TOLERANCE, str(result["drawnScale"]))
@@ -285,6 +285,21 @@ def test_a_wide_frame_is_covered_by_the_photo_with_no_dark_band_beside_it_defect
     small = _read_pages(photo_size=(800, 600), event_list=event_list, time_list=[0.1], resolution=page_probe.WIDE)[0]
     harness.check("a photo too small to cover the wide frame stays whole at the pixel cap",
                   abs(small["drawnScale"] - MAX_PIXEL_SIZE) < SCALE_TOLERANCE and small["x"] > EDGE_PX, str(small))
+
+
+def test_a_tall_frame_is_covered_on_every_face_of_the_tour_and_the_visited_face_is_whole_defect():
+    # Defect: in a tall video a visited face stood on a strip of the photo, a quarter of the frame high, between two dark bands.
+    # Fix: the photo covers the frame on every view, and the camera moves along it to the visited face.
+    photo_size = (1600, 1200)
+    frame_width, frame_height = page_probe.TALL
+    event_list = [_visit("left"), _visit("middle"), _visit("right")]
+    for face, result in zip(FACE_LIST, _read_pages(photo_size=photo_size, event_list=event_list, time_list=[2.9, 5.9, 8.9])):
+        right = result["x"] + result["drawnScale"] * photo_size[0]
+        bottom = result["y"] + result["drawnScale"] * photo_size[1]
+        harness.check(f"on {face['name']} the photo covers the frame",
+                      result["x"] <= EDGE_PX and result["y"] <= EDGE_PX and right >= frame_width - EDGE_PX and bottom >= frame_height - EDGE_PX, str(result))
+        box = _screen_face_box(face=face, photo_size=photo_size, result=result)
+        harness.check(f"{face['name']}'s face is whole", box["left"] >= 0 and box["right"] <= frame_width, str(box))
 
 
 def test_the_page_draws_no_arrow_and_no_ring_and_the_overview_shows_no_card():

@@ -31,7 +31,8 @@
   const PORTRAIT_RATIO = 1.25;             // the portrait's height over its width (a 4 by 5 print)
   const PORTRAIT_H_SHARE_MOST = 0.43;      // the portrait's height is at most this share of the frame's height (a tall frame stays at 0.6 of its width)
   const PORTRAIT_TOP_SHARE = 0.15;        // the portrait's top edge, as a share of the frame's height
-  const HEAD_SHARE = 0.55;                 // the face box stands this share of the portrait's height: the head and the shoulders show
+  const HEAD_SHARE = 0.5;                  // the face box stands this share of the portrait's height: the head and the shoulders show
+  const HEAD_DROP = 0.04;                  // the portrait's middle lies this share of the face's height under the face's: a found face starts at the brow, so its hair needs half a face above it
   const MAT_PX = 16;                       // the light paper edge around the print
   const WORDS_GAP_PX = 80;                 // between the portrait and the name
   const FIT_SHARE = 0.97;                  // a line too wide for the content area shrinks to this share of it, so rounding never leaves it a pixel over
@@ -59,13 +60,14 @@
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
 
     // 1. The photo. The wall behind the portrait is the room's plain dark colour, never a copy of the photo (constitution
-    // rule 4), and the photo must be large enough to fill the frame at the start, or it is refused.
+    // rule 4). A photo too small to fill the frame at the start stands as the print it ends as, from the first moment on.
     const image = new Image();
     image.src = toPictureUrl(data.src);
     await image.decode();
     const photoW = image.naturalWidth;
     const photoH = image.naturalHeight;
-    const coverScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
+    const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
+    const isPrintFromStart = kit.findPhotoPart(photoW, photoH).isPrint;
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
@@ -92,7 +94,7 @@
     const portraitH = portraitW * PORTRAIT_RATIO;
     const endRect = {x: (FRAME_W - portraitW) / 2, y: FRAME_H * PORTRAIT_TOP_SHARE, w: portraitW, h: portraitH};
     const cropH = Math.max(face.h * photoH / HEAD_SHARE, portraitH / MAX_PIXEL_SIZE);
-    const endSource = fitInside(cropH / PORTRAIT_RATIO, cropH, faceMiddleX, faceMiddleY + face.h * photoH * 0.18);
+    const endSource = fitInside(cropH / PORTRAIT_RATIO, cropH, faceMiddleX, faceMiddleY + face.h * photoH * HEAD_DROP);
     // a photo too small for the portrait is drawn smaller there, around the same middle, so it stays sharp; the frame at the
     // start is always filled
     const keepSharp = (rect, source) => {
@@ -145,7 +147,7 @@
     // 4. Drawing one moment: the photo between where it starts and its print, its colour draining, the paper edge, the wall, the words.
     const drawMoment = (time) => {
       const passed = remember ? (time - remember.start) / remember.duration : 0;
-      const shrink = smoothstep(passed / SHRINK_SHARE);
+      const shrink = isPrintFromStart ? 1 : smoothstep(passed / SHRINK_SHARE);
       const grey = smoothstep(passed / (SHRINK_SHARE * 0.8));
       const source = mixRect(startSource, endSource, shrink);
       const rect = mixRect(startRect, endRect, shrink);
@@ -168,7 +170,7 @@
       // what a test or a reviewer reads off the page
       window.memorialState = {time, shrink, grey, photoRect: rect, scaleNow: rect.w / source.w, maxPixelSize: MAX_PIXEL_SIZE,
                               wordsBox: {left: wordsBox.left, top: wordsBox.top, width: wordsBox.width, height: wordsBox.height},
-                              yearsText, frame: {width: FRAME_W, height: FRAME_H}};
+                              yearsText, noteList: kit.listNotes(), frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);

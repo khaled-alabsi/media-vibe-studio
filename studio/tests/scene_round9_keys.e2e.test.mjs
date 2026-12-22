@@ -306,7 +306,8 @@ describe("the round 9 tool fixes", () => {
         const places = new Set(items.map((item) => `${item.x},${item.y}`));
         assert.equal(places.size, 3, `no two items on one place: ${[...places]}`);
         assert.ok(items.every((item) => item.x >= 0.05 && item.x <= 0.95 && item.y >= 0.08 && item.y <= 0.92), "inside the matrix");
-        assert.ok(Math.abs(items[1].x - items[0].x) <= 0.15 + 1e-9 && Math.abs(items[1].y - items[0].y) <= 0.15 + 1e-9, "a step from the last");
+        assert.ok(Math.abs(items[1].x - items[0].x) <= 0.3 + 1e-9 && Math.abs(items[1].y - items[0].y) <= 0.2 + 1e-9,
+                  `a step from the last, far enough that the two names do not touch: ${[...places]}`);
         assert.equal(await details.getByText(/^Same place as/).count(), 0);
         await shot("matrix-items");
         await expectNoSidewaysOverflow(page, "the matrix's items");
