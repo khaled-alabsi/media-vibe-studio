@@ -24,6 +24,8 @@ import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {readTypedNumber} from "./picture_typing.js";
+import {PLACE_TOOLS, followRules} from "./tool_rules.js";
+import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
@@ -178,7 +180,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     clearTimeout(saveTimer.current);
     await saveCounted(latestProjectRef.current);
   };
-  const changeScene = (next) => {
+  const changeScene = (changed) => {
+    const next = followRules(sceneEntry, scene, changed);
     const added = findNewAnimation(scene, next);
     changeProject(model.replaceScene(project, selectedIndex, next));
     if (added >= 0) {
@@ -605,6 +608,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
 
   const preview = previewDict[scene.id];
   const sceneEntry = catalogue.templates.find((item) => item.name === scene.template);
+  if (PLACE_TOOLS.includes(scene.template)) {
+    loadPlaces();                    // asked for once: a name typed on the picture then finds its place, also before the form is opened
+  }
   const isExampleScene = Boolean(sceneEntry) && experience.isExampleContent(scene, sceneEntry, project.resolution);
   // The row under a chalkboard adds a word, a formula, a sentence, a diagram or an arrow: the add can be undone, the new thing
   // is picked on the board at once, and on a desktop its card gets the cursor; on a phone a box under the board writes it.

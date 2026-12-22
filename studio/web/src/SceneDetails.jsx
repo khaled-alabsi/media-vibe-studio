@@ -27,13 +27,14 @@ import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
+import {listImpossible} from "./impossible_values.js";
 import * as api from "./api_client.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, keepOwnFile, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {joinKeptFiles} from "./picture_choice.js";
 import {
   MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
-  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
+  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
   MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
 } from "./project_model.js";
@@ -146,7 +147,8 @@ function CellPicker({cells, labelEnd, onAdd}) {
 // A choice of one value for one place of an action: the ids of a kind (a branch, a layer), fixed words (an arrow's name) or the
 // positions of a list at that moment (a node), each as its option; a place that may be left out (`optional`) or hold none (`or_null`)
 // starts with an option that says so. A value the options lack stays shown, marked, until another is chosen.
-function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, onChange}) {
+// `placeLabels` says what stands at each position ("Ben (1)").
+function SlotChoice({slot, kind, current, choiceList, positionList, placeLabels = {}, labelEnd, onChange}) {
   let optionList;
   if (kind === "ids") {
     const partList = choiceList.filter((choice) => choice.idKind === slot.ids);
@@ -156,7 +158,7 @@ function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, on
   } else if (kind === "names") {
     optionList = slot.names.map((name) => ({value: name, label: name}));
   } else {
-    optionList = positionList.map((position) => ({value: String(position), label: String(position)}));
+    optionList = positionList.map((position) => ({value: String(position), label: placeLabels[position] ?? String(position)}));
   }
   const noneWords = slot.optional ?? slot.or_null;
   const isNone = current === "" && noneWords !== undefined;
@@ -179,7 +181,7 @@ function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, on
 // chooses from, `hint` the contract's line under the boxes (its `target_hint`, empty when it has none), `labelEnd` says whose boxes they
 // are ("action 2 of animation 1").
 // `fieldPath` is the action's place in the scene, so each box is found by the thing on the picture it moves (a gauge's reading).
-function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd, fieldPath, onChange}) {
+function SlotPicker({slotList, choiceList, positionLists, placeLabelLists = [], value, hint, labelEnd, fieldPath, onChange}) {
   const held = Array.isArray(value) ? value : [];
   const context = {positionLists};
   const changeAt = (place, next) => onChange(changeSlotTarget(slotList, choiceList, value, place, next, context));
@@ -212,7 +214,7 @@ function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd,
           }
           const isPosition = kind === "positions";
           const noPosition = slot.optional !== undefined ? "" : null;
-          return <SlotChoice key={slot.title} slot={slot} kind={kind} current={current} choiceList={choiceList} positionList={positionLists[place] || []}
+          return <SlotChoice key={slot.title} slot={slot} kind={kind} current={current} choiceList={choiceList} positionList={positionLists[place] || []} placeLabels={placeLabelLists[place]}
                              labelEnd={labelEnd} onChange={(next) => changeAt(place, isPosition ? (next === "" ? noPosition : Number(next)) : next)} />;
         })}
       </div>
@@ -230,10 +232,10 @@ function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd,
 // counts (the stops of an agenda). `cells` (listTargetCells) is the rows and columns of an action that may name one cell of a grid: its
 // chosen cells are buttons too, and a choice of a row and a column adds one. An action whose targets are played in order
 // (`rule.isOrdered`) numbers its chosen buttons in that order.
-function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, fieldPath, value, onChange}) {
+function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, placeLabelLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, fieldPath, value, onChange}) {
   const {need, noneMeaning, hint, maxTargets, minTargets, isAnything, isOfIds, isRequired, isOrdered, startId} = rule;
   if (slotList.length > 0) {
-    return <SlotPicker slotList={slotList} choiceList={choiceList} positionLists={positionLists} value={value} hint={slotHint} labelEnd={labelEnd}
+    return <SlotPicker slotList={slotList} choiceList={choiceList} positionLists={positionLists} placeLabelLists={placeLabelLists} value={value} hint={slotHint} labelEnd={labelEnd}
                        fieldPath={fieldPath} onChange={onChange} />;
   }
   const chosen = new Set((value || []).map(String));
@@ -423,6 +425,8 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
   const isNumberedAction = (action) => findTargetNumberRule(entry, action, data) !== null;
   const choiceList = entry.name === "chalkboard" ? listBoardTargetChoices(data) : collectTargetChoices(entry, data);   // "Word: Haus", not its id
   const choiceById = new Map(choiceList.map((choice) => [choice.id, choice]));
+  // the buttons of an action that takes places of a list, each with what stands there at that moment
+  const placeChoicesFor = (action, eventIndex) => new Map([...choiceById, ...Object.entries(listPlaceLabels(entry, action, null, data, playedBefore(eventIndex))).map(([place, label]) => [place, {label}])]);
   const changeEvent = (eventIndex, event) => onChange({...animation, events: events.map((old, place) => (place === eventIndex ? event : old))});
   const where = `animation ${animationIndex + 1}`;
   const changeTargets = (eventIndex, targets) => {
@@ -470,10 +474,11 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
           </div>
           <ShortText text={(entry.actions[event.action] || {}).does || "not an action of this tool"} hint={(entry.actions[event.action] || {}).hint} />
           <TargetPicker rule={describeTargetRule(entry, event.action, data)} idList={idsFor(event.action, eventIndex)}
-                        groupList={groupsFor(event.action)} choiceById={choiceById} hasNumbers={isNumberedAction(event.action)}
+                        groupList={groupsFor(event.action)} choiceById={isNumberedAction(event.action) ? placeChoicesFor(event.action, eventIndex) : choiceById} hasNumbers={isNumberedAction(event.action)}
                         slotList={listTargetSlots(entry, event.action, data)} choiceList={choiceList} cells={listTargetCells(entry, event.action, data)}
                         brokenStepList={listBrokenPathSteps(entry, event.action, data, event.targets)}
                         positionLists={listSlotPositionLists(entry, event.action, data, playedBefore(eventIndex))}
+                        placeLabelLists={listTargetSlots(entry, event.action, data).map((_, place) => listPlaceLabels(entry, event.action, place, data, playedBefore(eventIndex)))}
                         slotHint={typeof (entry.actions[event.action] || {}).target_hint === "string" ? entry.actions[event.action].target_hint : ""}
                         labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`} fieldPath={`animations.${animationIndex}.events.${eventIndex}`}
                         value={event.targets} onChange={(targets) => changeTargets(eventIndex, targets)} />
@@ -650,7 +655,7 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
         }}>
           <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
                        idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationList={scene.animations} frame={frame}
-                       knownNames={knownNames} lookColours={lookColours} madePictures={madePictures}
+                       faultByPath={listImpossible(entry.name, scene.data, scene.animations)} knownNames={knownNames} lookColours={lookColours} madePictures={madePictures}
                        onChange={(data) => onChange(changeSceneContent(entry, scene, data, {findFaces: (photo) => readKnownFaces(photo, madePictures.folder)}))}>
             {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}
           </ContentForm>

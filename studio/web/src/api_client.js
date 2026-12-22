@@ -24,6 +24,7 @@ export const whoAmI = () => callApi("GET", "me");
 export const shareProject = (folder, sharedWith) => callApi("PUT", `projects/${encodeURIComponent(folder)}/sharing`, {sharedWith});
 
 export const loadCatalogue = () => callApi("GET", "templates");
+export const loadPlaceNames = () => callApi("GET", "place-names");      // the places a globe or a map finds by name, half a megabyte: asked for only by such a tool
 // the ready-made scenes, the hottest first; using one copies its recordings into the project and gives the scene
 export const listSceneTemplates = () => callApi("GET", "scene-templates");
 export const saveSceneTemplate = (folder, scene, name, hint, style, accent, pictures, music = "") =>

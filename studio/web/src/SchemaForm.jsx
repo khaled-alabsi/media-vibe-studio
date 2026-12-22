@@ -6,6 +6,7 @@ import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantin
 import {nameInput} from "./input_name.js";
 import {MadePictureContext, PictureField} from "./PictureField.jsx";
 import {PhotoPlaceField} from "./PhotoPlaceField.jsx";
+import {PlaceNameField} from "./PlaceNameField.jsx";
 import * as photoPlaces from "./photo_place.js";
 import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
 import {useUndoMark} from "./undo_mark.js";
@@ -719,7 +720,10 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   const makeSlot = ([key, child]) => {
     const isOptionalObject = child.type === "object" && Array.isArray(child.required) && child.required.length > 0 && !required.has(key)
       && !oneOfKeyList.includes(key);
-    const field = (
+    const field = child.finds_place ? (
+      <PlaceNameField key={key} label={child.title || makeFieldLabel(key)} schema={{...child, name_key: key}} value={record[key]} record={record}
+                      isRequired={required.has(key)} onChange={(next) => changeKey(key, next)} onRecord={onChange} />
+    ) : (
       <SchemaField key={key} label={child.title || makeFieldLabel(key)} fieldKey={key} schema={child} value={record[key]} record={record}
                    idWord={idWordByList[key]} exampleList={Array.isArray(exampleData[key]) ? exampleData[key] : undefined}
                    example={exampleData[key]}
@@ -872,8 +876,15 @@ function KindChoiceField({label, schema, value, isRequired, onChange}) {
   );
 }
 
+// A box of the form, with a red line under it when what it holds cannot be (`faultByPath` of the content: a part larger than its memory).
+export function SchemaField(props) {
+  const {faultByPath} = useContext(ContentContext);
+  const fault = faultByPath?.[useContext(FieldPathContext)];
+  return <><FieldBox {...props} />{fault && <Text size="xs" c="red" role="status" className="field-hint">{fault}</Text>}</>;
+}
+
 // `shownLabel` is the name a box shows when it differs from its accessible name `label` (a pair's "Key" in the row of "Keys 1").
-export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequired, isStarred = isRequired, onChange, isTop = false, newItem, idWord, exampleList, example, record}) {
+function FieldBox({label, shownLabel, fieldKey, schema, value, isRequired, isStarred = isRequired, onChange, isTop = false, newItem, idWord, exampleList, example, record}) {
   if (!schema) {
     return <JsonField label={label} value={value} onChange={onChange} />;
   }
@@ -923,7 +934,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
 // The scene's content: the form, or the whole data as JSON when the owner wants to type it. A tool with a form of its
 // own gives it as `children` and the toggle shows it in place of the generic form.
 // `lookColours` ({word: colour}, the scene's look) turns a colour box into a row of swatches of the colours the drawing uses.
-export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, lookColours = null, madePictures = NO_MADE_PICTURES, animationList = [], frame, children}) {
+export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, lookColours = null, madePictures = NO_MADE_PICTURES, animationList = [], frame, faultByPath, children}) {
   const [isJson, setIsJson] = useState(false);
   return (
     <div className="content-form">
@@ -934,7 +945,7 @@ export function ContentForm({schema, value, onChange, idWordByList = {}, example
       </div>
       {isJson ? <JsonField label="Content" value={value} onChange={onChange} />
         : children || (
-          <ContentContext.Provider value={{schema, data: value, animationList, animationCount: animationList.length, frame, lookColours}}>
+          <ContentContext.Provider value={{schema, data: value, animationList, animationCount: animationList.length, frame, lookColours, faultByPath}}>
             <ListIdWordContext.Provider value={idWordByList}>
               <ExampleDataContext.Provider value={exampleData}>
                 <KnownNamesContext.Provider value={knownNames}>

@@ -215,6 +215,7 @@ describe("the round 8 tool fixes", () => {
         // (a table that grows names every key again in `resize.entries`, so the table here has no resize: a new key must be in both lists)
         const folder = await makeToolProject(page, `Hash ${size.name}`, "hash_table", (scene) => {
           delete scene.data.resize;
+          scene.data.placed_by = "hand";      // each key's bucket is typed here; tool_rules.test.mjs reads the rules
           scene.animations[3].events = [];
           return scene;
         });
@@ -467,12 +468,13 @@ describe("the round 8 tool fixes", () => {
 
         const send = eventOf(2, 1);
         await targetButtons(send).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await buttonTexts(send), ["Your laptop → Web server", "1 Web server → Your laptop"], "links by their tiles, the chosen one numbered");
-        assert.deepEqual(await targetButtons(send).evaluateAll((list) => list.map((button) => button.title)), ["laptop->server", "server->laptop"], "the ids in the tooltips");
+        assert.deepEqual(await buttonTexts(send), ["Your laptop → Web server", "1 Web server → Your laptop", "Web server → Laptop"],
+                         "links by their tiles, the chosen one numbered, the added device joined to the one before it");
+        assert.deepEqual(await targetButtons(send).evaluateAll((list) => list.map((button) => button.title)), ["laptop->server", "server->laptop", "server->tile"], "the ids in the tooltips");
         const both = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "server->laptop,laptop->server");
         await send.getByRole("button", {name: "Your laptop → Web server", exact: true}).click();
         assert.deepEqual((await both).animations[1].events[0].targets, ["server->laptop", "laptop->server"]);
-        assert.deepEqual(await buttonTexts(send), ["2 Your laptop → Web server", "1 Web server → Your laptop"], "the order the links play in");
+        assert.deepEqual(await buttonTexts(send), ["2 Your laptop → Web server", "1 Web server → Your laptop", "Web server → Laptop"], "the order the links play in");
 
         const show = eventOf(1, 1);
         assert.deepEqual(await show.getByRole("group", {name: "Targets"}).getByRole("group").evaluateAll((list) => list.map((group) => group.getAttribute("aria-label"))),

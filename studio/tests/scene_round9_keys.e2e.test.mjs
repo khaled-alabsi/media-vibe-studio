@@ -398,14 +398,14 @@ describe("the round 9 tool fixes", () => {
         await arrow.waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await optionList(arrow), [["head", "head"], ["current", "current"], ["prev", "prev"]]);
         const node = point.getByLabel("Points at node of action 2 of animation 1", {exact: true});
-        assert.deepEqual(await optionList(node), [["", "no node"], ["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"]]);
+        assert.deepEqual(await optionList(node), [["", "no node"], ["0", "3 (0)"], ["1", "7 (1)"], ["2", "12 (2)"], ["3", "20 (3)"]]);
         const saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets[1] === null);
         await node.selectOption("");
         assert.deepEqual((await saved).animations[0].events[1].targets, ["head", null], "no node is saved as null");
 
         const insert = eventOf(2, 1);
         assert.deepEqual(await optionList(insert.getByLabel("New place of action 1 of animation 2", {exact: true})),
-                         [["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], "a new node may go after the last");
+                         [["0", "before 3 (0)"], ["1", "before 7 (1)"], ["2", "before 12 (2)"], ["3", "before 20 (3)"], ["4", "at the end (4)"]], "a new node may go after the last");
         assert.equal(await insert.getByLabel("Value of action 1 of animation 2", {exact: true}).inputValue(), "9");
         const remove = eventOf(3, 1);
         const removeNode = remove.getByLabel("Node of action 1 of animation 3", {exact: true});
@@ -418,7 +418,7 @@ describe("the round 9 tool fixes", () => {
         const addedSaved = waitForSave(page, (scene) => scene.animations[2].events[1]?.action === "highlight");
         await eventOf(3, 2).getByRole("combobox").first().selectOption("highlight");
         await addedSaved;
-        assert.deepEqual(await buttonTexts(eventOf(3, 2)), ["0", "1", "2", "3"], "after the insert and the remove the list holds 4 nodes");
+        assert.deepEqual(await buttonTexts(eventOf(3, 2)), ["3 (0)", "7 (1)", "9 (2)", "12 (3)"], "after the insert and the remove the list holds 4 nodes");
         await shot("linked-list");
         await expectNoSidewaysOverflow(page, "the linked list's nodes");
       });

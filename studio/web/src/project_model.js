@@ -6,6 +6,7 @@ import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followScores} from "./score_follow.js";
+import {fitNumbers} from "./fit_numbers.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
@@ -1265,7 +1266,7 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces} = {
   const before = oldScene.data;
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
-  const changed = followScores(entry, oldScene, followSceneContent(entry, oldScene, data));
+  const changed = fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data)));
   if (JSON.stringify(data) === JSON.stringify(changedData)) {
     return changed;
   }
@@ -1693,6 +1694,34 @@ function listSlotPositions(slot, data, priorEvents) {
 // Give me, for each place of an action's `target_slots`, the numbers a `positions` place chooses from (an empty list for any other kind).
 export function listSlotPositionLists(entry, actionName, data, priorEvents = []) {
   return listTargetSlots(entry, actionName, data).map((slot) => (readSlotKind(slot) === "positions" ? listSlotPositions(slot, data, priorEvents) : []));
+}
+
+// How each action changes the values of a list, for the tools whose actions do: the linked list's insert and remove, the array's swap and set.
+const LIST_CHANGES = {
+  insert: (values, [place, value]) => values.splice(place, 0, value),
+  remove: (values, [place]) => values.splice(place, 1),
+  swap: (values, [one, other]) => { [values[one], values[other]] = [values[other], values[one]]; },
+  set: (values, [place, value]) => { values[place] = value; },
+};
+
+// Give me the words for the places an action chooses from, by place: what stands there at that moment ("Ben (1)"), and for a place a new thing
+// goes to what it comes before ("before Ben (1)", "at the end (4)"). `slotPlace` is the place in the action's `target_slots`, null for an action
+// whose targets are all places. Nothing for places of a text, of a count, or of things that have no words.
+export function listPlaceLabels(entry, actionName, slotPlace, data, priorEvents = []) {
+  const rule = slotPlace === null ? findTargetNumberRule(entry, actionName, data) : listTargetSlots(entry, actionName, data)[slotPlace]?.positions;
+  const source = data?.[rule?.list];
+  if (!Array.isArray(source)) {
+    return {};
+  }
+  const shownKey = entry.dataSchema?.properties?.[rule.list]?.shown_text;
+  const values = source.map((item) => (isPlainRecord(item) ? item[shownKey] : item));
+  for (const event of shownKey ? [] : priorEvents) {
+    LIST_CHANGES[event.action]?.(values, event.targets || []);
+  }
+  const from = typeof rule.from === "number" ? rule.from : 0;
+  const isNamed = (value) => ["string", "number"].includes(typeof value) && String(value) !== "";
+  const labelList = values.map((value, place) => [from + place, isNamed(value) ? `${rule.past_end ? "before " : ""}${value} (${from + place})` : String(from + place)]);
+  return Object.fromEntries([...labelList, ...(rule.past_end ? [[from + values.length, `at the end (${from + values.length})`]] : [])]);
 }
 
 // Give me the ids of one kind (`idKind`) that the scene's parts hold, in the order the parts come.

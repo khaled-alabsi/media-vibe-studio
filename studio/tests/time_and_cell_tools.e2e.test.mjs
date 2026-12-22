@@ -218,9 +218,10 @@ describe("the round 5 tool fixes", () => {
         await openTool(folder);
         const crossOut = eventOf(3, 1);
         await targetButtons(crossOut).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(crossOut).allInnerTexts(), ["0", "1", "2", "3", "4", "5"], "one button for each cell, no counter");
-        assert.equal(await crossOut.getByRole("button", {name: "1", exact: true}).getAttribute("aria-pressed"), "true");
-        assert.equal(await crossOut.getByRole("button", {name: "4", exact: true}).getAttribute("aria-pressed"), "false");
+        assert.deepEqual(await targetButtons(crossOut).allInnerTexts(), ["2 (0)", "5 (1)", "8 (2)", "12 (3)", "16 (4)", "23 (5)"],
+                         "one button for each cell, by the value in it and its place, no counter");
+        assert.equal(await crossOut.getByRole("button", {name: "5 (1)", exact: true}).getAttribute("aria-pressed"), "true");
+        assert.equal(await crossOut.getByRole("button", {name: "16 (4)", exact: true}).getAttribute("aria-pressed"), "false");
         assert.equal(await details.getByText("(missing)").count(), 0, "no target of the example is missing");
         for (const [animation, number, typed] of [[1, 2, "mid, 2"], [2, 1, "2"], [2, 2, "looks, 1"], [3, 2, "mid, 4"]]) {
           const event = eventOf(animation, number);
@@ -229,7 +230,7 @@ describe("the round 5 tool fixes", () => {
           assert.equal(await typedBox(event).count(), 0, `animation ${animation} action ${number}: no typed line (the example typed "${typed}")`);
         }
         const saved = waitForSave(page, (scene) => scene.animations[2].events[0].targets.includes(4));
-        await crossOut.getByRole("button", {name: "4", exact: true}).click();
+        await crossOut.getByRole("button", {name: "16 (4)", exact: true}).click();
         assert.deepEqual((await saved).animations[2].events[0].targets, [0, 1, 2, 4]);
         await details.getByRole("button", {name: "Add action to animation 4", exact: true}).click();
         const added = eventOf(4, 3);

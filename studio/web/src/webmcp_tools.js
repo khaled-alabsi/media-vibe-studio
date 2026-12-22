@@ -12,6 +12,7 @@
 //   - `api`: api_client.js (or a fake of it);
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
+import {followRules} from "./tool_rules.js";
 import * as experience from "./experience_model.js";
 import {sayFrameNote} from "./frame_shape.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listModelVoices, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
@@ -227,7 +228,11 @@ function encodeBytesAsBase64(byteArray) {
 export function buildTools({host, api, guideText, deps = {now: () => Date.now()}}) {
   const sceneNumber = {type: "integer", minimum: 1, description: "The scene's number as the scene list shows it (Scene 1, Scene 2, ...)."};
   const animationNumber = {type: "integer", minimum: 1, description: "The animation's number inside the scene (Animation 1, Animation 2, ...)."};
-  const changeScene = (editor, index, next, label) => editor.change(label, model.replaceScene(editor.project, index, next), index);
+  const changeScene = (editor, index, next, label) => {
+    const before = editor.project.scenes[index];
+    const entry = readApp(host).catalogue.templates.find((one) => one.name === next.template);
+    return editor.change(label, model.replaceScene(editor.project, index, followRules(entry, before, next)), index);
+  };
   const folderOf = (editor) => editor.project.folder;
   const videoAddress = (editor, way) => `api/projects/${encodeURIComponent(folderOf(editor))}/${way === "preview" ? "preview-video" : "full-video"}/file?v=${deps.now()}`;
 

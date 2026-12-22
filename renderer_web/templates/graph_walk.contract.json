@@ -8,7 +8,10 @@
     "required": ["nodes", "edges"],
     "properties": {
       "direction": {"title": "Direction of the graph", "enum": ["down", "right"]},
-      "frontier": {"title": "Queue or stack", "enum": ["queue", "stack"]},
+      "start": {"title": "Search starts at", "type": "string", "choose_from": "nodes[].id", "hint": "The tool makes the steps from here, one animation each. Left empty, you make them",
+                "description": "the node the search starts at; the studio works the steps out from it, a model still names every step in the events"},
+      "frontier": {"title": "Kind of search", "enum": ["queue", "stack"], "enum_titles": {"queue": "Breadth first, with a queue", "stack": "Depth first, with a stack"},
+                   "description": "queue for breadth-first search, stack for depth-first search: the name over the list of waiting nodes"},
       "directed": {"title": "Lines have arrow heads", "type": "boolean", "default": true, "hint": "Turn off for a graph whose lines go both ways",
                    "description": "false draws plain lines with no arrow heads, for an undirected graph (friends, roads); true for a directed one (links, dependencies)"},
       "frontier_title": {"title": "Name of the waiting list", "type": "string", "maxLength": 14, "hint": "Left empty it says Queue or Stack",
@@ -62,9 +65,12 @@
     "done": {"targets": "node ids", "target_ids": "node", "does": "turns the named nodes green for good (the goal found)"}
   },
   "example": {
-    "data": {"frontier": "queue", "nodes": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}, {"id": "c", "label": "C"}],
+    "data": {"start": "a", "frontier": "queue", "nodes": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}, {"id": "c", "label": "C"}],
              "edges": [{"from": "a", "to": "b"}, {"from": "a", "to": "c"}]},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "visit", "targets": ["a"]},
-               {"animation": 2, "action": "frontier", "targets": ["b", "c"]}, {"animation": 3, "action": "explore", "targets": ["a->b"]}]
+               {"animation": 2, "action": "frontier", "targets": ["b", "c"]}, {"animation": 3, "action": "explore", "targets": ["a->b"]},
+               {"animation": 3, "action": "visit", "targets": ["b"], "at": 0.4}, {"animation": 3, "action": "frontier", "targets": ["c"], "at": 0.4},
+               {"animation": 4, "action": "explore", "targets": ["a->c"]}, {"animation": 4, "action": "visit", "targets": ["c"], "at": 0.4},
+               {"animation": 4, "action": "frontier", "targets": [], "at": 0.4}]
   }
 }

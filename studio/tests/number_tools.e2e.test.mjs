@@ -181,11 +181,11 @@ describe("the round 4 tool fixes", () => {
         await openTool(folder);
         const light = eventOf(2, 1);
         await targetButtons(light).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(light).allInnerTexts(), ["1", "2", "3"], "one button for each stop, counted from 1");
-        assert.equal(await light.getByRole("button", {name: "2", exact: true}).getAttribute("aria-pressed"), "true");
+        assert.deepEqual(await targetButtons(light).allInnerTexts(), ["Why it matters (1)", "How it works (2)", "Where it fails (3)"], "one button for each stop, by its words and counted from 1");
+        assert.equal(await light.getByRole("button", {name: "How it works (2)", exact: true}).getAttribute("aria-pressed"), "true");
         await light.getByText("[stop number]", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets[0] === 3);
-        await light.getByRole("button", {name: "3", exact: true}).click();
+        await light.getByRole("button", {name: "Where it fails (3)", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, [3], "a number, and it replaces the stop chosen before");
         const show = eventOf(1, 1);
         await show.getByRole("combobox").waitFor({timeout: SEEN_LIMIT_MS});

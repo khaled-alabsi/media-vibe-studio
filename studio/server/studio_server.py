@@ -354,6 +354,11 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=self.catalogue)
             return
 
+        # 1a. The places of the earth a globe or a map finds by name.
+        if method == "GET" and part_list == ["place-names"]:
+            self._send_json(status=HTTPStatus.OK, body=known_names_service.read_place_rows())
+            return
+
         # 1b. The ready-made scenes (hottest first), and one put into a project: its files are copied into the project's media.
         if method == "GET" and part_list == ["scene-templates"]:
             self._send_json(status=HTTPStatus.OK, body=scene_template_service.list_scene_templates())
