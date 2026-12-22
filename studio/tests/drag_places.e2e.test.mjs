@@ -60,7 +60,7 @@ after(async () => {
 });
 
 // A new project with one scene of the tool, opened in a window of its own; `readData` gives the scene's content as it is saved.
-async function openToolScene(template) {
+async function openToolScene(template, change = {}) {
   const context = await browser.newContext({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   await page.goto(serverUrl);
@@ -71,7 +71,7 @@ async function openToolScene(template) {
   const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
   const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: `Drag ${template}`, kind: "long"}})).json();
   const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
-  project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === template), "scene-1", template)];
+  project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === template), "scene-1", template)].map((scene) => ({...scene, ...change}));
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
   await page.goto(`${serverUrl}/#/project/${made.folder}`);
   await page.reload();
@@ -108,6 +108,33 @@ test("a click on a bit turns it over, and a double-click types and turns none de
   await page.mouse.dblclick(x, y);
   await page.waitForTimeout(1500);          // longer than the wait for a second click and the save after a change
   assert.equal((await readData()).bits, "00101101", "a double-click turned a bit");
+  await context.close();
+});
+
+test("a party pulled onto a party keeps its name in its box and sends it a message defect", async () => {
+  // Defect: the pulled party's name ran twice as far as its box, out of the picture. Fix: only the outer of two marked parts is moved.
+  const data = {parties: [{id: "app", label: "App"}, {id: "api", label: "API"}, {id: "db", label: "Data"}],
+                messages: [{id: "ask", from: "app", to: "api", request: {method: "GET", path: "/users"}}]};
+  const {context, page, readData} = await openToolScene("request_response", {data, animations: [{words: "", mood: "neutral", events: [{action: "send", targets: ["ask"]}]}]});
+  const partyOf = (place) => page.frameLocator("iframe[title='Scene page']").locator(`[data-field='parties.${place}']`);
+  await partyOf(1).first().waitFor({timeout: SEEN_LIMIT_MS});
+  const findMiddle = async (locator) => {
+    const box = await locator.boundingBox();
+    return {x: box.x + box.width / 2, y: box.y + box.height / 2};
+  };
+  const [from, to] = [await findMiddle(partyOf(1).first()), await findMiddle(partyOf(2).first())];
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, {steps: 8});
+  const [box, name] = [await findMiddle(partyOf(1).first()), await findMiddle(partyOf(1).last())];
+  assert.ok(Math.abs(box.x - to.x) < 3 && Math.abs(name.x - box.x) < 3, `the name left its box: ${JSON.stringify({box, name, to})}`);
+  await page.mouse.up();
+  let messages = [];
+  for (let tries = 0; tries < 60 && messages.length < 2; tries += 1) {     // the studio saves a moment after a change
+    await page.waitForTimeout(250);
+    ({messages} = await readData());
+  }
+  assert.deepEqual([messages[1]?.from, messages[1]?.to], ["api", "db"]);
   await context.close();
 });
 

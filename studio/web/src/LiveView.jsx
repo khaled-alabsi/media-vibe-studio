@@ -829,7 +829,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       const isPageDrag = pageKit.canDrag() && fieldPick && pageKit.canDragField(fieldPick.field);
       const isReorder = !isPageDrag && event.pointerType !== "touch" && Boolean(onFieldReordered) && /\.\d+$/.test(fieldPick?.field || "");
       if (fieldPick && (pageKit.canDrag() || isReorder)) {
-        const elementList = [...pageDocument.querySelectorAll("[data-field]")].filter((element) => element.getAttribute("data-field") === fieldPick.field);
+        // a name marked inside its marked box goes along with the box: moved by itself too, it ran twice as far
+        const markedList = [...pageDocument.querySelectorAll("[data-field]")].filter((element) => element.getAttribute("data-field") === fieldPick.field);
+        const elementList = markedList.filter((element) => !markedList.some((other) => other !== element && other.contains(element)));
         layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, startPx, fieldPick, elementList, start: point,
                                 isReorder, isMoving: false, isDone: false};
       }
