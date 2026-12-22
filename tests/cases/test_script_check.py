@@ -1,0 +1,101 @@
+"""`mvs check-script`: the faults of a who-is script a program can count are named before a checker reads it."""
+
+import argparse
+import contextlib
+import io
+import tempfile
+from pathlib import Path
+
+from support import harness
+
+from cli import script_check_command
+from services import script_check_service
+
+SCRIPT = """# Script draft 1
+
+THREAD: she wanted to fly, only men flew there, and it cost her a leg.
+
+## Scene 1: the circus (1960)
+
+1. She joined a circus to fly. (E1)
+2. But only men flew there. (E1, BBC) · contrast: "to fly"
+
+TURN: from a wish, to a closed door.
+LEFT OPEN: what does she do now?
+
+## Scene 2: the night (1962)
+
+3. So she trained at night with Paul. (E2) · cause: "only men flew there"
+4. "He caught me every time, and I never once thought of what would happen if one day he did not catch me." (E2) · goes_on: "with Paul"
+
+TURN: from a closed door, to a partner.
+LEFT OPEN: does he go on catching her?
+
+## Scene 3: the question
+
+5. (after a pause) Whom would you trust to catch you? (concept's ending)
+"""
+
+
+def _find_faults(old: str = "",
+                 new: str = "",
+                 narration_seconds: float = 170) -> list[str]:
+    """Give me the faults of the script with one part of it changed."""
+
+    return script_check_service.find_script_faults(script_text=SCRIPT.replace(old, new) if old else SCRIPT,
+                                                   narration_seconds=narration_seconds)
+
+
+def _check_one_fault(name: str,
+                     fault_list: list[str],
+                     words: str) -> None:
+    harness.check(name, len(fault_list) == 1 and words in fault_list[0], str(fault_list))
+
+
+def test_a_whole_script_has_no_fault_and_a_long_quotation_is_left_alone():
+    harness.check("nothing is found", _find_faults() == [], str(_find_faults()))
+
+
+def test_faults_a_checker_found_by_reading_are_counted_by_the_program_defect():
+    # Defect: of the 67 broken rules that 13 rounds of a paid checker found in two scripts, 11 could be counted by a program.
+    # Fix: `mvs check-script` names them before any checker reads the script.
+    _check_one_fault("a scene with nothing left open", _find_faults("LEFT OPEN: what does she do now?\n", ""), "LEFT OPEN")
+    _check_one_fault("a scene with no turn", _find_faults("TURN: from a wish, to a closed door.\n", ""), "`turn`")
+    _check_one_fault("no thread", _find_faults("THREAD: she", "She"), "`thread`")
+    _check_one_fault("a link to words the line before does not say", _find_faults('contrast: "to fly"', 'contrast: "to swim"'), "to swim")
+    _check_one_fault("a line with no source", _find_faults("there. (E1, BBC) ·", "there. ·"), "names no event")
+    _check_one_fault("a sentence over 15 words",
+                     _find_faults("So she trained at night with Paul.", "So she trained at night with Paul, who had come to the circus from a "
+                                  "small town in the north."), "20 words")
+    _check_one_fault("more words than the time holds", _find_faults(narration_seconds=10), "more than the 22")
+
+
+def test_two_lines_in_a_row_that_open_on_a_time_are_named():
+    both_list = _find_faults("1. She joined", "1. In nineteen sixty, she joined")
+    harness.check("one time alone is no fault", both_list == [], str(both_list))
+    changed = SCRIPT.replace("1. She joined", "1. In nineteen sixty, she joined").replace("2. But only", "2. But that summer, only")
+    _check_one_fault("the second time is named", script_check_service.find_script_faults(script_text=changed), "opens on a time")
+    for opening in ("Early the next morning, she", "Five years later, she", "On the first of April, she", "Then she"):
+        harness.check(f"{opening!r} opens on a time", bool(script_check_service.TIME_OPENING.match(opening)))
+    for opening in ("In their tent, she", "But she stayed", "After Paul, she"):
+        harness.check(f"{opening!r} does not", not script_check_service.TIME_OPENING.match(opening))
+
+
+def test_a_name_followed_by_too_is_heard_as_a_king_defect():
+    # Defect: "His agents called the name Keanu too ethnic." was spoken three times and heard each time as "Keanu II ethnic".
+    # Fix: the check names a name with "too" right after it, before the voice is made.
+    _check_one_fault("the line is named", _find_faults("But only men flew there.", "But they called Ann too small, and only men flew there."),
+                     "Ann the second")
+    year_list = _find_faults("But only men flew there.", "In two thousand five, only men flew there.")
+    harness.check("a year after 'In' is none", year_list == [], str(year_list))
+
+
+def test_the_command_says_so_in_its_exit_code():
+    with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as printed:
+        script_file = Path(folder) / "script.md"
+        exit_code_list = [script_check_command.cmd_check_script(argparse.Namespace(script_file=script_file, narration_seconds=170))]
+        for text in (SCRIPT, SCRIPT.replace("THREAD:", ""), "# no script"):
+            script_file.write_text(text, encoding="utf-8")
+            exit_code_list.append(script_check_command.cmd_check_script(argparse.Namespace(script_file=script_file, narration_seconds=170)))
+    harness.check("missing file 2, whole script 0, faults 1, no spoken line 1", exit_code_list == [2, 0, 1, 1], str(exit_code_list))
+    harness.check("a file with no spoken line is told the shape", "no spoken line was found" in printed.getvalue(), printed.getvalue())

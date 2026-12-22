@@ -36,6 +36,7 @@ from cli import request_command
 from cli import research_check_command
 from cli import reset_command
 from cli import run_command
+from cli import script_check_command
 from cli import serve_models_command
 from cli import serve_higgs_command
 from cli import serve_nano_command
@@ -64,6 +65,7 @@ HANDLERS = {
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
     "draw": draw_command.cmd_draw,            # a video's list of drawings, each from a real photo of its person, timed
     "check-story": story_check_command.cmd_check_story,  # where a viewer of a video's words loses the thread
+    "check-script": script_check_command.cmd_check_script,  # the faults of a script a program can count, before a checker reads it
     "check-research": research_check_command.cmd_check_research,  # what a finished research misses: a source, a file, a description
     "check-pictures": picture_check_command.cmd_check_pictures,  # which pictures of a built scene do not belong to their sentences
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
@@ -256,6 +258,11 @@ def build_parser() -> argparse.ArgumentParser:
                                              "which sentences nothing leads to, a flat welcome, no one to follow, a "
                                              "scene of numbers; exit 1 when a fault is major")
     story_check_command.add_story_check_arguments(check_story)
+    check_script = subparsers.add_parser("check-script", parents=[COMMON],
+                                         help="count what a program can see in a who-is script: a missing thread, turn, "
+                                              "open end, source or link, a sentence over 15 words, two in a row that open "
+                                              "on a time, too many words; exit 1 when there is a fault")
+    script_check_command.add_script_check_arguments(check_script)
     check_research = subparsers.add_parser("check-research", parents=[COMMON],
                                            help="say what a finished research is missing: an event with no full source "
                                                 "address or no media, a file with no row in the index, no description "

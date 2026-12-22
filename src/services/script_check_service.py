@@ -1,0 +1,108 @@
+"""What a program can count in a finished script, before anybody reads it: its thread, turns and open ends, each line's source and
+link, sentences too long for one breath, two in a row that open on a time, and the length of the whole narration."""
+
+from __future__ import annotations
+
+import re
+
+from services import script_validation_service
+
+SCENE_HEADING = re.compile(r"^## (Scene \d+.*)$")
+THREAD_LINE = re.compile(r"^THREAD:\s*(\S.*)$")
+TURN_LINE = re.compile(r"^TURN:\s*(\S.*)$")
+OPEN_LINE = re.compile(r"^LEFT OPEN:\s*\S")
+# `7. She trained at night. (E4, BBC) · cause: "only men flew there"`, with a note such as `(after a pause)` allowed before the words
+SPOKEN_LINE = re.compile(r"""^\d+\.\s+(?:\([^)]*\)\s+)?(?P<words>.+?)(?:\s+\((?P<source>[^·]*)\))?"""
+                         r"""(?:\s+·\s+(?P<kind>\w+):\s*"(?P<picked>.*)")?$""")
+SENTENCE_BREAK = re.compile(r"(?<=[.?!])\s+")
+QUOTE_MARKS = ("\"", "“")
+TIME_WORD = (r"(?:eighteen|nineteen|twenty|two thousand|january|february|march|april|may|june|july|august|september|october|november|"
+             r"december|spring|summer|autumn|winter|christmas|years?|months?|weeks?|days?|morning|evening|night)")
+TIME_OPENING = re.compile(rf"^(?:(?:but|and|so|still),? )?(?:(?:in|by|on|since|until|before|after|back in|that|the next|early) "
+                          rf"(?:[\w'-]+ ){{0,3}}?{TIME_WORD}\b|(?:[\w'-]+ ){{1,3}}{TIME_WORD} (?:later|earlier|before|after)\b|then\b|later\b)",
+                          re.I)
+NAME_BEFORE_TOO = re.compile(r"\b([A-Z][a-z]+) too\b")       # "Keanu too ethnic" was heard as "Keanu II ethnic", three times of three
+MAX_SENTENCE_WORDS = 15                                      # about 6 s of speech, the longest one picture is held
+WORDS_PER_SECOND = 2.2                                       # the whole narration, its pauses included
+SHORT_NARRATION_S = 170.0
+
+
+def _read_script(script_text: str) -> dict:
+    """Give me the script as a project holds it (`thread`, and `scenes` with their `turn` and spoken `animations`), each scene with
+    `is_left_open`, each animation with the `source` its line names."""
+
+    script = {"thread": "", "scenes": []}
+    for line in script_text.splitlines():
+        if heading := SCENE_HEADING.match(line):
+            script["scenes"].append({"id": heading.group(1), "turn": "", "is_left_open": False, "animations": []})
+        elif thread := THREAD_LINE.match(line):
+            script["thread"] = thread.group(1)
+        elif not script["scenes"]:
+            continue
+        elif turn := TURN_LINE.match(line):
+            script["scenes"][-1]["turn"] = turn.group(1)
+        elif OPEN_LINE.match(line):
+            script["scenes"][-1]["is_left_open"] = True
+        elif spoken := SPOKEN_LINE.match(line):
+            link = {"kind": spoken.group("kind"), "picksUp": spoken.group("picked")} if spoken.group("kind") else {}
+            script["scenes"][-1]["animations"].append({"words": spoken.group("words"), "source": spoken.group("source") or "",
+                                                       "link": link})
+
+    return script
+
+
+def _find_line_faults(words: str,
+                      source: str,
+                      label: str) -> list[str]:
+    """Give me what is wrong with one spoken line by itself."""
+
+    fault_list = [] if source.strip() else [f"{label} names no event of the research note after its words: {words!r}"]
+    if words.startswith(QUOTE_MARKS):                         # a person's own words are never shortened or worded anew
+        return fault_list
+    for sentence in SENTENCE_BREAK.split(words):
+        word_count = len(sentence.split())
+        if word_count > MAX_SENTENCE_WORDS:
+            fault_list.append(f"{label} has a sentence of {word_count} words, more than {MAX_SENTENCE_WORDS}: split it: {sentence!r}")
+    if name := NAME_BEFORE_TOO.search(words):
+        fault_list.append(f"{label} is heard as \"{name.group(1)} the second\": put another word between {name.group(1)!r} and 'too': "
+                          f"{words!r}")
+
+    return fault_list
+
+
+def _find_scene_faults(scene_list: list[dict]) -> list[str]:
+    """Give me what is wrong with the lines of each scene, and each scene that leaves nothing open for the next."""
+
+    fault_list: list[str] = []
+    words_before = ""
+    for scene in scene_list:
+        for number, animation in enumerate(scene["animations"], start=1):
+            label = f"{scene['id']}, line {number}"
+            words = animation["words"]
+            fault_list += _find_line_faults(words=words, source=animation["source"], label=label)
+            if TIME_OPENING.match(words) and TIME_OPENING.match(words_before):
+                fault_list.append(f"{label} opens on a time, as the line before it does: turn one of them round: {words!r}")
+            words_before = words
+        if not scene["is_left_open"] and scene is not scene_list[-1]:
+            fault_list.append(f"{scene['id']} has no `LEFT OPEN:` line: write what the viewer wonders when it ends")
+
+    return fault_list
+
+
+def find_script_faults(script_text: str,
+                       narration_seconds: float = SHORT_NARRATION_S) -> list[str]:
+    """Give me every fault a program can see in the script, one sentence each; `narration_seconds` is the longest the whole
+    narration may last."""
+
+    script = _read_script(script_text)
+    scene_list = [scene for scene in script["scenes"] if scene["animations"]]
+    if not scene_list:
+        return ["no spoken line was found: each scene opens with a heading like `## Scene 1: the words`, and each spoken line is "
+                "numbered and names its event and its link: `7. She trained at night. (E4) · cause: \"only men flew there\"`"]
+    word_count = sum(len(animation["words"].split()) for scene in scene_list for animation in scene["animations"])
+    word_limit = int(narration_seconds * WORDS_PER_SECOND)
+    fault_list = [] if word_count <= word_limit else [f"the script has {word_count} spoken words, more than the {word_limit} that fit "
+                                                      f"{narration_seconds:.0f} s: take out the event with the lowest score"]
+    fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list})
+
+    return fault_list + _find_scene_faults(scene_list)
