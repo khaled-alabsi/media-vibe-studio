@@ -29,6 +29,17 @@ const arePicturesDrawn = () => [...document.querySelectorAll("img.sample-thumb")
   return image.complete && image.naturalWidth > 0;
 });
 
+// Copy a folder. The samples are over 2.7 GB: on a Mac `cp -c` lets each copy share its file's space until one of them changes. Node's own
+// clone mode (`COPYFILE_FICLONE`) takes the whole space there: 76 MB measured for a file of 78 MB, where `cp -c` took none.
+function copyFolder(from, to) {
+  if (process.platform !== "darwin") {
+    cpSync(from, to, {recursive: true});
+    return;
+  }
+  const copy = spawnSync("/bin/cp", ["-cR", from, to], {encoding: "utf8"});
+  assert.equal(copy.status, 0, `the samples were not copied: ${copy.stderr}`);
+}
+
 let serverUrl;
 let serverProcess;
 let browser;
@@ -46,7 +57,7 @@ before(async () => {
   projectsDir = path.join(workDir, "projects");
   samplesDir = path.join(workDir, "samples");
   mkdirSync(projectsDir);
-  cpSync(path.join(REPO_ROOT, "studio", "samples"), samplesDir, {recursive: true});   // the real samples, in a copy this test may change
+  copyFolder(path.join(REPO_ROOT, "studio", "samples"), samplesDir);   // the real samples, in a copy this test may change
   const usersFile = path.join(workDir, "users.json");
   writeFileSync(usersFile, JSON.stringify({admin: "admin"}));
   serverUrl = await new Promise((resolve, reject) => {
