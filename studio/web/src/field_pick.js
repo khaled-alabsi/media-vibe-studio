@@ -335,7 +335,40 @@ export function joinFieldItems(data, path, targetPath, schema) {
   }
   const links = data[linkKey] || [];
   const isThere = links.some((link) => link.from === from && link.to === to);
-  return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to)]};
+  return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to, schema.properties[linkKey]?.items)]};
+}
+
+// Give me why pulling the item at the path onto another of its list would change nothing on the picture ("order_unseen" of the
+// list: a room's things come in the order of the actions), or "" for a list whose order the picture shows.
+export function sayOrderUnseen(schema, path) {
+  const field = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
+  return typeof field.order_unseen === "string" ? field.order_unseen : "";
+}
+
+// Give me the words a person knows the item at the path by: the text its list shows for it, or its own text, or "" for none.
+export function sayItemName(schema, data, path) {
+  const item = readFieldValue(data, path);
+  const shownText = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).shown_text;
+  const words = isRecord(item) ? readFieldValue(item, String(shownText ?? "").replace(/\[(\d+)\]/g, ".$1")) ?? item.label ?? item.name ?? item.text : item;
+  return typeof words === "string" ? words.trim() : "";
+}
+
+// Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links
+// grew by one, else "Moved Clay".
+export function sayDrop(schema, oldData, newData, path) {
+  for (const [key, list] of Object.entries(newData || {})) {
+    const link = Array.isArray(list) && list.length === (oldData?.[key]?.length ?? 0) + 1 ? list[list.length - 1] : null;
+    if (!link || link.from === undefined || link.to === undefined) {
+      continue;
+    }
+    const nameOf = (id) => {
+      const found = Object.entries(newData).flatMap(([listKey, items]) => (Array.isArray(items) ? items.map((item, place) => [item, `${listKey}.${place}`]) : []))
+        .find(([item]) => item?.id === id);
+      return (found && sayItemName(schema, newData, found[1])) || String(id);
+    };
+    return `Arrow from ${nameOf(link.from)} to ${nameOf(link.to)} added`;
+  }
+  return `Moved ${sayItemName(schema, oldData, path) || "it"}`;
 }
 
 // Give me the data with the list item at the path ("choices.1") moved to the place of the one at `targetPath`, as it is
@@ -369,6 +402,55 @@ export function moveFieldItem(data, path, targetPath, schema) {
     }
   }
   return moved;
+}
+
+// Does `value` hold everything `known` holds? A tool's page fills in defaults, so it may hold more.
+function holdsAll(value, known) {
+  if (known === null || typeof known !== "object") {
+    return value === known;
+  }
+  return value !== null && typeof value === "object" && Object.keys(known).every((key) => holdsAll(value[key], known[key]));
+}
+
+// Give me the path under `path` in `node` of the item with this id, or "" when there is none.
+function findIdPath(node, id, path) {
+  if (node === null || typeof node !== "object") {
+    return "";
+  }
+  if (node.id === id) {
+    return path;
+  }
+  for (const [key, child] of Object.entries(node)) {
+    const found = findIdPath(child, id, `${path}.${key}`);
+    if (found) {
+      return found;
+    }
+  }
+  return "";
+}
+
+// A thing was pulled on the picture and its page gave new data. Give me the path the thing at `path` has there: its new
+// place in its list or under another item, or the same path when it only changed its own values.
+export function findMovedField(oldData, newData, path) {
+  const thing = readFieldValue(oldData, path);
+  const partList = splitPath(path);
+  const from = partList.pop();
+  if (thing === undefined || typeof from !== "number") {
+    return path;
+  }
+  if (thing?.id !== undefined) {
+    const listName = String(partList[0]);
+    return findIdPath(newData[listName], thing.id, listName) || path;
+  }
+  const listPath = partList.join(".");
+  const oldList = readFieldValue(oldData, listPath);
+  const newList = readFieldValue(newData, listPath);
+  if (!Array.isArray(newList) || newList.length !== oldList.length || holdsAll(newList, oldList)) {
+    return path;
+  }
+  const others = oldList.filter((_, place) => place !== from);
+  const to = newList.findIndex((_, place) => holdsAll(newList, [...others.slice(0, place), thing, ...others.slice(place)]));
+  return to < 0 ? path : `${listPath}.${to}`;
 }
 
 // Give me the data with every number that is the place of one of this list's items (`index_of`: a quiz's right answer)

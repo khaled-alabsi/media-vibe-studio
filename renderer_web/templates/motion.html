@@ -315,7 +315,11 @@
     const wornList = [];
     const stickerList = [];
     const iconList = [];
-    // a thing dragged on the studio's live view gets the place of its middle, inside the frame
+    // a thing dragged on the studio's live view gets the place of its middle, inside the frame; one that a move has already taken
+    // elsewhere by the moment shown gets it as that move's end, which is where the person sees it stand
+    let shownTime = 0;
+    kit.onSeek((time) => { shownTime = time; });
+    const arrivalList = [];                     // each move and hop: {objectId, start, place: its place in `moves`, to}
     kit.setDragFilter(/^objects\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^objects\.(\d+)$/.exec(field);
@@ -326,6 +330,13 @@
       const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
       const size = kit.frame();
       const within = (value, high) => Math.round(Math.max(0, Math.min(high, value)));
+      const arrival = arrivalList.filter((candidate) => candidate.objectId === thing.id && candidate.start <= shownTime)
+        .sort((first, second) => first.start - second.start).pop();
+      if (arrival) {
+        const inside = (value, high) => Math.round(Math.max(40, Math.min(high - 40, value)));       // the range a move's end takes
+        return {[`moves.${arrival.place}.to`]: [inside(arrival.to[0] + move.dx / zoom, size.width),
+                                                inside(arrival.to[1] + move.dy / zoom, size.height)]};
+      }
       return {[`${field}.x`]: within(thing.x + move.dx / zoom, size.width), [`${field}.y`]: within(thing.y + move.dy / zoom, size.height)};
     });
     for (const item of data.objects) {
@@ -571,6 +582,7 @@
             throw new Error(`object ${objectId} would end at ${target}, outside the frame; keep x in 40..1880, y in 40..1040`);
           }
           const start = move.from || object.place;
+          arrivalList.push({objectId, start: at, place: data.moves.indexOf(move), to: target});
           if (move.from) {
             masterTimeline.set(element, {...toCorner(object, move.from), opacity: 1}, at);
           }

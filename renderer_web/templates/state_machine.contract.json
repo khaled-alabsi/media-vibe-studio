@@ -11,7 +11,7 @@
                     "enum_titles": {"right": "Left to right", "down": "Top to bottom"}},
       "states": {
         "title": "States",
-        "type": "array", "minItems": 2, "maxItems": 8, "shown_text": "label",
+        "type": "array", "minItems": 2, "maxItems": 8, "shown_text": "label", "joined_by": "transitions",
         "hint": "A state shows once an action under Actions on each animation names it",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "label"],

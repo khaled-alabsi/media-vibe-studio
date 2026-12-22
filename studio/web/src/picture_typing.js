@@ -1,36 +1,79 @@
 // Typing on the picture: which text box of the form holds the text under a double-click, where that text stands on the
 // picture, and how a typed value is put into the box, so the form's own rules, limits and Undo work as when it is typed there.
 
-import {findFieldAt, findFormBox, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
+import {findFieldAt, findFormBox, isNumberText, listBoxesOfText, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
 
 const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])";
 const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, the rest the room above and below it
 const LEAST_WIDTH_LETTERS = 8;           // a short word's box is still wide enough to type a longer one
 const LEAST_SCREEN_LETTER_PX = 16;
+const NOTE_TEXT_CHARS = 40;              // so much of a drawn text the line under the picture repeats
 
-// Which box is typed into: the box of the marked item under the point when it holds the words drawn there (two cells with the
-// same value are told apart by their marks), else the first box whose value is a text drawn there, else the marked item's box.
-export function chooseTypingBox(textBox, fieldBox, textList) {
-  const isCode = (box) => Boolean(box?.classList?.contains("json-input"));      // a part typed as JSON is no place for a word
-  if (isCode(textBox) || isCode(fieldBox)) {
-    return [textBox, fieldBox].find((box) => box && !isCode(box)) ?? null;
+// Does a drawn text write this value of a box: the number with its unit ("35%" for 35), or the words with more round them, or one
+// line of them? A box with nothing in it yet takes any words: the tool drew its own there.
+function isDrawnFrom(value, drawn) {
+  const held = normaliseText(value);
+  const seen = normaliseText(drawn).replace(/\s*(…|\.\.\.)$/, "");
+  if (held === "") {
+    return true;
   }
-  const drawn = textList.map(normaliseText);
-  if (fieldBox && typeof fieldBox.value === "string" && drawn.includes(normaliseText(fieldBox.value))) {
-    return fieldBox;
+  if (readTypedNumber(held) !== null) {
+    const number = readTypedNumber((/-?\d[\d.,]*/.exec(seen) || [""])[0].replace(/[.,]$/, ""));
+    return number !== null && Number(number) === Number(readTypedNumber(held));
   }
-  return textBox || fieldBox || null;
+  return !isNumberText(seen) && (held.includes(seen) || seen.includes(held));
 }
 
-// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, rect, fontSize}, or null where the point
-// names no text box of the form under `panel`.
+// Which box is typed into, as {box, note}: `fieldBox` is the box of the marked item under the point, `matchList` the boxes that hold
+// `matchText`, the text drawn there, `itemBoxList` all boxes of the marked item, `textList` the drawn texts, the innermost first.
+// The mark decides. Without it, only a text that one single box holds is typed into; a bare number of a page that marks its things
+// (`isMarkedPage`) is no box's number. With no box, `note` says why, so the person is never left with a guess in the wrong box.
+export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], isMarkedPage = false}) {
+  const isWritable = (box) => Boolean(box) && !box.classList?.contains("json-input");      // a part typed as JSON is no place for a word
+  const ownBox = isWritable(fieldBox) ? fieldBox : null;
+  const seen = textList[0] ?? "";
+  if (ownBox && (seen === "" || textList.some((text) => normaliseText(text) === normaliseText(ownBox.value)))) {
+    return {box: ownBox, note: ""};
+  }
+
+  // 1. The boxes that hold the drawn text: the marked item's own first, else the only one of the form
+  const usableList = matchList.filter(isWritable);
+  const itemList = usableList.filter((box) => itemBoxList.includes(box));
+  if (itemList.length === 1) {
+    return {box: itemList[0], note: ""};
+  }
+  const isLooseNumber = isMarkedPage && isNumberText(matchText);
+  if (usableList.length === 1 && !isLooseNumber) {
+    return {box: usableList[0], note: ""};
+  }
+
+  // 2. No box holds the text as it is drawn: the marked one, when the text is drawn from its value
+  if (ownBox && isDrawnFrom(ownBox.value, seen)) {
+    return {box: ownBox, note: ""};
+  }
+  if (seen === "") {
+    return {box: null, note: ""};
+  }
+  return {box: null, note: usableList.length > 1 && !isLooseNumber ? `${usableList.length} boxes of the form hold “${matchText}”. Type it in the one you mean.`
+                                                                    : `“${seen.slice(0, NOTE_TEXT_CHARS)}” cannot be typed here. Change it in the form.`};
+}
+
+// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, rect, fontSize}; {note} where a text stands that
+// no box of the form under `panel` can be named for, saying so; or null where nothing is written.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const textList = listTextsAt(pageDocument, x, y);
   const fieldPick = findFieldAt(pageDocument, x, y, scale);
-  const textBox = textList.length > 0 ? findFormBox(panel, {textList}) : null;
-  const fieldBox = fieldPick && fieldPick.textField ? findFormBox(panel, fieldPick) : null;
-  const box = chooseTypingBox(textBox, fieldBox, textList);
-  if (!box || !box.matches(TYPED_BOXES)) {
+  const {text: matchText, boxList: matchList} = listBoxesOfText(panel, textList);
+  const itemSlot = fieldPick ? panel.querySelector(`[data-field-path="${CSS.escape(fieldPick.field)}"]`) : null;
+  const {box, note} = chooseTypingBox({
+    fieldBox: fieldPick && fieldPick.textField ? findFormBox(panel, fieldPick) : null, matchText, matchList,
+    itemBoxList: itemSlot ? [...itemSlot.querySelectorAll("input, textarea")] : [], textList,
+    isMarkedPage: pageDocument.querySelector("[data-field]") !== null,
+  });
+  if (!box) {
+    return note ? {note} : null;
+  }
+  if (!box.matches(TYPED_BOXES)) {
     return null;
   }
   const wanted = normaliseText(box.value);

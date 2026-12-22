@@ -225,7 +225,9 @@
   // A page whose marked things may be dragged in the studio's live view gives the handler that turns a drag into data:
   // handler(field, {dx, dy, x, y}), the move and its end in the page's own pixels, returns the values to write keyed by
   // dotted path ({"tasks.2.start": 5}) or null when that thing does not move so. The page knows its own scale (days,
-  // degrees), the studio does not. A video never drags.
+  // degrees), the studio does not. A drag at a moment after the thing was moved changes that move, since that is the place
+  // the person sees; where the drag can only change the thing's start, `show_animation` beside the values names the
+  // animation (its `index`) the studio then goes to, where the start is seen. A video never drags.
   let dragHandler = null;
   function onDrag(handler) {
     dragHandler = typeof handler === "function" ? handler : null;
@@ -255,6 +257,13 @@
     }
 
     return animation;
+  }
+
+  // The place of a step in the scene's animations, as a drag writes to it: "animations.1.events.0" is the first step of the second.
+  function findEventPath(timeline, event) {
+    const place = timeline.events.filter((candidate) => candidate.animation === event.animation).indexOf(event);
+
+    return `animations.${event.animation - 1}.events.${place}`;
   }
 
   // When an event starts, in seconds: render_entry.py places every event inside its animation before the page loads (the
@@ -1176,6 +1185,7 @@
     findCrossings,
     formatNumber,
     findEventStart,
+    findEventPath,
     findEventSpan,
     loadScene,
     onSeek,

@@ -2,8 +2,10 @@
 // the flowchart's example gives its two ways out; every other arrow is bare.
 const BRANCHES = [{label: "yes", colour: "success"}, {label: "no", colour: "danger", dashed: true}];
 
-export function makeLink(links, source, targetId) {
-  const link = {from: source.id, to: targetId};
+// `linkSchema` is the schema of one link: a text it cannot be without (what causes a state's move) starts as "New", to be typed over.
+export function makeLink(links, source, targetId, linkSchema) {
+  const neededList = (linkSchema?.required || []).filter((key) => key !== "from" && key !== "to" && linkSchema.properties?.[key]?.type === "string");
+  const link = {from: source.id, to: targetId, ...Object.fromEntries(neededList.map((key) => [key, "New"]))};
   if (source.shape !== "decision") {
     return link;
   }

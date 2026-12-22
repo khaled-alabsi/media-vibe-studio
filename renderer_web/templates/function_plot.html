@@ -1183,13 +1183,7 @@
     }
     // each step's place in the scene's animations ("animations.1.events.0" is the first step of the second animation), the
     // path a tap or a drag on what the step drew names
-    const stepPathByEvent = new Map();
-    const stepCountByAnimation = new Map();
-    for (const event of timeline.events) {
-      const place = stepCountByAnimation.get(event.animation) || 0;
-      stepCountByAnimation.set(event.animation, place + 1);
-      stepPathByEvent.set(event, `animations.${event.animation - 1}.events.${place}`);
-    }
+    const stepPathByEvent = new Map(timeline.events.map((event) => [event, kit.findEventPath(timeline, event)]));
     const draggedPathByStep = new Map();       // a trace's or a tangent's step path -> the path of the x its point stands at
     const sortedEventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
     for (const event of sortedEventList) {

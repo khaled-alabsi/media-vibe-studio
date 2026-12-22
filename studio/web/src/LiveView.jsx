@@ -12,7 +12,8 @@ import {Icon} from "./icons.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
-import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, listTextsAt} from "./stage_text.js";
+import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
+import {findMarksOfPath, findShowingAnimation} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
         shiftPlace, snapShift, stepPlace, placeAtTap} from "./board_move.js";
@@ -128,7 +129,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
-                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null}) {
+                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null,
+                          showRequest = null, onShown = () => {}}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
@@ -242,6 +244,37 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       setPlayhead(findAnimationSecond(timing, animationIndex));
     }
   }, [animationIndex, pageKey, isPlaying]);
+
+  // 3b. A thing edited in the form or just added has to be on the picture: the page is asked whether it shows the thing at the
+  // animation on the screen, and the picture moves only when it does not. A thing just added, or one the page has not drawn yet, is
+  // looked for once the page drew the next build.
+  const showAskRef = useRef({count: 0, pageKey: ""});      // the last request seen, and the build the page showed then
+  useEffect(() => {
+    if (!showRequest || isPlaying || !kitRef.current || loadedKey !== pageKey) {
+      return;
+    }
+    const isFirstLook = showAskRef.current.count !== showRequest.count;
+    if (isFirstLook) {
+      showAskRef.current = {count: showRequest.count, pageKey};
+    }
+    const isSameBuild = showAskRef.current.pageKey === pageKey;
+    if (isSameBuild && (showRequest.isAdded || !isFirstLook)) {
+      return;
+    }
+    const pageDocument = frameRef.current.contentDocument;
+    const markList = findMarksOfPath([...pageDocument.querySelectorAll("[data-field]")], showRequest.field);
+    if (isSameBuild && markList.length === 0) {
+      return;
+    }
+    const secondList = scene.animations.map((_, place) => findAnimationSecond(timing, place));
+    findShowingAnimation({markList, secondList, animationIndex, seek: (second) => kitRef.current.seek(second), isShown: isElementShown})
+      .then((found) => {
+        onShown(showRequest);
+        if (found !== animationIndex) {
+          onAnimationIndex(found);
+        }
+      });
+  }, [showRequest, loadedKey, pageKey, isPlaying]);
 
   // 4. Play runs the scene with the animations' timing, from the start; at its end a play of all scenes goes on to the next.
   const play = () => {
@@ -372,6 +405,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     if (event.detail > 1) {          // the second click of a double-click: the first one opened the box already
       return;
     }
+    setTypeNote("");
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     if (!pageDocument) {
       onEditText([], null, false);
@@ -404,14 +438,18 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     // a page that marks its items (`data-field`: a flowchart's boxes) says which item of the data the tap landed on
-    onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage,
+    // a bare number such a page left unmarked (an axis' tick) belongs to no box, though a box may hold the same number
+    const isMarkedPage = !isPiecePage && pageDocument.querySelector("[data-field]") !== null;
+    const textList = listTextsAt(pageDocument, point.left, point.top).filter((text) => !isMarkedPage || !isNumberText(text));
+    onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage,
                isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale));
   };
 
   // 6b'. A double-click on a text of the drawing types there: the box over the picture writes into that text's box of the
   // details. The chalkboard has its own box under the board, and a phone types under the drawing.
   const [typing, setTyping] = useState(null);
-  useEffect(() => setTyping(null), [scene.id, scene.template]);
+  const [typeNote, setTypeNote] = useState("");      // why the double-clicked text opened no box, on the line under the picture
+  useEffect(() => { setTyping(null); setTypeNote(""); }, [scene.id, scene.template, animationIndex]);
   const onToolLayerDoubleClick = (event) => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     const panel = document.querySelector(".panel-details");
@@ -419,7 +457,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     const point = readFramePoint(event);
-    setTyping(findTypingTarget(panel, pageDocument, point.left, point.top, scale));
+    const target = findTypingTarget(panel, pageDocument, point.left, point.top, scale);
+    setTyping(target && target.box ? target : null);
+    setTypeNote(target?.note || "");
   };
 
   // 6c. The thing picked on the board is marked by a box round every piece of it the page has drawn (round all of them while none is drawn
@@ -622,6 +662,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     // a letter typed with an item picked goes into its words: the cursor moves to its box, which takes this key
     if (!picked && fieldPick && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.stopPropagation();          // the page's own letter keys wait
+      if (typeNote) {                   // the person means the text that has no box, never the picked thing's name
+        event.preventDefault();
+        return;
+      }
       fieldPick.onType();
       return;
     }
@@ -844,17 +888,25 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         const target = pageDocument && findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy);
         if (target) {
           onFieldReordered(drag.fieldPick, target.field);
+        } else {
+          onDroppedNowhere?.(drag.fieldPick, false);
         }
         return;
       }
-      const values = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
-      if (values && onFieldDragged) {
+      const answer = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
+      const {show_animation: shownAnimation, ...values} = answer || {};
+      if (answer && onFieldDragged) {
         onFieldDragged(drag.fieldPick, values);
-      } else if (!values && onFieldReordered && event.pointerType !== "touch") {
+        if (shownAnimation) {      // the drag changed the thing's start: the picture goes to where the start is seen
+          onSeek(sceneIndex, shownAnimation - 1);
+        }
+      } else if (!answer && onFieldReordered && event.pointerType !== "touch") {
         // a drag the page makes nothing of (a pie's legend line) moves the item to the place of the one it is let go on
         const target = pageDocument && findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy);
         if (target) {
           onFieldReordered(drag.fieldPick, target.field);
+        } else {
+          onDroppedNowhere?.(drag.fieldPick, Boolean(pageKit?.canDragField?.(drag.fieldPick.field)));
         }
       }
       return;
@@ -1122,7 +1174,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
           : (scene.template === "chalkboard" ? (isPhone ? "Tap a word, formula or sentence to change it." : "Tap a word, formula, arrow or sentence on the board to change it.")
                                               : (isPhone ? "Tap the drawing to change it."
-                                                         : "Click the drawing to pick a thing, double-click its words to type on them."))}
+                                                         : typeNote || "Click the drawing to pick a thing, double-click its words to type on them."))}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
           height while nothing is picked, so a pick never moves the board under the finger. */}

@@ -3,7 +3,8 @@
 // Run: node --test studio/tests/field_pick.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths} from "../web/src/field_pick.js";
+import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
+        sayOrderUnseen} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
@@ -27,6 +28,40 @@ test("removing the item at a path takes it out of its list; a path that is not a
   assert.equal(data.centre.children.length, 2);
   assert.equal(removeFieldItem(data, "centre"), null, "the centre is no list item");
   assert.equal(removeFieldItem(data, "nodes.9"), null, "an item the list does not hold");
+});
+
+// The defect: after a stage of a ring or a line of a terminal was pulled to another place, nothing was picked, or the thing that
+// took its old place was, so Delete took the wrong one. The fix finds the pulled thing's new place in the data the pull gave.
+test("a pulled thing is found again at its new place defect", () => {
+  const stages = {stages: [{label: "Sea"}, {label: "Clouds"}, {label: "Rain"}]};
+  const pulled = {stages: [{label: "Clouds", note: ""}, {label: "Rain", note: ""}, {label: "Sea", note: ""}]};   // a page fills in defaults
+  assert.equal(findMovedField(stages, pulled, "stages.0"), "stages.2");
+  const lines = {lines: ["ls", "ls", "pwd"]};
+  assert.equal(findMovedField(lines, {lines: ["ls", "pwd", "ls"]}, "lines.1"), "lines.2", "of two equal lines, the one pulled");
+  const hung = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables",
+                                                    children: [{id: "kale", label: "Kale"}, {id: "fruit", label: "Fruit"}]}]}};
+  assert.equal(findMovedField(data, hung, "centre.children.1"), "centre.children.0.children.1", "a branch hung under another");
+});
+
+// The defect: a state pulled onto another said "Order changed" while the picture stayed as it was, and a flow made by a drop said
+// "Moved Toilet". The fix draws the arrow between two states, and the note says what the drop did.
+test("a state pulled onto another gets an arrow to it, and the note names both defect", () => {
+  const schema = {properties: {states: {shown_text: "label", joined_by: "transitions"},
+                               transitions: {maxItems: 12, items: {required: ["from", "to", "event"], properties: {event: {type: "string"}}}}}};
+  const shelf = {states: [{id: "a", label: "On the shelf"}, {id: "b", label: "Lent"}], transitions: []};
+  const joined = joinFieldItems(shelf, "states.0", "states.1", schema);
+  assert.deepEqual(joined.transitions, [{from: "a", to: "b", event: "New"}], "a move that needs a cause starts with one to type over");
+  assert.equal(sayDrop(schema, shelf, joined, "states.0"), "Arrow from On the shelf to Lent added");
+  assert.equal(sayDrop(schema, shelf, {...shelf, states: [...shelf.states].reverse()}, "states.0"), "Moved On the shelf");
+  assert.equal(sayOrderUnseen({properties: {items: {order_unseen: "The actions decide"}}}, "items.1"), "The actions decide");
+  assert.equal(sayOrderUnseen(schema, "states.1"), "");
+});
+
+test("a pull that changes a thing's own values leaves it at its place", () => {
+  const tasks = {tasks: [{label: "Plan", start: 0}, {label: "Build", start: 2}]};
+  assert.equal(findMovedField(tasks, {tasks: [{label: "Plan", start: 1}, {label: "Build", start: 2}]}, "tasks.0"), "tasks.0");
+  assert.equal(findMovedField(data, {...data, nodes: [{id: "a", label: "Start", x: 4}, data.nodes[1]]}, "nodes.0"), "nodes.0");
+  assert.equal(findMovedField(data, data, "animations.1.events.0"), "animations.1.events.0", "a point of a step is no place in the data");
 });
 
 // A point a step of the animations names ("At x" of a function plot's trace) is marked "animations.1.events.0": it is read

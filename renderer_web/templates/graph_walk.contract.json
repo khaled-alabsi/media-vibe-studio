@@ -30,7 +30,7 @@
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
                     "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone",
                     "description": "the size of the words in the nodes, on the lines and in the waiting list; `large` for a phone, `small` for long node names"},
-      "nodes": {"title": "Nodes of the graph", "type": "array", "minItems": 2, "maxItems": 12, "shown_text": "label",
+      "nodes": {"title": "Nodes of the graph", "type": "array", "minItems": 2, "maxItems": 12, "shown_text": "label", "joined_by": "edges",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "label": {"title": "Text in the node", "type": "string", "minLength": 1, "maxLength": 12},
                                          "shape": {"title": "Shape of the node", "enum": ["pill", "box", "diamond", "slanted"], "default": "pill",

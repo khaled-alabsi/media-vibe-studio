@@ -1005,7 +1005,7 @@ function followAddedIds(entry, scene, oldData) {
       const isOneAfterAnother = (action) => action === "next";
       const spotList = animationList.flatMap((animation, animationPlace) => (animation.events || []).map((event, eventPlace) => ({event, animationPlace, eventPlace})))
         .filter(({event}) => {
-          const maxTargets = entry.actions?.[event.action]?.max_targets;
+          const maxTargets = findMostTargets(entry.actions?.[event.action]);
           return Array.isArray(event.targets) && !isLightOnly(event.action) && !isOneAfterAnother(event.action) && !addedList.some((id) => event.targets.map(String).includes(id))
             && !(typeof maxTargets === "number" && event.targets.length + addedList.length > maxTargets);
         });
@@ -1081,7 +1081,7 @@ function followJoinedItems(schema, oldData, data) {
     const id = list[place]?.id;
     const most = schema.properties[linkKey]?.maxItems ?? Infinity;
     if (place > 0 && id !== undefined && links.length < most && !links.some((link) => link.from === id || link.to === id)) {
-      joined = {...joined, [linkKey]: [...links, makeLink(links, list[place - 1], id)]};
+      joined = {...joined, [linkKey]: [...links, makeLink(links, list[place - 1], id, schema.properties[linkKey]?.items)]};
     }
   }
   return joined;
@@ -1291,9 +1291,15 @@ function countListAtMoment(rule, data, priorEvents) {
   return count;
 }
 
+// Give me the most targets an action takes: the contract's `max_targets`, or 1 for an action whose words say it takes one thing
+// ("one box id"), so a click on another thing changes over to it instead of naming two; undefined for no limit.
+function findMostTargets(action) {
+  return action?.max_targets ?? (/^one\b/.test(String(action?.targets || "").trim()) ? 1 : undefined);
+}
+
 // Give me what the page needs to know of an action's targets: what they need (`need`), the words shown under the typed box
 // (`hint`: the contract's own `targets` words, or its `target_hint` where those are written for the models), how many it takes
-// (`maxTargets`, from the contract's `max_targets`), whether `anything` is all it says (the page then reads no particular
+// (`maxTargets`, `findMostTargets`), whether `anything` is all it says (the page then reads no particular
 // target), whether at least one is needed (an action that takes ids, or numbers) and whether the order of the targets is the order
 // the page plays them in (`ordered_targets`: a packet's links), so the buttons show it.
 export function describeTargetRule(entry, actionName, data) {
@@ -1302,7 +1308,7 @@ export function describeTargetRule(entry, actionName, data) {
   const need = describeTargetNeed(words);
   const startId = findPathStartId(entry, actionName, data);
   return {need, ...(need === "optional" ? {noneMeaning: sayNoneMeaning(words)} : {}),
-          hint: typeof action.target_hint === "string" ? action.target_hint : words, maxTargets: action.max_targets,
+          hint: typeof action.target_hint === "string" ? action.target_hint : words, maxTargets: findMostTargets(action),
           isOrdered: action.ordered_targets === true, ...(action.min_targets === undefined ? {} : {minTargets: action.min_targets}),
           ...(startId === undefined ? {} : {startId}),
           isAnything: /^anything\b/.test(words),

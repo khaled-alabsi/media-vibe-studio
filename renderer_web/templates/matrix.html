@@ -194,7 +194,10 @@
       gsap.set(element, {opacity: 0});
       items.set(item.id, element);
     }
-    // an item dragged on the studio's live view gets its new place on the two axes, from 0 to 1
+    // an item dragged on the studio's live view gets its new place on the two axes, from 0 to 1; one that a `move` has already
+    // taken elsewhere by the moment shown gets it in that move, which is where the person sees it stand
+    let shownTime = 0;
+    kit.onSeek((time) => { shownTime = time; });
     kit.setDragFilter(/^items\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^items\.(\d+)$/.exec(field);
@@ -203,8 +206,16 @@
         return null;
       }
       const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
-      const share = (value) => Math.round(Math.max(0, Math.min(1, value)) * 100) / 100;
-      return {[`${field}.x`]: share(item.x + move.dx / (GRID_W * zoom)), [`${field}.y`]: share(item.y - move.dy / (GRID_H * zoom))};
+      const share = (value, low, high) => Math.round(Math.max(low, Math.min(high, value)) * 100) / 100;
+      const slide = timeline.events.filter((event) => event.action === "move" && (event.targets || [])[0] === item.id
+                                                      && kit.findEventStart(timeline, event) <= shownTime)
+        .sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second)).pop();
+      const [fromX, fromY] = slide ? slide.targets.slice(1).map(Number) : [item.x, item.y];
+      const x = fromX + move.dx / (GRID_W * zoom);
+      const y = fromY - move.dy / (GRID_H * zoom);
+      // a move's place keeps the range its two boxes take
+      return slide ? {[`${kit.findEventPath(timeline, slide)}.targets`]: [item.id, share(x, 0.05, 0.95), share(y, 0.08, 0.92)]}
+                   : {[`${field}.x`]: share(x, 0, 1), [`${field}.y`]: share(y, 0, 1)};
     });
     const positionFor = (element, x, y) => {
       const [px, py] = placeOf(x, y);

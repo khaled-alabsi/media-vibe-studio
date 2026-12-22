@@ -609,7 +609,7 @@ function Section({title, children, isOpen = true}) {
   );
 }
 
-function ToolSettings({scene, entry, frame, knownNames, lookColours, madePictures, animationIndex, onAnimationIndex, onChange, onPickTool}) {
+function ToolSettings({scene, entry, frame, knownNames, lookColours, madePictures, animationIndex, onAnimationIndex, onEditPlace, onChange, onPickTool}) {
   return (
     <>
       <Section title="Scene title">
@@ -634,11 +634,12 @@ function ToolSettings({scene, entry, frame, knownNames, lookColours, madePicture
         {isExampleContent(scene, entry, frame) && (
           <Text size="sm" c="dimmed" className="example-line">This is the tool's example: change it to your own.</Text>
         )}
-        {/* whatever is edited here is on the picture: the cursor in a content box moves the picture to the finished scene, since a
-            thing that comes in later is not drawn before that. The chalkboard moves the picture to what it adds by itself. */}
-        <div onFocus={() => {
-          if (entry.name !== "chalkboard" && animationIndex !== scene.animations.length - 1) {
-            onAnimationIndex(scene.animations.length - 1);
+        {/* whatever is edited here is on the picture: with the cursor in a box, the picture is asked to show the thing the box belongs
+            to, and moves only when it is not on it. The chalkboard moves the picture to what it adds by itself. */}
+        <div onFocus={(event) => {
+          const place = event.target.closest("[data-field-path]")?.getAttribute("data-field-path");
+          if (entry.name !== "chalkboard" && place) {
+            onEditPlace(place);
           }
         }}>
           <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
@@ -858,7 +859,7 @@ function SceneSettings({project, scene, entry, catalogue, findings, onChange, on
 }
 
 export function SceneDetails({project, scene, catalogue, findings, component, onComponent, animationIndex, onAnimationIndex,
-                              onChange, onProjectChange, onPickTool, onShowOnStage, onAddDrawing}) {
+                              onEditPlace, onChange, onProjectChange, onPickTool, onShowOnStage, onAddDrawing}) {
   const entry = catalogue.templates.find((item) => item.name === scene.template);
   if (!entry) {
     return <aside className="details"><Text c="red">The tool {scene.template} is not one of the studio's tools.</Text></aside>;
@@ -875,7 +876,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
                                 onProjectChange({...project, pictures: [...(project.pictures || []), {file: kept.file, prompt: kept.prompt}],
                                                  scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...(scene.pictures || []), kept.file]} : old))});
                                 return kept.file;
-                              }}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex}
+                              }}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex} onEditPlace={onEditPlace}
                               onChange={onChange} onPickTool={onPickTool} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,

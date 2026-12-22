@@ -60,6 +60,20 @@ after(async () => {
   }
 });
 
+// Wait for the quiz's second answer, Mercury, to have faded in, since a thing the person cannot see yet is not picked, and give its box.
+async function waitForMercury(page) {
+  await page.waitForFunction(() => {
+    const pageDocument = document.querySelector("iframe[title='Scene page']")?.contentDocument;
+    let node = pageDocument?.querySelector('[data-field="choices.1"]');
+    let opacity = node ? 1 : 0;
+    for (; node; node = node.parentElement) {
+      opacity *= Number(pageDocument.defaultView.getComputedStyle(node).opacity);
+    }
+    return opacity > 0.9;
+  }, undefined, {timeout: SEEN_LIMIT_MS});
+  return page.frameLocator("iframe[title='Scene page']").getByText("Mercury").boundingBox();
+}
+
 test("on a phone the box under the picture stops at the answer's limit defect", async () => {
   // Defect: it took any length, and the picture then stopped with "longer than 30 characters".
   const context = await browser.newContext({...devices["iPhone 13"]});
@@ -77,9 +91,7 @@ test("on a phone the box under the picture stops at the answer's limit defect", 
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
   await page.goto(`${serverUrl}/#/project/${made.folder}`);
   await page.reload();
-  const answer = page.frameLocator("iframe[title='Scene page']").getByText("Mercury");
-  await answer.waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
-  const spot = await answer.boundingBox();
+  const spot = await waitForMercury(page);
   await page.touchscreen.tap(spot.x + spot.width / 2, spot.y + spot.height / 2);
   const box = page.getByRole("textbox", {name: "Write the picked thing"});
   await box.waitFor({timeout: SEEN_LIMIT_MS});
@@ -208,9 +220,7 @@ test("a quiz is added from the Word cards as a quiz", async () => {
   assert.equal(await page.getByRole("textbox", {name: "The myth"}).count(), 0, "no box of another kind");
   assert.equal(await page.getByRole("textbox", {name: "Scene title"}).inputValue(), "Quiz");
   // a picked answer is outlined on the picture, and the pick ends once the work moves elsewhere in the form
-  const answer = page.frameLocator("iframe[title='Scene page']").getByText("Mercury");
-  await answer.waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
-  const spot = await answer.boundingBox();
+  const spot = await waitForMercury(page);
   await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
   await page.getByTestId("picked-outline").waitFor({timeout: SEEN_LIMIT_MS});
   await page.getByRole("textbox", {name: "The question"}).click();

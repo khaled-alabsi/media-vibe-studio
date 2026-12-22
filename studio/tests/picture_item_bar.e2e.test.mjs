@@ -59,7 +59,8 @@ after(async () => {
   }
 });
 
-test("a slice clicked on the picture is moved, added to and removed from the bar on the picture", async () => {
+// Open a new project whose one scene is the tool's example, with what a test does and reads in it.
+async function openToolScene(toolName) {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   await page.goto(serverUrl);
   await page.getByLabel("User name").fill("admin");
@@ -67,14 +68,13 @@ test("a slice clicked on the picture is moved, added to and removed from the bar
   await page.getByRole("button", {name: "Log in"}).click();
   await page.getByRole("button", {name: "Create project"}).waitFor();
   const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
-  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: "Item bar", kind: "long"}})).json();
+  const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: `Item bar ${toolName}`, kind: "long"}})).json();
   const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
-  project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === "pie"), "scene-1", "Pie")];
+  project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === toolName), "scene-1", "Item bar")];
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
   await page.goto(`${serverUrl}/#/project/${made.folder}`);
   await page.reload();
-  const readNames = async () => (await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json())
-    .scenes[0].data.slices.map((slice) => slice.label);
+  const readData = async () => (await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json()).scenes[0].data;
   // do `action` and give back once the save it causes has been answered
   const saveAfter = async (action) => {
     const saved = page.waitForResponse((response) => response.request().method() === "PUT" && response.url().endsWith(`/api/projects/${made.folder}`),
@@ -82,12 +82,19 @@ test("a slice clicked on the picture is moved, added to and removed from the bar
     await action();
     await saved;
   };
-  const clickText = async (text) => {
+  const findMiddle = async (text) => {
     const label = page.frameLocator("iframe[title='Scene page']").getByText(text, {exact: true}).first();
     await label.waitFor({timeout: SEEN_LIMIT_MS});
     const box = await label.boundingBox();
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    return [box.x + box.width / 2, box.y + box.height / 2];
   };
+  const clickText = async (text) => page.mouse.click(...await findMiddle(text));
+  return {page, readData, saveAfter, findMiddle, clickText};
+}
+
+test("a slice clicked on the picture is moved, added to and removed from the bar on the picture", async () => {
+  const {page, readData, saveAfter, clickText} = await openToolScene("pie");
+  const readNames = async () => (await readData()).slices.map((slice) => slice.label);
 
   await clickText("Social");
   const bar = page.getByRole("toolbar", {name: "Social picked"});
@@ -102,4 +109,25 @@ test("a slice clicked on the picture is moved, added to and removed from the bar
   await saveAfter(() => page.keyboard.type("Gym", {delay: 30}));
   await page.waitForTimeout(1500);
   assert.deepEqual(await readNames(), ["Search", "Direct", "Gym"], "typing named the new slice");
+});
+
+// The defect: a stage of a ring pulled to another place was no longer picked, so the next press on Delete or Remove did nothing
+// or took the stage that had moved aside. The fix keeps the pulled stage picked at its new place, where a tool's page moves it itself.
+test("a stage pulled to another place of the ring stays the picked one, and Remove takes it defect", async () => {
+  const {page, readData, saveAfter, findMiddle} = await openToolScene("cycle");
+  const names = (await readData()).stages.map((stage) => stage.name);
+  const from = await findMiddle(names[0]);
+  const to = await findMiddle(names[2]);
+  assert.equal(await page.getByRole("toolbar", {name: `${names[0]} picked`}).count(), 0, "nothing is picked before the pull");
+  await saveAfter(async () => {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, {steps: 5});
+    await page.mouse.move(...to, {steps: 5});
+    await page.mouse.up();
+  });
+  assert.equal((await readData()).stages[2].name, names[0]);
+  const bar = page.getByRole("toolbar", {name: `${names[0]} picked`});
+  await saveAfter(() => bar.getByRole("button", {name: `Remove ${names[0]}`}).click({timeout: SEEN_LIMIT_MS}));
+  assert.deepEqual((await readData()).stages.map((stage) => stage.name), names.slice(1));
 });

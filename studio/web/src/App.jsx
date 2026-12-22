@@ -35,6 +35,7 @@ import {ShareDialog} from "./ShareDialog.jsx";
 import {MusicVideoPage} from "./MusicVideoPage.jsx";
 import {StartScreen} from "./StartScreen.jsx";
 import {setThumbnailsAvailable} from "./thumbnail_client.js";
+import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
@@ -79,7 +80,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
   const [pickedField, setPickedField] = useState(null);             // on a phone, the item of another tool tapped on its drawing: {sceneId, field, textField}
-  const [typedNumber, setTypedNumber] = useState(null);             // what is typed under the picture into a picked number: {field, text}
+  const [showRequest, setShowRequest] = useState(null);             // the thing the picture is asked to show: {field, isAdded, count}
+  const showCountRef = useRef(0);
+  const [typedNumber, setTypedNumber] = useState(null);            // what is typed under the picture into a picked number: {field, text}
   const typedFieldRef = useRef("");                                 // the picked item whose words are being typed under the drawing: one Undo step
   const [placingKey, setPlacingKey] = useState("");                 // the thing just added, which a tap on an empty spot of the board puts there
   const [addedKey, setAddedKey] = useState("");                     // the thing the row under the board added last ("cell:word"): its box gets the cursor
@@ -365,6 +368,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPanels((old) => ({...old, isDetailsFolded: false}));
     setFocusRequest({...request, count: (focusRequest ? focusRequest.count : 0) + 1});
   };
+  // The picture is asked to show the thing at `field` of the tool's data. The boxes of a thing just added get the cursor before the page
+  // drew it: that keeps the request which waits for the drawing.
+  const requestShow = (field, isAdded = false) => setShowRequest((old) => (
+    !isAdded && old?.isAdded && (field === old.field || field.startsWith(`${old.field}.`)) ? old
+      : {field, isAdded, count: (showCountRef.current += 1)}));
   const editWords = (animation) => {
     chooseComponent("words");
     requestFocus({label: `What the voice says in animation ${animation + 1}`});
@@ -689,6 +697,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       ? model.changeSceneContent(sceneEntry, scene, fieldPicking.writeScenePaths(scene, dataValues).data) : scene;
     return fieldPicking.writeScenePaths(followed, stepValues);
   };
+  // the pulled thing stays the picked one, at its new place: a press on Delete takes it and not the one that moved aside
+  const keepPulledPicked = (pick, field) => {
+    setPickedField({field, textField: pick.textField ? field + pick.textField.slice(pick.field.length) : "", sceneId: scene.id});
+  };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
   // a picked number is named by its item's title (a bar chart's case)
@@ -734,6 +746,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     markUndo(`Added ${place} ${fieldName}`);
     changeScene(model.changeSceneContent(sceneEntry, scene, made.data));
     setPickedField({field: made.field, textField, sceneId: scene.id});
+    requestShow(made.field, true);
     // a desktop's cursor goes into the new thing's box with its word selected; a phone types under the picture
     requestFocus({field: made.field, textField, isRevealOnly: isPhoneLayout()});
   };
@@ -808,6 +821,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       <div className={isResizing ? "panels resizing" : "panels"} ref={panelsRef} style={panelStyle}
            data-scenes-hidden={isScenesHidden ? "true" : "false"} data-details-hidden={isDetailsHidden ? "true" : "false"}>
         <div className="panel panel-scenes" aria-hidden={isScenesHidden ? "true" : undefined}>
+          <PartBoundary name="The scene list" change={project}>
           <SceneList project={project} selectedIndex={selectedIndex} entryList={catalogue.templates}
                      onSelect={(index) => { select(index); setPhoneTab("view"); }}
                      onDuplicate={() => { markUndo("Scene copied"); applyListChange(model.duplicateScene(project, selectedIndex)); }}
@@ -815,6 +829,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                      onDelete={() => deleteSceneAt(selectedIndex)}
                      onMove={(direction) => { markUndo("Scene moved"); applyListChange(model.moveScene(project, selectedIndex, direction)); }}
                      onMoveTo={moveSceneTo} />
+          </PartBoundary>
           {isPhone && (      // the component bar, which adds a scene on a wide screen, is not on a phone
             <Button className="plan-button" variant="default" leftSection={<Icon name="scenes" />} onClick={() => setPickMode("add")}>Add scene</Button>
           )}
@@ -822,6 +837,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         </div>
         <div className="panel panel-view">
           {!isPhone && !isStageOnly && <ComponentBar {...barProps} onAdd={(added) => addComponent(added, null)} />}
+          <PartBoundary name="The picture" change={scene}>
           <LiveView key={scene.id} project={project} scene={scene} entry={catalogue.templates.find((item) => item.name === scene.template)} preview={preview}
                     isBuilding={buildingId === scene.id} animationIndex={Math.min(animationIndex, scene.animations.length - 1)}
                     onAnimationIndex={setAnimationIndex} component={component} onComponent={chooseComponent}
@@ -834,22 +850,36 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
                     fieldPick={!picked ? fieldPick : null}
+                    showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
                     onFieldMoved={(field) => setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old))}
                     onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place;
+                      const unseen = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field);
+                      if (unseen) {
+                        setNotice({label: `Nothing moved. ${unseen}`, isUndone: true});
+                        return;
+                      }
                       const joined = fieldPicking.joinFieldItems(scene.data, pick.field, targetField, sceneEntry.dataSchema);   // a box is joined to it
                       const data = joined ?? fieldPicking.moveFieldItem(scene.data, pick.field, targetField, sceneEntry.dataSchema);
                       if (data === scene.data) {
                         setNotice({label: "No arrow was added: it is there already, or the chart holds no more", isUndone: true});
                       } else if (data) {
-                        markUndo(joined ? "Arrow drawn" : "Order changed");
-                        setPickedField(null);
+                        markUndo(fieldPicking.sayDrop(sceneEntry.dataSchema, scene.data, data, pick.field));
+                        keepPulledPicked(pick, joined ? pick.field : targetField);
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
                       }
                     } : null}
                     onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
-                      const words = pick.textField ? fieldPicking.readScenePath(scene, pick.textField) : undefined;
-                      markUndo(`Moved ${typeof words === "string" && words !== "" ? words : "on the drawing"}`);
-                      changeScene(writePicked(fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data)));
+                      const changed = writePicked(fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data));
+                      markUndo(fieldPicking.sayDrop(sceneEntry.dataSchema, scene.data, changed.data, pick.field));
+                      keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
+                      changeScene(changed);
+                    } : null}
+                    onDroppedNowhere={sceneEntry ? (pick, isMovable) => {      // a pull that changed nothing says so
+                      const name = fieldPicking.sayItemName(sceneEntry.dataSchema, scene.data, pick.field) || "It";
+                      const unseen = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field);
+                      setNotice({label: unseen ? `Nothing moved. ${unseen}`
+                                               : isMovable ? `${name} stays where it was: it cannot stand there`
+                                                           : `${name} stays where it was: let it go on another one to take its place`, isUndone: true});
                     } : null}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab !== "scenes"}
                     pickSheet={isPhone && picked && boardAdd
@@ -870,6 +900,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       const placed = setItemPlace(scene.data, picked, at);
                       changeScene({...scene, data: rowMatePlaceDict ? keepRowMatesInPlace(placed, picked, rowMatePlaceDict) : placed});
                     }} />
+          </PartBoundary>
         </div>
         {/* a menu changed in a card (a diagram's kind, a word's row, its frame) is its own Undo step, named by the menu; so is
             what is typed into one box until the cursor leaves it, so an Undo after a typo takes back the typing, not the change before */}
@@ -887,15 +918,17 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                }
              }}
              onBlurCapture={() => { typedBoxRef.current = null; }}>
+          <PartBoundary name="The details" change={scene}>
           <PickedItemContext.Provider value={picked ? picked.key : ""}>
           <SceneDetails key={scene.id} project={project} scene={scene} catalogue={catalogue}
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}
-                        animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onChange={changeScene}
+                        animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onEditPlace={requestShow} onChange={changeScene}
                         onProjectChange={changeProject} onPickTool={() => setPickMode("change")}
                         onShowOnStage={showPictureOnStage} onAddDrawing={addDrawingScene} />
           </PickedItemContext.Provider>
+          </PartBoundary>
         </div>
         <PanelHandle side="scenes" label="Resize the scene list" panelsRef={panelsRef} isHidden={isScenesHidden}
                      onResize={(width) => setPanelWidth("scenes", width)} onFold={() => toggleFold("scenes")}

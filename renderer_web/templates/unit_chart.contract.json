@@ -49,6 +49,7 @@
                        "hint": "Above 1 things come, grow and leave faster; below 1 slower",
                        "description": "how fast the things in a room come in, grow, leave and are pushed out: 1 usual, 0.5 for a slow animation, 2 for a quick one; one event's own `seconds` wins"},
       "items": {"title": "Things in the room", "type": "array", "maxItems": 8, "shown_text": "label", "shown_for": {"icon": ["square"]}, "only_while_shown": true,
+                "order_unseen": "The things stand in the order the actions put them into the room",
                 "hint": "The things that fill the room, each drawn by its picture", "description": "things that take places of a room of `square`s (a `total` of 2 to 12): each is drawn by its picture over the places it holds; `put` brings one in, `grow` gives it more places, `take_out` lifts it out and frees its places",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "src"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"},

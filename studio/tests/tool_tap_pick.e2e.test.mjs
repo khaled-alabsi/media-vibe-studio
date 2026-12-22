@@ -83,8 +83,15 @@ async function openToolProject(page, name, toolName) {
 
 // Give me the point of the page (CSS pixels) at the middle of the first element the tool's page marked with `field`.
 async function findMarkedPoint(page, field) {
-  const view = page.frameLocator('iframe[title="Scene page"]:not(.loading)');
-  await view.locator(`[data-field="${field}"]`).first().waitFor({state: "visible", timeout: DRAWN_LIMIT_MS});
+  await page.waitForFunction((wanted) => {      // drawn, and faded in: a thing the person cannot see yet is not picked
+    const pageDocument = document.querySelector('iframe[title="Scene page"]:not(.loading)')?.contentDocument;
+    const marked = [...(pageDocument?.querySelectorAll(`[data-field="${wanted}"]`) || [])].find((candidate) => candidate.tagName === "DIV");
+    let opacity = marked ? 1 : 0;
+    for (let node = marked; node; node = node.parentElement) {
+      opacity *= Number(pageDocument.defaultView.getComputedStyle(node).opacity);
+    }
+    return opacity > 0.9;
+  }, field, {timeout: DRAWN_LIMIT_MS});
   const frame = page.locator('iframe[title="Scene page"]:not(.loading)');
   const frameBox = await frame.boundingBox();
   const inner = await frame.evaluate((element, wanted) => {
@@ -102,16 +109,13 @@ describe("a tap on a tool's drawing picks its item in the form", () => {
     // Fix: a click leaves the keyboard on the picture; Delete removes the picked box, a typed letter goes into its words.
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
     const scene = await openToolProject(page, "Tap a box", "flowchart");
-    const wanted = scene.data.nodes[2];
-    // played to its end, so every box is drawn
-    await page.keyboard.press("End");
-    const point = await findMarkedPoint(page, "nodes.2");
+    const point = await findMarkedPoint(page, "nodes.1");      // a box the first animation shows
     const details = page.locator(".panel-details");
     assert.equal(await details.locator(".list-item.is-picked-item").count(), 0, "no item is tinted before the tap");
     await page.mouse.click(point.x, point.y);
     const tinted = details.locator(".list-item.is-picked-item");
     await tinted.waitFor({timeout: SEEN_LIMIT_MS});
-    assert.equal(await tinted.getAttribute("data-field-path"), "nodes.2", "the tapped box's item is the one tinted");
+    assert.equal(await tinted.getAttribute("data-field-path"), "nodes.1", "the tapped box's item is the one tinted");
     const focusedLabel = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
     assert.match(await focusedLabel(), /^The drawing/, "the keyboard stays on the picture");
     await page.screenshot({path: path.join(SHOT_DIR, "flowchart-box-picked.png")});
@@ -121,7 +125,7 @@ describe("a tap on a tool's drawing picks its item in the form", () => {
     await page.locator(".picture-item-bar").waitFor({timeout: SEEN_LIMIT_MS});
     await page.keyboard.type("Pay");
     assert.equal(await page.evaluate(() => document.activeElement.value), "Pay", "typing replaced the box's words");
-    const renamed = await findMarkedPoint(page, "nodes.2");
+    const renamed = await findMarkedPoint(page, "nodes.1");
     await page.mouse.click(renamed.x, renamed.y);
     await page.keyboard.press("Delete");
     await page.waitForFunction((words) => ![...document.querySelectorAll(".panel-details input, .panel-details textarea")]
@@ -135,9 +139,8 @@ describe("a tap on a tool's drawing picks its item in the form", () => {
     const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
     const page = await context.newPage();
     const scene = await openToolProject(page, "Tap on a phone", "flowchart");
-    const wanted = scene.data.nodes[2];
-    await page.keyboard.press("End");
-    const point = await findMarkedPoint(page, "nodes.2");
+    const wanted = scene.data.nodes[1];
+    const point = await findMarkedPoint(page, "nodes.1");
     await page.touchscreen.tap(point.x, point.y);
     const strip = page.getByRole("group", {name: `${wanted.label} picked`});
     await strip.waitFor({timeout: SEEN_LIMIT_MS});
@@ -178,7 +181,7 @@ describe("a tap on a tool's drawing picks its item in the form", () => {
     // animation was clicked. Fix: at the end of play the picture rests on the finished last animation.
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
     await openToolProject(page, "Play a chart", "flowchart");
-    await findMarkedPoint(page, "nodes.2");
+    await findMarkedPoint(page, "nodes.0");
     await page.getByRole("button", {name: "Play", exact: true}).click();
     await page.getByRole("button", {name: "Stop", exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
     await page.getByRole("button", {name: "Play", exact: true}).waitFor({timeout: DRAWN_LIMIT_MS});

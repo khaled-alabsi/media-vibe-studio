@@ -30,9 +30,11 @@ test("a tap on a shown bubble picks it, though a hidden bubble lies on top of it
   assert.equal(findFieldAt(pageDocument, 10, 10).field, "lines.0");
 });
 
-test("a hidden thing still answers when nothing shown is there", () => {
+test("a hidden thing is not picked, though nothing shown is there defect", () => {
+  // Defect: a click on an empty spot picked a key that had flown away, and typing there wrote over its name.
+  // Fix: only what the person sees at that moment answers a tap.
   const {pageDocument} = buildPage([{field: "lines.1", opacity: 0}]);
-  assert.equal(findFieldAt(pageDocument, 10, 10).field, "lines.1");
+  assert.equal(findFieldAt(pageDocument, 10, 10), null);
 });
 
 test("a parent's fading counts, and display none hides", () => {

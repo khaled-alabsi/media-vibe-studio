@@ -1,34 +1,95 @@
+// Which box of the form a double-click on the picture types into, and when it opens none and says why.
+// Run: node --test studio/tests/picture_typing_box.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {chooseTypingBox} from "../web/src/picture_typing.js";
+import {isNumberText, listBoxesOfText} from "../web/src/stage_text.js";
 
 test("two cells with the same value: the box of the marked cell under the point is typed into, not the first box with that text defect", () => {
   const firstCell = {value: "8"};
   const markedCell = {value: "8"};
-  assert.equal(chooseTypingBox(firstCell, markedCell, ["8"]), markedCell);
+  assert.equal(chooseTypingBox({fieldBox: markedCell, matchText: "8", matchList: [firstCell, markedCell], textList: ["8"], isMarkedPage: true}).box, markedCell);
 });
 
-test("without a mark the first box holding a drawn text is typed into", () => {
+test("without a mark the one box holding a drawn text is typed into", () => {
   const box = {value: "Hello"};
-  assert.equal(chooseTypingBox(box, null, ["hello"]), box);
+  assert.equal(chooseTypingBox({matchText: "hello", matchList: [box], textList: ["hello"]}).box, box);
+});
+
+test("a text several boxes hold opens none of them, and the line under the picture says so defect", () => {
+  // Defect: with two equal numbers in a matrix, the one typed on the picture went into the first box of that value, the wrong one.
+  // Fix: without a mark, only a text that one single box holds is typed into.
+  const found = chooseTypingBox({matchText: "1.25", matchList: [{value: "1.25"}, {value: "1.25"}], textList: ["1.25"]});
+  assert.equal(found.box, null);
+  assert.equal(found.note, "2 boxes of the form hold “1.25”. Type it in the one you mean.");
+});
+
+test("of several boxes with the drawn text, the one inside the marked thing is typed into", () => {
+  const speed = {value: "1"};
+  const chip = {value: "1"};
+  const name = {value: "Lives"};
+  const found = chooseTypingBox({fieldBox: name, matchText: "1", matchList: [speed, chip], itemBoxList: [name, chip], textList: ["1"], isMarkedPage: true});
+  assert.equal(found.box, chip);
+});
+
+test("a number the page did not mark, such as an axis' tick, changes no box that holds the same number defect", () => {
+  // Defect: 5 typed on the axis' 4 of a schedule moved the line of today, which stood at 4.
+  // Fix: on a page that marks its things, a bare number with no mark belongs to no box.
+  const today = {value: "4"};
+  const found = chooseTypingBox({matchText: "4", matchList: [today], textList: ["4"], isMarkedPage: true});
+  assert.equal(found.box, null);
+  assert.equal(found.note, "“4” cannot be typed here. Change it in the form.");
+});
+
+test("a text drawn beside a thing's name does not open the name defect", () => {
+  // Defect: 17 typed on an atom's "11 protons" replaced its name. Fix: the marked box opens only for a text drawn from its value.
+  const name = {value: "Chlorine"};
+  assert.equal(chooseTypingBox({fieldBox: name, textList: ["11 protons", "Chlorine 11 protons"], isMarkedPage: true}).box, null);
+  assert.equal(chooseTypingBox({fieldBox: name, textList: ["Chlorine 11 protons"], isMarkedPage: true}).box, name, "a click on the card itself opens its name");
+});
+
+test("a marked number is typed where it stands with its unit, and a name where it is drawn on several lines", () => {
+  const open = (value, drawn) => chooseTypingBox({fieldBox: {value}, textList: [drawn], isMarkedPage: true}).box !== null;
+  assert.ok(open("1200", "1,200 EUR"));
+  assert.ok(open("5", "+5"));
+  assert.ok(open("11.7", "11.7 GB"));
+  assert.ok(!open("3", "13 laps"), "another number that holds the digit");
+  assert.ok(open("Vapour rises", "Vapour"));
+  assert.ok(open("A very long name of a thing", "A very long na…"));
+  assert.ok(!open("Level 1", "1"), "a bare number is no part of a name");
+  assert.ok(open("", "Name"), "an empty box takes the place of the tool's own words");
 });
 
 test("a marked box whose words are not the ones drawn there gives way to the box of the drawn text", () => {
   const drawnBox = {value: "Title"};
   const otherBox = {value: "Other"};
-  assert.equal(chooseTypingBox(drawnBox, otherBox, ["Title"]), drawnBox);
+  assert.equal(chooseTypingBox({fieldBox: otherBox, matchText: "Title", matchList: [drawnBox], textList: ["Title"], isMarkedPage: true}).box, drawnBox);
 });
 
 test("a box that holds a part as JSON is never typed into defect", () => {
   // Defect: a double-click on a place's words of a screen recording opened the place's JSON box and typing wrote over its code.
   const json = {value: '{"id": "a"}', classList: {contains: (name) => name === "json-input"}};
-  assert.equal(chooseTypingBox(null, json, ["words"]), null);
+  assert.equal(chooseTypingBox({fieldBox: json, textList: ["words"]}).box, null);
   const plain = {value: "words"};
-  assert.equal(chooseTypingBox(plain, json, ["words"]), plain);
+  assert.equal(chooseTypingBox({fieldBox: json, matchText: "words", matchList: [plain], textList: ["words"]}).box, plain);
 });
 
-test("no drawn text: the marked item's box, and null when there is none", () => {
+test("no drawn text: the marked item's box, and nothing to say when there is none", () => {
   const markedBox = {value: "x"};
-  assert.equal(chooseTypingBox(null, markedBox, []), markedBox);
-  assert.equal(chooseTypingBox(null, null, []), null);
+  assert.equal(chooseTypingBox({fieldBox: markedBox}).box, markedBox);
+  assert.deepEqual(chooseTypingBox({}), {box: null, note: ""});
+});
+
+test("the boxes of the longest drawn text are listed, without those a person cannot type in", () => {
+  const wordBox = {value: "Sea"};
+  const menuBox = {value: "Sea", readOnly: true};
+  const letterBox = {value: "S"};
+  const root = {querySelectorAll: () => [letterBox, wordBox, menuBox]};
+  assert.deepEqual(listBoxesOfText(root, ["S", "sea"]), {text: "sea", boxList: [wordBox]});
+  assert.deepEqual(listBoxesOfText(root, ["none"]).boxList, []);
+});
+
+test("a bare number is told from words that hold one", () => {
+  assert.deepEqual(["4", "+5", "35%", "1,200", "-2.5"].map(isNumberText), [true, true, true, true, true]);
+  assert.deepEqual(["4 h", "Level 1", "", "."].map(isNumberText), [false, false, false, false]);
 });

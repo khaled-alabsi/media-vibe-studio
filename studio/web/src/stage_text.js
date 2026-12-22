@@ -19,11 +19,11 @@ export function readOwnText(element) {
 }
 
 // Give me the texts of what lies under the point (`x`, `y`) of a tool's page, in the page's own pixels, from the innermost thing to the
-// page's body: each thing's whole text, once. `pageDocument` is the document of the page's frame.
+// page's body: each thing's whole text, once. A thing that is hidden at this moment gives none. `pageDocument` is the document of the page's frame.
 export function listTextsAt(pageDocument, x, y) {
   const textList = [];
   for (const element of pageDocument.elementsFromPoint(x, y)) {
-    if (["HTML", "BODY"].includes(element.tagName)) {
+    if (["HTML", "BODY"].includes(element.tagName) || !isShown(element)) {
       continue;
     }
     for (const text of [(element.textContent || "").replace(/\s+/g, " ").trim(), readOwnText(element)]) {
@@ -39,17 +39,14 @@ export function listTextsAt(pageDocument, x, y) {
 // "nodes.2.label"}), or null when the page marked nothing in reach. The topmost marked thing under the tap wins; with none under
 // it, the marked line or thing nearest the tap within a finger's reach (a curve is a few pixels wide), measured in screen pixels
 // at `scale` screen pixels per page pixel.
-// A thing the page has not shown yet, or hid again, answers a tap only when nothing shown is under or near it: a bubble
-// still to come stands where the bubble on screen is, and the tap meant the one the person sees.
+// A thing the page has not shown yet, or hid again, answers no tap: the person cannot see it, so the tap meant something else.
 export function findFieldAt(pageDocument, x, y, scale = 1) {
   const fieldOf = (marked) => ({field: marked.getAttribute("data-field"), textField: marked.getAttribute("data-field-text") || ""});
-  let hiddenHit = null;
   for (const element of pageDocument.elementsFromPoint(x, y)) {
     const marked = element.closest("[data-field]");
     if (marked && isShown(marked)) {
       return fieldOf(marked);
     }
-    hiddenHit = hiddenHit || marked;
   }
   const studioWindow = typeof window === "undefined" ? null : window;
   const isTouch = Boolean(studioWindow && studioWindow.matchMedia("(pointer: coarse)").matches);
@@ -66,7 +63,25 @@ export function findFieldAt(pageDocument, x, y, scale = 1) {
       nearest = {marked, distance};
     }
   }
-  return nearest ? fieldOf(nearest.marked) : hiddenHit ? fieldOf(hiddenHit) : null;
+  return nearest ? fieldOf(nearest.marked) : null;
+}
+
+// Give me the boxes under `root` a person can type in whose value is the longest of the drawn texts that any box holds (a letter of
+// an animated word is a text too, and a whole word says more): {text, boxList}, the list empty when no box holds one.
+export function listBoxesOfText(root, textList) {
+  const boxList = [...root.querySelectorAll(BOX_SELECTOR)].filter((box) => !box.readOnly && !box.disabled);
+  for (const text of [...textList].sort((first, second) => second.length - first.length)) {
+    const foundList = boxList.filter((box) => normaliseText(box.value) === normaliseText(text));
+    if (foundList.length > 0) {
+      return {text, boxList: foundList};
+    }
+  }
+  return {text: "", boxList: []};
+}
+
+// Is the text a bare number ("4", "+5", "35%")? On a page that marks its things, a number with no mark (an axis' tick) belongs to no box.
+export function isNumberText(text) {
+  return /^[+-]?[\d.,\s]*\d[\d.,\s]*%?$/.test(String(text).trim());
 }
 
 const SHOWN_OPACITY = 0.05;                 // a thing faded below this, with its parents' fading counted, is not seen
@@ -223,8 +238,8 @@ export function findMatrixRowOfPiece(pageDocument, piece, x, y) {
 }
 
 // Give me the box of the form under `root` that a request names: `request.label` is a box's name ("What the voice says in animation 2"); `request.textList`
-// are texts drawn on the stage, and the box is the one whose value is the longest of them (a letter of an animated word is a text too,
-// and a whole word says more). Give null when no box fits.
+// are texts drawn on the stage, and the box is the one that holds the longest of them. Give null when no box fits, and when several hold
+// that text: the first of them would be a guess.
 export function findFormBox(root, request) {
   if (request.label) {
     return root.querySelector(`[aria-label="${CSS.escape(request.label)}"]`);
@@ -239,15 +254,8 @@ export function findFormBox(root, request) {
     const card = root.querySelector(`[data-board-item="${CSS.escape(request.item)}"]`);
     return card ? card.querySelector("[data-pick-focus]") || card.querySelector(BOX_SELECTOR) || card.querySelector("select, button") : null;
   }
-  const boxList = [...root.querySelectorAll(BOX_SELECTOR)];
-  const wantedList = [...(request.textList || [])].sort((first, second) => second.length - first.length);
-  for (const wanted of wantedList) {
-    const box = boxList.find((candidate) => normaliseText(candidate.value) === normaliseText(wanted));
-    if (box) {
-      return box;
-    }
-  }
-  return null;
+  const {boxList} = listBoxesOfText(root, request.textList || []);
+  return boxList.length === 1 ? boxList[0] : null;
 }
 
 // Tint the item of the form a tap on the live view picked ("nodes.2"), and only that one; an empty field tints none.

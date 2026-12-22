@@ -1,4 +1,4 @@
-// While a person edits the content, the picture shows the finished scene, so the thing being edited is on it.
+// While a person edits the content, the thing being edited is on the picture, and the picture moves only when it is not.
 // Run: node --test --test-timeout=900000 studio/tests/stage_shows_edited.e2e.test.mjs
 // Set MVS_KEEP_BUILT_PAGE=1 to run on the page as it was last built (to see the test fail on older code).
 import {after, before, test} from "node:test";
@@ -59,7 +59,9 @@ after(async () => {
   }
 });
 
-test("the picture moves to the finished scene when the cursor goes into a content box", async () => {
+test("the picture stays when the edited thing is on it, and goes to the first animation that shows it when it is not (defect)", async () => {
+  // Defect: the cursor in any content box moved the picture to the last animation, so the next click met another picture.
+  // Fix: the page is asked whether it shows the thing the box belongs to, and the picture moves only when it does not.
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   await page.goto(serverUrl);
   await page.getByLabel("User name").fill("admin");
@@ -69,16 +71,25 @@ test("the picture moves to the finished scene when the cursor goes into a conten
   const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
   const made = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: "Stage shows", kind: "long"}})).json();
   const project = await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json();
-  const scene = model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === "matrix"), "scene-1", "Matrix");
+  const scene = model.buildSceneFromTemplate(catalogue.templates.find((entry) => entry.name === "versus"), "scene-1", "Versus");   // names from animation 1 on, results from 2, the winner in 3
   project.scenes = [scene];
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
   await page.goto(`${serverUrl}/#/project/${made.folder}`);
   await page.reload();
   const count = scene.animations.length;
-  assert.ok(count > 1, "the example holds more than one animation");
+  assert.equal(count, 3, "the example holds an animation after the one that brings the results");
   await page.getByText(`Animation 1 of ${count}`).first().waitFor({timeout: SEEN_LIMIT_MS});
+  await page.locator('[data-page-state="drawn"]').waitFor({timeout: SEEN_LIMIT_MS});
+  const boxOf = (place) => page.locator(`.panel-details [data-field-path="${place}"] input`).first();
 
-  await page.locator(".panel-details .list-item input").first().click();
+  // the result is not on the picture yet: the first animation that shows it, never the last one
+  await boxOf("sides.0.result").click();
+  await page.getByText(`Animation 2 of ${count}`).first().waitFor({timeout: SEEN_LIMIT_MS});
 
-  await page.getByText(`Animation ${count} of ${count}`).first().waitFor({timeout: SEEN_LIMIT_MS});
+  // the name is on the picture in every animation: typing it leaves the picture where it is, also once the new build is drawn
+  await page.getByRole("button", {name: "Scene 1, animation 1"}).first().click();
+  await page.getByText(`Animation 1 of ${count}`).first().waitFor({timeout: SEEN_LIMIT_MS});
+  await boxOf("sides.0.name").fill("Bread");
+  await page.frameLocator(".frame iframe").last().getByText("Bread", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await page.getByText(`Animation 1 of ${count}`).count() > 0, true, "the picture stays at animation 1");
 });
