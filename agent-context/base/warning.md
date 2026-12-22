@@ -213,7 +213,17 @@ when it is relevant to your work. The constitution's opening says what this file
   Aral Sea Short: a 4.2 s clip shown for 11 s, and a recording reaching second 6.87 of 6.6), and a closing `place_dive`
   whose last picture is enlarged past 2 times because its line lasts 12 s (an Arabic Armero Short: 123 characters; about 80
   or fewer keep the scene near 9 s). Before the build, set each clip's `speed` or `clip_end` from the new scene length (the
-  planning pace is 2.2 words a second), and keep a dive's closing line short.
+  planning pace is 2.2 words a second), and keep a dive's closing line short. The same remakes cost more faults found only
+  at the drawing or after the voice: a long video's full Arabic translation (112 lines, 10,817 letters) would have lasted
+  about 19 minutes against the style's 15, since Arabic speaks about 10.2 letters (vowel marks left out) a second at speed
+  1.1, so count the letters of the lines before the voice and shorten them first; a sentence left out takes its events with
+  it, so a `cut` of a clip whose `show` was in the left-out sentence is refused at the drawing (the contract check now finds
+  it before the voice), and every kept sentence must carry the `show` its later `cut` needs; a `place_dive` scene whose
+  second sentence runs past about 9 s is refused `PICTURE_HELD`, since the steps between its atoll pictures do not count as a
+  change, so start its zoom to the region late (in the second sentence) or keep the scene under 15 s; the English lines'
+  moods (`serious`) were kept and refused at the voice phase (the tool now sets every line plain); and a Short's remake
+  came out 174.7 s, too long for the end logo (it refuses 179 s), so leave out a sentence that carries no needed fact
+  before the build, never after.
 - A dive from space onto a place in open sea can pass through a dark screen of empty water with one pin. It came back
   in a later draft after the drawn map was taken out of the fall, and a sheet of frames 2 seconds apart hid it. Run
   `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it
