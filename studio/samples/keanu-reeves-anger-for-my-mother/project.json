@@ -1,0 +1,1118 @@
+{
+ "name": "Keanu Reeves: the anger for my mother (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "keanu-reeves-uneasy-lullaby-piano",
+ "thread": "His mother let him become an actor, a part he acted showed him an anger for her that he had not known, and he thanked her all the same.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from not knowing, to seeing an anger",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-fantastic-fest-portrait.jpg",
+    "face": {
+     "x": 0.3268,
+     "y": 0.1204,
+     "w": 0.3531,
+     "h": 0.3616
+    },
+    "words": "... all the anger that was inside me for my mother. I mean, it surprised me, just what was there, and I hadn't seen that before."
+   },
+   "animations": [
+    {
+     "words": "\"... all the anger that was inside me for my mother. I mean, it surprised me, just what was there, and I hadn't seen that before.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and what brought it up",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, and that a part on a stage had brought the anger up.",
+   "turn": "from a film star, to a child with his mother",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "star",
+      "src": "resource:2019-e3-xbox-1.jpg",
+      "year": 2000,
+      "caption": "Rolling Stone magazine"
+     },
+     {
+      "id": "asked",
+      "src": "resource:2009-berlin-portrait.jpg",
+      "year": 2000
+     },
+     {
+      "id": "stage",
+      "src": "resource:2024-sdcc-12.jpg",
+      "year": 1995
+     },
+     {
+      "id": "before",
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "year": 1995
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves, the Matrix star, said these words to Rolling Stone magazine in two thousand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I mean, it surprised me"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "star"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "The magazine's writer brought up Keanu's father, but Keanu spoke of his mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Rolling Stone magazine"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "asked"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "A part he had played on a stage had brought up that anger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Keanu spoke of his mother"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Before that part came his years with his mother, and a question he asked her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "A part he had played"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "before"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-years-with-her",
+   "title": "The years with her",
+   "titleIsDefault": true,
+   "context": "The video goes back to his years with his mother; now the three cities where she raised him and his sister.",
+   "turn": "from a family, to a boy who keeps moving",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "him",
+      "kind": "photo",
+      "src": "resource:2019-sao-paulo-left-handed-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "sydney",
+      "kind": "photo",
+      "src": "resource:1967-sydney-opera-house-construction-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "newyork",
+      "kind": "photo",
+      "src": "resource:1970-new-york-broadway-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "toronto",
+      "kind": "photo",
+      "src": "resource:1973-toronto-yonge-street-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "city1",
+      "text": "Sydney",
+      "place": "bottom"
+     },
+     {
+      "id": "city2",
+      "text": "New York",
+      "place": "bottom"
+     },
+     {
+      "id": "city3",
+      "text": "Toronto",
+      "place": "top"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His father left the family when Keanu was three.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his years with his mother"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "him"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His mother, Patricia, took him and his sister to Sydney, then to New York.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "His father left the family"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sydney"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "text",
+       "targets": [
+        "city1"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "show",
+       "targets": [
+        "newyork"
+       ],
+       "at": 0.86
+      },
+      {
+       "action": "text",
+       "targets": [
+        "city2"
+       ],
+       "at": 0.88
+      }
+     ]
+    },
+    {
+     "words": "From New York they moved to Toronto, where she worked as a costume designer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "New York"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "toronto"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "text",
+       "targets": [
+        "city3"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-his-question",
+   "title": "His question",
+   "titleIsDefault": true,
+   "context": "His mother brought him to Toronto; now what he asked her at fifteen, and what became of it.",
+   "turn": "from asking, to being free",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1904-abbey-death-of-mercutio.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1986-press-photo-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "play",
+      "x": 0.05,
+      "y": 0.44,
+      "w": 0.75,
+      "h": 0.5
+     },
+     {
+      "id": "young",
+      "x": 0.08,
+      "y": 0.18,
+      "w": 0.5,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "speed",
+      "x": 0.05,
+      "y": 0.2,
+      "w": 0.75,
+      "h": 0.6,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At fifteen, her son acted in a play, Romeo and Juliet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she worked as a costume designer"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "play"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "He asked his mother if it was OK to be an actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "acted in a play"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "young"
+       ],
+       "at": 0.5,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "She left the choice to him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked his mother"
+     },
+     "events": []
+    },
+    {
+     "words": "He became an actor, and in nineteen ninety-four he starred in the action film Speed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "left the choice to him"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "speed"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-hamlet",
+   "title": "The part",
+   "titleIsDefault": true,
+   "context": "He became a film star; now the part on a stage in Winnipeg that brought up the anger of the opening.",
+   "turn": "from acting a son's anger, to finding his own",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "theatre",
+      "kind": "photo",
+      "src": "resource:2011-manitoba-theatre-centre-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "prince",
+      "kind": "photo",
+      "src": "resource:1849-delacroix-hamlet-and-his-mother-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "queen",
+        "x": 0.32,
+        "y": 0.22,
+        "w": 0.5,
+        "h": 0.42
+       }
+      ]
+     },
+     {
+      "id": "angry",
+      "kind": "photo",
+      "src": "resource:1834-delacroix-hamlet-and-the-queen-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "faces",
+        "x": 0.27,
+        "y": 0.28,
+        "w": 0.48,
+        "h": 0.34
+       }
+      ]
+     },
+     {
+      "id": "door",
+      "kind": "photo",
+      "src": "resource:2011-manitoba-theatre-centre-door-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "plays",
+      "kind": "photo",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-closer.mp4",
+      "clip_start": 0.55,
+      "clip_end": 2.6,
+      "speed": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "where",
+      "text": "Winnipeg, January 1995",
+      "place": "bottom"
+     },
+     {
+      "id": "who",
+      "text": "Hamlet and his mother",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But that winter, he left Hollywood to play Hamlet in a theatre in Winnipeg, Canada.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the action film Speed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "where"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Hamlet is a prince whose father is dead, and whose mother has married again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "play Hamlet"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prince"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "who"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Her new husband is the man who murdered Hamlet's father.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "married again"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "queen"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Hamlet is angry, and he tells his mother so to her face.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "murdered Hamlet's father"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "angry"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "faces"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "For a month, night after night, Keanu played that prince on the stage.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hamlet is angry"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "door"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "plays"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "And the play brought up an anger in Keanu for his own mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "played that prince"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-thanks",
+   "title": "His thanks",
+   "titleIsDefault": true,
+   "context": "The play brought up an anger for his mother; now, ten years later, what he says to her in front of a crowd.",
+   "turn": "from an anger, to a thanks",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "crowd",
+      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
+      "year": 2005
+     },
+     {
+      "id": "star",
+      "src": "resource:2005-walk-of-fame-star-tall.jpg",
+      "year": 2005,
+      "caption": "Hollywood Walk of Fame"
+     },
+     {
+      "id": "tells",
+      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "year": 2005
+     },
+     {
+      "id": "thanks",
+      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "year": 2005
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But ten years after the play, he spoke of her in front of a crowd.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "an anger in Keanu for his own mother"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Hollywood gave him a star on its Walk of Fame, and she was there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in front of a crowd"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "star"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "He told the crowd what he had asked her at fifteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she was there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tells"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"... she said, 'Whatever you want.' So thanks, Mom.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what he had asked her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "thanks"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-oscars",
+   "title": "The red carpet",
+   "titleIsDefault": true,
+   "context": "He thanked her before a crowd; now, fifteen years later, he brings her to the Oscars.",
+   "turn": "from a thanks, to a son beside his mother",
+   "template": "brush_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:2025-tiff-01.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2025-tiff-02.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "In two thousand twenty, he brought her to the Oscars.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "thanks, Mom"
+     },
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They walked the red carpet arm in arm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he brought her to the Oscars"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "Mother and son walked arm in arm; now how the anger and the thanks belong to the same mother, and why he said the words.",
+   "turn": "from two feelings that do not fit, to one son who has both",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1834-delacroix-hamlet-and-the-queen-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "eyes",
+      "x": 0.06,
+      "y": 0.26,
+      "w": 0.88,
+      "h": 0.5,
+      "person": true
+     },
+     {
+      "id": "hamlet",
+      "x": 0.3,
+      "y": 0.27,
+      "w": 0.42,
+      "h": 0.32
+     },
+     {
+      "id": "looks",
+      "x": 0.22,
+      "y": 0.1,
+      "w": 0.46,
+      "h": 0.36,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The mother he thanked is the same one his anger had been for.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "arm in arm"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "eyes"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Until he played Hamlet, he had not seen that anger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his anger"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hamlet"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words that opened this video.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he had not seen that anger"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-fantastic-fest-portrait.jpg",
+    "face": {
+     "x": 0.3268,
+     "y": 0.1204,
+     "w": 0.3531,
+     "h": 0.3616
+    },
+    "words": "... all the anger that was inside me for my mother. I mean, it surprised me, just what was there, and I hadn't seen that before.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "A part on a stage showed him a feeling he had not seen; a last new photo of him, a pause, then one question about the viewer's own.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2019-sao-paulo-portrait.jpg",
+    "cutout": {
+     "src": "resource:2019-sao-paulo-portrait-cutout.png"
+    },
+    "face": {
+     "x": 0.3883,
+     "y": 0.1512,
+     "w": 0.306,
+     "h": 0.3106
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which feeling did you carry for years before you saw it?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2024-lana-primavera-tall.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+  },
+  {
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+  },
+  {
+   "file": "2009-berlin-portrait.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "2024-sdcc-12.jpg",
+   "credit": "Keanu Reeves at San Diego Comic-Con 2024, Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_12.jpg"
+  },
+  {
+   "file": "2009-tiff-bucajack-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-left-handed-tall.jpg",
+   "credit": "Keanu Reeves is left-handed, April 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_is_left-handed_--_April_2019_(cropped_image).jpg"
+  },
+  {
+   "file": "1967-sydney-opera-house-construction-tall.jpg",
+   "credit": "The Sydney Opera House under construction, 1967 (cut), LindsayAH, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_construction_1967.jpg"
+  },
+  {
+   "file": "1970-new-york-broadway-tall.jpg",
+   "credit": "Broadway and 12th Street, New York, 1970 (cut), Phillip Capper, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Broadway_and_12th._St.,_New_York,_1970_(141212431).jpg"
+  },
+  {
+   "file": "1973-toronto-yonge-street-tall.jpg",
+   "credit": "Yonge Street at Yorkville Avenue, Toronto, about 1973 (cut), Harvey Naylor, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Yonge_Street_at_Yorkville_Avenue.jpg"
+  },
+  {
+   "file": "1904-abbey-death-of-mercutio.jpg",
+   "credit": "The Death of Mercutio, Edwin Austin Abbey, public domain, https://commons.wikimedia.org/wiki/File:Edwin_Austin_Abbey,_The_Death_of_Mercutio_-_Act_III,_Scene_I,_Romeo_and_Juliet.jpg"
+  },
+  {
+   "file": "1986-press-photo-tall.jpg",
+   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+  },
+  {
+   "file": "2016-festival-of-speed-tall.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+  },
+  {
+   "file": "2011-manitoba-theatre-centre-tall.jpg",
+   "credit": "Manitoba Theatre Centre, Winnipeg, 2011 (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408538681).jpg"
+  },
+  {
+   "file": "2011-manitoba-theatre-centre-door-tall.jpg",
+   "credit": "Manitoba Theatre Centre, Winnipeg, 2011 (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408538681).jpg"
+  },
+  {
+   "file": "1849-delacroix-hamlet-and-his-mother-tall.jpg",
+   "credit": "Hamlet and His Mother, Eugène Delacroix, 1849 (cut), The Metropolitan Museum of Art, public domain, https://commons.wikimedia.org/wiki/File:Hamlet_and_His_Mother_MET_DT2001_(cropped).jpg"
+  },
+  {
+   "file": "1834-delacroix-hamlet-and-the-queen-tall.jpg",
+   "credit": "Hamlet and the Queen, Eugène Delacroix, 1834 (cut), The Metropolitan Museum of Art, public domain, https://commons.wikimedia.org/wiki/File:Hamlet_and_the_Queen_MET_DP852088.jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-closer.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "2009-tiff-josh-jensen-tall.jpg",
+   "credit": "Keanu Reeves in Toronto 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+  },
+  {
+   "file": "2005-walk-of-fame-star-tall.jpg",
+   "credit": "Keanu Reeves's star on the Hollywood Walk of Fame, 2005 (cut out), Michael Labowicz, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_Star.jpg"
+  },
+  {
+   "file": "2013-tiff-man-of-tai-chi-04.jpg",
+   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2025-tiff-01.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+  },
+  {
+   "file": "2025-tiff-02.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-bw-tall.jpg",
+   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-portrait.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-portrait-cutout.png",
+   "credit": "Keanu Reeves 2019 (cut out), Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+  }
+ ]
+}
