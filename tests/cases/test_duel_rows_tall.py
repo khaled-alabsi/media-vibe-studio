@@ -21,6 +21,20 @@ READ_SCRIPT = """
 """
 
 
+def test_two_rows_use_the_height_of_a_tall_video_defect():
+    # Defect: a tall duel of two rows ended at the middle of the screen, thin bars above an empty lower half.
+    # Fix: few rows get more room each, thicker bars and larger words, and each name stays close above its bars.
+    script = READ_SCRIPT.replace("return {", """return {
+          lowest: Math.round(Math.max(...boxes(".dr-bar").map((box) => box.bottom))),
+          gap: Math.round(boxes(".dr-bar")[0].top - boxes(".dr-label")[0].bottom), """)
+    found = probe([make_case("duel_rows", DATA, SHOWN, script, time=8.5, resolution=TALL)])[0]
+    if found is None:
+        return
+    harness.check("the last row stands well below the middle of the screen", found["lowest"] >= 1150, str(found))
+    harness.check("a name stands close above its own bars", 0 <= found["gap"] <= 60, str(found))
+    harness.check("no name, bar or number lies on another or past the screen", found["covered"] == 0 and found["outside"] == 0, str(found))
+
+
 def test_fourteen_rows_in_a_tall_video_stay_readable_defect():
     # Defect: with the most rows a duel takes, the names and numbers were 20 px letters on a 1080 px wide screen.
     data = {"left": {"name": "Tea"}, "right": {"name": "Coffee"},

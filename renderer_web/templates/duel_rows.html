@@ -80,8 +80,12 @@
       });
     }
     const top = isStacked ? area.top + 170 : isPlain ? 225 : 190;
-    const pitch = isStacked ? Math.min(220, (area.bottom - top) / count) : Math.min(110, (H - top - (isPlain ? 110 : 140)) / count);
-    const labelSize = Math.min(44, pitch * (isStacked ? 0.4 : 0.6));     // stacked, many rows still read on a phone
+    const pitch = isStacked ? Math.min(420, (area.bottom - top) / count) : Math.min(110, (H - top - (isPlain ? 110 : 140)) / count);
+    // stacked, many rows still read on a phone, and few rows take larger words as they get more room
+    const labelSize = isStacked ? Math.min(44 + Math.max(0, pitch - 220) * 0.06, pitch * 0.4) : Math.min(44, pitch * 0.6);
+    const barH = isStacked ? Math.min(140, pitch * 0.42) : Math.min(70, pitch * 0.62);
+    // stacked, how far a row's name and its bars stand above and below the row's middle: close together, however much room the row has
+    const nameToBar = Math.min(pitch * 0.5, barH / 2 + labelSize * 0.6 + 24);
     // one scale for the rows of one unit: "40 mg" beside "4" cups would draw the cups as slivers. A row's unit is what
     // its side words say besides the numbers ("mg", "of"); rows without side words share a scale among themselves.
     const unitOf = (row) => `${row.left_text || ""} ${row.right_text || ""}`.replace(/[\d.,\s]+/g, " ").trim().toLowerCase();
@@ -143,7 +147,7 @@
     const splitRows = () => {
       const labels = data.rows.map((row, index) => {
         const label = make("dr-label", "div", row.label);
-        label.style.top = `${top + pitch * index + pitch * (isStacked ? 0.24 : 0.5)}px`;
+        label.style.top = `${top + pitch * index + (isStacked ? pitch * 0.49 - nameToBar / 2 : pitch * 0.5)}px`;
         label.style.fontSize = `${labelSize}px`;
         if (isStacked) { Object.assign(label.style, {lineHeight: "1.15", padding: "0 26px"}); }     // the pill stays clear of its numbers
         // centred through the animation library: a centring written in CSS was read as pixels for some widths and written over
@@ -156,7 +160,7 @@
       // stacked, the bars start at the middle line, under the name, and leave room for the number at the side
       const room = isStacked ? W / 2 - 238 : W / 2 - (Math.max(...labels.map((label) => label.offsetWidth)) / 2 + 14) - 250;
       return data.rows.map((row, index) => {
-      const y = top + pitch * index + pitch * (isStacked ? 0.74 : 0.5);
+      const y = top + pitch * index + (isStacked ? pitch * 0.49 + nameToBar / 2 : pitch * 0.5);
       const label = labels[index];
       const nameHalf = isStacked ? 0 : label.offsetWidth / 2;          // what the row's name takes beside the middle line
       const parts = [];
@@ -164,7 +168,6 @@
         const value = row[`${side}_value`];
         const text = row[`${side}_text`];
         const state = row[`${side}_state`];
-        const barH = Math.min(70, pitch * (isStacked ? 0.42 : 0.62));
         if (value !== undefined) {
           const start = isStacked ? 8 : nameHalf + 14;
           const bar = make("dr-bar");
@@ -184,7 +187,7 @@
           [bar, words].forEach((element) => markRow(element, index, text ? `${side}_text` : `${side}_value`));
           parts.push({bar, words, side});
         } else if (state) {
-          const size = Math.min(60, pitch * (isStacked ? 0.4 : 0.8));
+          const size = isStacked ? Math.min(120, barH) : Math.min(60, pitch * 0.8);
           const tile = make("dr-tile");
           tile.style.width = `${size * 2.2}px`; tile.style.height = `${size}px`; tile.style.top = `${y - size / 2}px`;
           tile.style.left = `${W / 2 + sign * (nameHalf + 30) + (sign < 0 ? -size * 2.2 : 0)}px`;
