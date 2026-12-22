@@ -294,7 +294,7 @@
 
     // the small words (a block's note, the words on a disk bar, the legends) never drop under the least a phone can read, whatever
     // the cells' size; the title stays a step above its note
-    const minSmallWordPx = MIN_SMALL_WORD_PX[isArcade ? "arcade" : "plain"][isTall ? "tall" : "wide"];
+    let minSmallWordPx = MIN_SMALL_WORD_PX[isArcade ? "arcade" : "plain"][isTall ? "tall" : "wide"];
     const smallWordPx = (px) => Math.max(px, minSmallWordPx);
     const sizesFor = (headScale) => ({title: Math.max(Math.round(wordSizes.title * headScale), minSmallWordPx + 2),
                                       note: smallWordPx(Math.round(wordSizes.note * headScale)),
@@ -683,17 +683,27 @@
 
       return {layout: found, result: placeCallouts(found), gapPx, bottomPx, sidePx};
     };
-    let chosen = planWith(MIN_BLOCK_GAP_PX, 0, 0);
-    if (chosen.result.isFallbackUsed && !chosen.layout.plan.isForced) {
+    const choosePlan = () => {
+      const plain = planWith(MIN_BLOCK_GAP_PX, 0, 0);
+      if (!plain.result.isFallbackUsed || plain.layout.plan.isForced) {
+        return plain;
+      }
       // a label found no free place: plan again with room kept for it, either between the blocks and under the stack or in a column
       // beside it; the plan that places every label in free room at the larger cells wins, else the first plan that keeps the stack
       // whole; with none, the stack keeps its own room and the labels lie over it
-      const {needsGapPx, needsBottomPx, needsSidePx} = chosen.result;
+      const {needsGapPx, needsBottomPx, needsSidePx} = plain.result;
       const triedList = [planWith(Math.max(MIN_BLOCK_GAP_PX, needsGapPx), needsBottomPx, 0), planWith(MIN_BLOCK_GAP_PX, 0, needsSidePx)]
         .filter((tried) => !tried.layout.plan.isForced);
       const freeList = triedList.filter((tried) => !tried.result.isFallbackUsed);
       const byCell = (first, second) => second.layout.plan.cellWidth - first.layout.plan.cellWidth;
-      chosen = freeList.length > 0 ? [...freeList].sort(byCell)[0] : triedList.length > 0 ? triedList[0] : chosen;
+
+      return freeList.length > 0 ? [...freeList].sort(byCell)[0] : triedList.length > 0 ? triedList[0] : plain;
+    };
+    let chosen = choosePlan();
+    if (isTall && (chosen.result.isFallbackUsed || chosen.layout.plan.isForced)) {
+      // a full tall stack: its small words get smaller before a label covers them or the stack runs out of its area
+      minSmallWordPx = 0;
+      chosen = choosePlan();
     }
     // laid out again, so that the page's measures and every label's place are the chosen plan's
     let layout = chosen.layout;
