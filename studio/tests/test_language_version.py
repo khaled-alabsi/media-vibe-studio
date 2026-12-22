@@ -42,6 +42,20 @@ def test_the_new_language_voice_lines_texts_and_name_are_set_and_the_silent_anim
     assert made["scenes"][1]["data"] == {"name": "بحيرة نيوس", "country": "الكاميرون", "city": {"name": "ياوندي"}}
 
 
+def test_subtitle_lines_are_set_on_the_spoken_animations_while_the_spoken_words_stay():
+    made = _build(subtitle_dict={"s01-hook": ["ليلة واحدة", "ثم البحيرة"], "s08-closing": ["منذ تلك الليلة"]})
+
+    assert [animation["words"] for animation in made["scenes"][0]["animations"]] == ["ليلة واحدة.", "ثم البحيرة."]
+    assert [animation.get("subtitle") for animation in made["scenes"][0]["animations"]] == ["ليلة واحدة", "ثم البحيرة"]
+    assert [animation.get("subtitle") for animation in made["scenes"][1]["animations"]] == [None, "منذ تلك الليلة"]
+    assert "subtitle" not in _build()["scenes"][0]["animations"][0], "with no subtitle lines the words are the subtitles"
+
+
+def test_subtitle_lines_with_another_number_than_the_lines_are_refused_by_name():
+    with pytest.raises(ValueError, match="scene s01-hook has 2 spoken animations and 1 subtitle lines"):
+        _build(subtitle_dict={"s01-hook": ["ليلة واحدة"], "s08-closing": ["منذ تلك الليلة"]})
+
+
 def test_the_content_it_was_made_from_is_not_changed():
     _build()
 

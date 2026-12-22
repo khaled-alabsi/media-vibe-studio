@@ -34,10 +34,13 @@ def build_language_content(content: dict,
                            voice: str,
                            line_dict: dict[str, list[str]],
                            text_dict: dict[str, str],
-                           name: str) -> dict:
+                           name: str,
+                           subtitle_dict: dict[str, list[str]] | None = None) -> dict:
     """Give me `content` as a project in `language`: the narrator `voice`, each spoken animation's words replaced in order by
     the lines of its scene (`line_dict`, by the scene's id), every on-screen text that is a key of `text_dict` replaced by its
-    value, and the project's `name`. A scene whose number of spoken animations is not the number of its lines is refused by name."""
+    value, and the project's `name`. With `subtitle_dict` (the same shape as `line_dict`) each spoken animation also shows its
+    own subtitle line while the voice speaks its words. A scene whose number of spoken animations is not the number of its
+    lines, or of its subtitle lines, is refused by name."""
 
     unknown_scene_list = sorted(set(line_dict) - {scene["id"] for scene in content["scenes"]})
     if unknown_scene_list:
@@ -55,6 +58,13 @@ def build_language_content(content: dict,
                              f"{len(line_list)} lines were given")
         for animation, line in zip(spoken_animation_list, line_list):
             animation["words"] = line
+        if subtitle_dict is not None:
+            subtitle_list = subtitle_dict.get(scene["id"], [])
+            if len(spoken_animation_list) != len(subtitle_list):
+                raise ValueError(f"scene {scene['id']} has {len(spoken_animation_list)} spoken animations and "
+                                 f"{len(subtitle_list)} subtitle lines were given")
+            for animation, subtitle in zip(spoken_animation_list, subtitle_list):
+                animation["subtitle"] = subtitle
         _translate_texts(node=scene.get("data", {}), text_dict=text_dict)
 
     return made
