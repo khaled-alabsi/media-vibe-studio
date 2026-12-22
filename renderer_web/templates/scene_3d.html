@@ -468,9 +468,11 @@
       .sort((first, second) => first.start - second.start);
     shotList[0].start = Math.min(shotList[0].start, 0);       // the first shot holds from the scene's start
 
+    let pulled = null;                                        // {thing, x, z}: the thing pulled in the studio and where it is drawn meanwhile
     function placeThings(time) {
       for (const thing of Object.values(thingDict)) {
-        const where = findPathPlace(thing.pathList, [thing.item.x, thing.item.z], thing.item.facing ?? 0, time);
+        const place = findPathPlace(thing.pathList, [thing.item.x, thing.item.z], thing.item.facing ?? 0, time);
+        const where = pulled?.thing === thing ? {...place, x: pulled.x, z: pulled.z} : place;
         thing.where = where;
         const growShare = thing.shownAt === -Infinity ? 1 : smoothStep((time - thing.shownAt) / thing.growSeconds);
         thing.isShown = growShare > 0.001;
@@ -566,7 +568,7 @@
     function placeNames() {
       for (const thing of Object.values(thingDict)) {
         if (!thing.label) {
-          thing.nameAt = new THREE.Vector3(thing.where.x, 0, thing.where.z);      // a thing with no name is pulled by its feet
+          thing.nameAt = pulled ? thing.nameAt : new THREE.Vector3(thing.where.x, 0, thing.where.z);      // a thing with no name is pulled by its feet
           continue;
         }
         const top = thing.isPerson ? thing.head.getWorldPosition(new THREE.Vector3())
@@ -574,7 +576,7 @@
         if (thing.isPerson) {
           top.y += thing.labelLift;
         }
-        thing.nameAt = top.clone();                      // where the name floats, for a drag to start from
+        thing.nameAt = pulled ? thing.nameAt : top.clone();      // where the name floats, for a drag to start from: never where the drag draws it
         const onScreen = top.project(camera);
         thing.label.style.left = `${(onScreen.x + 1) / 2 * WIDTH}px`;
         thing.label.style.top = `${(1 - onScreen.y) / 2 * HEIGHT}px`;
@@ -615,18 +617,32 @@
         return null;
       }
       return walk ? {[`moves.${walk.place}.to`]: next} : {[`${field}.x`]: next[0], [`${field}.z`]: next[1]};
+    }, (field, values) => {
+      const [listKey, index] = field.split(".");
+      const place = values && (Object.values(values).find(Array.isArray) ?? [values[`${field}.x`], values[`${field}.z`]]);
+      pulled = values ? {thing: thingDict[data[listKey][Number(index)].id], x: place[0], z: place[1]} : null;
+      drawScene();
+
+      return values !== null;
     });
 
-    // 7. Every frame is set from the time alone: places, poses, camera, picture, names.
-    kit.onSeek((time) => {
-      shownTime = time;
-      placeThings(time);
-      poseThings(time);
-      placeCamera(time);
+    // 7. Every frame is set from the time alone: places, poses, camera, picture, names. While a thing is pulled the camera keeps
+    // its place, since a shot that follows the thing would carry the floor away under the pointer.
+    function drawScene() {
+      placeThings(shownTime);
+      poseThings(shownTime);
+      if (!pulled) {
+        placeCamera(shownTime);
+      }
       scene.updateMatrixWorld(true);
       renderer.render(scene, camera);
       placeNames();
       markDrawing();
+    }
+    kit.onSeek((time) => {
+      shownTime = time;
+      pulled = null;
+      drawScene();
     });
     masterTimeline.set({}, {}, sceneEnd);                     // the timeline spans the scene, so every seek lands in it
   });

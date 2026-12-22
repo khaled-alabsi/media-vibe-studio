@@ -15,6 +15,34 @@ DRAG_SCRIPT = """
 """
 
 
+PULL_SCRIPT = """
+  const left = () => document.querySelector('.name-label[data-field="people.0"]').getBoundingClientRect().left;
+  const move = {dx: 150, dy: 0};
+  const start = left();
+  const values = window.D2V.readDrag("people.0", move);
+  const isDrawn = window.D2V.drawDrag("people.0", values);
+  const pulled = left();
+  const again = window.D2V.readDrag("people.0", move);
+  window.D2V.drawDrag("people.0", null);
+  return {values, isDrawn, again, shift: pulled - start, back: left() - start};
+"""
+
+
+def test_a_person_stands_at_the_new_place_while_pulled_defect():
+    # Defect: only the name followed the mouse, and the person jumped to the new place after the let-go.
+    # Fix: the page draws the person there while the pull goes on, from the camera it had, and back where the pull changes nothing.
+    example = json.loads(CONTRACT.read_text(encoding="utf-8"))["example"]
+    events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
+              for event in example["events"] if event["animation"] <= 3]
+    [found] = probe([make_case("scene_3d", example["data"], events, PULL_SCRIPT, time=0.1)])
+    if found is None:
+        return
+    harness.check("the page draws the pull itself", found["isDrawn"] is True, str(found))
+    harness.check("the person goes along with the pointer", abs(found["shift"] - 150) < 15, str(found))
+    harness.check("what is drawn does not change what the pull gives", found["again"] == found["values"], str(found))
+    harness.check("the person stands where they stood once the pull changes nothing", abs(found["back"]) < 1, str(found))
+
+
 def test_a_person_dragged_by_the_name_gets_a_new_place_defect():
     # Defect: a person's or thing's place was typed in metres. Fix: dragging the name on the picture writes it.
     example = json.loads(CONTRACT.read_text(encoding="utf-8"))["example"]
