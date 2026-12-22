@@ -23,7 +23,7 @@ import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
-import {readTypedNumber} from "./picture_typing.js";
+import {holdsUnit, readTypedNumber} from "./picture_typing.js";
 import {PLACE_TOOLS, followRules} from "./tool_rules.js";
 import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
@@ -746,9 +746,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          if (isNumberPicked) {
            setTypedNumber({field: fieldItem.textField, text});
          }
-         const typed = isNumberPicked ? readTypedNumber(text) : text;
          // words in a number's place go to the box the tool has for them (a time: "5 h 30 min"), else the number stays
          const wordsPath = isNumberPicked ? fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) : "";
+         const isSetByWords = wordsPath !== "" && fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).sets_number !== undefined && holdsUnit(text);
+         const typed = isNumberPicked ? readTypedNumber(text) : text;
          if (typed === null && (wordsPath === "" || text.trim() === "")) {
            return;
          }
@@ -757,7 +758,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            markUndo(`${isNumberPicked ? "Number" : "Words"} of ${fieldName} changed`);
          }
          const wordsLimit = wordsPath ? fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).maxLength : undefined;
-         const written = isNumberPicked ? {...(typed === null ? {} : {[fieldItem.textField]: Number(typed)}),
+         const written = isSetByWords ? fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, wordsPath, text.slice(0, wordsLimit))      // "4 pounds" on a duel's bar: kept whole
+           : isNumberPicked ? {...(typed === null ? {} : {[fieldItem.textField]: Number(typed)}),
                                            ...(wordsPath ? {[wordsPath]: typed === null ? text.slice(0, wordsLimit) : undefined} : {})}
            : fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, typed);
          changeScene(writePicked(written));

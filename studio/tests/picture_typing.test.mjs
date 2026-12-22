@@ -21,6 +21,17 @@ test("words typed in a number's place go to the box the tool has for them, and a
   assert.deepEqual(typeOver("7", {words: ""}).writeList, [["number", "7"]]);
 });
 
+test("a number typed with its unit keeps the unit where the words beside it set the number defect", () => {
+  // Defect: "4 pounds" typed on a duel's bar became "4" without a word. Fix: it goes to the bar's words, which set its number.
+  const writeList = [];
+  const write = (text) => writeTyped({box: {type: "number", value: "3"}, wordsBox: {value: "", maxLength: 14}, isNumberSetByWords: true}, text,
+                                     {write: (to, value) => writeList.push([to.type ?? "words", value]), later: (run) => run()});
+  assert.equal(write("4 pounds"), "");
+  assert.equal(write("£3"), "");
+  assert.equal(write("7"), "");
+  assert.deepEqual(writeList, [["words", "4 pounds"], ["words", "£3"], ["number", "7"]]);
+});
+
 test("words a tool has no box for leave the number, and the line under the picture says so defect", () => {
   // Defect: the typed words vanished on Enter and nothing said why. Fix: the line names them and the number that stays.
   assert.deepEqual(typeOver("fast"), {note: "“fast” is no number. It stays 3.5.", writeList: []});

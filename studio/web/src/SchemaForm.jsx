@@ -746,7 +746,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     // an item's hidden name stands behind a closed "More" when the item has words of its own to show first
     const slot = (
       <div className="field-slot" key={key} data-field-path={joinFieldPath(objectPath, key)}
-           data-words-path={typeof child.words_into === "string" ? joinFieldPath(objectPath, child.words_into) : undefined}>
+           data-words-path={typeof child.words_into === "string" ? joinFieldPath(objectPath, child.words_into) : undefined}
+           data-words-set-it={schema.properties?.[child.words_into]?.sets_number === key ? "" : undefined}>
         <FieldPathContext.Provider value={joinFieldPath(objectPath, key)}>{shown}</FieldPathContext.Provider>
       </div>
     );

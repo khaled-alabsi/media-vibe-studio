@@ -102,7 +102,7 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   }
   const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, isNumber: box.type === "number", scale});
   const middle = found ? {left: found.left + found.width / 2, top: found.top + found.height / 2} : {left: x, top: y};
-  return {box, wordsBox, rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
+  return {box, wordsBox, isNumberSetByWords: wordsBox !== null && box.closest("[data-words-path]").hasAttribute("data-words-set-it"), rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
 }
 
 // Give me the size of the box typed in over a drawn text, and of its letters, in the frame's own pixels ({fontSize, width, height}): readable
@@ -124,6 +124,9 @@ export function readTypedNumber(text) {
   return /^-?(\d+(\.\d+)?|\.\d+)$/.test(plain) ? plain : null;
 }
 
+// Does the text say more than a bare number: "4 pounds", "£3"?
+export const holdsUnit = (text) => /[^-+\d.,\s]/.test(text);
+
 // Put `value` into a box of the form as a person typing it would: the page hears an input event and saves it. A number box
 // keeps its number while the words typed are none.
 export function writeIntoBox(box, value) {
@@ -138,13 +141,14 @@ export function writeIntoBox(box, value) {
 // Write what was typed on the picture into its box (`target` as findTypingTarget gives it). Words in a number's place go into the box the
 // tool has for them; a number typed after them empties that box again. Give back why nothing was taken, or "".
 // The second box is written `later`, once the form has drawn the first change: two changes at once would each start from the old content.
-export function writeTyped({box, wordsBox = null}, typed, {write = writeIntoBox, later = (run) => setTimeout(run, 0)} = {}) {
+// Words that set the number themselves (`isNumberSetByWords`: "4 pounds" on a duel's bar) are kept whole.
+export function writeTyped({box, wordsBox = null, isNumberSetByWords = false}, typed, {write = writeIntoBox, later = (run) => setTimeout(run, 0)} = {}) {
   if (box.type !== "number") {
     write(box, typed);
     return "";
   }
   const words = typed.trim();
-  if (readTypedNumber(typed) !== null) {
+  if (readTypedNumber(typed) !== null && !(wordsBox && isNumberSetByWords && holdsUnit(typed))) {
     write(box, typed);
     if (wordsBox && wordsBox.value !== "") {
       later(() => write(wordsBox, ""));
