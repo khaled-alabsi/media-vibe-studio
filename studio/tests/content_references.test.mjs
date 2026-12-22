@@ -51,17 +51,13 @@ test("removing a place takes it out of the actions and removes the routes that s
   const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
   const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, places: MAP_DATA.places.filter((place) => place.id !== "nyc")});
   assert.deepEqual(changed.data.routes.map((route) => route.id), ["short"]);
-  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "par"]);
-  assert.deepEqual(changed.animations[1].events, []);
-  assert.deepEqual(changed.animations[2].events[0].targets, ["short"]);
+  assert.deepEqual(changed.animations.map((animation) => animation.events[0].targets), [["fra", "par"], ["short"]], "the animation that only drew the lost route goes too");
 });
 
 test("removing a route takes its action out and leaves the places", () => {
   const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
   const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, routes: [MAP_DATA.routes[1]]});
-  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "nyc", "par"]);
-  assert.deepEqual(changed.animations[1].events, []);
-  assert.deepEqual(changed.animations[2].events[0].targets, ["short"]);
+  assert.deepEqual(changed.animations.map((animation) => animation.events[0].targets), [["fra", "nyc", "par"], ["short"]], "the animation that only drew the lost route goes too");
 });
 
 test("removing a branch of the mind map takes it and its smaller branches out of every action", () => {
@@ -238,6 +234,30 @@ test("a new zone of a dial takes the second half of the zone it stands behind de
   assert.deepEqual(added.map((zone) => zone.style), ["success", "warning", "danger", "primary"], "the new one is seen beside its neighbour: a colour no other zone has");
 });
 
+test("a zone of a dial moved to another place keeps its width, and the ends still rise defect", () => {
+  // Defect: "Move later" on a zone left its end where it was, so the arcs ran backwards across each other.
+  // Fix: the zones run one after another in the new order, each as wide as before.
+  const gauge = readEntry("gauge");
+  const scene = sceneOf(gauge, gauge.example.data, gauge.example.events);
+  const [green, orange, red] = gauge.example.data.zones;
+  const after = model.changeSceneContent(gauge, scene, {...gauge.example.data, zones: [orange, green, red]}).data.zones;
+  assert.deepEqual(after.map((zone) => [zone.style, zone.to]), [["warning", 25], ["success", 85], ["danger", 100]]);
+});
+
+test("a new bar of a gauge comes with its neighbour's value defect", () => {
+  // Defect: a second bar stayed at 0, and neither a pull nor a typed number could change it, since no action gave it a value.
+  // Fix: `valued_by` in the contract names that action; the neighbour's is copied for the new bar.
+  const gauge = readEntry("gauge");
+  const [gpu, cpu] = [{id: "gpu", label: "GPU"}, {id: "cpu", label: "CPU"}];
+  const data = {kind: "bars", min: 0, max: 100, bars: [gpu]};
+  const eventsAfter = (eventList) => model.changeSceneContent(gauge, sceneOf(gauge, data, eventList), {...data, bars: [gpu, cpu]}).animations.map((animation) => animation.events);
+  const filled = eventsAfter([{animation: 1, action: "show", targets: ["gpu"]}, {animation: 2, action: "set", targets: ["gpu", 40]}]);
+  assert.deepEqual(filled[1], [{action: "set", targets: ["gpu", 40]}, {action: "set", targets: ["cpu", 40]}]);
+  assert.deepEqual(filled[0][0].targets, ["gpu", "cpu"]);
+  const empty = eventsAfter([{animation: 1, action: "show", targets: ["gpu"]}]);
+  assert.deepEqual(empty[0].filter((event) => event.action === "set").map((event) => event.targets[0]), ["cpu"], "with no value beside it, the new bar gets an action of its own");
+});
+
 test("a new thing to mark on a photo gets a place of its own and a brush line of its own defect", () => {
   // Defect: the new thing lay on the box of the one beside it and no animation marked it, so Add showed nothing.
   // Fix: `distinct` finds it a free place inside the photo, and `comes_with` gives it an animation that underlines it.
@@ -276,6 +296,36 @@ test("the first photo of several is the scene's own photo, and the last one left
   assert.deepEqual(three.data.photos.map((photo) => photo.from_animation), [1, count + 1, count + 2]);
   const one = model.changeSceneContent(brush, two, {...two.data, photos: [two.data.photos[0]]});
   assert.deepEqual(one.data, {...others, src, keep});
+});
+
+test("a removed photo takes the empty animation it came in with along defect", () => {
+  // Defect: a photo added and removed again left an animation with no words that showed nothing, and with the first of three photos removed
+  // the next one still started later, so the scene was refused.
+  // Fix: the animation a photo came in with goes when nobody wrote in it, the later photos keep their moment, and the first one starts the scene.
+  const brush = readEntry("brush_photo");
+  const scene = sceneOf(brush, brush.example.data, brush.example.events);
+  const count = scene.animations.length;
+  const addPhoto = (current, photos) => model.changeSceneContent(brush, current, {...current.data, photos});
+  const two = addPhoto(scene, [{src: "", from_animation: 1}]);
+  const [first, second] = two.data.photos;
+  const three = addPhoto(two, [first, {...second, src: "photo:second"}, {src: "photo:third", from_animation: 1}]);
+  const startsOf = (current) => (current.data.photos || []).map((photo) => [photo.src, photo.from_animation]);
+
+  assert.deepEqual(addPhoto(two, [first]).animations, scene.animations, "added and removed: the scene is as it was");
+  assert.deepEqual(addPhoto(two, [second]).animations.length, count, "the first of two removed: the one left needs no moment to come in at");
+
+  const withoutSecond = addPhoto(three, [three.data.photos[0], three.data.photos[2]]);
+  assert.deepEqual(startsOf(withoutSecond), [[first.src, 1], ["photo:third", count + 1]]);
+  assert.equal(withoutSecond.animations.length, count + 1);
+
+  const withoutFirst = addPhoto(three, three.data.photos.slice(1));
+  assert.deepEqual(startsOf(withoutFirst), [["photo:second", 1], ["photo:third", count + 1]]);
+  assert.equal(withoutFirst.animations.length, count + 1);
+
+  const spoken = {...three, animations: three.animations.map((animation, at) => (at === count ? {...animation, words: "Then came the storm."} : animation))};
+  const withoutSpoken = addPhoto(spoken, [spoken.data.photos[0], spoken.data.photos[2]]);
+  assert.deepEqual(withoutSpoken.animations.map((animation) => animation.words).filter(Boolean), ["Then came the storm."], "words the person wrote stay");
+  assert.deepEqual(startsOf(withoutSpoken), [[first.src, 1], ["photo:third", count + 2]]);
 });
 
 test("a room grows with the things in it defect", () => {

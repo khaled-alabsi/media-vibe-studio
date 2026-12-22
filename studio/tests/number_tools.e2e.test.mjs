@@ -181,11 +181,11 @@ describe("the round 4 tool fixes", () => {
         await openTool(folder);
         const light = eventOf(2, 1);
         await targetButtons(light).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(light).allInnerTexts(), ["1", "2", "3"], "one button for each stop, counted from 1");
-        assert.equal(await light.getByRole("button", {name: "2", exact: true}).getAttribute("aria-pressed"), "true");
+        assert.deepEqual(await targetButtons(light).allInnerTexts(), ["Why it matters (1)", "How it works (2)", "Where it fails (3)"], "one button for each stop, by its words and counted from 1");
+        assert.equal(await light.getByRole("button", {name: "How it works (2)", exact: true}).getAttribute("aria-pressed"), "true");
         await light.getByText("[stop number]", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets[0] === 3);
-        await light.getByRole("button", {name: "3", exact: true}).click();
+        await light.getByRole("button", {name: "Where it fails (3)", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, [3], "a number, and it replaces the stop chosen before");
         const show = eventOf(1, 1);
         await show.getByRole("combobox").waitFor({timeout: SEEN_LIMIT_MS});
@@ -205,10 +205,10 @@ describe("the round 4 tool fixes", () => {
         await openTool(atom);
         const highlight = eventOf(2, 1);
         await targetButtons(highlight).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(highlight).allInnerTexts(), ["1", "2", "3"], "one button for each shell");
+        assert.deepEqual(await targetButtons(highlight).allInnerTexts(), ["2 (1)", "8 (2)", "1 (3)"], "one button for each shell, by its electrons and its place");
         const add = eventOf(3, 1);
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 2);
-        await highlight.getByRole("button", {name: "1", exact: true}).click();
+        await highlight.getByRole("button", {name: "2 (1)", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, [3, 1], "highlight takes any number of shells");
         await add.getByText("[shell]", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
         const bits = await makeToolProject(page, `Bits ${size.name}`, "bits");
@@ -295,7 +295,7 @@ describe("the round 4 tool fixes", () => {
         const saved = waitForSave(page, (scene) => scene.data.stops.length === 4);
         await details.getByRole("button", {name: "Add Stops of the route", exact: true}).click();
         const stopList = (await saved).data.stops;
-        assert.deepEqual(stopList[3], {label: "Where it fails"});
+        assert.deepEqual(stopList[3], {label: "Where it fails 2"});     // numbered since two stops of one name cannot be told apart
         await shot("new-stop");
       });
 

@@ -23,7 +23,9 @@ import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
-import {readTypedNumber} from "./picture_typing.js";
+import {holdsUnit, readTypedNumber} from "./picture_typing.js";
+import {PLACE_TOOLS, followRules} from "./tool_rules.js";
+import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
@@ -41,6 +43,8 @@ import {StartScreen} from "./StartScreen.jsx";
 import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
+import {findSpeakerOfThing, listThingSteps, writeThingStep} from "./thing_steps.js";
+import {findExchangedName, listOtherAnimations, listThingActions, moveThingAction, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -159,7 +163,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
       const lost = /action/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
-      setNotice({label: [label, markedNote.current, lost].filter(Boolean).join(". ")});
+      setNotice({label: model.joinSentences([label, markedNote.current, lost])});
     }
     markedUndo.current = "";
     setProject(next);
@@ -178,7 +182,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     clearTimeout(saveTimer.current);
     await saveCounted(latestProjectRef.current);
   };
-  const changeScene = (next) => {
+  const changeScene = (changed) => {
+    const next = followRules(sceneEntry, scene, changed);
     const added = findNewAnimation(scene, next);
     changeProject(model.replaceScene(project, selectedIndex, next));
     if (added >= 0) {
@@ -252,7 +257,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         place.removeButton.click();
       }
       const isPlainKey = !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (isPlainKey && event.key.toLowerCase() === "f" && !model.isTypingIn(event.target) && !event.target.closest("[role=dialog]")) {
+      const isTypingRefused = document.querySelector("[data-typing-refused]") !== null;      // letters typed after a double-click that opened no box are words, no shortcut
+      if (isPlainKey && event.key.toLowerCase() === "f" && !isTypingRefused && !model.isTypingIn(event.target) && !event.target.closest("[role=dialog]")) {
         event.preventDefault();
         stageKeyRef.current.toggle();
       } else if (event.key === "Escape" && stageKeyRef.current.isStageOnly && !event.target.closest("[role=dialog]")) {
@@ -507,6 +513,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const seek = (sceneIndex, animation) => {
     select(sceneIndex);
     setAnimationIndex(animation);
+    requestShow("");               // a period of a race the picture stood at is let go, also when its own animation is the one clicked
   };
   const stepScene = (direction) => {
     const next = selectedIndex + direction;
@@ -605,6 +612,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
 
   const preview = previewDict[scene.id];
   const sceneEntry = catalogue.templates.find((item) => item.name === scene.template);
+  if (PLACE_TOOLS.includes(scene.template)) {
+    loadPlaces();                    // asked for once: a name typed on the picture then finds its place, also before the form is opened
+  }
   const isExampleScene = Boolean(sceneEntry) && experience.isExampleContent(scene, sceneEntry, project.resolution);
   // The row under a chalkboard adds a word, a formula, a sentence, a diagram or an arrow: the add can be undone, the new thing
   // is picked on the board at once, and on a desktop its card gets the cursor; on a phone a box under the board writes it.
@@ -724,7 +734,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
-  const fieldName = fieldItem ? fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField) : "This item";
+  const fieldName = fieldItem ? fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions) : "This item";
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
     const isTypedCurrent = typedNumber?.field === fieldItem.textField
@@ -732,15 +742,19 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     return isTypedCurrent ? typedNumber.text : String(fieldWords);
   };
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
+    && !fieldPicking.isChoiceField(sceneEntry.dataSchema, fieldItem.textField)      // one of a list: the bar offers the list
     ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
+       title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
+       sizeDict: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).word_sizes,   // words the tool draws large or small
        onChange: (text) => {
          if (isNumberPicked) {
            setTypedNumber({field: fieldItem.textField, text});
          }
-         const typed = isNumberPicked ? readTypedNumber(text) : text;
          // words in a number's place go to the box the tool has for them (a time: "5 h 30 min"), else the number stays
          const wordsPath = isNumberPicked ? fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) : "";
+         const isSetByWords = wordsPath !== "" && fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).sets_number !== undefined && holdsUnit(text);
+         const typed = isNumberPicked ? readTypedNumber(text) : text;
          if (typed === null && (wordsPath === "" || text.trim() === "")) {
            return;
          }
@@ -749,7 +763,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            markUndo(`${isNumberPicked ? "Number" : "Words"} of ${fieldName} changed`);
          }
          const wordsLimit = wordsPath ? fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).maxLength : undefined;
-         const written = isNumberPicked ? {...(typed === null ? {} : {[fieldItem.textField]: Number(typed)}),
+         const written = isSetByWords ? fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, wordsPath, text.slice(0, wordsLimit))      // "4 pounds" on a duel's bar: kept whole
+           : isNumberPicked ? {...(typed === null ? {} : {[fieldItem.textField]: Number(typed)}),
                                            ...(wordsPath ? {[wordsPath]: typed === null ? text.slice(0, wordsLimit) : undefined} : {})}
            : fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, typed);
          changeScene(writePicked(written));
@@ -773,13 +788,52 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     // a desktop's cursor goes into the new thing's box with its word selected; a phone types under the picture
     requestFocus({field: made.field, textField, isRevealOnly: isPhoneLayout()});
   };
+  const shownPlace = Math.min(animationIndex, scene.animations.length - 1);
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field) : {};
+  const ownSpeaker = fieldItem && sceneEntry ? findSpeakerOfThing(sceneEntry, scene.data, fieldItem.field) : "";
+  const itemChoice = fieldItem && sceneEntry ? fieldPicking.findItemChoice(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
+  const otherAnimations = fieldItem && sceneEntry && sceneEntry.name !== "chalkboard" ? listOtherAnimations(sceneEntry, scene, shownPlace, fieldItem.field) : null;
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,
+       textField: fieldItem.textField,
        isAlone: fieldPicking.isLoneItem(sceneEntry.dataSchema, fieldItem.field),
        ...listLimits,
+       // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
+       here: sceneEntry.name === "chalkboard" ? null : {
+         number: shownPlace + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
+         onToggle: (action) => {
+           const {label, isOn} = listThingActions(sceneEntry, scene, shownPlace, fieldItem.field).find((each) => each.action === action);
+           markUndo(`${fieldName}: "${label}" ${isOn ? "taken out of" : "added to"} animation ${shownPlace + 1}`);
+           changeScene(toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action));
+         },
+         speaker: ownSpeaker && {isOn: scene.animations[shownPlace].speaker === ownSpeaker, onToggle: () => {
+           const {speaker, ...others} = scene.animations[shownPlace];
+           const isOff = speaker === ownSpeaker;
+           markUndo(isOff ? `The narrator says animation ${shownPlace + 1}` : `${fieldName} says animation ${shownPlace + 1}`);
+           changeScene({...scene, animations: scene.animations.map((animation, at) => (at !== shownPlace ? animation : isOff ? others : {...animation, speaker: ownSpeaker}))});
+         }},
+         stepList: listThingSteps(sceneEntry, scene, shownPlace, fieldItem.field),
+         onStep: (key, value) => {
+           markUndo(`${fieldName} changed in animation ${shownPlace + 1}`);
+           changeScene(writeThingStep(sceneEntry, scene, shownPlace, fieldItem.field, key, value));
+         },
+         otherList: (otherAnimations?.placeList || []).map((place) => ({place, words: scene.animations[place].words.trim(),
+                                                                            exchanged: findExchangedName(sceneEntry, scene, otherAnimations.action, place)})),
+         onMoveTo: (place) => {
+           const exchanged = findExchangedName(sceneEntry, scene, otherAnimations.action, place);
+           markUndo(`Moved ${fieldName} to animation ${place + 1}${exchanged && `: it changed places with “${exchanged}”`}`);
+           changeScene(moveThingAction(sceneEntry, scene, fieldItem.field, otherAnimations.action, shownPlace, place));
+           setAnimationIndex(place);
+         },
+       },
+       choice: itemChoice && {...itemChoice, onChoose: (value, label) => {
+         if (value !== itemChoice.value) {
+           markUndo(`${itemChoice.title}: ${label}`);
+           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, itemChoice.path, value)));
+         }
+       }},
        // Delete at the fewest the list takes says why nothing went
        onKeptRemove: listLimits.fewest ? () => setNotice({label: `This list keeps at least ${listLimits.fewest}`, isUndone: true}) : null,
        mark: itemMark && {title: itemMark.title.toLowerCase(), isMarked: itemMark.isMarked, onMark: () => {
@@ -792,7 +846,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        onRemove: removedFieldData ? () => {
          markUndo(`Removed ${fieldName}`);
          setPickedField(null);
-         changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData));
+         changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData, {isRemoval: true}));
        } : null,
        onType: () => {                  // a letter typed on the picture: the item's box takes it, in place of its words
          const panel = document.querySelector(".panel-details");
@@ -804,7 +858,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        },
        onClear: () => { typedFieldRef.current = ""; setPickedField(null); }}
     : null;
-  const timingList =project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
+  // the last change with its Undo: in the Play row on a wide screen, where it covers no button; under the top bar on a phone
+  const noticeLine = notice && !isAdding && (      // on a phone it would lie over the buttons of the add sheet
+    <div className="undo-notice" role="status">
+      <Text size="sm">{model.joinSentences([notice.label])}</Text>
+      {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
+    </div>
+  );
+  const timingList = project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
   const barProps = {catalogue, project, onPickTool: () => { setIsAdding(false); setPickMode("add"); }};
   return (
     <UndoMarkContext.Provider value={markUndo}>
@@ -873,6 +934,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     stagePicture={stagePicture} onCloseStagePicture={() => setStagePicture(null)}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
+                    notice={isPhone ? null : noticeLine}
                     fieldPick={!picked ? fieldPick : null}
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
                     onFieldMoved={(field) => setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old))}
@@ -898,6 +960,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       markUndo(label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
                       keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
                       changeScene(changed);
+                    } : null}
+                    onRemedy={sceneEntry ? ({label, values}) => {      // the one press beside a red line: "Raise the highest value to 140"
+                      markUndo(label);
+                      changeScene(writePicked(values));
                     } : null}
                     onDroppedNowhere={sceneEntry ? (pick, isMovable) => {      // a pull that changed nothing says so
                       const name = fieldPicking.sayItemName(sceneEntry.dataSchema, scene.data, pick.field) || "It";
@@ -952,7 +1018,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}
-                        animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onEditPlace={requestShow} onChange={changeScene}
+                        animationIndex={animationIndex} onAnimationIndex={(animation) => { setAnimationIndex(animation); requestShow(""); }} onEditPlace={requestShow} onChange={changeScene}
                         onProjectChange={changeProject} onPickTool={() => setPickMode("change")} onPickLook={changeTool}
                         onShowOnStage={showPictureOnStage} onAddDrawing={addDrawingScene} />
           </PickedItemContext.Provider>
@@ -996,12 +1062,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       {isSharing && <ShareDialog project={project} otherUsers={me.otherUsers}
                                  onShared={(sharedWith) => setProject((old) => ({...old, sharedWith}))}
                                  onClose={() => setIsSharing(false)} />}
-      {notice && !isAdding && (      /* on a phone it would lie over the buttons of the add sheet */
-        <div className="undo-notice" role="status">
-          <Text size="sm">{notice.label}.</Text>
-          {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
-        </div>
-      )}
+      {isPhone && noticeLine}
     </div>
     </UndoMarkContext.Provider>
   );

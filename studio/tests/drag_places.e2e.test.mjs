@@ -75,9 +75,55 @@ async function openToolScene(template, change = {}) {
   assert.equal((await page.request.put(`${serverUrl}/api/projects/${made.folder}`, {data: project})).status(), 200);
   await page.goto(`${serverUrl}/#/project/${made.folder}`);
   await page.reload();
-  const readData = async () => (await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json()).scenes[0].data;
-  return {context, page, project, readData};
+  const readScene = async () => (await (await page.request.get(`${serverUrl}/api/projects/${made.folder}`)).json()).scenes[0];
+  const readData = async () => (await readScene()).data;
+  return {context, page, project, readData, readScene};
 }
+
+test("what a picked thing does in the animation on the screen is chosen in its bar, and the bar and the note cover nothing defect", async () => {
+  // Defect: a box was lit only by finding its action in the form; the bar ran out of the stage at 1100 px, and the note with Undo lay
+  // over the form's "+ Action" for 8 seconds and took its click.
+  // Fix: the bar has "In animation 1" with a tick for each action that names the thing, it is as narrow as the stage, and the note stands in the Play row.
+  const {context, page, project, readScene} = await openToolScene("flowchart");
+  const boxId = project.scenes[0].data.nodes[0].id;
+  const isLit = (scene) => (scene.animations[0].events || []).some((event) => event.action === "highlight" && event.targets.includes(boxId));
+  const waitForLit = async (wanted) => {
+    let found = !wanted;
+    for (let tries = 0; tries < 60 && found !== wanted; tries += 1) {     // the studio saves a moment after a change
+      await page.waitForTimeout(250);
+      found = isLit(await readScene());
+    }
+    assert.equal(found, wanted);
+  };
+  assert.equal(isLit(await readScene()), false);
+  for (const [width, height] of [[1440, 900], [1100, 800]]) {
+    await page.setViewportSize({width, height});
+    await page.getByRole("button", {name: /^Scene 1, animation 1/}).click();
+    const box = page.frameLocator("iframe[title='Scene page']").locator("[data-field='nodes.0']").first();
+    await box.waitFor({timeout: SEEN_LIMIT_MS});
+    await page.waitForTimeout(1000);          // the stage takes its new size and the box has faded in
+    const spot = await box.boundingBox();
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+    await page.getByRole("button", {name: "In animation 1"}).click();
+    await page.getByRole("menuitem", {name: "Make it stand out", exact: true}).click();
+    await page.getByRole("menuitem", {name: "Make it stand out (on)", exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+    await waitForLit(true);
+    const [bar, stage] = [await page.locator(".picture-item-bar").boundingBox(), await page.getByTestId("drop-area").boundingBox()];
+    assert.ok(bar.x >= stage.x && bar.x + bar.width <= stage.x + stage.width, `at ${width} px the bar runs out of the stage: ${JSON.stringify({bar, stage})}`);
+    const coveredList = await page.evaluate(() => {
+      const note = document.querySelector(".undo-notice").getBoundingClientRect();
+      return [...document.querySelectorAll("button, input, select, textarea")].filter((control) => !control.closest(".undo-notice, [role=menu]")).filter((control) => {
+        const own = control.getBoundingClientRect();
+        return own.width > 0 && own.left < note.right && own.right > note.left && own.top < note.bottom && own.bottom > note.top;
+      }).map((control) => control.getAttribute("aria-label") || control.textContent).filter((name) => !name.startsWith("The drawing"));
+    });
+    assert.deepEqual(coveredList, [], `at ${width} px the note lies over a control`);
+    await page.keyboard.press("Escape");
+    await page.locator(".undo-notice").getByRole("button", {name: "Undo"}).click();
+    await waitForLit(false);
+  }
+  await context.close();
+});
 
 test("a click on a bit turns it over, and a double-click types and turns none defect", async () => {
   // Defect: a click on a bit picked the whole row and changed nothing; a bit was turned by typing all of them in the form.

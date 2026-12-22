@@ -258,7 +258,8 @@
       }
       // the needle and the written value follow the reading on every frame
       const drawReading = (value) => {
-        needle.setAttribute("transform", `rotate(${angleOf(value) * 180 / Math.PI} ${DIAL_CENTRE.x} ${DIAL_CENTRE.y})`);
+        const onDial = Math.max(minimum, Math.min(maximum, value));      // a value past an end is written, the needle stops at that end
+        needle.setAttribute("transform", `rotate(${angleOf(onDial) * 180 / Math.PI} ${DIAL_CENTRE.x} ${DIAL_CENTRE.y})`);
         valueText.textContent = formatValue(value);
       };
       kit.onSeek((time) => {

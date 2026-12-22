@@ -9,11 +9,11 @@ import {sayCheckerSentence, sayFormProblem} from "./form_problem.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
 import {Icon} from "./icons.jsx";
-import {TextCount} from "./TextCount.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
+import {listDrawnBeside, measureItem} from "./bar_place.js";
 import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
-import {findMarksOfPath, findShowingAnimation} from "./shown_animation.js";
+import {findFieldMoment, findMarksOfPath, findShowingAnimation, isPickHidden} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
         shiftPlace, snapShift, stepPlace, placeAtTap} from "./board_move.js";
@@ -22,7 +22,9 @@ import {BoardTextBox} from "./BoardTextBox.jsx";
 import {PictureTyping} from "./PictureTyping.jsx";
 import {ItemBar} from "./ItemBar.jsx";
 import {PickedOutline} from "./PickedOutline.jsx";
+import {PickedTextBox} from "./PickedTextBox.jsx";
 import {findTypingTarget} from "./picture_typing.js";
+import {findRemedy, listImpossible} from "./impossible_values.js";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
@@ -135,8 +137,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
-                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null,
-                          showRequest = null, onShown = () => {}}) {
+                          fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null, onRemedy = null,
+                          showRequest = null, onShown = () => {}, notice = null}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
@@ -150,7 +152,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const [scale, setScale] = useState(0.2);
   const [sideRoom, setSideRoom] = useState(0);        // the dark room beside the board, were it as tall as the whole view
   const [loadedKey, setLoadedKey] = useState("");
-  const [pageNoteList, setPageNoteList] = useState([]);   // what the drawn page says to the person ("This photo is too small ..."), never drawn in the video
+  const remedy = findRemedy(scene.template, scene.data, scene.animations);
+  const faultList = Object.values(listImpossible(scene.template, scene.data, scene.animations));   // what the content says that cannot be, also in red at its box
+  const [pageNoteList, setPageNoteList] = useState([]);  // what the drawn page says to the person ("This photo is too small ..."), never drawn in the video
   const [lastGood, setLastGood] = useState(null);     // the newest build the tool's page drew
   const [lastBuilt, setLastBuilt] = useState(null);    // the newest build d2v made, drawn or not
   const [failedKey, setFailedKey] = useState("");
@@ -198,6 +202,14 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     return () => observer.disconnect();
   }, [frameWidth, frameHeight]);
 
+  // The thing being edited that the picture shows for a moment only: {field, place of the animation}. While it is held, that animation is
+  // shown at the thing's own second; another animation, a click on the timeline or Play lets it go.
+  const [heldMoment, setHeldMoment] = useState(null);
+  const findShownSecond = (kit) => {
+    const held = heldMoment?.place === animationIndex ? findFieldMoment(kit?.listFieldMoments?.() || [], heldMoment.field, animationIndex) : null;
+    return held?.place === animationIndex ? held.time : findAnimationSecond(timing, animationIndex, kit);
+  };
+
   // 2. A new timeline loads a fresh page of the tool, beside the one that is shown; when it has drawn the scene, it takes its place.
   const onFrameLoad = async () => {
     const isNewest = builtNow !== null && shown.key === builtNow.key;        // the picture kept after a failure is not the newest build
@@ -214,7 +226,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       kitRef.current = kit;
       // a recording answers its seek once its picture of that second is there; the page swaps in only then, so it never
       // shows the recording's first picture for a moment
-      await kit.seek(findAnimationSecond(timing, animationIndex, kit));
+      await kit.seek(findShownSecond(kit));
       drawnFrameRef.current = {reactKey, template: timeline.template};
       setIsDrawnHidden(isHidden);
       setDrawnReactKey(reactKey);       // a page made again for a view shown after a hidden drawing keeps its page key
@@ -245,18 +257,27 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const drawnKit = kitRef.current && loadedKey === pageKey ? kitRef.current : null;     // the page's own kit, once it drew this build
   useEffect(() => {
     if (drawnKit && !isPlaying) {
-      drawnKit.seek(findAnimationSecond(timing, animationIndex, drawnKit));
+      drawnKit.seek(findShownSecond(drawnKit));
     }
-  }, [animationIndex, loadedKey]);
+  }, [animationIndex, loadedKey, heldMoment]);
   useEffect(() => {
     if (!isPlaying) {
-      setPlayhead(findAnimationSecond(timing, animationIndex, drawnKit));
+      setPlayhead(findShownSecond(drawnKit));
     }
-  }, [animationIndex, pageKey, loadedKey, isPlaying]);
+  }, [animationIndex, pageKey, loadedKey, isPlaying, heldMoment]);
+  useEffect(() => setHeldMoment((held) => (held && held.place !== animationIndex ? null : held)), [animationIndex]);
 
   // 3b. A thing edited in the form or just added has to be on the picture: the page is asked whether it shows the thing at the
   // animation on the screen, and the picture moves only when it does not. A thing just added, or one the page has not drawn yet, is
   // looked for once the page drew the next build.
+  const fieldPickRef = useRef(null);
+  fieldPickRef.current = fieldPick;
+  const leaveHiddenPick = () => {
+    const pageDocument = frameRef.current?.contentDocument;
+    if (fieldPickRef.current && pageDocument && isPickHidden([...pageDocument.querySelectorAll("[data-field]")], fieldPickRef.current.field, isElementShown)) {
+      fieldPickRef.current.onClear();
+    }
+  };
   const showAskRef = useRef({count: 0, pageKey: ""});      // the last request seen, and the build the page showed then
   useEffect(() => {
     if (!showRequest || isPlaying || !kitRef.current || loadedKey !== pageKey) {
@@ -268,6 +289,21 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     const isSameBuild = showAskRef.current.pageKey === pageKey;
     if (isSameBuild && (showRequest.isAdded || !isFirstLook)) {
+      return;
+    }
+    if (showRequest.field === "") {                         // the animation itself was chosen: it is shown as it ends
+      setHeldMoment(null);
+      onShown(showRequest);
+      Promise.resolve(kitRef.current.seek(findAnimationSecond(timing, animationIndex, kitRef.current))).then(leaveHiddenPick);
+      return;
+    }
+    const moment = findFieldMoment(kitRef.current.listFieldMoments?.() || [], showRequest.field, animationIndex);
+    if (moment) {
+      setHeldMoment({field: showRequest.field, place: moment.place});
+      onShown(showRequest);
+      if (moment.place !== animationIndex) {
+        onAnimationIndex(moment.place);
+      }
       return;
     }
     const pageDocument = frameRef.current.contentDocument;
@@ -293,6 +329,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const startedAt = performance.now();
     let reportedIndex = animationIndex;                  // the animation this play last reported: the render's own index goes stale while it plays
     setIsPlaying(true);
+    setHeldMoment(null);
     const step = () => {
       const second = (performance.now() - startedAt) / 1000;
       kitRef.current.seek(Math.min(second, timeline.duration));
@@ -308,7 +345,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         setIsPlaying(false);
         // the last instant of a scene is faded out: the picture rests on the finished last animation, as a click on it shows
         const rest = findAnimationSecond(timing, timing.animations.length - 1, kitRef.current);
-        kitRef.current.seek(rest);
+        Promise.resolve(kitRef.current.seek(rest)).then(leaveHiddenPick);
         setPlayhead(rest);
         onSceneEnded();
       }
@@ -485,6 +522,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const target = findTypingTarget(panel, pageDocument, point.left, point.top, scale);
     setTyping(target && target.box ? target : null);
     setTypeNote(target?.note || "");
+    if (target?.note) {      // what is typed next would land in the box the first click put the cursor in
+      document.activeElement?.blur();
+    }
   };
 
   // 6c. The thing picked on the board is marked by a box round every piece of it the page has drawn (round all of them while none is drawn
@@ -499,7 +539,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const pickKey = picked ? picked.key : "";
   const [typingKey, setTypingKey] = useState("");   // the pick whose words are being written on the board itself
   const isTyping = pickKey !== "" && typingKey === pickKey && Boolean(pickedText);
-  const pickSecond = isPlaying ? -1 : findAnimationSecond(timing, animationIndex, drawnKit);
+  const pickSecond = isPlaying ? -1 : findShownSecond(drawnKit);
   useEffect(() => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     if (!picked || !pageDocument || loadedKey !== pageKey || isPlaying) {
@@ -1000,7 +1040,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const onTouchEnd = (event) => {
     const start = touchRef.current;
     touchRef.current = null;
-    if (!start || dragRef.current || picked) {
+    if (!start || dragRef.current || picked || layerDragRef.current?.isMoving) {      // a thing of the drawing was pulled: its let-go is no swipe
       return;
     }
     const touch = event.changedTouches[0];
@@ -1082,10 +1122,13 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                   style={{width: PHONE_SIDE_BAND_PX}} />
           ))}
           {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} onNote={setTypeNote} />}
-          {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} />}
+          {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} textField={fieldPick.textField} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
-                                                                  itemTop={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().top}
+                                                                  {...measureItem(frameRef.current?.contentDocument, fieldPick.field)}
+                                                                  drawnList={listDrawnBeside(frameRef.current?.contentDocument, fieldPick.field, frameHeight)}
+                                                                  frameHeight={frameHeight} roomWidth={boxRef.current?.clientWidth}
+                                                                  roomBelow={((boxRef.current?.clientHeight ?? 0) / scale - frameHeight) / 2}
                                                                   barHeight={BAR_HEIGHT_PX / scale} />}
           {dropBox && <div className="picture-drop-target" style={dropBox} />}
           <button type="button" className={`tool-layer${component === "tool" ? " chosen" : ""}${grabCursor ? ` ${grabCursor}` : ""}`}
@@ -1192,10 +1235,16 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           </div>
         )}
       </div>
+      {faultList.length > 0 && !pageProblem && (
+        <Text className="stage-line" size="sm" c="red" role="status" data-testid="content-fault">
+          {faultList[0]}.
+          {remedy && onRemedy && <Button size="compact-sm" variant="default" ml="xs" onClick={() => onRemedy(remedy)}>{remedy.label}</Button>}
+        </Text>
+      )}
       {pageNoteList.length > 0 && !pageProblem && loadedKey === pageKey && (
         <Text className="stage-line" size="sm" role="status" data-testid="page-note">{pageNoteList.join(" ")}</Text>
       )}
-      <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
+      <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite" data-typing-refused={typeNote ? "yes" : undefined}>
         {drawTool
           ? ({line: "Drag across the board to draw a straight line. Escape stops.", pen: "Drag across the board to draw. Escape stops.",
               arrow: drawNote || "Drag from one word, formula or diagram to another to draw an arrow. Escape stops."}[drawTool])
@@ -1239,7 +1288,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           {picked && <Button size="compact-md" variant="default" onClick={onOpenPicked}>Open its card</Button>}
           {/* another tool's item tapped on its drawing: its card, its removal, and letting go of it */}
           {fieldPick && <Button size="compact-md" variant="default" onClick={fieldPick.onOpen}>Open its card</Button>}
-          {fieldPick && fieldPick.onRemove && (
+          {fieldPick && fieldPick.onRemove && !fieldPick.isPair && (
             <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
                         onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
           )}
@@ -1253,14 +1302,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         {/* the picked word, formula or sentence is written here, first under the stepper, so the board stays in sight and the
             box is never under the tab bar while the person types */}
         {isPhone && fieldPick && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} isUnder />}
-      {pickedText && (
-          <TextInput key={pickedText.key} ref={pickedTextRef} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
-                     placeholder={pickedText.isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
-                     value={pickedText.value} autoFocus={pickedText.isNew} maxLength={pickedText.maxLength}
-                     inputMode={pickedText.isNumber ? "decimal" : undefined}
-                     description={pickedText.maxLength && <TextCount length={pickedText.value.length} maxLength={pickedText.maxLength} />}
-                     onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
-        )}
+        {pickedText && <PickedTextBox key={pickedText.key} pickedText={pickedText} inputRef={pickedTextRef} />}
         {/* a formula's maths keys, one row that scrolls sideways, so a fraction is two taps with the board in sight */}
         {pickedText && pickedText.isFormula && (
           <FormulaKeys boxRef={pickedTextRef} ariaLabel="the picked formula" value={pickedText.value} onChange={pickedText.onChange} />
@@ -1296,6 +1338,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           <ActionIcon size={42} variant="default" aria-label="Add a part or a scene" title="Add a part or a scene"
                       onClick={onOpenAdd}><Icon name="plus" /></ActionIcon>
         )}
+        {notice}
       </div>
       <UnstyledButton className={component === "words" ? "words-strip chosen" : "words-strip"}
                       aria-label="The words of this animation" onClick={() => onEditWords(animationIndex)}>

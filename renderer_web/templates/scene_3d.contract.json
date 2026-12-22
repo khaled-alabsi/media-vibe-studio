@@ -10,7 +10,7 @@
       "place": {"title": "Where it happens", "enum": ["street", "park", "beach"], "enum_titles": {"street": "Street", "park": "Park", "beach": "Beach"},
                 "enum_hints": {"street": "A road with two lanes and a zebra crossing, and a pavement in front to stand on",
                                "park": "Grass with trees behind, a park to stand and walk in", "beach": "A real beach as sky and sand, with room to stand anywhere"}, "description": "street: a road along x with two lanes, at z -4.4 and z -7.8, a zebra crossing at x 0, a pavement in front from z -2 to 4.5 where people stand; park: grass, trees behind, people anywhere from z -3 to 4; beach: a photo of a real beach as sky and sand, people anywhere from z -3 to 4"},
-      "light": {"title": "Light of the day", "enum": ["day", "sunset", "overcast"], "description": "day when left out"},
+      "light": {"title": "Light of the day", "enum": ["day", "sunset", "overcast"], "default": "day", "description": "day when left out"},
       "people": {"title": "People in the scene", "type": "array", "minItems": 1, "maxItems": 6, "shown_text": "name", "distinct": {"keys": ["x", "z"], "step": [2, 1]},
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "model", "x", "z"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"},

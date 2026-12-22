@@ -27,7 +27,7 @@
           "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
         }
       },
-      "paper": {"title": "The paper's name", "type": "string", "maxLength": 32, "hint": "Los Angeles Times", "description": "the newspaper or the magazine, as the voice names it"},
+      "paper": {"title": "The paper's name", "type": "string", "maxLength": 32, "hint": "For example The Morning News", "description": "the newspaper or the magazine, as the voice names it"},
       "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the words were printed, as the voice says it"},
       "quote": {"title": "The words printed", "type": "string", "maxLength": 90, "hint": "an unknown British Shakespearean actor", "description": "the press's own words, as the voice quotes them, with no quotation marks (the clipping adds them)"}
     }

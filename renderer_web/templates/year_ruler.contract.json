@@ -28,7 +28,7 @@
               "description": "`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the frame under the band; a wide photo is cut tall around its subject first"
             },
             "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; the ruler runs to it"},
-            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "Rome", "description": "a place or a name of this event for its tab: one the voice says over this photo or leaves out, never the sentence's own words"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its tab: one the voice says over this photo or leaves out, never the sentence's own words"},
             "focus": {
               "title": "Part to come closer to",
               "type": "object",
@@ -72,7 +72,7 @@
       "hint": "The frame's tab slides in",
       "targets": "one frame id",
       "target_ids": "frame",
-      "does": "the named frame's white tab slides in over the lower part of its photo with its place or name; it leaves as the next photo pushes in. Put it on the word that names the place or the person"
+      "does": "the named frame's white tab slides in over the lower part of its photo with its place or name, or right under the band when a face stands in the lower place; it leaves as the next photo pushes in. Put it on the word that names the place or the person"
     },
     "focus": {
       "hint": "The camera moves in on a part of the frame's photo",
@@ -84,7 +84,7 @@
   "design_notes": [
     "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a frame of another year.",
     "Each frame's `year` is the year the voice says over it. A photo taken in another year than its event is not shown with that event.",
-    "Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. Keep it off the person's face: the tab stands over the lower part of the photo.",
+    "Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. The tab never stands on a face: it moves up under the band by itself, and a portrait so close that both places lie on the face is refused, so cut such a photo wider or give it no caption.",
     "Cut a wide photo tall around its subject before you give it: each photo fills the frame under the band, so a wide one would lose its sides.",
     "The band is low on purpose and takes its colour from the photo; never ask for a white band.",
     "A photo the voice stays on for more than about 6 seconds changes once more: a `focus` on the part the words name, or a second photo of the same event (a frame of the same year with its own `show`). A small photo has no room for a `focus`."

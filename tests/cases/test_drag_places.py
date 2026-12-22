@@ -63,6 +63,7 @@ CLOCK_DATA = {"mode": "clock", "start": "09:00"}
 CLOCK_EVENTS = [(1, {"action": "show"}), (2, {"action": "run", "targets": ["10:15"]})]
 BAR_DATA = {"kind": "bars", "min": 0, "max": 100, "unit": "%", "bars": [{"id": "gpu", "label": "GPU"}, {"id": "cpu", "label": "CPU"}]}
 BAR_EVENTS = [(1, {"action": "show"}), (2, {"action": "set", "targets": ["gpu", 40]})]
+DUEL_DATA = {"left": {"name": "Tea"}, "right": {"name": "Coffee"}, "rows": [{"id": "build", "label": "Cups", "left_value": 30, "right_value": 40}]}
 PLANE_CENTRE = "const s = window.TP.state(); const p = (x, y) => ({x: s.origin[0] + x * s.scale, y: s.origin[1] - y * s.scale});"
 RAMP_EVENTS = [(1, {"action": "highlight", "targets": ["ball"]})]
 CARD_PULL = ('const c = box("[data-field=\\"CARD\\"]"); const t = box(".bm-column", COLUMN);'
@@ -99,6 +100,18 @@ PULLS = [
     ("bar_panels", "a bar's end", None, None,
      "const b = box(\".bp-bar\", 0); return [{x: b.left + b.width / 2, y: b.top + b.height / 2}, {x: b.left + b.width * 1.5, y: b.top + b.height / 2 + 5}];",
      {"cases.0.values.0": 334}),
+    ("bar_panels", "a bar's end pulled in", None, None,
+     "const b = box(\".bp-bar\", 0); return [{x: b.right - 10, y: b.top + b.height / 2}, {x: b.right - 10 - b.width / 2, y: b.top + b.height / 2 + 5}];",
+     {"cases.0.values.0": 84}),
+    ("duel_rows", "the end of a right bar, whose words follow", None, None,
+     "const b = box(\".dr-bar\", 3); return [{x: b.right - 10, y: b.top + b.height / 2}, {x: b.right - 10 + b.width / 2, y: b.top + b.height / 2}];",
+     {"rows.1.right_value": 9, "rows.1.right_text": "9 of 14"}),
+    ("duel_rows", "the end of a left bar, never past its total", None, None,
+     "const b = box(\".dr-bar\", 2); return [{x: b.left + 10, y: b.top + b.height / 2}, {x: b.left + 10 - b.width / 2, y: b.top + b.height / 2}];",
+     {"rows.1.left_value": 14, "rows.1.left_text": "14 of 14"}),
+    ("duel_rows", "a bar of the plain look with no words of its own", {**DUEL_DATA, "look": "plain"}, None,
+     "const b = box(\".dr-solid\", 1); return [{x: b.right - 10, y: b.top + b.height / 2}, {x: b.right - 10 - b.width / 2, y: b.top + b.height / 2}];",
+     {"rows.0.right_value": 20}),
     ("transform_plane", "the tip of a typed matrix's first arrow", None, [(1, {"action": "show", "targets": ["fan"]}), (2, {"action": "matrix", "targets": [2, 0, 0, 1]})],
      PLANE_CENTRE + "return [p(1.95, 0), p(3, 1)];", {"animations.1.events.0.targets.0": 3, "animations.1.events.0.targets.2": 1}),
     ("transform_plane", "the tip of an arrow before any step", {"dimension": "2d", "range": 4}, [(1, {"action": "show", "targets": ["grid"]})],

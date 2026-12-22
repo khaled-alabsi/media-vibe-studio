@@ -1,4 +1,5 @@
 import {sayToolName} from "./project_model.js";
+import {isNamedBySearch} from "./tool_search.js";
 
 // Tools that do the same job are one tool with looks: the picker shows each family as one card, with every tool of it as a look on that
 // card, and the form of a scene offers the looks of its tool. The first one named is the look a new scene starts with.
@@ -62,7 +63,8 @@ export function listCardEntries(entry) {
 // Give me the groups of the picker as cards: a card is one tool, or a family with every look of it in `entryList` (the whole
 // catalogue), also where the group holds only some of them. A family stands where its first tool of the groups stands. Its picture is the look
 // `current` when that is the scene's tool, else the family's first look, or the one that stands first in a search's answer (`isSearch`).
-export function listCards(groupList, current, entryList, {isSearch = false} = {}) {
+// The card's `title` is the family's name, or the look's own where the words of the `search` name that look and not the family.
+export function listCards(groupList, current, entryList, {isSearch = false, search = ""} = {}) {
   const placedList = new Set();
   return groupList
     .map((group) => ({
@@ -78,7 +80,8 @@ export function listCards(groupList, current, entryList, {isSearch = false} = {}
         }
         placedList.add(family.name);
         const shown = isSearch ? entry : lookList.find((look) => look.name === current) || lookList[0];
-        return [{entry: shown, family, memberList: lookList}];
+        const isLookNamed = isNamedBySearch(sayToolName(shown.name), search) && !isNamedBySearch(family.name, search);
+        return [{entry: shown, family, memberList: lookList, title: isLookNamed ? sayToolName(shown.name) : family.name}];
       }),
     }))
     .filter((group) => group.cards.length > 0);

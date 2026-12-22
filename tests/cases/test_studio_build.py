@@ -1561,3 +1561,28 @@ def test_a_scene_whose_data_breaks_its_tool_shape_is_refused_before_the_voice_de
         refused_text = str(error)
     harness.check("the build's project check, which runs before the voice, refuses the 7 spots",
                   "at most 6" in refused_text, refused_text[:300])
+
+
+def test_a_photo_that_starts_at_an_animation_the_scene_lacks_is_refused_before_the_voice_defect():
+    # The defect: an Arabic version of a Short joined two spoken sentences into one, so the brush scene's second photo
+    # started at animation 2 of a scene with one animation; the drawing refused it, after the whole voice was made. The
+    # fix: the project check also holds each scene's events and animations against its tool's contract, before the voice.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    photo_data = {"photos": [{"src": "resource:one.jpg", "from_animation": 1},
+                             {"src": "resource:two.jpg", "from_animation": 2}],
+                  "spots": [{"id": "split", "x": 0.5, "y": 0.3, "w": 0.2, "h": 0.15}]}
+    first_animation = {"words": "In the year nineteen eighty-seven the sea split in two.", "mood": "neutral",
+                       "events": [{"action": "paint_in", "targets": [], "at": 0.0}]}
+    second_animation = {"words": "And the fishing ended.", "mood": "neutral",
+                        "events": [{"action": "paint_in", "targets": [], "at": 0.0}]}
+    one_animation_scene = {"id": "scene-4", "title": "The turning point", "template": "brush_photo", "data": photo_data,
+                           "animations": [first_animation], "avatar": {"shape": "none"}}
+    two_animation_scene = {**one_animation_scene, "animations": [first_animation, second_animation]}
+
+    short_list = studio_project_service.list_scene_data_refusals({**project, "scenes": [*project["scenes"], one_animation_scene]})
+    whole_list = studio_project_service.list_scene_data_refusals({**project, "scenes": [*project["scenes"], two_animation_scene]})
+
+    harness.check("a photo that starts at animation 2 of a scene with one animation is refused before the voice, naming the scene",
+                  len(short_list) == 1 and "The turning point" in short_list[0] and "animation 2" in short_list[0], str(short_list))
+    harness.check("the same photos in a scene with two animations are not refused", whole_list == [], str(whole_list))

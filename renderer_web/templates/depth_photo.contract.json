@@ -1,11 +1,11 @@
 {
   "template": "depth_photo",
   "hint": "One photo of a person gains depth: the background goes soft and back, the person comes forward",
-  "use_for": "one photo of a person held while the voice names who the person is or what made them known, with no brush: the photo fills the tall frame, and at the words (`pop`) the background blurs, darkens and drifts back while the person, cut out of the same photo, comes forward with a soft shadow, so the flat photo gains depth; `settle` brings both back to the flat photo. Needs the photo and the person cut out of it (the model server's background removal, `POST /v1/images/background-removal`, the same size with its background clear), both among the request's pictures, and the box of the face, which you read off the photo yourself. Fits a portrait with some background around the person; for a camera move to a part of the photo use `spotlight_photo`",
+  "use_for": "one photo of a person held while the voice names who the person is or what made them known, with no brush: the photo fills the tall frame, and at the words (`pop`) the background blurs, darkens and drifts back while the person, cut out of the same photo, comes forward with a soft shadow, so the flat photo gains depth; `settle` brings both back to the flat photo. Needs only the photo, among the request's pictures (the program cuts the person out of it by itself), and the box of the face, which you read off the photo yourself. Fits a portrait with some background around the person; for a camera move to a part of the photo use `spotlight_photo`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["src", "cutout", "face"],
+    "required": ["src", "face"],
     "properties": {
       "src": {
         "title": "The photo",
@@ -16,16 +16,18 @@
       },
       "cutout": {
         "title": "The person cut out",
+        "kept_for_old": true,
+        "made_from": "src",
         "type": "object",
         "additionalProperties": false,
         "required": ["src"],
-        "description": "the person cut out of the photo, the same size as the photo, its background clear",
+        "description": "leave it out: the program cuts the person out of the photo. Only a cut-out you mended by hand goes here, of the photo's own size, its background clear",
         "properties": {
           "src": {
             "title": "The cut-out picture",
             "type": "string",
             "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
-            "description": "`resource:<file>`: the PNG the background removal gave back for this very photo"
+            "description": "`resource:<file>`: a PNG made from this very photo"
           }
         }
       },
@@ -64,14 +66,13 @@
     }
   },
   "design_notes": [
-    "Make the cut-out before the scene: send the photo to the model server's background removal and save the PNG it gives back among the request's pictures. Look at it on a coloured background first: a cut-out that lost an ear or kept a stranger is no cut-out.",
+    "Look at the drawn scene once the person has come forward: when an ear is lost or a stranger came along, take another photo of the person, one where they stand clear of the others.",
     "Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.",
     "The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows."
   ],
   "example": {
     "data": {
       "src": "sample:example-photo.jpg",
-      "cutout": {"src": "sample:example-photo.jpg"},
       "face": {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21}
     },
     "events": [

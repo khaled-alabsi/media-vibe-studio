@@ -218,9 +218,10 @@ describe("the round 5 tool fixes", () => {
         await openTool(folder);
         const crossOut = eventOf(3, 1);
         await targetButtons(crossOut).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(crossOut).allInnerTexts(), ["0", "1", "2", "3", "4", "5"], "one button for each cell, no counter");
-        assert.equal(await crossOut.getByRole("button", {name: "1", exact: true}).getAttribute("aria-pressed"), "true");
-        assert.equal(await crossOut.getByRole("button", {name: "4", exact: true}).getAttribute("aria-pressed"), "false");
+        assert.deepEqual(await targetButtons(crossOut).allInnerTexts(), ["2 (0)", "5 (1)", "8 (2)", "12 (3)", "16 (4)", "23 (5)"],
+                         "one button for each cell, by the value in it and its place, no counter");
+        assert.equal(await crossOut.getByRole("button", {name: "5 (1)", exact: true}).getAttribute("aria-pressed"), "true");
+        assert.equal(await crossOut.getByRole("button", {name: "16 (4)", exact: true}).getAttribute("aria-pressed"), "false");
         assert.equal(await details.getByText("(missing)").count(), 0, "no target of the example is missing");
         for (const [animation, number, typed] of [[1, 2, "mid, 2"], [2, 1, "2"], [2, 2, "looks, 1"], [3, 2, "mid, 4"]]) {
           const event = eventOf(animation, number);
@@ -229,12 +230,12 @@ describe("the round 5 tool fixes", () => {
           assert.equal(await typedBox(event).count(), 0, `animation ${animation} action ${number}: no typed line (the example typed "${typed}")`);
         }
         const saved = waitForSave(page, (scene) => scene.animations[2].events[0].targets.includes(4));
-        await crossOut.getByRole("button", {name: "4", exact: true}).click();
+        await crossOut.getByRole("button", {name: "16 (4)", exact: true}).click();
         assert.deepEqual((await saved).animations[2].events[0].targets, [0, 1, 2, 4]);
         await details.getByRole("button", {name: "Add action to animation 4", exact: true}).click();
         const added = eventOf(4, 3);
         await added.getByRole("combobox").selectOption("highlight");
-        assert.deepEqual(await targetButtons(added).allInnerTexts(), ["0", "1", "2", "3", "4", "5"]);
+        assert.deepEqual(await targetButtons(added).allInnerTexts(), ["2 (0)", "5 (1)", "8 (2)", "12 (3)", "16 (4)", "23 (5)"]);
         await added.getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
         await shot("cell-buttons");
         await expectNoSidewaysOverflow(page, "the data structure's actions");
@@ -371,13 +372,14 @@ describe("the round 5 tool fixes", () => {
         await openTool(folder);
         const optionTexts = (event) => event.getByRole("combobox").locator("option").allInnerTexts();
         assert.deepEqual(await optionTexts(eventOf(3, 1)),
-                         ["show", "highlight", "done", "cross out", "compare", "swap", "set", "point", "count"], "an array's own, cross out in words");
+                         ["Show", "Light up", "Turn green for good", "Cross out", "Compare two cells", "Swap two cells", "Change a value", "Move an arrow", "Change the counter"],
+                         "an array's own, in words");
         const saved = waitForSave(page, (scene) => scene.data.kind === "stack");
         await details.getByLabel("Array, stack or queue", {exact: true}).selectOption("stack");
         const scene = await saved;
         assert.deepEqual(scene.animations.flatMap((animation) => animation.events.map((event) => event.action)), ["show", "count", "cross_out", "count", "done"],
                          "compare and point are gone");
-        assert.deepEqual(await optionTexts(eventOf(3, 1)), ["show", "highlight", "done", "cross out", "count", "push", "pop"]);
+        assert.deepEqual(await optionTexts(eventOf(3, 1)), ["Show", "Light up", "Turn green for good", "Cross out", "Change the counter", "Put on top (push)", "Take off the top (pop)"]);
         assert.equal(await eventOf(3, 1).getByRole("combobox").inputValue(), "cross_out", "the value stays the contract's name");
         await shot("stack-actions");
       });

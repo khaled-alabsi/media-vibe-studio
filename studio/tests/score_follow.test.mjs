@@ -84,6 +84,16 @@ test("a score larger than the number tried makes that number as large", () => {
   assert.equal(changeItem(face, makeExampleScene(face), "sides", 0, {score: 20}).data.sides[0].score_of, 20);
 });
 
+test("a score larger than the number tried raises that number for every side that had the same defect", () => {
+  // Defect: 20 typed on the left side of a duel out of 14 read "20 of 20" there and "14 of 14" on the right. Fix: the sides that shared the number keep sharing it.
+  const face = readEntry("face_off");
+  const scene = makeExampleScene(face);
+  const totalsOf = (changed) => changed.data.sides.map((side) => side.score_of);
+  assert.deepEqual(totalsOf(changeItem(face, scene, "sides", 0, {score: 20})), [20, 20]);
+  const own = {...scene, data: {...scene.data, sides: [scene.data.sides[0], {...scene.data.sides[1], score_of: 10}]}};
+  assert.deepEqual(totalsOf(changeItem(face, own, "sides", 0, {score: 20})), [20, 10], "a number of its own stays");
+});
+
 const readRow = (scene) => scene.data.rows[0].values.map((value) => [value.fill, value.best === true]);
 
 function changeValue(entry, scene, place, text) {
@@ -101,6 +111,20 @@ test("a value typed on the score screen fills its bar and takes the BEST tag def
   assert.deepEqual(readRow(lower), [[0.8, false], [0.86, true]]);
   const times = changeValue(screen, changeValue(screen, lower, 0, "20 s"), 1, "50 s");
   assert.deepEqual(readRow(times), [[0.4, false], [1, true]]);
+});
+
+test("the closing line of a score screen takes the new names and the new winner defect", () => {
+  // Defect: with both players renamed and the other one ahead, the line still said "Model A wins on score."
+  // Fix: the line follows a player's name, and the leader it names.
+  const screen = readEntry("score_screen");
+  const scene = makeExampleScene(screen);
+  const lineOf = (changed) => changed.data.banner.text;
+  const renamed = typeInto(screen, typeInto(screen, scene, "players", 0, "name", "Ana"), "players", 1, "name", "Ben");
+  assert.equal(lineOf(renamed), "Ana wins on score.");
+  assert.equal(lineOf(changeValue(screen, renamed, 0, "8 / 14")), "Ben wins on score.");
+  const both = {...renamed, data: {...renamed.data, banner: {id: "result", text: "Ana beat Ben, and Anabel watched."}}};
+  assert.equal(lineOf(changeValue(screen, both, 0, "8 / 14")), "Ana beat Ben, and Anabel watched.", "a line that names both is the person's to write");
+  assert.equal(lineOf(typeInto(screen, both, "players", 0, "name", "Zoe")), "Zoe beat Ben, and Anabel watched.");
 });
 
 test("a row where the smaller number is best keeps that way", () => {

@@ -33,6 +33,16 @@ test("a grid's number and an action's value stand alone, a row does not", () => 
   assert.deepEqual(["values.0.1", "animations.0.events.1", "rows.1", "blocks.0"].map((path) => isLoneItem(schema, path)), [true, true, false, false]);
 });
 
+test("a value under another list's name is never added or taken out alone", () => {
+  const screen = {properties: {players: {type: "array", items: {type: "object", properties: {name: {type: "string"}}}},
+                               rows: {type: "array", items: {type: "object", properties: {values: {type: "array", follows_places: "players", items: {type: "object", properties: {text: {type: "string"}}}}}}}}};
+  const scores = {players: [{name: "Ana"}, {name: "Ben"}], rows: [{values: [{text: "1"}, {text: "2"}]}]};
+  assert.equal(isLoneItem(screen, "rows.0.values.1"), true);
+  assert.equal(addBeside(scores, "rows.0.values.1", "text", screen), null);
+  assert.equal(removeFieldItem(scores, "rows.0.values.1", screen), null);
+  assert.equal(isLoneItem(screen, "rows.0"), false);
+});
+
 test("the box for words typed in a number's place is the one the tool names", () => {
   assert.equal(findWordsPath(schema, "blocks.1.value"), "blocks.1.text");
   assert.equal(findWordsPath(schema, "blocks.1.text"), "");

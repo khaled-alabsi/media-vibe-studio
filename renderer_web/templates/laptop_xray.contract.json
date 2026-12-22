@@ -21,7 +21,7 @@
      "filled": "Laptop open and filled"
     },
     "default": "opening",
-    "hint": "`filled` draws the laptop open at the first frame: the deck see-through, the labels in and the parts at their sizes, with no wipe and no flying pieces. Use it for a scene after the opening (a trial) so the fill is not played again; `show`, `label` and `fill` events are then skipped"
+    "hint": "Filled: the laptop is open and full from the start, for a later scene"
    },
    "model": {
     "title": "The model's file",
@@ -45,7 +45,7 @@
       "type": "number",
       "minimum": 0.1,
       "maximum": 2000,
-      "hint": "Written on the file; the card's size is marked on the file's own scale, so a file bigger than the card shows it is too big"
+      "hint": "Written on the file, with the card's size marked beside it"
      },
      "note": {
       "title": "Line under the name",
@@ -61,7 +61,7 @@
     "minItems": 1,
     "maxItems": 3,
     "shown_text": "title",
-    "hint": "A graphics card, the main memory (one bar, never a row per stick) and optionally the processor, in the order they stand: side by side in a wide video, one under the other in a tall one",
+    "hint": "The graphics card, the main memory and the processor if you want it",
     "items": {
      "type": "object",
      "additionalProperties": false,
@@ -113,7 +113,7 @@
     "type": "array",
     "maxItems": 6,
     "shown_text": "title",
-    "hint": "Each part is a share of the file that lands in the memory: `place` says where and how many gigabytes. The shares are cut from the file's bar in the order of this list",
+    "hint": "Each part of the file, where it goes and how many gigabytes it takes",
     "items": {
      "type": "object",
      "additionalProperties": false,
@@ -152,13 +152,13 @@
         "rose": "Rose",
         "slate": "Slate"
        },
-       "hint": "Left out: the video's accent colour, then blue, orange, violet in the order of the list"
+       "hint": "Left out: each part gets a colour of its own"
       },
       "placed": {
        "title": "Already in place",
        "type": "boolean",
        "default": false,
-       "hint": "Switch on for a scene about something else (a trial on the screen): the share stands in its block from the start, with no flight and no words. With `start` set to `filled` every part stands in place with its words and this switch changes nothing"
+       "hint": "On: this part is there from the start, with no flight and no words"
       },
       "place": {
        "title": "Where it sits",
@@ -197,7 +197,7 @@
     "type": "array",
     "maxItems": 3,
     "shown_text": "id",
-    "hint": "Each spill moves gigabytes of a part that did not fit the card into another block, the way a longer prompt does; a `spill` event plays it",
+    "hint": "Gigabytes that no longer fit and move on; the action Run over plays it",
     "items": {
      "type": "object",
      "additionalProperties": false,
@@ -240,7 +240,7 @@
        "title": "Name of the falling pieces",
        "type": "string",
        "maxLength": 24,
-       "hint": "Written with its size in the key of the block they land in, in red; left out: Spilled. Say it in the voice"
+       "hint": "Written in red with its size. Left out: Spilled"
       },
       "speed": {
        "title": "The speed after the spill",
@@ -249,7 +249,7 @@
        "required": [
         "value"
        ],
-       "hint": "The big number on the screen shows this value from the spill on, at once, never counting through values between; the screen with a number is shown if it is not up",
+       "hint": "The screen's big number changes to this one when it runs over",
        "properties": {
         "value": {
          "title": "Value",
@@ -267,7 +267,7 @@
     "type": "array",
     "maxItems": 6,
     "shown_text": "id",
-    "hint": "A screen shows lines typed in one after another, a big number with its unit, or a moving picture (kind `haystack`: lines scrolling by with one found; `app`: a small app being built; `phone_game`: a phone with a game), under an optional title; a `screen` event switches to it",
+    "hint": "Lines, a big number or a moving picture; Change the screen switches to it",
     "items": {
      "type": "object",
      "additionalProperties": false,
@@ -299,7 +299,7 @@
         "phone_game": "A game on a phone"
        },
        "default": "text",
-       "hint": "Left out: lines or a big number. The other kinds play a picture that fills the screen under the title: fill in the field named like the kind"
+       "hint": "Left out: lines or a big number. The others play a moving picture"
       },
       "haystack": {
        "title": "The haystack",
@@ -313,7 +313,7 @@
          "haystack"
         ]
        },
-       "hint": "Many lines of grey text scroll up; the line `needle` is found and marked in the accent, then the result is said under the text",
+       "hint": "Many lines scroll by, and one of them is found and marked",
        "properties": {
         "needle": {
          "title": "The line to find",
@@ -326,13 +326,13 @@
          "title": "Was it found",
          "type": "boolean",
          "default": true,
-         "hint": "On: the line is marked and the result is the found words. Off: the line stays grey and the result is the missing words"
+         "hint": "On: the line is marked as found. Off: it stays grey and is missing"
         },
         "pending": {
          "title": "No result yet",
          "type": "boolean",
          "default": false,
-         "hint": "On: nothing is marked and no result is written, for a trial not measured yet (put a stamp on it)"
+         "hint": "On: nothing is marked and no result is written, for a test still to come"
         },
         "found_words": {
          "title": "Words when found",
@@ -362,7 +362,7 @@
          "app"
         ]
        },
-       "hint": "A small app window: the back end and the front end light up and a link between them starts to pulse, then the steps light up one after another across the animation's time",
+       "hint": "A small app is built: its two halves light up, then its steps",
        "properties": {
         "backend": {
          "title": "Name of the back end",
@@ -385,7 +385,7 @@
          "type": "array",
          "minItems": 2,
          "maxItems": 4,
-         "hint": "The screens or steps of the build in order, each at most 4 words; the voice says each one as it lights up",
+         "hint": "In order, each at most 4 words",
          "items": {
           "type": "string",
           "minLength": 1,
@@ -404,7 +404,7 @@
          "phone_game"
         ]
        },
-       "hint": "A phone on its side with a drawn game: a square player hops over blocks and spikes that slide by, and the score counts the ones it cleared. Put an empty object for the plain game",
+       "hint": "A phone with a small game: a square hops over blocks and scores",
        "properties": {
         "score_label": {
          "title": "Word before the score",
@@ -429,7 +429,7 @@
         "minLength": 1,
         "maxLength": 40
        },
-       "hint": "Up to 6 lines typed in one after another; with a stamp on the same screen keep to 3, so the stamp lands on empty glass"
+       "hint": "Up to 6 lines, typed one after another; at most 3 beside a stamp"
       },
       "number": {
        "title": "A big number",
@@ -635,11 +635,16 @@
    "event_fields": {
     "part": {
      "title": "Which words",
+     "type": "string",
      "enum": [
       "title",
       "size"
      ],
-     "hint": "title for the name (and the line under it), size for the gigabytes; both when left out"
+     "enum_titles": {
+      "title": "The name only",
+      "size": "The gigabytes only"
+     },
+     "hint": "Left out: both"
     },
     "seconds": {
      "title": "How long it takes",

@@ -16,9 +16,11 @@ from PIL import Image
 
 from support import harness
 
+import config
 from cli import draw_command
 from models.drawing_job import DrawingJobSpec
 from services import drawing_list_service
+from services import model_server_process_service
 
 LOOK = "A clear picture in natural colours, no text."
 
@@ -167,7 +169,7 @@ def test_a_drawing_whose_reference_photo_is_missing_is_refused_by_name():
 
 def test_a_model_server_that_does_not_answer_is_started_before_the_first_drawing_defect():
     # Defect: the model server died twice with the session that started it, and every drawing loop then failed until a
-    # person started it again by hand. Fix: `mvs draw` starts `mvs serve-models` at its address when nobody answers.
+    # person started it again by hand. Fix: `mvs draw` starts the model server mvs-sp at its address when nobody answers.
     with tempfile.TemporaryDirectory() as folder:
         list_path = _write_list(folder=Path(folder))
         _StandInHandler.body_list = []
@@ -177,23 +179,28 @@ def test_a_model_server_that_does_not_answer_is_started_before_the_first_drawing
         start_list = []
         started_server_list = []
 
-        def start_stand_in(host: str, port: int, log_path: Path) -> None:
-            start_list.append((host, port))
+        def start_stand_in(command: list[str], **_) -> None:
+            start_list.append(command)
             started_server_list.append(_start_stand_in(port=port))
 
-        replaced_starter = draw_command.set_server_starter(start_stand_in)
+        (Path(folder) / "main.py").write_text("", encoding="utf-8")
+        replaced_settings = config.settings.model_server
+        config.settings.model_server = config.ModelServerSettings(directory=folder)
+        replaced_starter = model_server_process_service.set_process_starter(start_stand_in)
         replaced_sleeper = draw_command.set_sleeper(lambda seconds: None)
         try:
             with contextlib.redirect_stdout(io.StringIO()):
                 exit_code = draw_command.cmd_draw(_parse(str(list_path), "--only", "strip-1",
                                                          "--server", f"http://127.0.0.1:{port}/v1"))
         finally:
-            draw_command.set_server_starter(replaced_starter)
+            config.settings.model_server = replaced_settings
+            model_server_process_service.set_process_starter(replaced_starter)
             draw_command.set_sleeper(replaced_sleeper)
             for server in started_server_list:
                 _stop_stand_in(server=server)
         harness.check("the server is started once, at the address the drawings go to",
-                      start_list == [("127.0.0.1", port)], str(start_list))
+                      [command[-5:] for command in start_list] == [["serve-models", "--host", "127.0.0.1", "--port", str(port)]],
+                      str(start_list))
         harness.check("the picture is then drawn on it", exit_code == 0 and len(_StandInHandler.body_list) == 1
                       and (Path(folder) / "drawings" / "strip-1.png").is_file(),
                       f"{exit_code} {len(_StandInHandler.body_list)}")

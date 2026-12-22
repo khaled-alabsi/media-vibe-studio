@@ -122,7 +122,7 @@ function fitPart(value, schema, key, besideValue, dataSchema, data) {
 
 // Give me the new thing as the picture can draw it at once, whoever made it: with values its boxes take, at a free place, not joining two
 // things that are joined already, and in a list that says so (`starts_like_last`: a figure's parts, whose needs depend on their kind) with the
-// parts of the thing beside it. `besideIndex` is the place of the thing it was added beside.
+// parts of the thing beside it, or with the boxes it names (`copies_beside`: a contender's score). `besideIndex` is the place of the thing it was added beside.
 export function finishNewItem({made, listSchema, itemList, besideIndex, dataSchema, data}) {
   const itemSchema = listSchema.items || {};
   const beside = itemList[besideIndex];
@@ -136,7 +136,9 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
   const wordKeyList = ["id", "text", "label", listSchema.shown_text];
   const copied = listSchema.starts_like_last === true && isRecord(beside)
     ? {...structuredClone(Object.fromEntries(Object.entries(beside).filter(([key]) => !wordKeyList.includes(key)))),
-       ...Object.fromEntries(Object.entries(made).filter(([key]) => wordKeyList.includes(key)))} : made;
+       ...Object.fromEntries(Object.entries(made).filter(([key]) => wordKeyList.includes(key)))}
+    : Array.isArray(listSchema.copies_beside) && isRecord(beside)
+      ? {...made, ...Object.fromEntries(listSchema.copies_beside.filter((key) => beside[key] !== undefined).map((key) => [key, structuredClone(beside[key])]))} : made;
   const idPattern = itemSchema.properties?.id?.pattern;
   const isIdRefused = typeof copied.id === "string" && copied.id !== "" && idPattern !== undefined && !new RegExp(idPattern, "u").test(copied.id);
   const takenIdSet = new Set();

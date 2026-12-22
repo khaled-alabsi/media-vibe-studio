@@ -4,7 +4,9 @@
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {finishNewItem} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
-import {collectIdFields, makeFreeId} from "./project_model.js";
+import {sayChoice} from "./menu_words.js";
+import {dropStars} from "./word_sizes.js";
+import {collectIdFields, listChoicesFrom, makeFreeId} from "./project_model.js";
 import {isNamedLink, makeLink} from "./links.js";
 
 function splitPath(path) {
@@ -298,10 +300,21 @@ function dropReferences(data, listKey, goneId) {
   return without;
 }
 
-// Give me the data without the list item at the path ("centre.children.0"), or null when the path names no item of a list.
-// `schema` is the tool's content schema, which says what follows the removed item.
+// May the text at the path be left out: words with a place of their own (a chapter's line under its title) that the content does not need?
+function isOptionalText(data, partList, schema) {
+  const [key] = partList;
+  const field = schema?.properties?.[key];
+  return partList.length === 1 && typeof data?.[key] === "string" && isRecord(field) && !Array.isArray(field.enum) && !Array.isArray(field.prefix_choices) && !field.pattern && !field.choose_from
+    && !(schema.required || []).includes(key) && !pickFieldsForValue(schema, data).requiredKeySet.has(key);
+}
+
+// Give me the data without the list item at the path ("centre.children.0"), or without a text of its own place that may be left out; null when the
+// path names neither. `schema` is the tool's content schema, which says what follows the removed item.
 export function removeFieldItem(data, path, schema) {
   const partList = splitPath(path);
+  if (isOptionalText(data, partList, schema)) {
+    return Object.fromEntries(Object.entries(data).filter(([key]) => key !== partList[0]));
+  }
   const place = partList[partList.length - 1];
   const list = readFieldValue(data, partList.slice(0, -1).join("."));
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path)) {
@@ -318,18 +331,60 @@ export function removeFieldItem(data, path, schema) {
   return followIndexes(schema, followed, partList[0], place);
 }
 
-// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest},
-// `fewest` the number the list may not go under; an item of no list stands nowhere (all false, 0).
+// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest, isPair},
+// `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
+// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `orderUnseen`: why a move would change nothing seen (`order_unseen`).
 export function findListLimits(schema, data, path) {
   const partList = splitPath(path);
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, fewest: 0};
+    return {isFirst: false, isLast: false, isFull: false, fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
   }
-  const {maxItems, minItems = 0} = readFieldSchema(schema, partList.join("."));
-  return {isFirst: place === 0, isLast: place === list.length - 1, isFull: maxItems !== undefined && list.length >= maxItems,
+  const {maxItems, minItems = 0, runs_across: isAcross = false, order_unseen: orderUnseen = ""} = readFieldSchema(schema, partList.join("."));
+  return {isAcross, orderUnseen, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: place === 0, isLast: place === list.length - 1, isFull: maxItems !== undefined && list.length >= maxItems,
           fewest: list.length <= minItems ? minItems : 0};
+}
+
+// Is the box at the path one whose value is chosen from a list and never typed (a host of the cast)?
+export function isChoiceField(schema, path) {
+  const field = readFieldSchema(schema, path);
+  return Array.isArray(field.enum) || isRecord(field.colour);
+}
+
+// Give me the list the picked item at `path` is changed by, as {path, title, value, optionList: [{value, label}]}: the item itself when it is one of
+// fixed names (a host; a name another item holds is left out where no two may be the same), a colour with a place of its own (a half of the split
+// title), or the box its list names (`picked_choice: "by"`: who says a bubble). null for an item with no such box.
+export function findItemChoice(schema, data, path) {
+  const ownField = readFieldSchema(schema, path);
+  if (isRecord(ownField.colour)) {
+    const value = readFieldValue(data, path) ?? "";
+    const isOwnColour = value !== "" && ownField.colour[value] === undefined;
+    return {path, title: ownField.title, value, isNamed: true,
+            optionList: [{value: "", label: "As the tool draws it"}, ...Object.entries(ownField.colour).map(([name, label]) => ({value: name, label})),
+                         ...(isOwnColour ? [{value, label: `My colour ${value}`}] : [])]};
+  }
+  const partList = splitPath(path);
+  const place = partList.pop();
+  const listPath = partList.join(".");
+  const itemList = readFieldValue(data, listPath);
+  if (typeof place !== "number" || !Array.isArray(itemList)) {
+    return null;
+  }
+  const listField = readFieldSchema(schema, listPath);
+  const itemSchema = readFieldSchema(schema, path);
+  if (Array.isArray(itemSchema.enum)) {
+    const isTaken = (name) => listField.uniqueItems === true && itemList.some((other, at) => at !== place && other === name);
+    return {path, title: itemSchema.title || "Change to", value: itemList[place],
+            optionList: itemSchema.enum.filter((name) => !isTaken(name)).map((name) => ({value: name, label: sayChoice(itemSchema, name)}))};
+  }
+  const box = itemSchema.properties?.[listField.picked_choice];
+  if (!box) {
+    return null;
+  }
+  const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
+    : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
+  return {path: `${path}.${listField.picked_choice}`, title: box.title, value: itemList[place]?.[listField.picked_choice], optionList};
 }
 
 // Give me the mark the picked item at `path` ("choices.1") can be given, where a number names one item of its list
@@ -360,10 +415,12 @@ export function joinFieldItems(data, path, targetPath, schema) {
 }
 
 // Is the path one number of a grid (a heat map's cell, "values.1.2")? It stands under its row's and its column's name, so it is typed,
-// never added, moved or taken out alone: the numbers after it would stand under the wrong names.
+// never added, moved or taken out alone: the numbers after it would stand under the wrong names. The same holds for a value that stands under
+// the name of another list's item (`follows_places`: a player's value in a row of a score screen).
 function isGridCell(schema, path) {
   const partList = splitPath(path);
-  return partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of);
+  const isUnderAnother = typeof partList[partList.length - 1] === "number" && typeof readFieldSchema(schema, partList.slice(0, -1).join(".")).follows_places === "string";
+  return isUnderAnother || (partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of));
 }
 
 // Does the thing at the path stand alone: a number of a grid, or a value an action sets (a gauge's reading)? The bar over the picture
@@ -394,7 +451,7 @@ export function sayItemName(schema, data, path) {
   const shownText = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
   const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
-  return typeof words === "string" ? words.trim() : "";
+  return typeof words === "string" ? dropStars(words.trim()) : "";
 }
 
 // Is the box at the path one that takes a picture or a recording? Its value names a file, which no person types or reads.
@@ -402,14 +459,33 @@ export function isPictureField(schema, path) {
   return Array.isArray(readFieldSchema(schema, path).prefix_choices);
 }
 
+// Give me the name of a box of an action ("animations.1.events.0.targets.0"), in the action's own words: "Needle value in animation 2"; else "".
+export function sayActionNumber(scene, textField, actionDict = {}) {
+  const found = /^(animations\.(\d+)\.events\.\d+)\.targets\.(\d+)$/.exec(textField || "");
+  if (!found) {
+    return "";
+  }
+  const isOffered = (slot) => Object.entries(slot.shown_for || {}).every(([key, kindList]) => kindList.includes(scene.data?.[key]));
+  const slot = (actionDict[readScenePath(scene, found[1])?.action]?.target_slots || []).filter(isOffered)[Number(found[3])];
+  return slot ? `${slot.title} in animation ${Number(found[2]) + 1}` : "";
+}
+
 // Give me the name of the picked thing for the bar over the picture: the words clicked on, else what its list calls the item, else the
 // name of its box ("The photo", "Born 1931"), or "This item" where nothing names it.
-export function sayPickedName(schema, scene, field, textField) {
+// `actionDict` holds the tool's actions, whose own words name a number an action sets ("Needle value in animation 2: 92").
+export function sayPickedName(schema, scene, field, textField, actionDict = {}) {
   const value = textField ? readScenePath(scene, textField) : undefined;
+  const numberTitle = sayActionNumber(scene, textField, actionDict);
+  if (numberTitle && typeof value === "number") {
+    return `${numberTitle}: ${value}`;
+  }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
+  if (Array.isArray(boxSchema.enum) && value !== undefined) {
+    return sayChoice(boxSchema, value);
+  }
   if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
-    return sayPictureName(value) || value;
+    return sayPictureName(value) || dropStars(value);
   }
   const isOwnBox = field === textField;
   const item = readScenePath(scene, field);
@@ -447,11 +523,11 @@ export function sayDrop(schema, oldData, newData, path) {
 }
 
 // The boxes of a number a pull sets (a needle's reading, a slice's share, a bar's length, where a zone ends, a clock's time), not those of a place.
-const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.(value|to|values\.\d+(\.\d+)?))$/;
+const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.((?:\w+_)?value|to|values\.\d+(\.\d+)?))$/;
 
 // Give me what a pull on the picture did, for the note and for Undo: "Set to 62", "Search set to 60, Social set to 13", else as `sayDrop`.
 export function sayPull(schema, oldData, newData, path, values) {
-  const valueList = Object.entries(values);
+  const valueList = Object.entries(values).filter(([box]) => !(box.endsWith("_text") && box.replace(/_text$/, "_value") in values));     // words that follow their number
   const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
   if (!valueList.every(([box, value]) => PULLED_NUMBER.test(box) && isNumber(value))) {
     return sayDrop(schema, oldData, newData, path);

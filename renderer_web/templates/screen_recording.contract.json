@@ -20,7 +20,7 @@
                  "hint": "Filling: the usual way. On a TV: an interview or a film clip in a dark room",
                  "description": "full: the whole video; in a wide video the title lies over it on a soft dark band, in a Short it stands in a strip above it and the burnt captions keep a strip under it. tv: an interview or a film clip plays on a TV standing in a dark room; a clip that plays from the scene's first second starts with its volume shown going up, a clip that stood paused first starts with its play button pressed in the middle of the screen and its sound at once, and both go down in volume before the scene ends"},
       "film_under_captions": {"title": "Run the film under the captions", "type": "boolean",
-                              "hint": "For footage of a place in a Short: the film fills the frame to its bottom and the captions lie on it. Left out, an app's recording keeps a strip under it for the captions",
+                              "hint": "On: the film fills a tall video and the subtitles lie on it",
                               "description": "full layout in a Short only: true lets the film run on to the frame's bottom under the burnt captions, with no caption strip, for footage of a place or a thing whose picture holds no words the captions could hide; left out, the captions keep a solid strip under the film, as a recording of an app needs"},
       "clip_start": {"title": "Start second in the recording", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
                      "hint": "Skip the part of the walk before what the scene is about"},
@@ -63,7 +63,7 @@
                                       "hint": "What is pointed at, in a few words: \"No approval step asked\""}
                           }}},
       "clips": {"title": "Recordings that follow (a montage)", "type": "array", "maxItems": 6, "shown_text": "id",
-                "hint": "Each comes in over the one before, at a Next event: it fills the video's film area (a wide video: it slides in from its side; a Short: a dip through black in the film's own place), stands in the frame when the layout is framed, or plays on the TV's screen",
+                "hint": "Each takes the place of the one before at the action Next recording",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "src"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
@@ -104,7 +104,7 @@
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"},
       "tag": {
         "title": "The corner tag", "type": "object", "additionalProperties": false,
-        "hint": "A style sets it for all its videos; left out, a dark plate 120 px in from the top and the left",
+        "hint": "Left out: a dark plate at the top left",
         "description": "how the words placed `top_left` look and where their top left corner stands in a tall frame: the year, date and name tag of every place tool (footage_mix, spotlight_photo, place_dive, screen_recording)",
         "properties": {
           "look": {"title": "Look", "enum": ["plate", "line"], "default": "plate",

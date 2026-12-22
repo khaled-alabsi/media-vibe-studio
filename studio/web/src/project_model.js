@@ -6,7 +6,11 @@ import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followScores} from "./score_follow.js";
+import {fitNumbers} from "./fit_numbers.js";
+import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
+import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
+import {dropStars} from "./word_sizes.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -542,6 +546,11 @@ function readItemId(item, idKey) {
 }
 
 // Does some box of the schema, at any depth, choose from the list at `idPath`?
+// Does the box hold an id of the list at `idPath`: chosen from it, or a fixed name offered while the list holds it (`held_by`: a host of the cast)?
+function namesList(box, idPath) {
+  return readChoicePaths(box).includes(idPath) || box?.held_by === idPath;
+}
+
 function isChosenFrom(schema, idPath) {
   if (Array.isArray(schema)) {
     return schema.some((part) => isChosenFrom(part, idPath));
@@ -549,7 +558,7 @@ function isChosenFrom(schema, idPath) {
   if (!isPlainRecord(schema)) {
     return false;
   }
-  return readChoicePaths(schema).includes(idPath) || Object.values(schema).some((part) => isChosenFrom(part, idPath));
+  return namesList(schema, idPath) || Object.values(schema).some((part) => isChosenFrom(part, idPath));
 }
 
 // Does the content hold what an action's `needs_data` asks for? A text names a part the content must hold (the hash table's `resize`);
@@ -640,8 +649,8 @@ function isNumberIdBox(entry, named) {
 }
 
 // Give me the {oldId, newId} of the one list item whose id differs between the old and the new data, when the tool
-// names its ids as `list[].id` (or `list[]` for a list of plain values, only when some box chooses from that list: a list nothing
-// chooses from, the hosts' cast, names no id of the content), no other item changed, no other item held the old id and none holds
+// names its ids as `list[].id` (or `list[]` for a list of plain values, only when some box names its values: a list no box
+// names holds no id of the content), no other item changed, no other item held the old id and none holds
 // the new one; else null.
 function findRenamedId(entry, oldData, newData) {
   for (const idPath of Object.values(entry.ids || {})) {
@@ -688,7 +697,7 @@ function followRenamedChoice(schema, value, renamed) {
   if (Array.isArray(value) && isPlainRecord(schema.items)) {            // a list of choices (a move's objects), or a list of boxes
     return value.map((item) => followRenamedChoice(schema.items, item, renamed));
   }
-  if (readChoicePaths(schema).includes(renamed.idPath)) {
+  if (namesList(schema, renamed.idPath)) {
     return isIdValue(value) && String(value) === String(renamed.oldId) ? renamed.newId : value;
   }
   if (schema.keys_from === renamed.idPath && isPlainRecord(value)) {     // a map whose keys are the list's ids (a period's values): the renamed id's number keeps its place
@@ -1122,7 +1131,7 @@ function followOneByOne(entry, scene, oldData) {
 
 // Give me {data, animations} after a change of a list that stands in place of boxes beside it (`takes_over: ["src"]`: several photos, one after
 // another, in place of the one photo). The first item added makes the one photo the list's first; every item added at the end comes in with an
-// animation of its own at the scene's end; a list with one item left gives it back to the boxes.
+// animation of its own at the scene's end; an item removed takes that animation along while it is empty; a list with one item left gives it back to the boxes.
 function followTakenOver(schema, scene, changedData) {
   let [data, animations] = [changedData, scene.animations];
   for (const [listKey, field] of Object.entries(schema?.properties || {})) {
@@ -1139,11 +1148,29 @@ function followTakenOver(schema, scene, changedData) {
       const before = oldList.length === 0 ? [{...taken, [placeKey]: 1}] : newList.slice(0, -1);
       animations = [...animations, {words: "", mood: animations[animations.length - 1]?.mood ?? "calm", events: []}];
       data = {...others, [listKey]: [...before, {...newList[newList.length - 1], [placeKey]: animations.length}]};
-    } else if (newList.length === 1) {
-      data = {...others, ...Object.fromEntries(takenKeyList.filter((key) => newList[0][key] !== undefined).map((key) => [key, newList[0][key]]))};
+    } else {
+      ({data, animations} = dropComingAnimations({schema, data, animations, listKey, placeKey, oldList}));
+      const [left] = data[listKey] || [];
+      if (newList.length === 1) {
+        data = {...others, ...Object.fromEntries(takenKeyList.filter((key) => left[key] !== undefined).map((key) => [key, left[key]]))};
+      }
     }
   }
   return {data, animations};
+}
+
+// Give me {data, animations} after items were removed from a list whose items come in one after another, each at the animation its `placeKey` names:
+// the first item left starts the scene, and an animation that only brought an item in (no words, no action, no length of its own) goes when no item
+// comes in there any more, with every later number one lower.
+function dropComingAnimations({schema, data, animations, listKey, placeKey, oldList}) {
+  const itemList = (data[listKey] || []).map((item, place) => (place === 0 ? {...item, [placeKey]: 1} : item));
+  const startSet = new Set(itemList.map((item) => item[placeKey]));
+  const isEmpty = (animation) => animation && countWords(animation.words) === 0 && (animation.events || []).length === 0 && !hasOwnSeconds(animation);
+  const goneList = oldList.map((item) => item[placeKey]).filter((number) => number > 1 && !startSet.has(number) && isEmpty(animations[number - 1]));
+  return goneList.sort((one, other) => other - one).reduce((left, number) => ({
+    data: moveAnimationNumbers(schema, left.data, number, -1),
+    animations: left.animations.filter((_, at) => at !== number - 1),
+  }), {data: {...data, [listKey]: itemList}, animations});
 }
 
 // Give me the content with room for every item of a list that must fit a number beside it (`makes_room: "total"`: the things in a room of 4).
@@ -1165,6 +1192,24 @@ function followSplitEnds(schema, before, data) {
     const freeColour = colourKey && Object.keys(field.items.properties[colourKey].colour).find((name) => list.every((other) => other[colourKey] !== name));
     return freeColour ? {...item, [colourKey]: freeColour} : item;
   };
+  // the same items in another order: each keeps its width, so the ends still rise from the first to the last
+  const orderList = Object.entries(schema?.properties || {}).filter(([key, field]) => {
+    const [oldTexts, newTexts] = [before?.[key], data?.[key]].map((list) => (Array.isArray(list) ? list.map((item) => JSON.stringify(item)) : []));
+    return isRecord(field.splits_beside) && oldTexts.length === newTexts.length && JSON.stringify(oldTexts) !== JSON.stringify(newTexts)
+      && JSON.stringify([...oldTexts].sort()) === JSON.stringify([...newTexts].sort());
+  });
+  if (orderList.length > 0) {
+    return orderList.reduce((ordered, [key, field]) => {
+      const {end, from} = field.splits_beside;
+      const start = before[from] ?? 0;
+      const widthOf = new Map(before[key].map((item, place) => [JSON.stringify(item), item[end] - (place === 0 ? start : before[key][place - 1][end])]));
+      let reached = start;
+      return {...ordered, [key]: data[key].map((item) => {
+        reached += widthOf.get(JSON.stringify(item));
+        return {...item, [end]: Number(reached.toFixed(4))};
+      })};
+    }, data);
+  }
   const splitList = Object.entries(schema?.properties || {})
     .filter(([key, field]) => isRecord(field.splits_beside) && Array.isArray(data?.[key]) && data[key].length > (before?.[key]?.length ?? 0));
   return splitList.reduce((split, [key, field]) => ({...split, [key]: split[key].map((item, place, list) => {
@@ -1254,31 +1299,113 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
   return {...scene, animations: animationList};
 }
 
+// Give me the scene with a value for every new item of a list whose items get theirs from an action (`valued_by: "set"`: the bars of a gauge):
+// the action of the item before it is copied for the new one, right after it, so the new bar stands as full as its neighbour and is pulled from there.
+function giveValues(entry, scene, oldData) {
+  let animations = scene.animations;
+  for (const [listKey, field] of Object.entries(entry.dataSchema?.properties || {})) {
+    const [oldList, newList] = [oldData, scene.data].map((content) => (Array.isArray(content?.[listKey]) ? content[listKey] : []));
+    if (typeof field.valued_by !== "string" || newList.length <= oldList.length) {
+      continue;
+    }
+    const oldIdSet = new Set(oldList.map((item) => item.id));
+    const isValueOf = (id) => (event) => event.action === field.valued_by && event.targets?.[0] === id;
+    for (const [place, {id}] of newList.entries()) {
+      if (oldIdSet.has(id) || animations.some((animation) => (animation.events || []).some(isValueOf(id)))) {
+        continue;
+      }
+      const neighbour = [...newList.slice(0, place).reverse(), ...newList.slice(place + 1)].find((item) => animations.some((animation) => (animation.events || []).some(isValueOf(item.id))));
+      if (neighbour) {
+        animations = animations.map((animation) => ({...animation, events: (animation.events || []).flatMap((event) => (isValueOf(neighbour.id)(event)
+          ? [event, {...event, targets: [id, ...event.targets.slice(1)]}] : [event]))}));
+      } else {
+        const last = animations.length - 1;
+        animations = animations.map((animation, at) => (at === last ? {...animation, events: [...(animation.events || []), completeEvent(entry, scene.data, {action: field.valued_by, targets: [id]})]} : animation));
+      }
+    }
+  }
+  return animations === scene.animations ? scene : {...scene, animations};
+}
+
+const isAppearing = (action) => /^(show|draw|place|enter|appear)$/.test(action);
+
+// Give me the scene with the action that shows a list's items (`first_comes_with: "badge"`: they come in together) in its first animation, once the
+// list has its first item and no action shows it. The items added later join that action (followAddedIds).
+function followFirstItem(entry, scene, oldData) {
+  return Object.entries(entry.dataSchema?.properties || {}).reduce((followed, [listKey, {first_comes_with: action}]) => {
+    const [oldList, newList] = [oldData, scene.data].map((content) => (Array.isArray(content?.[listKey]) ? content[listKey] : []));
+    if (!action || oldList.length > 0 || newList.length === 0 || followed.animations.some((animation) => (animation.events || []).some((event) => event.action === action))) {
+      return followed;
+    }
+    const added = completeEvent(entry, followed.data, {action, targets: newList.map((item) => item.id)});
+    return {...followed, animations: followed.animations.map((animation, at) => (at === 0 ? {...animation, events: [...(animation.events || []), added]} : animation))};
+  }, scene);
+}
+
+const isWritten = (value) => value !== undefined && value !== null && value !== "";
+
+// Give me the scene in which a part with a place of its own (a chapter's `subtitle`, named by an action's `fixed_targets`) that was empty and is written
+// now comes in at the first animation that does nothing: the one it left when it was emptied. With none, the page shows it as it does by itself.
+function followWrittenParts(entry, scene, oldData) {
+  return Object.keys(entry.actions || {}).filter(isAppearing).reduce((followed, action) => listFixedTargets(entry, action).reduce((filled, name) => {
+    const isNamedAlready = filled.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).includes(name)));
+    const free = filled.animations.findIndex((animation) => (animation.events || []).length === 0);
+    if (!Object.hasOwn(entry.dataSchema?.properties || {}, name) || isWritten(oldData?.[name]) || !isWritten(filled.data?.[name]) || isNamedAlready || free < 0) {
+      return filled;
+    }
+    const added = completeEvent(entry, filled.data, {action, targets: [name]});
+    return {...filled, animations: filled.animations.map((animation, at) => (at === free ? {...animation, events: [added]} : animation))};
+  }, followed), scene);
+}
+
+// Does some list of the content, at any depth, hold fewer items than before?
+function hasShorterList(before, after) {
+  if (Array.isArray(before) && Array.isArray(after)) {
+    return after.length < before.length || before.some((item, place) => hasShorterList(item, after[place]));
+  }
+  return isRecord(before) && isRecord(after) && Object.keys(before).some((key) => hasShorterList(before[key], after[key]));
+}
+
+// Give me the scene without the animations a removal left with nothing: actions before and none now, no words, no length of their own, and no number of
+// the content that names them. The later numbers in the content follow. A scene keeps at least one animation.
+function dropEmptiedAnimations(entry, oldScene, scene) {
+  if (scene.animations.length !== oldScene.animations.length) {
+    return scene;
+  }
+  const namedSet = new Set(collectAnimationNumbers(entry.dataSchema, scene.data));
+  const isLeftEmpty = (animation, at) => (animation.events || []).length === 0 && (oldScene.animations[at].events || []).length > 0
+    && countWords(animation.words) === 0 && !hasOwnSeconds(animation) && !namedSet.has(at + 1);
+  const goneList = scene.animations.map((animation, at) => (isLeftEmpty(animation, at) ? at + 1 : 0)).filter((number) => number > 0);
+  if (goneList.length === 0 || goneList.length === scene.animations.length) {
+    return scene;
+  }
+  return {...scene, animations: scene.animations.filter((_, at) => !goneList.includes(at + 1)),
+          data: [...goneList].reverse().reduce((data, number) => moveAnimationNumbers(entry.dataSchema, data, number, -1), scene.data)};
+}
+
 // Give me the scene with its content changed to `data`: a list item whose id was renamed is renamed in every box that is a
 // choice from its list and in every action that names it (an arrow by its ends and a card by its suffix too), the maps that follow a list
 // follow its change, and an action the new kind of content lacks is dropped. An item removed from a list is taken out of every action
 // (an action left with no target is removed) together with the items that chose it (a route cannot lose an end); an item added to a list
 // is added to the action that shows its siblings.
 // With a photo of the person's own in the place of the example's, the example's places on it go or move first (`new_photo.js`): `findFaces(photo)` gives
-// the faces known of a photo. An animation with no words that only spoke of those places goes with them.
-export function changeSceneContent(entry, oldScene, changedData, {findFaces} = {}) {
+// the faces known of a photo. An animation with no words that only spoke of those places goes with them, and so does one that only showed a removed item.
+// `isRemoval`: a part with a place of its own was taken away with one press; one emptied while it is typed anew keeps its animation.
+export function changeSceneContent(entry, oldScene, changedData, {findFaces, isRemoval = false} = {}) {
   const before = oldScene.data;
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
-  const changed = followScores(entry, oldScene, followSceneContent(entry, oldScene, data));
-  if (JSON.stringify(data) === JSON.stringify(changedData)) {
-    return changed;
-  }
-  const isLeftEmpty = (animation, index) => (animation.events || []).length === 0 && (oldScene.animations[index]?.events || []).length > 0 && countWords(animation.words) === 0;
-  const keptList = changed.animations.length === oldScene.animations.length ? changed.animations.filter((animation, index) => !isLeftEmpty(animation, index)) : changed.animations;
-  return keptList.length === 0 ? changed : {...changed, animations: keptList};
+  const followed = fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data)));
+  const changed = followSpeakers(entry, oldScene, followSaidWords(entry, oldScene, followed));
+  const isPlaceMoved = JSON.stringify(data) !== JSON.stringify(changedData);
+  return isRemoval || isPlaceMoved || hasShorterList(before, changed.data) ? dropEmptiedAnimations(entry, oldScene, changed) : changed;
 }
 
 function followSceneContent(entry, oldScene, changedData) {
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
   const scene = taken.animations === oldScene.animations ? oldScene : {...oldScene, animations: taken.animations};
   const joined = followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, taken.data));
-  const data = followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, joined));
+  const data = keepLookOfPlace(entry.dataSchema, scene.data, followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, joined)));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
     return dropUnofferedEvents(entry, carried);
@@ -1291,8 +1418,10 @@ function followSceneContent(entry, oldScene, changedData) {
   if (!renamed) {
     const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
-    const withAdded = followAddedIds(entry, oneByOne.scene, scene.data, oneByOne.handledSet);
-    return dropUnofferedEvents(entry, {...withAdded, data: fitMapKeys(entry.dataSchema, withAdded.data)});
+    const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, oneByOne.handledSet), scene.data);
+    const withParts = followWrittenParts(entry, followFirstItem(entry, withAdded, scene.data), scene.data);
+    const inOrder = followSaidOrder(entry, scene, withParts);
+    return dropUnofferedEvents(entry, {...inOrder, data: fitMapKeys(entry.dataSchema, inOrder.data)});
   }
   const changed = {...scene, data: fitMapKeys(entry.dataSchema, followRenamedChoice(entry.dataSchema, data, renamed))};
   const renameArrow = findArrowRenamer(entry, renamed);
@@ -1303,7 +1432,11 @@ function followSceneContent(entry, oldScene, changedData) {
     return cells !== null && (cells.rows === renamed.idPath || cells.columns === renamed.idPath);
   };
   const followed = changeEventTargets(renamedTargets, (target) => renameCellPart(entry, renamed, target), isCellAction);
-  return dropUnofferedEvents(entry, followed);
+  // an action's own box that names the item (the host who raises a picture)
+  const animations = followed.animations.map((animation) => ({...animation, events: (animation.events || []).map((event) => listEventFields(entry, event.action)
+    .filter(({key, schema}) => namesList(schema, renamed.idPath) && String(event[key]) === String(renamed.oldId))
+    .reduce((named, {key}) => ({...named, [key]: renamed.newId}), event))}));
+  return dropUnofferedEvents(entry, {...followed, animations});
 }
 
 // A list whose items are joined by another ("joined_by": a flowchart's boxes by its arrows) joins one added item that
@@ -1336,7 +1469,7 @@ export function sayEmptiedAnimations(before, after) {
   const places = [];
   for (const scene of after.scenes) {
     const old = oldScenes.get(scene.id);
-    if (old && old.template === scene.template) {
+    if (old && old.template === scene.template && old.animations.length === scene.animations.length) {     // with another count, the same place is another animation
       scene.animations.forEach((animation, at) => {
         if ((old.animations[at]?.events || []).length > 0 && (animation.events || []).length === 0) {
           places.push(at + 1);
@@ -1348,6 +1481,35 @@ export function sayEmptiedAnimations(before, after) {
     return "";
   }
   return places.length === 1 ? `Animation ${places[0]} now does nothing` : `Animations ${joinWords(places)} now do nothing`;
+}
+
+// Give me the words for the animations that went with something removed from the content ("Animation 2 went too, since it showed nothing else"), or "".
+// An animation is still there when a later one has its words and only actions it had, each on things it named.
+function sayGoneAnimations(old, scene) {
+  const isPartGone = isRecord(old.data) && Object.keys(old.data).some((key) => scene.data?.[key] === undefined);
+  if (scene.animations.length >= old.animations.length || !(isPartGone || hasShorterList(old.data, scene.data))) {
+    return "";
+  }
+  const isLeftOf = (animation, before) => animation !== undefined && animation.words === before.words && (animation.events || []).length <= (before.events || []).length
+    && (animation.events || []).every((event) => (before.events || []).some((each) => each.action === event.action && (event.targets || []).every((id) => (each.targets || []).includes(id))))
+    && ((animation.events || []).length > 0 || (before.events || []).length === 0 || countWords(animation.words) > 0);
+  let place = 0;
+  const goneList = old.animations.flatMap((animation, at) => {
+    if (isLeftOf(scene.animations[place], animation)) {
+      place += 1;
+      return [];
+    }
+    return [at + 1];
+  });
+  if (goneList.length !== old.animations.length - scene.animations.length) {
+    return "";
+  }
+  return goneList.length === 1 ? `Animation ${goneList[0]} went too, since it showed nothing else` : `Animations ${joinWords(goneList)} went too, since they showed nothing else`;
+}
+
+// Give me the parts of a note as sentences, each with one mark at its end: a removed line that asks something keeps its question mark.
+export function joinSentences(partList) {
+  return partList.filter(Boolean).map((part) => (/[.?!]$/.test(part) ? part : `${part}.`)).join(" ");
 }
 
 // "2", "2 and 3", "2, 3 and 4".
@@ -1372,13 +1534,50 @@ function listLostActions(oldEventList, eventList) {
   return place === eventList.length ? lostList : [];
 }
 
-// Give me the words for the actions a change of the content took along ("Also gone: swap in animation 2"), then for the animations left
+// Give me the shown texts of the items that went because the item they chose went (the lines of a deleted person: `by` chooses from the people), in quotes.
+function listItemsGoneAlong(schema, before, data) {
+  const readIds = (content, listKey) => (Array.isArray(content?.[listKey]) ? content[listKey].map((item) => item?.id) : []);
+  return Object.entries(schema?.properties || {}).flatMap(([listKey, field]) => {
+    const keptSet = new Set(readIds(data, listKey));
+    const choiceList = Object.entries(field.items?.properties || {}).filter(([, box]) => typeof box.choose_from === "string" && /^\w+\[\]\.id$/.test(box.choose_from));
+    const hasLostChoice = (item) => choiceList.some(([key, box]) => {
+      const chosenList = box.choose_from.split("[]")[0];
+      return chosenList !== listKey && readIds(before, chosenList).includes(item[key]) && !readIds(data, chosenList).includes(item[key]);
+    });
+    const oldItemList = Array.isArray(before?.[listKey]) && Array.isArray(data?.[listKey]) ? before[listKey] : [];
+    return oldItemList.filter((item) => item?.id !== undefined && !keptSet.has(item.id) && item[field.shown_text] && hasLostChoice(item)).map((item) => `"${item[field.shown_text]}"`);
+  });
+}
+
+// Give me, for each action whose box named an item that was removed and now names another one, the words that say so
+// ('"Raised by" is now Milo in animation 2': a deleted host's picture stands over the other one's hand).
+function listTakenOver(entry, old, scene) {
+  const readIds = (data, idPath) => listChoicesFrom(entry.dataSchema, data, idPath).map(({id}) => id);
+  return old.animations.flatMap((animation, at) => {
+    const eventList = scene.animations[at]?.events || [];
+    if ((animation.events || []).length !== eventList.length) {
+      return [];
+    }
+    return eventList.flatMap((event, place) => listEventFields(entry, event.action).flatMap(({key, schema}) => {
+      const oldValue = animation.events[place][key];
+      const isLeft = [...readChoicePaths(schema), schema.held_by].filter(Boolean)
+        .some((idPath) => readIds(old.data, idPath).includes(String(oldValue)) && !readIds(scene.data, idPath).includes(String(oldValue)) && readIds(scene.data, idPath).length < readIds(old.data, idPath).length);
+      return isLeft && animation.events[place].action === event.action && event[key] !== undefined && event[key] !== oldValue
+        ? [`"${schema.title}" is now ${sayChoice(schema, event[key])} in animation ${at + 1}`] : [];
+    }));
+  });
+}
+
+// Give me the words for the actions a change of the content took along ('Also gone: "Swap two cells" in animation 2'), then for the animations left
 // with none, or "" when it took none. Before them it says when a new photo took the example's places along. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
 // buttons take one action each and say so themselves.
 export function sayLostActions(before, after, templateList = []) {
   const oldScenes = new Map(before.scenes.map((scene) => [scene.id, scene]));
   const lostList = [];
+  const goneList = [];
+  const takenList = [];
   let placeWords = "";
+  let goneWords = "";
   for (const scene of after.scenes) {
     const old = oldScenes.get(scene.id);
     if (!old || old === scene || old.template !== scene.template || scene.template === "chalkboard") {
@@ -1388,18 +1587,22 @@ export function sayLostActions(before, after, templateList = []) {
     if (entry?.dataSchema && isPlaceLeftWithOldPhoto(entry.dataSchema, old.data, scene.data)) {
       placeWords = "The places marked on the example's photo are gone";
     }
+    goneList.push(...listItemsGoneAlong(entry?.dataSchema, old.data, scene.data));
     if (old.animations.length !== scene.animations.length) {
+      goneWords = sayGoneAnimations(old, scene);
       continue;
     }
     const actions = entry?.actions || {};
+    takenList.push(...(entry ? listTakenOver(entry, old, scene) : []));
     scene.animations.forEach((animation, at) => {
       listLostActions(old.animations[at].events || [], animation.events || [])
-        .forEach((name) => lostList.push(`${actions[name]?.menu_title || sayToolName(name)} in animation ${at + 1}`));
+        .forEach((name) => lostList.push(`"${sayAction(entry?.name, name, actions[name])}" in animation ${at + 1}`));
     });
   }
-  const named = lostList.length > MOST_NAMED_ACTIONS + 1
-    ? [...lostList.slice(0, MOST_NAMED_ACTIONS), `${lostList.length - MOST_NAMED_ACTIONS} more actions`] : lostList;
-  return [placeWords, lostList.length > 0 ? `Also gone: ${joinWords(named)}` : "", sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
+  const nameFirst = (wordList, more) => joinWords(wordList.length > MOST_NAMED_ACTIONS + 1
+    ? [...wordList.slice(0, MOST_NAMED_ACTIONS), `${wordList.length - MOST_NAMED_ACTIONS} more${more}`] : wordList);
+  return [placeWords, goneList.length > 0 ? `Gone with it: ${nameFirst(goneList, "")}` : "", lostList.length > 0 ? `Also gone: ${nameFirst(lostList, " actions")}` : "",
+          joinWords(takenList), goneWords, sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
 }
 
 // A kind of content the person has written nothing of yet starts from the contract's example of it (`example.by_kind`),
@@ -1695,6 +1898,34 @@ export function listSlotPositionLists(entry, actionName, data, priorEvents = [])
   return listTargetSlots(entry, actionName, data).map((slot) => (readSlotKind(slot) === "positions" ? listSlotPositions(slot, data, priorEvents) : []));
 }
 
+// How each action changes the values of a list, for the tools whose actions do: the linked list's insert and remove, the array's swap and set.
+const LIST_CHANGES = {
+  insert: (values, [place, value]) => values.splice(place, 0, value),
+  remove: (values, [place]) => values.splice(place, 1),
+  swap: (values, [one, other]) => { [values[one], values[other]] = [values[other], values[one]]; },
+  set: (values, [place, value]) => { values[place] = value; },
+};
+
+// Give me the words for the places an action chooses from, by place: what stands there at that moment ("Ben (1)"), and for a place a new thing
+// goes to what it comes before ("before Ben (1)", "at the end (4)"). `slotPlace` is the place in the action's `target_slots`, null for an action
+// whose targets are all places. Nothing for places of a text, of a count, or of things that have no words.
+export function listPlaceLabels(entry, actionName, slotPlace, data, priorEvents = []) {
+  const rule = slotPlace === null ? findTargetNumberRule(entry, actionName, data) : listTargetSlots(entry, actionName, data)[slotPlace]?.positions;
+  const source = data?.[rule?.list];
+  if (!Array.isArray(source)) {
+    return {};
+  }
+  const shownKey = entry.dataSchema?.properties?.[rule.list]?.shown_text;
+  const values = source.map((item) => (isPlainRecord(item) ? item[shownKey] : item));
+  for (const event of shownKey ? [] : priorEvents) {
+    LIST_CHANGES[event.action]?.(values, event.targets || []);
+  }
+  const from = typeof rule.from === "number" ? rule.from : 0;
+  const isNamed = (value) => ["string", "number"].includes(typeof value) && String(value) !== "";
+  const labelList = values.map((value, place) => [from + place, isNamed(value) ? `${rule.past_end ? "before " : ""}${value} (${from + place})` : String(from + place)]);
+  return Object.fromEntries([...labelList, ...(rule.past_end ? [[from + values.length, `at the end (${from + values.length})`]] : [])]);
+}
+
 // Give me the ids of one kind (`idKind`) that the scene's parts hold, in the order the parts come.
 function listIdsOfKind(choiceList, idKind) {
   return choiceList.filter((choice) => choice.idKind === idKind).map((choice) => choice.id);
@@ -1962,7 +2193,8 @@ function shortenTargetText(text) {
 function describeItemChoice(item, idKey, shownKey) {
   const id = String(item[idKey]);
   const itemKind = typeof item.kind === "string" ? item.kind : undefined;
-  const shownText = shownKey ? readShownText(item, shownKey) : item.placeholder || item.text;
+  const drawnText = shownKey ? readShownText(item, shownKey) : item.placeholder || item.text;
+  const shownText = typeof drawnText === "string" ? dropStars(drawnText) : drawnText;
   const isTextShown = typeof shownText === "string" && shownText !== "" && (Boolean(shownKey) || Boolean(itemKind));
   if (isTextShown) {
     // a cut text keeps its whole words in the tooltip: "Delivered, in parts or…" and its id alone told two buttons apart badly

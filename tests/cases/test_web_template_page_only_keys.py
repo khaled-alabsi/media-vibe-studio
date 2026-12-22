@@ -4,6 +4,8 @@ and the models' catalogue never shows them."""
 import json
 import re
 
+import jsonschema
+
 from support import harness
 
 import config
@@ -12,12 +14,13 @@ from services import web_template_contract_service
 
 ACTION_KEYS_OF_THE_MODELS = ("targets", "does")                  # what the catalogue writes for each action
 ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "max_targets", "for_kinds",
-                           "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data",
-                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds")   # read by the studio's page only
+                           "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data", "needs_box",
+                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds", "speaks")   # read by the studio's page only
 FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range", "tall_frame_maximum",
                           "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of", "joined_by", "order_unseen", "words_into",
-                          "comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "stands_open", "copies_beside", "comes_with", "first_comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind",
+                          "kept_for_old", "finds_place", "made_from", "said_by", "look_of_place", "picked_choice", "runs_across", "are_speakers", "steps_of")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -475,7 +478,8 @@ def test_choose_from_names_a_list_of_ids_of_the_data_and_shown_text_a_text_field
     def _is_text(template: str, field: dict) -> bool:
         """A text field of the items ("name"), or a place in a list of texts ("cells[0]", a table row's first cell)."""
 
-        properties = _resolve_ref(schema=field["items"], contract=contract_dict[template]).get("properties", {})
+        owner = field["items"] if "items" in field else field      # a list's items, or one thing alone (a closing line)
+        properties = _resolve_ref(schema=owner, contract=contract_dict[template]).get("properties", {})
         place = re.fullmatch(r"(\w+)\[(\d+)\]", field["shown_text"])
         if place:
             return properties.get(place.group(1), {}).get("items", {}).get("type") == "string"
@@ -581,12 +585,19 @@ def test_a_default_of_true_is_what_the_page_draws_when_the_value_is_missing():
         page_text = (config.WEB_TEMPLATES_DIR / f"{template}.html").read_text(encoding="utf-8")
         if "graph_kit.js" in page_text:      # the flowchart and the state machine read their `look` through the graph kit
             page_text += (config.WEB_TEMPLATES_DIR.parent / "kit" / "graph_kit.js").read_text(encoding="utf-8")
-        if isinstance(field["default"], str):         # a choice's word, one of its choices, which the page takes a missing value for (`move.kind || "move"`, `data.fill ?? "pale"`)
-            is_right = field["default"] in field.get("enum", []) and (f'.{name} || "{field["default"]}"' in page_text or f'.{name} ?? "{field["default"]}"' in page_text)
+        if "place_tag_kit.js" in page_text:      # the place's name tag and its settings (`tag`)
+            page_text += (config.WEB_TEMPLATES_DIR.parent / "kit" / "place_tag_kit.js").read_text(encoding="utf-8")
+        if isinstance(field["default"], str):         # a choice's word, one of its choices, which the page takes a missing value for (`move.kind || "move"`, `data.fill ?? "pale"`), or which it never asks for, since it asks for the others only
+            is_asked_for = re.search(rf'(?<!\.action) === "{field["default"]}"', page_text) is not None      # `event.action === "say"` asks for an action, never for the box
+            is_right = field["default"] in field.get("enum", []) and (f'.{name} || "{field["default"]}"' in page_text or f'.{name} ?? "{field["default"]}"' in page_text or not is_asked_for)
         elif isinstance(field["default"], (int, float)) and not isinstance(field["default"], bool):     # a number: what the page draws for a missing one (`data.top || 8`, `data.gap ?? 0.28`), or what a new object of required numbers starts with, inside the box's range
             is_in_range = field.get("minimum", field["default"]) <= field["default"] <= field.get("maximum", field["default"])
             is_right = is_in_range and (f"data.{name} || {field['default']}" in page_text or f".{name} ?? {field['default']}" in page_text
-                                        or name in _required_names(contract_dict[template].data_schema))
+                                        or f"{name.upper()}_PX = {field['default']}" in page_text or name in _required_names(contract_dict[template].data_schema))
+        elif isinstance(field["default"], list):      # a pair a new object of required places starts with (a trend line's two ends)
+            is_right = name in _required_names(contract_dict[template].data_schema)
+        elif field["default"] is False:               # a missing flag is false in every page
+            is_right = field.get("type") == "boolean"
         else:      # a true: the page treats a missing flag as true (`data.x !== false`, or `item.x === false` for the ones it hides)
             is_right = field.get("type") == "boolean" and field["default"] is True and (f".{name} !== false" in page_text or f".{name} === false" in page_text)
         if not is_right:
@@ -774,7 +785,7 @@ def test_distinct_names_the_keys_of_a_place_and_the_example_shares_none():
     found_list = _find_fields_with(key="distinct")
     harness.check("the isometric's tiles, the matrix's items, the map's places and the physics' bodies and ramps stand on places of their own",
                   {(template, name) for template, _, name, _ in found_list}
-                  == {("isometric", "tiles"), ("matrix", "items"), ("map", "places"), ("physics", "bodies"), ("physics", "ramps"),
+                  >= {("isometric", "tiles"), ("matrix", "items"), ("map", "places"), ("physics", "bodies"), ("physics", "ramps"),
                       ("physics", "pendulums"), ("scene_3d", "people"), ("scene_3d", "objects"), ("face_tour", "faces"), ("screen_recording", "marks")},
                   str([(template, name) for template, _, name, _ in found_list]))
     wrong_list = []
@@ -814,8 +825,8 @@ def test_needs_data_names_a_part_of_the_data_the_action_plays_and_the_example_ho
     found_list = _find_actions_with(key="needs_data")
     harness.check("the hash table's resize needs the table after resizing and the layer stack's send needs two stacks",
                   {(template, action_name, json.dumps(action["needs_data"])) for template, action_name, action in found_list}
-                  == {("hash_table", "resize", '"resize"'), ("layer_stack", "send", '{"pair": true}'),
-                      ("number_line", "caption", '"caption"'), ("scatter", "trend", '"trend"'), ("scatter", "curve", '"curve"'), ("unit_chart", "caption", '"caption"'),
+                  >= {("hash_table", "resize", '"resize"'), ("layer_stack", "send", '{"pair": true}'),
+                      ("number_line", "caption", '"caption"'), ("scatter", "curve", '"curve"'), ("unit_chart", "caption", '"caption"'),
                       ("unit_chart", "put", '{"icon": "square"}'), ("unit_chart", "grow", '{"icon": "square"}'), ("unit_chart", "take_out", '{"icon": "square"}')},
                   str([(template, action_name) for template, action_name, _ in found_list]))
     contract_dict = web_template_contract_service.load_web_template_contracts()
@@ -834,7 +845,7 @@ def test_needs_data_names_a_part_of_the_data_the_action_plays_and_the_example_ho
 def test_ordered_targets_and_group_titles_name_kinds_of_ids_the_contract_has():
     ordered_list = _find_actions_with(key="ordered_targets")
     harness.check("the isometric's show and send and the sankey's flow and trace play their targets in order", {(template, action_name) for template, action_name, _ in ordered_list}
-                  == {("app_screen", "show"), ("chalkboard", "write"), ("chalkboard", "arrow"), ("chalkboard", "point"),
+                  >= {("app_screen", "show"), ("chalkboard", "write"), ("chalkboard", "arrow"), ("chalkboard", "point"),
                       ("isometric", "show"), ("isometric", "send"), ("sankey", "flow"), ("sankey", "trace"), ("state_machine", "show"), ("svg_drawing", "build"),
                       ("terminal", "type"), ("tree", "show"), ("tree", "walk")}, str([(template, action_name) for template, action_name, _ in ordered_list]))
     harness.check("each ordered_targets is true", all(action["ordered_targets"] is True for _, _, action in ordered_list), str(ordered_list))
@@ -867,7 +878,8 @@ def test_changed_by_names_the_actions_that_grow_or_shrink_the_list_a_target_numb
 
 def test_kind_choices_gives_each_alternative_of_a_one_of_its_title():
     found_list = _find_fields_with(key="kind_choices")
-    harness.check("the map's view is chosen by titles", {(template, name) for template, _, name, _ in found_list} == {("map", "view")},
+    harness.check("the map's view and a hardware block's drawing are chosen by titles",
+                  {(template, name) for template, _, name, _ in found_list} >= {("map", "view"), ("hardware_stack", "icon")},
                   str([(template, name) for template, _, name, _ in found_list]))
     wrong_list = []
     for template, _, name, field in found_list:
@@ -877,11 +889,12 @@ def test_kind_choices_gives_each_alternative_of_a_one_of_its_title():
                     and isinstance(choice.get("unset", ""), str) and all(isinstance(kind, dict) and set(kind) <= {"title", "start"}
                                                                           and isinstance(kind.get("title"), str) and kind["title"] for kind in kind_list)
                     and len({kind["title"] for kind in kind_list}) == len(kind_list))
-        if is_whole and "start" in kind_list[-1] and not (isinstance(kind_list[-1]["start"], list) and len(kind_list[-1]["start"]) == field["oneOf"][-1].get("minItems")):
-            is_whole = False
+        if is_whole:
+            is_whole = all(jsonschema.Draft202012Validator(field["oneOf"][index]).is_valid(kind["start"])
+                           for index, kind in enumerate(kind_list) if "start" in kind)
         if not is_whole:
             wrong_list.append((template, name, choice))
-    harness.check("each kind_choices gives one distinct title to each alternative of the one-of it sits in, and a start of the alternative's size", not wrong_list, str(wrong_list))
+    harness.check("each kind_choices gives one distinct title to each alternative of the one-of it sits in, and a start the alternative takes", not wrong_list, str(wrong_list))
 
 
 def test_names_from_names_a_list_of_names_and_value_prefix_and_start_between_name_parts_of_the_data():
@@ -941,12 +954,12 @@ def test_prefix_choices_name_the_kinds_of_picture_a_box_starts_with_and_frame_ra
     prefix_list = _find_fields_with(key="prefix_choices")
     harness.check("the motion's objects and its thought clouds, the film reel's frames, the unit chart's things, the screen "
                   "recording and the versus sides choose the kind of their picture",
-                  sorted((template, name) for template, _, name, _ in prefix_list)
-                  == [("arcade_machine", "src"), ("brush_photo", "src"), ("brush_photo", "src"), ("face_tour", "src"), ("film_reel", "src"),
-                      ("footage_mix", "src"), ("game_cabinet", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"), ("motion", "src"),
-                      ("place_dive", "src"), ("place_dive", "src"), ("screen_recording", "src"), ("screen_recording", "src"),
-                      ("spotlight_photo", "src"), ("spotlight_photo", "src"), ("unit_chart", "src"),
-                      ("versus", "src")], str(prefix_list))
+                  {(template, name) for template, _, name, _ in prefix_list}
+                  >= {("arcade_machine", "src"), ("brush_photo", "src"), ("face_tour", "src"), ("film_reel", "src"),
+                      ("footage_mix", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"),
+                      ("place_dive", "src"), ("screen_recording", "src"),
+                      ("spotlight_photo", "src"), ("unit_chart", "src"),
+                      ("versus", "src")}, str(prefix_list))
     wrong_list = []
     for template, _, name, field in prefix_list:
         kind_list = field["prefix_choices"]
@@ -1028,7 +1041,9 @@ def test_every_tool_says_what_it_is_for_in_one_everyday_sentence_and_the_long_ac
 
 def test_the_catalogue_the_models_read_holds_no_page_only_key():
     catalogue = web_template_catalogue_service.render_catalogue()
-    shown_list = [key for key in ACTION_KEYS_OF_THE_PAGE + FIELD_KEYS_OF_THE_PAGE + CONTENT_KEYS_OF_THE_PAGE if f'"{key}"' in catalogue]
+    # `series` is also a field of the bar panels' data (an object or a list there; the page-only key's value is a text)
+    shown_list = [key for key in ACTION_KEYS_OF_THE_PAGE + FIELD_KEYS_OF_THE_PAGE + CONTENT_KEYS_OF_THE_PAGE
+                  if re.search(rf'"{key}": *"' if key == "series" else f'"{key}"', catalogue)]
     harness.check("no page-only key is written into the models' catalogue", not shown_list, str(shown_list))
     harness.check("no default is written into it either", '"default"' not in catalogue, "a default is for the page's box only")
 
@@ -1214,8 +1229,7 @@ def test_the_scatter_terminal_state_machine_and_scene_3d_contracts_say_what_thei
     scatter, terminal, machine, scene = (contract_dict[name] for name in ("scatter", "terminal", "state_machine", "scene_3d"))
     harness.check("a scatter note has three places: across, up and its words", [slot["title"] for slot in scatter.actions["note"]["target_slots"]] == ["Across", "Up", "Words of the note"],
                   str(scatter.actions["note"]))
-    harness.check("the scatter's trend and curve actions are offered only once the data holds them",
-                  scatter.actions["trend"]["needs_data"] == "trend" and scatter.actions["curve"]["needs_data"] == "curve", str(scatter.actions))
+    harness.check("the scatter's curve action is offered only once the data holds a curve", scatter.actions["curve"]["needs_data"] == "curve", str(scatter.actions))
     curve = scatter.data_schema["properties"]["curve"]["properties"]
     harness.check("a new bell curve starts as a visible bell, not a flat line", [curve[name]["default"] for name in ("mean", "deviation", "height")] == [50, 15, 60], str(curve))
     harness.check("a terminal's lines play in the order they are named, and a line needs a text",

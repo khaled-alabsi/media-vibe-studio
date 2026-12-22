@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["states", "transitions"],
     "properties": {
-      "direction": {"title": "Direction of the chart", "enum": ["right", "down"],
+      "direction": {"title": "Direction of the chart", "enum": ["right", "down"], "default": "right",
                     "enum_titles": {"right": "Left to right", "down": "Top to bottom"}},
       "states": {
         "title": "States",

@@ -12,6 +12,7 @@ import repo_paths
 COUNTRIES_FILE = repo_paths.NODE_MODULES_DIR / "world-atlas" / "countries-50m.json"   # the file the map page draws its land from
 RIVER_FILE_LIST = [repo_paths.D2V_DIR / "assets" / "downloaded" / "geo" / "ne_10m_rivers_lake_centerlines.geojson",
                    repo_paths.D2V_DIR / "assets" / "downloaded" / "geo" / "ne_10m_rivers_europe.geojson"]
+PLACE_FILE = repo_paths.D2V_DIR / "assets" / "geo" / "place-names.json"   # made by scripts/build_place_names.py
 TIME_UNIT_NAMES = ("day", "week", "month", "quarter", "year")   # a gantt's unit of time, offered as suggestions; any other word stays allowed
 OBJECT_DIR_LIST = [repo_paths.D2V_DIR / "assets" / "objects-3d",
                    repo_paths.D2V_DIR / "assets" / "objects-made",
@@ -44,6 +45,13 @@ def read_river_names(river_file_list: list[Path] = RIVER_FILE_LIST) -> list[str]
                     name_set.add(name)
 
     return sorted(name_set)
+
+
+def read_place_rows(place_file: Path = PLACE_FILE) -> list[list]:
+    """Give me the cities, islands and capes of the earth as [name, country, latitude, longitude, other names ...], the largest city
+    first; none when the file is not there."""
+
+    return json.loads(place_file.read_text(encoding="utf-8")) if place_file.is_file() else []
 
 
 def read_object_names(object_dir_list: list[Path] = OBJECT_DIR_LIST) -> list[str]:

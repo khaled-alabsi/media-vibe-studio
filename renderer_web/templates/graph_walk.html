@@ -50,7 +50,7 @@
   // A walk through a graph, as breadth-first or depth-first search does it: the node being visited, the nodes already
   // visited, and beside the graph the frontier, the queue (or stack) of nodes waiting their turn.
   // data: {direction?: "down" | "right", nodes: [{id, label, shape?: "pill" | "box" | "diamond" | "slanted", style?}],
-  //        edges: [{from, to, label?}], frontier?: "queue" | "stack", directed?: true (false: plain lines, no arrow heads),
+  //        edges: [{from, to, label?}], start?: a node's id, frontier?: "queue" | "stack", directed?: true (false: plain lines, no arrow heads),
   //        frontier_title?, show_frontier_hint?: true, current_colour?, visited_colour?, found_colour?, walk_speed?: 1,
   //        text_size?: "small" | "normal" | "large"}     a colour is a look's name or #rrggbb
   //       an edge's id is "<from>-><to>"; every event may carry `seconds` and, for show and frontier, `step`
@@ -167,6 +167,10 @@
       return part;
     };
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
+
+    if (data.start !== undefined) {
+      findPart(data.start);                              // a start that is no node of the graph is refused by its name
+    }
 
     // 1. The frontier panel: a title, a hint saying which end comes out next, one card per waiting node.
     const title = document.createElement("div");

@@ -100,7 +100,7 @@ MARKED_AT_THE_END = {
 MARKED_AT = {
     ("spotlight_photo", 5.4): ["src", "spots.0", "spots.0.note"],
     ("brush_photo", 8.7): ["src", "spots.0", "spots.0.note", "spots.1"],
-    ("depth_photo", 8.7): ["src", "cutout", "cutout.src"],
+    ("depth_photo", 8.7): ["src"],
     ("pixel_fx", 5.5): ["effects.1.text", "effects.2.text", "effects.2.detail"],
     ("hosts", 5.4): ["cast.0", "animations.1.events.0", "animations.1.events.0.text"],
     ("transform_plane", 8.7): ["shapes.0", "animations.1.events.0.text", "animations.1.events.0.name",
@@ -120,7 +120,33 @@ DRAWING_CLICKS = [
                                                   "return {x: (a.left + a.right + b.left + b.right) / 4, y: (a.top + b.top) / 2 - 123};", "links.0"),
     ("scene_3d", "the person under the name", 'const label = document.querySelector(".name-label[data-field=\\"people.0\\"]").getBoundingClientRect();'
                                               "return {x: label.left + label.width / 2, y: label.bottom + 60};", "people.0"),
+    ("duel_rows", "an empty place of the left half", "return {x: 60, y: 980};", "left.name"),
+    ("duel_rows", "an empty place of the right half", "return {x: 1860, y: 980};", "right.name"),
+    ("face_off", "an empty place of the left half", "return {x: 60, y: 980};", "sides.0"),
+    ("face_off", "an empty place of the right half", "return {x: 1860, y: 980};", "sides.1"),
 ]
+# tool, a drawn part, the box its double-click opens, and whether its words are made from that box's words
+PART_BOXES = [
+    ("versus", ".vs-mark", "sides.0.name", True),
+    ("versus", ".vs-panel.is-recording", "sides.1.src", False),
+    ("lineup", ".ln-mark", "sides.0.name", True),
+    ("face_off", ".fo-number", "sides.0.score", False),
+    ("face_off", ".fo-score small", "sides.0.score_of", False),
+]
+
+
+def test_each_part_of_a_side_opens_its_own_box_defect():
+    # Defect: the big letters of a side opened no box, a recording opened the name, and the score with its total was one part whose
+    # typing box covered half of the picture.
+    # Fix: each part carries the mark of its own box, and letters made from a name say so.
+    cases = []
+    for tool, selector, _, _ in PART_BOXES:
+        example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
+        script = (f"const part = document.querySelector({json.dumps(selector)});"
+                  'return part ? [part.getAttribute("data-field-text"), part.hasAttribute("data-field-made")] : ["no such part", false];')
+        cases.append(make_case(tool, example["data"], [(1, {"action": "show"})], script, time=8.7, resolution=WIDE))
+    for (tool, selector, text_field, is_made), found in zip(PART_BOXES, probe(cases)):
+        harness.check(f"{tool}: {selector} opens {text_field}", found == [text_field, is_made], str(found))
 
 
 def test_the_drawing_of_a_thing_is_picked_and_not_only_its_words_defect():

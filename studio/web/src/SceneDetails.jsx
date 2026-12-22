@@ -14,6 +14,8 @@ import {LookCards} from "./LookCards.jsx";
 import {ToolLooks} from "./ToolLooks.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
+import {sayAction, sayPart} from "./menu_words.js";
+import {listSpeakers} from "./thing_steps.js";
 import {readKnownFaces} from "./photo_faces.js";
 import {useUndoMark} from "./undo_mark.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
@@ -27,13 +29,14 @@ import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
+import {listImpossible} from "./impossible_values.js";
 import * as api from "./api_client.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, keepOwnFile, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {joinKeptFiles} from "./picture_choice.js";
 import {
   MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
-  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
+  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
   MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
 } from "./project_model.js";
@@ -55,8 +58,8 @@ export const COMPONENT_TABS =[["tool", "Tool"], ["words", "Voice"], ["picture", 
 
 const toOptions = (pairList) => pairList.map(([value, label]) => ({value, label}));
 const toNames = (nameList) => nameList.map((name) => ({value: name, label: name}));
-// "cross out" for cross_out, or the action's own `menu_title` in the contract ("Writes" for the chalkboard's write)
-const toActionOptions = (nameList, actionDict = {}) => nameList.map((name) => ({value: name, label: (actionDict[name] || {}).menu_title || sayToolName(name)}));
+// each action in the words of its tool's menu ("Cross out" for cross_out)
+const toActionOptions = (nameList, entry) => nameList.map((name) => ({value: name, label: sayAction(entry.name, name, entry.actions?.[name])}));
 
 // A tool's or an action's help text: its sentence in everyday words (`hint`) when the contract has one, else the first
 // part of its text without the backticks round code words, and a button for the rest.
@@ -111,12 +114,15 @@ function NoTargetLine({need, isRequired, isChosen, minTargets, count = 0, noneMe
   return need === "optional" ? <Text size="xs" c="dimmed">none chosen: {noneMeaning}</Text> : null;
 }
 
+// A target in words: the text of the content's part, a number as it is, or the name of a fixed part of the tool ("The grid that stays").
+const sayTarget = (id, choice) => (choice ? choice.label : /^[a-z]/.test(id) ? sayPart(id) : id);
+
 // What a target button shows: the part's text and kind when the content has them ("Sign in (button)", its id in the
 // tooltip), else the id or number.
 // An action whose targets are played in order (`place` is the button's number in that order, 0 while it is not chosen) shows the number
 // before the text ("1 Your laptop").
 function TargetButton({id, choice, isChosen, place = 0, onToggle}) {
-  const text = choice ? choice.label : id;
+  const text = sayTarget(id, choice);
   return (
     <Button size="compact-sm" variant={isChosen ? "filled" : "default"} aria-pressed={isChosen}
             title={choice ? choice.title : undefined} onClick={() => onToggle(id)}>{place > 0 ? `${place} ${text}` : text}</Button>
@@ -146,7 +152,8 @@ function CellPicker({cells, labelEnd, onAdd}) {
 // A choice of one value for one place of an action: the ids of a kind (a branch, a layer), fixed words (an arrow's name) or the
 // positions of a list at that moment (a node), each as its option; a place that may be left out (`optional`) or hold none (`or_null`)
 // starts with an option that says so. A value the options lack stays shown, marked, until another is chosen.
-function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, onChange}) {
+// `placeLabels` says what stands at each position ("Ben (1)").
+function SlotChoice({slot, kind, current, choiceList, positionList, placeLabels = {}, labelEnd, onChange}) {
   let optionList;
   if (kind === "ids") {
     const partList = choiceList.filter((choice) => choice.idKind === slot.ids);
@@ -154,9 +161,9 @@ function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, on
       value: part.id, label: partList.filter((other) => other.label === part.label).length > 1 ? `${part.label} (${part.id})` : part.label,
     }));
   } else if (kind === "names") {
-    optionList = slot.names.map((name) => ({value: name, label: name}));
+    optionList = slot.names.map((name) => ({value: name, label: sayPart(name)}));
   } else {
-    optionList = positionList.map((position) => ({value: String(position), label: String(position)}));
+    optionList = positionList.map((position) => ({value: String(position), label: placeLabels[position] ?? String(position)}));
   }
   const noneWords = slot.optional ?? slot.or_null;
   const isNone = current === "" && noneWords !== undefined;
@@ -179,7 +186,7 @@ function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, on
 // chooses from, `hint` the contract's line under the boxes (its `target_hint`, empty when it has none), `labelEnd` says whose boxes they
 // are ("action 2 of animation 1").
 // `fieldPath` is the action's place in the scene, so each box is found by the thing on the picture it moves (a gauge's reading).
-function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd, fieldPath, onChange}) {
+function SlotPicker({slotList, choiceList, positionLists, placeLabelLists = [], value, hint, labelEnd, fieldPath, onChange}) {
   const held = Array.isArray(value) ? value : [];
   const context = {positionLists};
   const changeAt = (place, next) => onChange(changeSlotTarget(slotList, choiceList, value, place, next, context));
@@ -212,7 +219,7 @@ function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd,
           }
           const isPosition = kind === "positions";
           const noPosition = slot.optional !== undefined ? "" : null;
-          return <SlotChoice key={slot.title} slot={slot} kind={kind} current={current} choiceList={choiceList} positionList={positionLists[place] || []}
+          return <SlotChoice key={slot.title} slot={slot} kind={kind} current={current} choiceList={choiceList} positionList={positionLists[place] || []} placeLabels={placeLabelLists[place]}
                              labelEnd={labelEnd} onChange={(next) => changeAt(place, isPosition ? (next === "" ? noPosition : Number(next)) : next)} />;
         })}
       </div>
@@ -230,10 +237,10 @@ function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd,
 // counts (the stops of an agenda). `cells` (listTargetCells) is the rows and columns of an action that may name one cell of a grid: its
 // chosen cells are buttons too, and a choice of a row and a column adds one. An action whose targets are played in order
 // (`rule.isOrdered`) numbers its chosen buttons in that order.
-function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, fieldPath, value, onChange}) {
+function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, placeLabelLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, fieldPath, value, onChange}) {
   const {need, noneMeaning, hint, maxTargets, minTargets, isAnything, isOfIds, isRequired, isOrdered, startId} = rule;
   if (slotList.length > 0) {
-    return <SlotPicker slotList={slotList} choiceList={choiceList} positionLists={positionLists} value={value} hint={slotHint} labelEnd={labelEnd}
+    return <SlotPicker slotList={slotList} choiceList={choiceList} positionLists={positionLists} placeLabelLists={placeLabelLists} value={value} hint={slotHint} labelEnd={labelEnd}
                        fieldPath={fieldPath} onChange={onChange} />;
   }
   const chosen = new Set((value || []).map(String));
@@ -423,14 +430,16 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
   const isNumberedAction = (action) => findTargetNumberRule(entry, action, data) !== null;
   const choiceList = entry.name === "chalkboard" ? listBoardTargetChoices(data) : collectTargetChoices(entry, data);   // "Word: Haus", not its id
   const choiceById = new Map(choiceList.map((choice) => [choice.id, choice]));
+  // the buttons of an action that takes places of a list, each with what stands there at that moment
+  const placeChoicesFor = (action, eventIndex) => new Map([...choiceById, ...Object.entries(listPlaceLabels(entry, action, null, data, playedBefore(eventIndex))).map(([place, label]) => [place, {label}])]);
   const changeEvent = (eventIndex, event) => onChange({...animation, events: events.map((old, place) => (place === eventIndex ? event : old))});
   const where = `animation ${animationIndex + 1}`;
   const changeTargets = (eventIndex, targets) => {
     const oldSet = new Set((events[eventIndex].targets || []).map(String));
     const addedId = targets.map(String).find((id) => !oldSet.has(id));
     const takenId = [...oldSet].find((id) => !targets.map(String).includes(id));
-    const nameOf = (id) => (choiceById.get(id) || {label: id}).label;
-    const actionWords = toActionOptions([events[eventIndex].action], entry.actions)[0].label;
+    const nameOf = (id) => sayTarget(id, choiceById.get(id));
+    const actionWords = toActionOptions([events[eventIndex].action], entry)[0].label;
     markUndo(sayTargetChange({addedName: addedId === undefined ? undefined : nameOf(addedId),
                               takenName: takenId === undefined ? undefined : nameOf(takenId), actionWords, where}));
     if (entry.name === "chalkboard") {
@@ -447,7 +456,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
         <div className="event" key={eventIndex} data-field-path={`animations.${animationIndex}.events.${eventIndex}`}>
           <div className="event-head">
             <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}`}
-                          data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames], entry.actions)} className="event-select"
+                          data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames], entry)} className="event-select"
                           onChange={(change) => {
                             const next = change.currentTarget.value;
                             markUndo(`Action of ${where} changed`);
@@ -470,10 +479,11 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
           </div>
           <ShortText text={(entry.actions[event.action] || {}).does || "not an action of this tool"} hint={(entry.actions[event.action] || {}).hint} />
           <TargetPicker rule={describeTargetRule(entry, event.action, data)} idList={idsFor(event.action, eventIndex)}
-                        groupList={groupsFor(event.action)} choiceById={choiceById} hasNumbers={isNumberedAction(event.action)}
+                        groupList={groupsFor(event.action)} choiceById={isNumberedAction(event.action) ? placeChoicesFor(event.action, eventIndex) : choiceById} hasNumbers={isNumberedAction(event.action)}
                         slotList={listTargetSlots(entry, event.action, data)} choiceList={choiceList} cells={listTargetCells(entry, event.action, data)}
                         brokenStepList={listBrokenPathSteps(entry, event.action, data, event.targets)}
                         positionLists={listSlotPositionLists(entry, event.action, data, playedBefore(eventIndex))}
+                        placeLabelLists={listTargetSlots(entry, event.action, data).map((_, place) => listPlaceLabels(entry, event.action, place, data, playedBefore(eventIndex)))}
                         slotHint={typeof (entry.actions[event.action] || {}).target_hint === "string" ? entry.actions[event.action].target_hint : ""}
                         labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`} fieldPath={`animations.${animationIndex}.events.${eventIndex}`}
                         value={event.targets} onChange={(targets) => changeTargets(eventIndex, targets)} />
@@ -502,7 +512,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
 
 // What the voice says in one animation, and its mood. With a personality chosen, the personality gives the mood and tags in the words are
 // not spoken; with Custom, the buttons under the words put a mood tag in at the caret place.
-function AnimationWords({project, scene, animation, animationIndex, animationCount, moods, personalityList, announcerStyles, isSelected, onSelect, onChange, onRemove}) {
+function AnimationWords({project, scene, sceneSpeakers, animation, animationIndex, animationCount, moods, personalityList, announcerStyles, isSelected, onSelect, onChange, onRemove}) {
   const wordsRef = useRef(null);
   const caretAfterTagRef = useRef(null);
   const isAnnouncer = findAnnouncerChoice(scene, announcerStyles) !== NO_ANNOUNCER;
@@ -534,7 +544,7 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
         ) : (
           <>
             <NativeSelect className="mood-select" value={animation.speaker || "narrator"} aria-label={`Who speaks animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-speaker`}
-                          data={[{value: "narrator", label: "Narrator"}, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
+                          data={[{value: "narrator", label: "Narrator"}, ...sceneSpeakers, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
                           onChange={(event) => onChange({...animation, speaker: event.currentTarget.value})} />
             <NativeSelect className="mood-select" value={findMoodChoice(animation, isPersonalityGiving)} aria-label={`Mood of animation ${animationIndex + 1}`}
                           name={`animation-${animationIndex + 1}-mood`} data={listMoodChoices(moods, isPersonalityGiving)}
@@ -621,13 +631,16 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
         <TextInput aria-label="Scene title" name="scene-title" value={scene.title}
                    label={<span className="field-label-row">Name in the scene list
                      <TextCount length={scene.title.length} maxLength={MAX_TITLE_CHARS} /></span>}
-                   description={scene.titleIsDefault ? "Not shown in the video until you change it." : "Shown as the headline of the scene in the video."}
+                   description={!entry.showsHeadline ? "Only the name in the scene list: this tool shows no headline in the video."
+                     : scene.titleIsDefault ? "Not shown in the video until you change it." : "Shown as the headline of the scene in the video."}
                    onChange={(event) => onChange(renameScene(scene, event.currentTarget.value))} />
-        <TextInput aria-label="Line under the title" name="scene-title-line" value={scene.titleLine || ""} mt="sm"
-                   label={<span className="field-label-row">Line under the title
-                     <TextCount length={(scene.titleLine || "").length} maxLength={MAX_TITLE_LINE_CHARS} /></span>}
-                   description="Smaller, under the headline: what it is about, such as the models compared."
-                   onChange={(event) => onChange({...scene, titleLine: event.currentTarget.value})} />
+        {entry.showsHeadline && (
+          <TextInput aria-label="Line under the title" name="scene-title-line" value={scene.titleLine || ""} mt="sm"
+                     label={<span className="field-label-row">Line under the title
+                       <TextCount length={(scene.titleLine || "").length} maxLength={MAX_TITLE_LINE_CHARS} /></span>}
+                     description="Smaller, under the headline: what it is about, such as the models compared."
+                     onChange={(event) => onChange({...scene, titleLine: event.currentTarget.value})} />
+        )}
       </Section>
       <Section title="Tool">
         <div className="tool-now">
@@ -650,7 +663,7 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
         }}>
           <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
                        idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationList={scene.animations} frame={frame}
-                       knownNames={knownNames} lookColours={lookColours} madePictures={madePictures}
+                       faultByPath={listImpossible(entry.name, scene.data, scene.animations)} knownNames={knownNames} lookColours={lookColours} madePictures={madePictures}
                        onChange={(data) => onChange(changeSceneContent(entry, scene, data, {findFaces: (photo) => readKnownFaces(photo, madePictures.folder)}))}>
             {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}
           </ContentForm>
@@ -677,7 +690,7 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
           One animation is one sentence the voice says; the picture changes when the next animation starts.
         </Text>
         {scene.animations.map((animation, index) => (
-          <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} animation={animation} animationIndex={index}
+          <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} sceneSpeakers={listSpeakers(catalogue.templates.find((each) => each.name === scene.template), scene.data)} animation={animation} animationIndex={index}
                      animationCount={scene.animations.length}
                      moods={moods} personalityList={catalogue.personalities} announcerStyles={catalogue.announcerStyles} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
                      onChange={(next) => onChange(replaceAnimation(scene, index, next))}

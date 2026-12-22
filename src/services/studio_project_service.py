@@ -25,6 +25,7 @@ from models.announcer_style_errors import AnnouncerOpeningRefused
 from models.announcer_style_errors import AnnouncerStyleUnknown
 from models.run_errors import BadTarget
 from models.run_input_request import RunInputRequest
+from models.validation_report import ValidationReport
 from models.workflow_errors import WorkflowRefused
 from models.workflow_spec import CompiledWorkflowSpec
 from schemas.script_record import AnimationMood
@@ -95,6 +96,7 @@ WELCOME_PLACE = 2                                              # the welcome's p
 WELCOME_PLACE_AFTER_FILM_STRIP = 3                             # its place in a style that opens on a film strip: the strip, the introduction, the welcome
 PLACE_WORDS = {2: "second", 3: "third"}                        # how a refusal names each of those places
 DIVE_TEMPLATE = "place_dive"                                   # the fall from space onto a place
+ANIMATION_CHECK_LEFT_OUT_TEMPLATES = {"motion", "agenda", "layer_stack"}   # their data or events are changed by the build before its check
 DIVE_PAGE_NAME = "place_dive.html"                             # its page, which holds the numbers its near-city refusal uses
 DIVE_CITY_ACTION = "city"                                      # the fall's step that shows the nearest city a viewer knows
 RULER_TEMPLATE = "year_ruler"                                  # a life's events on a ruler of years
@@ -297,7 +299,17 @@ def _build_outline(project: dict,
             "learningGoals": [], "introduction": None, "agenda": None, "items": item_list}
 
 
-SPEAKER_KINDS = {"woman": "female", "man": "male"}      # the people an animation may be given to, and their kind of voice
+SPEAKER_KINDS = {"woman": "female", "man": "male",      # the people an animation may be given to, and their kind of voice: two people,
+                 "ada": "female", "milo": "male", "bit": "female", "byte": "male",      # and the hosts of a `hosts` scene (assets/hosts/catalog.json)
+                 "vex": "male", "nova": "female", "pixel": "female"}
+
+
+def list_speakers_used(scene_list: list[dict]) -> list[str]:
+    """Give me the people besides the narrator who say an animation of these scenes, in the order the full video gives out its voices."""
+
+    used_set = {animation.get("speaker") for scene in scene_list for animation in scene["animations"]}
+
+    return [name for name in SPEAKER_KINDS if name in used_set]
 
 
 def _build_script_animation(animation: dict,
@@ -361,15 +373,14 @@ def _build_script(project: dict,
         if scene.get("announcer"):
             script_scene["announcer"] = scene["announcer"]       # its animations are the lines of an announcer opening
         scene_list.append(script_scene)
-    used = {animation["speaker"] for scene in scene_list for animation in scene["animations"]}
-    character_list = [{"id": name, "name": name.capitalize(), "voice": kind, "language": "", "face": ""}
-                      for name, kind in SPEAKER_KINDS.items() if name in used]
+    character_list = [{"id": name, "name": name.capitalize(), "voice": SPEAKER_KINDS[name], "language": "", "face": ""}
+                      for name in list_speakers_used(scene_list=scene_list)]
 
     return {"schemaVersion": 1, "characters": character_list, "scenes": scene_list}
 
 
 def _read_speaker(animation: dict) -> str:
-    """Give me who says an animation: a person the page offers ("woman", "man"), else the narrator."""
+    """Give me who says an animation: a person the page offers ("woman", "man", a host of the scene), else the narrator."""
 
     return animation.get("speaker") if animation.get("speaker") in SPEAKER_KINDS else "narrator"
 
@@ -1459,6 +1470,33 @@ def _read_page_number(page_text: str,
     return float(match.group(1))
 
 
+def _list_animation_faults(scene: dict,
+                           frame: tuple[int, int]) -> list[str]:
+    """Give me one line for each way the scene's data and events break its tool's contract, as the drawing's own check finds it (a photo that starts at an animation the scene lacks), before the voice is made."""
+
+    event_list = [{"animation": number, **event}
+                  for number, animation in enumerate(scene.get("animations") or [], start=1)
+                  for event in animation.get("events") or []]
+    report = ValidationReport(subject=scene["id"])
+    scene_data = scene.get("data") or {}
+    web_template_contract_service.check_scene(template=scene["template"], scene_data=scene_data,
+                                              events=event_list, report=report, frame=frame)
+    animation_index_list = list(range(1, len(scene.get("animations") or []) + 1))
+    if report.ok and scene["template"] == "brush_photo":
+        web_template_contract_service.check_brush_photo(scene_data=scene_data, events=event_list,
+                                                        animation_index_list=animation_index_list, report=report)
+    if report.ok and scene["template"] == "spotlight_photo":
+        web_template_contract_service.check_spotlight_photo(scene_data=scene_data,
+                                                            animation_index_list=animation_index_list, report=report)
+    if report.ok and scene["template"] == "footage_mix":
+        web_template_contract_service.check_footage_mix(scene_data=scene_data, events=event_list, report=report)
+    if report.ok and scene["template"] == "face_tour":
+        web_template_contract_service.check_face_tour(scene_data=scene_data, events=event_list, report=report)
+    if report.ok and scene["template"] == "scene_3d":
+        web_template_contract_service.check_scene_3d_steps(scene_data=scene_data, report=report)
+    return [f"{finding.detail}: {finding.fix}" for finding in report.findings]
+
+
 def _find_dive_city_refusal(scene: dict) -> str | None:
     """Give me the fall's refusal of a city too near the place to stand apart from its marker, before the voice."""
     has_city_step = any(event.get("action") == DIVE_CITY_ACTION
@@ -1576,6 +1614,9 @@ def list_scene_data_refusals(project: dict) -> list[str]:
                                                                           scene_data=scene.get("data") or {},
                                                                           frame=frame)
         refusal_list += [f"scene {position} ({scene['title']}): {fault}" for fault in fault_list]
+        if not fault_list and scene["template"] not in ANIMATION_CHECK_LEFT_OUT_TEMPLATES:
+            refusal_list += [f"scene {position} ({scene['title']}): {fault}"
+                             for fault in _list_animation_faults(scene=scene, frame=frame)]
         if scene["template"] == DIVE_TEMPLATE:
             city_refusal = _find_dive_city_refusal(scene)
             if city_refusal is not None:

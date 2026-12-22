@@ -7,8 +7,8 @@
 <style>
   .name-tag {
     position: absolute;
-    width: 300px;
-    text-align: center;
+    width: max-content;
+    white-space: nowrap;
     font-size: 32px;
     font-weight: 700;
     color: var(--text);
@@ -38,7 +38,7 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // People talking: one or two flat figures standing on the floor, speech or thought bubbles above them.
-  // data: {characters: [{id, name, side: "left" | "right", shirt?: style name, hair?: "short" | "long" | "none"}],
+  // data: {characters: [{id, name, side: "left" | "right", shirt?: style name, hair?: "short" | "long" | "none", skin?: "light" | "brown" | "dark" | "tan"}],
   //        lines: [{id, by: character id, text, kind?: "say" | "think"}]}
   // a character's `look` is "person" (the default), "hacker" (a hooded figure with a glowing visor) or "android" (a metal body
   // with glowing eyes); the cyberpunk looks glow in the character's shirt colour
@@ -53,7 +53,10 @@
   // larger and the bubbles may run wider, so the frame's height is used.
   const FLOOR_FROM_BOTTOM_PX = 120;        // the floor line, this far above the frame's bottom edge
   const FLOOR_MARGIN_PX = 120;             // the floor line stops this far from each side
-  const BUBBLE_MARGIN_PX = 60;             // a bubble stops this far from each side of the frame
+  const BUBBLE_MARGIN_PX = 60;             // a bubble stops this far from each side of a wide frame
+  const TALL_MARGIN_PX = 124;              // tall: bubbles and names stop here, inside the 120 px a phone's player cuts off at each side
+  const TALL_VIEW_PAD_SHARE = 0.02;        // of the box, on each side: the camera fills 0.9 of 960 px with it (page_kit.js), and 832 px lie between the bands
+  const FIGURE_HALF_WIDTH_PX = 84;        // half a figure's body with its arms down, at scale 1
   const FIGURE_HEIGHT_PX = 500;            // a figure's height above the floor, at scale 1
   const BUBBLE_GAP_PX = 34;                // the bubble's tail, between the bubble and the figure's head
   const CONTENT_TOP_PX = 142;              // the bubble stays under the title (page_kit.css .d2v-content)
@@ -68,10 +71,13 @@
   const ENTER_STEP_SECONDS = 0.3;          // from one figure's walk-in to the next
   const SAY_SECONDS = 0.4;                 // a bubble pops up this long
   const WAVE_SECONDS = 1.65;               // the whole wave: arm up 0.3, four swings of 0.25, arm down 0.3
+  const TALK_ARM_DEGREES = -55;            // how far the speaker's front arm swings up while talking
+  const TALL_TALK_ARM_DEGREES = -30;       // tall: the two stand 540 px apart, so a hand raised further reaches the other's
   const POINT_SECONDS = 0.4;
   const NOD_SECONDS = 0.72;                // four nods of 0.18
   const DEFAULT_CAMERA_ZOOM = 1.8;         // the camera zooms in this far on whoever speaks; camera_zoom 1 or less leaves the picture still
-  const SKIN_TONES = ["#f2c7a5", "#c68863", "#8d5a3b", "#e0ac83"];
+  const SKIN_TONES = {light: "#f2c7a5", brown: "#c68863", dark: "#8d5a3b", tan: "#e0ac83"};
+  const SKIN_BY_PLACE = ["light", "brown"];       // copy of the contract's look_of_place: the first person, the second
 
   // The cyberpunk looks keep the person's parts (two arms, a head) so wave, point and nod work the same.
   // hacker: a dark hoodie with the hood up and a glowing visor; android: a metal body, a square head and glowing eyes.
@@ -113,7 +119,7 @@
     // a figure 520 px tall, drawn facing the middle of the frame: legs, body, two arms on shoulder joints, head
     const shirt = kit.resolveColour(character.shirt,
                                     css.getPropertyValue(`--stroke-${["primary", "secondary"][index % 2]}`).trim());
-    const skin = SKIN_TONES[index % SKIN_TONES.length];
+    const skin = SKIN_TONES[character.skin || SKIN_BY_PLACE[index % SKIN_BY_PLACE.length]];
     const ink = "#1f2937";
     const hair = character.hair || (index % 2 === 0 ? "short" : "long");
     // long hair hangs behind the head and only its fringe is drawn over the face, so the face stays visible
@@ -156,6 +162,7 @@
     }
     const FLOOR_Y = isTall ? free.bottom - TALL_NAME_ROOM_PX : FRAME_H - FLOOR_FROM_BOTTOM_PX;
     const contentTop = isTall ? free.top : CONTENT_TOP_PX;
+    const sideMargin = isTall ? TALL_MARGIN_PX : BUBBLE_MARGIN_PX;
     svg.setAttribute("width", String(FRAME_W));
     svg.setAttribute("height", String(FRAME_H));
     svg.style.cssText = "position:absolute;left:0;top:0;";
@@ -183,9 +190,9 @@
       const nameTag = document.createElement("div");
       nameTag.className = "name-tag";
       nameTag.textContent = character.name;
-      nameTag.style.left = `${standX - 150}px`;
       nameTag.style.top = `${FLOOR_Y + 14}px`;
       stage.appendChild(nameTag);
+      nameTag.style.left = `${Math.max(sideMargin, Math.min(FRAME_W - sideMargin - nameTag.offsetWidth, standX - nameTag.offsetWidth / 2))}px`;
       kit.registerText(`name:${character.id}`, nameTag);
       // marked with its place in the data, so a tap on the figure or its name opens that person in the studio's form
       kit.markField(holder, `characters.${index}`, `characters.${index}.name`);
@@ -211,7 +218,7 @@
       const tail = document.createElement("div");
       tail.className = "bubble-tail";
       bubble.appendChild(tail);
-      bubble.style.maxWidth = `${isTall ? FRAME_W - 2 * BUBBLE_MARGIN_PX : WIDE_BUBBLE_MAX_PX}px`;
+      bubble.style.maxWidth = `${isTall ? FRAME_W - 2 * sideMargin : WIDE_BUBBLE_MAX_PX}px`;
       bubble.style.fontSize = `${isTall ? TALL_BUBBLE_FONT_PX : BUBBLE_FONT_PX}px`;
       stage.appendChild(bubble);
       kit.registerText(`line:${line.id}`, bubble);
@@ -224,7 +231,7 @@
     // quarter each) and the height left under the title and over the tallest bubble allow.
     const tallestBubble = Math.max(0, ...[...bubbles.values()].map((bubble) => bubble.offsetHeight));
     const heightScale = (FLOOR_Y - contentTop - tallestBubble - BUBBLE_GAP_PX) / FIGURE_HEIGHT_PX;
-    const widthScale = (FRAME_W * 0.25 - BUBBLE_MARGIN_PX / 2) / 90;
+    const widthScale = (FRAME_W * 0.25 - sideMargin) / FIGURE_HALF_WIDTH_PX;
     const figureScale = isTall ? Math.max(MIN_SCALE, Math.min(MAX_TALL_SCALE, widthScale, heightScale)) : 1;
     // 3. Each bubble sits over the head of its speaker, its tail pointing down at the head.
     for (const line of data.lines) {
@@ -232,7 +239,7 @@
       const bubble = bubbles.get(line.id);
       const tail = bubble.querySelector(".bubble-tail");
       const left = person.isLeft ? person.standX - 120 : person.standX + 120 - bubble.offsetWidth;
-      const bubbleLeft = Math.max(BUBBLE_MARGIN_PX, Math.min(FRAME_W - BUBBLE_MARGIN_PX - bubble.offsetWidth, left));
+      const bubbleLeft = Math.max(sideMargin, Math.min(FRAME_W - sideMargin - bubble.offsetWidth, left));
       bubble.style.left = `${bubbleLeft}px`;
       bubble.style.top = `${FLOOR_Y - FIGURE_HEIGHT_PX * figureScale - bubble.offsetHeight}px`;
       // the tail stands over the speaker's head (a hair toward the middle, where the face looks)
@@ -243,16 +250,26 @@
     people.forEach((person) => person.figure.setAttribute("transform",
       `scale(${person.isLeft ? figureScale : -figureScale} ${figureScale})`));
 
-    // in the studio, a person dragged across the middle of the frame stands on that side
-    kit.setDragFilter(/^characters\.\d+$/);
+    // in the studio, a person dragged across the middle of the picture stands on that side, and the one who stood there takes the other;
+    // a bubble dragged over the other person's half is said by them. The middle moves with the camera.
+    const readSide = (character) => (character.side === "right" ? "right" : "left");
+    kit.setDragFilter(/^(characters|lines)\.\d+$/);
     kit.onDrag((field, move) => {
-      const found = /^characters\.(\d+)$/.exec(field);
-      const character = found ? data.characters[Number(found[1])] : null;
-      if (!character) {
+      const [listKey, place] = field.split(".");
+      const item = data[listKey]?.[Number(place)];
+      if (!item) {
         return null;
       }
-      const side = move.x < FRAME_W / 2 ? "left" : "right";
-      return side === (character.side === "right" ? "right" : "left") ? null : {[`${field}.side`]: side};
+      const side = kit.findDrawingPoint(svg, move).x < FRAME_W / 2 ? "left" : "right";
+      if (listKey === "lines") {
+        const standing = data.characters.filter((character) => readSide(character) === side);
+        return standing.length === 0 || standing.some((character) => character.id === item.by) ? null : {[`${field}.by`]: standing[0].id};
+      }
+      if (side === readSide(item)) {
+        return null;
+      }
+      const otherPlace = data.characters.findIndex((character) => character !== item && readSide(character) === side);
+      return {[`${field}.side`]: side, ...(otherPlace < 0 ? {} : {[`characters.${otherPlace}.side`]: readSide(item)})};
     });
 
     const findPerson = (characterId) => {
@@ -269,8 +286,15 @@
     const boxOfSpeaker = (person, bubble) => {
       const top = parseFloat(bubble.style.top) - 20;
       const bubbleLeft = parseFloat(bubble.style.left);                 // a long line's bubble is wider than its speaker: the view keeps it whole
-      return {left: Math.min(person.standX - 330, bubbleLeft), right: Math.max(person.standX + 330, bubbleLeft + bubble.offsetWidth),
-              top, bottom: FLOOR_Y - 150};
+      const left = Math.min(person.standX - 330, bubbleLeft);
+      const right = Math.max(person.standX + 330, bubbleLeft + bubble.offsetWidth);
+      if (!isTall) {
+        return {left, right, top, bottom: FLOOR_Y - 150};
+      }
+      // tall: the view leaves the side bands free too, so the box looked at ends at them and is a little wider than what must stay between them
+      const [shownLeft, shownRight] = [Math.max(sideMargin, left), Math.min(FRAME_W - sideMargin, right)];
+      const pad = (shownRight - shownLeft) * TALL_VIEW_PAD_SHARE;
+      return {left: shownLeft - pad, right: shownRight + pad, top, bottom: FLOOR_Y - 150};
     };
     let shownBubble = null;
     for (const event of timeline.events) {
@@ -313,7 +337,7 @@
           masterTimeline.to(speaker.mouth, {attr: {y: -374, height: 22}, duration: 0.16, yoyo: true, repeat: flaps, ease: "none"}, talkStart);
         }
         masterTimeline.to(speaker.head, {rotation: -5, duration: 0.25, yoyo: true, repeat: 19, ease: "sine.inOut"}, talkStart);
-        masterTimeline.to(speaker.frontArm, {rotation: -55, duration: 0.6, yoyo: true, repeat: 7, ease: "sine.inOut"}, talkStart);
+        masterTimeline.to(speaker.frontArm, {rotation: isTall ? TALL_TALK_ARM_DEGREES : TALK_ARM_DEGREES, duration: 0.6, yoyo: true, repeat: 7, ease: "sine.inOut"}, talkStart);
         masterTimeline.to(speaker.holder, {y: FLOOR_Y - 8, duration: 0.3, yoyo: true, repeat: 15, ease: "sine.inOut"}, talkStart);
         people.forEach((person) => {
           if (person !== speaker) {

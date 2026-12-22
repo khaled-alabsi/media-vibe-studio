@@ -4,30 +4,52 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 
 import {writeTyped} from "./picture_typing.js";
+import {SIZE_EVENT, WordSizeButtons, setStars} from "./SizedWords.jsx";
 import {readTextCount} from "./text_count.js";
-
-const MOST_SCREEN_FONT_PX = 24;     // a title's own size would show a few letters at a time
+import {fitTyped, followTypedWords, sayCut} from "./word_sizes.js";
 
 // `onNote` gets why the words typed so far were not taken ("" when they were), for the line under the picture.
 export function PictureTyping({target, onClose, onNote}) {
+  const {box, rect, fontSize, clickedWord} = target;
   const inputRef = useRef(null);
-  const [firstValue] = useState(() => target.box.value);
+  const [firstValue] = useState(() => box.value);
   const [value, setValue] = useState(firstValue);
-  const [height, setHeight] = useState(target.rect.height);
+  const [height, setHeight] = useState(rect.height);
+  const [isCut, setIsCut] = useState(false);
+  const cursorRef = useRef(null);            // where the cursor belongs after letters over the limit were left out
+  const sizeDict = box.dataset?.wordSizes ? JSON.parse(box.dataset.wordSizes) : null;       // words this text can draw large or small
+  const [starList, setStarList] = useState(() => (sizeDict ? JSON.parse(box.dataset.wordStars) : []));
   useEffect(() => {
-    inputRef.current.focus({preventScroll: true});
-    inputRef.current.select();
+    const input = inputRef.current;
+    input.focus({preventScroll: true});
+    const at = sizeDict && clickedWord ? firstValue.indexOf(clickedWord) : -1;      // the word pressed is the one the size buttons take first
+    if (at >= 0) {
+      input.setSelectionRange(at, at + clickedWord.length);
+    } else {
+      input.select();
+    }
   }, []);
   useLayoutEffect(() => {      // words that take a second line make the box taller; it never gets smaller than the text it covers
     const input = inputRef.current;
     input.style.height = "0px";
-    input.style.height = `${Math.max(target.rect.height, input.scrollHeight + input.offsetHeight - input.clientHeight)}px`;
+    input.style.height = `${Math.max(rect.height, input.scrollHeight + input.offsetHeight - input.clientHeight)}px`;
     setHeight(input.offsetHeight);
+    if (cursorRef.current !== null) {
+      input.setSelectionRange(cursorRef.current, cursorRef.current);
+      cursorRef.current = null;
+    }
   }, [value, target]);
+  // the form box's own limit holds here too; for words with sizes it says how many letters are left for the words themselves
+  const maxLength = Number(box.dataset?.letters) || (box.maxLength > 0 ? box.maxLength : undefined);
   const type = (typed) => {
-    const next = typed.replace(/\n/g, " ");     // a pasted line break stays one run of words, as in the form's box
-    setValue(next);
-    onNote(writeTyped(target, next));
+    const {text, isCut: isTooLong} = fitTyped(value, typed.replace(/\n/g, " "), maxLength);     // a pasted line break stays one run of words, as in the form's box
+    if (isTooLong) {
+      cursorRef.current = Math.max(0, (inputRef.current?.selectionEnd ?? typed.length) - (typed.length - text.length));
+    }
+    setIsCut(isTooLong);
+    setStarList((held) => (sizeDict ? followTypedWords(value, held, text) : held));
+    setValue(text);
+    onNote(writeTyped(target, text));
   };
   const onKeyDown = (event) => {
     event.stopPropagation();                 // the page's own keys (Delete, arrows, F) wait while words are typed
@@ -39,19 +61,23 @@ export function PictureTyping({target, onClose, onNote}) {
       onClose();
     }
   };
-  const {box, rect, fontSize} = target;
-  const maxLength = box.maxLength > 0 ? box.maxLength : undefined;     // the form box's own limit holds here too
   const count = readTextCount(value.length, maxLength);
   return (
     <>
       <textarea ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value} rows={1}
-             maxLength={maxLength} style={{left: rect.left, top: rect.top, width: rect.width,
-                                           fontSize: `min(${fontSize}px, calc(${MOST_SCREEN_FONT_PX}px * var(--inverse-scale)))`}}
+             style={{left: rect.left, top: rect.top, width: rect.width, fontSize: `${fontSize}px`}}
              onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={onClose}
              onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />
-      {count && <span className={`picture-typing-count${count.isMarked ? " is-marked" : ""}`}
-                      style={{left: rect.left, top: rect.top + height,
-                              fontSize: `min(${fontSize * 0.6}px, calc(${MOST_SCREEN_FONT_PX * 0.75}px * var(--inverse-scale)))`}}>{count.text}</span>}
+      {(count || sizeDict) && (
+        <div className="picture-typing-foot" style={{left: rect.left, top: rect.top + height}} onClick={(event) => event.stopPropagation()}>
+          {count && <span className={`picture-typing-count${count.isMarked ? " is-marked" : ""}`}>{isCut ? sayCut(maxLength) : count.text}</span>}
+          {sizeDict && <WordSizeButtons inputRef={inputRef} plain={value} starList={starList} sizeDict={sizeDict}
+                                        onSize={(range, stars) => {
+                                          setStarList((held) => setStars(value, held, range, stars));
+                                          box.dispatchEvent(new CustomEvent(SIZE_EVENT, {detail: {...range, stars}}));
+                                        }} />}
+        </div>
+      )}
     </>
   );
 }

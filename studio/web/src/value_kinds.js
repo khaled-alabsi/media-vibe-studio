@@ -21,6 +21,15 @@ export function nameKind(schema) {
   return "settings";
 }
 
+// What each kind of a field with a list of types is called: the field's own title names the field, never one of its kinds, and a field
+// that names other things of the content holds one of them or several.
+export function nameTypeKind(schema) {
+  if (typeof (schema.type === "array" ? schema.items?.choose_from : schema.choose_from) === "string") {
+    return schema.type === "array" ? "several of them" : "one of them";
+  }
+  return nameKind({...schema, title: undefined});
+}
+
 // A number moved into the kind chosen: into both places of a smallest and biggest value, and out of one as its biggest.
 // undefined when there is nothing to carry, so the chosen kind starts empty.
 export function carryNumbers(value, schema) {

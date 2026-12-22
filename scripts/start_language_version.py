@@ -25,6 +25,23 @@ import sample_store  # noqa: E402
 OWNER_NAME = "admin"                                          # the owner's projects in the Studio are made under this name
 
 
+def write_version_of_file(projects_dir: Path,
+                          sample_folder: str,
+                          project_folder: str) -> str:
+    """Give me what I wrote into the new project's `flow/version-of.md`: the newest finished video of the sample's own folder, seen
+    from the new project, so the build knows this project is a new version of a finished video; empty when there is none."""
+
+    finished_list = sorted((projects_dir / sample_folder / "full").glob("video-*.mp4"), key=lambda video: video.stat().st_mtime)
+    if not finished_list:
+        return ""
+    version_text = f"../{sample_folder}/full/{finished_list[-1].name}"
+    flow_dir = projects_dir / project_folder / "flow"
+    flow_dir.mkdir(exist_ok=True)
+    (flow_dir / "version-of.md").write_text(version_text + "\n", encoding="utf-8")
+
+    return version_text
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Make a sample project again in another language.")
     parser.add_argument("--sample", required=True, help="the sample's folder name under studio/samples/")
@@ -56,6 +73,9 @@ def main() -> int:
                                              samples_dir=repo_paths.DEFAULT_SAMPLES_DIR, folder_name=arguments.sample,
                                              user_name=OWNER_NAME, language_version=language_version)
     print(f"made the project {project['name']!r} in {repo_paths.DEFAULT_PROJECTS_DIR / project['folder']}")
+    version_of = write_version_of_file(projects_dir=repo_paths.DEFAULT_PROJECTS_DIR, sample_folder=arguments.sample,
+                                       project_folder=project["folder"])
+    print(f"a new version of the finished video {version_of}" if version_of else "no finished video of the sample found: do the flow steps")
 
     return 0
 

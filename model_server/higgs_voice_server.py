@@ -39,19 +39,23 @@ DEFAULT_PORT = 8794
 class HiggsVoice:
     """The loaded model and its one call; one request runs at a time."""
 
-    def __init__(self, models_dir: str, voice_folder: Path) -> None:
+    def __init__(self,
+                 models_dir: str,
+                 voice_folder: Path,
+                 device: str) -> None:
+        import soundfile
         import torch
-        import torchaudio
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.torch = torch
         self.tokenizer = AutoTokenizer.from_pretrained(MODEL_REPOSITORY, cache_dir=models_dir, local_files_only=True)
         self.model = AutoModelForCausalLM.from_pretrained(MODEL_REPOSITORY, trust_remote_code=True, dtype=torch.bfloat16,
-                                                          cache_dir=models_dir,
-                                                          local_files_only=True).to("cuda").eval()
+                                                          cache_dir=models_dir, local_files_only=True,
+                                                          device_map={"": device}).eval()   # onto the device while it loads: no second copy in main memory first
         self.reference_dict = {}                              # voice -> (samples, rate, transcript)
         for name in VOICE_NAMES:
-            samples, rate = torchaudio.load(str(voice_folder / f"{name}.wav"))
+            samples_array, rate = soundfile.read(str(voice_folder / f"{name}.wav"), dtype="float32", always_2d=True)
+            samples = torch.from_numpy(samples_array.T.copy())                  # (channels, samples) as torchaudio gave it
             transcript = (voice_folder / f"{name}.txt").read_text(encoding="utf-8").strip()
             self.reference_dict[name] = (samples, rate, transcript)
         self.lock = threading.Lock()
@@ -129,9 +133,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--models-dir", default=MODELS_DIR, help="the folder that holds the model's files")
     parser.add_argument("--voice-folder", default=str(VOICE_FOLDER), help="the folder of each voice's .wav and .txt")
+    parser.add_argument("--device", default="cuda", help="where the model runs: cuda (the PC's NVIDIA card) or mps (a Mac's chip)")
     args = parser.parse_args(argv)
-    print("loading Higgs TTS 3 ...", flush=True)
-    voice = HiggsVoice(models_dir=args.models_dir, voice_folder=Path(args.voice_folder))
+    print(f"loading Higgs TTS 3 on {args.device} ...", flush=True)
+    voice = HiggsVoice(models_dir=args.models_dir, voice_folder=Path(args.voice_folder), device=args.device)
     server = ThreadingHTTPServer((args.host, args.port), build_handler(voice))
     server.daemon_threads = True
     print(f"higgs voice server on http://{args.host}:{args.port}/v1 (voices: {', '.join(VOICE_NAMES)}); Ctrl-C stops it",

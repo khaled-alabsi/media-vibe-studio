@@ -1,0 +1,990 @@
+{
+ "name": "Who is place, horror: Armero (Arabic)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "music": "armero-dark-colombian-andes",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "1985-armero-destroyed-by-lahars-aerial-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero destroyed by lahars, aerial, December 1985, USGS Volcano Hazards Program, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-armero-ruined-houses-aerial-usgs-vdap-enlarged.jpg",
+   "prompt": "",
+   "credit": "Ruined houses of Armero from the air, December 1985, USGS / VDAP, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2011-armero-en-ruinas-castellanos.jpg",
+   "prompt": "",
+   "credit": "Armero en ruinas, 2011, Crista Castellanos, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2016-sentinel2-cloudless-ruiz-to-armero-path-70km-wide.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-sentinel2-cloudless-armero-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-sentinel2-cloudless-armero-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2011-ash-fall-deposits-vargas-mann-no-person-enlarged.jpg",
+   "prompt": "",
+   "credit": "Ash fall deposits and debris flow at Nevado del Ruiz, Vargas, Mann and Borrero, CC BY 4.0 (Wikimedia Commons); cut to its left part, without the man climbing it; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2014-crater-origen-de-la-avalancha-montoya-enlarged.jpg",
+   "prompt": "",
+   "credit": "Crater Origen de la Avalancha de Armero, Nevado del Ruiz, Montoya Conde, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-nevado-del-ruiz-summit-marso-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Nevado del Ruiz summit, November 1985, Jeffrey Marso, USGS, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1992-nevado-del-ruiz-hazard-map-armero-no-words-enlarged.jpg",
+   "prompt": "",
+   "credit": "Nevado del Ruiz hazard map, T. L. Wright and T. C. Pierson, USGS, 1992, public domain; cut round Armero, its printed words but Armero removed; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-nevado-del-ruiz-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Nevado del Ruiz, 1985, U.S. Geological Survey, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-armero-aftermath-marso-usgs-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero aftermath, November 1985, Jeffrey Marso, USGS, US government work (public domain); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2013-omayra-sanchez-shrine-rosary-wall-enlarged.jpg",
+   "prompt": "",
+   "credit": "Omayra Sánchez's shrine at Armero, 2013, Flickr user gabinete, CC BY-SA 2.0; cut to its rosary wall and small shrine house; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2013-omayra-sanchez-shrine-rosaries-enlarged.jpg",
+   "prompt": "",
+   "credit": "Omayra Sánchez's shrine at Armero, 2013, Flickr user gabinete, CC BY-SA 2.0; cut to its rosaries, below the sign; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1991-pinatubo-usgs-phivolcs-loading-monitoring-gear-helicopter-usgs.jpg",
+   "prompt": "",
+   "credit": "USGS and PHIVOLCS scientists load monitoring gear into a helicopter, Mount Pinatubo, 1991, USGS, public domain"
+  },
+  {
+   "file": "1991-pinatubo-evacuees-seek-refuge-hoblitt-usgs.jpg",
+   "prompt": "",
+   "credit": "Evacuees seek refuge, Mount Pinatubo, 15 June 1991, Rick Hoblitt, USGS, US government work (public domain)"
+  },
+  {
+   "file": "2015-santos-with-dilma-rousseff-bogota-stuckert-enlarged.jpg",
+   "prompt": "",
+   "credit": "Juan Manuel Santos, Bogotá, 9 October 2015, Roberto Stuckert / Agência Brasil, CC BY 3.0 BR; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2022-paisaje-armero-balaguera-original.jpg",
+   "prompt": "",
+   "credit": "Paisaje de Armero, 2022, Jhonatan Enrique Balaguera Rincón, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2014-armero-cementerio-pamplona-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero cementerio, 2014, Javier Pamplona, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2010-armero-cambao-trujillo-enlarged.jpg",
+   "prompt": "",
+   "credit": "Armero - Cambao, 2010, Juan Camilo Trujillo, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "context": "The video opens: a town under volcanic mud seen from the air, the number of its dead, then its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "aerial-mud",
+      "kind": "photo",
+      "src": "resource:1985-armero-destroyed-by-lahars-aerial-usgs-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     },
+     {
+      "id": "aerial-houses",
+      "kind": "photo",
+      "src": "resource:1985-armero-ruined-houses-aerial-usgs-vdap-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.4
+     },
+     {
+      "id": "ruin",
+      "kind": "photo",
+      "src": "resource:2011-armero-en-ruinas-castellanos.jpg",
+      "move": "push_in"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "texts": [
+     {
+      "id": "name",
+      "text": "أرميرو",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "فِي لَيْلَةٍ مِنْ عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَخَمْسَةٍ وَثَمَانِينَ، دَفَنَ طِينٌ بُرْكَانِيٌّ مُعْظَمَ بَلْدَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial-mud"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "في ليلة من عام ألف وتسعمئة وخمسة وثمانين، دفن طين بركاني معظم بلدة."
+    },
+    {
+     "words": "وَمَاتَ أَكْثَرُ مِنْ عِشْرِينَ أَلْفًا مِنْ سُكَّانِهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial-houses"
+       ],
+       "how": "fade",
+       "at": 0.0
+      }
+     ],
+     "subtitle": "ومات أكثر من عشرين ألفا من سكانها.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "دفن طين بركاني معظم بلدة"
+     }
+    },
+    {
+     "words": "هَذِهِ الْبَلْدَةُ هِيَ أَرْمِيرُو فِي كُولُومْبِيَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruin"
+       ],
+       "how": "fade",
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "هذه البلدة هي أرميرو في كولومبيا.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سكانها"
+     }
+    }
+   ],
+   "musicInPauses": "up",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "turn": "من لا شيء نعرفه إلى بلدة دفنها الطين"
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "context": "The viewer knows the town's name and its dead: how far it lay from the capital, then where, below the volcano.",
+   "template": "place_dive",
+   "data": {
+    "name": "أرميرو",
+    "lat": 4.9633,
+    "lon": -74.9056,
+    "city": {
+     "name": "كالي",
+     "lat": 3.4516,
+     "lon": -76.532
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "pictures": [
+     {
+      "id": "path70",
+      "width_km": 70,
+      "src": "resource:2016-sentinel2-cloudless-ruiz-to-armero-path-70km-wide.jpg",
+      "x": 0.808,
+      "y": 0.406
+     },
+     {
+      "id": "town24",
+      "width_km": 24,
+      "src": "resource:2016-sentinel2-cloudless-armero-24km.jpg",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "town12",
+      "width_km": 12,
+      "src": "resource:2016-sentinel2-cloudless-armero-12km.jpg",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "تَبْعُدُ أَرْمِيرُو مِئَتَيْنِ وَسَبْعَةً وَأَرْبَعِينَ كِيلُومِتْرًا عَنْ مَدِينَةِ كَالِي.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.6
+      },
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "تبعد أرميرو مئتين وسبعة وأربعين كيلومترا عن مدينة كالي.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أرميرو"
+     }
+    },
+    {
+     "words": "وَكَانَتِ الْبَلْدَةُ فِي وَادِي نَهْرِ لَاغُونِيَّا، فِي شَمَالِ تُولِيمَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "map",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "path70"
+       ],
+       "at": 0.3,
+       "seconds": 1.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "town24"
+       ],
+       "at": 0.6,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "town12"
+       ],
+       "at": 0.85,
+       "seconds": 1.0
+      }
+     ],
+     "subtitle": "وكانت البلدة في وادي نهر لاغونيا، في شمال توليما.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أرميرو"
+     }
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "turn": "من اسم بلدة إلى مكانها في وادي توليما"
+  },
+  {
+   "id": "s03-story-walk",
+   "title": "The story walk",
+   "context": "After the valley the town lay in: the old mud a volcano sent down that valley, the volcano's sleep, the steam of 1985, the map of the danger and the ash of the last day.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "photos": [
+     {
+      "src": "resource:2011-ash-fall-deposits-vargas-mann-no-person-enlarged.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2014-crater-origen-de-la-avalancha-montoya-enlarged.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1985-nevado-del-ruiz-summit-marso-usgs-enlarged.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1992-nevado-del-ruiz-hazard-map-armero-no-words-enlarged.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1985-nevado-del-ruiz-usgs-enlarged.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "volcano",
+      "x": 0.55,
+      "y": 0.12,
+      "w": 0.3,
+      "h": 0.25,
+      "note": "1916"
+     },
+     {
+      "id": "crater",
+      "x": 0.3,
+      "y": 0.25,
+      "w": 0.4,
+      "h": 0.4,
+      "note": "1985"
+     },
+     {
+      "id": "armero",
+      "x": 0.15,
+      "y": 0.26,
+      "w": 0.7,
+      "h": 0.24
+     },
+     {
+      "id": "plume",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.4,
+      "h": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "وَقَامَتِ الْبَلْدَةُ عَلَى طِينٍ قَدِيمٍ أَنْزَلَهُ بُرْكَانٌ فِي الْوَادِي.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وقامت البلدة على طين قديم أنزله بركان في الوادي.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "وادي نهر لاغونيا"
+     }
+    },
+    {
+     "words": "وَمُنْذُ عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَسِتَّةَ عَشَرَ، نَامَ هَذَا الْبُرْكَانُ، نِيفَادُو دِيلْ رُوِيزْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "volcano"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "ومنذ عام ألف وتسعمئة وستة عشر، نام هذا البركان، نيفادو ديل رويز.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بركان"
+     }
+    },
+    {
+     "words": "وَفِي سِبْتَمْبَرَ مِنْ عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَخَمْسَةٍ وَثَمَانِينَ، انْدَفَعَتْ مِنْهُ دَفْعَةٌ مِنَ الْبُخَارْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "crater"
+       ],
+       "at": 0.1,
+       "seconds": 2.5
+      },
+      {
+       "action": "label",
+       "targets": [
+        "crater"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وفي سبتمبر من عام ألف وتسعمئة وخمسة وثمانين، اندفعت منه دفعة من البخار.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "نام هذا البركان"
+     }
+    },
+    {
+     "words": "وَرَسَمَ الْعُلَمَاءُ خَرِيطَةً لِلْخَطَرِ، وَوَضَعَتْ خَرِيطَتُهُمْ فِي أُكْتُوبَرَ أَرْمِيرُو فِي مَسَارِ الطِّينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "armero"
+       ],
+       "at": 0.6,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "ورسم العلماء خريطة للخطر، ووضعت خريطتهم في أكتوبر أرميرو في مسار الطين.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "دفعة من البخار"
+     }
+    },
+    {
+     "words": "وَبَعْدَ شَهْرٍ مِنْ تِلْكَ الْخَرِيطَةِ، بَدَأَ الرَّمَادُ يَسْقُطْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "plume"
+       ],
+       "at": 0.6,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "وبعد شهر من تلك الخريطة، بدأ الرماد يسقط.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "خريطتهم في أكتوبر"
+     }
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "turn": "من بلدة على طين قديم إلى خريطة تضعها في طريقه"
+  },
+  {
+   "id": "s04-turning-point",
+   "title": "The turning point",
+   "context": "After the ash began to fall: the eruption that night and the mud reaching Armero.",
+   "template": "brush_photo",
+   "data": {
+    "src": "resource:1985-armero-aftermath-marso-usgs-enlarged.jpg",
+    "spots": [
+     {
+      "id": "mud",
+      "x": 0.42,
+      "y": 0.46,
+      "w": 0.16,
+      "h": 0.16
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "فِي السَّاعَةِ التَّاسِعَةِ وَتِسْعِ دَقَائِقَ، ثَارَ الْبُرْكَانُ وَأَذَابَ الْجَلِيدَ عَلَى قِمَّتِهْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "paint_in",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "في الساعة التاسعة وتسع دقائق، ثار البركان وأذاب الجليد على قمته.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "بدأ الرماد يسقط"
+     }
+    },
+    {
+     "words": "وَبَعْدَ سَاعَتَيْنِ وَإِحْدَى وَعِشْرِينَ دَقِيقَةً، وَصَلَ الطِّينُ إِلَى أَرْمِيرُو.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "circle",
+       "targets": [
+        "mud"
+       ],
+       "at": 0.6,
+       "seconds": 1.0
+      }
+     ],
+     "subtitle": "وبعد ساعتين وإحدى وعشرين دقيقة، وصل الطين إلى أرميرو.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "وأذاب الجليد على قمته"
+     }
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "turn": "من ثوران البركان إلى وصول الطين إلى البلدة"
+  },
+  {
+   "id": "s05-omayra",
+   "title": "Omayra Sánchez",
+   "context": "After the mud reached the town: one girl trapped in its ruins, how long she lived, and the shrine where her house stood.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "shrine",
+      "kind": "photo",
+      "src": "resource:2013-omayra-sanchez-shrine-rosary-wall-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.66,
+      "y": 0.5
+     },
+     {
+      "id": "rosaries",
+      "kind": "photo",
+      "src": "resource:2013-omayra-sanchez-shrine-rosaries-enlarged.jpg",
+      "move": "push_in",
+      "x": 0.62,
+      "y": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَفِي أَنْقَاضِ بَيْتِهَا، عَلِقَتْ فَتَاةٌ عُمْرُهَا ثَلَاثَةَ عَشَرَ عَامًا، هِيَ أُومَايْرَا سَانْشِيزْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shrine"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وفي أنقاض بيتها، علقت فتاة عمرها ثلاثة عشر عاما، هي أومايرا سانشيز.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وصل الطين إلى أرميرو"
+     }
+    },
+    {
+     "words": "وَمَاتَتْ هُنَاكَ بَعْدَ نَحْوِ سِتِّينَ سَاعَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rosaries"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وماتت هناك بعد نحو ستين ساعة.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "علقت فتاة"
+     }
+    },
+    {
+     "words": "وَيُعَلِّقُ النَّاسُ الْمَسَابِحَ عِنْدَ ضَرِيحِهَا.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "ويعلق الناس المسابح عند ضريحها.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "وماتت هناك"
+     }
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "turn": "من بلدة مدفونة إلى فتاة واحدة عالقة"
+  },
+  {
+   "id": "s06-after-and-today",
+   "title": "What came of it, and the place today",
+   "context": "After the girl's shrine: what the disaster changed for volcano warnings, what a president said of it at the ruins, and the ruins today and how to visit them.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "photos": [
+     {
+      "src": "resource:1991-pinatubo-usgs-phivolcs-loading-monitoring-gear-helicopter-usgs.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1991-pinatubo-evacuees-seek-refuge-hoblitt-usgs.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2015-santos-with-dilma-rousseff-bogota-stuckert-enlarged.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2022-paisaje-armero-balaguera-original.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:2014-armero-cementerio-pamplona-enlarged.jpg",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:2010-armero-cambao-trujillo-enlarged.jpg",
+      "from_animation": 9
+     }
+    ],
+    "spots": [
+     {
+      "id": "team",
+      "x": 0.15,
+      "y": 0.38,
+      "w": 0.47,
+      "h": 0.55
+     },
+     {
+      "id": "heli",
+      "x": 0.5,
+      "y": 0.28,
+      "w": 0.45,
+      "h": 0.45,
+      "note": "1991"
+     },
+     {
+      "id": "santos",
+      "x": 0.15,
+      "y": 0.05,
+      "w": 0.7,
+      "h": 0.55,
+      "note": "2015"
+     },
+     {
+      "id": "tombs",
+      "x": 0.09,
+      "y": 0.05,
+      "w": 0.4,
+      "h": 0.7
+     },
+     {
+      "id": "doorway",
+      "x": 0.4,
+      "y": 0.33,
+      "w": 0.2,
+      "h": 0.4
+     },
+     {
+      "id": "road",
+      "x": 0.5,
+      "y": 0.55,
+      "w": 0.45,
+      "h": 0.42
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "وَرَدًّا عَلَى أَرْمِيرُو، شَكَّلَتِ الْوِلَايَاتُ الْمُتَّحِدَةُ فَرِيقًا يُسَاعِدُ الدُّوَلَ عَلَى مُرَاقَبَةِ الْبَرَاكِينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "team"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "وردا على أرميرو، شكلت الولايات المتحدة فريقا يساعد الدول على مراقبة البراكين.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "عند ضريحها"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَوَاحِدٍ وَتِسْعِينَ، سَاعَدَ الْفَرِيقُ فِي نَقْلِ النَّاسِ مِنْ جَبَلِ بِينَاتُوبُو قَبْلَ أَنْ يَثُورْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "heli"
+       ],
+       "at": 0.1,
+       "seconds": 2.5
+      },
+      {
+       "action": "label",
+       "targets": [
+        "heli"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وفي عام ألف وتسعمئة وواحد وتسعين، ساعد الفريق في نقل الناس من جبل بيناتوبو قبل أن يثور.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فريقا يساعد الدول"
+     }
+    },
+    {
+     "words": "وَنَجَا نَحْوُ خَمْسَةٍ وَسَبْعِينَ أَلْفَ شَخْصٍ فِي الْوَقْتِ الْمُنَاسِبِ، عَلَى عَكْسِ أَرْمِيرُو.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "ونجا نحو خمسة وسبعين ألف شخص في الوقت المناسب، على عكس أرميرو.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "قبل أن يثور"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفَيْنِ وَخَمْسَةَ عَشَرَ، تَحَدَّثَ الرَّئِيسُ خُوَانْ مَانُويلْ سَانْتُوسْ عِنْدَ الْأَنْقَاضِ عَنِ التَّحْذِيرَاتْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "santos"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "santos"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "وفي عام ألفين وخمسة عشر، تحدث الرئيس خوان مانويل سانتوس عند الأنقاض عن التحذيرات.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "على عكس أرميرو"
+     }
+    },
+    {
+     "words": "وَقَالَ إِنَّهَا لَمْ تُسْمَعْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وقال إنها لم تسمع.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "التحذيرات"
+     }
+    },
+    {
+     "words": "وَأَضَافَ أَنَّ مَا حَدَثَ كَانَ بِالنِّسْبَةِ إِلَى كَثِيرِينَ كَارِثَةً مُعْلَنَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "doorway"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "وأضاف أن ما حدث كان بالنسبة إلى كثيرين كارثة معلنة.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "لم تسمع"
+     }
+    },
+    {
+     "words": "وَالْيَوْمَ، الْأَنْقَاضُ نُصُبٌ تِذْكَارِيٌّ فِيهِ قُبُورٌ رَمْزِيَّةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "tombs"
+       ],
+       "at": 0.6,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "واليوم، الأنقاض نصب تذكاري فيه قبور رمزية.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "كارثة معلنة"
+     }
+    },
+    {
+     "words": "وَيَسْتَطِيعُ أَيُّ شَخْصٍ زِيَارَةَ الْأَنْقَاضْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "ويستطيع أي شخص زيارة الأنقاض.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الأنقاض"
+     }
+    },
+    {
+     "words": "وَتَسْتَغْرِقُ الْحَافِلَةُ مِنْ إِيبَاغِيهْ نَحْوَ ثَلَاثِ سَاعَاتٍ، وَالدُّخُولُ مَجَّانِيّْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "road"
+       ],
+       "at": 0.6,
+       "seconds": 2.0
+      }
+     ],
+     "subtitle": "وتستغرق الحافلة من إيباغيه نحو ثلاث ساعات، والدخول مجاني.",
+     "link": {
+      "kind": "question",
+      "picksUp": "زيارة الأنقاض"
+     }
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "turn": "من الكارثة إلى ما تعلمه العالم وما قيل عن التحذيرات"
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "context": "The viewer has heard what the ruins are today: the camera rises from the old town back up to the earth, while one sentence goes back to the buried town and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "أرميرو",
+    "country": "كولومبيا",
+    "lat": 4.9633,
+    "lon": -74.9056,
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    },
+    "pictures": [
+     {
+      "id": "path70",
+      "width_km": 70,
+      "src": "resource:2016-sentinel2-cloudless-ruiz-to-armero-path-70km-wide.jpg",
+      "x": 0.808,
+      "y": 0.406
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "بَعْدَ وَاحِدٍ وَأَرْبَعِينَ عَامًا، تُغَطِّي الْأَشْجَارُ شَوَارِعَ أَرْمِيرُو.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "بعد واحد وأربعين عاما، تغطي الأشجار شوارع أرميرو.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "والدخول مجاني"
+     }
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "turn": "من الأنقاض إلى بلدة تغطيها الأشجار"
+  }
+ ],
+ "voiceSpeed": 1.1,
+ "thread": "قامت أرميرو على طين بركاني قديم، وحذر العلماء من الخطر، لكن الطين دفنها في ليلة واحدة ومات أكثر من عشرين ألفا، وبقيت التحذيرات التي لم تسمع."
+}

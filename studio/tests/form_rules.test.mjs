@@ -227,9 +227,9 @@ test("a wrong number of a field of several kinds is said in the form's words, by
                 cases: [{id: "a", title: "Mistral", values: [-5, 137]}, {id: "b", title: "Llama", values: [3, [-1, 9]]}]};
   const say = (detail) => problem.sayFormProblem(bars, data, {code: "SPEC_SCHEMA", detail});
   assert.equal(say("bar_panels: cases/0/values/0: -5 is not valid under any of the given schemas"),
-               "Reading (The cases, one bar each in every panel: Mistral) must be 0 or more, not -5");
+               "Reading (The rows, one bar for each measure: Mistral) must be 0 or more, not -5");
   assert.equal(say("bar_panels: cases/1/values/1: [-1, 9] is not valid under any of the given schemas"),
-               "Smallest (The cases, one bar each in every panel: Llama, Writing) must be 0 or more, not -1");
+               "Smallest (The rows, one bar for each measure: Llama, Writing) must be 0 or more, not -1");
 });
 
 // Defect: the live view said "Cannot show this scene yet: data_structure: values/6: {} is not of type 'string', 'number'", and

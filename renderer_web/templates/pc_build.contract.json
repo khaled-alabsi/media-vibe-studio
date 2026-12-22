@@ -78,6 +78,7 @@
       },
       "sticks": {
        "title": "Memory sticks",
+       "shown_for": {"kind": ["ram"]},
        "type": "integer",
        "minimum": 1,
        "maximum": 4,
@@ -85,6 +86,7 @@
       },
       "stick_gb": {
        "title": "Each stick's gigabytes",
+       "shown_for": {"kind": ["ram"]},
        "type": "array",
        "minItems": 1,
        "maxItems": 4,
@@ -93,7 +95,7 @@
         "minimum": 1,
         "maximum": 512
        },
-       "hint": "For sticks of different sizes, in slot order, adding up to the block's size: [16, 8, 16, 8]"
+       "hint": "For sticks of different sizes, in their order; together the memory's size"
       }
      }
     }
@@ -132,7 +134,7 @@
         "other",
         "used"
        ],
-       "hint": "model in the accent colour, context (the context store) amber, other violet, used (what other programs already held) grey stripes"
+       "enum_titles": {"model": "The model", "context": "Its context, amber", "other": "Something else, violet", "used": "Taken by other programs, grey"}
       },
       "place": {
        "title": "Where it sits",
@@ -168,7 +170,7 @@
     "title": "Other measured setups the picture can move to",
     "type": "array",
     "maxItems": 4,
-    "hint": "Each setup gives the parts that change their gigabytes in a block (one-row blocks only); a `setup` event moves every bar to it at once, parts it does not name keep their size",
+    "hint": "Other sizes of the same parts; Change to another setup moves the bars",
     "items": {
      "type": "object",
      "additionalProperties": false,
@@ -255,11 +257,16 @@
    "event_fields": {
     "part": {
      "title": "Which words",
+     "type": "string",
      "enum": [
       "title",
       "size"
      ],
-     "hint": "title for the name, size for the gigabytes; both when left out"
+     "enum_titles": {
+      "title": "The name only",
+      "size": "The gigabytes only"
+     },
+     "hint": "Left out: both"
     },
     "seconds": {
      "title": "How long it takes",

@@ -15,7 +15,7 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the step", "type": "string", "minLength": 1, "maxLength": 18},
-            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "Leave empty: videos are drawn without icons"},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "kept_for_old": true, "hint": "Leave empty: videos are drawn without icons"},
             "note": {"title": "Line under the name", "type": "string", "maxLength": 30}
           }
         }
@@ -29,7 +29,7 @@
             "id": {"title": "Name to refer to it", "type": "string"},
             "from": {"title": "Leaves from the step", "type": "string", "choose_from": "steps[].id"},
             "title": {"title": "Name of the side path", "type": "string", "minLength": 1, "maxLength": 20},
-            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "Leave empty: videos are drawn without icons"},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "kept_for_old": true, "hint": "Leave empty: videos are drawn without icons"},
             "label": {"title": "Word on the arrow", "type": "string", "maxLength": 14},
             "kind": {"title": "Colour of the side path", "enum": ["good", "warning", "bad"],
                      "enum_titles": {"good": "Green: it goes well", "warning": "Orange: it goes back or waits", "bad": "Red: it fails"}}

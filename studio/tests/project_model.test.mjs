@@ -737,8 +737,9 @@ test("a renamed branch follows into the commits on it and the actions that name 
   assert.deepEqual(typed.data.commits, scene.data.commits, "a value that is no text is no rename");
   const withoutList = model.changeSceneContent(history, {...scene, data: {commits: scene.data.commits}}, {commits: scene.data.commits, branches: ["a"]});
   assert.deepEqual(withoutList.data.commits, scene.data.commits, "no earlier list: nothing to rename");
-  // the hosts' cast is a list of plain values too, but no box chooses from it: a change of host renames nothing
-  const hosts = readEntry("hosts");
+  // a list of plain values no box names: a changed value renames nothing (the hosts' cast without the boxes that name a host)
+  const {dataSchema, ...rest} = readEntry("hosts");
+  const hosts = {...rest, dataSchema: {...dataSchema, properties: {cast: dataSchema.properties.cast}}};
   const studio = {id: "scene-1", template: "hosts", data: {cast: ["ada"]}, animations: [{words: "", mood: "calm", events: [{action: "show", targets: ["ada"]}]}]};
   const swapped = model.changeSceneContent(hosts, studio, {cast: ["milo"]});
   assert.deepEqual(swapped.animations[0].events[0].targets, ["ada"]);

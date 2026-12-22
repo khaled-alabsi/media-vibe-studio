@@ -186,7 +186,9 @@
   /* a tall video is read on a phone: every word stays at 44 px or more after the scene is fitted beside the presenter
      (it shrinks by about a tenth), and the stake wraps instead of running off */
   #stage.vs-tall .vs-name { font-size: calc(64px * var(--text-scale, 1)); }
-  #stage.vs-tall .vs-note { font-size: calc(54px * var(--text-scale, 1)); }
+  #stage.vs-tall .vs-note { font-size: calc(46px * var(--text-scale, 1)); }
+  /* the badge and the line under the name share one row under the picture, so the picture gets the height */
+  .vs-foot { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 24px; max-width: 100%; }
   #stage.vs-tall .vs-stake { font-size: calc(50px * var(--text-scale, 1)); white-space: normal; }
   #stage.vs-tall .vs-glow { display: none; }
   #stage.vs-tall .vs-crown { font-size: calc(46px * var(--text-scale, 1)); letter-spacing: 2px; }
@@ -195,11 +197,12 @@
     left: auto;
     bottom: auto;
     flex: none;
-    font-size: calc(48px * var(--text-scale, 1));
+    font-size: calc(46px * var(--text-scale, 1));
+    padding: 6px 24px 6px 8px;
   }
   #stage.vs-tall .vs-result-sign {
-    width: calc(64px * var(--text-scale, 1));
-    height: calc(64px * var(--text-scale, 1));
+    width: calc(56px * var(--text-scale, 1));
+    height: calc(56px * var(--text-scale, 1));
     font-size: calc(44px * var(--text-scale, 1));
     flex: none;
   }
@@ -310,6 +313,10 @@
   // dims the other; result puts the named sides' badges on (none: both).
   const TALL_ARCADE_GAP_SHARE = 0.13;        // a tall arcade video keeps the sides close; the burst stands on the seam over both
   const TALL_BURST_PX = 140;
+  const TALL_GAP_PX = 130;                   // a tall video: the room between the sides, all of it the word between's own
+  const TALL_WORDS_PX = 178;                 // what a side's name and the row under its picture take of its height there
+  const TALL_CARD_PX = 170;                  // a card's letters need no more height; the rest goes to the other side's recording
+  const TALL_RECORDING_PX = 480;             // a wide recording this high reaches both sides of the safe frame
   const GAP_SHARE = 0.11;                   // the room between the two sides, for the word between, as a share of the width
   const STAKE_HEIGHT_PX = 96;
   const STAKE_GAP_PX = 34;
@@ -408,10 +415,17 @@
 
     // the two boxes the sides stand in: side by side in a wide video, one over the other in a tall one, the room
     // between them kept for the word between
-    const gap = (isTall ? height : width) * (isTall && isArcade ? TALL_ARCADE_GAP_SHARE : GAP_SHARE);
+    const isStacked = isTall && !isArcade;
+    const gap = isStacked ? TALL_GAP_PX : (isTall ? height : width) * (isTall ? TALL_ARCADE_GAP_SHARE : GAP_SHARE);
+    // stacked, a recording beside a card takes the height the card does not need
+    const evenHeight = (height - gap) / 2;
+    const pictureHeight = evenHeight - TALL_WORDS_PX;
+    const isOneRecording = isStacked && Boolean(data.sides[0].src) !== Boolean(data.sides[1].src);
+    const shift = isOneRecording ? Math.max(0, Math.min(pictureHeight - TALL_CARD_PX, TALL_RECORDING_PX - pictureHeight)) : 0;
+    const firstHeight = evenHeight + (data.sides[0].src ? shift : -shift);
     const boxList = isTall
-      ? [0, 1].map((index) => ({left: content.left, top: content.top + index * ((height + gap) / 2), width,
-                                height: (height - gap) / 2}))
+      ? [{left: content.left, top: content.top, width, height: firstHeight},
+         {left: content.left, top: content.top + firstHeight + gap, width, height: height - gap - firstHeight}]
       : [0, 1].map((index) => ({left: content.left + index * ((width + gap) / 2), top: content.top,
                                 width: (width - gap) / 2, height}));
 
@@ -513,11 +527,16 @@
       }
       // the badge sits on the picture's lower edge; in a tall video the picture is too small for it, so it stands under
       // the picture instead and leaves the whole picture seen
+      const foot = document.createElement("div");
+      foot.className = "vs-foot";
+      if (isStacked && (result || side.note)) {
+        element.appendChild(foot);
+      }
       if (result) {
-        (isTall && !isTallArcade ? element : panel).appendChild(result);
+        (isStacked ? foot : panel).appendChild(result);
       }
       if (side.note && !isTallArcade) {
-        element.appendChild(note);
+        (isStacked ? foot : element).appendChild(note);
       }
       stage.appendChild(element);
       kit.registerText(`${side.id}-name`, name);
@@ -525,8 +544,9 @@
         kit.registerText(`${side.id}-note`, note);
       }
       // a click on a side's name, note, score or result picks that side, and a click on its card or its recording picks it too
-      [[element, "name"], [panel, "name"], [name, "name"], [side.note ? note : null, "note"], [scoreNumber, "score"], [result, "result"]]
+      [[element, "name"], [panel, video ? "src" : "name"], [name, "name"], [side.note ? note : null, "note"], [scoreNumber, "score"], [result, "result"]]
         .forEach(([part, key]) => kit.markField(part, `sides.${index}`, `sides.${index}.${key}`));
+      kit.markField(panel.querySelector(".vs-mark"), `sides.${index}`, `sides.${index}.name`, true);
 
       return {side, element, panel, video, result, pips, pipList, crown, scoreNumber, medal};
     });
@@ -553,7 +573,7 @@
       between.appendChild(fill);
     }
     between.appendChild(word);
-    const betweenSize = isTall && isArcade && isBurst ? TALL_BURST_PX : Math.min(gap * (isBurst ? 1.15 : 0.9), isBurst ? 210 : 170);
+    const betweenSize = isStacked ? gap - 6 : isTall && isBurst ? TALL_BURST_PX : Math.min(gap * (isBurst ? 1.15 : 0.9), isBurst ? 210 : 170);
     const betweenCentre = isTall
       ? {x: isArcade ? content.right - TALL_BURST_PX * 0.6 : content.left + width / 2, y: boxList[0].top + boxList[0].height + gap / 2}
       : {x: boxList[0].left + boxList[0].width + gap / 2, y: content.top + height / 2};

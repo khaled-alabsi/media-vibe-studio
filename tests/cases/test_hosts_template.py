@@ -141,7 +141,7 @@ def test_a_hosts_scene_names_an_unknown_host_or_show_by_name():
     case_list = [
         ("a show the catalog lacks",
          [{"animation": 1, "action": "show"}, {"animation": 2, "action": "hologram", "targets": ["warp_drive"], "from": "ada"}],
-         ["ada", "milo"], ["ada", "ada", "ada"], {"HOLOGRAM_UNKNOWN"}, "warp_drive"),
+         ["ada", "milo"], ["ada", "ada", "ada"], {"EVENT_TARGET_UNKNOWN"}, "warp_drive"),
         ("a hologram from a host who is not in the studio",
          [{"animation": 1, "action": "show"}, {"animation": 2, "action": "hologram", "targets": ["trip"], "from": "milo"}],
          ["ada"], ["ada", "ada", "ada"], {"EVENT_TARGET_UNKNOWN"}, "milo"),
@@ -447,6 +447,38 @@ def test_a_web_clip_is_written_in_the_colour_format_the_final_video_needs_defect
                            capture_output=True, text=True, check=True)
     harness.check("the clip is yuv420p in limited range", probe.stdout.strip().startswith("yuv420p,tv"),
                   probe.stdout.strip())
+
+
+TALL_ROW_SCRIPT = """
+  const boxes = [...document.querySelectorAll('[data-field^="cast."]')].map((element) => element.getBoundingClientRect());
+  return {left: Math.min(...boxes.map((box) => box.left)), right: Math.max(...boxes.map((box) => box.right)), height: Math.max(...boxes.map((box) => box.height))};
+"""
+
+
+def test_the_hosts_stand_large_and_whole_in_a_tall_frame_defect():
+    # Defect: a tall frame kept the whole sideways view of a wide one, so the hosts took a small part of it. Fix: it sees only as far to the sides as the row needs.
+    for cast in (["ada", "milo"], ["vex", "nova", "pixel"]):
+        found = page_probe.probe([page_probe.make_case("hosts", {"cast": cast}, [(1, {"action": "show"})], TALL_ROW_SCRIPT, time=1.5, resolution=page_probe.TALL)])[0]
+        harness.check(f"{len(cast)} hosts stand between the bands a phone cuts off", found["left"] >= 116 and found["right"] <= 964, str(found))
+        harness.check(f"{len(cast)} hosts fill at least 700 px of the width", found["right"] - found["left"] >= 700, str(found))
+
+
+def test_a_picture_of_ones_own_opens_over_a_hosts_hand_defect():
+    # Defect: a hologram showed the program's rockets and planets only. Fix: a picture of the scene's `pictures` is a show too, drawn whole in its own colours.
+    photo = str(config.PLAYBOOK_ROOT / "assets" / "samples" / "example-photo.jpg")
+    script = """
+      const canvas = document.getElementById("scene3d");
+      const copy = Object.assign(document.createElement("canvas"), {width: canvas.width, height: canvas.height});
+      const pen = copy.getContext("2d");
+      pen.drawImage(canvas, 0, 0);
+      const mark = document.querySelector('[data-field^="animations.1.events"]')?.getBoundingClientRect();
+      const pixels = mark ? pen.getImageData(mark.left + mark.width * 0.3, mark.top + mark.height * 0.3, mark.width * 0.4, mark.height * 0.4).data : [];
+      return {isMarked: Boolean(mark), colourCount: new Set(Array.from({length: pixels.length / 4}, (_, at) => pixels.slice(at * 4, at * 4 + 3).join())).size};
+    """
+    data = {"cast": ["ada", "milo"], "pictures": [{"id": "own", "src": photo}], "shots": [{"animation": 1, "size": "medium", "on": "ada"}]}
+    events = [(1, {"action": "show"}), (2, {"action": "hologram", "targets": ["own"], "from": "ada"})]
+    found = page_probe.probe([page_probe.make_case("hosts", data, events, script, time=5)])[0]
+    harness.check("the picture is open and drawn in many colours", found["isMarked"] and found["colourCount"] > 300, str(found))
 
 
 def test_a_hosts_scene_renders_with_its_hologram_label_in_frame():

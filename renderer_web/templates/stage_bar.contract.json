@@ -34,9 +34,9 @@
         "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
         "description": "the singer's kind of music; the words take its font, its ornament and its colours (metal has a skull, pop a heart, country a star)"
       },
-      "kicker": {"title": "Small line", "type": "string", "maxLength": 24, "hint": "Known for", "description": "a few small words above the song, in the colour of the kind of music"},
-      "song": {"title": "The song", "type": "string", "maxLength": 36, "hint": "Bohemian Rhapsody", "description": "the song the singer is best known for, as the voice names it"},
-      "name": {"title": "The name", "type": "string", "maxLength": 30, "hint": "Freddie Mercury", "description": "the singer's or the band's name, as the voice says it"},
+      "kicker": {"title": "Small line", "type": "string", "maxLength": 24, "hint": "For example Known for", "description": "a few small words above the song, in the colour of the kind of music"},
+      "song": {"title": "The song", "type": "string", "maxLength": 36, "hint": "For example Summer Rain", "description": "the song the singer is best known for, as the voice names it"},
+      "name": {"title": "The name", "type": "string", "maxLength": 30, "hint": "For example Anna Berg", "description": "the singer's or the band's name, as the voice says it"},
       "shots": {
         "title": "Stage photos for the window",
         "type": "array",

@@ -215,6 +215,7 @@ describe("the round 8 tool fixes", () => {
         // (a table that grows names every key again in `resize.entries`, so the table here has no resize: a new key must be in both lists)
         const folder = await makeToolProject(page, `Hash ${size.name}`, "hash_table", (scene) => {
           delete scene.data.resize;
+          scene.data.placed_by = "hand";      // each key's bucket is typed here; tool_rules.test.mjs reads the rules
           scene.animations[3].events = [];
           return scene;
         });
@@ -371,11 +372,11 @@ describe("the round 8 tool fixes", () => {
         await openTool(folder);
         const hologram = eventOf(2, 1);
         await targetButtons(hologram).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await buttonTexts(hologram), ["rocket_launch", "booster_return", "orbit_refuel", "transfer_window", "trip", "mars_landing", "earth", "mars", "rocket"],
+        assert.deepEqual(await buttonTexts(hologram), ["Rocket launch", "Booster comes back", "Refuel in orbit", "When to fly to Mars", "The trip to Mars", "Landing on Mars", "Earth", "Mars", "Rocket"],
                          "the nine shows, no host");
         assert.equal(await typedBox(hologram).count(), 0, "no typed box");
         let saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "trip");
-        await hologram.getByRole("button", {name: "trip", exact: true}).click();
+        await hologram.getByRole("button", {name: "The trip to Mars", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, ["trip"], "one show: the second choice replaces the first");
 
         const raisedBy = hologram.getByLabel("Raised by of action 1 of animation 2", {exact: true});
@@ -392,7 +393,7 @@ describe("the round 8 tool fixes", () => {
 
         const move = eventOf(3, 1);
         const floatsTo = move.getByLabel("Floats to of action 1 of animation 3", {exact: true});
-        assert.deepEqual(await optionList(floatsTo), [["ada", "ada"], ["milo", "milo"], ["middle", "Between the two hosts"]]);
+        assert.deepEqual(await optionList(floatsTo), [["ada", "Ada"], ["milo", "Milo"], ["middle", "Between the two hosts"]]);
         assert.equal(await floatsTo.inputValue(), "middle");
         const off = eventOf(3, 2).getByLabel("How far into the animation of action 2 of animation 3", {exact: true});
         assert.equal(await off.inputValue(), "0.8");
@@ -467,12 +468,13 @@ describe("the round 8 tool fixes", () => {
 
         const send = eventOf(2, 1);
         await targetButtons(send).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await buttonTexts(send), ["Your laptop → Web server", "1 Web server → Your laptop"], "links by their tiles, the chosen one numbered");
-        assert.deepEqual(await targetButtons(send).evaluateAll((list) => list.map((button) => button.title)), ["laptop->server", "server->laptop"], "the ids in the tooltips");
+        assert.deepEqual(await buttonTexts(send), ["Your laptop → Web server", "1 Web server → Your laptop", "Web server → Laptop"],
+                         "links by their tiles, the chosen one numbered, the added device joined to the one before it");
+        assert.deepEqual(await targetButtons(send).evaluateAll((list) => list.map((button) => button.title)), ["laptop->server", "server->laptop", "server->tile"], "the ids in the tooltips");
         const both = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "server->laptop,laptop->server");
         await send.getByRole("button", {name: "Your laptop → Web server", exact: true}).click();
         assert.deepEqual((await both).animations[1].events[0].targets, ["server->laptop", "laptop->server"]);
-        assert.deepEqual(await buttonTexts(send), ["2 Your laptop → Web server", "1 Web server → Your laptop"], "the order the links play in");
+        assert.deepEqual(await buttonTexts(send), ["2 Your laptop → Web server", "1 Web server → Your laptop", "Web server → Laptop"], "the order the links play in");
 
         const show = eventOf(1, 1);
         assert.deepEqual(await show.getByRole("group", {name: "Targets"}).getByRole("group").evaluateAll((list) => list.map((group) => group.getAttribute("aria-label"))),

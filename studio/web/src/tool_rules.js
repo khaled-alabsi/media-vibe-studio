@@ -1,0 +1,234 @@
+// A tool that shows a rule at work follows the rule by itself: a hash table puts each key where its rule sends it, a graph search walks the
+// graph from its start. The page calls `followRules` after every change of a scene, since a rule reads the content and the actions.
+import {followDive, followPins} from "./place_names.js";
+
+const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+
+// ---- the hash table: the rule picks each key's bucket ----
+
+const MOST_BUCKETS = 8;             // the contract's largest table
+
+const foldLetters = (key) => [...String(key).normalize("NFD").toLowerCase()].filter((letter) => !/\p{M}/u.test(letter));
+// a is 1, b is 2 ... z is 26, a digit is itself; a letter of another alphabet is its number in the computer's list of letters
+const LETTER_BEFORE_A = 96;         // the letter codes put a at 97
+const numberLetter = (letter) => (/[a-z]/.test(letter) ? letter.charCodeAt(0) - LETTER_BEFORE_A : /\d/.test(letter) ? Number(letter) : /\p{L}/u.test(letter) ? letter.codePointAt(0) : 0);
+
+// placed_by -> the number a key gives, before it is divided by the number of buckets, and the words of the rule
+const KEY_RULES = {
+  letters: {measure: (key) => [...String(key)].length, words: "len(key)"},
+  letter_sum: {measure: (key) => foldLetters(key).reduce((sum, letter) => sum + numberLetter(letter), 0), words: "sum of letters"},
+  number: {measure: (key) => (/^\s*\d+\s*$/.test(String(key)) ? Number(key) : null), words: "key"},
+};
+
+// Give me the words of a rule for `count` buckets: those the person wrote with the new number in them, or the rule's own when it changed.
+function writeRuleWords(words, rule, count, isRuleChanged) {
+  if (words === undefined) {
+    return undefined;
+  }
+  return isRuleChanged && rule ? `${rule.words} % ${count}` : words.replace(/(%\s*|mod\s+)\d+(\s*)$/i, `$1${count}$2`);
+}
+
+// Is one key's bucket now another than the rule gave it, with nothing else about it changed? Then a person moved it.
+function isMovedByHand(rule, before, after) {
+  const isMoved = (oldPlace, newPlace, count) => {
+    const number = rule.measure(newPlace[0]);
+    return String(oldPlace[0]) === String(newPlace[0]) && oldPlace[1] !== newPlace[1] && number !== null && oldPlace[1] === number % count;
+  };
+  const listPlaces = (scene) => [...(scene.data.entries || []), ...scene.animations.flatMap((animation) => (animation.events || []))
+    .filter((event) => event.action === "put" && event.targets?.length === 2).map((event) => event.targets)];
+  const [oldList, newList] = [listPlaces(before), listPlaces(after)];
+  return before.data.placed_by === after.data.placed_by && before.data.buckets === after.data.buckets && oldList.length === newList.length
+    && newList.some((place, at) => isMoved(oldList[at], place, after.data.buckets));
+}
+
+function placeKeys(before, scene) {
+  let data = scene.data;
+  if (!Number.isInteger(data.buckets) || data.buckets < 1) {
+    return scene;
+  }
+  if (KEY_RULES[data.placed_by] && Array.isArray(before.data?.entries) && isMovedByHand(KEY_RULES[data.placed_by], before, scene)) {
+    data = {...data, placed_by: "hand"};
+  }
+  const rule = KEY_RULES[data.placed_by];
+  // a bucket set by hand moves only when the table gets another number of buckets; one typed past the table's end stays, and its box is red
+  const isTableChanged = before.data?.buckets !== data.buckets || before.data?.resize?.buckets !== data.resize?.buckets;
+  const place = (key, bucket, count) => {
+    const number = rule ? rule.measure(key) : null;
+    return number !== null ? number % count : isTableChanged && Number.isInteger(bucket) ? bucket % count : bucket;
+  };
+  // 1. the keys there from the start, and the ones the actions put in, look up and take out
+  const entries = data.entries?.map((entry) => [entry[0], place(entry[0], entry[1], data.buckets)]);
+  const held = new Map((entries || []).map((entry) => [String(entry[0]), entry]));
+  const grown = data.resize && Number.isInteger(data.resize.buckets)
+    ? {...data.resize, buckets: Math.max(data.resize.buckets, Math.min(MOST_BUCKETS, data.buckets + 1))} : data.resize;
+  let count = data.buckets;
+  let keysAtGrowth = null;
+  const animations = scene.animations.map((animation) => ({...animation, events: (animation.events || []).map((event) => {
+    const [key, bucket] = event.targets || [];
+    if (event.action === "resize" && grown) {
+      keysAtGrowth = keysAtGrowth ?? [...held.values()];
+      count = grown.buckets;
+    } else if (event.action === "put" && event.targets?.length === 2) {
+      held.set(String(key), [key, place(key, bucket, count)]);
+      return {...event, targets: [key, place(key, bucket, count)]};
+    } else if (event.action === "remove") {
+      held.delete(String(key));
+    } else if (event.action === "get" && event.targets?.length === 2) {
+      return {...event, targets: [key, place(key, bucket, count)]};
+    }
+    return event;
+  })}));
+  // 2. the grown table: the keys held when it grows
+  const oldPlaces = new Map((data.resize?.entries || []).map((entry) => [String(entry[0]), entry[1]]));
+  const resize = grown?.entries ? {...grown, entries: (keysAtGrowth ?? [...held.values()]).map(([key, bucket]) => [key, place(key, oldPlaces.get(String(key)) ?? bucket, grown.buckets)])} : grown;
+  // 3. the words of the rule
+  const isRuleChanged = before.data?.placed_by !== undefined && before.data.placed_by !== data.placed_by;
+  const ruleWords = writeRuleWords(data.hash_rule, rule, data.buckets, isRuleChanged);
+  const grownWords = writeRuleWords(resize?.hash_rule, rule, resize?.buckets, isRuleChanged);
+  return {...scene, animations, data: {...data, ...(entries ? {entries} : {}), ...(ruleWords === undefined ? {} : {hash_rule: ruleWords}),
+          ...(resize ? {resize: {...resize, ...(grownWords === undefined ? {} : {hash_rule: grownWords})}} : {})}};
+}
+
+// ---- the graph search: one animation for each step ----
+
+const WALK_ACTIONS = ["visit", "explore", "frontier"];
+const ARRIVAL_SHARE = 0.4;          // the dot has travelled its line by then (the page gives it 0.4 of the animation), and the node lights up
+
+// Give me the search's steps, each the actions of one animation: a queue takes the node that waited longest, a stack the newest one.
+function listSearchSteps(data) {
+  const wayList = data.edges.flatMap((edge) => [{from: edge.from, to: edge.to, id: `${edge.from}->${edge.to}`},
+                                                ...(data.directed === false ? [{from: edge.to, to: edge.from, id: null}] : [])]);
+  const visited = new Set();
+  const stepList = [];
+  let waiting = [{node: data.start, by: null}];
+  while (waiting.length > 0) {
+    const [next, ...rest] = waiting;
+    visited.add(next.node);
+    const found = wayList.filter((way) => way.from === next.node && !visited.has(way.to)).map((way) => ({node: way.to, by: way.id}));
+    const isIn = (list, entry) => list.some((other) => other.node === entry.node);
+    const newOnes = found.filter((entry, at) => found.findIndex((other) => other.node === entry.node) === at);
+    waiting = data.frontier === "stack" ? [...newOnes, ...rest.filter((entry) => !isIn(newOnes, entry))] : [...rest, ...newOnes.filter((entry) => !isIn(rest, entry))];
+    const arrival = next.by ? {at: ARRIVAL_SHARE} : {};
+    stepList.push([...(next.by ? [{action: "explore", targets: [next.by]}] : []),
+                   {action: "visit", targets: [next.node], ...arrival}, {action: "frontier", targets: waiting.map((entry) => entry.node), ...arrival}]);
+  }
+  return stepList;
+}
+
+const readWalk = (events) => (events || []).filter((event) => WALK_ACTIONS.includes(event.action)).map((event) => [event.action, ...(event.targets || [])]);
+
+function walkGraph(before, scene) {
+  const {data} = scene;
+  if (data.start === undefined || !Array.isArray(data.nodes) || data.nodes.length === 0 || !Array.isArray(data.edges)) {
+    return scene;
+  }
+  const start = data.nodes.some((node) => node.id === data.start) ? data.start : data.nodes[0].id;
+  const walked = {...data, start};
+  const readGraph = (content) => [content.start, content.frontier ?? "queue", content.directed ?? true, content.nodes?.map((node) => node.id), content.edges?.map((edge) => [edge.from, edge.to])];
+  const isAskedAnew = before.data?.start !== data.start || (before.data?.frontier ?? "queue") !== (data.frontier ?? "queue");
+  if (isSame(readGraph(before.data || {}), readGraph(walked))) {
+    return scene;
+  }
+  // a person who changed the steps keeps them while the graph changes, until they ask for another start or another kind of search
+  if (!isAskedAnew && start === data.start) {
+    const hasOwnSteps = !isSame(listSearchSteps(before.data).map(readWalk), before.animations.map((animation) => readWalk(animation.events)).filter((step) => step.length > 0));
+    if (hasOwnSteps) {
+      return scene;
+    }
+  }
+  const stepList = [[], ...listSearchSteps(walked)];
+  const animations = Array.from({length: Math.max(stepList.length, scene.animations.length)}, (_, place) => {
+    const animation = scene.animations[place] ?? {words: "", mood: "calm", events: []};
+    const step = stepList[place] ?? [];
+    const others = (animation.events || []).filter((event) => !WALK_ACTIONS.includes(event.action));
+    const opening = place === 0 && !scene.animations.some((one) => (one.events || []).some((event) => event.action === "show")) ? [{action: "show"}] : [];
+    return {...animation, events: isSame(readWalk(animation.events), readWalk(step)) ? animation.events || [] : [...opening, ...others.filter((event) => event.action === "show"), ...step, ...others.filter((event) => event.action !== "show")]};
+  });
+  const isKept = (animation, place) => place < stepList.length || animation.events.length > 0 || String(animation.words || "").trim() !== "";
+  return {...scene, data: walked, animations: animations.filter(isKept)};
+}
+
+// ---- the linked list: a step names a node, and its place is worked out again when the nodes change places ----
+
+// Give me the new place of every value of a list, by its old place: -1 for one that went. Null when the lists are too different to tell.
+function matchPlaces(oldList, newList) {
+  const isPrefix = (count) => isSame(oldList.slice(0, count), newList.slice(0, count));
+  let same = 0;
+  while (same < Math.min(oldList.length, newList.length) && isPrefix(same + 1)) {
+    same += 1;
+  }
+  const gap = newList.length - oldList.length;
+  if (gap > 0) {
+    return isSame(oldList.slice(same), newList.slice(same + gap)) ? oldList.map((_, place) => (place < same ? place : place + gap)) : null;
+  }
+  if (gap < 0) {
+    return isSame(oldList.slice(same - gap), newList.slice(same)) ? oldList.map((_, place) => (place < same ? place : place < same - gap ? -1 : place + gap)) : null;
+  }
+  const byText = (value) => JSON.stringify(value);
+  if (!isSame(oldList.map(byText).sort(), newList.map(byText).sort())) {
+    return oldList.map((_, place) => place);           // values typed over: the nodes stand where they stood
+  }
+  const freeList = newList.map((value, place) => ({text: byText(value), place}));
+  return oldList.map((value) => freeList.splice(freeList.findIndex((free) => free.text === byText(value)), 1)[0].place);
+}
+
+function followNodes(before, scene) {
+  const [oldValues, newValues] = [before.data?.values, scene.data.values];
+  if (!Array.isArray(oldValues) || !Array.isArray(newValues) || isSame(oldValues, newValues)) {
+    return scene;
+  }
+  const newPlaces = matchPlaces(oldValues, newValues);
+  if (!newPlaces) {
+    return scene;
+  }
+  // both lists are played side by side, each node with a name of its own: the steps are read from the old one and written for the new one
+  const oldNodes = oldValues.map((_, place) => `node ${place}`);
+  const newNodes = newValues.map((_, place) => `node ${newPlaces.includes(place) ? newPlaces.indexOf(place) : `new ${place}`}`);
+  const findPlace = (place) => newNodes.indexOf(oldNodes[place]);
+  let insertCount = 0;
+  const follow = (event) => {
+    const targets = event.targets || [];
+    if (event.action === "insert") {
+      const found = targets[0] >= oldNodes.length ? newNodes.length : findPlace(targets[0]);
+      const later = oldNodes.slice(targets[0]).map((node) => newNodes.indexOf(node)).find((place) => place >= 0);
+      const place = found >= 0 ? found : later ?? newNodes.length;
+      insertCount += 1;
+      oldNodes.splice(targets[0], 0, `inserted ${insertCount}`);
+      newNodes.splice(place, 0, `inserted ${insertCount}`);
+      return {...event, targets: [place, ...targets.slice(1)]};
+    }
+    if (event.action === "remove") {
+      const place = findPlace(targets[0]);
+      oldNodes.splice(targets[0], 1);
+      if (place < 0) {
+        return null;
+      }
+      newNodes.splice(place, 1);
+      return {...event, targets: [place]};
+    }
+    if (event.action === "point" && typeof targets[1] === "number") {
+      const place = findPlace(targets[1]);
+      return place < 0 ? {...event, targets: [targets[0], newNodes.length > 0 ? Math.min(targets[1], newNodes.length - 1) : null]} : {...event, targets: [targets[0], place]};
+    }
+    if (["highlight", "done"].includes(event.action) && targets.length > 0) {
+      const placeList = targets.map(findPlace).filter((place) => place >= 0);
+      return placeList.length > 0 ? {...event, targets: placeList} : null;
+    }
+    return event;
+  };
+  return {...scene, animations: scene.animations.map((animation) => ({...animation, events: (animation.events || []).map(follow).filter((event) => event !== null)}))};
+}
+
+export const PLACE_TOOLS = ["globe", "map", "place_dive"];      // the tools whose names find a place on earth
+
+const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive};
+
+// Give me the changed scene with what its tool's rule decides worked out again; `before` is the scene before the change.
+export function followRules(entry, before, scene) {
+  const rule = RULES[entry?.name];
+  if (!rule || !scene.data || !before || before.template !== scene.template) {
+    return scene;
+  }
+  const followed = rule(before, scene);
+  return isSame(followed, scene) ? scene : followed;
+}

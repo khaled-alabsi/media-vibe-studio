@@ -58,6 +58,17 @@ test("a face the tool needs moves to the largest face found on the new photo, el
   assert.notDeepEqual(none.face, move("set_take", () => {}).before.face);
 });
 
+test("a cut-out made from the old photo goes with it, and stays when the photo stays or the cut-out was changed with it defect", () => {
+  // The defect: after a new photo the old photo's cut-out stayed, so another person stood in the picture or nobody came forward.
+  // The fix: a picture whose contract says `made_from` goes when the photo it was made from changes; the program then cuts out the new one.
+  const {dataSchema, example} = readEntry("depth_photo");
+  const before = {...example.data, src: "resource:old.jpg", cutout: {src: "resource:old-cut.png"}};
+  const change = (after) => movePlacesToNewPhoto({schema: dataSchema, exampleData: example.data, before, after}).cutout;
+  assert.equal(change({...before, src: "resource:own.jpg"}), undefined);
+  assert.deepEqual(change({...before, face: FACE}), before.cutout);
+  assert.deepEqual(change({...before, src: "resource:own.jpg", cutout: {src: "resource:own-cut.png"}}), {src: "resource:own-cut.png"});
+});
+
 test("a tour of faces has one stop for each face found, from left to right, and none keeps the name of the example's person", () => {
   const tour = move("face_tour", (data) => { data.src = "resource:own.jpg"; }, {findFaces: () => [FACE, OTHER_FACE]});
   assert.deepEqual(tour.moved.faces.map(({x, w}) => [x, w]), [[0.2, 0.12], [0.6, 0.1]]);

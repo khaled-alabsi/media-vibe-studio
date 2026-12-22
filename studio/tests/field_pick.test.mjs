@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
-        sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
+        sayActionNumber, sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
@@ -28,6 +28,17 @@ test("the bar names a picked photo and a picked number in words a person reads d
   assert.equal(nameOf("records.0", "records.0.title"), "Morning Light");
   assert.equal(nameOf("animations.0.events.0", "animations.0.events.0.targets.0"), "Number 1.75");
   assert.equal(nameOf("records.1", "records.1.title"), "This item");
+});
+
+test("the bar says which value of which animation a picked needle shows defect", () => {
+  // Defect: a click on a gauge's needle gave a bar that said only "Number 92". Fix: the action's own words name the number.
+  const actions = {set: {target_slots: [{title: "Needle value", shown_for: {kind: ["dial"]}}, {title: "Bar", shown_for: {kind: ["bars"]}}, {title: "Bar value", shown_for: {kind: ["bars"]}}]}};
+  const sceneOf = (kind, targets) => ({data: {kind}, animations: [{events: []}, {events: [{action: "set", targets}]}]});
+  const nameOf = (scene, place) => sayPickedName({}, scene, "animations.1.events.0", `animations.1.events.0.targets.${place}`, actions);
+  assert.equal(nameOf(sceneOf("dial", [92]), 0), "Needle value in animation 2: 92");
+  assert.equal(sayActionNumber(sceneOf("dial", [92]), "animations.1.events.0.targets.0", actions), "Needle value in animation 2", "the label of its box on the phone, which had none");
+  assert.equal(sayActionNumber(sceneOf("dial", [92]), "max", actions), "");
+  assert.equal(nameOf(sceneOf("bars", ["gpu", 40]), 1), "Bar value in animation 2: 40");
 });
 
 test("the bar names a row of bits, a shell and a library drawing in words a person reads defect", () => {
@@ -95,6 +106,7 @@ test("the note after a pull of a number says the number, not that a thing moved 
   assert.equal(sayPull(schema, pie, pie, "animations.1.events.0", {"animations.1.events.0.targets.0": 62}), "Set to 62");
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.value": 60, "slices.1.value": 13}), "Search set to 60, Social set to 13");
   assert.equal(sayPull(schema, pie, pie, "zones.0", {"zones.0.to": 70}), "Set to 70");
+  assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.left_value": 11, "slices.0.left_text": "11 of 14"}), "Search set to 11", "the words follow their number");
   assert.equal(sayPull(schema, pie, pie, "start", {start: "07:00"}), "Set to 07:00");
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"slices.0.pulled_out": true}), "Moved Search");
   assert.equal(sayPull(schema, pie, pie, "slices.0", {"animations.1.events.0.targets.1": "repair"}), "Moved Search", "a stop's name is no number");

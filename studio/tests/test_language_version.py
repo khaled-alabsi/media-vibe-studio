@@ -105,6 +105,22 @@ def test_a_photo_that_starts_at_a_sentence_still_starts_at_the_same_sentence_aft
     assert [photo["from_animation"] for photo in content["scenes"][0]["data"]["photos"]] == [1, 4]
 
 
+def test_a_photo_that_started_at_the_last_sentence_left_out_starts_at_the_last_sentence_left_defect():
+    # Defect: a photo that started at the scene's last sentence, left out with another sentence, was counted down to a
+    # sentence number the scene no longer had, and the drawing refused the scene after the voice was made. Fix: the number
+    # never goes past the last sentence left.
+    content = {"name": "n", "language": "en", "voice": "v", "scenes": [
+        {"id": "s05", "data": {"photos": [{"src": "a", "from_animation": 1}, {"src": "b", "from_animation": 5}]},
+         "animations": [{"words": "one", "events": []}, {"words": "two", "events": []}, {"words": "three", "events": []},
+                        {"words": "four", "events": []}, {"words": "five", "events": []}]}]}
+
+    made = language_version_service.build_language_content(
+        content=content, language="ar", voice="v", name="n", text_dict={}, drop_dict={"s05": [1, 4]},
+        line_dict={"s05": ["أ", "ب", "ج"]})
+
+    assert [photo["from_animation"] for photo in made["scenes"][0]["data"]["photos"]] == [1, 3]
+
+
 def test_a_spoken_animation_left_out_takes_its_events_with_it():
     made = _build(drop_dict={"s01-hook": [0]}, line_dict={"s01-hook": ["ثم البحيرة."], "s08-closing": ["منذ تلك الليلة."]})
 

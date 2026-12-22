@@ -6,7 +6,11 @@ import {findFieldAt, findFormBox, isNumberText, listBoxesOfText, listTextsAt, no
 const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])";
 const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, the rest the room above and below it
 const LEAST_WIDTH_LETTERS = 8;           // a short word's box is still wide enough to type a longer one
+const LEAST_NUMBER_LETTERS = 2.6;        // a number's box takes four digits of about 0.6 of a letter's height each
+const NUMBER_LINE_HEIGHTS = 1.4;         // the box of a number is one line high: the letters and the room round them
 const LEAST_SCREEN_LETTER_PX = 16;
+const MOST_SCREEN_LETTER_PX = 24;        // words typed at a title's own size would show a few letters at a time
+const MOST_SCREEN_NUMBER_PX = 64;        // a number is short: it is typed near the size it is drawn at
 const ROUNDING_SLACK = 1e-9;             // what a computer's sums of decimals are off by
 const NOTE_TEXT_CHARS = 40;             // so much of a drawn text the line under the picture repeats
 
@@ -29,14 +33,15 @@ function isDrawnFrom(value, drawn) {
 
 // Which box is typed into, as {box, note}: `fieldBox` is the box of the marked item under the point, `matchList` the boxes that hold
 // `matchText`, the text drawn there, `itemBoxList` all boxes of the marked item, `textList` the drawn texts, the innermost first,
-// `markedText` the whole text of the marked element under the point.
+// `markedText` the whole text of the marked element under the point; `isMadeFromField` when the page made that text from the box's words
+// (a name's first letters).
 // The mark decides. Without it, only a text that one single box holds is typed into; a bare number of a page that marks its things
 // (`isMarkedPage`) is no box's number. With no box, `note` says why, so the person is never left with a guess in the wrong box.
-export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false}) {
+export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false, isMadeFromField = false}) {
   const isWritable = (box) => Boolean(box) && !box.classList?.contains("json-input");      // a part typed as JSON is no place for a word
   const ownBox = isWritable(fieldBox) ? fieldBox : null;
   const seen = textList[0] ?? "";
-  if (ownBox && (seen === "" || textList.some((text) => normaliseText(text) === normaliseText(ownBox.value)))) {
+  if (ownBox && (seen === "" || isMadeFromField || textList.some((text) => normaliseText(text) === normaliseText(ownBox.value)))) {
     return {box: ownBox, note: ""};
   }
 
@@ -63,8 +68,8 @@ export function chooseTypingBox({fieldBox = null, matchText = "", matchList = []
                                                                     : `“${seen.slice(0, NOTE_TEXT_CHARS)}” cannot be typed here. Change it in the form.`};
 }
 
-// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize}, `wordsBox` the box that
-// takes words typed in place of a number (`words_into` of the number's box) or null; {note} where a text stands that
+// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize, clickedWord}, `wordsBox` the box that
+// takes words typed in place of a number (`words_into` of the number's box) or null, `clickedWord` the words of the very part pressed; {note} where a text stands that
 // no box of the form under `panel` can be named for, saying so; or null where nothing is written.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const textList = listTextsAt(pageDocument, x, y);
@@ -76,30 +81,42 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
     itemBoxList: itemSlot ? [...itemSlot.querySelectorAll("input, textarea")] : [], textList,
     markedText: pageDocument.elementFromPoint(x, y)?.closest("[data-field-text]")?.textContent ?? "",
     isMarkedPage: pageDocument.querySelector("[data-field]") !== null,
+    isMadeFromField: pageDocument.elementFromPoint(x, y)?.closest("[data-field]")?.hasAttribute("data-field-made") ?? false,
   });
-  if (!box) {
-    return note ? {note} : null;
+  if (!box) {      // where the thing under the point writes nothing itself (a coloured half), the words of its neighbours are not what was pressed
+    const pressed = pageDocument.elementFromPoint(x, y);
+    return note && pressed && pressed.textContent.trim() !== "" ? {note} : null;
   }
   if (!box.matches(TYPED_BOXES)) {
     return null;
   }
   const wordsPath = box.type === "number" ? box.closest("[data-words-path]")?.getAttribute("data-words-path") : null;
   const wordsBox = wordsPath ? panel.querySelector(`[data-field-path="${CSS.escape(wordsPath)}"]`)?.querySelector(TYPED_BOXES) ?? null : null;
-  const wanted = normaliseText(box.value);
+  const squash = (text) => normaliseText(text).replace(/ /g, "");      // a page that draws each word apart has no room between them in its text
+  const wanted = squash(box.value);
   let element = pageDocument.elementFromPoint(x, y);
-  while (element && element !== pageDocument.body && normaliseText(element.textContent) !== wanted && normaliseText(readOwnText(element)) !== wanted) {
+  const clickedWord = readOwnText(element ?? {}) || element?.textContent?.trim() || "";
+  while (element && element !== pageDocument.body && squash(element.textContent) !== wanted && squash(readOwnText(element)) !== wanted) {
     element = element.parentElement;
   }
   let found = element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
-  if (found && normaliseText(element.textContent) !== wanted) {      // the element's own words, not the box round its parts
+  if (found && squash(element.textContent) !== wanted) {      // the element's own words, not the box round its parts
     const range = pageDocument.createRange();
     range.selectNodeContents([...element.childNodes].find((node) => node.nodeType === 3));
     found = range.getBoundingClientRect();
   }
-  const fontSize = Math.max(found ? found.height * LETTER_SHARE_OF_HEIGHT : 0, LEAST_SCREEN_LETTER_PX / scale);   // readable on screen
-  const width = Math.max(found ? found.width : 0, fontSize * LEAST_WIDTH_LETTERS);
+  const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, isNumber: box.type === "number", scale});
   const middle = found ? {left: found.left + found.width / 2, top: found.top + found.height / 2} : {left: x, top: y};
-  return {box, wordsBox, rect: {left: middle.left - width / 2, top: middle.top - fontSize, width, height: fontSize * 2}, fontSize};
+  return {box, wordsBox, clickedWord, isNumberSetByWords: wordsBox !== null && box.closest("[data-words-path]").hasAttribute("data-words-set-it"), rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
+}
+
+// Give me the size of the box typed in over a drawn text, and of its letters, in the frame's own pixels ({fontSize, width, height}): readable
+// on the screen, over the whole drawn text, and for words small enough that many letters are seen at once.
+export function findTypingSize({drawnWidth, drawnHeight, isNumber, scale}) {
+  const mostScreenPx = isNumber ? MOST_SCREEN_NUMBER_PX : MOST_SCREEN_LETTER_PX;
+  const fontSize = Math.min(Math.max(drawnHeight * LETTER_SHARE_OF_HEIGHT, LEAST_SCREEN_LETTER_PX / scale), mostScreenPx / scale);
+  return {fontSize, width: Math.max(drawnWidth, fontSize * (isNumber ? LEAST_NUMBER_LETTERS : LEAST_WIDTH_LETTERS)),
+          height: Math.max(isNumber ? drawnHeight : 0, fontSize * (isNumber ? NUMBER_LINE_HEIGHTS : 2))};
 }
 
 // Give me the number a person's words say, as a number box takes it, or null when they are no number: "1,200" and "1 200"
@@ -111,6 +128,9 @@ export function readTypedNumber(text) {
   const plain = /^-?\d{1,3}([, ]\d{3})+(\.\d+)?$/.test(typed) ? typed.replace(/[, ]/g, "") : typed.replace(/^(-?\d+),(\d{1,2})$/, "$1.$2");
   return /^-?(\d+(\.\d+)?|\.\d+)$/.test(plain) ? plain : null;
 }
+
+// Does the text say more than a bare number: "4 pounds", "£3"?
+export const holdsUnit = (text) => /[^-+\d.,\s]/.test(text);
 
 // Put `value` into a box of the form as a person typing it would: the page hears an input event and saves it. A number box
 // keeps its number while the words typed are none.
@@ -126,13 +146,14 @@ export function writeIntoBox(box, value) {
 // Write what was typed on the picture into its box (`target` as findTypingTarget gives it). Words in a number's place go into the box the
 // tool has for them; a number typed after them empties that box again. Give back why nothing was taken, or "".
 // The second box is written `later`, once the form has drawn the first change: two changes at once would each start from the old content.
-export function writeTyped({box, wordsBox = null}, typed, {write = writeIntoBox, later = (run) => setTimeout(run, 0)} = {}) {
+// Words that set the number themselves (`isNumberSetByWords`: "4 pounds" on a duel's bar) are kept whole.
+export function writeTyped({box, wordsBox = null, isNumberSetByWords = false}, typed, {write = writeIntoBox, later = (run) => setTimeout(run, 0)} = {}) {
   if (box.type !== "number") {
     write(box, typed);
     return "";
   }
   const words = typed.trim();
-  if (readTypedNumber(typed) !== null) {
+  if (readTypedNumber(typed) !== null && !(wordsBox && isNumberSetByWords && holdsUnit(typed))) {
     write(box, typed);
     if (wordsBox && wordsBox.value !== "") {
       later(() => write(wordsBox, ""));

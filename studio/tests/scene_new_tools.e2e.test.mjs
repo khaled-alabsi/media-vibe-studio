@@ -190,7 +190,7 @@ describe("the function plot and the number line in the studio", () => {
             await page.getByRole("button", {name: "All projects"}).waitFor();
             await showPanel("Details");
             await page.getByRole("button", {name: "Change tool"}).click();
-            const card = page.getByRole("button", {name: `Tool ${tool.name}`});
+            const card = page.getByRole("button", {name: `Tool ${tool.name}`, exact: true});
             await card.waitFor({timeout: SEEN_LIMIT_MS});
             assert.match(await card.innerText(), tool.purpose, "the card says what the tool draws");
             await shot(`${tool.name}-picker`);

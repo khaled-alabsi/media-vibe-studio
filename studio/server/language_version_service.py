@@ -15,19 +15,22 @@ def _find_spoken_animation_list(scene: dict) -> list[dict]:
 
 
 def _shift_from_animation(node: object,
-                          dropped_number_list: list[int]) -> None:
+                          dropped_number_list: list[int],
+                          animation_count: int) -> None:
     """Change in place every `from_animation` of `node` (the sentence a photo starts at, counted from 1) to count the sentences
-    left out before it, so a photo still starts at the same sentence."""
+    left out before it, so a photo still starts at the same sentence; a photo that started at the sentence left out, with no
+    sentence after it, starts at the last sentence left (`animation_count` is how many the scene has then)."""
 
     if isinstance(node, dict):
         for key, value in node.items():
             if key == "from_animation" and isinstance(value, int):
-                node[key] = value - len([number for number in dropped_number_list if number < value])
+                shifted = value - len([number for number in dropped_number_list if number < value])
+                node[key] = min(shifted, animation_count)
             else:
-                _shift_from_animation(node=value, dropped_number_list=dropped_number_list)
+                _shift_from_animation(node=value, dropped_number_list=dropped_number_list, animation_count=animation_count)
     elif isinstance(node, list):
         for item in node:
-            _shift_from_animation(node=item, dropped_number_list=dropped_number_list)
+            _shift_from_animation(node=item, dropped_number_list=dropped_number_list, animation_count=animation_count)
 
 
 def _remove_dropped_animations(scene: dict,
@@ -39,7 +42,8 @@ def _remove_dropped_animations(scene: dict,
     dropped_list = [spoken_animation_list[index] for index in dropped_index_list]
     dropped_number_list = [number for number, animation in enumerate(scene["animations"], start=1)
                            if any(animation is dropped for dropped in dropped_list)]
-    _shift_from_animation(node=scene.get("data", {}), dropped_number_list=dropped_number_list)
+    _shift_from_animation(node=scene.get("data", {}), dropped_number_list=dropped_number_list,
+                          animation_count=len(scene["animations"]) - len(dropped_number_list))
     scene["animations"] = [animation for animation in scene["animations"]
                            if not any(animation is dropped for dropped in dropped_list)]
 

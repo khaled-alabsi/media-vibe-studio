@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/shown_animation.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {findMarksOfPath, findNewAnimation, findShowingAnimation} from "../web/src/shown_animation.js";
+import {findFieldMoment, findMarksOfPath, findNewAnimation, findShowingAnimation, isPickHidden} from "../web/src/shown_animation.js";
 
 const mark = (field, textField = "") => ({getAttribute: (name) => (name === "data-field" ? field : textField)});
 
@@ -50,6 +50,30 @@ test("the picture goes to the first animation that shows the thing, and is put b
 test("a thing shown only earlier is found, and one never shown leaves the picture where it is", async () => {
   assert.equal(await ask(makePage({"items.0": [0]}), "items.0.note", 2), 0);
   assert.equal(await ask(makePage({"items.0": []}), "items.0.note", 1), 1);
+});
+
+test("a picked phrase that another animation does not show is picked no longer (defect)", () => {
+  // Defect: the bar stayed on a phrase after another animation was chosen, over another phrase, and its trash removed the hidden one.
+  // Fix: once an animation is chosen that does not show the picked thing, the bar goes.
+  const page = makePage({"phrases.0": [0], "phrases.1": [1]});
+  page.second = 1;
+  assert.equal(isPickHidden(page.markList, "phrases.1", page.isShown), true);
+  assert.equal(isPickHidden(page.markList, "phrases.0", page.isShown), false);
+  assert.equal(isPickHidden(page.markList, "unmarked.0", page.isShown), false, "a thing the page does not mark stays picked");
+});
+
+test("a period that only passes by is shown at the second it passes (defect)", () => {
+  // Defect: a race's middle period ran by inside one animation, so the picture never showed the numbers typed for it.
+  // Fix: the page names the second each period is there, and the picture stands at it while that period's box is edited.
+  const momentList = [{field: "periods.0", animation: 1, time: 2}, {field: "periods.1", animation: 2, time: 3.5},
+                      {field: "periods.10", animation: 2, time: 4}, {field: "periods.0", animation: 3, time: 9}];
+  assert.deepEqual(findFieldMoment(momentList, "periods.1.values.a", 0), {place: 1, time: 3.5});
+  assert.deepEqual(findFieldMoment(momentList, "periods.10.label", 0), {place: 1, time: 4}, "period 10 is not period 1");
+  assert.deepEqual(findFieldMoment(momentList, "periods.0.label", 2), {place: 2, time: 9}, "the animation on the screen comes first");
+  assert.deepEqual(findFieldMoment(momentList, "periods.0.label", 1), {place: 2, time: 9}, "then the first one after it");
+  assert.deepEqual(findFieldMoment(momentList.slice(0, 1), "periods.0.label", 1), {place: 0, time: 2}, "then the first one before it");
+  assert.equal(findFieldMoment(momentList, "items.0.name", 0), null);
+  assert.equal(findFieldMoment(momentList, "periods", 0), null, "the whole list is at no one second");
 });
 
 test("a box belongs to its own text's mark, else to the nearest thing around it", () => {

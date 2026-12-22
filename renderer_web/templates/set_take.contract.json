@@ -40,8 +40,8 @@
           "required": ["id", "label", "text"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
-            "label": {"title": "Printed label", "type": "string", "maxLength": 14, "hint": "Name", "description": "the small printed word at the row's start, as on a clapperboard (\"Known as\", \"As a boy\", \"Name\")"},
-            "text": {"title": "Written words", "type": "string", "maxLength": 34, "hint": "Chuck Norris", "description": "what the marker writes: a few words the voice says in this scene, in the voice's own words"},
+            "label": {"title": "Printed label", "type": "string", "maxLength": 14, "hint": "For example Name", "description": "the small printed word at the row's start, as on a clapperboard (\"Known as\", \"As a boy\", \"Name\")"},
+            "text": {"title": "Written words", "type": "string", "maxLength": 34, "hint": "For example Anna Berg", "description": "what the marker writes: a few words the voice says in this scene, in the voice's own words"},
             "big": {"title": "A large row", "type": "boolean", "description": "writes this row large; give it to one row, the person's name"}
           }
         }

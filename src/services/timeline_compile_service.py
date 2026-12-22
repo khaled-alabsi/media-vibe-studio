@@ -11,6 +11,7 @@ from models.validation_report import ValidationReport
 from schemas.visual_spec import SpecEvent, VisualSpec
 from services import host_voice_service
 from services import mark_pointing_service
+from services import photo_cutout_service
 from services import photo_face_service
 from services import picture_source_service
 from services import svg_drawing_client_service
@@ -426,6 +427,8 @@ def _compile_web_timeline(spec: VisualSpec,
         return None, report
     # where each photo's faces stand, so a camera never zooms in on a face that already fills the picture
     template_data = photo_face_service.add_photo_faces(template=spec.template, template_data=template_data)
+    # the person who comes forward out of a photo is cut out of that photo here, once for each photo
+    template_data = photo_cutout_service.add_person_cutout(template=spec.template, template_data=template_data)
     if spec.template == svg_drawing_client_service.TEMPLATE:
         # the picture becomes its drawing in named parts here, made by the model server once and kept
         used_id_set = {target for event in events for target in event.get("targets") or []}

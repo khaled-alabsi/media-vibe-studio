@@ -10,6 +10,7 @@
       "look": {"title": "Look of the route", "enum": ["game_map", "metro", "road_trip", "puzzle", "climb", "board_game"]},
       "stops": {
         "title": "Stops of the route",
+        "shown_text": "label",
         "comes_with": "light",
         "type": "array",
         "minItems": 2,
@@ -18,7 +19,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["label"],
-          "properties": {"label": {"title": "Name of the stop", "hint": "Every stop needs a name", "type": "string", "minLength": 1, "maxLength": 24}}
+          "properties": {"label": {"title": "Name of the stop", "hint": "For example Lunch", "type": "string", "minLength": 1, "maxLength": 24}}
         }
       },
       "step": {"title": "Short return before stop", "type": "integer", "minimum": 2, "maximum": 5}

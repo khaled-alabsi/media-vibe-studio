@@ -77,6 +77,11 @@ when it is relevant to your work. The constitution's opening says what this file
 - The music at a video's end fades out over 8 seconds: the owner asked that it "should fade out slowly". A session
   that heard silence after the last word made the fade shorter, which takes that choice back. When the end sounds cut,
   check first that the music lasts as long as the held last picture, and leave the 8 seconds.
+- A new music track asked for with "long silences" or "space between the notes" falls almost silent every few seconds, and one
+  of those gaps lands in the held last picture, so the video seems to end in silence: an actor Short's track was found so only on
+  the finished build. Ask for strings that hold under every pause of the piano, and measure each second of the track before it
+  goes into the library: no second but the last ones under about -40 dB. The last seconds of the video are measured too, and a
+  scene's `musicInPauses` `up` lifts the music where nobody speaks.
 - The film reel once held each year down at the line where a scene's words start, away from the player's top bar, so
   it hung over the drawing, and the owner called it bad. The year stands at the top of its picture: never move it down.
 - A tall video looks whole on its first day on TikTok and YouTube, and later their players enlarge it to fill a taller
@@ -203,6 +208,12 @@ when it is relevant to your work. The constitution's opening says what this file
   height, and about 1000 px (562 x 999) when the camera moves over it. A cut that takes marks or labels off a picture
   shrinks it: count the cut's pixels against 562 x 999 before the build, and cut a taller window when it falls short.
   Aral Sea cuts of 662 x 878 and 662 x 965 were each refused at the drawing, after the voice.
+- A video made again in another language speaks each scene longer or shorter than the first one, and the drawing refuses what
+  that moves, only after the voice is made: a film clip or a screen recording that now runs past its `clip_end` (an Arabic
+  Aral Sea Short: a 4.2 s clip shown for 11 s, and a recording reaching second 6.87 of 6.6), and a closing `place_dive`
+  whose last picture is enlarged past 2 times because its line lasts 12 s (an Arabic Armero Short: 123 characters; about 80
+  or fewer keep the scene near 9 s). Before the build, set each clip's `speed` or `clip_end` from the new scene length (the
+  planning pace is 2.2 words a second), and keep a dive's closing line short.
 - A dive from space onto a place in open sea can pass through a dark screen of empty water with one pin. It came back
   in a later draft after the drawn map was taken out of the fall, and a sheet of frames 2 seconds apart hid it. Run
   `ffmpeg -i <video> -vf blackdetect=d=0.1:pix_th=0.1 -an -f null -` on every draft, and look at each dark stretch it

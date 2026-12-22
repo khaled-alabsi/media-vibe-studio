@@ -234,7 +234,8 @@ describe("the round 14 fixes", () => {
         const added = await changeAndSave((scene) => scene.data.entries.length === before.entries.length + 1,
                                           () => details.getByRole("button", {name: "Add Keys already in the table", exact: true}).click());
         assert.equal(added.data.resize.entries.length, before.resize.entries.length + 1, "the grown table holds the new key");
-        assert.deepEqual(added.data.resize.entries.at(-1), added.data.entries.at(-1), "in the bucket the table gives it");
+        const [newKey] = added.data.entries.at(-1);
+        assert.deepEqual(added.data.resize.entries.find(([key]) => key === newKey), [newKey, newKey.length % 8], "in the bucket the rule gives it");
         const removed = await changeAndSave((scene) => scene.data.entries.length === before.entries.length,
                                             () => details.getByRole("button", {name: `Remove Keys already in the table ${before.entries.length + 1}`}).click());
         assert.equal(removed.data.resize.entries.length, before.resize.entries.length, "a key taken out leaves the grown table");
@@ -308,7 +309,7 @@ describe("the round 14 fixes", () => {
         const folder = await makeToolProject(page, `Bits ${size.name}`, "bits");
         await openTool(folder);
         await changeAndSave((scene) => scene.animations[0].events.length === 2, () => details.getByRole("button", {name: "Add action to animation 1"}).click());
-        const set = await changeAndSave((scene) => scene.animations[0].events[1].action === "set", () => details.getByLabel("Action 2 of animation 1", {exact: true}).selectOption({label: "set"}));
+        const set = await changeAndSave((scene) => scene.animations[0].events[1].action === "set", () => details.getByLabel("Action 2 of animation 1", {exact: true}).selectOption("set"));
         assert.deepEqual(set.animations[0].events[1].targets, [0, 0], "a set starts with the first bit and the value 0");
         assert.equal(await eventOf(1, 2).getByLabel("Targets, typed").count(), 0, "no typed line");
         await shot("bits-set");

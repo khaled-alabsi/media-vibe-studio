@@ -183,6 +183,49 @@ def test_a_face_near_a_photos_top_is_never_cut_by_the_band_before_a_focus_defect
                       face_top >= state["photoArea"]["top"], f"face top {face_top:.0f} px, photo area from {state['photoArea']['top']} px")
 
 
+CLOSE_FACE = {"x": 0.15, "y": 0.2, "w": 0.7, "h": 0.6}        # a close portrait: its chin stands where the tab usually stands
+UPPER_FACE = {"x": 0.35, "y": 0.15, "w": 0.3, "h": 0.25}      # a face well above the tab's usual place
+FULL_FACE = {"x": 0.1, "y": 0.03, "w": 0.8, "h": 0.9}         # a face the frame holds whole, but with no room over or under it
+
+
+def _probe_tab_over_face(face: dict) -> dict:
+    """Open the page on an early photo with `face` on it, once its tab stands, and give me the probe's result."""
+
+    event_list = [{"action": "caption", "targets": ["early"]}, {"action": "show", "targets": ["late"]}]
+    case_list = _build_cases(event_list=event_list, time_list=[ANIMATION_SECONDS - 1.0])
+    timeline_data = case_list[0]["timeline"]["data"]
+    timeline_data["photo_faces"] = [{"src": timeline_data["frames"][0]["src"], "faces": [face]}]
+
+    return page_probe.probe_results(case_list)[0]
+
+
+def test_a_tab_never_stands_on_a_face_defect():
+    # Defect: the tab always stood at one height, so on a close portrait "Arrested communist" lay across the man's chin
+    # (constitution rule 37: never write on people's faces). Fix: the page reads the faces the program found and stands the tab
+    # right under the band when its usual place would cover one; a photo with a face in both places is refused by name.
+    state_by_name = {}
+    for name, face in (("close", CLOSE_FACE), ("upper", UPPER_FACE)):
+        result = _probe_tab_over_face(face=face)
+        state = result.get("value")
+        harness.check(f"{name}: the page draws the tab", bool(state and state["tab"]), str(result)[:400])
+        photo_top = state["photoArea"]["top"] + state["photo"]["top"]
+        face_top = photo_top + face["y"] * state["photo"]["height"]
+        face_bottom = face_top + face["h"] * state["photo"]["height"]
+        tab_top = state["tab"]["top"]
+        tab_bottom = tab_top + state["tab"]["height"]
+        harness.check(f"{name}: the tab stands off the face", tab_bottom <= face_top or tab_top >= face_bottom,
+                      f"tab {tab_top:.0f} to {tab_bottom:.0f} px, face {face_top:.0f} to {face_bottom:.0f} px")
+        state_by_name[name] = state
+    harness.check("a face above the usual place leaves the tab there, its foot 420 px over the frame's bottom",
+                  round(state_by_name["upper"]["tab"]["top"] + state_by_name["upper"]["tab"]["height"]) == 1500,
+                  str(state_by_name["upper"]["tab"]))
+    harness.check("the raised tab keeps to a Short's words' area, 240 px from the top", state_by_name["close"]["tab"]["top"] >= 240,
+                  str(state_by_name["close"]["tab"]))
+    error_text = _probe_tab_over_face(face=FULL_FACE).get("error", "")
+    harness.check("a photo whose face leaves no room for the tab is refused by its frame's name", "the tab of early" in error_text
+                  and "face" in error_text, error_text[:400])
+
+
 def test_a_focus_box_too_tall_is_refused_for_its_box_not_for_the_photo_size_defect():
     # Defect: a drawing of 3456 x 6144 with a focus box 0.4 of its height was refused as "too small for a focus", so the maker
     # enlarged it and was refused again; the box, not the photo, kept the camera from coming closer. Fix: the refusal names the

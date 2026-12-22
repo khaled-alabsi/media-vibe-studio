@@ -44,14 +44,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 24,
-              "hint": "King Claudius",
+              "hint": "For example King Claudius",
               "description": "the role or the work, printed on the box's spine and, large, on its cover when the box comes close"
             },
             "year": {
               "title": "Year printed on the box",
               "type": "string",
               "maxLength": 12,
-              "hint": "1980",
+              "hint": "For example 1980",
               "description": "the year of the role; printed beside the title, so give it only when the photo is of that role"
             },
             "focus_x": {

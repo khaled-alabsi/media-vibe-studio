@@ -19,18 +19,18 @@ def test_a_studio_with_no_voice_server_named_starts_one_and_speaks_through_it_de
     # Fix: the studio starts the voice server beside itself and sends its voices there.
     started = []
 
-    class FakeProcess:
-        def __init__(self, command, **_):
-            started.append(command)
+    def start_stand_in(host, port, log_path, should_outlive_program):
+        started.append((host, port, log_path, should_outlive_program))
+        return "the process"
 
-    monkeypatch.setattr(voice_server_service.subprocess, "Popen", FakeProcess)
-    monkeypatch.setattr(voice_server_service.importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setattr(voice_server_service.model_server_process_service, "find_missing_reason", lambda: None)
+    monkeypatch.setattr(voice_server_service.model_server_process_service, "start_model_server", start_stand_in)
     monkeypatch.setattr(voice_server_service, "is_port_answering", lambda port: False)
     config = _settings_with_no_voice_server()
     process, line = voice_server_service.start_voice_server(config_module=config, endpoints=[],
                                                             log_file=tmp_path / "voice.log", port=8899)
-    assert process is not None
-    assert started[0][-3:] == ["serve-models", "--port", "8899"]
+    assert process == "the process"
+    assert started == [("127.0.0.1", 8899, tmp_path / "voice.log", False)]
     assert config.settings.providers.speech.url == "http://127.0.0.1:8899/v1"
     assert config.settings.providers.transcription.url == "http://127.0.0.1:8899/v1"
     assert "started the voice server on port 8899" in line
@@ -47,7 +47,8 @@ def test_the_spoken_line_check_uses_the_studios_voice_server_unless_another_is_n
 
 
 def test_a_voice_server_named_in_the_settings_or_already_running_is_used_and_nothing_starts(tmp_path, monkeypatch):
-    monkeypatch.setattr(voice_server_service.subprocess, "Popen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("started")))
+    monkeypatch.setattr(voice_server_service.model_server_process_service, "start_model_server",
+                        lambda **_: (_ for _ in ()).throw(AssertionError("started")))
     named = types.SimpleNamespace(base_url="http://pc:8791/v1")
     process, line = voice_server_service.start_voice_server(config_module=_settings_with_no_voice_server(), endpoints=[named],
                                                             log_file=tmp_path / "voice.log")
@@ -64,11 +65,12 @@ def test_a_voice_server_named_in_the_settings_or_already_running_is_used_and_not
     assert config.settings.providers.speech.url == f"http://127.0.0.1:{port}/v1"
 
 
-def test_a_computer_without_the_voice_package_starts_nothing_and_says_the_preview_cannot_speak(tmp_path, monkeypatch):
-    monkeypatch.setattr(voice_server_service.importlib.util, "find_spec", lambda name: None)
+def test_a_computer_with_no_model_server_to_start_starts_nothing_and_says_the_preview_cannot_speak(tmp_path, monkeypatch):
+    monkeypatch.setattr(voice_server_service.model_server_process_service, "find_missing_reason",
+                        lambda: "set `modelServer.directory`")
     monkeypatch.setattr(voice_server_service, "is_port_answering", lambda port: False)
     config = _settings_with_no_voice_server()
     process, line = voice_server_service.start_voice_server(config_module=config, endpoints=[], log_file=tmp_path / "v.log")
     assert process is None
     assert config.settings.providers.speech.url == ""
-    assert "cannot speak" in line
+    assert "cannot speak" in line and "modelServer.directory" in line

@@ -49,7 +49,7 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // A hash table with chaining: a hash function sends each key to a bucket; keys in the same bucket form a chain.
-  // data: {buckets: 2..8, entries?: [[key, bucket], ..] there from the start, hash_rule?: "len(key) % 5",
+  // data: {buckets: 2..8, entries?: [[key, bucket], ..] there from the start, hash_rule?: "len(key) % 5", placed_by?: the rule its words come from,
   //        start_shown?: true when the table and its entries are on screen from the first frame (a scene that goes on
   //        from the last one), missing_label?: the words beside a key a lookup does not find ("not found"),
   //        resize?: {buckets, entries: every key's bucket after the resize, hash_rule?},
@@ -240,8 +240,10 @@
     if (look.show_rule === false) {
       hashBox.lastChild.style.display = "none";
     }
-    const ruleText = data.hash_rule || `→ bucket 0..${firstCount - 1}`;
-    const resizedRuleText = resize ? (resize.hash_rule || `→ bucket 0..${resize.buckets - 1}`) : ruleText;
+    const ruleWords = {letters: "len(key)", letter_sum: "sum of letters", number: "key"}[data.placed_by];
+    const sayRule = (count) => (ruleWords ? `${ruleWords} % ${count}` : `→ bucket 0..${count - 1}`);
+    const ruleText = data.hash_rule || sayRule(firstCount);
+    const resizedRuleText = resize ? (resize.hash_rule || sayRule(resize.buckets)) : ruleText;
     hashBox.lastChild.textContent = ruleText;
     gsap.set(hashBox, {x: hashX, y: hashCentreY - hashHeight / 2, opacity: 0});
     stage.appendChild(hashBox);

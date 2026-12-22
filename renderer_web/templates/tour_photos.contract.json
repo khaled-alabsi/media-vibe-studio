@@ -35,7 +35,7 @@
               "description": "`resource:<file>`: one of the request's pictures, a photo of this event that fills the tall frame"
             },
             "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the voice says over this photo, never the year the photo was taken; left out when the voice says no year over it"},
-            "place": {"title": "The place", "type": "string", "maxLength": 22, "hint": "Zanzibar", "description": "the place of this event, as the voice names it; left out when the voice names none"},
+            "place": {"title": "The place", "type": "string", "maxLength": 22, "hint": "For example Zanzibar", "description": "the place of this event, as the voice names it; left out when the voice names none"},
             "from": {
               "title": "The camera starts on",
               "type": "object",

@@ -58,7 +58,7 @@
 
 ## `depth_photo`
 
-- Make the cut-out before the scene: send the photo to the model server's background removal and save the PNG it gives back among the request's pictures. Look at it on a coloured background first: a cut-out that lost an ear or kept a stranger is no cut-out.
+- Look at the drawn scene once the person has come forward: when an ear is lost or a stranger came along, take another photo of the person, one where they stand clear of the others.
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
 - The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
 
@@ -328,7 +328,7 @@
 
 - One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a frame of another year.
 - Each frame's `year` is the year the voice says over it. A photo taken in another year than its event is not shown with that event.
-- Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. Keep it off the person's face: the tab stands over the lower part of the photo.
+- Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. The tab never stands on a face: it moves up under the band by itself, and a portrait so close that both places lie on the face is refused, so cut such a photo wider or give it no caption.
 - Cut a wide photo tall around its subject before you give it: each photo fills the frame under the band, so a wide one would lose its sides.
 - The band is low on purpose and takes its colour from the photo; never ask for a white band.
 - A photo the voice stays on for more than about 6 seconds changes once more: a `focus` on the part the words name, or a second photo of the same event (a frame of the same year with its own `show`). A small photo has no room for a `focus`.

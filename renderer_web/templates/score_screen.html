@@ -143,8 +143,10 @@
   const TYPE_MAX_SECONDS = 1.4;            // the whole closing line is typed within this long after its event starts, however long it is
   const DEFAULT_ROW_SECONDS = 0.9;         // how long one row takes, and the gap between two rows, when the animation has the time
   const DEFAULT_GAP_SECONDS = 0.5;
-  const MIN_ROW_SECONDS = 0.3;             // ... and the least they are cut to when it has not
-  const MIN_GAP_SECONDS = 0.05;
+  const MIN_ROW_SECONDS = 0.12;            // ... and the least they are cut to when it has not
+  const MIN_GAP_SECONDS = 0.02;
+  const ENTRANCE_SHARE = 0.4;              // of a row's time, what one of its parts takes to come in
+  const DEFAULT_PART_SECONDS = 0.12;       // the gap between a row's label and each of its values, less when the row's time is short
   const PLAYER_COLOURS = ["success", "warning", "primary", "secondary"];
   const RPG_PLAYER_COLOURS = ["#63c74d", "#2ce8f5", "#feae34", "#f6757a"];   // the menu skin's fills: a status bar's lime, cyan, amber and pink
   // three or four players: the columns are narrow, so the screen packs tighter (a narrower label column, smaller gaps, a taller row of names
@@ -315,6 +317,7 @@
         cell.innerHTML = `<div class="ss-value"></div>`;
         cell.querySelector(".ss-value").textContent = writeCellText(value);
         kit.registerText(`value:${row.id}:${index}`, cell.querySelector(".ss-value"));
+        kit.markField(cell, `rows.${rowIndex}.values.${index}`, `rows.${rowIndex}.values.${index}.text`);
         place(cell, columnLeft(index), isTall ? y + tallLabelHeight + tallLabelGap : y, columnWidth, isTall ? cellHeight : rowHeight);
         const segments = [];
         if (typeof value.fill === "number") {
@@ -430,6 +433,20 @@
       });
     }
     let litList = [];
+    // a value never stands in a column with no name: it comes in with its row or with its player, whichever is later, and stays away with a
+    // player that never comes (a scene that shows no player at all keeps its values)
+    const isAnyPlayerShown = timeline.events.some((event) => event.action === "show" && event.targets.some((id) => findEntry(id).kind === "player"));
+    const cameAt = new Map();                // player id or row id -> when it came in
+    const cameAsValue = new Set();
+    const bringIn = (element, at, seconds) => masterTimeline.fromTo(element, {opacity: 0, scale: 0.7}, {opacity: 1, scale: 1, duration: seconds, ease: "steps(5)"}, at);
+    const bringValuesIn = (seconds) => rows.forEach((row) => players.forEach((player, place) => {
+      const [rowAt, playerAt] = [cameAt.get(row.id), cameAt.get(player.id)];
+      const cell = findEntry(row.id).elements[place + 1];
+      if (!cameAsValue.has(cell) && rowAt !== undefined && (playerAt !== undefined || !isAnyPlayerShown)) {
+        cameAsValue.add(cell);
+        bringIn(cell, Math.max(rowAt[place + 1], playerAt?.[0] ?? 0), seconds);
+      }
+    }));
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
@@ -451,15 +468,18 @@
             typedAt = start;
             return;
           }
-          entry.elements.forEach((element, elementIndex) => {
-            masterTimeline.fromTo(element, {opacity: 0, scale: 0.7}, {opacity: 1, scale: 1, duration: rowSeconds * 0.4, ease: "steps(5)"},
-                                  at + elementIndex * 0.12);
-          });
+          // the last part of a row is whole when the row's time ends
+          const partSeconds = Math.min(DEFAULT_PART_SECONDS, rowSeconds * (1 - ENTRANCE_SHARE) / Math.max(1, entry.elements.length - 1));
+          if (!cameAt.has(id)) {
+            cameAt.set(id, entry.elements.map((_, elementIndex) => at + elementIndex * partSeconds));
+          }
+          bringIn(entry.elements[0], at, rowSeconds * ENTRANCE_SHARE);
           (entry.segmentLists || []).forEach((segments, valueIndex) => segments.forEach((segment, segmentIndex) => {
             masterTimeline.set(segment, {backgroundColor: colourOf(valueIndex), ...(segment.dataset.range ? {backgroundImage: RANGE_HATCH} : {})},
                                at + rowSeconds * 0.4 + segmentIndex * (rowSeconds * 0.5 / SEGMENT_COUNT));
           }));
         });
+        bringValuesIn(rowSeconds * ENTRANCE_SHARE);
       } else if (event.action === "highlight") {
         const seconds = kit.readEventSeconds(event, 0.4);
         const ringedParts = (id) => [findEntry(id).ring, findEntry(id).hand].filter(Boolean);   // the hand only in the menu skin

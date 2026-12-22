@@ -62,7 +62,7 @@
       },
       "tag": {
         "title": "The corner tag", "type": "object", "additionalProperties": false,
-        "hint": "A style sets it for all its videos; left out, a dark plate 120 px in from the top and the left",
+        "hint": "Left out: a dark plate at the top left",
         "description": "how the year, date and name tag looks and where its top left corner stands in a tall frame; the same in every place tool (footage_mix, spotlight_photo, place_dive, screen_recording)",
         "properties": {
           "look": {"title": "Look", "enum": ["plate", "line"], "default": "plate",
@@ -83,7 +83,7 @@
           "required": ["id", "text"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
-            "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 32, "hint": "1956"},
+            "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 32, "hint": "For example 1956"},
             "place": {"title": "Where", "enum": ["top_left", "bottom", "top"], "default": "top_left",
                       "enum_titles": {"top_left": "Top left corner", "bottom": "Low, above the subtitles", "top": "High, under the top"},
                       "description": "`top_left` (the default) puts the words in the top left corner, where a year, a date or a name blocks no view; `bottom` and `top` put them at the left of a band low or high in the picture"}

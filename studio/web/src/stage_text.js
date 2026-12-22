@@ -18,6 +18,15 @@ export function readOwnText(element) {
   return nodeList.filter((node) => node.nodeType === 3).map((node) => node.textContent).join(" ").replace(/\s+/g, " ").trim();
 }
 
+// The words of an element and of its parts, without those of a part that is hidden at this moment (a badge that comes later).
+function readShownText(element) {
+  const partList = [...(element.childNodes || [])];
+  if (!partList.some((node) => node.nodeType === 1)) {
+    return element.textContent || "";
+  }
+  return partList.map((node) => (node.nodeType !== 1 ? node.textContent || "" : isShown(node) ? readShownText(node) : "")).join("");
+}
+
 // Give me the texts of what lies under the point (`x`, `y`) of a tool's page, in the page's own pixels, from the innermost thing to the
 // page's body: each thing's whole text, once. A thing that is hidden at this moment gives none. `pageDocument` is the document of the page's frame.
 export function listTextsAt(pageDocument, x, y) {
@@ -26,7 +35,7 @@ export function listTextsAt(pageDocument, x, y) {
     if (["HTML", "BODY"].includes(element.tagName) || !isShown(element)) {
       continue;
     }
-    for (const text of [(element.textContent || "").replace(/\s+/g, " ").trim(), readOwnText(element)]) {
+    for (const text of [readShownText(element).replace(/\s+/g, " ").trim(), readOwnText(element)]) {
       if (text !== "" && text.length <= MAX_TEXT_CHARS && !textList.includes(text)) {
         textList.push(text);
       }

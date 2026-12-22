@@ -72,6 +72,10 @@ function followSides(entry, scene, data) {
     const isPastEnd = worded.score_of !== undefined && worded.score > worded.score_of && worded.score !== before?.score;
     return isPastEnd ? {...worded, score_of: worded.score} : worded;
   });
+  // sides measured against the same number stay so: a score past it raises it for all of them
+  const raised = sides.find((side) => side.score_of > beforeById.get(side.id)?.score_of && side.score_of === side.score);
+  const sharedTotal = raised && beforeById.get(raised.id).score_of;
+  sides = sides.map((side) => (raised && side !== raised && side.score_of === sharedTotal ? {...side, score_of: raised.score_of} : side));
   const readScores = (list) => list.map((side) => side.score);
   const [oldScores, newScores] = [readScores(scene.data.sides), readScores(sides)];
   if (!holdsAll(newScores) || isSame(oldScores, newScores)) {
@@ -133,9 +137,41 @@ function followRow(before, row) {
   })};
 }
 
+// Give me the text with the first place that writes `oldName` as words of its own ("Ana", not the "Ana" of "Anabel") writing `newName`.
+function renameIn(text, oldName, newName) {
+  const plain = oldName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${plain}(?![\\p{L}\\p{N}])`, "u"), () => newName);
+}
+
+// Give me the places of the players that are best in the most rows by their tags.
+function findLeaders(rows, playerCount) {
+  const countList = Array.from({length: playerCount}, (_, place) => rows.filter((row) => row.values[place]?.best).length);
+  const most = Math.max(...countList);
+  return most > 0 ? countList.flatMap((count, place) => (count === most ? [place] : [])) : [];
+}
+
+// The closing line names a player ("Model A wins on score."): it takes a player's new name, and the new leader's where it named the old one
+// and nobody else. A line that was written anew stays as it is.
+function followClosingLine(before, data) {
+  const line = data.banner?.text;
+  if (typeof line !== "string" || line !== before.banner?.text) {
+    return data;
+  }
+  const oldNameById = new Map(before.players.map((player) => [player.id, player.name]));
+  const renamed = data.players.filter((player) => player.name && oldNameById.get(player.id) && oldNameById.get(player.id) !== player.name)
+    .reduce((text, player) => renameIn(text, oldNameById.get(player.id), player.name), line);
+  const [oldLeaders, newLeaders] = [findLeaders(before.rows, before.players.length), findLeaders(data.rows, data.players.length)];
+  const isSamePlayers = isSame(before.players.map((player) => player.id), data.players.map((player) => player.id));
+  const namedList = data.players.flatMap((player, place) => (player.name && renameIn(renamed, player.name, "\u0000") !== renamed ? [place] : []));
+  const isLeaderMoved = isSamePlayers && oldLeaders.length === 1 && newLeaders.length === 1 && oldLeaders[0] !== newLeaders[0] && isSame(namedList, oldLeaders);
+  const text = isLeaderMoved ? renameIn(renamed, data.players[oldLeaders[0]].name, data.players[newLeaders[0]].name) : renamed;
+  return text === line ? data : {...data, banner: {...data.banner, text}};
+}
+
 function followScreen(entry, scene, data) {
   const beforeById = new Map(scene.data.rows.map((row) => [row.id, row]));
-  return {data: {...data, rows: data.rows.map((row) => followRow(beforeById.get(row.id), row))}, animations: scene.animations};
+  const followed = {...data, rows: data.rows.map((row) => followRow(beforeById.get(row.id), row))};
+  return {data: followClosingLine(scene.data, followed), animations: scene.animations};
 }
 
 // ---- blocks of numbers ----

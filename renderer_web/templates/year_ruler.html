@@ -45,6 +45,9 @@
   const EDGE_SHARE = 0.06;                 // the band takes the average colour of this top share of the photo
   const SEAM_HEIGHT_PX = 90;               // the band's colour runs out over this many rows of the photo's top
   const TAB_SECONDS = 0.5;                // a tab slides in or out in this long, as in daylight_photo
+  const TAB_ROOM_PX = 20;                  // the gap between the band and a tab raised off a face, as over the year in the band
+  const SAFE_TOP_PX = 240;                 // a tall frame's words stand at least this far from its top (constitution rule 8)
+  const FACE_LOOK_SECONDS = 0.1;           // how often the moving photo's faces are compared with the tab's place while it stands
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels a focus draws one photo pixel over, as in spotlight_photo
   const FOCUS_HEIGHT_SHARE = 0.42;         // a focused part stands this share of the photo area's height, as in spotlight_photo
   const FOCUS_SECONDS = 1.2;               // the camera's move in on a focus box takes this long, as spotlight_photo's focus
@@ -134,7 +137,7 @@
       const held = PhotoCameraKit.holdFacesWhole({toolName: "year_ruler", photoName: `the photo of ${frame.id}`, move: {from: REST_MIDDLE, to: REST_MIDDLE},
                                                   faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(baseScale),
                                                   closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))});
-      frameList.push({...frame, image, baseScale, restMiddle: held.to, edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity,
+      frameList.push({...frame, image, baseScale, restMiddle: held.to, faceList: faceEntry ? faceEntry.faces : [], edgeColour: findEdgeColour(image), start: 0, captionAt: Infinity,
                       focusStepList: []});
     }
     const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
@@ -179,8 +182,8 @@
     shownList.forEach((frame, number) => { frame.end = number + 1 < shownList.length ? shownList[number + 1].start : sceneEnd; });
     const frameAt = (time) => shownList.reduce((found, frame, number) => (frame.start <= time ? number : found), 0);
 
-    // 3. Drawing one moment; the frame's picture depends only on the time. Gives back the scale the photo is drawn at.
-    const drawPhoto = (frame, time, offsetX) => {
+    // where the camera has the frame's photo at `time`: its scale and its place in the photo area
+    const findPhotoPlace = (frame, time) => {
       const share = clamp((time - frame.start) / Math.max(0.1, frame.end + PUSH_SECONDS - frame.start), 0, 1);
       // after each focus the camera has moved from where it rested on to that focus's box, and rests there
       let zoom = 1;
@@ -195,6 +198,51 @@
       const middleY = middle.y;
       const place = PhotoCameraKit.placePhoto({photoWidth: frame.image.naturalWidth, photoHeight: frame.image.naturalHeight, scale,
                                                middleX, middleY, areaWidth: FRAME_W, areaHeight});
+
+      return {scale, place};
+    };
+    const fillTab = (frame) => {
+      tab.textContent = "";
+      tab.append(Object.assign(document.createElement("div"), {className: "bar"}),
+                 Object.assign(document.createElement("div"), {className: "words", textContent: frame.caption}));
+    };
+    // how far from the frame's top the tab stands: low in the photo, above the subtitles (420 px from a tall frame's bottom,
+    // constitution rule 8), or right under the band when it would lie on a face there while it stands (constitution rule 37)
+    const findTabTop = (frame) => {
+      fillTab(frame);
+      const tabW = tab.offsetWidth;
+      const tabH = tab.offsetHeight;
+      const lowTop = (isTall ? FRAME_H - 420 : FRAME_H * 0.86) - tabH;
+      const highTop = Math.max(bandHeight + TAB_ROOM_PX, isTall ? SAFE_TOP_PX : 0);
+      const isOnFace = (top) => {
+        for (let time = frame.captionAt; time <= frame.end; time += FACE_LOOK_SECONDS) {
+          const {place} = findPhotoPlace(frame, time);
+          const isCovered = frame.faceList.some((face) => {
+            const faceLeft = place.left + face.x * place.width;
+            const faceTop = areaTop + place.top + face.y * place.height;
+            return faceLeft < sideInset + tabW && faceLeft + face.w * place.width > sideInset
+              && faceTop < top + tabH && faceTop + face.h * place.height > top;
+          });
+          if (isCovered) {
+            return true;
+          }
+        }
+
+        return false;
+      };
+      const freeTop = [lowTop, highTop].find((top) => !isOnFace(top));
+      if (freeTop === undefined) {
+        throw new Error(`year_ruler: the tab of ${frame.id} ("${frame.caption}") would lie on a face both low in the photo and under the `
+                        + "band; give the event a photo cut wider round the person, or leave its caption out");
+      }
+
+      return freeTop;
+    };
+    shownList.filter((frame) => frame.caption && frame.captionAt < frame.end).forEach((frame) => { frame.tabTop = findTabTop(frame); });
+
+    // 3. Drawing one moment; the frame's picture depends only on the time. Gives back the scale the photo is drawn at.
+    const drawPhoto = (frame, time, offsetX) => {
+      const {scale, place} = findPhotoPlace(frame, time);
       context.save();
       context.beginPath();
       context.rect(offsetX, 0, FRAME_W, areaHeight);
@@ -226,13 +274,10 @@
       ruler.fillRect(middle - TICK_WIDTH_PX, 0, TICK_WIDTH_PX * 2, RULER_HEIGHT_PX);
     };
     const drawTab = (frame, time) => {
-      tab.textContent = "";
-      tab.append(Object.assign(document.createElement("div"), {className: "bar"}),
-                 Object.assign(document.createElement("div"), {className: "words", textContent: frame.caption}));
+      fillTab(frame);
       const tabW = tab.offsetWidth;
       const tabH = tab.offsetHeight;
-      // the tab stands low in the photo, above the subtitles: 420 px from a tall frame's bottom (constitution rule 8)
-      const top = (isTall ? FRAME_H - 420 : FRAME_H * 0.86) - tabH;
+      const top = frame.tabTop;
       const comeIn = smoothstep((time - frame.captionAt) / TAB_SECONDS);
       const goOut = 1 - smoothstep((time - (frame.end - TAB_SECONDS)) / TAB_SECONDS);
       const shown = Math.min(comeIn, goOut);

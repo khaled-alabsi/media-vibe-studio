@@ -3,9 +3,11 @@
 // beside the picked one, unless the list's own Add says it is full.
 
 import React from "react";
-import {ActionIcon, Button} from "@mantine/core";
+import {ActionIcon, Button, Menu, NativeSelect} from "@mantine/core";
 
+import {placeBar} from "./bar_place.js";
 import {Icon} from "./icons.jsx";
+import {MOTION_MS} from "./theme.js";
 
 // An item of a list ("slices.2") has its list ("slices") and its place in it.
 function findPlace(field) {
@@ -24,10 +26,76 @@ function findAddButton(list) {
   return slot ? [...slot.querySelectorAll(":scope > button")].find((button) => !button.disabled && button.textContent.trim() === "+ Add") : null;
 }
 
-// On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture.
-export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight = 0, isUnder = false}) {
-  const isAtBottom = itemTop !== undefined && itemTop < titleBottom + barHeight;     // under the title it would hide the picked thing
+// What the picked thing does in the animation on the screen: a menu of the tool's actions, each with a tick while it names the thing.
+function HereMenu({name, here}) {
+  return (
+    <Menu position="bottom" withinPortal closeOnItemClick={false} transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
+      <Menu.Target>
+        <Button size="compact-md" variant={here.actionList.some((each) => each.isOn) || here.speaker?.isOn || here.stepList.some((each) => each.value !== "") ? "light" : "default"} leftSection={<Icon name="animation" />}
+                title={`What ${name} does in animation ${here.number}`}>In animation {here.number}</Button>
+      </Menu.Target>
+      <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
+        <Menu.Label>{name}, while animation {here.number} is spoken</Menu.Label>
+        {here.actionList.map(({action, label, isOn}) => (
+          <Menu.Item key={action} aria-label={isOn ? `${label} (on)` : label} leftSection={isOn ? <Icon name="check" /> : <span className="menu-no-tick" />}
+                     onClick={() => here.onToggle(action)}>{label}</Menu.Item>
+        ))}
+        {here.speaker && (
+          <Menu.Item aria-label={here.speaker.isOn ? "Says this animation's words (on)" : "Says this animation's words"} leftSection={here.speaker.isOn ? <Icon name="check" /> : <span className="menu-no-tick" />}
+                     onClick={here.speaker.onToggle}>Says this animation's words</Menu.Item>
+        )}
+        {here.stepList.map(({key, title, value, optionList}) => (
+          <NativeSelect key={key} className="item-menu-step" label={title} name={`here-${key}`} value={value} onChange={(event) => here.onStep(key, event.currentTarget.value)}
+                        data={[{value: "", label: "As before"}, ...optionList]} />
+        ))}
+        {here.otherList.length > 0 && <Menu.Divider />}
+        {here.otherList.length > 0 && <Menu.Label>Move it to</Menu.Label>}
+        {here.otherList.map(({place, words, exchanged}) => (
+          <Menu.Item key={place} aria-label={`Move to animation ${place + 1}`} closeMenuOnClick leftSection={<span className="menu-no-tick" />}
+                     onClick={() => here.onMoveTo(place)}>Animation {place + 1}{words && <span className="item-menu-words">{words}</span>}
+            {exchanged && <span className="item-menu-words">Changes places with “{exchanged}”</span>}</Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
+// The picked thing changed to another of a list: who stands there, who says the bubble.
+function ChoiceMenu({choice}) {
+  const chosen = choice.optionList.find((option) => option.value === choice.value);
+  return (
+    <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
+      <Menu.Target>
+        <Button size="compact-md" variant="default" aria-label={`${choice.title}: ${chosen?.label ?? choice.value}`} title={choice.title}
+                rightSection={<Icon name="choose" />}>{chosen?.label ?? String(choice.value)}</Button>
+      </Menu.Target>
+      <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
+        <Menu.Label>{choice.title}</Menu.Label>
+        {choice.optionList.map(({value, label}) => (
+          <Menu.Item key={value} leftSection={value === choice.value ? <Icon name="check" /> : <span className="menu-no-tick" />} onClick={() => choice.onChoose(value, label)}>{label}</Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
+function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
+  return isIconOnly
+    ? <ActionIcon size={30} variant="default" aria-label={words} title={words} disabled={isDisabled} onClick={onMove}><Icon name={icon} /></ActionIcon>
+    : <Button size="compact-md" variant="default" leftSection={<Icon name={icon} />} disabled={isDisabled} onClick={onMove}>{words}</Button>;
+}
+
+const STAGE_EDGE_PX = 16;     // the bar keeps 8 px from each side of the stage; the name gives way first
+const FULL_BAR_PX = 800;    // the bar with every button in words, measured at 1440 px with a name of 160 px
+const CHOICE_PX = 130;      // what a list to choose from takes besides
+
+// On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen.
+export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight, roomBelow = 0, drawnList = [], roomWidth = Infinity, isUnder = false}) {
+  const isNarrow = !isUnder && !fieldPick.isPair && roomWidth < FULL_BAR_PX + (fieldPick.choice ? CHOICE_PX : 0);
+  const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : ["Move earlier", "Move later"];
+  const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList});
   const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);
+  const canMove = place && !fieldPick.isPair && !fieldPick.orderUnseen;      // where the order is not seen, a move would change nothing on the picture
   const move = (direction) => {
     const button = findButton(fieldPick.field, direction < 0 ? " up" : " down");
     if (button) {
@@ -47,22 +115,26 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight
     takeKeys();
   };
   return (
-    <div className={isUnder ? "under-item-bar" : "picture-item-bar"} role="toolbar" aria-label={`${fieldPick.name} picked`}
+    <div className={isUnder ? "under-item-bar" : "picture-item-bar"} data-narrow={isNarrow ? "true" : undefined} role="toolbar" aria-label={`${fieldPick.name} picked`}
          onClick={(event) => event.stopPropagation()}
          style={isUnder ? undefined
-                        : isAtBottom ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
-                                     : {top: `calc(${titleBottom}px + 8px * var(--inverse-scale))`}}>
-      {!isUnder && <span className="picture-item-name">{fieldPick.name}</span>}
-      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="up" />} disabled={fieldPick.isFirst} onClick={() => move(-1)}>Move earlier</Button>}
-      {place && <Button size="compact-md" variant="default" leftSection={<Icon name="down" />} disabled={fieldPick.isLast} onClick={() => move(1)}>Move later</Button>}
-      {place && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull ? "Add (list full)" : "Add"}</Button>}
+                        : {maxWidth: Number.isFinite(roomWidth) ? roomWidth - STAGE_EDGE_PX : undefined,
+                           ...(spot.top === undefined ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
+                                                      : {top: `calc(${spot.top}px + 8px * var(--inverse-scale))`})}}>
+      {!isUnder && (fieldPick.choice?.path !== fieldPick.field || fieldPick.choice.isNamed) && <span className="picture-item-name">{fieldPick.name}</span>}      {/* a host's list says its name already */}
+      {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
+      {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
+      {fieldPick.choice && <ChoiceMenu choice={fieldPick.choice} />}
+      {canMove && <MoveButton icon={fieldPick.isAcross ? "left" : "up"} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
+      {canMove && <MoveButton icon={fieldPick.isAcross ? "right" : "down"} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
+      {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull ? "Add (list full)" : "Add"}</Button>}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} onClick={fieldPick.mark.onMark}>
           {fieldPick.mark.isMarked ? `This is the ${fieldPick.mark.title}` : `Mark as the ${fieldPick.mark.title}`}
         </Button>
       )}
       {fieldPick.onAddUnder && <Button size="compact-md" variant="default" onClick={addUnder}>Add under</Button>}
-      {fieldPick.onRemove && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
+      {fieldPick.onRemove && !fieldPick.isPair && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
         <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`}
                     title={fieldPick.fewest ? `The list keeps at least ${fieldPick.fewest}` : `Remove ${fieldPick.name}`}
                     data-disabled={fieldPick.fewest ? "true" : undefined} aria-disabled={fieldPick.fewest ? "true" : undefined}

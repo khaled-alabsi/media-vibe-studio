@@ -537,6 +537,7 @@ def check_hosts_steps(scene_data: dict,
     catalog = load_hosts_catalog()
     cast_list = [str(host) for host in scene_data["cast"]]
     cast_text = ", ".join(cast_list)
+    show_name_list = [*catalog["holograms"], *(picture["id"] for picture in scene_data.get("pictures") or [])]
 
     # 1. Steps and shots name hosts the studio has.
     for step in scene_data.get("steps") or []:
@@ -557,9 +558,9 @@ def check_hosts_steps(scene_data: dict,
         action, animation = event.get("action"), event.get("animation")
         if action == "hologram":
             show_list = [str(target) for target in event.get("targets") or []]
-            if len(show_list) != 1 or show_list[0] not in catalog["holograms"]:
+            if len(show_list) != 1 or show_list[0] not in show_name_list:
                 report.add("HOLOGRAM_UNKNOWN", f"hosts: animation {animation}: `hologram` names {', '.join(show_list) or 'no show'}",
-                           fix=f"name exactly one show: {', '.join(catalog['holograms'])}")
+                           fix=f"name exactly one show: {', '.join(show_name_list)}")
             if event.get("from") not in cast_list:
                 report.add("EVENT_TARGET_UNKNOWN", f"hosts: animation {animation}: `hologram` opens from "
                                                    f"{event.get('from') or 'no one'}",
@@ -704,4 +705,4 @@ def check_scene(template: str,
                         and not (takes_place and target.split(":", 1)[0] in known_id_set)]
         if unknown_list:
             report.add("EVENT_TARGET_UNKNOWN", f"{template}: `{action}` names {', '.join(unknown_list)}",
-                       fix="name only ids the scene's data defines")
+                       fix=f"name only ids the scene's data defines{', or one of: ' + ', '.join(sorted(fixed_name_set)) if fixed_name_set else ''}")

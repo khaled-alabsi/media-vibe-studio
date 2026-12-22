@@ -60,8 +60,8 @@ small { font-size: var(--mantine-font-size-xs); }
 .project-name { flex: 1 1 8rem; min-width: 0; max-width: 24rem; }
 .project-name input { font-weight: 600; }
 .save-problem { flex: 1 1 100%; }
-.undo-notice { position: fixed; right: 12px; bottom: 12px; z-index: 300; display: flex;   /* over the details' foot, clear of the timeline */
-               align-items: center; gap: 12px; max-width: min(356px, calc(100vw - 24px)); padding: 8px 12px; border-radius: 8px;
+.undo-notice { position: absolute; right: 12px; bottom: 6px; z-index: 6; display: flex;   /* the empty end of the Play row; a long one grows upward */
+               align-items: center; gap: 12px; width: max-content; max-width: max(200px, calc(100% - 350px)); padding: 6px 12px; border-radius: 8px;
                background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
 .undo-notice button { flex: none; }
 .make-dialog-body { min-width: 0; }
@@ -155,10 +155,20 @@ small { font-size: var(--mantine-font-size-xs); }
                        outline: calc(3px * var(--inverse-scale)) dashed var(--mantine-primary-color-filled);
                        outline-offset: calc(3px * var(--inverse-scale)); }
 /* the picked item's bar stands at the picture's top, at its screen size however small the picture is drawn */
-.picture-item-bar { position: absolute; z-index: 4; left: 50%; top: calc(8px * var(--inverse-scale)); display: flex; gap: 8px;
+.picture-item-bar { position: absolute; z-index: 4; box-sizing: border-box; width: max-content; left: 50%; top: calc(8px * var(--inverse-scale)); display: flex; gap: 8px;
                     align-items: center; white-space: nowrap; padding: 6px 8px; border-radius: 8px; background: var(--mantine-color-body);
                     transform: translateX(-50%) scale(var(--inverse-scale)); transform-origin: top center; }
+.menu-no-tick { display: inline-block; width: 16px; }     /* the room of a tick, so the menu's words stand in one line */
+/* a menu of the bar: a long name wraps inside it, and it scrolls where the screen is too low for every animation */
+.item-menu { max-width: min(340px, calc(100vw - 16px)); max-height: 60vh; overflow-y: auto; overflow-wrap: anywhere; }
+.item-menu-step { padding: 4px 12px 8px; }
+.item-menu-words { display: block; color: var(--mantine-color-dimmed); font-size: var(--mantine-font-size-xs); }
+.picture-item-bar > * { flex: none; }
+.picture-item-bar > .picture-item-name { flex: 0 1 auto; min-width: 40px; }     /* a long name gives way, so every button stays on the stage */
 .picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.picture-item-bar[data-narrow=true] { gap: 5px; padding: 6px; }
+.picture-item-bar[data-narrow=true] .picture-item-name { max-width: 90px; }
+.picture-item-bar .picture-item-name:has(+ :last-child) { max-width: 400px; }     /* beside "Done" alone the name has the bar to itself */
 /* the thing picked on another tool's picture */
 .picked-outline { position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
                   outline: calc(3px * var(--inverse-scale)) solid var(--mantine-primary-color-filled);
@@ -169,7 +179,14 @@ small { font-size: var(--mantine-font-size-xs); }
                   color: var(--mantine-color-text); background: var(--mantine-color-body); border-radius: 6px;
                   border: calc(2px * var(--inverse-scale)) solid var(--mantine-primary-color-filled); }
 /* how many letters of the box's limit are used, under the box typed in on the picture */
-.picture-typing-count { position: absolute; z-index: 5; pointer-events: none; padding: 0 8px; border-radius: 6px; white-space: nowrap;
+.picture-typing-foot { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 2px;
+                       font-size: 14px; transform: scale(var(--inverse-scale)); transform-origin: top left; }     /* at the screen's own size, whatever the picture's */
+.picture-typing-foot .word-sizes { padding: 6px 8px; border-radius: 6px; background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
+/* the size of the word at the cursor, under a box whose tool draws words large or small */
+.word-sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.word-sizes-name { font-size: 13px; color: var(--mantine-color-text); }
+.picture-typing-foot .word-sizes { flex-wrap: nowrap; margin: 0; white-space: nowrap; }
+.picture-typing-count { pointer-events: none; padding: 0 8px; border-radius: 6px; white-space: nowrap;
                         color: var(--mantine-color-dimmed); background: var(--mantine-color-body); }
 .picture-typing-count.is-marked { color: var(--mantine-color-orange-text); font-weight: 700; }
 .pick-box { position: absolute; z-index: 2; pointer-events: none; box-sizing: content-box; margin: -6px 0 0 -6px; padding: 4px;
@@ -307,7 +324,7 @@ small { font-size: var(--mantine-font-size-xs); }
                border: 1px solid var(--mantine-color-default-border);
                display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .words-strip.chosen { border-color: var(--mantine-primary-color-filled); }
-.animation-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-width: 0; flex-wrap: wrap; }
+.animation-bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-width: 0; flex-wrap: wrap; }
 .play-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .animation-count { white-space: nowrap; margin-left: auto; }
 
@@ -636,7 +653,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
                 padding-bottom: env(safe-area-inset-bottom); }
   .phone-tabs .mantine-Tabs-tab { min-height: 48px; }
   /* at the top of the stage, under the top bar, so it never covers the buttons under the board or the three tabs */
-  .undo-notice { bottom: auto; top: calc(var(--top-bar-h, 56px) + 6px + env(safe-area-inset-top)); left: auto; right: 8px; max-width: calc(100% - 16px); }
+  .undo-notice { position: fixed; z-index: 300; width: auto; bottom: auto; top: calc(var(--top-bar-h, 56px) + 6px + env(safe-area-inset-top)); left: auto; right: 8px; max-width: calc(100% - 16px); }
   .picked-card { position: static; }   /* on a phone the strip under the board holds the pick's settings; the card scrolls with the form */
   /* one row: the name takes what is left, cut with an ellipsis, and Undo, Share and Make show their icons only (each
      keeps its name for a screen reader) */

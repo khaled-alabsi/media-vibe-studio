@@ -1,7 +1,16 @@
 // What typing on the picture writes into a number box of the form. Run: node --test studio/tests/picture_typing.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readTypedNumber, writeTyped} from "../web/src/picture_typing.js";
+import {chooseTypingBox, readTypedNumber, writeTyped} from "../web/src/picture_typing.js";
+
+test("letters a tool makes from a name open the name they are made of defect", () => {
+  // Defect: a double-click on the big "QI" of the contender "Qwen3.6 IQ3_XXS" said it cannot be typed there and named no box.
+  // Fix: the tool's page says that these letters are made from the name, and the name's box is opened.
+  const nameBox = {value: "Qwen3.6 IQ3_XXS"};
+  const seen = {fieldBox: nameBox, textList: ["QI"], markedText: "QI", isMarkedPage: true};
+  assert.equal(chooseTypingBox({...seen, isMadeFromField: true}).box, nameBox);
+  assert.equal(chooseTypingBox(seen).box, null, "other words that are not the box's own still open nothing");
+});
 
 // Type `text` on the picture over a number box, with the box for words beside it or none; gives {note, writeList}: why nothing was
 // taken, and each [box's name, words] written.
@@ -19,6 +28,17 @@ test("words typed in a number's place go to the box the tool has for them, and a
   assert.deepEqual(typeOver("about five and a half hours", {words: "", maxLength: 14}).writeList, [["words", "about five and"]]);
   assert.deepEqual(typeOver("7", {words: "5 h 30 min"}).writeList, [["number", "7"], ["words", ""]]);
   assert.deepEqual(typeOver("7", {words: ""}).writeList, [["number", "7"]]);
+});
+
+test("a number typed with its unit keeps the unit where the words beside it set the number defect", () => {
+  // Defect: "4 pounds" typed on a duel's bar became "4" without a word. Fix: it goes to the bar's words, which set its number.
+  const writeList = [];
+  const write = (text) => writeTyped({box: {type: "number", value: "3"}, wordsBox: {value: "", maxLength: 14}, isNumberSetByWords: true}, text,
+                                     {write: (to, value) => writeList.push([to.type ?? "words", value]), later: (run) => run()});
+  assert.equal(write("4 pounds"), "");
+  assert.equal(write("£3"), "");
+  assert.equal(write("7"), "");
+  assert.deepEqual(writeList, [["words", "4 pounds"], ["words", "£3"], ["number", "7"]]);
 });
 
 test("words a tool has no box for leave the number, and the line under the picture says so defect", () => {

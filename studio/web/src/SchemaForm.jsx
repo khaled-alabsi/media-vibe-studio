@@ -4,13 +4,17 @@
 import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
+import {NO_CHOICE_WORDS, NO_THING_WORDS, sayChoice} from "./menu_words.js";
 import {MadePictureContext, PictureField} from "./PictureField.jsx";
 import {PhotoPlaceField} from "./PhotoPlaceField.jsx";
+import {PlaceNameField} from "./PlaceNameField.jsx";
 import * as photoPlaces from "./photo_place.js";
 import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
+import {followItemKeys} from "./item_keys.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
+import {SizedWordsBox} from "./SizedWords.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices} from "./new_item.js";
 import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices} from "./project_model.js";
@@ -21,7 +25,8 @@ import {
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
 import {carryKeyGroup} from "./kind_change.js";
-import {carryNumbers, nameKind} from "./value_kinds.js";
+import {carryNumbers, nameKind, nameTypeKind} from "./value_kinds.js";
+import {dropStars} from "./word_sizes.js";
 
 // Give me a field's name without the number a list adds to its items: "through 2" gives "through".
 function findBaseLabel(label) {
@@ -63,7 +68,7 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
   const [lastValue, setLastValue] = useState(value);
   if (lastValue !== value) {      // the number changed: by this box, or from outside (Undo, a pull on the picture). A "0" on its way to "0.6" changes none
     setLastValue(value);
-    if (shown !== "" && Number(typed) !== value && typed !== shown) {
+    if (shown === "" ? typed !== "" : Number(typed) !== value && typed !== shown) {
       setTyped(shown);
     }
   }
@@ -123,14 +128,14 @@ function joinFieldPath(path, key) {
 
 // A box that names another part of the content (`choose_from: "nodes[].id"`): a choice of that list's ids, each shown by its
 // text. The value stays the id. A value the list no longer holds stays chosen, marked red, so a change of the list does not
-// change it unseen. A box that may be left empty offers "(none)".
+// change it unseen. A box that may be left empty offers "None".
 function ChoiceField({label, name, schema, value, isRequired, onChange}) {
   const {schema: dataSchema, data} = useContext(ContentContext);
   const choiceList = listChoicesFrom(dataSchema, data, schema.choose_from);
   const isHeld = choiceList.some((choice) => choice.id === value);
   const isLost = !isHeld && value !== undefined && value !== "";
   const optionList = [...(isHeld ? [] : [{value: value ?? "", label: isLost ? `${value} (not in the list)` : "(choose)"}]),
-                      ...(!isRequired && isHeld ? [{value: "", label: "(none)"}] : []),
+                      ...(!isRequired && isHeld ? [{value: "", label: NO_THING_WORDS}] : []),
                       ...choiceList.filter((choice) => !(schema.exclude_choices || []).includes(String(choice.id))).map((choice) => ({value: choice.id, label: choice.label}))];
   return (
     <>
@@ -166,23 +171,22 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     return (
       // with the look's colours, a row of swatches of the colours the drawing uses; an empty choice is the tool's own pick
       <ColourControl label={name} ariaLabel={label} value={value}
-                     optionList={listColourOptions(schema, {isRequired, emptyLabel: contentContext.lookColours ? "(automatic)" : "(none)"})}
+                     optionList={listColourOptions(schema, {isRequired})}
                      swatchDict={contentContext.lookColours || null} hint={hint} onChange={onChange} />
     );
   }
   if (schema.enum) {
-    const titleDict = schema.enum_titles || {};
     // `held_by` names a list of the content: a fixed choice is offered only while that list holds it (a hologram floats to a host
     // who is in the studio), beside the names no list holds (the middle, the camera) and the one chosen now
     const heldList = typeof schema.held_by === "string" ? listHeldChoices(contentContext.schema, contentContext.data, schema) : schema.enum;
     const offeredList = schema.enum.filter((option) => heldList.includes(option) || option === value);
-    const optionList = offeredList.map((option) => ({value: String(option), label: String(titleDict[option] ?? option)}));
-    const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);     // a choice with a start (a move) has no "(none)": it is always one of its kinds
+    const optionList = offeredList.map((option) => ({value: String(option), label: sayChoice(schema, option)}));
+    const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);     // a choice with a start (a move) has no empty choice: it is always one of its kinds
     return (
       <>
         <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={value ?? (hasStart ? schema.default : "")}
                       onChange={(event) => onChange(event.currentTarget.value)}
-                      data={isRequired || hasStart ? optionList : [{value: "", label: "(none)"}, ...optionList]} />
+                      data={isRequired || hasStart ? optionList : [{value: "", label: NO_CHOICE_WORDS}, ...optionList]} />
         {hint}
       </>
     );
@@ -204,6 +208,15 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
                    min={limited.minimum} max={limited.maximum} exclusiveMin={limited.exclusiveMinimum} isOver={isOver}
                    range={describeNumberRange(limited)} placeholder={readDefaultOf(schema)} onChange={onChange} />
         {hint}
+      </>
+    );
+  }
+  if (isRecord(schema.word_sizes)) {      // words the tool can draw large or small: chosen with buttons, never typed as stars
+    return (
+      <>
+        <SizedWordsBox label={name} ariaLabel={label} name={nameInput(label)} value={value} sizeDict={schema.word_sizes} maxLength={schema.maxLength}
+                       isBad={isTextBad} onChange={onChange} />
+        {isTextBad && hint}
       </>
     );
   }
@@ -412,12 +425,19 @@ function GridField({label, schema, value, onChange}) {
   );
 }
 
+const NO_ITEMS = [];      // a list the scene leaves out: the same empty list at every drawing
+
 function ListField({label, fieldKey, schema, value, isRequired = true, onChange, newItem, idWord, exampleList, record}) {
   const markUndo = useUndoMark();
   const listPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
   const idWordByList = useContext(ListIdWordContext);
-  const itemList = Array.isArray(value) ? value : [];
+  const itemList = Array.isArray(value) ? value : NO_ITEMS;
+  const [heldKeys, setHeldKeys] = useState(null);
+  const cardKeys = followItemKeys(heldKeys, itemList);
+  if (cardKeys !== heldKeys) {
+    setHeldKeys(cardKeys);
+  }
   const itemSchema = schema.items || {};
   const freeChoiceList = listFreeItemChoices(schema, itemList, contentContext.schema, contentContext.data);      // the words or the ids a list that may not repeat does not hold yet
   // each item of such a list offers the choices it does not hold yet and its own, so no two items name the same one
@@ -431,7 +451,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
   const changeItem = (index, item) => onChange(itemList.map((old, place) => (place === index ? item : old)));
   const moveItem = (index, direction) => {
-    markUndo(`Moved ${nameOfItem(index)} ${direction < 0 ? "up" : "down"}`);   // each move is a step of its own
+    const isPair = schema.minItems === 2 && schema.maxItems === 2;
+    markUndo(isPair ? `Swapped ${nameOfItem(0)} and ${nameOfItem(1)}` : `Moved ${nameOfItem(index)} ${direction < 0 ? "up" : "down"}`);   // each move is a step of its own
     const moved = [...itemList];
     [moved[index], moved[index + direction]] = [moved[index + direction], moved[index]];
     onChange(moved, {kind: "move", index, direction});
@@ -442,7 +463,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // an item shown by its picture is called by the name the file had, never by the name it has in the project
   const {pictureList} = useContext(MadePictureContext);
   const shownSchema = (itemSchema.properties || {})[shownKey];
-  const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : String(shown));
+  const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : dropStars(String(shown)));
   const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
     :sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the
@@ -487,7 +508,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
         )}</legend>
       {typeof schema.hint === "string" && <FieldHint description={schema.hint} />}
       {itemList.map((item, index) => (
-        <div className="list-item" key={index} data-field-path={joinFieldPath(listPath, index)}>
+        <div className="list-item" key={cardKeys.keyList[index]} data-field-path={joinFieldPath(listPath, index)}>
           <FieldPathContext.Provider value={joinFieldPath(listPath, index)}>
             <SchemaField label={headingOfItem(index)} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true} isStarred={isRequired}
                          example={Array.isArray(exampleList) && exampleList.length > 0 ? exampleList[Math.min(index, exampleList.length - 1)] : undefined}
@@ -705,7 +726,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // or on the picture into it, would stop after the first letter
   const [foldedKeys] = useState(() => new Set());
   const isKeyShownAtOnce = (key, child) => required.has(key) || oneOfKeyList.includes(key) || child.type === "array"
-    || firstKeys.has(key) || (record[key] !== undefined && !foldedKeys.has(key));
+    || child.stands_open === true || firstKeys.has(key) || (record[key] !== undefined && !foldedKeys.has(key));
   // a place on a photo is one thing to the person, so its numbers stand together: before the fold when one of them does
   const photoPlace = findPhotoPlace({schema, record, objectPath, shownEntryList, contentContext, project: madePictures});
   const isPlaceShown = photoPlace !== null && shownEntryList.some(([key, child]) => photoPlace.keySet.has(key) && isKeyShownAtOnce(key, child));
@@ -719,7 +740,10 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   const makeSlot = ([key, child]) => {
     const isOptionalObject = child.type === "object" && Array.isArray(child.required) && child.required.length > 0 && !required.has(key)
       && !oneOfKeyList.includes(key);
-    const field = (
+    const field = child.finds_place ? (
+      <PlaceNameField key={key} label={child.title || makeFieldLabel(key)} schema={{...child, name_key: key}} value={record[key]} record={record}
+                      isRequired={required.has(key)} onChange={(next) => changeKey(key, next)} onRecord={onChange} />
+    ) : (
       <SchemaField key={key} label={child.title || makeFieldLabel(key)} fieldKey={key} schema={child} value={record[key]} record={record}
                    idWord={idWordByList[key]} exampleList={Array.isArray(exampleData[key]) ? exampleData[key] : undefined}
                    example={exampleData[key]}
@@ -733,7 +757,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     // an item's hidden name stands behind a closed "More" when the item has words of its own to show first
     const slot = (
       <div className="field-slot" key={key} data-field-path={joinFieldPath(objectPath, key)}
-           data-words-path={typeof child.words_into === "string" ? joinFieldPath(objectPath, child.words_into) : undefined}>
+           data-words-path={typeof child.words_into === "string" ? joinFieldPath(objectPath, child.words_into) : undefined}
+           data-words-set-it={schema.properties?.[child.words_into]?.sets_number === key ? "" : undefined}>
         <FieldPathContext.Provider value={joinFieldPath(objectPath, key)}>{shown}</FieldPathContext.Provider>
       </div>
     );
@@ -821,7 +846,7 @@ function UnionField({label, fieldKey, schema, value, isRequired, onChange}) {
   const kindList = schema.anyOf || schema.oneOf || schema.type.map((type) => ({...schema, type}));
   const foundIndex = kindList.findIndex((kind) => isKindOf(value, kind));
   const chosenIndex = foundIndex >= 0 ? foundIndex : 0;
-  const nameList = kindList.map(nameKind);
+  const nameList = kindList.map(schema.anyOf || schema.oneOf ? nameKind : nameTypeKind);
   const optionList = kindList.map((kind, index) => ({value: String(index), label: nameList[index]}));
   const chooseKind = (kind) => onChange(carryNumbers(value, kind) ?? buildEmptyValue(kind));
   return (
@@ -866,14 +891,21 @@ function KindChoiceField({label, schema, value, isRequired, onChange}) {
       <NativeSelect label={label} aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={chosen} data={optionList}
                     onChange={(event) => chooseKind(event.currentTarget.value)} />
       {chosenAlternative !== undefined && !("const" in chosenAlternative) && (
-        <SchemaField label={`${label} region`} schema={chosenAlternative} value={value} isRequired={true} onChange={onChange} />
+        <SchemaField label={chosenAlternative.title || `${label} region`} schema={chosenAlternative} value={value} isRequired={true} onChange={onChange} />
       )}
     </fieldset>
   );
 }
 
+// A box of the form, with a red line under it when what it holds cannot be (`faultByPath` of the content: a part larger than its memory).
+export function SchemaField(props) {
+  const {faultByPath} = useContext(ContentContext);
+  const fault = faultByPath?.[useContext(FieldPathContext)];
+  return <><FieldBox {...props} />{fault && <Text size="xs" c="red" role="status" className="field-hint">{fault}</Text>}</>;
+}
+
 // `shownLabel` is the name a box shows when it differs from its accessible name `label` (a pair's "Key" in the row of "Keys 1").
-export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequired, isStarred = isRequired, onChange, isTop = false, newItem, idWord, exampleList, example, record}) {
+function FieldBox({label, shownLabel, fieldKey, schema, value, isRequired, isStarred = isRequired, onChange, isTop = false, newItem, idWord, exampleList, example, record}) {
   if (!schema) {
     return <JsonField label={label} value={value} onChange={onChange} />;
   }
@@ -923,7 +955,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
 // The scene's content: the form, or the whole data as JSON when the owner wants to type it. A tool with a form of its
 // own gives it as `children` and the toggle shows it in place of the generic form.
 // `lookColours` ({word: colour}, the scene's look) turns a colour box into a row of swatches of the colours the drawing uses.
-export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, lookColours = null, madePictures = NO_MADE_PICTURES, animationList = [], frame, children}) {
+export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, lookColours = null, madePictures = NO_MADE_PICTURES, animationList = [], frame, faultByPath, children}) {
   const [isJson, setIsJson] = useState(false);
   return (
     <div className="content-form">
@@ -934,7 +966,7 @@ export function ContentForm({schema, value, onChange, idWordByList = {}, example
       </div>
       {isJson ? <JsonField label="Content" value={value} onChange={onChange} />
         : children || (
-          <ContentContext.Provider value={{schema, data: value, animationList, animationCount: animationList.length, frame, lookColours}}>
+          <ContentContext.Provider value={{schema, data: value, animationList, animationCount: animationList.length, frame, lookColours, faultByPath}}>
             <ListIdWordContext.Provider value={idWordByList}>
               <ExampleDataContext.Provider value={exampleData}>
                 <KnownNamesContext.Provider value={knownNames}>

@@ -173,13 +173,14 @@ describe("the tool fixes", () => {
         const folder = await makeToolProject(page, `Kind ${size.name}`, "text_card");
         await openTool(folder);
         const animationTwoAction = details.getByLabel("Action 1 of animation 2", {exact: true});
-        assert.deepEqual(await animationTwoAction.locator("option").allInnerTexts(), ["show", "stamp", "fact"], "a myth card offers its own actions");
+        const readOffered = () => animationTwoAction.locator("option").evaluateAll((list) => list.map((option) => option.value));
+        assert.deepEqual(await readOffered(), ["show", "stamp", "fact"], "a myth card offers its own actions");
         const saved = waitForSave(page, (scene) => scene.data.kind === "quote");
         await details.getByLabel("Kind of card", {exact: true}).selectOption("quote");
         const scene = await saved;
         assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], ["author"]],
                          "the myth card's stamp is gone, and the quote brings its own actions");
-        assert.deepEqual(await animationTwoAction.locator("option").allInnerTexts(), ["show", "author"], "a quote offers its own actions");
+        assert.deepEqual(await readOffered(), ["show", "author"], "a quote offers its own actions");
         await shot("kind");
       });
 
@@ -341,11 +342,11 @@ describe("the tool fixes", () => {
         await openTool(folder);
         const second = eventOf(2, 1);
         await second.getByRole("group", {name: "Targets"}).waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await second.getByRole("group", {name: "Targets"}).getByRole("button").allInnerTexts(), ["card", "subtitle"]);
+        assert.deepEqual(await second.getByRole("group", {name: "Targets"}).getByRole("button").allInnerTexts(), ["Card", "Subtitle"]);
         assert.equal(await second.getByRole("textbox", {name: "Targets, typed"}).count(), 0);
-        assert.equal(await second.getByRole("button", {name: "subtitle", exact: true}).getAttribute("aria-pressed"), "true");
+        assert.equal(await second.getByRole("button", {name: "Subtitle", exact: true}).getAttribute("aria-pressed"), "true");
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.includes("card"));
-        await second.getByRole("button", {name: "card", exact: true}).click();
+        await second.getByRole("button", {name: "Card", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, ["subtitle", "card"]);
         await shot("chapter");
       });

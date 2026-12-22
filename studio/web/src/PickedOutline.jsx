@@ -2,12 +2,15 @@
 // page redraws. It lies in the stage's tool layer, in frame pixels, and takes no pointer.
 import React, {useEffect, useState} from "react";
 
-export function PickedOutline({frameRef, field}) {
+// A thing drawn in several parts, each with a box of its own (a side's name, its score), is outlined at the part that was picked (`textField`).
+export function PickedOutline({frameRef, field, textField = ""}) {
   const [box, setBox] = useState(null);
   useEffect(() => {
     let request = 0;
     const follow = () => {
-      const found = frameRef.current?.contentDocument?.querySelector(`[data-field="${CSS.escape(field)}"]`)?.getBoundingClientRect();
+      const pageDocument = frameRef.current?.contentDocument;
+      const partSelector = `[data-field="${CSS.escape(field)}"]`;
+      const found = (pageDocument?.querySelector(`${partSelector}[data-field-text="${CSS.escape(textField)}"]`) ?? pageDocument?.querySelector(partSelector))?.getBoundingClientRect();
       setBox((old) => {
         if (!found || !found.width) {
           return null;
@@ -19,6 +22,6 @@ export function PickedOutline({frameRef, field}) {
     };
     follow();
     return () => cancelAnimationFrame(request);
-  }, [frameRef, field]);
+  }, [frameRef, field, textField]);
   return box && <div className="picked-outline" data-testid="picked-outline" style={box} />;
 }

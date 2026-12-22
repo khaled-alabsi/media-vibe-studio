@@ -18,7 +18,7 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "label": {"title": "Text in the box", "type": "string", "minLength": 1, "maxLength": 28},
-            "shape": {"title": "Shape of the box", "enum": ["start", "step", "decision", "io", "end"],
+            "shape": {"title": "Shape of the box", "enum": ["start", "step", "decision", "io", "end"], "default": "step",
                       "enum_titles": {"start": "Start (rounded)", "step": "Step (box)", "decision": "Decision (diamond)", "io": "Input or output (slanted)", "end": "End (rounded)"}},
             "style": {"title": "Colour of the box", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
                       "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},

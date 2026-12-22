@@ -67,6 +67,9 @@ function describeFault(schema, value) {
     if (schema.maxLength !== undefined && value.length > schema.maxLength) {
       return `is longer than ${schema.maxLength} characters`;
     }
+    if (schema.colour !== undefined && schema.pattern !== undefined) {     // one sentence for a wrong colour in every tool
+      return `is no colour of this tool: "${value}". Choose one of its dots`;
+    }
     const hint = makeHintLine(schema.hint);
     return schema.pattern !== undefined ? (hint ? `is not allowed: ${hint}` : "has a value this box does not take") : "";
   }

@@ -505,7 +505,7 @@ class RenderSettings(_Overlayable):
         "hash_table", "heat_map", "isometric", "linked_list", "map", "matrix", "memory", "mind_map", "pie",
         "racing_bars", "request_response", "sankey", "scatter", "scene_3d", "tree", "unit_chart", "venn", "log",
         "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
-        "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
+        "transform_plane", "versus", "duel_rows", "lineup", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
         "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_strip", "split_title",
         "video_shelf", "lobby_wall", "film_cans", "film_archive", "place_dive", "footage_mix",
         "role_run", "set_take", "transcript_quote", "year_ruler", "memorial_fade", "stage_bar", "tour_photos", "record_crate", "gold_disc_wall"])
@@ -513,6 +513,9 @@ class RenderSettings(_Overlayable):
     # shelves stand as a strip in the middle third, and the wall's lower record runs under the edge (seen in the Studio, each with its own
     # example). A wide run and a wide project do not offer them. A template is taken out here when it is made wide.
     tall_only_templates: list[str] = Field(default_factory=lambda: ["set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall"])
+    # the templates whose picture shows no headline of the scene (it covers the whole frame): the Studio offers no line under it there.
+    # `test_headline_tools --integration` draws every template and compares.
+    no_headline_templates: list[str] = Field(default_factory=lambda: ["split_title"])
 
 
 class ImageSettings(_Overlayable):
@@ -623,8 +626,12 @@ class VoiceSplitSettings(_Overlayable):
 
 
 class ModelServerSettings(_Overlayable):
-    """How long `mvs serve-models` keeps an unused model in memory before it frees it."""
+    """Where the model server, the repository mvs-sp, is on this machine, and how long an unused model stays in memory."""
 
+    # the program starts the model server from here when nobody answers; both are this machine's paths and belong in
+    # playbook.local.json. Empty: the program starts none, and says so.
+    directory: str = ""                                                 # the folder of https://github.com/khaled-alabsi/mvs-sp
+    python: str = ""                                                    # the Python that holds its packages; empty: its `.venv`
     idle_minutes: float = Field(default=30, ge=0)                       # every model's idle time; 0: never freed
     # a model's own idle time by its id (`"zimage": 10`), which replaces `idle_minutes` for that model; 0: never freed
     idle_minutes_by_model: dict[str, float] = Field(default_factory=dict)

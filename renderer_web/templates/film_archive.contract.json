@@ -36,7 +36,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 40,
-              "hint": "Star Trek: The Next Generation",
+              "hint": "For example The Long Winter",
               "description": "the name of the film, play or series written on the can's paper label, in capitals; a long name goes on two lines and a short one on one, so it stays readable"
             },
             "year": {
@@ -44,7 +44,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 12,
-              "hint": "1987",
+              "hint": "For example 1987",
               "description": "the year of the work, written in red under its name"
             },
             "photo": {

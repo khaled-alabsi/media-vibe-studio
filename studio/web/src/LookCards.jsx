@@ -46,7 +46,7 @@ export function LookCards({project, scene, catalogue, onChange, onProjectChange}
       </Button>
       <ColorInput label="Accent colour, for all scenes" aria-label="Accent colour" name="accent-colour" format="hex" withEyeDropper={false}
                   value={colours.accent || ownAccent} onChange={changeAccent}
-                  description="The colour of what matters in the drawing: the live view, the pictures and the Fast preview show it; the Full video keeps the look's own accent." />
+                  description="The colour of what matters in the drawing: the live view, the Fast preview and the Full video all show it." />
       {colours.accent && (
         <Button size="compact-sm" variant="subtle" onClick={() => onProjectChange({...project, styleColours: {...colours, accent: undefined}})}>
           Back to the look's own accent

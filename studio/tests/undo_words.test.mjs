@@ -11,6 +11,12 @@ test("a thing ticked in an action is named with that action's menu words", () =>
                'Pie chart chosen for "Points at" in animation 4');
 });
 
+test("a number typed over another in an action is a number changed defect", () => {
+  // Defect: 500 typed over a needle's 92 said "5 chosen for "Move to a value"", its first letter only.
+  // Fix: a number typed over a number is said as changed, with no number that is not whole yet.
+  assert.equal(sayTargetChange({addedName: "5", takenName: "92", actionWords: "Move to a value", where: "animation 2"}), 'Number of "Move to a value" in animation 2 changed');
+});
+
 test("a thing unticked, and a change with neither, keep their own words", () => {
   assert.equal(sayTargetChange({takenName: "Fruit", actionWords: "Show", where: "animation 2"}), 'Fruit taken off "Show" in animation 2');
   assert.equal(sayTargetChange({where: "animation 1"}), "Action of animation 1 changed");
