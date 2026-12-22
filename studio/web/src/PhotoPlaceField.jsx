@@ -113,7 +113,7 @@ export function PhotoPlaceField({label, schema, record, keys, photo, second, fol
     event.preventDefault();
     event.stopPropagation();
     const step = event.shiftKey ? LARGE_STEP : STEP;
-    onChange(place.movePlace(schema, record, keys, shift[0] * step, shift[1] * step));
+    write(place.movePlace(schema, record, keys, shift[0] * step, shift[1] * step), `${noun} moved`);
   };
 
   // 3. A face the frame already stands on is not offered.

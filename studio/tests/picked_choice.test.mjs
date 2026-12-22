@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {findItemChoice, findListLimits, isChoiceField, sayPickedName} from "../web/src/field_pick.js";
+import {findListLimits, listPickedChoices, isChoiceField, sayPickedName} from "../web/src/field_pick.js";
 import {changeSceneContent, listActionTargetIds, sayLostActions} from "../web/src/project_model.js";
 import {findSpeakerOfThing, listSpeakers, listThingSteps, writeThingStep} from "../web/src/thing_steps.js";
 
@@ -19,7 +19,7 @@ function readEntry(name) {
 test("a picked host is changed by a list of the hosts not in the scene, never by typing defect", () => {
   // Defect: the box under a picked host took any name, and "Sara" stopped the scene. Fix: its value is one of a list, so the bar offers that list.
   const {dataSchema, example} = readEntry("hosts");
-  const choice = findItemChoice(dataSchema, example.data, "cast.0");
+  const [choice] = listPickedChoices(dataSchema, example.data, "cast.0");
   assert.equal(choice.path, "cast.0");
   assert.equal(choice.value, "ada");
   assert.deepEqual(choice.optionList.map((option) => option.label), ["Ada", "Bit", "Byte", "Vex", "Nova", "Pixel"], "Milo stands there already");
@@ -31,9 +31,9 @@ test("a picked host is changed by a list of the hosts not in the scene, never by
 test("a picked bubble offers who says it defect", () => {
   // Defect: a bubble's speaker was changed only in the form. Fix: the bar lists the people by the names the picture shows.
   const {dataSchema, example} = readEntry("dialogue");
-  assert.deepEqual(findItemChoice(dataSchema, example.data, "lines.0"),
-                   {path: "lines.0.by", title: "Who says it", value: "mia", optionList: [{value: "mia", label: "Mia"}, {value: "sam", label: "Sam"}]});
-  assert.equal(findItemChoice(dataSchema, example.data, "characters.0"), null);
+  assert.deepEqual(listPickedChoices(dataSchema, example.data, "lines.0"),
+                   [{path: "lines.0.by", title: "Who says it", value: "mia", optionList: [{value: "mia", label: "Mia"}, {value: "sam", label: "Sam"}]}]);
+  assert.deepEqual(listPickedChoices(dataSchema, example.data, "characters.0"), []);
   assert.equal(isChoiceField(dataSchema, "lines.0.text"), false, "its words are typed");
   assert.notEqual(findListLimits(dataSchema, example.data, "characters.0").orderUnseen, "", "the order of the people is not seen, so no move is offered");
 });
@@ -45,7 +45,7 @@ test("a picked colour offers the colours of its box, and names carry no stars de
                                                phrases: {type: "array", title: "Phrases", shown_text: "text",
                                                          items: {type: "object", properties: {id: {type: "string"}, text: {type: "string", title: "Words"}}}}}};
   const data = {left_colour: "green", phrases: [{id: "a", text: "Copied to **three** places"}]};
-  const choice = findItemChoice(schema, data, "left_colour");
+  const [choice] = listPickedChoices(schema, data, "left_colour");
   assert.equal(choice?.value, "green");
   assert.equal(choice.isNamed, true);
   assert.equal(isChoiceField(schema, "left_colour"), true);

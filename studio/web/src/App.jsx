@@ -24,7 +24,7 @@ import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber} from "./picture_typing.js";
-import {PLACE_TOOLS, followRules} from "./tool_rules.js";
+import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
 import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
@@ -44,7 +44,7 @@ import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
 import {findSpeakerOfThing, listThingSteps, writeThingStep} from "./thing_steps.js";
-import {findExchangedName, listOtherAnimations, listThingActions, moveThingAction, toggleThingAction} from "./thing_actions.js";
+import {findComingIn, findExchangedName, listOtherAnimations, listThingActions, moveThingAction, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -163,7 +163,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       const label = markedUndo.current;
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
       const lost = /action|taken out of/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
-      setNotice({label: model.joinSentences([label, markedNote.current, lost])});
+      const ruled = next.scenes.map((each) => sayRuleChange(project.scenes.find((old) => old.id === each.id), each)).find(Boolean);
+      setNotice({label: model.joinSentences([label, markedNote.current, ruled, lost])});
     }
     markedUndo.current = "";
     setProject(next);
@@ -780,7 +781,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (!made) {
       return;
     }
-    const textField = fieldItem.textField === fieldItem.field || made.textKey === null ? made.field : `${made.field}.${made.textKey ?? textKey}`;
+    const textField = made.textField ?? (fieldItem.textField === fieldItem.field || made.textKey === null ? made.field : `${made.field}.${made.textKey ?? textKey}`);
     markUndo(`Added ${place} ${fieldName}`);
     changeScene(model.changeSceneContent(sceneEntry, scene, made.data));
     setPickedField({field: made.field, textField, sceneId: scene.id});
@@ -790,11 +791,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const shownPlace = Math.min(animationIndex, scene.animations.length - 1);
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
-  const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field) : {};
+  const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field, project.resolution) : {};
   const ownSpeaker = fieldItem && sceneEntry ? findSpeakerOfThing(sceneEntry, scene.data, fieldItem.field) : "";
-  const itemChoice = fieldItem && sceneEntry ? fieldPicking.findItemChoice(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
+  const itemChoiceList = fieldItem && sceneEntry ? fieldPicking.listPickedChoices(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
   const underButton = fieldItem && sceneEntry ? fieldPicking.findUnderButton(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
-  const otherAnimations = fieldItem && sceneEntry && sceneEntry.name !== "chalkboard" ? listOtherAnimations(sceneEntry, scene, shownPlace, fieldItem.field) : null;
+  // the animation it can be moved out of: the one on the screen, else the one it comes in with
+  const hasThingActions = Boolean(fieldItem && sceneEntry && sceneEntry.name !== "chalkboard");
+  const comingIn = hasThingActions ? findComingIn(sceneEntry, scene, fieldItem.field) : null;
+  const shownOthers = hasThingActions ? listOtherAnimations(sceneEntry, scene, shownPlace, fieldItem.field) : null;
+  const otherAnimations = shownOthers ? {...shownOthers, from: shownPlace} : comingIn && {...comingIn, from: comingIn.place};
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,
@@ -803,7 +808,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        ...listLimits,
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
-         number: shownPlace + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
+         number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, movedFrom: otherAnimations && otherAnimations.from + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
          onToggle: (action) => {
            const {label, isOn} = listThingActions(sceneEntry, scene, shownPlace, fieldItem.field).find((each) => each.action === action);
            markUndo(`${fieldName}: "${label}" ${isOn ? "taken out of" : "added to"} animation ${shownPlace + 1}`);
@@ -825,21 +830,28 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          onMoveTo: (place) => {
            const exchanged = findExchangedName(sceneEntry, scene, otherAnimations.action, place);
            markUndo(`Moved ${fieldName} to animation ${place + 1}${exchanged && `: it changed places with “${exchanged}”`}`);
-           changeScene(moveThingAction(sceneEntry, scene, fieldItem.field, otherAnimations.action, shownPlace, place));
+           changeScene(moveThingAction(sceneEntry, scene, fieldItem.field, otherAnimations.action, otherAnimations.from, place));
            setAnimationIndex(place);
          },
        },
-       choice: itemChoice && {...itemChoice, onChoose: (value, label) => {
-         if (value !== itemChoice.value) {
-           markUndo(`${itemChoice.title}: ${label}`);
-           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, itemChoice.path, value === "" ? undefined : value)));
+       choiceList: itemChoiceList.map((choice) => ({...choice, onChoose: (value, label) => {
+         if (value !== choice.value) {
+           markUndo(`${choice.title}: ${label}`);
+           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, choice.path, value === "" ? undefined : value)));
          }
-       }},
+       }})),
+       // an arrow changes places with another one out of the same box, which may not be its neighbour in the list
+       onMoveTo: (place) => {
+         const targetField = `${fieldItem.field.slice(0, fieldItem.field.lastIndexOf("."))}.${place}`;
+         markUndo(`Moved ${fieldName}`);
+         keepPulledPicked(fieldItem, targetField);
+         changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.moveFieldItem(scene.data, fieldItem.field, targetField, sceneEntry.dataSchema)));
+       },
        // Delete at the fewest the list takes says why nothing went
        onKeptRemove: listLimits.fewest ? () => setNotice({label: `This list keeps at least ${listLimits.fewest}`, isUndone: true}) : null,
-       mark: itemMark && {title: itemMark.title.toLowerCase(), isMarked: itemMark.isMarked, onMark: () => {
-         markUndo(`${itemMark.title} set to ${fieldName}`);
-         changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.place}));
+       mark: itemMark && {words: itemMark.words, title: itemMark.title, isMarked: itemMark.isMarked, onMark: () => {
+         markUndo(`${itemMark.title}: ${fieldName}`);
+         changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.value}));
        }},
        onAdd: () => addNeighbour(fieldPicking.addBeside, "beside"),
        under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
@@ -1000,7 +1012,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
              }}
              onInputCapture={(event) => {
                const box = event.target;
-               if ((box.tagName === "INPUT" || box.tagName === "TEXTAREA") && typedBoxRef.current !== box) {
+               if (box.type === "checkbox") {      // each press of a tick box is a change of its own
+                 markUndo(`${box.getAttribute("aria-label") || "Choice"} changed`, {isUntilNextTask: true});
+               } else if ((box.tagName === "INPUT" || box.tagName === "TEXTAREA") && typedBoxRef.current !== box) {
                  typedBoxRef.current = box;
                  markUndo(`${box.getAttribute("aria-label") || "Text"} changed`, {isUntilNextTask: true});
                } else if (typedBoxRef.current === box && model.isTypingIn(box)) {

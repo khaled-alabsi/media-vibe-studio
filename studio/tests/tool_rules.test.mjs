@@ -7,7 +7,7 @@ import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import * as model from "../web/src/project_model.js";
-import {followRules} from "../web/src/tool_rules.js";
+import {followRules, sayRuleChange} from "../web/src/tool_rules.js";
 
 const TEMPLATES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
 
@@ -161,6 +161,20 @@ test("a line without arrow heads is walked both ways, and a start that is gone b
   const gone = change(walk, change(walk, makeExampleScene(walk), {start: "c"}), {nodes: NODES.slice(0, 2), edges: EDGES.slice(0, 1)});
   assert.equal(gone.data.start, "a");
   assert.deepEqual(listSteps(gone)[1], [["visit", "a"], ["frontier", "b"]]);
+});
+
+test("a removed start hands the search to the node that reaches most, and the note names what it cannot reach defect", () => {
+  // Defect: the search went on from the first node of the list, left others unvisited, and nothing said so.
+  // Fix: the node from which most others are reached takes over, and the note says where the search starts and what it does not reach.
+  const nodes = ["a", "b", "c", "d"].map((id) => ({id, label: id.toUpperCase()}));
+  const scene = change(walk, makeExampleScene(walk), {nodes, edges: [{from: "a", to: "b"}, {from: "a", to: "c"}, {from: "c", to: "d"}]});
+  const gone = change(walk, scene, {nodes: nodes.slice(1), edges: [{from: "c", to: "d"}]});
+  assert.equal(gone.data.start, "c");
+  assert.equal(sayRuleChange(scene, gone), "The search starts at “C” now. It does not reach “B”");
+  const cut = change(walk, scene, {edges: [{from: "a", to: "b"}, {from: "c", to: "d"}]});
+  assert.equal(sayRuleChange(scene, cut), "The search does not reach “C” and “D” now");
+  assert.equal(sayRuleChange(scene, change(walk, scene, {start: "c"})), "It does not reach “A” and “B”", "a start the person chose is not told again");
+  assert.equal(sayRuleChange(scene, scene), "");
 });
 
 test("without a start every step is the person's", () => {

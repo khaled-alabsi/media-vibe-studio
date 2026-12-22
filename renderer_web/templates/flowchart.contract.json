@@ -12,7 +12,8 @@
                     "hint": "In a tall video a chart too long to fit sideways is drawn top to bottom"},
       "nodes": {
         "title": "Boxes of the chart",
-        "type": "array", "minItems": 2, "maxItems": 10, "shown_text": "label", "joined_by": "edges",
+        "type": "array", "minItems": 2, "maxItems": 10, "shown_text": "label", "joined_by": "edges", "picked_choice": "shape, style",
+        "order_unseen": "A box stands where its arrows lead: pull it onto another box to join them",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "label"],
           "properties": {
@@ -28,7 +29,7 @@
       },
       "edges": {
         "title": "Arrows between boxes",
-        "type": "array", "maxItems": 14,
+        "type": "array", "maxItems": 14, "rejoins": true, "adds_between": "nodes", "picked_choice": "colour", "order_among": "from",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["from", "to"],
           "properties": {"from": {"title": "Arrow starts at", "type": "string", "choose_from": "nodes[].id"},

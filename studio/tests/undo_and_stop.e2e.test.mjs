@@ -283,6 +283,33 @@ describe("undo and stop", () => {
         assert.deepEqual((await readSaved()).scenes, before.scenes, "the item is back");
       });
 
+      test("a colour chosen by its swatch and each press of a tick box are taken back defect", async () => {
+        // Defect: a colour chosen by its swatch made no Undo step, nor did the second press of a tick box: Undo stayed grey, and the colour was lost.
+        // Fix: every choice of a colour and every press of a tick box is a step of its own, named by its box.
+        const before = await readSaved();
+        await selectScene(2);
+        await showPart("Tool");
+        const swatchRow = page.locator(".panel-details .swatch-row").first();
+        await swatchRow.waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+        await page.locator(".panel-details details.field-more").evaluateAll((list) => list.forEach((each) => { each.open = true; }));
+        const boxName = await swatchRow.getAttribute("aria-label");
+        await saveAfter(() => swatchRow.locator("button[data-chosen='false']").nth(1).click());
+        assert.notDeepEqual((await readSaved()).scenes[1].data, before.scenes[1].data, "the colour is in the saved content");
+        await notice().filter({hasText: `${boxName} changed`}).waitFor({timeout: SEEN_LIMIT_MS});
+        await saveAfter(() => topUndo().click());
+        assert.deepEqual((await readSaved()).scenes, before.scenes, "the colour before is back");
+
+        const tick = page.locator(".panel-details .content-form input[type='checkbox']").first();
+        const wasOn = await tick.isChecked();
+        await page.locator(".panel-details details.field-more").evaluateAll((list) => list.forEach((each) => { each.open = true; }));
+        await tick.scrollIntoViewIfNeeded();
+        await saveAfter(async () => { await tick.click(); await tick.click(); });
+        await saveAfter(() => topUndo().click());
+        assert.equal(await tick.isChecked(), !wasOn, "the first Undo takes back the second press only");
+        await saveAfter(() => topUndo().click());
+        assert.equal(await tick.isChecked(), wasOn, "the second Undo takes back the first");
+      });
+
       test("one Undo takes back all the words typed into an action's box defect", async () => {
         // Defect: each letter typed into an action's words was an Undo step of its own, so Undo took back only the last letter.
         // Fix: what is typed into one box is one step until the cursor leaves it, whichever part of the form the box belongs to.

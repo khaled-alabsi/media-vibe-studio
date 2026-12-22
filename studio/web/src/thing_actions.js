@@ -126,6 +126,19 @@ export function listOtherAnimations(entry, scene, place, field) {
   return placeList.length > 0 ? {action, placeList} : null;
 }
 
+// Give me where the thing at `field` comes in, as {action, place, placeList}: the first animation with an action that names it (or all things of its
+// kind), and the animations it can be moved to from there. null for a thing no action names.
+export function findComingIn(entry, scene, field) {
+  for (const [place, animation] of scene.animations.entries()) {
+    const found = (animation.events || []).length > 0 && listThingActions(entry, scene, place, field).find((each) => each.isOn);
+    if (found) {
+      const other = listOtherAnimations(entry, scene, place, field);
+      return {action: found.action, place, placeList: other?.action === found.action ? other.placeList : []};
+    }
+  }
+  return null;
+}
+
 // Give me the event of the animation at `to` whose one thing is given back in exchange when another is moved there; undefined when nothing is.
 function findExchangedEvent(entry, scene, action, to) {
   const goal = (scene.animations[to].events || []).findLast((event) => event.action === action);

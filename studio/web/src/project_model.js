@@ -4,6 +4,7 @@ import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, pickFie
 import {stripMoodTags} from "./mood_tags.js";
 import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
+import {followJoinedLinks, replaceLinkTargets, sayRejoined} from "./joined_links.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
@@ -904,11 +905,15 @@ function dropRemovedChoosers(schema, value, removedMap, partSet) {
     const listGoneFields = (item) => (isPlainRecord(item)
       ? Object.entries(itemSchema.properties || {}).filter(([key, field]) => isRemovedChoice(field, item[key], removedMap, partSet)) : []);
     const isLeftWhole = (item) => listGoneFields(item).every(([key, field]) => typeof field.held_by === "string" && !isNeeded(key, item));
+    // an item that needs one of a list of chosen ids at least (a thing's circles) goes with the last of them
+    const isEmptied = (item, before) => isPlainRecord(before) && Object.keys(before).some((key) => Array.isArray(before[key]) && before[key].length > 0 && item[key]?.length === 0
+      && isNeeded(key, before) && (itemSchema.properties?.[key]?.minItems ?? 0) > 0);
     return value.filter((item) => !isRemovedChoice(itemSchema, item, removedMap, partSet) && isLeftWhole(item))
-      .map((item) => {
+      .flatMap((item) => {
         const goneKeyList = listGoneFields(item).map(([key]) => key);
         const kept = goneKeyList.length === 0 ? item : Object.fromEntries(Object.entries(item).filter(([key]) => !goneKeyList.includes(key)));
-        return dropRemovedChoosers(itemSchema, kept, removedMap, partSet);
+        const left = dropRemovedChoosers(itemSchema, kept, removedMap, partSet);
+        return isEmptied(left, item) ? [] : [left];
       });
   }
   if (isPlainRecord(schema) && isPlainRecord(value)) {
@@ -991,7 +996,8 @@ function followChangedArrowIds(entry, scene, data) {
     const oldIdList = oldList.map(idOf);
     oldIdList.forEach((oldId, place) => {
       const newId = idOf(newList[place]);
-      if (oldId !== undefined && newId !== undefined && newId !== oldId && oldIdList.filter((id) => id === oldId).length === 1) {
+      const isElsewhere = newList.some((item) => idOf(item) === oldId);      // the arrow is there still, at another place of the list
+      if (oldId !== undefined && newId !== undefined && newId !== oldId && !isElsewhere && oldIdList.filter((id) => id === oldId).length === 1) {
         renameMap.set(oldId, newId);
       }
     });
@@ -1401,10 +1407,27 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces, isR
   return isRemoval || isPlaceMoved || hasShorterList(before, changed.data) ? dropEmptiedAnimations(entry, oldScene, changed) : changed;
 }
 
+// Give me the id paths of the boxes and of the arrows of every list whose items arrows join.
+function listJoinedIdPaths(entry) {
+  const keyList = Object.entries(entry.dataSchema?.properties || {}).filter(([, field]) => typeof field.joined_by === "string").flatMap(([listKey, field]) => [listKey, field.joined_by]);
+  return Object.values(entry.ids || {}).filter((idPath) => keyList.some((key) => idPath.startsWith(`${key}[]`)));
+}
+
+// Give me what `replaceLinkTargets` asks of an action: whether it may name a box besides arrows, and how many things it takes at most.
+function makeLinkRules(entry) {
+  const readAction = (name) => entry.actions?.[name] || {};
+  return {
+    takesBoxes: (name) => readAction(name).target_ids === undefined || [readAction(name).target_ids].flat().some((kind) => !String(entry.ids?.[kind]).includes("->")),
+    mostOf: (name) => findMostTargets(readAction(name)) ?? Infinity,
+  };
+}
+
 function followSceneContent(entry, oldScene, changedData) {
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
-  const scene = taken.animations === oldScene.animations ? oldScene : {...oldScene, animations: taken.animations};
-  const joined = followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, taken.data));
+  const {data: joined, replacedDict} = followJoinedLinks(entry.dataSchema, oldScene.data, followJoinedItems(entry.dataSchema, oldScene.data, followCopiedLists(entry.dataSchema, oldScene.data, taken.data)));
+  const scene = taken.animations === oldScene.animations && Object.keys(replacedDict).length === 0 ? oldScene
+    : {...oldScene, animations: replaceLinkTargets(taken.animations, replacedDict, makeLinkRules(entry))};
+  const isLinkNamed = taken.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).some((target) => replacedDict[target] !== undefined)));
   const data = keepLookOfPlace(entry.dataSchema, scene.data, followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, joined)));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
@@ -1418,7 +1441,8 @@ function followSceneContent(entry, oldScene, changedData) {
   if (!renamed) {
     const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
-    const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, oneByOne.handledSet), scene.data);
+    const linkedPaths = isLinkNamed ? listJoinedIdPaths(entry) : [];      // the actions name the new box and its arrows already, in the old arrow's place
+    const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, new Set([...oneByOne.handledSet, ...linkedPaths])), scene.data);
     const withParts = followWrittenParts(entry, followFirstItem(entry, withAdded, scene.data), scene.data);
     const inOrder = followSaidOrder(entry, scene, withParts);
     return dropUnofferedEvents(entry, {...inOrder, data: fitMapKeys(entry.dataSchema, inOrder.data)});
@@ -1539,10 +1563,13 @@ function listItemsGoneAlong(schema, before, data) {
   const readIds = (content, listKey) => (Array.isArray(content?.[listKey]) ? content[listKey].map((item) => item?.id) : []);
   return Object.entries(schema?.properties || {}).flatMap(([listKey, field]) => {
     const keptSet = new Set(readIds(data, listKey));
-    const choiceList = Object.entries(field.items?.properties || {}).filter(([, box]) => typeof box.choose_from === "string" && /^\w+\[\]\.id$/.test(box.choose_from));
-    const hasLostChoice = (item) => choiceList.some(([key, box]) => {
-      const chosenList = box.choose_from.split("[]")[0];
-      return chosenList !== listKey && readIds(before, chosenList).includes(item[key]) && !readIds(data, chosenList).includes(item[key]);
+    // a box that chooses one id, or a list of them (the circles a thing is in), of which every one went
+    const choiceList = Object.entries(field.items?.properties || {}).map(([key, box]) => [key, box.choose_from ?? box.items?.choose_from])
+      .filter(([, idPath]) => typeof idPath === "string" && /^\w+\[\]\.id$/.test(idPath));
+    const hasLostChoice = (item) => choiceList.some(([key, idPath]) => {
+      const chosenList = idPath.split("[]")[0];
+      const idList = [item[key] ?? []].flat();
+      return chosenList !== listKey && idList.length > 0 && idList.every((id) => readIds(before, chosenList).includes(id) && !readIds(data, chosenList).includes(id));
     });
     const oldItemList = Array.isArray(before?.[listKey]) && Array.isArray(data?.[listKey]) ? before[listKey] : [];
     return oldItemList.filter((item) => item?.id !== undefined && !keptSet.has(item.id) && item[field.shown_text] && hasLostChoice(item)).map((item) => `"${item[field.shown_text]}"`);
@@ -1576,6 +1603,7 @@ export function sayLostActions(before, after, templateList = []) {
   const lostList = [];
   const goneList = [];
   const takenList = [];
+  const joinedList = [];
   let placeWords = "";
   let goneWords = "";
   for (const scene of after.scenes) {
@@ -1588,6 +1616,7 @@ export function sayLostActions(before, after, templateList = []) {
       placeWords = "The places marked on the example's photo are gone";
     }
     goneList.push(...listItemsGoneAlong(entry?.dataSchema, old.data, scene.data));
+    joinedList.push(...sayRejoined(entry?.dataSchema, old.data, scene.data));
     if (old.animations.length !== scene.animations.length) {
       goneWords = sayGoneAnimations(old, scene);
       continue;
@@ -1601,7 +1630,7 @@ export function sayLostActions(before, after, templateList = []) {
   }
   const nameFirst = (wordList, more) => joinWords(wordList.length > MOST_NAMED_ACTIONS + 1
     ? [...wordList.slice(0, MOST_NAMED_ACTIONS), `${wordList.length - MOST_NAMED_ACTIONS} more${more}`] : wordList);
-  return [placeWords, goneList.length > 0 ? `Gone with it: ${nameFirst(goneList, "")}` : "", lostList.length > 0 ? `Also gone: ${nameFirst(lostList, " actions")}` : "",
+  return [placeWords, ...joinedList, goneList.length > 0 ? `Gone with it: ${nameFirst(goneList, "")}` : "", lostList.length > 0 ? `Also gone: ${nameFirst(lostList, " actions")}` : "",
           joinWords(takenList), goneWords, sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
 }
 

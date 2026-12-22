@@ -1,11 +1,12 @@
 // A colour box: a choice among the colours the tool names (the look's own colours, or the chalks), and one more choice,
 // "A colour of my own", that opens a colour picker with a box for the #rrggbb value. The value is the name, or the
 // #rrggbb text; the pages read either. Every colour field of every tool and of the chalkboard's own form is this box.
-import {useState} from "react";
+import {useRef, useState} from "react";
 import {ColorInput, ColorSwatch, NativeSelect, Text} from "@mantine/core";
 import {Icon} from "./icons.jsx";
 import {nameInput} from "./input_name.js";
 import {PRIMARY_HUE, convertHslToHex} from "./theme.js";
+import {useUndoMark} from "./undo_mark.js";
 
 export const OWN_COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 export const OWN_COLOUR_CHOICE = "__own__";
@@ -36,10 +37,24 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
       setTyped(text);
     }
   }
+  // each colour chosen is a step for Undo, and so is one pull in the picker, from its first colour to its last
+  const markUndo = useUndoMark();
+  const isPullingRef = useRef(false);
   const change = (next) => {
+    if (!isPullingRef.current) {
+      markUndo(`${String(label).replace(/ \*$/, "")} changed`);
+    }
     setSeen(next);
     onChange(next);
   };
+  const changeOwn = (next) => {
+    setTyped(next);
+    if (OWN_COLOUR_PATTERN.test(next)) {
+      change(next.toLowerCase());
+      isPullingRef.current = true;
+    }
+  };
+  const endOwn = () => { isPullingRef.current = false; };
   if (swatchDict) {
     const chosen = isOwn ? OWN_COLOUR_CHOICE : text;
     const colourOf = (option) => swatchDict[option.value || String(option.label).replace(/[()]/g, "")];
@@ -68,12 +83,7 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
         {hint}
         {isOwn && (
           <ColorInput label="My colour" aria-label={`${ariaLabel} own colour`} name={nameInput(`${ariaLabel} own colour`)} format="hex" value={typed}
-                      onChange={(next) => {
-                        setTyped(next);
-                        if (OWN_COLOUR_PATTERN.test(next)) {
-                          change(next.toLowerCase());
-                        }
-                      }} />
+                      onChange={changeOwn} onChangeEnd={endOwn} />
         )}
       </>
     );
@@ -89,12 +99,7 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
       {hint}
       {isOwn && (
         <ColorInput label="My colour" aria-label={`${ariaLabel} own colour`} name={nameInput(`${ariaLabel} own colour`)} format="hex" value={typed}
-                    onChange={(next) => {
-                      setTyped(next);
-                      if (OWN_COLOUR_PATTERN.test(next)) {
-                        change(next.toLowerCase());
-                      }
-                    }} />
+                    onChange={changeOwn} onChangeEnd={endOwn} />
       )}
     </>
   );

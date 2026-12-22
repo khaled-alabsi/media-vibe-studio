@@ -6,7 +6,7 @@ import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {listExampleWordsLeft} from "../web/src/experience_model.js";
-import {findItemChoice, findUnderButton, writeFieldValue} from "../web/src/field_pick.js";
+import {findUnderButton, listPickedChoices, writeFieldValue} from "../web/src/field_pick.js";
 import {buildSceneFromTemplate, changeSceneContent} from "../web/src/project_model.js";
 import {expandSchemaRefs} from "../web/src/schema_rules.js";
 
@@ -32,12 +32,12 @@ test("nothing is offered under the last ideas of a mind map defect", () => {
 
 test("the colour of a branch and of a box is chosen in the bar defect", () => {
   // Defect: a mind map had no colour box, and a tree's was deep in the form. Fix: the list names it, so the bar offers it.
-  const choice = findItemChoice(map.dataSchema, map.example.data, "centre.children.1");
+  const [choice] = listPickedChoices(map.dataSchema, map.example.data, "centre.children.1");
   assert.equal(choice.path, "centre.children.1.colour");
   assert.equal(choice.value, "");
   assert.equal(choice.optionList.some((option) => option.value === "warning"), true);
-  assert.equal(findItemChoice(map.dataSchema, map.example.data, "centre.children.1.children.0"), null, "a smaller branch takes its branch's colour");
-  assert.equal(findItemChoice(tree.dataSchema, tree.example.data, "root.children.0.children.0").path, "root.children.0.children.0.style");
+  assert.deepEqual(listPickedChoices(map.dataSchema, map.example.data, "centre.children.1.children.0"), [], "a smaller branch takes its branch's colour");
+  assert.equal(listPickedChoices(tree.dataSchema, tree.example.data, "root.children.0.children.0")[0].path, "root.children.0.children.0.style");
   const cleared = writeFieldValue({root: {id: "a", style: "danger"}}, "root.style", undefined);
   assert.deepEqual(cleared, {root: {id: "a"}}, "back to the tool's own colour, the box is empty");
 });

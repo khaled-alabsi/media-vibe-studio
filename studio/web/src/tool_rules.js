@@ -115,6 +115,37 @@ function listSearchSteps(data) {
   return stepList;
 }
 
+// Give me the ids of the nodes a search from the data's start visits.
+const listReached = (data) => listSearchSteps(data).map((step) => step.find((event) => event.action === "visit").targets[0]);
+
+// Give me the node from which a search reaches the most others, the first of the list when several reach as many.
+function findWidestStart(data) {
+  const countList = data.nodes.map((node) => listReached({...data, start: node.id}).length);
+  return data.nodes[countList.indexOf(Math.max(...countList))].id;
+}
+
+// Give me the nodes the search does not reach, by the words the picture shows them with, in quotes.
+function listUnreached(data) {
+  if (data?.start === undefined || !Array.isArray(data.nodes) || !Array.isArray(data.edges) || !data.nodes.some((node) => node.id === data.start)) {
+    return [];
+  }
+  const reachedSet = new Set(listReached(data));
+  return data.nodes.filter((node) => !reachedSet.has(node.id)).map((node) => `“${node.label || node.id}”`);
+}
+
+// Give me what a change of a search's graph did that the person did not ask for, for the note: another start in place of a removed one, and the nodes the
+// search now leaves out; "" when nothing did.
+function sayWalkChange(before, scene) {
+  const unreachedList = listUnreached(scene.data).filter((name) => !listUnreached(before.data).includes(name));
+  const names = unreachedList.length < 2 ? unreachedList.join("") : `${unreachedList.slice(0, -1).join(", ")} and ${unreachedList.at(-1)}`;
+  const isStartGone = before.data?.start !== undefined && !scene.data?.nodes?.some((node) => node.id === before.data.start);
+  if (isStartGone && scene.data?.start !== undefined) {
+    const start = scene.data.nodes.find((node) => node.id === scene.data.start);
+    return `The search starts at “${start?.label || scene.data.start}” now${names && `. It does not reach ${names}`}`;
+  }
+  return names === "" ? "" : before.data?.start === scene.data?.start ? `The search does not reach ${names} now` : `It does not reach ${names}`;
+}
+
 const readWalk = (events) => (events || []).filter((event) => WALK_ACTIONS.includes(event.action)).map((event) => [event.action, ...(event.targets || [])]);
 
 function walkGraph(before, scene) {
@@ -122,7 +153,7 @@ function walkGraph(before, scene) {
   if (data.start === undefined || !Array.isArray(data.nodes) || data.nodes.length === 0 || !Array.isArray(data.edges)) {
     return scene;
   }
-  const start = data.nodes.some((node) => node.id === data.start) ? data.start : data.nodes[0].id;
+  const start = data.nodes.some((node) => node.id === data.start) ? data.start : findWidestStart(data);
   const walked = {...data, start};
   const readGraph = (content) => [content.start, content.frontier ?? "queue", content.directed ?? true, content.nodes?.map((node) => node.id), content.edges?.map((edge) => [edge.from, edge.to])];
   const isAskedAnew = before.data?.start !== data.start || (before.data?.frontier ?? "queue") !== (data.frontier ?? "queue");
@@ -222,6 +253,11 @@ function followNodes(before, scene) {
 export const PLACE_TOOLS = ["globe", "map", "place_dive"];      // the tools whose names find a place on earth
 
 const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive};
+
+// Give me the words for what the tool's rule changed by itself between the two versions of a scene, or "".
+export function sayRuleChange(before, scene) {
+  return scene?.template === "graph_walk" && before?.template === "graph_walk" ? sayWalkChange(before, scene) : "";
+}
 
 // Give me the changed scene with what its tool's rule decides worked out again; `before` is the scene before the change.
 export function followRules(entry, before, scene) {

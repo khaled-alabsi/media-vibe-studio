@@ -182,7 +182,7 @@
         }
       }
       if (index >= 0) {
-        card.style.setProperty("--part-colour", css.getPropertyValue(`--stroke-${PART_COLOURS[index % PART_COLOURS.length]}`).trim());
+        card.style.setProperty("--part-colour", kit.resolveColour(item.style, css.getPropertyValue(`--stroke-${PART_COLOURS[index % PART_COLOURS.length]}`).trim()));
       }
       kit.registerText(`card:${item.id}`, card.querySelector(".bd-title"));
       kit.markField(card, field, `${field}.title`);
