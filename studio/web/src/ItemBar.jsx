@@ -61,9 +61,10 @@ function HereMenu({name, here}) {
 }
 
 // The picked thing changed to another of a list: who stands there, who says the bubble.
-function ChoiceMenu({choice}) {
+// `isAlone`: no name stands before it (a phone's row under the picture), so a colour that is the picked thing itself says whose it is.
+function ChoiceMenu({choice, isAlone}) {
   const chosen = choice.optionList.find((option) => option.value === choice.value);
-  const shownWords = choice.isColour ? `Colour${choice.value === "" ? "" : `: ${chosen?.label ?? choice.value}`}` : chosen?.label ?? String(choice.value);
+  const shownWords = choice.isColour ? `${isAlone ? choice.title : "Colour"}${choice.value === "" ? "" : `: ${chosen?.label ?? choice.value}`}` : chosen?.label ?? String(choice.value);
   return (
     <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
       <Menu.Target>
@@ -125,7 +126,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
       {!isUnder && (fieldPick.choice?.path !== fieldPick.field || fieldPick.choice.isNamed) && <span className="picture-item-name">{fieldPick.name}</span>}      {/* a host's list says its name already */}
       {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
       {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
-      {fieldPick.choice && <ChoiceMenu choice={fieldPick.choice} />}
+      {fieldPick.choice && <ChoiceMenu choice={fieldPick.choice} isAlone={isUnder && fieldPick.choice.path === fieldPick.field} />}
       {canMove && <MoveButton icon={fieldPick.isAcross ? "left" : "up"} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
       {canMove && <MoveButton icon={fieldPick.isAcross ? "right" : "down"} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
       {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull ? "Add (list full)" : "Add"}</Button>}
