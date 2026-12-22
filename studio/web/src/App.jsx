@@ -741,7 +741,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
-       title: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,            // the form box's own name
+       title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        onChange: (text) => {
          if (isNumberPicked) {

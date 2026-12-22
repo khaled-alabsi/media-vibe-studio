@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
-        sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
+        sayActionNumber, sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
@@ -36,6 +36,8 @@ test("the bar says which value of which animation a picked needle shows defect",
   const sceneOf = (kind, targets) => ({data: {kind}, animations: [{events: []}, {events: [{action: "set", targets}]}]});
   const nameOf = (scene, place) => sayPickedName({}, scene, "animations.1.events.0", `animations.1.events.0.targets.${place}`, actions);
   assert.equal(nameOf(sceneOf("dial", [92]), 0), "Needle value in animation 2: 92");
+  assert.equal(sayActionNumber(sceneOf("dial", [92]), "animations.1.events.0.targets.0", actions), "Needle value in animation 2", "the label of its box on the phone, which had none");
+  assert.equal(sayActionNumber(sceneOf("dial", [92]), "max", actions), "");
   assert.equal(nameOf(sceneOf("bars", ["gpu", 40]), 1), "Bar value in animation 2: 40");
 });
 

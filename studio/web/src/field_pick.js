@@ -404,18 +404,25 @@ export function isPictureField(schema, path) {
   return Array.isArray(readFieldSchema(schema, path).prefix_choices);
 }
 
+// Give me the name of a box of an action ("animations.1.events.0.targets.0"), in the action's own words: "Needle value in animation 2"; else "".
+export function sayActionNumber(scene, textField, actionDict = {}) {
+  const found = /^(animations\.(\d+)\.events\.\d+)\.targets\.(\d+)$/.exec(textField || "");
+  if (!found) {
+    return "";
+  }
+  const isOffered = (slot) => Object.entries(slot.shown_for || {}).every(([key, kindList]) => kindList.includes(scene.data?.[key]));
+  const slot = (actionDict[readScenePath(scene, found[1])?.action]?.target_slots || []).filter(isOffered)[Number(found[3])];
+  return slot ? `${slot.title} in animation ${Number(found[2]) + 1}` : "";
+}
+
 // Give me the name of the picked thing for the bar over the picture: the words clicked on, else what its list calls the item, else the
 // name of its box ("The photo", "Born 1931"), or "This item" where nothing names it.
 // `actionDict` holds the tool's actions, whose own words name a number an action sets ("Needle value in animation 2: 92").
 export function sayPickedName(schema, scene, field, textField, actionDict = {}) {
   const value = textField ? readScenePath(scene, textField) : undefined;
-  const found = /^(animations\.(\d+)\.events\.\d+)\.targets\.(\d+)$/.exec(textField || "");
-  if (found && typeof value === "number") {
-    const isOffered = (slot) => Object.entries(slot.shown_for || {}).every(([key, kindList]) => kindList.includes(scene.data?.[key]));
-    const slot = (actionDict[readScenePath(scene, found[1])?.action]?.target_slots || []).filter(isOffered)[Number(found[3])];
-    if (slot) {
-      return `${slot.title} in animation ${Number(found[2]) + 1}: ${value}`;
-    }
+  const numberTitle = sayActionNumber(scene, textField, actionDict);
+  if (numberTitle && typeof value === "number") {
+    return `${numberTitle}: ${value}`;
   }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
