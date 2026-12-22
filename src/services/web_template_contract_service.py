@@ -369,13 +369,14 @@ def check_footage_mix(scene_data: dict,
                       events: list[dict],
                       report: ValidationReport) -> None:
     """Add to `report` a `footage_mix` scene whose items do not fit their kinds, and whose events change the screen before any
-    item is shown, cut a photo, jump to a second the clip does not use, stretch a clip with no `clip_end`, or name more than
+    item is shown, cut a photo or a clip that is not the one on the screen, jump to a second the clip does not use, stretch a clip with no `clip_end`, or name more than
     one item; the events are taken in the order of their animations."""
 
     _check_footage_items(item_list=scene_data["footage"], report=report)
     item_by_id = {item["id"]: item for item in scene_data["footage"]}
     box_id_set = {box["id"] for item in scene_data["footage"] for box in item.get("boxes", [])}
     is_shown = False
+    running_id = None                                       # the item the last `show` put on the screen, the only one a `cut` can move
     for event in sorted(events, key=lambda one: one.get("animation", 0)):
         action = event.get("action")
         if action not in FOOTAGE_SCREEN_ACTIONS:
@@ -388,6 +389,11 @@ def check_footage_mix(scene_data: dict,
         if action != "show" and not is_shown:
             report.add("FOOTAGE_EVENT", f"{where} comes before any item is shown", fix="give the scene's first words a `show`")
         is_shown = is_shown or action == "show"
+        if action == "cut" and running_id != target_list[0]:
+            report.add("FOOTAGE_EVENT", f"{where} names {target_list[0]}, while {running_id or 'nothing'} is on the screen then",
+                       fix="a cut moves the clip that is on the screen: give the cut's own words a `show` of that clip first")
+        if action == "show":
+            running_id = target_list[0]
         item = item_by_id.get(target_list[0])
         if action == "focus" and target_list[0] not in box_id_set:
             report.add("FOOTAGE_EVENT", f"{where} names {target_list[0]}, which is no box of a photo", fix="name a box of a photo's `boxes`")

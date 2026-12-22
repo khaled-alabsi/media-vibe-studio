@@ -190,6 +190,18 @@ def test_a_clip_whose_parts_to_go_to_were_all_removed_is_drawn_defect():
     harness.check("a clip with a box is refused", "FOOTAGE_FIELD" in boxed_code_list, str(boxed_code_list))
 
 
+def test_a_cut_of_a_clip_that_is_not_on_the_screen_is_refused_before_the_voice_defect():
+    # Defect: an Arabic version that left out the sentence which showed a clip kept the cut of that clip, and the drawing failed
+    # minutes after the voice with "a cut moves the clip on the screen, and another is on the screen then". Fix: the contract
+    # check, which runs before the voice, refuses a cut of any clip but the one the last `show` put on the screen.
+    cut_c = {"action": "cut", "targets": ["clip-c"], "jump_to": 1.0}
+    for name, events, is_refused in (("a cut while another clip is shown", [{"action": "show", "targets": ["clip-a"]}, cut_c], True),
+                                     ("a cut of a clip that was never shown", [cut_c], True),
+                                     ("a cut of the clip just shown", [{"action": "show", "targets": ["clip-c"]}, cut_c], False)):
+        code_list = _find_codes(spec=_build_spec(footage=BASE_FOOTAGE, animation_list=[events]), seconds_list=[4])
+        harness.check(f"{name} {'is refused' if is_refused else 'passes'}", ("FOOTAGE_EVENT" in code_list) == is_refused, str(code_list))
+
+
 def test_each_event_that_breaks_the_footage_rules_is_refused_by_name():
     show_a = {"action": "show", "targets": ["clip-a"]}
     for name, footage, events in (
