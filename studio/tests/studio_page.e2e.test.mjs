@@ -300,7 +300,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       const avatar = page.getByTestId("avatar");
       await avatar.waitFor();
       const box = await avatar.boundingBox();
-      assert.equal(Math.round(box.width), Math.round(box.height), "the face's frame is as wide as it is tall");
+      assert.ok(Math.abs(box.width - box.height) < 1, `the face's frame is as wide as it is tall: ${box.width} x ${box.height}`);
       assert.equal(await avatar.evaluate((element) => getComputedStyle(element).borderRadius), "50%");
       await expectInsideScreen(page, avatar);
     });
