@@ -142,6 +142,17 @@ def test_the_drawing_of_a_thing_is_picked_and_not_only_its_words_defect():
         harness.check(f"{tool}: a click on {thing} picks it", found["field"] in wanted_list, str(found))
 
 
+def test_no_tool_leaves_its_picture_without_marks_defect():
+    # Defect: eighteen tools marked nothing, so a click on their picture picked nothing, and nobody noticed when a tool was added so.
+    # Fix: a tool's page marks what it draws, on its elements or through the layer over a canvas; the chalkboard has pieces of its own.
+    unmarked_list = []
+    for contract_path in sorted(TEMPLATES.glob("*.contract.json")):
+        page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
+        if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece")):
+            unmarked_list.append(contract_path.name.split(".")[0])
+    harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
+
+
 def test_each_page_marks_every_thing_it_draws():
     # Defect: these pages marked nothing, so a click on a box or a number picked nothing and it was changed only in the form.
     # Fix: each drawn thing carries its place in the data.

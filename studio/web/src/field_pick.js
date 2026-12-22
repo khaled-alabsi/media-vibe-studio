@@ -406,16 +406,17 @@ export function isPictureField(schema, path) {
 export function sayPickedName(schema, scene, field, textField) {
   const value = textField ? readScenePath(scene, textField) : undefined;
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
-  if (typeof value === "string" && value.trim() !== "" && !isPicture) {
-    return value;
+  const boxSchema = textField ? readFieldSchema(schema, textField) : {};
+  if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
+    return sayPictureName(value) || value;
   }
   const isOwnBox = field === textField;
   const item = readScenePath(scene, field);
   const ownWords = [item?.title, item?.text].find((words) => typeof words === "string" && words.trim() !== "");
   const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
-  const boxTitle = textField ? readFieldSchema(schema, textField).title : undefined;
-  const boxName = isPicture ? boxTitle : typeof value === "number" ? `${boxTitle ?? "Number"} ${value}` : "";
-  return itemName || boxName || sayPlaceName(schema, field) || "This item";
+  const boxTitle = boxSchema.title;
+  const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
+  return itemName || boxName || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
 }
 
 // Give me the name of a thing that has no words of its own, from the form: "Ramps, number 1" for an item of a list, the title of a box

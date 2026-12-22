@@ -30,6 +30,16 @@ test("the bar names a picked photo and a picked number in words a person reads d
   assert.equal(nameOf("records.1", "records.1.title"), "This item");
 });
 
+test("the bar names a row of bits, a shell and a library drawing in words a person reads defect", () => {
+  // Defect: the bar called a row of bits "100100", an atom's first shell "Number 2" and a library drawing "object:t-rex".
+  // Fix: a text held to a pattern is called by its box, a bare number of a list by its place in it, a library drawing by its words.
+  const schema = {properties: {bits: {type: "string", title: "The bits", pattern: "^[01]{1,12}$"}, drawing: {type: "string", title: "The drawing"},
+                               shells: {type: "array", title: "Electrons on each shell", items: {type: "integer"}}}};
+  const scene = {data: {bits: "100100", drawing: "object:t-rex", shells: [2, 8]}, animations: []};
+  assert.deepEqual(["bits", "shells.0", "drawing"].map((field) => sayPickedName(schema, scene, field, field)),
+                   ["The bits", "Electrons on each shell, number 1", "t-rex"]);
+});
+
 test("the words at a path are read, nested lists included", () => {
   assert.equal(readFieldValue(data, "nodes.1.label"), "Stop");
   assert.equal(readFieldValue(data, "centre.children.0.children.0.label"), "Kale");
