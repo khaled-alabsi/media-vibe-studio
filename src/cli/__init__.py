@@ -37,6 +37,7 @@ from cli import research_check_command
 from cli import reset_command
 from cli import run_command
 from cli import serve_models_command
+from cli import serve_higgs_command
 from cli import serve_nano_command
 from cli import setup_commands
 from cli import skill_mode_setup_command
@@ -70,6 +71,7 @@ HANDLERS = {
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
     "serve-models": serve_models_command.cmd_serve_models,  # the host's models served by URL for the container
     "setup-model-server": model_server_setup_command.cmd_setup_model_server,  # choose and install serve-models' models
+    "serve-higgs": serve_higgs_command.cmd_serve_higgs,  # the Higgs TTS 3 Arabic voice on port 8794
     "serve-nano": serve_nano_command.cmd_serve_nano,  # the MOSS-TTS Nano voice (the owner's) on port 8793
     "voice-from-recording": voice_sample_command.cmd_voice_from_recording,  # a saved voice made from a long recording of one voice
     "import-recording": recording_import_command.cmd_import_recording,  # the owner's game recording: cut to the game, with its words
@@ -290,6 +292,11 @@ def build_parser() -> argparse.ArgumentParser:
                                                     "download size and whether it is installed, and install the ones "
                                                     "you name")
     model_server_setup_command.add_model_server_setup_arguments(model_server_setup)
+    serve_higgs = subparsers.add_parser("serve-higgs", parents=[COMMON],
+                                        help="serve the Higgs TTS 3 Arabic voice on port 8794, in the Higgs "
+                                             "environment's Python; `serve-models` asks it for the voice "
+                                             "`higgs:arabic-thaddeus`")
+    serve_higgs_command.add_serve_higgs_arguments(serve_higgs)
     serve_nano = subparsers.add_parser("serve-nano", parents=[COMMON],
                                        help="serve the MOSS-TTS Nano voice that copies the owner's voice on port 8793, "
                                             "in the Nano environment's Python; `serve-models` asks it for the voice "

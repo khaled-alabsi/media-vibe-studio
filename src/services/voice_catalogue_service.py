@@ -11,6 +11,7 @@ import numpy as np
 
 import config
 from services import ming_speech_service
+from services import higgs_speech_service
 from services import nano_speech_service
 from services import pocket_english_speech_service
 from services import pocket_speech_service
@@ -144,6 +145,14 @@ def _list_nano_voices() -> list[dict]:
             for name in sorted(nano_speech_service.NANO_VOICES)]
 
 
+def _list_higgs_voices() -> list[dict]:
+    """Give me the voices Higgs's server speaks: each a stock voice spoken by the Higgs engine, named `higgs:<voice>`."""
+
+    return [_build_stock_voice(engine=higgs_speech_service.HIGGS_ENGINE, voice_id=name,
+                               label="Arabic, copied from a short recording", language="ar")
+            for name in sorted(higgs_speech_service.HIGGS_VOICES)]
+
+
 def list_voices() -> list[dict]:
     """Give me every voice as `{"engine", "id", "label", "language", "kind"}`: a stock voice (`kind` `stock`, spoken by its
     `engine` alone; the built-in voices of Kokoro, Piper, Pocket TTS, tiny-voca, Chatterbox, Ming and Nano are of this kind) or
@@ -151,7 +160,7 @@ def list_voices() -> list[dict]:
 
     voice_list = [*_list_kokoro_voices(), *_list_piper_voices(), *_list_pocket_turkish_voices(),
                   *_list_pocket_english_voices(), *_list_tiny_voca_voices(), *_list_chatterbox_voices(),
-                  *_list_ming_voices(), *_list_nano_voices()]
+                  *_list_ming_voices(), *_list_nano_voices(), *_list_higgs_voices()]
     for engine in STOCK_ENGINE_LIST:
         for stock_voice in stock_voice_service.list_stock_voices(engine=engine):
             voice_list.append({"engine": engine, "id": stock_voice["id"], "label": stock_voice["label"],

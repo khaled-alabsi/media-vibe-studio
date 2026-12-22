@@ -79,6 +79,20 @@ ENGINE_FACT_DICT = {
         "does": "Speaks in a voice cloned from a recording; it runs in a separate server program that this server only "
                 "calls",
     },
+    "higgs": {
+        "kind": "speech",
+        "full_name": "Higgs TTS 3",
+        "maker": "Boson AI",
+        "repository": "bosonai/higgs-tts-3-4b",
+        "licence": "Boson Higgs TTS 3 Research and Non-Commercial License; its Creator Use Grant lets a creator make "
+                   "and monetise videos with it for free, and embedding it in a product or serving it as a service "
+                   "needs a commercial licence from Boson AI",
+        "does": "Speaks Arabic and more than 100 other languages in the voice of a reference recording; it runs in a "
+                "separate server program on an NVIDIA card that this server only calls",
+        "conditions": "Credit \"Boson AI's Higgs Audio\" in the video's audio or description; no voice copying without "
+                      "the speaker's consent; AI-made audio is disclosed where the law asks",
+        "credit_line": "Powered by Higgs Audio (Boson AI)",
+    },
     "zonos3": {
         "kind": "speech",
         "full_name": "ZONOS3-Mini",

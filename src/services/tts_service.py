@@ -27,6 +27,7 @@ from services import draft_voice_file_service
 from services import model_endpoint_client
 from services import memory_release_service
 from services import ming_speech_service
+from services import higgs_speech_service
 from services import nano_speech_service
 from services import pocket_english_speech_service
 from services import pocket_speech_service
@@ -413,6 +414,19 @@ def _speak_nano(text: str,
         raise NarrationUnavailable(str(unavailable)) from unavailable
 
 
+def _speak_higgs(text: str,
+                 voice: str,
+                 speed: float,
+                 language: str,
+                 mood: str) -> tuple[np.ndarray, int]:
+    # Higgs copies a reference recording's voice and has no mood control: `mood` is taken only so every engine is called the
+    # same way; the line goes to the Higgs voice server (`mvs serve-higgs`), which holds the model
+    try:
+        return higgs_speech_service.speak_higgs(text=text, voice=voice, speed=speed)
+    except higgs_speech_service.HiggsUnavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
+
+
 def _speak_zonos3(text: str,
                   voice: str,
                   speed: float,
@@ -457,6 +471,7 @@ def _speak_velvet(text: str,
 ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> the function that speaks with it
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
            "tiny-voca": _speak_tiny_voca, "ming": _speak_ming, "nano": _speak_nano,
+           higgs_speech_service.HIGGS_ENGINE: _speak_higgs,
            pocket_english_speech_service.POCKET_ENGLISH_ENGINE: _speak_pocket_english,
            zonos3_speech_service.ZONOS3_ENGINE: _speak_zonos3,
            velvet_speech_service.VELVET_ENGINE: _speak_velvet}

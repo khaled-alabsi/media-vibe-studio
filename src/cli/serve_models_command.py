@@ -31,6 +31,7 @@ from services import image_generation_service
 from services import ming_speech_service
 from services import model_facts_service
 from services import music_generation_service
+from services import higgs_speech_service
 from services import nano_speech_service
 from services import photo_upscale_service
 from services import pocket_english_speech_service
@@ -106,6 +107,8 @@ def _find_unavailable_reason(model_id: str,
         return ming_speech_service.find_unavailable_reason(ming_settings=config.settings.narration.ming)
     if model_id == nano_speech_service.NANO_ENGINE:
         return nano_speech_service.find_unavailable_reason()
+    if model_id == higgs_speech_service.HIGGS_ENGINE:
+        return higgs_speech_service.find_unavailable_reason()
     if model_id == velvet_speech_service.VELVET_ENGINE:
         return velvet_speech_service.find_unavailable_reason()
     if model_id not in music_generation_service.MAX_SECONDS_DICT:
@@ -184,6 +187,10 @@ def build_residency_dict(device: HostDeviceSpec) -> dict[str, ModelResidencySpec
         ModelResidencySpec(model_id="nano", kind="speech", memory_control=model_residency.OTHER_PROGRAM_CONTROL,
                            is_loaded=lambda: None,
                            load_note="Nano runs in a separate server program (`mvs serve-nano`) that this server cannot "
+                                     "load or free"),
+        ModelResidencySpec(model_id="higgs", kind="speech", memory_control=model_residency.OTHER_PROGRAM_CONTROL,
+                           is_loaded=lambda: None,
+                           load_note="Higgs runs in a separate server program (`mvs serve-higgs`) that this server cannot "
                                      "load or free"),
         ModelResidencySpec(model_id=transcription_wire_service.TRANSCRIPTION_MODEL, kind="transcription",
                            memory_control=server_control, is_loaded=transcription_service.is_whisper_loaded,

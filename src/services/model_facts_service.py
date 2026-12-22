@@ -135,9 +135,12 @@ def _build_setup_facts(spec: ServerModelSpec) -> dict:
 
 def _build_engine_facts(model_id: str) -> dict:
     engine_facts = speech_engine_facts.ENGINE_FACT_DICT[model_id]
+    details = {}
+    if "conditions" in engine_facts or "credit_line" in engine_facts:    # a voice whose weights come with conditions or a credit
+        details = {"conditions": engine_facts.get("conditions"), "credit_line": engine_facts.get("credit_line")}
 
     return {"name": engine_facts["full_name"], "maker": engine_facts["maker"], "licence": engine_facts["licence"],
-            "memory_gb": engine_facts.get("memory_gb"), "seconds_per_item": None, "details": {}}
+            "memory_gb": engine_facts.get("memory_gb"), "seconds_per_item": None, "details": details}
 
 
 def list_model_id_list() -> list[str]:
