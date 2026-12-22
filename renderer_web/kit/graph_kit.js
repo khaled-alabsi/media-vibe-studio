@@ -48,7 +48,7 @@
   // would not fit at all
   // would not fit at all; `minNodeWidth` is a box's least width (tall: a chain of three short states filled 40% of
   // the free part's width)
-  const WIDE_FONTS = {label: 34, edgeLabel: 26, minNodeWidth: 160};
+  const WIDE_FONTS = {label: 34, edgeLabel: 29, minNodeWidth: 160};
   const TALL_FONTS = {label: 48, edgeLabel: 47, minNodeWidth: 300};   // a drawing fitted 4% smaller keeps an arrow's name at 44
   const NODE_PADDING_X = 34;
   const NODE_PADDING_Y = 22;
@@ -254,6 +254,8 @@
                       "elk.direction": direction,
                       "elk.layered.spacing.nodeNodeBetweenLayers": String(Math.round(layerGap)),
                       "elk.spacing.nodeNode": String(Math.round(70 * (data.spacingFactor || 1))),
+                      // a line turns this far from a box, so an arrow's tip stands on a straight piece of its own
+                      "elk.layered.spacing.edgeNodeBetweenLayers": "26",
                       "elk.spacing.edgeLabel": "8",
                       "elk.edgeRouting": "ORTHOGONAL",
                       "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
@@ -261,7 +263,9 @@
                       "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES"},
       // `data.tallMinNodeWidth`: a template's own least box width in a tall frame (a chain of states, one box per layer)
       children: [...nodeList.map((node) => ({id: node.id, ...calculateNodeSize(node, data.tallMinNodeWidth && isTallFrame()
-        ? {...fonts, minNodeWidth: Math.max(fonts.minNodeWidth, data.tallMinNodeWidth)} : fonts, boxFactor)})),
+        ? {...fonts, minNodeWidth: Math.max(fonts.minNodeWidth, data.tallMinNodeWidth)} : fonts, boxFactor),
+        // `data.keepsStartFirst`: a box of the shape "start" stands in the first layer, also when arrows lead back to it
+        ...(data.keepsStartFirst && node.shape === "start" ? {layoutOptions: {"elk.layered.layering.layerConstraint": "FIRST"}} : {})})),
         ...startedList.map((node) => ({id: START_MARK_PREFIX + node.id, width: START_MARK_BOX_PX, height: START_MARK_BOX_PX}))],
       edges: [...edgeList.map((edge) => {
         const labelSize = edge.label ? measureLabel(edge.label, fonts.edgeLabel) : null;

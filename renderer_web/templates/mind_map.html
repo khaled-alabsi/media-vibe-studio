@@ -45,7 +45,7 @@
   const CENTRE_DROP = 20;                 // the centre sits this far under the frame's middle
   const RINGS = [0, 260, 510];            // distance from the centre of each level, in pixels
   const WIDE_HEIGHT_SHARE = 0.82;         // wide: the rings are this much as high as wide
-  const FONT_PX = [44, 32, 26];           // label size of each level
+  const FONT_PX = [44, 34, 29];           // label size of each level
   // tall: a phone reads names of 44 px and more; the map drew the wide sizes over the whole frame and the kit shrank
   // it beside the presenter, so its leaves stood 18 px high in the top half of the screen
   const TALL_FONT_PX = [64, 52, 44];
@@ -307,6 +307,7 @@
   }
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const css = getComputedStyle(document.documentElement);
     const branchColours = ["primary", "secondary", "success", "warning", "muted"]
       .map((name) => css.getPropertyValue(`--stroke-${name}`).trim());

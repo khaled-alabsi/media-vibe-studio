@@ -268,7 +268,9 @@
                                                      cameraZoom) : null;
     const boxOfSpeaker = (person, bubble) => {
       const top = parseFloat(bubble.style.top) - 20;
-      return {left: person.standX - 330, right: person.standX + 330, top, bottom: FLOOR_Y - 150};
+      const bubbleLeft = parseFloat(bubble.style.left);                 // a long line's bubble is wider than its speaker: the view keeps it whole
+      return {left: Math.min(person.standX - 330, bubbleLeft), right: Math.max(person.standX + 330, bubbleLeft + bubble.offsetWidth),
+              top, bottom: FLOOR_Y - 150};
     };
     let shownBubble = null;
     for (const event of timeline.events) {

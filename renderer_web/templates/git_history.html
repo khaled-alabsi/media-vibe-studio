@@ -11,7 +11,7 @@
   /* a message wraps only between words: "login-button" was split after its hyphen, "login-" over "button" */
   .commit-message { position: absolute; color: var(--text-muted); text-align: center; line-height: 1.2; }
   .commit-message .word { white-space: nowrap; }
-  .tag { position: absolute; left: 0; top: 0; padding: 3px 12px; border-radius: 8px; font-size: 26px;
+  .tag { position: absolute; left: 0; top: 0; padding: 3px 12px; border-radius: 8px; font-size: 28px;
          font-weight: 700; line-height: 1.2; white-space: nowrap; box-sizing: border-box; }
   .head-label { color: var(--background); background: var(--accent); border: 3px solid var(--accent); }
   .branch-tag { background: var(--background); border: 3px solid currentColor; }
@@ -77,7 +77,9 @@
   const TALL_MESSAGE_SIZE_PX = 46;      // a tall frame's messages, at most, and at least
   const TALL_MIN_MESSAGE_SIZE_PX = 44;
   const TALL_TAG_HEIGHT = 62;           // a 44 px tag with its padding and border
-  const TALL_LANE_STEP_MIN_PX = 80;     // from one lane's column to the next
+  const TALL_TAG_SIZE_PX = 44;          // a tall frame's tags, at most, and at least (the smallest word a phone shows readable)
+  const TALL_MIN_TAG_SIZE_PX = 34;
+  const TALL_LANE_STEP_MIN_PX = 80;    // from one lane's column to the next
   const TALL_LANE_STEP_MAX_PX = 150;
   const TALL_GRAPH_SHARE = 0.5;         // the lanes take at most this share of the content's width
   const TALL_MAX_ROW_PX = 220;          // from one commit's row to the next
@@ -342,10 +344,36 @@
     // 3. Tags (HEAD and branch names) stand in a stack above the commit they point at.
     const tags = new Map();                       // tag name -> {element, width, commitId}
     const stackOn = new Map();                    // commit id -> tag names, nearest the dot first
+    // a tall frame's tags stand side by side in the messages' column: when all of them on one commit would run past it (into the band a
+    // phone cuts off), every tag is written smaller
+    const findTallTagSize = () => {
+      const probe = document.createElement("div");
+      probe.className = "tag";
+      stage.appendChild(probe);
+      const shownNames = ["HEAD", ...new Set(timeline.events.filter((event) => ["branch", "fast_forward"].includes(event.action) && event.targets)
+        .map((event) => event.targets[0]))];
+      const measureRow = (size) => {
+        probe.style.fontSize = `${size}px`;
+        return shownNames.reduce((sum, name) => {
+          probe.textContent = name;
+          return sum + probe.offsetWidth + TAG_GAP;
+        }, -TAG_GAP);
+      };
+      let size = TALL_TAG_SIZE_PX;
+      while (size > TALL_MIN_TAG_SIZE_PX && measureRow(size) > layout.messageWidth) {
+        size -= 1;
+      }
+      probe.remove();
+      return size;
+    };
+    const tallTagSize = isTall ? findTallTagSize() : null;
     const buildTag = (name, className, text, colour) => {
       const element = document.createElement("div");
       element.className = `tag ${className}`;
       element.textContent = text;
+      if (tallTagSize) {
+        element.style.fontSize = `${tallTagSize}px`;
+      }
       if (colour) {
         element.style.color = colour;
       }

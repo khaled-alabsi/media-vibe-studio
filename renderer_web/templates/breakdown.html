@@ -59,7 +59,7 @@
   .bd-points { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; width: 100%; }
   .bd-point {
     padding: 6px 14px;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 600;
     border-radius: 999px;
     background: color-mix(in srgb, var(--part-colour, var(--accent)) 14%, var(--background));
@@ -76,7 +76,8 @@
   #stage.bd-tall .bd-level { justify-self: start; }
   #stage.bd-tall .bd-title { margin-top: 0; font-size: 46px; }
   #stage.bd-tall .bd-card.whole .bd-title { font-size: 52px; }
-  #stage.bd-tall .bd-note { font-size: 32px; }
+  #stage.bd-tall .bd-note { font-size: 36px; }
+  #stage.bd-tall .bd-point { font-size: 36px; }
   #stage.bd-tall.bd-arcade .bd-title { font-size: 26px; }
   #stage.bd-tall.bd-arcade .bd-point { font-size: 17px; padding: 8px 14px; }
   #stage.bd-tall.bd-arcade .bd-card.whole .bd-title { font-size: 32px; }
@@ -284,15 +285,17 @@
     const boxOfCard = (card) => ({left: parseFloat(card.style.left), top: parseFloat(card.style.top),
                                   right: parseFloat(card.style.left) + parseFloat(card.style.width),
                                   bottom: parseFloat(card.style.top) + parseFloat(card.style.height)});
-    const allBoxes = [wholeCard, ...partCards].map(boxOfCard);
-    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {
-      left: Math.min(...allBoxes.map((box) => box.left)) - 20, top: Math.min(...allBoxes.map((box) => box.top)) - 20,
-      right: Math.max(...allBoxes.map((box) => box.right)) + 20, bottom: Math.max(...allBoxes.map((box) => box.bottom)) + 20,
-    }, cameraZoom) : null;
+    const boxAround = (boxList) => ({left: Math.min(...boxList.map((box) => box.left)) - 20, top: Math.min(...boxList.map((box) => box.top)) - 20,
+                                     right: Math.max(...boxList.map((box) => box.right)) + 20, bottom: Math.max(...boxList.map((box) => box.bottom)) + 20});
+    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, boxAround([wholeCard, ...partCards].map(boxOfCard)), cameraZoom) : null;
+    // the cards that have come in by the camera's moment: the view stays inside their box and never shows one of them in part
+    const shownCardList = [];
     let lastFocusStart = -1;
     const lookAt = (cards, at) => {
+      cards.filter((card) => !shownCardList.includes(card)).forEach((card) => shownCardList.push(card));
       if (camera && at > lastFocusStart + 0.05) {
-        camera.focus(cards.map(boxOfCard), at);
+        const shownBoxList = shownCardList.map(boxOfCard);
+        camera.focus(cards.map(boxOfCard), at, undefined, shownBoxList, boxAround(shownBoxList));
         lastFocusStart = at;
       }
     };
@@ -309,10 +312,10 @@
         const gapSeconds = kit.readEventStep(event, fitSeconds);
         // the parts come in the order of the content, whatever order the event names them
         const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        lookAt(ordered.map((id) => findEntry(id).card), start);          // one move for the cards that come together: a move for each ran behind them
         ordered.forEach((id, index) => {
           const entry = findEntry(id);
           const at = start + index * gapSeconds;
-          lookAt([entry.card], at);
           if (entry.line) {
             masterTimeline.to(entry.line, {strokeDashoffset: 0, duration: growSeconds * 0.6, ease: "power2.out"}, at);
           }

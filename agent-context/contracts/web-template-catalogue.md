@@ -596,7 +596,7 @@ Actions:
 - `rename` (targets: none): the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled
 
 ```json
-{"template":"film_reel","header":"Film reel","web_data":{"frames":[{"id":"young","src":"sample:example-young-tall.jpg","year":"1956","caption":"First film role"},{"id":"star","src":"sample:example-later-tall.jpg","year":"1966","caption":"Alfie"}],"marquee":{"top":"Knighted 2000","name":"Sir Michael Caine"}},"animations":[{"animation":1,"events":[{"action":"roll","targets":["young"]},{"action":"caption","targets":["young"]}]},{"animation":2,"events":[{"action":"roll","targets":["star"]},{"action":"caption","targets":["star"]}]},{"animation":3,"events":[{"action":"marquee","targets":[]}]}]}
+{"template":"film_reel","header":"Film reel","web_data":{"frames":[{"id":"young","src":"sample:example-young-tall.jpg","year":"1956","caption":"First film role","keep":{"x":0.3,"y":0.13,"w":0.4,"h":0.37}},{"id":"star","src":"sample:example-later-tall.jpg","year":"1966","caption":"Alfie","keep":{"x":0.3,"y":0.13,"w":0.4,"h":0.37}}],"marquee":{"top":"Knighted 2000","name":"Sir Michael Caine"}},"animations":[{"animation":1,"events":[{"action":"roll","targets":["young"]},{"action":"caption","targets":["young"]}]},{"animation":2,"events":[{"action":"roll","targets":["star"]},{"action":"caption","targets":["star"]}]},{"animation":3,"events":[{"action":"marquee","targets":[]}]}]}
 ```
 
 ## `flowchart`

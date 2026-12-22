@@ -25,7 +25,7 @@
   .hash-box { flex-direction: column; border-color: var(--accent); font-family: "Inter", sans-serif; }
   /* `--text-scale` is the teacher's `text_size` (small 0.85, normal 1, large 1.25) */
   .hash-name { font-size: calc(38px * var(--text-scale, 1)); font-weight: 700; color: var(--accent); }
-  .hash-rule { font-family: "Menlo", monospace; font-size: calc(24px * var(--text-scale, 1)); color: var(--text-muted); margin-top: 8px; }
+  .hash-rule { font-family: "Menlo", monospace; font-size: calc(28px * var(--text-scale, 1)); color: var(--text-muted); margin-top: 8px; }
   /* tall: words a phone reads, 44 px and more */
   .is-tall .hash-name { font-size: calc(48px * var(--text-scale, 1)); }
   .is-tall .hash-rule { font-size: calc(48px * var(--text-scale, 1)); margin-top: 4px; }   /* 44 px was shrunk to 42 by the fit */
@@ -84,7 +84,7 @@
   const TALL_BUCKET_WIDTH_SHARE = 1.8;                      // a bucket's box, in font sizes: it holds one digit
   const WIDE_MAX_ROW_HEIGHT = 150;                          // two buckets do not each take half the frame
   const TALL_MAX_ROW_HEIGHT = 170;
-  const MIN_FONT_SIZE = 24;
+  const MIN_FONT_SIZE = 28;                                 // the smallest words a wide frame shows
   const TALL_MIN_FONT_SIZE = 50;                            // tall: a 40 px key, shrunk a little by the fit, fell under 44
   const MAX_WIDEN = 1.4;                                    // a short table spreads out at most this much
   const HASH_WIDTH = 340;

@@ -7,7 +7,7 @@
 <style>
   .body-label {
     position: absolute;
-    font-size: 26px;                    /* the page sets the size from the scene's `label_size` and `text_size` */
+    font-size: 28px;                  /* the page sets the size from the scene's `label_size` and `text_size` */
     font-weight: 700;
     color: var(--text);
     white-space: nowrap;
@@ -27,7 +27,7 @@
   //                                held?: true (stays put until released)}],
   //        ramps?: [{x, y, length, angle}],            fixed slopes, angle in degrees (positive slopes down to the right)
   //        pendulums?: [{id, pivot: [x, y], body: body id}],
-  //        air_drag?: 0.002, walls?: true, floor?: true, speed?: 1 (slow motion below 1), label_size?: 26, show_strings?: true,
+  //        air_drag?: 0.002, walls?: true, floor?: true, speed?: 1 (slow motion below 1), label_size?: 28, show_strings?: true,
   //        text_size?: "small" | "normal" | "large"}
   // a body also takes friction?: 0.05, fill?: "pale" | "solid" | "outline", outline?: 5, trail?: false; a ramp takes friction?: 0.02,
   // style? (a look's name or #rrggbb) and thickness?: 10; a body's `style` is a look's name or #rrggbb
@@ -55,7 +55,7 @@
   const TRAIL_MIN_GAP_PX = 6;           // none where the body moved less than this,
   const TRAIL_DOT_PX = 5;               // each this large, at 45 percent
   const TRAIL_OPACITY = 0.45;
-  let labelFontSize = 26;
+  let labelFontSize = 28;
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -64,7 +64,7 @@
     const engine = Engine.create();
     engine.gravity.y = data.gravity ?? 1;
     const speed = data.speed ?? 1;                       // 1 is real time; less shows the motion in slow motion
-    labelFontSize = (data.label_size ?? 26) * kit.applyTextScale(data.text_size ?? "normal");
+    labelFontSize = (data.label_size ?? 28) * kit.applyTextScale(data.text_size ?? "normal");
 
     // 1. The world: a floor, walls, ramps, bodies and pendulum strings. `floor` and `walls` false leave them out, so
     // a body falls out of the picture.

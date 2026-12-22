@@ -72,6 +72,21 @@ def test_no_rising_line_of_words_lies_over_another_line_at_any_moment_defect():
     harness.check("no line's box lies over the next line's while the words rise", overlap_list == [], str(overlap_list[:5]))
 
 
+def test_the_words_are_dark_on_the_light_paper_in_a_dark_style_defect():
+    # Defect: the words took the style's own text colour, which is nearly white in a dark style, and the paper under them is always
+    # light: nobody could read the name. Fix: a pale text colour gives way to a dark ink on this paper.
+    script = ("const readChannels = (colour) => colour.match(/[0-9.]+/g).slice(0, 3).map(Number);"
+              "const measureLight = (channels) => { const [r, g, b] = channels.map((value) => { const part = value / 255;"
+              "  return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };"
+              "const paper = measureLight(window.memorialFadeState.paperColour);"
+              "const ink = measureLight(readChannels(getComputedStyle(document.getElementById('words')).color));"
+              "return (Math.max(paper, ink) + 0.05) / (Math.min(paper, ink) + 0.05);")
+    face_photo = dict(DATA, src=str(_write_photo() / "photo.png"))
+    contrast = page_probe.probe([page_probe.make_case("memorial_fade", face_photo, [(1, {"action": "remember", "targets": []})], script,
+                                                      resolution=page_probe.TALL)])[0]
+    harness.check("the words stand out from the paper at least 7 to 1", contrast is not None and contrast >= 7, str(contrast))
+
+
 def test_a_long_name_stays_out_of_the_side_bands_a_phone_cuts_off_defect():
     # Defect: the name was set at one fixed size, so "Christopher Reeve" in capitals ran from x 38 to 1042 of the
     # 1080 px tall frame, and a Short's death scene was refused as standing in the band a phone cuts off. Fix: each line

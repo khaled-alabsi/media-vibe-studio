@@ -32,9 +32,29 @@ from models import video_format
 
 WORKER_DRAWN_TEMPLATES = {"motion", "custom"}                 # laid out by a worker for the frame it is told
 ANIMATION_S = 2.0
+TITLE_ROWS_PX = 90                                            # a one-line title takes this much from the top of the free space
+FULL_REACH_SHARE = 0.8                                        # a drawing that reaches this far across or down the free space cannot grow much more ...
+LEAST_DEPTH_SHARE = 0.55                                      # ... and one that reaches across is no band while it is at least this deep
 CATALOGUE = config.PLAYBOOK_ROOT / "agent-context" / "contracts" / "template-catalogue.md"
 WEB_TEMPLATES = config.PLAYBOOK_ROOT / "renderer_web" / "templates"
 EXAMPLE_PHOTO = config.PLAYBOOK_ROOT / "assets" / "sceneries" / "stormy-sky.jpg"
+
+
+def _measure_reach(screen: Path) -> tuple[float, float]:
+    """Give me how far the drawing under the title reaches across and down the space a phone's player leaves free, each from 0 to 1."""
+
+    video = config.settings.video
+    pixels = np.asarray(Image.open(screen).convert("RGB")).astype(float)
+    top, bottom = video.shorts_safe_top_px + TITLE_ROWS_PX, pixels.shape[0] - video.shorts_safe_bottom_px
+    left, right = video.shorts_safe_side_px, pixels.shape[1] - video.shorts_safe_side_px
+    background = pixels[top:bottom, :tall_check_service.EDGE_COLUMNS].reshape(-1, 3).mean(axis=0)
+    is_content = np.linalg.norm(pixels[top:bottom, left:right] - background, axis=2) > tall_check_service.CONTENT_COLOUR_DISTANCE
+    row_list = np.flatnonzero(is_content.any(axis=1))
+    column_list = np.flatnonzero(is_content.any(axis=0))
+    if row_list.size == 0:
+        return 0.0, 0.0
+
+    return (float((column_list[-1] - column_list[0] + 1) / (right - left)), float((row_list[-1] - row_list[0] + 1) / (bottom - top)))
 
 
 def _read_catalogue_examples() -> dict[str, dict]:
@@ -514,7 +534,12 @@ def test_every_template_fills_the_tall_screen_defect():
     image_search_service.build_credit = lambda picture: "Photo: Example Author, CC BY-SA 4.0"
     try:
         example_dict = {**_read_catalogue_examples(), **_read_web_examples()}
-        for name in sorted(set(config.TEMPLATE_NAMES) - WORKER_DRAWN_TEMPLATES):
+        # only the tools a tall video offers: the Studio and a run leave the others out of it
+        offered_names = set(config.TEMPLATE_NAMES) & set(config.settings.render.tall_templates)
+        # a page that keeps the whole frame paints it from edge to edge (a photo, a map, a film), with its year or its tag at the very top:
+        # it has no band to measure, and `test_new_scenes_draw` draws each of them tall
+        whole_frame_names = {path.stem for path in WEB_TEMPLATES.glob("*.html") if "keepWholeFrame()" in path.read_text(encoding="utf-8")}
+        for name in sorted(offered_names - WORKER_DRAWN_TEMPLATES - whole_frame_names):
             if name not in example_dict:
                 harness.check(f"`{name}` has an example to render", False, "no example in its catalogue or contract")
                 continue
@@ -524,8 +549,13 @@ def test_every_template_fills_the_tall_screen_defect():
                 harness.check(f"`{name}` renders for the tall scene", False, screen)
                 continue
             frame = tall_check_service.measure_frame(Image.open(screen))
-            harness.check(f"`{name}` fills the tall screen", frame.is_filled,
-                          f"its picture fills {frame.largest_share:.0%} of the height; {frame.block_list}; {screen}")
+            # a clock or a triangle is as wide as it is tall: it fills the free space when it reaches across it, though the bottom 420 px a
+            # player covers and the title's rows leave it less than 60% of the whole screen
+            across, down = _measure_reach(screen=screen)
+            is_as_large_as_can_be = down >= FULL_REACH_SHARE or (across >= FULL_REACH_SHARE and down >= LEAST_DEPTH_SHARE)
+            harness.check(f"`{name}` fills the tall screen", frame.is_filled or is_as_large_as_can_be,
+                          f"its picture fills {frame.largest_share:.0%} of the height, {across:.0%} across and {down:.0%} down the free space; "
+                          f"{frame.block_list}; {screen}")
             # Defect: on the whole tall screen a four-line title ended at row 1579 and a chart's unit words at row
             # 1591, under the captions that start at row 1540. Fix: every template keeps its words between the route
             # strip and the captions (a backdrop drawn over the whole screen may lie under both).

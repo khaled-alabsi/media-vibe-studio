@@ -28,7 +28,8 @@
   const FILM_BACKDROP_OVERSIZE = 1.15;   // the blurred copy behind a whole film is drawn this much larger than the frame needs
   const TALL_RATIO = 1.3;                // a frame narrower than 1.3 : 1 is tall
   const TALL_FIT_MAX_ZOOM = 2.0;
-  const TALL_FIT_MIN_ZOOM = 1.05;         // content that nearly fills its area is left as it is
+  const WIDE_FIT_MAX_ZOOM = 1.8;          // a wide frame's small drawing grows this much at most: a byte's eight bits then reach across 0.85 of the frame
+  const TALL_FIT_MIN_ZOOM = 1.05;        // content that nearly fills its area is left as it is
   const TALL_FIT_PADDING = 1.05;
   const TALL_HANG_MAX_PX = 80;            // a tall frame's content starts at most this far under its content area's top
   const BESIDE_CIRCLE_MIN_GAIN = 1.04;  // the fit beside the presenter's circle is used when it shows the drawing this much larger
@@ -83,6 +84,14 @@
     keepsWholeFrame = true;
   }
 
+  // a template whose drawing has a size of its own (a graph, a tree, a row of cells) asks to fill a wide frame too: the fit
+  // enlarges a small one, as it does in every tall frame, up to WIDE_FIT_MAX_ZOOM. A template that takes places in the
+  // frame's own pixels from its data (physics, motion) never asks for it.
+  let growsInWideFrame = false;
+  function growInWideFrame() {
+    growsInWideFrame = true;
+  }
+
   // a template that is a full-screen film asks for its closing fade to go to black: the fade shows what is behind the
   // stage, and for a film that is the look's page (pale in a light look), which flashed between two dark scenes
   let fadesToBlack = false;
@@ -135,6 +144,7 @@
     root.setProperty("--group-stroke", style.GROUP_STROKE);
     root.setProperty("--edge", style.EDGE);
     root.setProperty("--accent", style.ACCENT);
+    root.setProperty("--on-accent", findInkOn(style.ACCENT));      // words on the accent colour: white could not be read on a yellow one
     root.setProperty("--cross-out", style.CROSS_OUT);
     for (const [name, colour] of Object.entries(style.STYLE_STROKES)) {
       root.setProperty(`--stroke-${name}`, colour);
@@ -905,7 +915,8 @@
     // Scale the template's content to fill the tall scene's content area: measured at the scene's end, moved into one
     // wrapper whose transform scales and shifts it; each element keeps its own place inside the wrapper, so the
     // template's tweens and the layout report (which reads screen boxes) stay right. With a presenter, in either
-    // frame, the content goes into the free part beside her that shows it largest; a wide scene is only made smaller.
+    // frame, the content goes into the free part beside her that shows it largest; a wide scene is only made
+    // smaller, unless its template asks to grow (`growInWideFrame`).
     const stage = document.getElementById("stage");
     const header = stage.querySelector(".d2v-header");
     // `seek` runs the seek listeners too: a pie's arcs, drawn by one, were missing from a box measured on the timeline
@@ -926,7 +937,7 @@
     const areaTop = chosen.top;
     const areaWidth = chosen.right - chosen.left;
     const areaHeight = chosen.bottom - chosen.top;
-    const maxZoom = area.isTall ? TALL_FIT_MAX_ZOOM : 1;
+    const maxZoom = area.isTall ? TALL_FIT_MAX_ZOOM : growsInWideFrame ? WIDE_FIT_MAX_ZOOM : 1;
     const zoom = Math.min(areaWidth / contentWidth, areaHeight / contentHeight, maxZoom) / TALL_FIT_PADDING;
     // content already inside the area at about its size is left as it is; content smaller than the area grows into
     // it, and content running over the route strip or the captions (a template's own tall layout made for a shorter
@@ -937,7 +948,9 @@
     const besideCircle = area.isTall && presenterBox && areaList.length > 0 && areaList[0] !== area
                          ? findZoomBesideCircle(box, area, presenterBox, maxZoom, zoom * BESIDE_CIRCLE_MIN_GAIN) : null;
     const isBesideCircleLarger = besideCircle !== null && besideCircle.zoom > zoom * BESIDE_CIRCLE_MIN_GAIN;
-    const isLeftAsIs = !isBesideCircleLarger && isInsideArea && (zoom <= TALL_FIT_MIN_ZOOM || !area.isTall);
+    // (a wide drawing with nobody beside it keeps its own place, also a little past the area, when it has no room to grow)
+    const isWideAlone = !area.isTall && !presenterBox;
+    const isLeftAsIs = !isBesideCircleLarger && (isInsideArea || isWideAlone) && (zoom <= TALL_FIT_MIN_ZOOM || maxZoom === 1);
     // content left at its size still hangs under a tall frame's title: it moves up to start TALL_HANG_MAX_PX under the
     // area's top (with a presenter the template's own place beside her stays)
     const hangMovePx = area.isTall && !presenterBox ? box.top - (areaTop + TALL_HANG_MAX_PX) : 0;
@@ -1012,7 +1025,7 @@
     masterTimeline = gsap.timeline({paused: true});
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
-    if ((frameWidth < frameHeight * TALL_RATIO || timeline.presenterBox) && !keepsWholeFrame) {
+    if ((frameWidth < frameHeight * TALL_RATIO || timeline.presenterBox || growsInWideFrame) && !keepsWholeFrame) {
       fitContentToArea(timeline.duration, timeline.presenterBox);
     }
     // the photos' credits in `timeline.data.credits` are never drawn: they go to the video's description (the owner:
@@ -1088,6 +1101,32 @@
     const found = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
 
     return found || fallback;
+  }
+
+  // The ink that reads on a background: the darker of `inkList`'s colours on a light one, the lighter on a dark one. Colours are any
+  // CSS colour; without `inkList` the choice is black or white, one of which stands out at least 4.5 to 1 from any colour.
+  let inkProbe = null;
+
+  function findInkOn(background, inkList = ["#000000", "#ffffff"]) {
+    inkProbe = inkProbe || Object.assign(document.createElement("canvas"), {width: 1, height: 1}).getContext("2d", {willReadFrequently: true});
+    const context = inkProbe;
+    const measureLight = (colour) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = colour;
+      context.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => {
+        const share = value / 255;
+        return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;      // WCAG 2: relative luminance
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const ground = measureLight(background);
+    const measureContrast = (colour) => {
+      const light = measureLight(colour);
+      return (Math.max(light, ground) + 0.05) / (Math.min(light, ground) + 0.05);
+    };
+
+    return inkList.reduce((best, colour) => (measureContrast(colour) > measureContrast(best) ? colour : best));
   }
 
   // The text size a tool's `text_size` setting names, as one number every font size of the page is multiplied by
@@ -1322,6 +1361,7 @@
     makeRandom,
     createCamera,
     resolveColour,
+    findInkOn,
     applyTextScale,
     readEventSeconds,
     findCoverScale,
@@ -1334,6 +1374,7 @@
     frame() { return {width: frameWidth, height: frameHeight}; },
     contentArea,
     keepWholeFrame,
+    growInWideFrame,
     fadeToBlack,
     findFilmBand,
     listFreeAreas,

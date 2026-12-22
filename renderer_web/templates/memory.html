@@ -16,12 +16,12 @@
     border-radius: 12px;
     background: var(--node-fill);
   }
-  .frame-name { font-size: 26px; font-weight: 700; color: var(--accent); padding: 8px 16px 2px; }
-  .slot { display: flex; justify-content: space-between; font-family: "Menlo", monospace; font-size: 26px;
+  .frame-name { font-size: 29px; font-weight: 700; color: var(--accent); padding: 8px 16px 2px; }
+  .slot { display: flex; justify-content: space-between; font-family: "Menlo", monospace; font-size: 29px;
           color: var(--text); padding: 6px 16px; }
   .slot-value { color: var(--text-muted); }
   .object { display: flex; align-items: center; justify-content: center; font-family: "Menlo", monospace;
-            font-size: 28px; color: var(--text); padding: 0 12px; text-align: center; overflow-wrap: anywhere; }
+            font-size: 30px; color: var(--text); padding: 0 12px; text-align: center; overflow-wrap: anywhere; }
   /* tall: each area (the stack, the heap) stands on a soft panel, so the room kept for frames that are pushed later is
      part of one picture, not an empty hole between the stack's title and its first frame */
   .area-panel { position: absolute; box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--node-stroke) 45%, transparent);
@@ -30,8 +30,8 @@
   .is-tall .frame-name, .is-tall .slot, .is-tall .object { font-size: 34px; }
   /* the teacher's `text_size` (`--text-scale`: small 0.85, large 1.25); a picture with the usual size keeps the plain sizes above */
   .is-scaled .area-title { font-size: calc(34px * var(--text-scale, 1)); }
-  .is-scaled .frame-name, .is-scaled .slot { font-size: calc(26px * var(--text-scale, 1)); }
-  .is-scaled .object { font-size: calc(28px * var(--text-scale, 1)); }
+  .is-scaled .frame-name, .is-scaled .slot { font-size: calc(29px * var(--text-scale, 1)); }
+  .is-scaled .object { font-size: calc(30px * var(--text-scale, 1)); }
   .is-scaled.is-tall .area-title { font-size: calc(38px * var(--text-scale, 1)); }
   .is-scaled.is-tall .frame-name, .is-scaled.is-tall .slot, .is-scaled.is-tall .object { font-size: calc(34px * var(--text-scale, 1)); }
 </style>

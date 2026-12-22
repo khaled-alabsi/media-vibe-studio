@@ -7,7 +7,7 @@
 <style>
   /* every size is multiplied by the scene's text size (`text_size`: Small, Normal, Large), which page_kit.js puts on #stage */
   .axis-label { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); }
-  .tick { position: absolute; font-size: calc(22px * var(--text-scale, 1)); color: var(--text-muted); }
+  .tick { position: absolute; font-size: calc(28px * var(--text-scale, 1)); color: var(--text-muted); }
   .note { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--accent); white-space: nowrap; }
   .is-tall .axis-label, .is-tall .note { font-size: calc(46px * var(--text-scale, 1)); }
   .is-tall .tick { font-size: calc(44px * var(--text-scale, 1)); }
@@ -119,7 +119,7 @@
       const tick = document.createElement("div");
       tick.className = "tick";
       tick.textContent = String(value);
-      tick.style.cssText += `right:${frame.width - PLOT.left + 16}px;top:${y(value) - (isTall ? 27 : 14) * textScale}px;`;
+      tick.style.cssText += `right:${frame.width - PLOT.left + 16}px;top:${y(value) - (isTall ? 27 : 17) * textScale}px;`;
       tickElements.push(tick);
     }
     for (const value of x.ticks(6)) {
@@ -129,7 +129,7 @@
       const tick = document.createElement("div");
       tick.className = "tick";
       tick.textContent = String(value);
-      const tickWidth = (isTall ? 80 : 40) * textScale;
+      const tickWidth = (isTall ? 80 : 60) * textScale;
       tick.style.cssText += `left:${x(value) - tickWidth / 2}px;top:${PLOT.bottom + 12}px;width:${tickWidth}px;` +
         "text-align:center;";
       tickElements.push(tick);

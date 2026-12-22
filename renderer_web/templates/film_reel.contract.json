@@ -189,13 +189,15 @@
           "id": "young",
           "src": "sample:example-young-tall.jpg",
           "year": "1956",
-          "caption": "First film role"
+          "caption": "First film role",
+          "keep": {"x": 0.3, "y": 0.13, "w": 0.4, "h": 0.37}
         },
         {
           "id": "star",
           "src": "sample:example-later-tall.jpg",
           "year": "1966",
-          "caption": "Alfie"
+          "caption": "Alfie",
+          "keep": {"x": 0.3, "y": 0.13, "w": 0.4, "h": 0.37}
         }
       ],
       "marquee": {

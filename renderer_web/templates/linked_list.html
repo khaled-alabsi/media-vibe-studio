@@ -129,6 +129,7 @@
   const WRAP_ROOM_PX = 40;                   // a circular list's way back runs this far outside the nodes
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const data = timeline.data;
     const frame = kit.frame();
     const isTallFrame = frame.width / frame.height < TALL_RATIO;

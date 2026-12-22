@@ -356,7 +356,7 @@
       // the figure is sized to the hole: 56 px in a wide frame's 181 px hole, smaller in a smaller pie
       const centreSize = isTall ? Math.max(TALL_MIN_CENTRE_PX + 12, Math.min(72, Math.round(innerRadius * 0.31)))
                                 : Math.min(56, Math.round(innerRadius * 0.31));
-      const captionSize = isTall ? TALL_MIN_CENTRE_PX : Math.max(24, Math.round(centreSize * 26 / 56));
+      const captionSize = isTall ? TALL_MIN_CENTRE_PX : Math.max(28, Math.round(centreSize / 2));
       const centreText = document.createElement("div");
       centreText.className = "centre-text";
       centreText.innerHTML = `<span></span><small></small>`;

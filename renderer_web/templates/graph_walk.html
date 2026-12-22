@@ -16,7 +16,7 @@
   .graph-edge-label { font-weight: 600; color: var(--text-muted); background: var(--background); padding: 0 6px; }
   /* every size is multiplied by the scene's text size (`text_size`), which page_kit.js puts on #stage; the graph's own words follow it in graph_kit.js */
   .frontier-title { position: absolute; font-size: calc(34px * var(--text-scale, 1)); font-weight: 700; color: var(--text); }
-  .frontier-hint { position: absolute; font-size: calc(24px * var(--text-scale, 1)); color: var(--text-muted); }
+  .frontier-hint { position: absolute; font-size: calc(28px * var(--text-scale, 1)); color: var(--text-muted); }
   .frontier-item {
     position: absolute;
     left: 0;
@@ -88,6 +88,7 @@
   }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    kit.growInWideFrame();
     const data = timeline.data;
     const frontierName = data.frontier || "queue";
     const frame = kit.frame();

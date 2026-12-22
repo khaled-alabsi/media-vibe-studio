@@ -29,6 +29,20 @@ def _show_all(data: dict) -> list[tuple[int, dict]]:
     return [(1, {"action": "show", "targets": targets})]
 
 
+def test_the_start_box_stays_first_when_an_arrow_closes_another_loop_defect():
+    # Defect: an arrow drawn from "Create session" to "Show error" in the tool's own example made a second loop, and the layout then put
+    # the start box at the bottom of the chart. Fix: a box of the shape "start" always stands in the first row.
+    data = {"direction": "down",
+            "nodes": [{"id": "submit", "label": "Submit", "shape": "start"}, {"id": "check", "label": "Correct?", "shape": "decision"},
+                      {"id": "session", "label": "Session"}, {"id": "error", "label": "Error"}],
+            "edges": [{"from": "submit", "to": "check"}, {"from": "check", "to": "session"}, {"from": "check", "to": "error"},
+                      {"from": "error", "to": "submit"}, {"from": "session", "to": "error"}]}
+    boxes = probe([make_case("flowchart", data, _show_all(data), BOXES_SCRIPT)])[0]
+    tops = {box["text"]: round(box["y"]) for box in boxes or []}
+    harness.check("the start box stands above every other box", len(tops) == 4 and all(tops["Submit"] < top for text, top in tops.items() if text != "Submit"),
+                  str(tops))
+
+
 def _spread(boxes: list[dict]) -> tuple[float, float]:
     """The width and the height of the area the boxes' centres cover."""
 

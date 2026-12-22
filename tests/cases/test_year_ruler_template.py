@@ -94,6 +94,23 @@ def test_the_year_ruler_contract_and_example_hold_together():
     harness.check("the page has a branch for each action of the contract", all(f'"{action}"' in page_text for action in contract.actions), str(contract.actions))
 
 
+def test_the_year_is_whole_and_readable_in_a_wide_frame_and_a_dark_style_defect():
+    # Defect: the band was a tenth of the frame's height, 113 px in a wide one, so the frame's edge cut the year's upper half off; and in a
+    # dark style the year was dark on a dark photo, since the page took the style's text colour for the dark one. Fix: a wide band is
+    # tall enough for the year, and the ink is chosen by how it stands out from the band.
+    script = ("const year = document.getElementById('year'); const band = document.getElementById('band'); const box = year.getBoundingClientRect();"
+              "const light = (colour) => { const [r, g, b] = colour.match(/[0-9.]+/g).slice(0, 3).map((value) => { const part = value / 255;"
+              "  return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };"
+              "const pair = [light(getComputedStyle(year).color), light(getComputedStyle(band).backgroundColor)];"
+              "return {top: box.top, bottom: box.bottom, contrast: (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05)};")
+    data = {"frames": [{"id": "late", "src": str(_write_photos() / "late.png"), "year": 1972}, {"id": "dark", "src": str(_write_photos() / "tall.png"), "year": 1985}]}
+    event_list = [(1, {"action": "show", "targets": ["late"]}), (2, {"action": "show", "targets": ["dark"]})]
+    for name, resolution in (("wide", page_probe.WIDE), ("tall", page_probe.TALL)):
+        found = page_probe.probe([page_probe.make_case("year_ruler", data, event_list, script, resolution=resolution)])[0]
+        harness.check(f"{name}: the whole year stands inside the frame", found is not None and found["top"] >= 0, str(found))
+        harness.check(f"{name}: the year stands out from its band at least 4.5 to 1", found is not None and found["contrast"] >= 4.5, str(found))
+
+
 def test_a_focus_moves_the_camera_in_on_the_part_of_a_photo_the_voice_stays_on_defect():
     # Defect: a life scene held one photo 10 to 12 seconds with nothing changing but a 5% push-in (constitution rule 18), since the
     # year ruler had no move of its own. Fix: a frame names a `focus` box, and a `focus` event moves the camera in on it at its word.
