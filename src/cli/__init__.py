@@ -33,6 +33,7 @@ from cli import picture_check_command
 from cli import render_scene_command
 from cli import recording_import_command
 from cli import request_command
+from cli import research_check_command
 from cli import reset_command
 from cli import run_command
 from cli import serve_models_command
@@ -62,6 +63,7 @@ HANDLERS = {
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
     "draw": draw_command.cmd_draw,            # a video's list of drawings, each from a real photo of its person, timed
     "check-story": story_check_command.cmd_check_story,  # where a viewer of a video's words loses the thread
+    "check-research": research_check_command.cmd_check_research,  # what a finished research misses: a source, a file, a description
     "check-pictures": picture_check_command.cmd_check_pictures,  # which pictures of a built scene do not belong to their sentences
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
@@ -252,6 +254,11 @@ def build_parser() -> argparse.ArgumentParser:
                                              "which sentences nothing leads to, a flat welcome, no one to follow, a "
                                              "scene of numbers; exit 1 when a fault is major")
     story_check_command.add_story_check_arguments(check_story)
+    check_research = subparsers.add_parser("check-research", parents=[COMMON],
+                                           help="say what a finished research is missing: an event with no full source "
+                                                "address or no media, a file with no row in the index, no description "
+                                                "or no transcript; exit 1 when something is")
+    research_check_command.add_research_check_arguments(check_research)
     check_pictures = subparsers.add_parser("check-pictures", parents=[COMMON],
                                            help="check one scene of a built video: a model that reads pictures says "
                                                 "what is on screen as each sentence ends, a second model judges "

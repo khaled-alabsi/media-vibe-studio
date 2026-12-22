@@ -577,9 +577,15 @@ you found: the scene, the old words, what was wrong, the new words.
 - Search everything about the person that is on the internet: their whole story, from birth to now. Facts come from
   known sources only: the person's Wikipedia and Britannica pages, their own site, large newspapers, their own
   interviews and books.
-- Sort every event in time order into one research note: one event per line with its id (E1, E2 and so on), its year and
-  place, then its facts, each with its source link. The later steps name an event by this id. What is only reported is said to be reported. Never an invented fact, quote, date or
-  number about a real person.
+- Sort every event in time order into one research note, `research-note.md`, one section for each event. Its heading holds its
+  id, its year and its place (`## E1: 1951, Leeds: a birth above a shop`), and the later steps name the event by this id.
+  Under it stand its facts, one per line, and each line ends with the full address of the page the fact stands on, from
+  `https://` on. Never "same page", a site's name alone or a number: a reader who opens one section finds its sources
+  there. What is only reported is said to be reported. Never an invented fact, quote, date or number about a real person.
+- Close each event's section with a line `**Media**` and under it every photo, film and sound that shows the event, each as a
+  link to its file in `media/` (a photo as a picture, `![name](media/name.jpg)`), with one sentence on what it shows, a link to
+  its description and the address it was found at. An item that is not free stands there as a link, marked so. When nothing
+  shows the event, the section says so.
 - Search for the person's stories as much as for the facts of their career: personal aspects, personal scandals,
   personal motivation, personal stuff. Each goes into the research note as an event, with its source. **Why:** the
   owner: "I want to focus on more stories ... This is what is interesting for the people more than uninteresting
@@ -616,6 +622,28 @@ you found: the scene, the old words, what was wrong, the new words.
   item into the media list under its event, with its link, its source and its licence as the source states it.
 - Collect first, judge later: an item whose licence is unclear or forbids reuse is still listed, marked so; the next
   step decides what is usable.
+- Download every item whose page states a licence that allows reuse into `media/`, beside the research note, named by its year, in
+  small letters, digits, hyphens and dots.
+- Write `media/index.md` while you download: one row for each file with its name, what it shows, its events, the address of the
+  page it was found on, its author, its licence with the licence's address, the day you downloaded it, and a link to its
+  description.
+- Describe every file in a text beside it, named as the file with `.md` added (`1987-premiere.jpg.md`), for a model that
+  cannot see or hear: it must know the file from your words as if it had seen it.
+  - A photo: open it and look. Say who and what is in it and where each stands, each person's age as they look, hair, clothes
+    with their colours, hands, eyes and expression, the place, the light, the main colours, every word that can be read, from how
+    near it is taken, what its edges cut off, its size in pixels and how sharp it is. Name a person only when the page or the
+    research says who it is.
+  - A film: the same from frames cut every few seconds, what happens from its beginning to its end, and what is said.
+  - A sound, and the words of a film: a transcript by a speech model such as Whisper, one line per sentence with the time it
+    starts and ends (`- [01:01 to 01:15] I left.`), and above it a description, taken from the page the file was found on or
+    from a summary of the transcript.
+  - The owner: "some model cannot see, they don't have vision ... the text should be as if the model can see very good
+    described", and "audio and video should be described depending on the description on the internet where this resource
+    is found or the transcript should be summarized and also it should be referenced like any other media or images in the
+    research note."
+- Before the step ends, run `mvs check-research <the folder of the research note>`. It names each event with no full source address
+  or no media part, each link to a file that is not there, and each file with no row, no description or no transcript. Mend
+  them until it finds none.
 
 ## Research enhancement
 
@@ -639,6 +667,8 @@ you found: the scene, the old words, what was wrong, the new words.
   he stood in) or one of his role drawings, never a second photo of the same shoot and never a stand-in of a type of
   place. **Why:** an actor Short had three free shoots and ten frames to fill: the build refused the same shoot at its
   third use, then at its fifth, and each refusal cost a whole rebuild.
+- Every file this step adds gets its row in `media/index.md`, its description and its place under its event in the research note,
+  as "Timeline research" says, and `mvs check-research` runs again at the end.
 - For every usable item write one line on what it really shows: who is in it, the year it was taken, what happens in
   it, and what it stands in for when it is a stand-in (a street of the same area). The scene plan names pictures
   only by this line. **Why:** words and pictures cannot be compared when only a file name is known.
