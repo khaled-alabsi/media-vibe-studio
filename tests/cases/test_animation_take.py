@@ -218,8 +218,9 @@ def test_a_plain_line_is_spoken_with_no_exclamation_mark_defect():
         finally:
             shutil.rmtree(folder, ignore_errors=True)
     input_list = [body.get("input") for body in server.body_list]
-    harness.check("a plain line has full stops, and its question stays one", input_list[0] == "Damn it. It's not fair. Why?", str(input_list))
-    harness.check("a happy line keeps its marks", input_list[1] == "Damn it! It's not fair! Why?!", str(input_list))
+    harness.check("a plain line has full stops, and its question stays one", input_list[:3] == ["Damn it.", "It's not fair.", "Why?"],
+                  str(input_list))
+    harness.check("a happy line keeps its marks", input_list[3:] == ["Damn it!", "It's not fair!", "Why?!"], str(input_list))
 
 
 def _make_project(animation_list: list[dict]) -> dict:
