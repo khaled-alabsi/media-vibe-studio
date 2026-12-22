@@ -190,6 +190,8 @@
       },
       "spots": {
         "title": "The things to mark",
+        "comes_with": "underline",
+        "distinct": {"keys": ["x", "y"], "step": [0.2, 0.2], "sizes": ["w", "h"]},
         "type": "array",
         "minItems": 0,
         "maxItems": 8,

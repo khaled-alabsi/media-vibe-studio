@@ -3,7 +3,8 @@
 // page offers it in. With a `changeList` ([{tool, set, remove, group}]) it prints one for each change instead: the tool's example with every
 // action it has, its content then changed as the form changes it (`set` boxes, `remove` parts, `group` the boxes of its other way). With
 // `isAdding` it prints, for each list of each tool's example, the scene after one Add in the form and after one Add in the bar over the
-// picture, in the first frame the tool is made for: {tool, resolution, name, field: the new item's path, scene}.
+// picture, in the first frame the tool is made for: {tool, resolution, name, field: the new item's path, isUnseen, scene}; `isUnseen` is true
+// where the contract says that no action brings a new item in (a drawing's part, which the person first names).
 import {addBeside, readFieldSchema, readFieldValue, writeFieldValue} from "../../studio/web/src/field_pick.js";
 import {isMadeForFrame} from "../../studio/web/src/frame_shape.js";
 import {carryKeyGroup} from "../../studio/web/src/kind_change.js";
@@ -73,7 +74,7 @@ function addToList(entry, scene, path, isBar) {
 function listAddedScenes(entry, resolution) {
   const scene = buildSceneFromTemplate({...entry, example: {...entry.example, starts_with: undefined}}, "scene-1", "New scene", resolution);
   return listOpenLists(entry, scene.data).flatMap((path) => [false, true].map((isBar) => (
-    {name: `${path} by ${isBar ? "the bar" : "the form"}`, field: `${path}.${readFieldValue(scene.data, path)?.length ?? 1}`, scene: addToList(entry, scene, path, isBar)})))
+    {name: `${path} by ${isBar ? "the bar" : "the form"}`, isUnseen: readFieldSchema(entry.dataSchema, path).comes_with === "", field: `${path}.${readFieldValue(scene.data, path)?.length ?? 1}`, scene: addToList(entry, scene, path, isBar)})))
     .filter((made) => made.scene !== null);
 }
 

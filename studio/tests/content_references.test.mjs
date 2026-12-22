@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {addBeside} from "../web/src/field_pick.js";
 import * as model from "../web/src/project_model.js";
 
 const TEMPLATES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
@@ -221,6 +222,44 @@ test("a new part of a drawing joins no movement before the person names it defec
   const scene = sceneOf(drawing, drawing.example.data, drawing.example.events);
   const changed = model.changeSceneContent(drawing, scene, {...drawing.example.data, parts: [...drawing.example.data.parts, {id: "new", name: "New"}]});
   assert.deepEqual(changed.animations, scene.animations);
+});
+
+test("a new zone of a dial takes the second half of the zone it stands behind defect", () => {
+  // Defect: a new zone ended where the zone before it ends, so it had no width and Add showed nothing.
+  // Fix: `splits_beside` in the contract names the end and the scale's start; the zone before a new one ends half way.
+  const gauge = readEntry("gauge");
+  const scene = sceneOf(gauge, gauge.example.data, gauge.example.events);
+  const [green, orange, red] = gauge.example.data.zones;
+  const endsAfter = (zones) => model.changeSceneContent(gauge, scene, {...gauge.example.data, zones}).data.zones.map((zone) => zone.to);
+  assert.deepEqual(endsAfter([green, orange, red, {...red}]), [60, 85, 92.5, 100], "behind the last one");
+  assert.deepEqual(endsAfter([green, {...green}, orange, red]), [30, 60, 85, 100], "behind the first one, which starts at the lowest value");
+  assert.deepEqual(endsAfter([green, orange, {...red, to: 85}]), [60, 85, 85], "an end the person types is left as it is");
+  const added = model.changeSceneContent(gauge, scene, {...gauge.example.data, zones: [green, orange, red, {...red}]}).data.zones;
+  assert.deepEqual(added.map((zone) => zone.style), ["success", "warning", "danger", "primary"], "the new one is seen beside its neighbour: a colour no other zone has");
+});
+
+test("a new thing to mark on a photo gets a place of its own and a brush line of its own defect", () => {
+  // Defect: the new thing lay on the box of the one beside it and no animation marked it, so Add showed nothing.
+  // Fix: `distinct` finds it a free place inside the photo, and `comes_with` gives it an animation that underlines it.
+  const brush = readEntry("brush_photo");
+  const scene = sceneOf(brush, brush.example.data, brush.example.events);
+  const {data} = addBeside(brush.example.data, "spots.1", "id", brush.dataSchema);
+  const [beside, added] = [data.spots[1], data.spots[2]];
+  assert.ok(added.x !== beside.x || added.y !== beside.y, "a place of its own");
+  assert.ok(added.x + added.w <= 1 && added.y + added.h <= 1, "inside the photo");
+  const changed = model.changeSceneContent(brush, scene, data);
+  assert.equal(changed.animations.length, scene.animations.length + 1);
+  assert.deepEqual(changed.animations.flatMap((animation) => animation.events).filter((event) => event.targets?.[0] === added.id).map((event) => event.action), ["underline"]);
+});
+
+test("a new effect that shows no words gets no words to type defect", () => {
+  // Defect: Add beside a glitch wipe gave the new wipe the words "New", which no box of the form shows and the picture never draws.
+  // Fix: a new thing takes words only in a box its kind shows.
+  const effects = readEntry("pixel_fx");
+  const place = effects.example.data.effects.findIndex((effect) => effect.effect === "glitch_wipe");
+  const added = addBeside(effects.example.data, `effects.${place}`, "text", effects.dataSchema);
+  assert.equal(added.textKey, null);
+  assert.equal(added.data.effects[place + 1].text, undefined);
 });
 
 test("the first photo of several is the scene's own photo, and the last one left goes back to it defect", () => {

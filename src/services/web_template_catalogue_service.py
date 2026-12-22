@@ -146,7 +146,7 @@ def _is_word_of_the_studios_form(
     (`held_by`), why the order of a list's items is not seen on the picture (`order_unseen`), the box
     beside a number that takes words typed in the number's place (`words_into`), the actions that bring a new item of a list in, in an
     animation of its own (`comes_with`; empty when none does), whether a new item starts as a copy of the one beside it (`starts_like_last`), the number a list's
-    items must fit in, raised when they do not (`makes_room`), the boxes a list stands in place of (`takes_over`), the kind of the
+    items must fit in, raised when they do not (`makes_room`), the end of an item that a new one behind it takes half of (`splits_beside`), the boxes a list stands in place of (`takes_over`), the kind of the
     owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures; `takes_pictures` beside it: both), the choice the chosen file sets (`sets_kind`) or the look's named
     colours a colour box offers, by the words each is shown with (`colour`)? A field that is named like one
     has a schema (a dict) for its value, so it is told apart by the value's kind. The words each choice is shown by
@@ -180,6 +180,8 @@ def _is_word_of_the_studios_form(
     if key == "distinct":
         return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes"} and isinstance(child["keys"], list)
                 and ("unset" in child or "step" in child))
+    if key == "splits_beside":              # items that run one after another: a new one takes half of the one before it
+        return isinstance(child, dict) and set(child) == {"end", "from"} and all(isinstance(name, str) for name in child.values())
     if key == "kind_choices":
         return isinstance(child, dict) and isinstance(child.get("kinds"), list) and set(child) <= {"unset", "kinds"}
     if key == "names_from":

@@ -3,7 +3,7 @@
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {finishNewItem} from "./new_item.js";
-import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
+import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 import {isNamedLink, makeLink} from "./links.js";
 
@@ -243,7 +243,8 @@ export function addBeside(data, path, textKey, schema) {
   const itemProps = schema ? readFieldSchema(schema, path).properties : undefined;
   let key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && !(ownKey in list[place]) && shownKey in list[place]
     ? shownKey : textKey;
-  if (isRecord(itemProps) && isRecord(list[place]) && !(String(key).split(".")[0] in itemProps)) {      // the item has no box for words (a map's route): the new one takes none
+  const wordField = isRecord(itemProps) ? itemProps[String(key).split(".")[0]] : undefined;
+  if (isRecord(itemProps) && isRecord(list[place]) && (wordField === undefined || !isShownForRecord(wordField, {properties: itemProps}, list[place]))) {      // the item has no box for words (a map's route), or its kind shows none (a glitch wipe): the new one takes none
     key = null;
   }
   // the parts the item's schema needs, and those its kind's rule needs besides (a card of the x-ray needs its size in gb)

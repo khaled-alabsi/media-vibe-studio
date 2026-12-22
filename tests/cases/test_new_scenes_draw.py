@@ -17,6 +17,7 @@ import scene_preview_service  # noqa: E402  the Studio's own maker of a scene's 
 import template_catalogue_service  # noqa: E402  the tools as the Studio lists them
 
 STYLE_NAME = "dark"
+SEEN_STEP_SECONDS = 0.25                                       # a new thing not seen at an animation's end is looked for this often: a wipe is on for about 2 seconds
 FRAME_NAMES = {page_probe.WIDE: "wide", page_probe.TALL: "tall"}
 
 # At the end of each animation: how many things a person sees. A thing is a text, a picture, a line or a filled box that is on the frame
@@ -61,14 +62,15 @@ KIND_CHANGES = [
 ]
 
 
-# Is the thing at the path FIELD (or a part of it) seen at the end of an animation? 1 yes, 0 no, -1 when the page marks no thing of that list.
+# Is the thing at the path FIELD (or a part of it) seen at one of the MOMENTS of the scene? 1 yes, 0 no, -1 when the page marks no thing of that
+# list. The moments are the ends of the animations first, then steps inside them: a wipe is over, and a sketch has run past, at the end.
 SEEN_FIELD_SCRIPT = SEEN_SCRIPT.replace("  return countList;\n", """
   const field = FIELD;
   const listPath = field.slice(0, field.lastIndexOf("."));
   const marksOf = (path) => [...document.querySelectorAll("#stage [data-field]")]
     .filter((element) => element.getAttribute("data-field") === path || element.getAttribute("data-field").startsWith(`${path}.`));
   if (marksOf(listPath).length === 0) { return {countList, seen: -1}; }
-  for (const second of secondList) {
+  for (const second of MOMENTS) {
     await window.D2V.seek(second);
     if (marksOf(field).some((element) => isSeen(element) || [...element.querySelectorAll("*")].some(isSeen))) { return {countList, seen: 1}; }
   }
@@ -109,7 +111,9 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
         timeline, _ = scene_preview_service.compile_scene_timeline(scene=item["scene"], timing=timing, resolution=resolution,
                                                                    style_name=STYLE_NAME, fps=15)
         second_list = [round(animation["end"] - 0.05, 3) for animation in timing["animations"]]
-        script = (SEEN_FIELD_SCRIPT.replace("FIELD", json.dumps(item["field"])) if "field" in item else SEEN_SCRIPT).replace("SECONDS", json.dumps(second_list))
+        step_list = [round(step * SEEN_STEP_SECONDS, 3) for step in range(1, int(second_list[-1] / SEEN_STEP_SECONDS) + 1)]
+        script = (SEEN_FIELD_SCRIPT.replace("FIELD", json.dumps(item["field"])).replace("MOMENTS", json.dumps(second_list + step_list))
+                  if "field" in item and not item["isUnseen"] else SEEN_SCRIPT).replace("SECONDS", json.dumps(second_list))
         case_list.append({"templatesDir": str(page_probe.PAGES), "timeline": timeline, "style": preview["style"], "seek": 0,
                           "expression": f"async () => {{{script}}}"})
         name_list.append(name)
@@ -120,7 +124,7 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
         empty_list = [number for number, count in enumerate(count_list, start=1) if count == 0]
         harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen at the end of animation {empty_list}")
         if isinstance(value, dict):
-            harness.check(f"{name}: the new thing is seen", value["seen"] != 0, "it is on the picture at the end of no animation")
+            harness.check(f"{name}: the new thing is seen", value["seen"] != 0, "it is on the picture at no moment of the scene")
 
 
 def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
