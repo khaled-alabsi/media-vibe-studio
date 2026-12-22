@@ -17,7 +17,7 @@ READ_SCRIPT = """
   return {halves: Math.round(halves[1].right - halves[0].left),
           bar: Math.round(Math.max(...boxes(".dr-bar").map((box) => box.width))),
           covered: things.filter((a, at) => things.slice(at + 1).some((b) => lies(a, b))).length,
-          outside: [...things, ...boxes(".dr-name")].filter((box) => box.left < 0 || box.right > 1080).length};
+          outside: [...things, ...boxes(".dr-name")].filter((box) => box.left < 118 || box.right > 962).length};      // a phone's player cuts 120 px at each side
 """
 
 
@@ -38,7 +38,7 @@ def test_two_rows_use_the_height_of_a_tall_video_defect():
 def test_two_rows_use_the_height_of_a_wide_video_defect():
     # Defect: a wide duel of two rows stood in the upper third, over an empty rest of the screen.
     # Fix: few rows get more room each, thicker bars and larger words.
-    script = READ_SCRIPT.replace("return {", "return {lowest: Math.round(Math.max(...boxes('.dr-bar').map((box) => box.bottom))), ").replace("1080", "1920")
+    script = READ_SCRIPT.replace("return {", "return {lowest: Math.round(Math.max(...boxes('.dr-bar').map((box) => box.bottom))), ").replace("< 118", "< 0").replace("> 962", "> 1920")
     found = probe([make_case("duel_rows", DATA, SHOWN, script, time=8.5)])[0]
     if found is None:
         return

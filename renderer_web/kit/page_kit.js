@@ -983,6 +983,8 @@
                 + `${isBesideCircleLarger ? ` beside her circle (the part above her gave ${zoom})` : ""}`);
   }
 
+  const WORD_WEIGHTS = [400, 600, 700];     // the weights of Inter in page_kit.css
+
   async function loadScene(timeline, style) {
     document.documentElement.lang = timeline.language || "en";
     if (timeline.resolution) {
@@ -1014,6 +1016,8 @@
         timeline.data.arcade = true;     // a tool with an arcade skin (square corners, black edges, hard shadows) draws it in this look, unless its scene says `arcade: false`
       }
     }
+    // a font loads once its words are on the page, and a tool measures its words while it draws: without this it measured another font's letters
+    await Promise.all(WORD_WEIGHTS.map((weight) => document.fonts.load(`${weight} 48px "Inter"`, `Aa0${JSON.stringify(timeline.data || {})}`)));
     await document.fonts.ready;
     const header = buildHeader(timeline.title, timeline.titleLine || "");
     if (timeline.titleLine) {      // the content starts under the line, never against it

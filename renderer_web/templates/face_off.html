@@ -108,9 +108,8 @@
     }
   }
 
-  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
-    await Promise.all([600, 700].map((weight) => document.fonts.load(`${weight} 48px "Inter"`, JSON.stringify(data))));     // the tall layout measures the words
     const css = getComputedStyle(document.documentElement);
     kit.applyTextScale(data.text_size ?? "normal");
     const stage = document.getElementById("stage");

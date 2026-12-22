@@ -34,6 +34,7 @@
   //        left_state?, right_state?}], text_size?}
   // events: show  the halves slide in   reveal  targets: row ids; the bars grow or the tiles pop   highlight  targets: row ids
   const DEFAULTS = ["#2563eb", "#ea580c"];
+  const SAFE_SIDE_PX = 124;     // a phone's player cuts up to 120 px off each side of a tall video: words stay inside
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     kit.applyTextScale(data.text_size ?? "normal");
@@ -73,7 +74,8 @@
       names.forEach((name) => {
         name.style.top = `${area.top + 24}px`;
         let size = parseFloat(getComputedStyle(name).fontSize);
-        while (size > 30 && name.offsetWidth > W / 2 - 100) {
+        name.style[name === names[0] ? "left" : "right"] = `${SAFE_SIDE_PX}px`;
+        while (size > 30 && name.offsetWidth > W / 2 - SAFE_SIDE_PX - 16) {
           size -= 2;
           name.style.fontSize = `${size}px`;
         }
@@ -159,7 +161,11 @@
       });
       // every row's bars have the room the longest name leaves, so a long name never makes its own row's bars shorter
       // stacked, the bars start at the middle line, under the name, and leave room for the number at the side
-      const room = isStacked ? W / 2 - 238 : W / 2 - (Math.max(...labels.map((label) => label.offsetWidth)) / 2 + 14) - 250;
+      const wordSize = isStacked ? Math.min(40, pitch * 0.4) : Math.min(40 + spare * 0.06, pitch * 0.55);
+      const measureWords = (text) => { const probe = make("dr-text", "div", text); probe.style.fontSize = `${wordSize}px`; const width = probe.offsetWidth; probe.remove(); return width; };
+      const widestWords = isStacked ? Math.max(0, ...data.rows.flatMap((row) => ["left", "right"].filter((side) => row[`${side}_value`] !== undefined)
+        .map((side) => measureWords(row[`${side}_text`] || String(row[`${side}_value`]))))) : 0;
+      const room = isStacked ? W / 2 - 8 - 14 - widestWords - SAFE_SIDE_PX : W / 2 - (Math.max(...labels.map((label) => label.offsetWidth)) / 2 + 14) - 250;
       return data.rows.map((row, index) => {
       const y = top + pitch * index + (isStacked ? pitch * 0.49 + nameToBar / 2 : pitch * 0.5);
       const label = labels[index];
@@ -175,7 +181,7 @@
           bar.style.height = `${barH}px`; bar.style.top = `${y - barH / 2}px`;
           bar.style.transformOrigin = sign < 0 ? "right center" : "left center";
           const words = make("dr-text", "div", text || String(value));
-          words.style.top = `${y}px`; words.style.fontSize = `${isStacked ? Math.min(40, pitch * 0.4) : Math.min(40 + spare * 0.06, pitch * 0.55)}px`;
+          words.style.top = `${y}px`; words.style.fontSize = `${wordSize}px`;
           if (isStacked) { words.style.lineHeight = "1.15"; }
           const pull = {index, side, value, text, bar, words, sign, room, biggest: biggestOf(row), draw: (length) => {
             bar.style.width = `${length}px`;
