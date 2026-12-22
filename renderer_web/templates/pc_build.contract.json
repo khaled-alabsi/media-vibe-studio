@@ -11,7 +11,7 @@
   ],
   "properties": {
    "model": {
-    "title": "The model's cartridge",
+    "title": "The model's cartridge", "shown_text": "title",
     "type": "object",
     "additionalProperties": false,
     "required": [

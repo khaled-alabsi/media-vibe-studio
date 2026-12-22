@@ -16,6 +16,7 @@
                                                   "hint": "Left empty: the second colour, orange and green in turn",
                                                   "description": "the circle's colour (its line, its fill and its name); give each circle the colour its group has elsewhere in the lesson"}}}},
       "items": {"title": "Things in the circles", "type": "array", "maxItems": 10, "shown_text": "text", "picked_choice": "style",
+                "pull_hint": "Pull it into the part of the circles it belongs to.",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "in"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "text": {"title": "Name of the thing", "type": "string", "minLength": 1, "maxLength": 18},
                                          "in": {"title": "Circles it belongs to", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,

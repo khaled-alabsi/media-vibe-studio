@@ -116,7 +116,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {whole: {id, title, icon?, note?}, parts: [{id, title, icon?, note?, points?: [text]}], arcade?}
+  // data: {whole: {id, title, icon?, note?}, parts: [{id, title, icon?, note?, style?, points?: [text]}], arcade?}; a part with no `style` has the colour of its place
   // events: show      targets: the whole's id and part ids; the whole pops in, each part's line grows down from it, then its
   //                   card pops in; seconds?: how long one part takes (0.8), step?: the gap between two parts (0.8)
   //         highlight targets: part ids ringed as the current ones; the ones ringed before go back; seconds? (0.4)
@@ -174,10 +174,11 @@
       }
       const list = card.querySelector(".bd-points");
       if (list) {
-        for (const text of item.points || []) {
+        for (const [place, text] of (item.points || []).entries()) {
           const point = document.createElement("li");
           point.className = "bd-point";
           point.textContent = text;
+          kit.markField(point, `${field}.points.${place}`, `${field}.points.${place}`);
           list.appendChild(point);
         }
       }

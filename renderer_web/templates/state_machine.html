@@ -50,6 +50,7 @@
                        direction: timeline.data.direction || "right",
                        // the form offers "Left to right", so a tall frame draws it that way when the machine is readable so
                        holdDirection: true,
+                       firstNodeId: timeline.data.states.find((state) => state.kind === "start")?.id,
                        nodes: timeline.data.states.map((state) => ({...state, shape: state.shape || "start", kind: state.kind || "none"})),
                        edges: timeline.data.transitions.map((transition) => ({from: transition.from,
                                                                               to: transition.to,
@@ -78,7 +79,7 @@
     timeline.data.transitions.forEach((transition, index) => {
       const part = graph.edgeParts.get(`${transition.from}->${transition.to}`);
       if (part && !part.group.hasAttribute("data-field")) {       // two moves between the same states share one arrow: the first owns it
-        kit.markField(part.group, `transitions.${index}`);
+        kit.markField(part.group, `transitions.${index}`, `transitions.${index}.event`);
         kit.markField(part.labelElement, `transitions.${index}`, `transitions.${index}.event`);
       }
     });

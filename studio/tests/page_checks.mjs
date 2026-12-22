@@ -5,6 +5,16 @@ import "./no_local_settings.mjs";
 
 const PURPLE_RANGE = [250, 335];        // indigo, violet, purple and the pink next to it, in degrees of hue
 
+// Give the thing at the path ("nodes.1") another name in the content's JSON: the form asks for no name of a thing that has words of its own.
+export async function renameInJson(details, path, name) {
+  await details.getByRole("button", {name: "Edit as JSON"}).click();
+  const box = details.getByLabel("Content as JSON", {exact: true});
+  const data = JSON.parse(await box.inputValue());
+  path.split(".").reduce((part, key) => part[key], data).id = name;
+  await box.fill(JSON.stringify(data));
+  await details.getByRole("button", {name: "Show as form"}).click();
+}
+
 // Nothing runs past the right edge of the screen, and the page needs no sideways scroll. A part inside a box that
 // scrolls by itself (the component bar) or clips what it holds (the live view's frame) may be wider than the screen.
 export async function expectNoSidewaysOverflow(page, where) {

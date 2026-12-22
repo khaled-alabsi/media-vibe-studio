@@ -2288,7 +2288,7 @@ function findShownTextKey(dataSchema, idPath) {
       schema = (schema || {}).items;
     }
   }
-  return isDeep ? findDeepShownText(schema) : (listSchema || {}).shown_text;
+  return isDeep ? findDeepShownText(schema) : (listSchema || schema || {}).shown_text;      // a single thing (`whole.id`) says it itself
 }
 
 // Give me every id the scene's content holds that an action can name, as {id, idKind, itemKind, label, title}: `idKind` is the

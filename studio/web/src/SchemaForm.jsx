@@ -10,6 +10,7 @@ import {PhotoPlaceField} from "./PhotoPlaceField.jsx";
 import {PlaceNameField} from "./PlaceNameField.jsx";
 import * as photoPlaces from "./photo_place.js";
 import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
+import {isNamedByItsWords} from "./field_pick.js";
 import {followItemKeys} from "./item_keys.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
@@ -715,6 +716,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   const shownEntryList = Object.entries(ruled.properties || {})
     .filter(([key, child]) => (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
                               && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record) && !isTakenOver(schema, key, record)
+                              && !(key === "id" && isNamedByItsWords(contentContext.schema, contentContext.data, objectPath))      // its words name it everywhere: no second name to ask for
                               && !(child.kept_for_old && record?.[key] === undefined))      // a part that moved to another tool: only a scene that has it shows it
     .sort(([first], [second]) => Number(first === "id") - Number(second === "id"));
   // an object the content may leave out whose parts are required (the table after a resize) is set by a box and starts as the example's

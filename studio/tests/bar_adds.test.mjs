@@ -4,8 +4,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {addBeside, addUnder, findItemMark, findListLimits, findUnderButton, listPickedChoices, removeFieldItem, sayPickedName} from "../web/src/field_pick.js";
-import {changeSceneContent, sayLostActions} from "../web/src/project_model.js";
+import {addBeside, addUnder, findItemMark, findListLimits, findUnderButton, isNamedByItsWords, listPickedChoices, removeFieldItem, sayPickedName, sayPullHint} from "../web/src/field_pick.js";
+import {changeSceneContent, collectTargetChoices, sayLostActions} from "../web/src/project_model.js";
 import {findComingIn} from "../web/src/thing_actions.js";
 
 function readEntry(name) {
@@ -22,6 +22,30 @@ const venn = readEntry("venn");
 const processPath = readEntry("process_path");
 const flowchart = readEntry("flowchart");
 const stateMachine = readEntry("state_machine");
+
+test("a thing is known by its own words, never by a name the person did not type defect", () => {
+  // Defect: every item asked for a "Name to refer to it", and an action showed "app" for the box that reads "Build an app".
+  // Fix: the form leaves that box out while the item has words, and a single thing's words name it in the actions too.
+  const data = breakdown.example.data;
+  assert.equal(isNamedByItsWords(breakdown.dataSchema, data, "parts.0"), true);
+  assert.equal(isNamedByItsWords(breakdown.dataSchema, data, "whole"), true);
+  assert.equal(isNamedByItsWords(breakdown.dataSchema, {...data, whole: {id: "app", title: " "}}, "whole"), false, "with no words the name is all there is");
+  const geometry = readEntry("geometry");
+  assert.equal(isNamedByItsWords(geometry.dataSchema, geometry.example.data, "points.0"), false, "a point's name is what is drawn");
+  const whole = collectTargetChoices(breakdown, data).find((choice) => choice.id === data.whole.id);
+  assert.equal(whole.label, data.whole.title);
+});
+
+test("the line under the picture says what a pull of the picked thing does defect", () => {
+  // Defect: nothing on the page said that a box pulled onto another one draws an arrow, or that a card pulled onto another takes its place.
+  const hintOf = (entry, path, isMovable = false) => sayPullHint(entry.dataSchema, entry.example.data, path, isMovable);
+  assert.equal(hintOf(flowchart, "nodes.0"), "Pull it onto another one to draw an arrow there.");
+  assert.equal(hintOf(breakdown, "parts.0"), "Pull it onto another one to take its place.");
+  assert.equal(hintOf(breakdown, "whole"), "", "a thing that stands alone cannot be pulled");
+  assert.equal(hintOf(processPath, "branches.0", true), "Pull it onto another step to let it leave from there.", "the tool's own words");
+  assert.equal(hintOf(venn, "items.0", true), "Pull it into the part of the circles it belongs to.");
+  assert.equal(hintOf(readEntry("gauge"), "bars.0", true), "Pull it to move it.");
+});
 
 test("a card's point and the whole's part are added from the bar defect", () => {
   // Defect: the small points of a card and the parts of the whole could only be added in the form.

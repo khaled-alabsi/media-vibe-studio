@@ -493,7 +493,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   // details. The chalkboard has its own box under the board, and a phone types under the drawing.
   const [typing, setTyping] = useState(null);
   const [typeNote, setTypeNote] = useState("");      // why the double-clicked text opened no box, on the line under the picture
-  useEffect(() => { setTyping(null); setTypeNote(""); }, [scene.id, scene.template, animationIndex]);
+  const [cutNote, setCutNote] = useState("");        // that the words just typed on the picture were longer than fits, once their box is closed
+  useEffect(() => { setTyping(null); setTypeNote(""); setCutNote(""); }, [scene.id, scene.template, animationIndex]);
+  useEffect(() => { setCutNote(""); }, [fieldPick?.field]);
+  // what a pull of the picked thing does: the page says whether it moves the thing itself
+  const pullHint = fieldPick?.sayPull?.(Boolean(frameRef.current?.contentDocument?.defaultView?.D2V?.canDragField?.(fieldPick.field))) || "";
   const onToolLayerDoubleClick = (event) => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     const panel = document.querySelector(".panel-details");
@@ -849,11 +853,13 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     if (pageDocument.querySelector("[data-piece]") === null && pageKit && typeof pageKit.canDrag === "function") {
       const fieldPick = findFieldAt(pageDocument, point.left, point.top, scale);
       const isPageDrag = pageKit.canDrag() && fieldPick && pageKit.canDragField(fieldPick.field);
-      const isReorder = !isPageDrag && event.pointerType !== "touch" && Boolean(onFieldReordered) && /\.\d+$/.test(fieldPick?.field || "");
+      // a finger pulls only the thing that is picked: on any other one it may mean to swipe
+      const canTakePlace = event.pointerType !== "touch" || (Boolean(fieldPick) && fieldPickRef.current?.field === fieldPick.field);
+      const isReorder = !isPageDrag && canTakePlace && Boolean(onFieldReordered) && /\.\d+$/.test(fieldPick?.field || "");
       if (fieldPick && (pageKit.canDrag() || isReorder)) {
         const elementList = listPulledElements([...pageDocument.querySelectorAll("[data-field]")], fieldPick.field);
         layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, startPx, fieldPick, elementList, start: point,
-                                isReorder, isMoving: false, isDone: false};
+                                isReorder, canTakePlace, isMoving: false, isDone: false};
       }
       return;
     }
@@ -918,10 +924,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         const x = drag.start.left + dx;
         const y = drag.start.top + dy;
         const values = pageKit.readDrag(drag.fieldPick.field, {dx, dy, x, y});
-        isDrawnByPage = Boolean(pageKit.drawDrag?.(drag.fieldPick.field, values));
+        const drawn = pageKit.drawDrag?.(drag.fieldPick.field, values);
+        isDrawnByPage = drawn === true;
         // with no values the let-go joins it to the thing under the pointer, or takes that one's place, so that one is outlined
-        const dropTarget = values || event.pointerType === "touch" ? null : findReorderTarget(pageDocument, drag.fieldPick.field, x, y);
-        setDropBox(values && !isDrawnByPage ? findDropBox(pageDocument, drag.fieldPick.field, x, y) : dropTarget?.box || null);
+        const dropTarget = values || !drag.canTakePlace ? null : findReorderTarget(pageDocument, drag.fieldPick.field, x, y);
+        setDropBox(values && !drawn ? findDropBox(pageDocument, drag.fieldPick.field, x, y) : dropTarget?.box || null);
       }
     }
     shiftElements();
@@ -953,16 +960,19 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         return;
       }
       const answer = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
-      if (!answer) {
+      const {show_animation: shownAnimation, note, ...values} = answer || {};
+      const isChanged = Object.keys(values).length > 0;
+      if (!isChanged) {
         pageKit?.drawDrag?.(drag.fieldPick.field, null);      // nothing changed: the page draws the thing where it stood
       }
-      const {show_animation: shownAnimation, note, ...values} = answer || {};
-      if (answer && onFieldDragged) {
+      if (answer && !isChanged) {
+        onDroppedNowhere?.(drag.fieldPick, true, note);
+      } else if (answer && onFieldDragged) {
         onFieldDragged(drag.fieldPick, values, note);
         if (shownAnimation) {      // the drag changed the thing's start: the picture goes to where the start is seen
           onSeek(sceneIndex, shownAnimation - 1);
         }
-      } else if (!answer && onFieldReordered && event.pointerType !== "touch") {
+      } else if (!answer && onFieldReordered && drag.canTakePlace) {
         // a drag the page makes nothing of (a pie's legend line) moves the item to the place of the one it is let go on
         const target = pageDocument && findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy);
         if (target) {
@@ -1102,7 +1112,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
             <span key={side} className={`phone-cut-band ${side}`} data-testid={`phone-cut-${side}`} aria-hidden="true"
                   style={{width: PHONE_SIDE_BAND_PX}} />
           ))}
-          {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} onNote={setTypeNote} />}
+          {typing && <PictureTyping target={typing} onClose={(note) => { setTyping(null); setCutNote(note); }} onNote={setTypeNote} />}
           {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} textField={fieldPick.textField} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
@@ -1247,8 +1257,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                                                                                         hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
           : (scene.template === "chalkboard" ? (isPhone ? "Tap a word, formula or sentence to change it." : "Tap a word, formula, arrow or sentence on the board to change it.")
-                                              : (isPhone ? "Tap the drawing to change it."
-                                                         : typeNote || "Click the drawing to pick a thing, double-click its words to type on them."))}
+                                              : typeNote || cutNote || pullHint || (isPhone ? "Tap the drawing to change it."
+                                                         : "Click the drawing to pick a thing, double-click its words to type on them."))}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
           height while nothing is picked, so a pick never moves the board under the finger. */}

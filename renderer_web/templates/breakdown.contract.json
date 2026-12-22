@@ -8,7 +8,7 @@
     "required": ["whole", "parts"],
     "properties": {
       "whole": {
-        "title": "The whole that is split", "adds_inside": {"words": "Add a part", "list": "parts"},
+        "title": "The whole that is split", "shown_text": "title", "adds_inside": {"words": "Add a part", "list": "parts"},
         "type": "object", "additionalProperties": false, "required": ["id", "title"],
         "properties": {
           "id": {"title": "Name to refer to it", "type": "string"},

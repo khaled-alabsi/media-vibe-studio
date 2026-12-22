@@ -99,5 +99,6 @@ def test_a_thing_dragged_into_another_part_joins_the_circles_of_that_part():
         harness.check(f"Kept as pets dropped in Cats alone belongs to Cats only, {frame_name} frame",
                       found["petsToCats"] == {"items.2.in": ["cats"]}, str(found["petsToCats"]))
         harness.check(f"Purr dropped where it already is writes nothing, {frame_name} frame", found["purrToCats"] is None, str(found["purrToCats"]))
-        harness.check(f"Purr dropped outside every circle writes nothing, {frame_name} frame", found["purrOutside"] is None, str(found["purrOutside"]))
+        harness.check(f"Purr dropped outside every circle writes nothing and says where to let go, {frame_name} frame",
+                      found["purrOutside"] == {"note": "Let it go inside a circle"}, str(found["purrOutside"]))
         harness.check(f"a circle is not dragged, {frame_name} frame", found["circleDragged"] is None, str(found["circleDragged"]))

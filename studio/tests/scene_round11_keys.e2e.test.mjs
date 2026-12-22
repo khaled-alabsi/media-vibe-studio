@@ -14,7 +14,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
-import {expectNoSidewaysOverflow} from "./page_checks.mjs";
+import {expectNoSidewaysOverflow, renameInJson} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 // an item's hidden name stands behind its card's closed "More" (the `place`-th card that has one): open it, then type
@@ -217,7 +217,7 @@ describe("the round 11 tool fixes", () => {
         assert.equal(await details.getByLabel(`Value of each thing ${newItem.name}`, {exact: true}).count(), 2, "and a box for it in each period");
         assert.equal(added.state, "drawn");
         await shot("racing-new-thing");
-        const renamed = await changeAndDraw((scene) => scene.data.items[0].id === "apple", () => openMore(details, 0).fill("apple"));
+        const renamed = await changeAndDraw((scene) => scene.data.items[0].id === "apple", () => renameInJson(details, "items.0", "apple"));
         assert.deepEqual(renamed.scene.data.periods.map((period) => period.values.apple), [5, 4], "the numbers follow the new id");
         assert.equal(renamed.scene.data.periods.some((period) => "a" in period.values), false, "and the old key is gone");
         assert.equal(renamed.state, "drawn");

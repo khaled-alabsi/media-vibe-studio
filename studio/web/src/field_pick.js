@@ -561,6 +561,34 @@ export function sayItemName(schema, data, path) {
   return typeof words === "string" ? dropStars(words.trim()) : "";
 }
 
+// Has the thing at the path words of its own that name it everywhere (the text its list, or a single thing's own schema, shows it by)? The form then
+// asks for no other name of it. A thing drawn by its name itself (a point "A") keeps the box of that name.
+export function isNamedByItsWords(schema, data, path) {
+  const listPath = splitPath(path).slice(0, -1).join(".");
+  const isOfList = Array.isArray(readFieldValue(data, listPath));
+  const shownText = readFieldSchema(schema, isOfList ? listPath : path).shown_text;
+  return typeof shownText === "string" && shownText !== "id"
+    && String(readFieldValue(readFieldValue(data, path), shownText.replace(/\[(\d+)\]/g, ".$1")) ?? "").trim() !== "";
+}
+
+// Give me what a pull of the thing at the path does, for the line under the picture, or "" for one that cannot be pulled. `isMovable`: the page
+// moves this thing itself; the list's `pull_hint` says what that means.
+export function sayPullHint(schema, data, path, isMovable) {
+  const listPath = String(path).slice(0, Math.max(0, String(path).lastIndexOf(".")));
+  const list = readFieldSchema(schema, listPath);
+  if (isMovable) {
+    return list.pull_hint ?? "Pull it to move it.";
+  }
+  const itemList = /\.\d+$/.test(path) && !ANIMATION_PATH.test(path) ? readFieldValue(data, listPath) : undefined;
+  if (!Array.isArray(itemList) || itemList.length < 2) {
+    return "";
+  }
+  if (typeof list.joined_by === "string") {
+    return "Pull it onto another one to draw an arrow there.";
+  }
+  return sayOrderUnseen(schema, path) === "" ? "Pull it onto another one to take its place." : "";
+}
+
 // Give me why a pull of the thing at the path changed nothing. `isMovable`: the page moves this thing, but not to where it was let go.
 export function sayNothingMoved(schema, data, path, isMovable) {
   const unseen = sayOrderUnseen(schema, path);

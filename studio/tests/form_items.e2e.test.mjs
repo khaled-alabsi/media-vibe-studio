@@ -81,7 +81,7 @@ async function openToolProject(page, name, toolName) {
 }
 
 describe("the form's list items", () => {
-  test("items are headed by their words, their words come before their hidden name, and a new one takes the cursor", async () => {
+  test("items are headed by their words, are asked for no second name, and a new one takes the cursor", async () => {
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
     const scene = await openToolProject(page, "Form items", "flowchart");
     const details = page.locator(".panel-details");
@@ -90,12 +90,8 @@ describe("the form's list items", () => {
     assert.match(await firstItem.locator("legend").first().innerText(), new RegExp(scene.data.nodes[0].label),
                  "the item's heading names it by its words");
     const boxLabelList = await firstItem.locator("label").allTextContents();     // the text of a box behind a closed More too
-    const wordsPlace = boxLabelList.findIndex((text) => text.startsWith("Text in the box"));
-    const namePlace = boxLabelList.findIndex((text) => text.startsWith("Name to refer to it"));
-    assert.ok(wordsPlace >= 0 && namePlace > wordsPlace, `the words come before the hidden name: ${boxLabelList.join(" | ")}`);
-    assert.equal(await firstItem.getByLabel(/^Name to refer to it/).first().isVisible(), false, "the hidden name waits behind a closed More");
-    await firstItem.locator("details.field-more > summary").first().click();
-    assert.equal(await firstItem.getByLabel(/^Name to refer to it/).first().isVisible(), true, "More opens it");
+    assert.ok(boxLabelList.some((text) => text.startsWith("Text in the box")), `the words have a box: ${boxLabelList.join(" | ")}`);
+    assert.equal(boxLabelList.some((text) => text.startsWith("Name to refer to it")), false, "an item with words of its own is asked for no second name");
     await details.getByRole("button", {name: "Add Boxes of the chart", exact: true}).click();
     const newPath = `nodes.${scene.data.nodes.length}`;
     await details.locator(`.list-item[data-field-path="${newPath}"]`).waitFor({timeout: SEEN_LIMIT_MS});

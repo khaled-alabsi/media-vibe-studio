@@ -203,8 +203,9 @@
   }
 
   // the scale a layout is drawn at in an area: as large as the area lets it, a small graph larger in a tall frame
-  function findScale(layout, box) {
-    const maxScale = isTallFrame() ? MAX_TALL_SCALE : 1;
+  // (`data.maxWideScale`: in a wide frame too, for a tool whose graph has a part of the frame to itself)
+  function findScale(layout, box, data = {}) {
+    const maxScale = isTallFrame() ? MAX_TALL_SCALE : data.maxWideScale || 1;
 
     return Math.min(maxScale, box.width / layout.width, box.height / layout.height);
   }
@@ -242,7 +243,8 @@
     // The scene's data can come from another window (the studio's live view hands it over from the page around this
     // one), and ELK's code does not recognise another window's arrays: it lays nothing out and answers a graph 0 px
     // wide. `Array.from` makes each list in this window.
-    const nodeList = Array.from(data.nodes);
+    // `data.firstNodeId`: the box the chart is read from; the layout starts there, so an arrow back to it is drawn as an arrow back
+    const nodeList = Array.from(data.nodes).sort((one, other) => Number(other.id === data.firstNodeId) - Number(one.id === data.firstNodeId));
     const edgeList = Array.from(data.edges);
     // a state that starts the machine (`kind: "start"`) keeps a small box of its own in the layout, with an arrow to the
     // state, so the dot that marks it stands where nothing else is
@@ -259,14 +261,17 @@
                       "elk.spacing.edgeLabel": "8",
                       "elk.edgeRouting": "ORTHOGONAL",
                       "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+                      // a circle of arrows is opened where it comes back to a box already passed: the default way turned round the
+                      // fewest arrows, and one arrow added from the last box to the first moved every box of a chain
+                      "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST",
                       // siblings keep the order the data lists them in (B before C), as a reader expects
                       "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES"},
       // `data.tallMinNodeWidth`: a template's own least box width in a tall frame (a chain of states, one box per layer)
-      children: [...nodeList.map((node) => ({id: node.id, ...calculateNodeSize(node, data.tallMinNodeWidth && isTallFrame()
+      children: [...startedList.map((node) => ({id: START_MARK_PREFIX + node.id, width: START_MARK_BOX_PX, height: START_MARK_BOX_PX})),
+        ...nodeList.map((node) => ({id: node.id, ...calculateNodeSize(node, data.tallMinNodeWidth && isTallFrame()
         ? {...fonts, minNodeWidth: Math.max(fonts.minNodeWidth, data.tallMinNodeWidth)} : fonts, boxFactor),
         // `data.keepsStartFirst`: a box of the shape "start" stands in the first layer, also when arrows lead back to it
-        ...(data.keepsStartFirst && node.shape === "start" ? {layoutOptions: {"elk.layered.layering.layerConstraint": "FIRST"}} : {})})),
-        ...startedList.map((node) => ({id: START_MARK_PREFIX + node.id, width: START_MARK_BOX_PX, height: START_MARK_BOX_PX}))],
+        ...(data.keepsStartFirst && node.shape === "start" ? {layoutOptions: {"elk.layered.layering.layerConstraint": "FIRST"}} : {})}))],
       edges: [...edgeList.map((edge) => {
         const labelSize = edge.label ? measureLabel(edge.label, fonts.edgeLabel) : null;
         const labels = labelSize ? [{text: edge.label, width: labelSize.width + 16, height: labelSize.height}] : [];
@@ -280,12 +285,12 @@
     return layout;
   }
 
-  function calculateFit(layout, area) {
+  function calculateFit(layout, area, data) {
     // area: the part of the frame the graph may use, {left, top, width, height}; the whole content region by default
     const box = area || contentBox();
     // a tall frame draws a small graph larger: a walk's three nodes stood small at the top of a 1920 px screen, and the
     // queue under them kept the page from zooming in
-    const scale = findScale(layout, box);
+    const scale = findScale(layout, box, data);
     if (scale < MIN_SCALE) {
       throw new Error(`The drawing has too many boxes to be read in one picture (it would be ${Math.round(layout.width)} x ${Math.round(layout.height)} px). Take boxes away, or shorten their names.`);
     }
@@ -401,7 +406,7 @@
     // a template's `hand_drawn` (`data.handDrawn`): "always" and "never" decide for the look, anything else follows it
     const isDrawnOn = data.handDrawn === "always" ? true : data.handDrawn === "never" ? false : document.body.dataset.drawnOn === "true";
     const lineWidth = data.lineWidth || 3;
-    const fit = calculateFit(layout, area);
+    const fit = calculateFit(layout, area, data);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     const frame = window.D2V.frame();
     svg.setAttribute("width", String(frame.width));

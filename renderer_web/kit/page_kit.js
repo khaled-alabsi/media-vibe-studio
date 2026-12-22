@@ -314,9 +314,11 @@
     dragHandler = typeof handler === "function" ? handler : null;
     dragDrawer = typeof drawer === "function" ? drawer : null;
   }
-  // What the studio calls at each step of a pull: has the page drawn these values itself?
+  // What the studio calls at each step of a pull: `true` when the page has drawn these values itself, "target" when it has marked where the
+  // pulled thing will belong and the thing still follows the pointer, else false.
   function drawDrag(field, values) {
-    return dragDrawer !== null && dragDrawer(field, values) === true;
+    const drawn = dragDrawer === null ? false : dragDrawer(field, values);
+    return drawn === true || drawn === "target" ? drawn : false;
   }
   // A place on a photo (`x`, `y`, `w`, `h` as shares of it) after a pull, kept whole on the photo; `photoRect` is where the
   // photo stands in the frame at that moment.
@@ -1255,6 +1257,8 @@
   const CAMERA_MOVE_SECONDS = 0.9;
   const CAMERA_OUT_SECONDS = 1.0;
   const CAMERA_HOLD_SECONDS = 1.6;         // the whole picture stays this long after the zoom out, before the fade
+  const CAMERA_LEAST_HOLD_SECONDS = 0.4;   // and in a scene too short for that at least this long, so it is whole when the last words end
+  const CAMERA_LEAST_OUT_SECONDS = 0.3;
   const CAMERA_MAX_FILL = 0.9;             // what is looked at fills at most this much of the area
 
   const WHOLE_BOX_PAD_PX = 40;             // a view that keeps its boxes whole leaves this much round the boxes it looks at (a glow, a lifted card, the arrow into a card)
@@ -1349,9 +1353,12 @@
         moveTo(next, Math.max(at, lastAt), seconds);
       },
       // zoom out to the whole picture so that it is seen for CAMERA_HOLD_SECONDS before the scene's fade
+      // (a short last animation leaves less time: the zoom out then starts sooner and goes faster, so the scene never ends on a cut picture)
       finish(sceneSeconds) {
-        const at = Math.max(lastAt + 0.4, sceneSeconds - TAIL_FADE_SECONDS - CAMERA_HOLD_SECONDS - CAMERA_OUT_SECONDS);
-        moveTo({x: 0, y: 0, scale: 1}, at, CAMERA_OUT_SECONDS);
+        const wantedAt = Math.max(lastAt + 0.4, sceneSeconds - TAIL_FADE_SECONDS - CAMERA_HOLD_SECONDS - CAMERA_OUT_SECONDS);
+        const latestEnd = sceneSeconds - TAIL_FADE_SECONDS - CAMERA_LEAST_HOLD_SECONDS;
+        const at = Math.min(wantedAt, Math.max(lastAt, latestEnd - CAMERA_OUT_SECONDS));
+        moveTo({x: 0, y: 0, scale: 1}, at, Math.min(CAMERA_OUT_SECONDS, Math.max(CAMERA_LEAST_OUT_SECONDS, latestEnd - at)));
       },
     };
   }

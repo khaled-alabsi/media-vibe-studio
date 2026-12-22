@@ -45,7 +45,8 @@
     kit.growInWideFrame();
     // the teacher's settings (`text_size`, `look`) read into the kit's own words; a scene that names none draws as before
     // `holdDirection`: the form offers "left to right", so a tall frame draws it that way when the chart is readable so
-    const graphData = {...timeline.data, ...D2VGraph.readLook(timeline.data), holdDirection: true, keepsStartFirst: true};
+    const graphData = {...timeline.data, ...D2VGraph.readLook(timeline.data), holdDirection: true, keepsStartFirst: true,
+                       firstNodeId: timeline.data.nodes.find((node) => node.shape === "start")?.id};
     const layout = await D2VGraph.layoutGraph(graphData);
     const graph = D2VGraph.drawGraph(graphData, layout);
     D2VGraph.hideAll(graph);

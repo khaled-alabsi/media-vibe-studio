@@ -115,7 +115,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {steps: [{id, title, icon?, note?}], branches?: [{id, from, title, icon?, label?, kind?}], arcade?}
+  // data: {steps: [{id, title, icon?, note?, style?}], branches?: [{id, from, title, icon?, label?, kind?}], arcade?}
   // events: show      targets: step ids and branch ids; a step comes in after the arrow that leads to it, a branch's arrow grows
   //                   down from its step and its card comes in; seconds? (0.8), step? (0.8)
   //         highlight targets: ids ringed as the current ones; the ones ringed before go back; seconds? (0.4)
@@ -138,6 +138,9 @@
   const TALL_BRANCHED_MARGIN_PX = 24;       // the column's distance from the content area's left edge
   const TALL_BRANCH_GAP_PX = 14;            // between two side path cards beside one step
   const TALL_BRANCH_ARROW_PX = 200;         // the arrow from a step to the side path card beside it, long enough for a word of eight letters over it
+  const TALL_BRANCH_MIN_HEIGHT_PX = 76;     // a side card holds one line of 38 px letters and a word over the arrow beside it
+  const TALL_BRANCHED_STEP_MIN_HEIGHT_PX = 100;     // steps give their side cards room down to this height,
+  const TALL_BRANCHED_ARROW_MIN_PX = 40;    // and the arrows between them down to this length
   // a wide path with no side paths has the whole picture to itself: its cards grow until the row is as wide as the content
   // area and up to three quarters as tall, and their words grow with them
   const BARE_STEP_WIDTH_PX = 560;           // at most; a wider frame with few steps keeps its row in the middle
@@ -235,7 +238,7 @@
     const wideStepWidth = Math.min(isBare ? BARE_STEP_WIDTH_PX : STEP_WIDTH_PX, (area.width - wideArrowMin * (stepCount - 1)) / stepCount);
     const bareStepHeight = Math.min(area.height * BARE_HEIGHT_SHARE, Math.max(BARE_STEP_MIN_HEIGHT_PX, wideStepWidth * BARE_HEIGHT_PER_WIDTH));
     const wideStepHeight = isBare ? Math.max(STEP_HEIGHT_PX, bareStepHeight) : STEP_HEIGHT_PX;
-    const stepHeight = isColumn ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_WANTED_PX * (stepCount - 1)) / stepCount) : wideStepHeight;
+    let stepHeight = isColumn ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_WANTED_PX * (stepCount - 1)) / stepCount) : wideStepHeight;
     const stepWidth = isTall ? area.width - 2 * TALL_SIDE_MARGIN_PX : isTallBranched ? area.width * TALL_BRANCHED_STEP_SHARE : wideStepWidth;
     if (isBare) {
       stage.style.setProperty("--pp-scale", String(Math.min(MAX_TEXT_SCALE, Math.max(1, stepWidth / TEXT_SCALE_WIDTH_PX))));
@@ -244,18 +247,60 @@
                                  : Math.min(120, (area.width - stepWidth * stepCount) / (stepCount - 1));
     const columnLeft = isTallBranched ? area.left + TALL_BRANCHED_MARGIN_PX : area.left + TALL_SIDE_MARGIN_PX;
     const columnHeight = stepHeight * stepCount + arrowLength * (stepCount - 1);
-    const columnTop = area.top + Math.max(0, (area.height - columnHeight) / 2);
+    let columnTop = area.top + Math.max(0, (area.height - columnHeight) / 2);
+    // where each step's card starts in a column; a step with many side paths has a taller place, its card in the middle of it
+    let stepTopOf = (index) => columnTop + index * (stepHeight + arrowLength);
+    const colourOfBranch = (branch) => {
+      const kindName = KIND_COLOUR[branch.kind] || "muted";
+      return (css.getPropertyValue(`--stroke-${kindName}`).trim()
+              || (kindName === "danger" ? css.getPropertyValue("--cross-out").trim() : "")) || accent;
+    };
+    const branchCards = branches.map((branch, index) => buildCard(branch, `branches.${index}`, true, colourOfBranch(branch)));
+    const tallBranchLeft = columnLeft + stepWidth + 4 + TALL_BRANCH_ARROW_PX;
+    const branchHeightOf = new Map();     // tall: a step's id -> the height of each of its side cards
+    if (isTallBranched) {
+      // 1. How high the words of each step's side cards need them
+      branchCards.forEach((card) => { card.style.width = `${area.right - tallBranchLeft}px`; });
+      const groupList = steps.map((step) => {
+        const cardList = branchCards.filter((_, index) => branches[index].from === step.id);
+        return {id: step.id, count: cardList.length, need: Math.max(TALL_BRANCH_MIN_HEIGHT_PX, ...cardList.map((card) => card.offsetHeight))};
+      });
+      const groupHeight = (group, cardHeight) => (group.count === 0 ? 0 : group.count * cardHeight + (group.count - 1) * TALL_BRANCH_GAP_PX);
+
+      // 2. The steps' cards get lower, then the arrows shorter, until the side cards have that height
+      const measureColumn = (height, arrow) => groupList.reduce((sum, group) => sum + Math.max(height, groupHeight(group, group.need)), 0) + arrow * (stepCount - 1);
+      let arrow = TALL_ARROW_WANTED_PX;
+      while (measureColumn(stepHeight, arrow) > area.height && stepHeight > TALL_BRANCHED_STEP_MIN_HEIGHT_PX) {
+        stepHeight -= 2;
+      }
+      while (measureColumn(stepHeight, arrow) > area.height && arrow > TALL_BRANCHED_ARROW_MIN_PX) {
+        arrow -= 1;
+      }
+      arrow = Math.min(TALL_ARROW_MAX_PX, arrow + Math.max(0, area.height - measureColumn(stepHeight, arrow)) / (stepCount - 1));
+
+      // 3. The places from the top down
+      columnTop = area.top + Math.max(0, (area.height - measureColumn(stepHeight, arrow)) / 2);
+      const topList = [];
+      let y = columnTop;
+      for (const group of groupList) {
+        const placeHeight = Math.max(stepHeight, groupHeight(group, group.need));
+        topList.push(y + (placeHeight - stepHeight) / 2);
+        branchHeightOf.set(group.id, Math.max(group.need, Math.min(BRANCH_HEIGHT_PX, (stepHeight - (group.count - 1) * TALL_BRANCH_GAP_PX) / Math.max(1, group.count))));
+        y += placeHeight + arrow;
+      }
+      stepTopOf = (index) => topList[index];
+    }
     const rowWidth = stepWidth * stepCount + arrowLength * (stepCount - 1);
     const rowLeft = area.left + (area.width - rowWidth) / 2;
     const hasBranches = branches.length > 0;
     const stackHeight = stepHeight + (hasBranches ? DROP_PX + BRANCH_HEIGHT_PX : 0);
     const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
     const stepCards = steps.map((step, index) => {
-      const card = buildCard(step, `steps.${index}`, false, accent);
+      const card = buildCard(step, `steps.${index}`, false, kit.resolveColour(step.style, accent));
       card.style.width = `${stepWidth}px`;
       card.style.height = `${stepHeight}px`;
       card.style.left = isColumn ? `${columnLeft}px` : `${rowLeft + index * (stepWidth + arrowLength)}px`;
-      card.style.top = isColumn ? `${columnTop + index * (stepHeight + arrowLength)}px` : `${top}px`;
+      card.style.top = isColumn ? `${stepTopOf(index)}px` : `${top}px`;
 
       return card;
     });
@@ -263,10 +308,12 @@
     const arrowList = steps.slice(1).map((step, index) => {
       if (isColumn) {
         const x = columnLeft + stepWidth / 2;
-        const fromY = columnTop + index * (stepHeight + arrowLength) + stepHeight + 4;
-        const toY = columnTop + (index + 1) * (stepHeight + arrowLength) - 4;
+        const fromY = stepTopOf(index) + stepHeight + 4;
+        const toY = stepTopOf(index + 1) - 4;
         const path = makePath(`M ${x} ${fromY} L ${x} ${toY - 12}`, lineColour, isArcade ? 8 : 7, true);
         const head = makeHead(x, toY, "down", lineColour);
+        // an arrow is picked as the step it leaves: Add then puts the new step where the arrow is
+        kit.markField(path, `steps.${index}`);
 
         return {path, head};
       }
@@ -275,6 +322,7 @@
       const y = top + stepHeight / 2;
       const path = makePath(`M ${fromX} ${y} L ${toX - 12} ${y}`, lineColour, isArcade ? 8 : 7, true);
       const head = makeHead(toX, y, "right", lineColour);
+      kit.markField(path, `steps.${index}`);
 
       return {path, head};
     });
@@ -312,10 +360,8 @@
     const branchEntryOf = new Map();
     for (const slot of slotList) {
       const index = branches.indexOf(slot.branch);
-      const kindName = KIND_COLOUR[slot.branch.kind] || "muted";
-      const colour = (css.getPropertyValue(`--stroke-${kindName}`).trim()
-                      || (kindName === "danger" ? css.getPropertyValue("--cross-out").trim() : "")) || accent;
-      const card = buildCard(slot.branch, `branches.${index}`, true, colour);
+      const colour = colourOfBranch(slot.branch);
+      const card = branchCards[index];
       let path;
       let head;
       let labelX = slot.x;
@@ -324,12 +370,12 @@
         // to the right of its step: the arrow runs sideways from the step's edge; two side paths of one step stand one over the other
         const sameStep = slotList.filter((other) => other.stepIndex === slot.stepIndex);
         const place = sameStep.indexOf(slot);
-        const branchHeight = Math.min(BRANCH_HEIGHT_PX, (stepHeight - (sameStep.length - 1) * TALL_BRANCH_GAP_PX) / sameStep.length);
+        const branchHeight = branchHeightOf.get(slot.branch.from);
         const groupHeight = sameStep.length * branchHeight + (sameStep.length - 1) * TALL_BRANCH_GAP_PX;
-        const stepTop = columnTop + slot.stepIndex * (stepHeight + arrowLength);
+        const stepTop = stepTopOf(slot.stepIndex);
         const cardTop = stepTop + (stepHeight - groupHeight) / 2 + place * (branchHeight + TALL_BRANCH_GAP_PX);
         const fromX = columnLeft + stepWidth + 4;
-        const cardLeft = fromX + TALL_BRANCH_ARROW_PX;
+        const cardLeft = tallBranchLeft;
         const cardY = cardTop + branchHeight / 2;
         card.style.width = `${area.right - cardLeft}px`;
         card.style.height = `${branchHeight}px`;
@@ -352,6 +398,7 @@
         head = makeHead(slot.x, branchTop - 4, "down", isArcade ? "#000" : colour);
         labelY = midY;
       }
+      kit.markField(path, `branches.${index}`, `branches.${index}.label`);
       let label = null;
       if (slot.branch.label) {
         label = document.createElement("div");
@@ -362,10 +409,23 @@
         label.style.top = `${labelY}px`;
         stage.appendChild(label);
         kit.registerText(`label:${slot.branch.id}`, label);
+        kit.markField(label, `branches.${index}`, `branches.${index}.label`);
         gsap.set(label, {opacity: 0});
       }
       branchEntryOf.set(slot.branch.id, {card, path, head, label});
     }
+
+    // A side path pulled onto another step in the studio's live view leaves from that step; let go on another side path it takes
+    // that one's place, as a step let go on another step does (the studio does both when the page answers nothing).
+    kit.setDragFilter(/^branches\.\d+$/);
+    kit.onDrag((field, move) => {
+      const branch = branches[Number(field.split(".")[1])];
+      const stepIndex = stepCards.findIndex((card) => {
+        const box = card.getBoundingClientRect();
+        return move.x >= box.left && move.x <= box.right && move.y >= box.top && move.y <= box.bottom;
+      });
+      return !branch || stepIndex < 0 || steps[stepIndex].id === branch.from ? null : {[`${field}.from`]: steps[stepIndex].id};
+    });
 
     // A name wider than the room in its card ran into the card's edges: the names of one row shrink together until the
     // widest fits, so they stay one size

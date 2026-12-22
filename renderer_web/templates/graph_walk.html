@@ -71,6 +71,7 @@
   const WIDE_PANEL_WIDTH = 330;
   const WIDE_PANEL_TOP = 180;
   const WIDE_GRAPH_GAP = 60;                                // between the graph and the panel
+  const MAX_WIDE_SCALE = 2;                                 // a small graph is enlarged up to this into its part of a wide frame: three nodes took a quarter of it
   const WIDE_ITEM_HEIGHT = 66;
   const TALL_ITEM_HEIGHT = 84;                              // a card holding a 44 px name
   const ITEM_GAP = 12;
@@ -140,7 +141,7 @@
                        nodes: data.nodes.map((node) => ({...node, shape: NODE_SHAPES[node.shape ?? "pill"] || "start"})),
                        edges: data.edges.map((edge) => (edge.label ? {from: edge.from, to: edge.to, label: edge.label}
                                                                     : {from: edge.from, to: edge.to})),
-                       directed: data.directed !== false, textScale};
+                       directed: data.directed !== false, textScale, firstNodeId: data.start, maxWideScale: MAX_WIDE_SCALE};
     const walkSpeed = data.walk_speed ?? 1;                  // 1 is the usual pace; the dot and the drawing go this many times as fast
     const layout = await D2VGraph.layoutGraph(graphData, graphArea);
     const graph = D2VGraph.drawGraph(graphData, layout, graphArea);
@@ -148,8 +149,16 @@
     for (const [nodeId, part] of graph.nodeParts) {
       kit.registerText(`node:${nodeId}`, part.labelElement);
       const at = `nodes.${data.nodes.findIndex((node) => node.id === nodeId)}`;
+      kit.markField(part.group, at, `${at}.label`);
       kit.markField(part.labelElement, at, `${at}.label`);
     }
+    data.edges.forEach((edge, index) => {
+      const part = graph.edgeParts.get(`${edge.from}->${edge.to}`);
+      if (part && !part.group.hasAttribute("data-field")) {       // two lines between the same nodes are drawn as one: the first owns it
+        kit.markField(part.group, `edges.${index}`, `edges.${index}.label`);
+        kit.markField(part.labelElement, `edges.${index}`, `edges.${index}.label`);
+      }
+    });
     const stage = document.getElementById("stage");
     const css = getComputedStyle(document.documentElement);
     const success = css.getPropertyValue("--stroke-success").trim();

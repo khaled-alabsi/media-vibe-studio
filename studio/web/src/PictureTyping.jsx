@@ -8,6 +8,7 @@ import {SIZE_EVENT, WordSizeButtons, setStars} from "./SizedWords.jsx";
 import {readTextCount} from "./text_count.js";
 import {fitTyped, followTypedWords, sayCut} from "./word_sizes.js";
 
+// `onClose` gets the sentence that says words were left out, or "".
 // `onNote` gets why the words typed so far were not taken ("" when they were), for the line under the picture.
 export function PictureTyping({target, onClose, onNote}) {
   const {box, rect, fontSize, clickedWord} = target;
@@ -51,14 +52,15 @@ export function PictureTyping({target, onClose, onNote}) {
     setValue(text);
     onNote(writeTyped(target, text));
   };
+  const close = () => onClose(isCut ? sayCut(maxLength) : "");      // the words that were left out are said under the picture too: the box is gone
   const onKeyDown = (event) => {
     event.stopPropagation();                 // the page's own keys (Delete, arrows, F) wait while words are typed
     if (event.key === "Escape") {
       type(firstValue);
-      onClose();
+      onClose("");
     } else if (event.key === "Enter") {
       event.preventDefault();
-      onClose();
+      close();
     }
   };
   const count = readTextCount(value.length, maxLength);
@@ -66,7 +68,7 @@ export function PictureTyping({target, onClose, onNote}) {
     <>
       <textarea ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value} rows={1}
              style={{left: rect.left, top: rect.top, width: rect.width, fontSize: `${fontSize}px`}}
-             onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={onClose}
+             onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={close}
              onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />
       {(count || sizeDict) && (
         <div className="picture-typing-foot" style={{left: rect.left, top: rect.top + height}} onClick={(event) => event.stopPropagation()}>

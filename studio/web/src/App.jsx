@@ -805,6 +805,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        field: fieldItem.field,
        textField: fieldItem.textField,
        isAlone: fieldPicking.isLoneItem(sceneEntry.dataSchema, fieldItem.field),
+       sayPull: (isMovable) => fieldPicking.sayPullHint(sceneEntry.dataSchema, scene.data, fieldItem.field, isMovable),
        ...listLimits,
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
@@ -978,8 +979,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       markUndo(label);
                       changeScene(writePicked(values));
                     } : null}
-                    onDroppedNowhere={sceneEntry ? (pick, isMovable) => {      // a pull that changed nothing says so
-                      setNotice({label: fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, isMovable), isUndone: true});
+                    onDroppedNowhere={sceneEntry ? (pick, isMovable, reason = "") => {      // a pull that changed nothing says so, with the page's own reason when it gave one
+                      setNotice({label: reason || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, isMovable), isUndone: true});
                     } : null}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab !== "scenes"}
                     pickSheet={isPhone && picked && boardAdd
@@ -1010,11 +1011,17 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                  markUndo(`${event.target.getAttribute("aria-label") || "Choice"} changed`);
                }
              }}
+             onClickCapture={(event) => {
+               if (event.target.type === "checkbox") {      // each press of a tick box is a change of its own
+                 markUndo(`${event.target.getAttribute("aria-label") || "Choice"} changed`, {isUntilNextTask: true});
+               }
+             }}
              onInputCapture={(event) => {
                const box = event.target;
-               if (box.type === "checkbox") {      // each press of a tick box is a change of its own
-                 markUndo(`${box.getAttribute("aria-label") || "Choice"} changed`, {isUntilNextTask: true});
-               } else if ((box.tagName === "INPUT" || box.tagName === "TEXTAREA") && typedBoxRef.current !== box) {
+               if (box.type === "checkbox") {
+                 return;              // its change came with the click before this event
+               }
+               if ((box.tagName === "INPUT" || box.tagName === "TEXTAREA") && typedBoxRef.current !== box) {
                  typedBoxRef.current = box;
                  markUndo(`${box.getAttribute("aria-label") || "Text"} changed`, {isUntilNextTask: true});
                } else if (typedBoxRef.current === box && model.isTypingIn(box)) {

@@ -303,7 +303,8 @@ describe("undo and stop", () => {
         const wasOn = await tick.isChecked();
         await page.locator(".panel-details details.field-more").evaluateAll((list) => list.forEach((each) => { each.open = true; }));
         await tick.scrollIntoViewIfNeeded();
-        await saveAfter(async () => { await tick.click(); await tick.click(); });
+        await saveAfter(() => tick.click());        // each press waits for its save: two presses give back what is saved, which saves nothing
+        await saveAfter(() => tick.click());
         await saveAfter(() => topUndo().click());
         assert.equal(await tick.isChecked(), !wasOn, "the first Undo takes back the second press only");
         await saveAfter(() => topUndo().click());

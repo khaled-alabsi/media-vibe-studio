@@ -50,6 +50,9 @@
   const TALL_NAME_SPACE_PX = 72;           // tall: a set's name (52 px type) and its gap to the circle
   const ITEM_STEP_PX = 52;                 // items of one part stand this far apart, one under the other
   const TALL_ITEM_STEP_PX = 74;
+  const ITEM_GAP_PX = 4;                   // names laid out together keep at least this much between them (their borders at 1080 high touch at less)
+  const ITEM_SCALES = [1, 0.92, 0.85, 0.78];      // the sizes tried when a part is full; at 0.78 a name is still 30 px high
+  const END_OUTSIDE_COST = 0.35;           // an end of a name in another part costs as much as a third of a radius away from its place
   const TALL_MIN_WIDTH_SHARE = 0.7;        // tall: a picture spanning this share of the free part's width counts as wide
   // The ways each number of sets can be arranged: the circles' middles in radii from the picture's middle, the
   // largest radius worth drawing, and where each set's name stands: above its circle (the topmost ones) or below it
@@ -195,13 +198,18 @@
     const rightEdge = Math.max(...centres.map((centre) => centre[0])) + radius;
     const topEdge = Math.min(...centres.map((centre) => centre[1])) - radius;
     const bottomEdge = Math.max(...centres.map((centre) => centre[1])) + radius;
+    const partKeyAt = (point) => partKey(data.sets.map((_, index) => index).filter((index) => isInside(point, index)));
+    const pointsByPart = new Map();       // every sampled point of a part, where a name's middle may stand
     for (let x = leftEdge; x <= rightEdge; x += 8) {
       for (let y = topEdge; y <= bottomEdge; y += 8) {
-        const inside = data.sets.map((_, index) => index).filter((index) => isInside([x, y], index));
-        if (inside.length > 0) {
-          const key = partKey(inside);
+        const key = partKeyAt([x, y]);
+        if (key !== "") {
           const sum = sums.get(key) || [0, 0, 0];
           sums.set(key, [sum[0] + x, sum[1] + y, sum[2] + 1]);
+          if (!pointsByPart.has(key)) {
+            pointsByPart.set(key, []);
+          }
+          pointsByPart.get(key).push([x, y]);
         }
       }
     }
@@ -219,6 +227,7 @@
       const key = partKey(item.in.map(setAt));
       itemsByPart.set(key, [...(itemsByPart.get(key) || []), item]);
     }
+    const boxList = [];                   // {element, item, key, width, height, x, y}: each name at the place it would have alone in its part
     for (const [key, partItems] of itemsByPart) {
       const [cx, cy] = partCentre.get(key);
       partItems.forEach((item, order) => {
@@ -235,16 +244,86 @@
         kit.registerText(`item:${item.id}`, element);
         const itemIndex = data.items.indexOf(item);
         kit.markField(element, `items.${itemIndex}`, `items.${itemIndex}.text`);
-        const step = isTall ? TALL_ITEM_STEP_PX : ITEM_STEP_PX;
+        const step = Math.max(isTall ? TALL_ITEM_STEP_PX : ITEM_STEP_PX, element.offsetHeight + ITEM_GAP_PX);
         const y = cy + (order - (partItems.length - 1) / 2) * step - element.offsetHeight / 2;
         const x = cx - element.offsetWidth / 2;
-        gsap.set(element, {x, y, opacity: 0});
-        items.set(item.id, {element, x, y});
+        boxList.push({element, item, key, width: element.offsetWidth, height: element.offsetHeight, x, y});
       });
     }
+    // Names that would lie on each other are laid out together: the smallest part first, each name with its middle in its own part, as near
+    // to its own place as it finds room, all a little smaller when there is none.
+    const nameBoxList = circles.filter(({name}) => name.textContent !== "")
+      .map(({name}) => ({x: gsap.getProperty(name, "x"), y: gsap.getProperty(name, "y"), width: name.offsetWidth, height: name.offsetHeight}));
+    const measureOverlap = (one, other) => Math.max(0, Math.min(one.x + one.width, other.x + other.width) - Math.max(one.x, other.x) + ITEM_GAP_PX)
+      * Math.max(0, Math.min(one.y + one.height, other.y + other.height) - Math.max(one.y, other.y) + ITEM_GAP_PX);
+    const hasOverlap = (list) => list.some((one, place) => list.slice(place + 1).some((other) => measureOverlap(one, other) > 0));
+    const placeTogether = (scale) => {
+      const placedList = [];
+      let isWhole = true;
+      const byPartSize = [...boxList].sort((one, other) => sums.get(one.key)[2] - sums.get(other.key)[2]);
+      for (const box of byPartSize) {
+        const [width, height] = [box.width * scale, box.height * scale];
+        const [homeX, homeY] = [box.x + box.width / 2, box.y + box.height / 2];
+        let best = null;
+        for (const [x, y] of [[homeX, homeY], ...pointsByPart.get(box.key)]) {
+          const candidate = {...box, width, height, x: x - width / 2, y: y - height / 2};
+          const overlap = [...placedList, ...nameBoxList].reduce((sum, other) => sum + measureOverlap(candidate, other), 0);
+          // the ends of a name that reach into another part would seem to belong there too
+          const endsOutside = [candidate.x, candidate.x + width].filter((end) => partKeyAt([end, y]) !== box.key).length;
+          const cost = Math.hypot(x - homeX, y - homeY) / radius + endsOutside * END_OUTSIDE_COST + overlap;
+          if (!best || cost < best.cost) {
+            best = {candidate, cost, overlap};
+          }
+        }
+        isWhole = isWhole && best.overlap === 0;
+        placedList.push({...best.candidate, scale});
+      }
+      return {placedList, isWhole};
+    };
+    let placedList = boxList.map((box) => ({...box, scale: 1}));
+    if (hasOverlap(placedList)) {
+      for (const scale of ITEM_SCALES) {
+        const together = placeTogether(scale);
+        placedList = together.placedList;
+        if (together.isWhole) {
+          break;
+        }
+      }
+    }
+    for (const {element, item, x, y, scale} of placedList) {
+      if (scale < 1) {
+        element.style.fontSize = `${parseFloat(getComputedStyle(element).fontSize) * scale}px`;
+        element.style.padding = `${6 * scale}px ${(isTall ? 20 : 16) * scale}px`;
+      }
+      gsap.set(element, {x, y, opacity: 0});
+      items.set(item.id, {element, x, y});
+    }
 
-    // A thing dragged in the studio's live view belongs, where it is dropped, to exactly the circles of that part; a drop
-    // outside every circle, or in the part it is already in, writes nothing, and a circle does not move.
+    // A part of the picture filled with one colour: a full rectangle clipped by every circle of the part.
+    const makeFilledPart = (indices, holder) => {
+      let inner = holder;
+      for (const index of indices) {
+        const group = document.createElementNS(SVG_NS, "g");
+        group.setAttribute("clip-path", `url(#clip-${index})`);
+        inner.appendChild(group);
+        inner = group;
+      }
+      const fill = document.createElementNS(SVG_NS, "rect");
+      fill.setAttribute("width", String(frame.width));
+      fill.setAttribute("height", String(frame.height));
+      fill.setAttribute("fill", accent);
+      fill.setAttribute("fill-opacity", String(litOpacity));
+      inner.appendChild(fill);
+      return holder.lastChild;
+    };
+
+    // A thing dragged in the studio's live view belongs, where it is dropped, to exactly the circles of that part, which is
+    // filled while the thing is over it; a drop outside every circle says where to let go, one in the part it is
+    // already in writes nothing, and a circle does not move.
+    const dropMark = document.createElementNS(SVG_NS, "g");
+    dropMark.setAttribute("data-part", "drop-mark");
+    dropMark.style.pointerEvents = "none";
+    svg.appendChild(dropMark);
     kit.setDragFilter(/^items\.\d+$/);
     kit.onDrag((field, move) => {
       const match = /^items\.(\d+)$/.exec(field);
@@ -255,29 +334,27 @@
       }
       const point = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
       const ids = data.sets.filter((_, index) => isInside([point.x, point.y], index)).map((set) => set.id);
+      if (ids.length === 0) {
+        return {note: "Let it go inside a circle"};
+      }
       const isSamePart = ids.length === item.in.length && ids.every((id) => item.in.includes(id));
-      return ids.length === 0 || isSamePart ? null : {[`${field}.in`]: ids};
+      return isSamePart ? null : {[`${field}.in`]: ids};
+    }, (field, values) => {
+      dropMark.replaceChildren();
+      const ids = values?.[`${field}.in`];
+      if (ids) {
+        makeFilledPart(ids.map(setAt), dropMark);
+      }
+      return "target";
     });
 
     // 4. The lit part: a filled shape clipped by every named circle, drawn above the circles.
     const glow = document.createElementNS(SVG_NS, "g");
     svg.appendChild(glow);
     const makeLitPart = (indices) => {
-      let holder = glow;
-      for (const index of indices) {
-        const group = document.createElementNS(SVG_NS, "g");
-        group.setAttribute("clip-path", `url(#clip-${index})`);
-        holder.appendChild(group);
-        holder = group;
-      }
-      const fill = document.createElementNS(SVG_NS, "rect");
-      fill.setAttribute("width", String(frame.width));
-      fill.setAttribute("height", String(frame.height));
-      fill.setAttribute("fill", accent);
-      fill.setAttribute("fill-opacity", String(litOpacity));
-      holder.appendChild(fill);
-      gsap.set(glow.lastChild, {opacity: 0});
-      return glow.lastChild;
+      const part = makeFilledPart(indices, glow);
+      gsap.set(part, {opacity: 0});
+      return part;
     };
 
     // 5. The events.

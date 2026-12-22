@@ -68,6 +68,30 @@ export function chooseTypingBox({fieldBox = null, matchText = "", matchList = []
                                                                     : `“${seen.slice(0, NOTE_TEXT_CHARS)}” cannot be typed here. Change it in the form.`};
 }
 
+// Is the thing an arrow (a marked line that is not closed to a shape)? Give me {line, word}: its path and the element that writes its word, or null.
+function findArrowOf(pageDocument, fieldPick, isOwnBox) {
+  if (!isOwnBox || !fieldPick?.textField) {
+    return null;
+  }
+  const markList = [...pageDocument.querySelectorAll(`[data-field-text="${CSS.escape(fieldPick.textField)}"]`)];
+  const lineMark = markList.find((mark) => ["g", "path"].includes(mark.tagName.toLowerCase()) && mark.textContent.trim() === "");
+  const line = lineMark && (lineMark.tagName.toLowerCase() === "path" ? lineMark : lineMark.querySelector("path"));
+  if (!line || /z\s*$/i.test(line.getAttribute("d") ?? "")) {
+    return null;
+  }
+  return {line, word: markList.find((mark) => mark !== lineMark && mark.textContent.trim() !== "") ?? null};
+}
+
+// Give me where an arrow's word stands, or will stand, as {left, top, width, height} in the page's own pixels: the middle of its line, a point.
+export function findArrowWordPlace({line, word}) {
+  if (word) {
+    return word.getBoundingClientRect();
+  }
+  const middle = line.getPointAtLength(line.getTotalLength() / 2);
+  const toPage = line.getScreenCTM();
+  return {left: toPage.a * middle.x + toPage.c * middle.y + toPage.e, top: toPage.b * middle.x + toPage.d * middle.y + toPage.f, width: 0, height: 0};
+}
+
 // Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize, clickedWord}, `wordsBox` the box that
 // takes words typed in place of a number (`words_into` of the number's box) or null, `clickedWord` the words of the very part pressed; {note} where a text stands that
 // no box of the form under `panel` can be named for, saying so; or null where nothing is written.
@@ -99,8 +123,10 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   while (element && element !== pageDocument.body && squash(element.textContent) !== wanted && squash(readOwnText(element)) !== wanted) {
     element = element.parentElement;
   }
-  let found = element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
-  if (found && squash(element.textContent) !== wanted) {      // the element's own words, not the box round its parts
+  // an arrow is a line with its word beside it: the box stands over that word, or at the line's middle when it has none yet
+  const arrow = findArrowOf(pageDocument, fieldPick, box === (fieldPick?.textField ? findFormBox(panel, fieldPick) : null));
+  let found = arrow ? findArrowWordPlace(arrow) : element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
+  if (found && !arrow && squash(element.textContent) !== wanted) {      // the element's own words, not the box round its parts
     const range = pageDocument.createRange();
     range.selectNodeContents([...element.childNodes].find((node) => node.nodeType === 3));
     found = range.getBoundingClientRect();

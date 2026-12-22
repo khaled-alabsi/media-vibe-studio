@@ -35,7 +35,7 @@
         }
       },
       "file": {
-        "title": "File filling the blocks",
+        "title": "File filling the blocks", "shown_text": "title",
         "type": "object", "additionalProperties": false, "required": ["id", "title", "gb"],
         "properties": {
           "id": {"title": "Name to refer to it", "type": "string"},

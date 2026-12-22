@@ -167,6 +167,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .picture-item-bar > * { flex: none; }
 .picture-item-bar > .picture-item-name { flex: 0 1 auto; min-width: 40px; }     /* a long name gives way, so every button stays on the stage */
 .picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.picture-item-least { color: var(--mantine-color-dimmed); font-size: var(--mantine-font-size-xs); }     /* why the bin beside it is grey: the list keeps so many */
 .picture-item-bar[data-narrow=true] { gap: 5px; padding: 6px; }
 .picture-item-bar[data-narrow=true] .picture-item-name { max-width: 90px; }
 .picture-item-bar .picture-item-name:has(+ :last-child), .picture-item-bar .picture-item-name:has(+ :nth-last-child(2)) { max-width: 400px; }     /* beside "Done", or a list and "Done", the name has room */
