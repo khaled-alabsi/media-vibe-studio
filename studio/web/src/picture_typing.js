@@ -68,6 +68,12 @@ export function chooseTypingBox({fieldBox = null, matchText = "", matchList = []
                                                                     : `“${seen.slice(0, NOTE_TEXT_CHARS)}” cannot be typed here. Change it in the form.`};
 }
 
+// Give me the words the tool draws in place of a box left empty ("hash(key)"), or "": `words` is the text of the part pressed, `isMarked` when that
+// part is marked as this box's text, `isMade` when the page made it of other words.
+export function findToolsOwnWords({box, words, isMarked, isMade}) {
+  return box.type !== "number" && box.value === "" && isMarked && !isMade ? words : "";
+}
+
 // Is the thing an arrow (a marked line that is not closed to a shape)? Give me {line, word}: its path and the element that writes its word, or null.
 function findArrowOf(pageDocument, fieldPick, isOwnBox) {
   if (!isOwnBox || !fieldPick?.textField) {
@@ -92,7 +98,7 @@ export function findArrowWordPlace({line, word}) {
   return {left: toPage.a * middle.x + toPage.c * middle.y + toPage.e, top: toPage.b * middle.x + toPage.d * middle.y + toPage.f, width: 0, height: 0};
 }
 
-// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize, clickedWord}, `wordsBox` the box that
+// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize, clickedWord, ownWords}, `ownWords` as `findToolsOwnWords` gives them, `wordsBox` the box that
 // takes words typed in place of a number (`words_into` of the number's box) or null, `clickedWord` the words of the very part pressed; {note} where a text stands that
 // no box of the form under `panel` can be named for, saying so; or null where nothing is written.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
@@ -117,9 +123,10 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const wordsPath = box.type === "number" ? box.closest("[data-words-path]")?.getAttribute("data-words-path") : null;
   const wordsBox = wordsPath ? panel.querySelector(`[data-field-path="${CSS.escape(wordsPath)}"]`)?.querySelector(TYPED_BOXES) ?? null : null;
   const squash = (text) => normaliseText(text).replace(/ /g, "");      // a page that draws each word apart has no room between them in its text
-  const wanted = squash(box.value);
   let element = pressed;
   const clickedWord = readOwnText(element ?? {}) || element?.textContent?.trim() || "";
+  const ownWords = findToolsOwnWords({box, words: clickedWord, isMarked: Boolean(pressed?.closest("[data-field-text]")), isMade: Boolean(pressed?.closest("[data-field-made]"))});
+  const wanted = squash(box.value || ownWords);
   while (element && element !== pageDocument.body && squash(element.textContent) !== wanted && squash(readOwnText(element)) !== wanted) {
     element = element.parentElement;
   }
@@ -133,7 +140,7 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   }
   const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, isNumber: box.type === "number", scale});
   const middle = found ? {left: found.left + found.width / 2, top: found.top + found.height / 2} : {left: x, top: y};
-  return {box, wordsBox, clickedWord, isNumberSetByWords: wordsBox !== null && box.closest("[data-words-path]").hasAttribute("data-words-set-it"), rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
+  return {box, wordsBox, clickedWord, ownWords, isNumberSetByWords: wordsBox !== null && box.closest("[data-words-path]").hasAttribute("data-words-set-it"), rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
 }
 
 // Give me the size of the box typed in over a drawn text, and of its letters, in the frame's own pixels ({fontSize, width, height}): readable
