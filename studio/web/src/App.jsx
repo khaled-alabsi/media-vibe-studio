@@ -978,6 +978,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       markUndo(label);
                       changeScene(writePicked(values));
                     } : null}
+                    onOpenBox={sceneEntry ? (path) => {      // "Show its box" beside a red line: the box at that path of the content
+                      setPickedField(null);
+                      chooseComponent("tool");
+                      requestFocus({field: path.includes(".") ? path.slice(0, path.lastIndexOf(".")) : path, textField: path});
+                    } : null}
                     onDroppedNowhere={sceneEntry ? (pick, isMovable, reason = "") => {      // a pull that changed nothing says so, with the page's own reason when it gave one
                       setNotice({label: reason || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, isMovable), isUndone: true});
                     } : null}

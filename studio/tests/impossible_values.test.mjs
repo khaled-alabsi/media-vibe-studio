@@ -46,7 +46,7 @@ test("a file's parts add up to the file, and a part larger than its memory is sa
   const stack = readEntry("hardware_stack");
   const used = makeExampleScene(stack);
   used.data.parts[1].place[0].gb = 9;
-  assert.deepEqual(sayOf(stack, used), {"parts.1.place.0.gb": "Graphics card holds 15.9 GB, and this makes 19.9 GB"});
+  assert.deepEqual(sayOf(stack, used), {"parts.0.place.0.gb":"Graphics card holds 15.9 GB, and this makes 19.9 GB"});
 });
 
 test("a box that gives more than it gets says both numbers defect", () => {

@@ -76,7 +76,11 @@ ISOMETRIC_ONTO_THE_OTHER = ('const a = middle(box("[data-field=\\"tiles.0\\"].ti
                             "return [{x: a.x, y: a.y - 170}, {x: b.x, y: b.y - 170}];")
 MEMORY_DATA = {"frames": [{"id": "main", "name": "main", "slots": [{"id": "count", "name": "count", "value": 3}]}],
                "objects": [{"id": "u1", "text": "Ana"}, {"id": "u2", "text": "Bo"}]}
-SLOT_ONTO_OBJECT = 'return [middle(box(".slot")), middle(box(".object"))];'
+CELL_PULL = 'return [middle(box(".hs-cell", FROM)), middle(box(".hs-cell", TO))];'
+PC_HALF_SHARE = {"parts.0.place.0.gb": 5.5}
+CART_PULL = 'return [middle(box(".cart-name")), middle(box(\'[data-field="blocks.BLOCK"]\'))];'
+PC_EMPTY = {"model": {"id": "qwen", "title": "Qwen4", "note": "9.5 GB"}, "blocks": [{"id": "gpu1", "title": "RTX", "kind": "card", "gb": 16}]}
+SLOT_ONTO_OBJECT ='return [middle(box(".slot")), middle(box(".object"))];'
 PULLS = [
     ("gauge", "the needle", None, None, GAUGE_CENTRE + "return [at(c, share(92), 200), at(c, share(40), 300)];",
      {"animations.1.events.0.targets.0": 40}),
@@ -103,6 +107,18 @@ PULLS = [
     ("bar_panels", "a bar's end pulled in", None, None,
      "const b = box(\".bp-bar\", 0); return [{x: b.right - 10, y: b.top + b.height / 2}, {x: b.right - 10 - b.width / 2, y: b.top + b.height / 2 + 5}];",
      {"cases.0.values.0": 84}),
+    ("hardware_stack", "a share of a memory, one cell further", None, None, CELL_PULL.replace("FROM", "2").replace("TO", "3"), {"parts.0.place.0.gb": 12.4}),
+    ("hardware_stack", "a share of a memory, never past the room left", None, None, CELL_PULL.replace("FROM", "2").replace("TO", "7"),
+     {"parts.0.place.0.gb": 14.3}),
+    ("hardware_stack", "what a memory already holds", None, None, CELL_PULL.replace("FROM", "9").replace("TO", "10"), {"blocks.1.used_gb": 8}),
+    ("pc_build", "a share of a card, to half its size", None, None,
+     'const s = box("rect[data-field=\\"parts.0.place.0\\"]"); return [{x: s.right - 4, y: middle(s).y}, {x: s.right - 4 - s.width / 2, y: middle(s).y}];',
+     PC_HALF_SHARE),
+    ("pc_build", "the cartridge onto the card, which has room for 5 GB more", None, None, CART_PULL.replace("BLOCK", "0"),
+     {"note": "5 GB of Model moved to RTX 5060 Ti", "parts.0.place": [{"block": "gpu1", "gb": 16}, {"block": "ram", "gb": 14.1}]}),
+    ("pc_build", "the cartridge onto a machine that holds nothing yet", PC_EMPTY, [(1, {"action": "show"})], CART_PULL.replace("BLOCK", "0"),
+     {"note": "9.5 GB of the model put into RTX", "parts.0": {"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu1", "gb": 9.5}]},
+      "animations.2.events.0": {"action": "fill", "targets": ["model"]}}),
     ("duel_rows", "the end of a right bar, whose words follow", None, None,
      "const b = box(\".dr-bar\", 3); return [{x: b.right - 10, y: b.top + b.height / 2}, {x: b.right - 10 + b.width / 2, y: b.top + b.height / 2}];",
      {"rows.1.right_value": 9, "rows.1.right_text": "9 of 14"}),
@@ -163,7 +179,7 @@ def test_the_thing_a_tool_is_about_is_pulled_where_it_stands_defect():
         harness.check(f"{tool}: {thing} goes to where it is let go", found["values"] == wanted, str(shown))
         harness.check(f"{tool}: {thing} still goes there once the pull is drawn", found["again"] == wanted, str(shown))
         harness.check(f"{tool}: {thing} is drawn by the page or shifted by the studio while it is pulled",
-                      found["isDrawn"] is (tool not in SHIFTED_TOOLS and wanted is not None), str(shown))
+                      found["isDrawn"] == ("target" if thing.startswith("the cartridge") else tool not in SHIFTED_TOOLS and wanted is not None), str(shown))
 
 
 def test_a_click_turns_the_bit_that_is_seen_in_the_cell_defect():

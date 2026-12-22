@@ -3,7 +3,7 @@
 from support import harness
 from support.page_probe import TALL, WIDE, make_case, probe
 
-DATA = {"model": {"id": "qwen", "title": "Qwen4-35B-A3B", "note": "36.2 GB"},
+DATA = {"model": {"id": "qwen", "title": "Qwen4-35B-A3B", "note": "30.1 GB"},
         "blocks": [{"id": "gpu1", "title": "RTX 5060 Ti", "kind": "card", "gb": 16},
                    {"id": "ram", "title": "Main memory", "kind": "ram", "gb": 48}],
         "parts": [{"id": "model", "title": "Model", "kind": "model",

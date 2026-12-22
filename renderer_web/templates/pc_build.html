@@ -180,6 +180,7 @@
     const nameLines = String(data.model.title).split(" ");
     const cartName = word("cart-name", nameLines.join("\n"), CART.left + 15, CART.top + 150, "model:title");
     kit.markField(cartName, "model.title", "model.title");
+    kit.markField(cart, "model.title", "model.title");      // the whole cartridge is taken hold of, not only its name
     cartName.style.whiteSpace = "pre-line";
     cartName.style.color = inkOn(accent);
     const cartWords = [cartName];
@@ -264,8 +265,8 @@
       }
       for (const row of gauge.rows) {
         row.right = row.right || gauge.right;
-        make("rect", {x: gauge.left, y: row.top, width: row.right - gauge.left, height: row.height, rx: 8,
-                      fill: "#ffffff", stroke: "#c9d2cd", "stroke-width": 2}, local);
+        row.element = make("rect", {x: gauge.left, y: row.top, width: row.right - gauge.left, height: row.height, rx: 8,
+                                    fill: "#ffffff", stroke: "#c9d2cd", "stroke-width": 2}, local);
       }
       const segmentLayer = group(local);
       blockGroups.push(holder);
@@ -288,30 +289,41 @@
     // 3. The segments: what each block holds, in the parts' order in the data, each spread over the block's rows (a
     // part larger than one stick runs on into the next).
     const segmentsOf = {};     // part id -> [{holder, rects, inside, item}]
-    const addSegment = (key, holder, from, gb, colour, label) => {
+    // the bars of a share on a block's rows: where each stands and how long it is
+    const listRowPieces = (gauge, from, gb) => gauge.rows.flatMap((row) => {
+      const start = Math.max(from, row.from);
+      const end = Math.min(from + gb, row.to);
+      const rowWidth = row.right - gauge.left;
+      return end <= start ? [] : [{row, x: gauge.left + rowWidth * (start - row.from) / (row.to - row.from), width: rowWidth * (end - start) / (row.to - row.from)}];
+    });
+    const makeBar = ({row, x}, width, colour, segmentLayer) => make("rect", {x, y: row.top + 4, width, height: row.height - 8, rx: 5, fill: colour}, segmentLayer);
+    // a share's name and its gigabytes are picked and typed on each by itself; `sharePath` is the box of its gigabytes
+    const writeShareWords = (parent, label, gb, namePlace, sharePath) => {
+      const name = Object.assign(document.createElement("span"), {textContent: `${label} `});
+      const size = Object.assign(document.createElement("span"), {textContent: sizeText(gb)});
+      const line = document.createElement("span");
+      line.append(name, size);
+      parent.append(line);
+      kit.markField(name, namePlace, `${namePlace}.title`);
+      kit.markField(size, sharePath.replace(/\.gb$/, ""), sharePath);
+      return {name, size};
+    };
+    const addSegment = (key, holder, from, gb, colour, label, namePlace, sharePath) => {
       const {gauge, segmentLayer} = holder;
       const to = from + gb;
-      const rects = [];
-      for (const row of gauge.rows) {
-        const start = Math.max(from, row.from);
-        const end = Math.min(to, row.to);
-        if (end <= start) {
-          continue;
-        }
-        const rowWidth = row.right - gauge.left;
-        const x = gauge.left + rowWidth * (start - row.from) / (row.to - row.from);
-        const width = rowWidth * (end - start) / (row.to - row.from);
-        const rect = make("rect", {x, y: row.top + 4, width: 0, height: row.height - 8, rx: 5, fill: colour},
-                          segmentLayer);
+      const rects = listRowPieces(gauge, from, gb).map((piece) => {
+        const {x, width} = piece;
+        const rect = makeBar(piece, 0, colour, segmentLayer);
+        kit.markField(rect, sharePath.replace(/\.gb$/, ""), sharePath);
         // keys: where the segment stands from each moment on; a `setup` event adds one
-        rects.push({rect, x, width, keys: [{t0: -1e9, t1: -1e9, x, width, gb}]});
-      }
+        return {rect, x, width, keys: [{t0: -1e9, t1: -1e9, x, width, gb, path: sharePath}]};
+      });
       // each part's name and size are written once: inside its segment when they fit there and the segment is on one
       // row (19.1 GB written inside one 16 GB stick read as if it fitted there), in the block's key otherwise
       const widest = rects.reduce((best, one) => (one.width > (best ? best.width : 0) ? one : best), null);
-      const words = `${label} ${sizeText(gb)}`;
       if (rects.length === 1 && widest.width * holder.fit >= SEGMENT_TEXT_MIN_WIDTH) {
-        const inside = word("seg-size", words, 0, 0, `segment:${key}:${holder.block.id}`);
+        const inside = word("seg-size", "", 0, 0, `segment:${key}:${holder.block.id}`);
+        const shareWords = writeShareWords(inside, label, gb, namePlace, sharePath);
         if (inside.offsetWidth + SEGMENT_TEXT_PAD <= widest.width * holder.fit) {
           // the grey stripes are light: white on them could not be read
           inside.style.color = colour === KIND_COLOURS.used ? INK : inkOn(colour);
@@ -320,7 +332,7 @@
           inside.style.left = `${holder.scaleX(widest.x + widest.width / 2) - inside.offsetWidth / 2}px`;
           inside.style.top = `${holder.top + (segmentTop + (rowHeight - inside.offsetHeight) / 2) * holder.fit}px`;
           gsap.set(inside, {opacity: 0});
-          const segment = {holder, rects, inside, item: null, label, gb, shownGb: gb};
+          const segment = {holder, rects, inside, item: null, label, gb, shownGb: gb, shownPath: sharePath, words: shareWords, colour};
           (segmentsOf[key] = segmentsOf[key] || []).push(segment);
           holder.segments.push({partId: key, segment});
           return to;
@@ -332,7 +344,7 @@
       const swatch = document.createElement("i");
       swatch.style.background = colour === "url(#used-hatch)" ? USED_COLOUR : colour;
       item.appendChild(swatch);
-      item.appendChild(document.createTextNode(words));
+      const shareWords = writeShareWords(item, label, gb, namePlace, sharePath);
       pc.appendChild(item);
       kit.registerText(`legend:${key}:${holder.block.id}`, item);
       gsap.set(item, {opacity: 0});
@@ -340,7 +352,7 @@
       item.style.left = `${legendLeft}px`;
       item.style.top = `${holder.legendTop}px`;
       holder.legendItems.push(item);
-      const segment = {holder, rects, inside: null, item, label, gb, shownGb: gb};
+      const segment = {holder, rects, inside: null, item, label, gb, shownGb: gb, shownPath: sharePath, words: shareWords, colour};
       (segmentsOf[key] = segmentsOf[key] || []).push(segment);
       holder.segments.push({partId: key, segment});
       return to;
@@ -350,15 +362,15 @@
       setupById[setup.id] = setup;
     }
     const partById = {};
-    for (const part of data.parts || []) {
+    for (const [partIndex, part] of (data.parts || []).entries()) {
       partById[part.id] = part;
-      for (const place of part.place) {
+      for (const [placeIndex, place] of part.place.entries()) {
         const holder = blockById[place.block];
         if (!holder) {
           throw new Error(`pc_build: part ${part.id} names block ${place.block}, which the data does not hold`);
         }
         const start = holder.fill;
-        holder.fill = addSegment(part.id, holder, start, place.gb, colourOf(part), part.title);
+        holder.fill = addSegment(part.id, holder, start, place.gb, colourOf(part), part.title, `parts.${partIndex}`, `parts.${partIndex}.place.${placeIndex}.gb`);
       }
     }
 
@@ -475,6 +487,8 @@
         const text = event.text;
         const seconds = kit.readEventSeconds(event, 0.45);
         const tag = word("tag", String(text), 0, 0, `tag:${target}:${start.toFixed(2)}`);
+        const eventPlace = kit.findEventPath(timeline, event);
+        kit.markField(tag, eventPlace, `${eventPlace}.text`);
         gsap.set(tag, {opacity: 0});
         // every tag stays: the model's stack down the board under the cartridge, a block's line up leftwards in its
         // top line from its size
@@ -510,6 +524,7 @@
             const named = (setup.parts || []).find((place) => place.part === partId && place.block === holder.block.id);
             if (named) {
               segment.gb = named.gb;
+              segment.path = `setups.${data.setups.indexOf(setup)}.parts.${setup.parts.indexOf(named)}.gb`;
             }
             if (segment.rects.length !== 1 || holder.gauge.rows.length !== 1) {
               throw new Error(`pc_build: setup moves only parts in a block of one row; ${partId} in ${holder.block.id} is not`);
@@ -518,7 +533,7 @@
             const perGb = (row.right - holder.gauge.left) / (row.to - row.from);
             const one = segment.rects[0];
             one.keys.push({t0: start, t1: start + seconds, x: holder.gauge.left + perGb * from, width: perGb * segment.gb,
-                           gb: segment.gb});
+                           gb: segment.gb, path: segment.path || segment.shownPath});
             from += segment.gb;
           }
         }
@@ -565,13 +580,101 @@
         const share = time >= key.t1 ? 1 : (time - key.t0) / (key.t1 - key.t0);
         const eased = share * share * (3 - 2 * share);
         place = {x: place.x + (key.x - place.x) * eased, width: place.width + (key.width - place.width) * eased,
-                 shownGb: share >= 0.5 ? key.gb : place.shownGb};
+                 shownGb: share >= 0.5 ? key.gb : place.shownGb, path: share >= 0.5 ? key.path : place.path};
       }
       return place;
     };
 
+    // In the studio the end of a share is pulled to other gigabytes, and the cartridge onto a card or the main memory: half of the model's
+    // largest share goes there, as far as there is room, so the model keeps its size.
+    const TENTH = (gb) => Math.floor(gb * 10 + 1e-6) / 10;
+    let shownTime = 0;
+    const holderList = Object.values(blockById);
+    const freeOf = (holder) => holder.block.gb - holder.segments.reduce((sum, {segment}) => sum + segment.shownGb, 0);
+    const pullModelTo = (holder) => {
+      const partIndex = (data.parts || []).findIndex((part) => part.kind === "model");
+      const blockId = holder.block.id;
+      const room = TENTH(freeOf(holder));
+      if (room < 0.1) {
+        return {note: `${holder.block.title} has no room left`};
+      }
+      if (partIndex < 0) {                                     // nothing of the model is in the machine yet: it goes in, with the action that fills it
+        const wholeGb = Number(/(\d+(?:\.\d+)?)\s*GB/i.exec(data.model.note || "")?.[1]) || holder.block.gb / 2;
+        const takenIdSet = new Set([modelId, ...Object.keys(blockById), ...Object.keys(partById), ...Object.keys(setupById)]);
+        const id = ["model", "model2", "model3", "model4", "model5"].find((candidate) => !takenIdSet.has(candidate));
+        const shown = timeline.animations.filter((animation) => animation.start <= shownTime).pop() || timeline.animations[0];
+        const place = timeline.events.filter((event) => event.animation === shown.index).length;
+        return {note: `${sizeText(Math.min(room, wholeGb))} of the model put into ${holder.block.title}`,
+                [`parts.${(data.parts || []).length}`]: {id, title: "Model", kind: "model", place: [{block: blockId, gb: Math.min(room, wholeGb)}]},
+                [`animations.${shown.index - 1}.events.${place}`]: {action: "fill", targets: [id]}};
+      }
+      const {place: placeList} = data.parts[partIndex];
+      const largest = placeList.filter((place) => place.block !== blockId).reduce((most, place) => (!most || place.gb > most.gb ? place : most), null);
+      const moved = largest ? Math.min(room, Math.round(largest.gb * 5) / 10) : 0;
+      if (moved < 0.1) {
+        return {note: `${data.parts[partIndex].title} sits in ${holder.block.title} already`};
+      }
+      const round = (gb) => Math.round(gb * 10) / 10;
+      const changed = placeList.map((place) => (place === largest ? {...place, gb: round(place.gb - moved)} : place.block === blockId ? {...place, gb: round(place.gb + moved)} : place));
+      return {note: `${sizeText(moved)} of ${data.parts[partIndex].title} moved to ${holder.block.title}`,
+              [`parts.${partIndex}.place`]: changed.some((place) => place.block === blockId) ? changed : [...changed, {block: blockId, gb: moved}]};
+    };
+    const findShare = (path) => holderList.flatMap((holder) => holder.segments.map(({segment}) => ({holder, segment}))).find(({segment}) => segment.shownPath === path);
+    const roomListOf = (holder) => holder.gauge.rows.map((row) => ({element: row.element, lo: row.from, room: row.to - row.from}));
+    kit.setDragFilter(/^(model\.title|(parts\.\d+\.place|setups\.\d+\.parts)\.\d+)$/);
+    // the card the cartridge is held over is framed: that is where its gigabytes will go
+    const dropFrame = make("rect", {rx: 28, fill: "none", stroke: accent, "stroke-width": 9, "stroke-dasharray": "24 14", visibility: "hidden"});
+    let droppedOn = null;
+    kit.onDrag((field, move) => {
+      if (field === "model.title") {
+        droppedOn = holderList.find((one) => {
+          const rect = one.local.getBoundingClientRect();
+          return move.x >= rect.left && move.x <= rect.right && move.y >= rect.top && move.y <= rect.bottom;
+        }) || null;
+        return droppedOn ? pullModelTo(droppedOn) : {note: "Let it go on a card or the main memory"};
+      }
+      const share = findShare(`${field}.gb`);
+      if (!share) {
+        return null;
+      }
+      const {holder, segment} = share;
+      const roomList = roomListOf(holder);
+      const step = kit.findStoreStep(roomList);
+      const start = {x: move.x - move.dx, y: move.y - move.dy};
+      const wanted = kit.roundToStep(segment.shownGb + kit.findAmountAt(roomList, move) - kit.findAmountAt(roomList, start), step);
+      return {[`${field}.gb`]: Math.min(TENTH(freeOf(holder) + segment.shownGb), Math.max(step, wanted))};
+    }, (field, values) => {
+      if (field === "model.title") {
+        const isGoing = droppedOn !== null && Object.keys(values || {}).some((key) => key !== "note");
+        dropFrame.setAttribute("visibility", isGoing ? "visible" : "hidden");
+        if (isGoing) {
+          Object.entries({x: BLOCK_LEFT - 8, y: droppedOn.top - 8, width: (BLOCK_RIGHT - BLOCK_LEFT) * droppedOn.fit + 16, height: droppedOn.height * droppedOn.fit + 16})
+            .forEach(([key, value]) => dropFrame.setAttribute(key, value));
+        }
+        svg.append(cart, dropFrame);                            // the pulled cartridge goes over the cards, never behind them
+        return "target";
+      }
+      const [path, gb] = Object.entries(values || {})[0] || ["", 0];
+      for (const holder of holderList) {
+        const isPulled = holder.segments.some(({segment}) => segment.shownPath === path);
+        (holder.previewList || []).forEach((bar) => bar.remove());
+        holder.previewList = [];
+        let from = 0;
+        for (const {segment} of holder.segments) {
+          const size = segment.shownPath === path ? gb : segment.shownGb;
+          const pieceList = isPulled ? listRowPieces(holder.gauge, from, size) : [];
+          holder.previewList.push(...pieceList.map((piece) => makeBar(piece, piece.width, segment.colour, holder.segmentLayer)));
+          segment.rects.forEach(({rect}) => rect.setAttribute("visibility", isPulled ? "hidden" : "visible"));
+          segment.words.size.textContent = sizeText(size);
+          from += size;
+        }
+      }
+      return values !== null;
+    });
+
     // 6. Every frame: the fans turn once their card is in, the packets fly, the segments grow.
     kit.onSeek((time) => {
+      shownTime = time;
       for (const fan of fans) {
         const angle = (time * FAN_TURNS_PER_SECOND * 360) % 360;
         fan.blades.setAttribute("transform", `rotate(${angle} ${fan.x} ${fan.y})`);
@@ -608,16 +711,18 @@
           }
           const place = placeAt(one.keys, time);
           const gb = place.shownGb;
-          if (segment.item && segment.shownGb !== gb) {
-            segment.item.lastChild.textContent = `${segment.label} ${sizeText(gb)}`;
-          }
+          segment.words.size.textContent = sizeText(gb);
           segment.shownGb = gb;
+          segment.shownPath = place.path;
+          for (const element of [one.rect, segment.words.size]) {      // after a setup the number on the bar is the setup's
+            kit.markField(element, place.path.replace(/\.gb$/, ""), place.path);
+          }
           if (segment.inside) {
             const {holder, inside} = segment;
             const room = place.width * holder.fit;
-            inside.textContent = `${segment.label} ${sizeText(gb)}`;
+            segment.words.name.textContent = `${segment.label} `;
             if (inside.offsetWidth + SEGMENT_TEXT_PAD > room) {
-              inside.textContent = sizeText(gb);
+              segment.words.name.textContent = "";
             }
             inside.style.visibility = inside.offsetWidth + SEGMENT_TEXT_PAD > room ? "hidden" : "visible";
             inside.style.left = `${holder.scaleX(place.x + place.width / 2) - inside.offsetWidth / 2}px`;

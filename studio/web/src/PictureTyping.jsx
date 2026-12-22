@@ -8,6 +8,10 @@ import {SIZE_EVENT, WordSizeButtons, setStars} from "./SizedWords.jsx";
 import {readTextCount} from "./text_count.js";
 import {fitTyped, followTypedWords, sayCut} from "./word_sizes.js";
 
+const SHORT_LETTERS = 7;            // a number and its point, never a word that may take a second line
+const DIGIT_WIDTH_EM = 0.62;
+const SIDE_PADDING_PX = 28;         // the box's own padding and border, both sides
+
 // `onClose` gets the sentence that says words were left out, or "".
 // `onNote` gets why the words typed so far were not taken ("" when they were), for the line under the picture.
 export function PictureTyping({target, onClose, onNote}) {
@@ -64,10 +68,12 @@ export function PictureTyping({target, onClose, onNote}) {
     }
   };
   const count = readTextCount(value.length, maxLength);
+  // a number stands in one line: its box grows past the few signs it covers ("16" typed over with "15.9")
+  const width = value.length <= SHORT_LETTERS ? Math.max(rect.width, (value.length + 1) * DIGIT_WIDTH_EM * fontSize + SIDE_PADDING_PX) : rect.width;
   return (
     <>
       <textarea ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value} rows={1}
-             style={{left: rect.left, top: rect.top, width: rect.width, fontSize: `${fontSize}px`}}
+             style={{left: rect.left, top: rect.top, width, fontSize: `${fontSize}px`}}
              onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={close}
              onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />
       {(count || sizeDict) && (

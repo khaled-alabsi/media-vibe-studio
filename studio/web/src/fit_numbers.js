@@ -109,7 +109,22 @@ function fitScales(before, data) {
   })};
 }
 
-const FITTERS = {bar_panels: fitScales, laptop_xray: fitShares, gauge: fitZones, scatter: fitAxes, function_plot: fitCurves};
+// ---- the line under the model's name says how large it is (pc_build) ----
+
+const SIZE_WORDS = /\d+(?:\.\d+)?(?=\s*GB\b)/i;
+
+// The model's size follows its shares for as long as it was their sum; a size a person wrote for something else stays.
+function fitModelSize(before, data) {
+  const sumModel = (content) => (content.parts || []).filter((part) => part?.kind === "model")
+    .flatMap((part) => part.place || []).reduce((sum, place) => sum + (isNumber(place?.gb) ? place.gb : 0), 0);
+  const [oldSum, sum] = [sumModel(before), sumModel(data)].map((gb) => Math.round(gb * 10) / 10);
+  const note = data.model?.note;
+  const written = SIZE_WORDS.exec(note || "")?.[0];
+  return sum > 0 && sum !== oldSum && note === before.model?.note && Number(written) === oldSum
+    ? {...data, model: {...data.model, note: note.replace(SIZE_WORDS, String(sum))}} : data;
+}
+
+const FITTERS = {pc_build: fitModelSize, bar_panels: fitScales, laptop_xray: fitShares, gauge: fitZones, scatter: fitAxes, function_plot: fitCurves};
 
 // Give me the changed scene with the numbers that belong together fitted to each other; `oldScene` is the scene before the change.
 export function fitNumbers(entry, oldScene, scene) {

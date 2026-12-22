@@ -346,6 +346,24 @@
 
     return numberList.length > 0 && numberList.every(Number.isInteger) ? Math.max(1, step) : step;
   }
+  // The amount at a point of a store drawn as places one after another (a memory's cells, a disk's one bar): `roomList` holds
+  // {element, lo, room}, the drawn place, the amount before it and the amount it stands for. Beside them the nearest place counts.
+  function findAmountAt(roomList, {x, y}) {
+    const offBy = (value, from, to) => Math.max(from - value, value - to, 0);
+    const placeList = roomList.map((place) => {
+      const rect = place.element.getBoundingClientRect();
+      return {...place, rect, down: Math.round(offBy(y, rect.top, rect.bottom)), side: offBy(x, rect.left, rect.right)};
+    });
+    const nearest = placeList.reduce((best, one) => (one.down < best.down || (one.down === best.down && one.side < best.side) ? one : best));
+
+    return nearest.lo + nearest.room * Math.min(1, Math.max(0, (x - nearest.rect.left) / (nearest.rect.width || 1)));
+  }
+  // The step a share pulled in such a store goes in: the smallest of 0.1, 1, 10 ... that the pointer can still meet.
+  function findStoreStep(roomList) {
+    const amountPerPx = roomList[0].room / (roomList[0].element.getBoundingClientRect().width || 1);
+
+    return Math.max(0.1, 10 ** Math.ceil(Math.log10(amountPerPx)));
+  }
   function roundToStep(value, step) {
     return Number((Math.round(value / step) * step).toFixed(Math.max(0, -Math.floor(Math.log10(step)))));
   }
@@ -1436,6 +1454,8 @@
     findDrawingPoint,
     findTurn,
     findPullStep,
+    findAmountAt,
+    findStoreStep,
     roundToStep,
     findLastEvent,
     canDrag() { return dragHandler !== null; },
