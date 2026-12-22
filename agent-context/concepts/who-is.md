@@ -261,6 +261,10 @@ how you build a fact into the story.
   as a painter." ✅ "He painted the bridge from a rope, forty metres above the water."
 - After two or three sentences of what happened, say in one what it meant to the subject, in the research note's words or
   facts.
+- Stay with a death before you go on. Say who the person was to the subject, what happened, and what it did to the subject, in
+  the subject's own words when the note holds them. Only then does the next event come. ❌ "But Ava was stillborn on Christmas
+  Eve that year. The grief was too much for the couple, and they broke up." while the note holds his own answer on being a
+  father ("I miss it."). The owner: "What with then doughter eva? Its broken script".
 - Lead over a change of scene with two sentences: the last one ends on a thing that is still open, and the first one of the
   next scene names that thing. ❌ "He never sent the letter. In nineteen eighty he moved to Rome." ✅ "He never sent the
   letter. It was still in his coat when he moved to Rome in nineteen eighty."
@@ -563,6 +567,10 @@ you found: the scene, the old words, what was wrong, the new words.
   works and restarted a 32 GB Mac mid-video; the owner: "set it to default instead the one that crashing my mac".
   Never MusicGen, whose licence is for non-commercial use only; the owner: "never use the music gen, use the other one
   in the next videos".
+  The music follows the feeling of the story first and the person's work second: a story of loss gets slow, sad music, never
+  the feel of the person's action films. Write the feeling in one word before you ask for the music, and ask for at least 120
+  seconds, so no short loop repeats under the whole video. The owner, of a story of deaths over a warm, mysterious track made
+  for an actor of fantasy series: "Background music dont fit to the sad video".
   No sound effects. The owner, of a video built with no music:
   "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
@@ -804,7 +812,8 @@ you found: the scene, the old words, what was wrong, the new words.
   wonders at the end of the first and which sentence of the second answers it; a year or a name as the only link is no
   answer); and a scene that only adds the next fact, which it finds by asking what changed for the person between the
   scene's first and last sentence. It refuses as `major` a story of someone saving or helping others that does not say
-  who was in danger, from whom, what the person did and what came of it.
+  who was in danger, from whom, what the person did and what came of it, and a death the script leaves after one sentence:
+  it looks in the note for what the death did to the subject and for the subject's own words on it, and names them in the fix.
 - It tests the script validation's answers, never trusts them: it covers each line's `link`, reads the line and the one before
   it, and says for itself how the second follows. It refuses as `major` a link that holds only in the `link` field and not in
   the words a listener hears, a link the research note does not hold, a fact with no job in the story, a thread the spoken words
@@ -827,6 +836,8 @@ Start no subagent to check the built video: the owner, of the helper that did it
 "hurry up", "Skip steps" and "Save tokens". Fix every `major` fault below that you see, build again only the scenes it
 touches, look at those scenes, and send the video.
 
+- Refuse as `major` music that does not fit the story: read the track's `mood` in `assets/sound/index.json` beside the one word
+  for the story's feeling, and refuse a track made for another person, or one of 30 seconds that repeats under the whole video.
 - Judge each rendered scene against its words. Cut a still of every second of the built video, each named by its second
   (`t036.jpg` is second 36), and read each beside the words spoken then.
 - Mark a sentence when its picture shows another person, place or year than the words, shows nothing of what the

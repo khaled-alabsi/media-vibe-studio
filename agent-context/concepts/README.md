@@ -53,7 +53,8 @@ search after it.
   step's default. The key `design` holds the look every step shares (colours, theme, voice, music), and what the
   build checks on every project of the level: `background_music_required`, `closing_question_scene` (the closing
   question has its own last scene), `no_scene_titles` (no scene prints its title), `script_validated` (the project holds the script's
-  `thread`, each scene's `turn` and each spoken line's `link`), `video_style_named` (the project names its style in `videoStyle`) and
+  `thread`, each scene's `turn` and each spoken line's `link`), `video_style_named` (the project names its style in `videoStyle`), `step_files_kept`
+  (each step before the build leaves its result in `flow/<step>.md` beside the project, and the words check ends on "Rules broken: 0") and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this

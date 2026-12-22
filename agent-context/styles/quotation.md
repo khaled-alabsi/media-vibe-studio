@@ -210,6 +210,14 @@ outside the card; when the sentence is only what happened, take the sentence the
 - Read the chosen quotation, the ranked events, the research note, the usable media and the gap list yourself and write
   the story from them. Every fact is
   from a note.
+- **Tell only people and events the card's words speak of.** Write what the words say in one sentence, then beside each
+  person and event of the story how that sentence holds for them. Leave out the one it does not hold for, however good the
+  story is, and never widen a word of the card to let somebody in. ❌ "When the people you love are gone" said of the dead,
+  and the father who walked out counted among them ("three of the four had died, but his father had only left"). The owner:
+  "What that thing with his father?"
+- Tell a person's story in one place, whole, and go on. Never tell a part of it, then come back to it two scenes later.
+- Look for the moment the words come from, and make it the heart of the story: it gets the most time, and the other events
+  lead to it or follow from it. A list of losses, each with two or three sentences, has no heart.
 - Plan the six parts above as scenes, in that order: part 1 one scene, part 2 one, parts 3 to 5 two or three each,
   part 6 two (why the words were said, then the question's own scene). One tool draws at most two scenes, and two scenes in a
   row never share a tool (constitution rule 37).
@@ -292,6 +300,11 @@ outside the card; when the sentence is only what happened, take the sentence the
   (which door, which room, who), and read the sentences between the words and the first sentence of the story for an
   answer to each and for a line that says what the story explains; refuse the video when a question has no answer
   there, or when the first sentence of the story answers something the viewer was never told to ask.
+- Refuse as `major` a person or an event the card's words do not hold for: write what the words say in one sentence, list every
+  person and event of the script, and write beside each how that sentence is true of them, without widening any of its words
+  ("gone" said of the dead is not true of a father who left). So is one person's story told in two separate places.
+- Refuse as `major` a script with no heart: name the one event the words come from and count its sentences. When no event has
+  more than the others, the script is a list.
 - Refuse as `major` a second sentence that sounds unfinished when it is heard alone ("told Parade magazine that in two
   thousand six"): read it up to its full stop, and ask whether you still wait for what was told.
 - Refuse as `major` an opening card with an open word: list every "he", "she", "they", "it", "this", "that" and every

@@ -134,6 +134,9 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      pictures in `media/` with their credits in `pictures`. Each tool's data and actions are in the template catalogue
      (`agent-context/contracts/web-template-catalogue.md`, `agent-context/contracts/template-catalogue.md`; the index
      is `agent-context/base/tool-index.md`).
+   - **Keep each step's result in `output/<name>/flow/<step>.md`** when the style's workflow sets `step_files_kept` (`quotation`
+     does). `mvs build` refuses the voice while a step before it has no file, or while `flow/words-rule-check.md` does not end
+     on "Rules broken: 0", and refuses the drawing while the scene plan or its check has none.
    - **A `program` step** is the program's tool, called by you: the voice and the scenes are made and the video joined
      by the build below.
 6. **Read the words as a viewer first.** Before every build, run `mvs check-story

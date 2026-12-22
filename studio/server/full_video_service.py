@@ -77,7 +77,7 @@ def build_command(project_file: Path,
         return [sys.executable, script, str(project_file), str(output_file), *voice_only]
 
     return [sys.executable, str(repo_paths.D2V_DIR / "main.py"), "build", "--project", str(project_file), "--output",
-            str(output_file), "--talking", "--profile", BUILD_PROFILE, *voice_only]
+            str(output_file), "--talking", "--from-page", "--profile", BUILD_PROFILE, *voice_only]
 
 
 def count_talking_scenes(project: dict) -> int:

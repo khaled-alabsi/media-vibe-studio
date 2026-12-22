@@ -59,7 +59,7 @@ def test_the_command_is_the_talking_build_with_the_full_profile(monkeypatch):
 
     assert command[:2] == [sys.executable, str(repo_paths.D2V_DIR / "main.py")]
     assert command[2:] == ["build", "--project", "/p/project.json", "--output", "/p/full/video-1.mp4", "--talking",
-                           "--profile", "studio-full"]
+                           "--from-page", "--profile", "studio-full"]
     assert (repo_paths.D2V_DIR / "settings" / f"playbook.{full_video_service.BUILD_PROFILE}.json").is_file()
 
 
