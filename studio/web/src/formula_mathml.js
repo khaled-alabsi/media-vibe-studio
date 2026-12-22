@@ -82,6 +82,9 @@ export function readFormulaTree(latex) {
   };
 
   const readAtom = () => {                  // one piece, before its power or index; null for a piece that draws nothing
+    if (at >= source.length) {              // the person has typed "x^" and not yet what follows it
+      return null;
+    }
     const sign = source[at];
     if (sign === "{") {
       return readArgument();
@@ -111,6 +114,9 @@ export function readFormulaTree(latex) {
       }
       if (name === "left" || name === "right") {
         skipSpace();
+        if (at >= source.length) {          // "\left" with its bracket not typed yet
+          return null;
+        }
         if (source[at] === "\\") {
           const bracket = readCommandName();
           return bracket === "{" || bracket === "}" ? leaf("mo", bracket) : bracket === "|" ? leaf("mo", "‖") : null;

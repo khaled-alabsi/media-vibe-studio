@@ -31,6 +31,23 @@ test("a typed 1/2 is drawn as a fraction, as the board draws it, and km/h stays 
   assert.equal(readFormulaTree("1/2").children[0].tag, "mfrac");
 });
 
+test("every half-typed step of a formula can be drawn, so typing a power never empties the page defect", () => {
+  // Defect: typing "x^" on the way to "x^2" emptied the whole Studio page, and since the half-typed formula was saved, the
+  // scene emptied the page again each time it was opened. Fix: at the end of the text the reader gives an empty place
+  // instead of a sign with no letter, which the preview could not draw.
+  const listBrokenNodes = (node) => (typeof node.text === "string" ? []
+    : Array.isArray(node.children) ? node.children.flatMap(listBrokenNodes) : [node]);
+  const formulaList = ["A = \\pi r^2", "a_{12}^{2}", "x_1", "\\frac{1}{2}", "\\sqrt[3]{8}", "\\left( x \\right)", "\\vec{v}",
+                       "\\begin{pmatrix}1 & 2 \\\\ 3 & 4\\end{pmatrix}", "\\text{km}"];
+  for (const formula of formulaList) {
+    for (let length = 0; length <= formula.length; length += 1) {
+      const typed = formula.slice(0, length);
+      assert.deepEqual(listBrokenNodes(readFormulaTree(typed)), [], `"${typed}" holds a piece that cannot be drawn`);
+    }
+  }
+  assert.equal(show(readFormulaTree("x^")), "<math><msup><mi>x</mi><mi></mi></msup></math>", "a power not typed yet");
+});
+
 test("a formula half typed or holding an unknown piece still shows what it can", () => {
   assert.equal(show(readFormulaTree("\\frac{1}{")), "<math><mfrac><mn>1</mn><mrow></mrow></mfrac></math>", "a fraction not closed yet");
   assert.equal(show(readFormulaTree("^2")), "<math><msup><mi></mi><mn>2</mn></msup></math>", "a power with nothing before it");
