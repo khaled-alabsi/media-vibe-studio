@@ -32,6 +32,7 @@ The OAuth client file (downloaded from the Google Cloud console) is read from te
 """
 
 import json
+import random
 import re
 import subprocess
 import sys
@@ -70,7 +71,8 @@ CHANNEL_LIST_FILE = Path(__file__).resolve().parent.parent / "agent-context" / "
 FIRST_CHANNEL_NAME = "media-vibe-studios"                           # the channel an upload with no YT_CHANNEL goes to
 VIDEO_LANGUAGE = os.environ.get("YT_LANGUAGE", "")                  # the language the video is spoken in, "ar" or "en"
 VIDEO_STYLE = os.environ.get("YT_STYLE", "")                        # the video's style, as its project names it in videoStyle
-VIDEO_END_LOGO = os.environ.get("YT_END_LOGO", "")                  # "yes" once the channel's end logo was added to the video
+VIDEO_LOCATION = os.environ.get("YT_LOCATION", "")                  # the place the video is tagged with; empty means one of the channel's `video_locations`, picked at random
+VIDEO_END_LOGO = os.environ.get("YT_END_LOGO", "")                 # "yes" once the channel's end logo was added to the video
 
 
 def login() -> None:
@@ -331,6 +333,35 @@ def require_channel_accepts(channel: str,
                          f'{end_logo_rule["tool"]}); add it, then give YT_END_LOGO="yes"')
 
 
+def choose_video_location(channel: str,
+                          requested: str = "",
+                          channel_file: Path = CHANNEL_LIST_FILE) -> str:
+    """Give me the place the video is tagged with: `requested` (YT_LOCATION) when given, else one place picked at random from
+    the channel's `video_locations` in the channel file, else an empty text for a channel with no places. YouTube takes one
+    place for a video."""
+
+    if requested:
+        return requested
+    place_list = json.loads(channel_file.read_text(encoding="utf-8")).get(channel, {}).get("video_locations") or []
+
+    return random.choice(place_list) if place_list else ""
+
+
+def build_upload_body(title: str,
+                      description: str,
+                      tag_list: list[str],
+                      status: dict,
+                      location: str) -> tuple[str, dict]:
+    """Give me the parts and the body `videos.insert` is called with; with a `location` the video's recording details carry it."""
+
+    body = {"snippet": {"title": title, "description": description, "tags": tag_list}, "status": status}
+    if not location:
+        return "snippet,status", body
+    body["recordingDetails"] = {"locationDescription": location}
+
+    return "snippet,status,recordingDetails", body
+
+
 def upload(video: Path, title: str, description: str, privacy: str, publish_at: str = "") -> None:
     """With `publish_at` (an ISO time in UTC, "2026-12-07T17:00:00Z") the video stays private and YouTube makes it
     public at that time by itself."""
@@ -355,8 +386,11 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
                                  description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())
     status = {"privacyStatus": "private", "publishAt": publish_at} if publish_at else {"privacyStatus": privacy}
-    body = {"snippet": {"title": title, "description": description, "tags": TAGS}, "status": status}
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(str(video), resumable=True))
+    location = choose_video_location(channel=CHANNEL or FIRST_CHANNEL_NAME, requested=VIDEO_LOCATION)
+    parts, body = build_upload_body(title=title, description=description, tag_list=TAGS, status=status, location=location)
+    if location:
+        print(f"the video's location: {location}")
+    request = youtube.videos().insert(part=parts, body=body, media_body=MediaFileUpload(str(video), resumable=True))
     response = None
     while response is None:
         status, response = request.next_chunk()

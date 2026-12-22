@@ -19,6 +19,14 @@
       "wide": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-wide.mp4",
       "short": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-short.mp4",
       "tool": "works/atlas-end-logo/append_end_logo.py"
-    }
+    },
+    "video_locations": [
+      "Damascus, Syria",
+      "Cairo, Egypt",
+      "Beirut, Lebanon",
+      "Amman, Jordan",
+      "Baghdad, Iraq",
+      "Riyadh, Saudi Arabia"
+    ]
   }
 }
