@@ -25,6 +25,15 @@ SUBTITLE_TOP_SHARE = 0.885                                    # the burned-in su
 DATA = {"src": "resource:photo.png", "face": {"x": 0.35, "y": 0.15, "w": 0.3, "h": 0.3}, "name": "Ada Example", "born": 1931, "died": 2019,
         "place": "Lisbon"}
 READ_SCRIPT = "return window.memorialState;"
+READ_WORDS_SCRIPT = """
+return [...document.querySelectorAll("#words .line > div")].map((element) => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const box = range.getBoundingClientRect();
+  return {text: element.textContent, left: box.left, right: box.right};
+});
+"""
+PHONE_SIDE_BAND_PX = 120                                      # a phone's player cuts this much off each side (constitution rule 8)
 
 
 @lru_cache(maxsize=None)
@@ -38,11 +47,12 @@ def _write_photo(width: int,
     return folder
 
 
-def _compile(photo_size: tuple[int, int]) -> tuple[dict | None, ValidationReport]:
+def _compile(photo_size: tuple[int, int],
+             data: dict = DATA) -> tuple[dict | None, ValidationReport]:
     """Compile a `memorial_photo` scene of one 9 second animation over a photo of `photo_size`, `remember` a third of the way in."""
 
     animation_list = [{"index": 1, "start": 0.0, "end": 9.0}]
-    spec = {"template": "memorial_photo", "header": "In memory", "web_data": DATA,
+    spec = {"template": "memorial_photo", "header": "In memory", "web_data": data,
             "animations": [{"animation": 1, "events": [{"action": "remember", "targets": [], "at": 0.33}]}]}
     plan = ScenePlanRequest(template="memorial_photo", cast_dict={}, on_screen_dict={}, resource_dir=_write_photo(*photo_size))
 
@@ -51,10 +61,12 @@ def _compile(photo_size: tuple[int, int]) -> tuple[dict | None, ValidationReport
 
 
 def _read_pages(photo_size: tuple[int, int],
-                time_list: list[float]) -> list[dict | None]:
-    """Open the page on a scene over a photo of `photo_size`, seek to each of `time_list` and give me the page's state at each."""
+                time_list: list[float],
+                data: dict = DATA,
+                script: str = READ_SCRIPT) -> list[dict | None]:
+    """Open the page on a scene over a photo of `photo_size`, seek to each of `time_list` and give me what `script` reads there."""
 
-    timeline, report = _compile(photo_size=photo_size)
+    timeline, report = _compile(photo_size=photo_size, data=data)
     harness.check(f"the memorial scene over a {photo_size[0]} x {photo_size[1]} photo compiles", report.ok,
                   str([finding.as_dict() for finding in report.findings]))
     placed = page_probe.event_timing.place_event_starts(timeline=timeline)
@@ -64,7 +76,7 @@ def _read_pages(photo_size: tuple[int, int],
     look["HEADER"] = page_probe.theme.find_header_colour()
 
     return page_probe.probe([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": time,
-                              "expression": f"async () => {{{READ_SCRIPT}}}"} for time in time_list])
+                              "expression": f"async () => {{{script}}}"} for time in time_list])
 
 
 def test_the_memorial_contract_and_example_hold_together_and_every_tool_list_knows_it():
@@ -79,6 +91,17 @@ def test_the_memorial_contract_and_example_hold_together_and_every_tool_list_kno
                   and "memorial_photo" not in tool_index_service.find_tools_without_home(use_case_list))
     harness.check("memorial_photo is offered in a tall video", "memorial_photo" in config.settings.render.tall_templates)
     harness.check("the tool index names memorial_photo", "- `memorial_photo`:" in tool_index_service.TOOL_INDEX_FILE.read_text(encoding="utf-8"))
+
+
+def test_a_long_name_stays_out_of_the_side_bands_a_phone_cuts_off_defect():
+    # Defect: the name was set at one fixed size, so "James Van Der Beek" in capitals ran from x 28 to 1048 of the 1080 px
+    # tall frame, inside the band a phone cuts off.
+    # Fix: each line of words shrinks until it fits the page's content area, which keeps that band clear.
+    line_list = _read_pages(photo_size=(2400, 3000), time_list=[8.5], script=READ_WORDS_SCRIPT,
+                            data={**DATA, "name": "James Van Der Beek"})[0]
+    harness.check("the long name is on the page", "James Van Der Beek" in [line["text"] for line in line_list], str(line_list))
+    in_band_list = [line for line in line_list if line["left"] < PHONE_SIDE_BAND_PX or line["right"] > 1080 - PHONE_SIDE_BAND_PX]
+    harness.check("no line of words stands in the side bands", in_band_list == [], str(in_band_list))
 
 
 def test_the_photo_fills_the_frame_in_colour_then_becomes_a_black_and_white_portrait_with_the_name_and_years():
