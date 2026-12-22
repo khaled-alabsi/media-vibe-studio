@@ -513,6 +513,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const seek = (sceneIndex, animation) => {
     select(sceneIndex);
     setAnimationIndex(animation);
+    requestShow("");               // a period of a race the picture stood at is let go, also when its own animation is the one clicked
   };
   const stepScene = (direction) => {
     const next = selectedIndex + direction;

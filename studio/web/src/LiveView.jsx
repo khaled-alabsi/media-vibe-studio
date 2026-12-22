@@ -14,7 +14,7 @@ import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {listDrawnBeside, measureItem} from "./bar_place.js";
 import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
-import {findMarksOfPath, findShowingAnimation} from "./shown_animation.js";
+import {findFieldMoment, findMarksOfPath, findShowingAnimation} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
         shiftPlace, snapShift, stepPlace, placeAtTap} from "./board_move.js";
@@ -202,6 +202,14 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     return () => observer.disconnect();
   }, [frameWidth, frameHeight]);
 
+  // The thing being edited that the picture shows for a moment only: {field, place of the animation}. While it is held, that animation is
+  // shown at the thing's own second; another animation, a click on the timeline or Play lets it go.
+  const [heldMoment, setHeldMoment] = useState(null);
+  const findShownSecond = (kit) => {
+    const held = heldMoment?.place === animationIndex ? findFieldMoment(kit?.listFieldMoments?.() || [], heldMoment.field, animationIndex) : null;
+    return held?.place === animationIndex ? held.time : findAnimationSecond(timing, animationIndex, kit);
+  };
+
   // 2. A new timeline loads a fresh page of the tool, beside the one that is shown; when it has drawn the scene, it takes its place.
   const onFrameLoad = async () => {
     const isNewest = builtNow !== null && shown.key === builtNow.key;        // the picture kept after a failure is not the newest build
@@ -218,7 +226,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       kitRef.current = kit;
       // a recording answers its seek once its picture of that second is there; the page swaps in only then, so it never
       // shows the recording's first picture for a moment
-      await kit.seek(findAnimationSecond(timing, animationIndex, kit));
+      await kit.seek(findShownSecond(kit));
       drawnFrameRef.current = {reactKey, template: timeline.template};
       setIsDrawnHidden(isHidden);
       setDrawnReactKey(reactKey);       // a page made again for a view shown after a hidden drawing keeps its page key
@@ -249,14 +257,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const drawnKit = kitRef.current && loadedKey === pageKey ? kitRef.current : null;     // the page's own kit, once it drew this build
   useEffect(() => {
     if (drawnKit && !isPlaying) {
-      drawnKit.seek(findAnimationSecond(timing, animationIndex, drawnKit));
+      drawnKit.seek(findShownSecond(drawnKit));
     }
-  }, [animationIndex, loadedKey]);
+  }, [animationIndex, loadedKey, heldMoment]);
   useEffect(() => {
     if (!isPlaying) {
-      setPlayhead(findAnimationSecond(timing, animationIndex, drawnKit));
+      setPlayhead(findShownSecond(drawnKit));
     }
-  }, [animationIndex, pageKey, loadedKey, isPlaying]);
+  }, [animationIndex, pageKey, loadedKey, isPlaying, heldMoment]);
+  useEffect(() => setHeldMoment((held) => (held && held.place !== animationIndex ? null : held)), [animationIndex]);
 
   // 3b. A thing edited in the form or just added has to be on the picture: the page is asked whether it shows the thing at the
   // animation on the screen, and the picture moves only when it does not. A thing just added, or one the page has not drawn yet, is
@@ -272,6 +281,20 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     const isSameBuild = showAskRef.current.pageKey === pageKey;
     if (isSameBuild && (showRequest.isAdded || !isFirstLook)) {
+      return;
+    }
+    if (showRequest.field === "") {                         // the animation itself was chosen: it is shown as it ends
+      setHeldMoment(null);
+      onShown(showRequest);
+      return;
+    }
+    const moment = findFieldMoment(kitRef.current.listFieldMoments?.() || [], showRequest.field, animationIndex);
+    if (moment) {
+      setHeldMoment({field: showRequest.field, place: moment.place});
+      onShown(showRequest);
+      if (moment.place !== animationIndex) {
+        onAnimationIndex(moment.place);
+      }
       return;
     }
     const pageDocument = frameRef.current.contentDocument;
@@ -297,6 +320,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const startedAt = performance.now();
     let reportedIndex = animationIndex;                  // the animation this play last reported: the render's own index goes stale while it plays
     setIsPlaying(true);
+    setHeldMoment(null);
     const step = () => {
       const second = (performance.now() - startedAt) / 1000;
       kitRef.current.seek(Math.min(second, timeline.duration));
@@ -506,7 +530,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const pickKey = picked ? picked.key : "";
   const [typingKey, setTypingKey] = useState("");   // the pick whose words are being written on the board itself
   const isTyping = pickKey !== "" && typingKey === pickKey && Boolean(pickedText);
-  const pickSecond = isPlaying ? -1 : findAnimationSecond(timing, animationIndex, drawnKit);
+  const pickSecond = isPlaying ? -1 : findShownSecond(drawnKit);
   useEffect(() => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     if (!picked || !pageDocument || loadedKey !== pageKey || isPlaying) {

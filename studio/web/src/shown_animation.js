@@ -21,6 +21,15 @@ export function findMarksOfPath(markList, path) {
   return nearest === "" ? [] : markList.filter((element) => element.getAttribute("data-field") === nearest);
 }
 
+// Give me where the thing the box at `path` belongs to is on the picture for a moment only (a race's period that runs by), as the tool's page
+// named it: {place, time}, the animation's place and the second. `momentList` holds {field, animation counted from 1, time}. The animation on
+// the screen comes first, then the first one after it, then the first before it; null when the page named no moment for the thing.
+export function findFieldMoment(momentList, path, animationIndex) {
+  const ownList = momentList.filter(({field}) => path === field || path.startsWith(`${field}.`))
+    .map(({animation, time}) => ({place: animation - 1, time}));
+  return ownList.find(({place}) => place === animationIndex) || ownList.find(({place}) => place > animationIndex) || ownList[0] || null;
+}
+
 // Give me the place of the animation to show: `animationIndex` when one of the marks is shown there or in no animation at all, else the
 // first animation after it that shows one, else the first before it. `secondList` holds the second each animation is shown at;
 // `seek` moves the page to a second, and the page stands where it stood when the answer comes.
