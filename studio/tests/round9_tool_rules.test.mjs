@@ -179,12 +179,12 @@ test("a new item of a list of numbers starts a step from the last one and never 
   const itemSchema = matrix.dataSchema.properties.items.items;
   const distinct = matrix.dataSchema.properties.items.distinct;
   assert.deepEqual(rules.findFreePlace([], itemSchema, distinct), {}, "no item yet: no place chosen");
-  assert.deepEqual(rules.findFreePlace([{x: 0.2, y: 0.8}], itemSchema, distinct), {x: 0.5, y: 0.8}, "far enough for both names in a tall video");
-  const taken = [{x: 0.2, y: 0.8}, {x: 0.5, y: 0.8}];
+  assert.deepEqual(rules.findFreePlace([{x: 0.2, y: 0.8}], itemSchema, distinct), {x: 0.2, y: 0.6}, "below it: a name is wide and not high, so beside it the two names touch in a tall video");
+  const taken = [{x: 0.2, y: 0.8}, {x: 0.2, y: 0.6}];
   const third = rules.findFreePlace(taken, itemSchema, distinct);
   assert.ok(![...taken].some((item) => item.x === third.x && item.y === third.y), "not a place that is held");
-  assert.ok(Math.abs(third.x - 0.5) <= 0.3 + 1e-9 && Math.abs(third.y - 0.8) <= 0.2 + 1e-9, "a step from the last");
-  assert.deepEqual(rules.findFreePlace([{x: 0.95, y: 0.92}], itemSchema, distinct), {x: 0.65, y: 0.92}, "the corner: a step back inside");
+  assert.ok(Math.abs(third.x - 0.2) <= 0.3 + 1e-9 && Math.abs(third.y - 0.6) <= 0.2 + 1e-9, "a step from the last");
+  assert.deepEqual(rules.findFreePlace([{x: 0.95, y: 0.92}], itemSchema, distinct), {x: 0.95, y: 0.72}, "the corner: a step back inside");
   const mapPlaces = map.dataSchema.properties.places;
   assert.deepEqual(rules.findFreePlace(map.example.data.places, mapPlaces.items, mapPlaces.distinct), {lon: -64, lat: 40.71});
   assert.deepEqual(rules.findSharedPlaces([{x: 0.2, y: 0.8}, {x: 0.2, y: 0.8}], distinct), [{index: 1, otherIndex: 0}], "two items on one place are told");
