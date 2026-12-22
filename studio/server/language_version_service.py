@@ -4,8 +4,17 @@ in Arabic, with the same pictures and moves and new words."""
 from __future__ import annotations
 
 import copy
+import unicodedata
 
 NAME_KEY_SET = frozenset({"text", "name", "country", "label", "caption", "quote"})   # the fields of a scene's data that hold words a viewer reads
+VOWELLED_LANGUAGE_SET = frozenset({"ar"})                                        # the languages whose spoken words carry vowel marks the subtitles leave out
+NONSPACING_MARK_CATEGORY = "Mn"                                                      # the category of an Arabic vowel mark (fatha, damma, kasra, sukun, shadda)
+
+
+def _strip_vowel_marks(words: str) -> str:
+    """Give me `words` with every vowel mark taken off, the way the subtitles show them."""
+
+    return "".join(letter for letter in words if unicodedata.category(letter) != NONSPACING_MARK_CATEGORY)
 
 
 def _find_spoken_animation_list(scene: dict) -> list[dict]:
@@ -92,7 +101,7 @@ def build_language_content(content: dict,
     """Give me `content` as a project in `language`: the narrator `voice`, each spoken animation's words replaced in order by
     the lines of its scene (`line_dict`, by the scene's id), every on-screen text that is a key of `text_dict` replaced by its
     value, and the project's `name`. With `subtitle_dict` (the same shape as `line_dict`) each spoken animation also shows its
-    own subtitle line while the voice speaks its words. With `drop_dict` (a scene's id and the places, counted from 0 among its
+    own subtitle line while the voice speaks its words; with none, an Arabic project shows each line without its vowel marks. With `drop_dict` (a scene's id and the places, counted from 0 among its
     spoken animations, of the ones left out, so a language that needs longer to say a story can leave out a sentence) those
     animations are removed before the lines are set, their events with them. A scene whose
     number of spoken animations is not the number of its lines, or of its subtitle lines, is refused by name. With `validation`
@@ -125,6 +134,9 @@ def build_language_content(content: dict,
                                  f"{len(subtitle_list)} subtitle lines were given")
             for animation, subtitle in zip(spoken_animation_list, subtitle_list):
                 animation["subtitle"] = subtitle
+        elif language in VOWELLED_LANGUAGE_SET:
+            for animation, line in zip(spoken_animation_list, line_list):
+                animation["subtitle"] = _strip_vowel_marks(words=line)
         _translate_texts(node=scene.get("data", {}), text_dict=text_dict)
         if validation is not None:
             _set_validation(scene=scene, spoken_animation_list=spoken_animation_list, validation=validation)
