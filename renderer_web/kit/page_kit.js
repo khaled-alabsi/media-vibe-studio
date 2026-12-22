@@ -144,6 +144,7 @@
     root.setProperty("--group-stroke", style.GROUP_STROKE);
     root.setProperty("--edge", style.EDGE);
     root.setProperty("--accent", style.ACCENT);
+    root.setProperty("--on-accent", findInkOn(style.ACCENT));      // words on the accent colour: white could not be read on a yellow one
     root.setProperty("--cross-out", style.CROSS_OUT);
     for (const [name, colour] of Object.entries(style.STYLE_STROKES)) {
       root.setProperty(`--stroke-${name}`, colour);
@@ -1102,6 +1103,32 @@
     return found || fallback;
   }
 
+  // The ink that reads on a background: the darker of `inkList`'s colours on a light one, the lighter on a dark one. Colours are any
+  // CSS colour; without `inkList` the choice is black or white, one of which stands out at least 4.5 to 1 from any colour.
+  let inkProbe = null;
+
+  function findInkOn(background, inkList = ["#000000", "#ffffff"]) {
+    inkProbe = inkProbe || Object.assign(document.createElement("canvas"), {width: 1, height: 1}).getContext("2d", {willReadFrequently: true});
+    const context = inkProbe;
+    const measureLight = (colour) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = colour;
+      context.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => {
+        const share = value / 255;
+        return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;      // WCAG 2: relative luminance
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const ground = measureLight(background);
+    const measureContrast = (colour) => {
+      const light = measureLight(colour);
+      return (Math.max(light, ground) + 0.05) / (Math.min(light, ground) + 0.05);
+    };
+
+    return inkList.reduce((best, colour) => (measureContrast(colour) > measureContrast(best) ? colour : best));
+  }
+
   // The text size a tool's `text_size` setting names, as one number every font size of the page is multiplied by
   // (`calc(26px * var(--text-scale, 1))`); the stage carries it, so the page's texts are measured with it.
   const TEXT_SCALES = {small: 0.85, normal: 1, large: 1.25};
@@ -1334,6 +1361,7 @@
     makeRandom,
     createCamera,
     resolveColour,
+    findInkOn,
     applyTextScale,
     readEventSeconds,
     findCoverScale,

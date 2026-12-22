@@ -42,7 +42,7 @@
     max-width: 420px;
     font-size: 28px;
     font-weight: 700;
-    color: #fff;
+    color: var(--on-accent, #fff);
     background: var(--accent);
     border-radius: 12px;
     box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.3);
@@ -116,6 +116,7 @@
       Object.assign(element.style, {left: `${left}px`, top: `${top}px`, width: `${columnWidth}px`, height: `${columnHeight}px`});
       element.innerHTML = `<div class="bm-column-title"></div>`;
       element.querySelector(".bm-column-title").textContent = column.title;
+      element.querySelector(".bm-column-title").style.color = kit.findInkOn(colourOf(column.colour));
       kit.registerText(`column:${column.id}`, element.querySelector(".bm-column-title"));
       kit.markField(element, `columns.${columnIndex}`, `columns.${columnIndex}.title`);
       stage.appendChild(element);

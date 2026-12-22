@@ -36,14 +36,14 @@
   // events: show (one frame: the ruler runs to its year and its photo pushes in; the first frame is on from the scene's start),
   // caption (one frame: its tab slides in), focus (one frame: the camera moves in on its `focus` box and rests there).
   const BAND_HEIGHT_SHARE = 0.105;         // the band's share of the frame's height: in a tall frame it ends at row 202 (317 was too big for the owner), so the year stands at the top of its picture (constitution rule 8); chosen on the tall preview
-  const RULER_HEIGHT_PX = 44;             // the ruler's strip at the band's lower edge; chosen on the tall preview
+  const LEAST_BAND_HEIGHT_PX = 196;        // the year (124 px), 8 px, the ruler (44 px) and 20 px over them: a wide frame's share is less, and its edge cut the year
+  const RULER_HEIGHT_PX = 44;            // the ruler's strip at the band's lower edge; chosen on the tall preview
   const TICK_STEP_PX = 44;                 // from one year's tick to the next; chosen on the tall preview
   const TICK_WIDTH_PX = 4;
   const PUSH_SECONDS = 0.9;                // the ruler's run and the photo's push take this long; chosen on the tall preview
   const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start, as in spotlight_photo
   const EDGE_SHARE = 0.06;                 // the band takes the average colour of this top share of the photo
   const SEAM_HEIGHT_PX = 90;               // the band's colour runs out over this many rows of the photo's top
-  const LIGHT_BAND_FROM = 0.55;            // a band at least this bright (0 black, 1 white) gets dark numerals, a darker one light numerals
   const TAB_SECONDS = 0.5;                // a tab slides in or out in this long, as in daylight_photo
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels a focus draws one photo pixel over, as in spotlight_photo
   const FOCUS_HEIGHT_SHARE = 0.42;         // a focused part stands this share of the photo area's height, as in spotlight_photo
@@ -77,7 +77,7 @@
     style.setProperty("--accent", accent);
 
     // 1. The band at the top and the photo area under it.
-    const bandHeight = Math.round(FRAME_H * BAND_HEIGHT_SHARE);
+    const bandHeight = Math.max(Math.round(FRAME_H * BAND_HEIGHT_SHARE), LEAST_BAND_HEIGHT_PX);
     const areaTop = bandHeight;
     const areaHeight = FRAME_H - bandHeight;
     document.getElementById("band").style.height = `${bandHeight}px`;
@@ -256,8 +256,7 @@
       const yearNow = before ? mix(before.year, frame.year, pushed) : frame.year;
       // the band has the colour of the photo's top edge, turning from the photo before to this one while it pushes in
       const colour = frame.edgeColour.map((value, channel) => Math.round(before ? mix(before.edgeColour[channel], value, pushed) : value));
-      const brightness = (0.299 * colour[0] + 0.587 * colour[1] + 0.114 * colour[2]) / 255;
-      const numeralColour = brightness >= LIGHT_BAND_FROM ? ink : page;
+      const numeralColour = kit.findInkOn(`rgb(${colour.join(", ")})`);
       band.style.background = `rgb(${colour.join(", ")})`;
       seam.style.background = `linear-gradient(to bottom, rgba(${colour.join(", ")}, 1), rgba(${colour.join(", ")}, 0))`;
       yearElement.style.color = numeralColour;
