@@ -774,14 +774,17 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
       delete updated[key];
     }
     const carried = carryKeyGroup(record, group.required);      // the client and its server become the first two parties
+    const placeKeys = photoPlaces.findPlaceKeys(schema);
+    const startPlace = placeKeys === null ? {} : photoPlaces.buildStartPlace(schema, placeKeys);
     for (const key of group.required) {
-      updated[key] = carried ? carried[key] : buildEmptyValue(schema.properties[key]);
+      updated[key] = carried ? carried[key] : startPlace[key] ?? buildEmptyValue(schema.properties[key]);
     }
     markUndo("Content changed");
     onChange(updated);
   };
+  const groupLabel = !isTop && typeof schema.title === "string" && schema.title !== "" ? schema.title : "Content holds";     // named by the object's own title, as the choice above
   const groupChooser = groupList.length > 0 && (
-    <NativeSelect key="group-of" label="Content holds" aria-label="Content holds" name={nameInput("Content holds")} value={chosenGroup.title}
+    <NativeSelect key="group-of" label={groupLabel} aria-label={groupLabel} name={nameInput(isTop ? groupLabel : `${label} ${groupLabel}`)} value={chosenGroup.title}
                   data={groupList.map((group) => group.title)} onChange={(event) => chooseGroup(event.currentTarget.value)} />
   );
   // a value the tool does not have any more would make the scene refused; it is listed here so a person can take it out

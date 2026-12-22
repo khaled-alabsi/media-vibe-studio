@@ -125,6 +125,11 @@ export function readPlace(schema, record, keys) {
   return {x: read(keys.x, isFrame ? 0.3 : 0.5), y: read(keys.y, isFrame ? 0.3 : 0.5), width: read(keys.width, isFrame ? 0.4 : 0), height: read(keys.height, isFrame ? 0.4 : 0)};
 }
 
+// Give me the numbers of a place nobody has set yet, as its boxes hold them: a frame large enough to see and pull.
+export function buildStartPlace(schema, keys) {
+  return writePlace({}, keys, readPlace(schema, {}, keys));
+}
+
 // Give me the record with its place moved by a share of the photo's width and height; it stays inside the photo.
 export function movePlace(schema, record, keys, across, down) {
   const start = readPlace(schema, record, keys);
