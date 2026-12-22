@@ -2,13 +2,25 @@
 // Run: node --test studio/tests/picture_typing_box.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseTypingBox} from "../web/src/picture_typing.js";
+import {chooseTypingBox, findTypingSize} from "../web/src/picture_typing.js";
 import {isNumberText, listBoxesOfText} from "../web/src/stage_text.js";
 
 test("two cells with the same value: the box of the marked cell under the point is typed into, not the first box with that text defect", () => {
   const firstCell = {value: "8"};
   const markedCell = {value: "8"};
   assert.equal(chooseTypingBox({fieldBox: markedCell, matchText: "8", matchList: [firstCell, markedCell], textList: ["8"], isMarkedPage: true}).box, markedCell);
+});
+
+test("the box over a big number is as large as the number defect", () => {
+  // Defect: a double-click on a score of 250 px opened a white box over half the picture, with a small number at its top.
+  // Fix: a number is typed near its own size in a box a little wider than it; words keep a size of which many letters are seen.
+  const scale = 0.4;
+  const number = findTypingSize({drawnWidth: 150, drawnHeight: 250, isNumber: true, scale});
+  assert.ok(number.width <= 420 && number.height >= 250 && number.height <= 400, JSON.stringify(number));
+  assert.ok(number.fontSize >= 120, JSON.stringify(number));
+  const title = findTypingSize({drawnWidth: 900, drawnHeight: 120, isNumber: false, scale});
+  assert.equal(title.fontSize, 24 / scale);
+  assert.ok(title.width >= 900 && title.height >= 120, JSON.stringify(title));
 });
 
 test("without a mark the one box holding a drawn text is typed into", () => {

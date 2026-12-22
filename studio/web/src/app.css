@@ -155,10 +155,12 @@ small { font-size: var(--mantine-font-size-xs); }
                        outline: calc(3px * var(--inverse-scale)) dashed var(--mantine-primary-color-filled);
                        outline-offset: calc(3px * var(--inverse-scale)); }
 /* the picked item's bar stands at the picture's top, at its screen size however small the picture is drawn */
-.picture-item-bar { position: absolute; z-index: 4; left: 50%; top: calc(8px * var(--inverse-scale)); display: flex; gap: 8px;
+.picture-item-bar { position: absolute; z-index: 4; box-sizing: border-box; width: max-content; left: 50%; top: calc(8px * var(--inverse-scale)); display: flex; gap: 8px;
                     align-items: center; white-space: nowrap; padding: 6px 8px; border-radius: 8px; background: var(--mantine-color-body);
                     transform: translateX(-50%) scale(var(--inverse-scale)); transform-origin: top center; }
 .menu-no-tick { display: inline-block; width: 16px; }     /* the room of a tick, so the menu's words stand in one line */
+.picture-item-bar > * { flex: none; }
+.picture-item-bar > .picture-item-name { flex: 0 1 auto; min-width: 40px; }     /* a long name gives way, so every button stays on the stage */
 .picture-item-name { font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 .picture-item-bar[data-narrow=true] { gap: 5px; padding: 6px; }
 .picture-item-bar[data-narrow=true] .picture-item-name { max-width: 90px; }

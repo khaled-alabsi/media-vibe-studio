@@ -51,12 +51,13 @@ function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
     : <Button size="compact-md" variant="default" leftSection={<Icon name={icon} />} disabled={isDisabled} onClick={onMove}>{words}</Button>;
 }
 
-const FULL_BAR_PX = 800;     // the bar with every button in words, measured at 1440 px with a name of 160 px
+const STAGE_EDGE_PX = 16;     // the bar keeps 8 px from each side of the stage; the name gives way first
+const FULL_BAR_PX = 800;    // the bar with every button in words, measured at 1440 px with a name of 160 px
 
 // On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen.
-export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight, roomWidth = Infinity, isUnder = false}) {
-  const isNarrow = !isUnder && roomWidth < FULL_BAR_PX;
-  const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight});
+export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight, roomBelow = 0, roomWidth = Infinity, isUnder = false}) {
+  const isNarrow = !isUnder && !fieldPick.isPair && roomWidth < FULL_BAR_PX;
+  const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow});
   const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);
   const move = (direction) => {
     const button = findButton(fieldPick.field, direction < 0 ? " up" : " down");
@@ -80,20 +81,22 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
     <div className={isUnder ? "under-item-bar" : "picture-item-bar"} data-narrow={isNarrow ? "true" : undefined} role="toolbar" aria-label={`${fieldPick.name} picked`}
          onClick={(event) => event.stopPropagation()}
          style={isUnder ? undefined
-                        : spot.top === undefined ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
-                                                 : {top: `calc(${spot.top}px + 8px * var(--inverse-scale))`}}>
+                        : {maxWidth: Number.isFinite(roomWidth) ? roomWidth - STAGE_EDGE_PX : undefined,
+                           ...(spot.top === undefined ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
+                                                      : {top: `calc(${spot.top}px + 8px * var(--inverse-scale))`})}}>
       {!isUnder && <span className="picture-item-name">{fieldPick.name}</span>}
       {fieldPick.here && fieldPick.here.actionList.length > 0 && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
-      {place && <MoveButton icon="up" words="Move earlier" isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
-      {place && <MoveButton icon="down" words="Move later" isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
-      {place && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull ? "Add (list full)" : "Add"}</Button>}
+      {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
+      {place && !fieldPick.isPair && <MoveButton icon="up" words="Move earlier" isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
+      {place && !fieldPick.isPair && <MoveButton icon="down" words="Move later" isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
+      {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull ? "Add (list full)" : "Add"}</Button>}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} onClick={fieldPick.mark.onMark}>
           {fieldPick.mark.isMarked ? `This is the ${fieldPick.mark.title}` : `Mark as the ${fieldPick.mark.title}`}
         </Button>
       )}
       {fieldPick.onAddUnder && <Button size="compact-md" variant="default" onClick={addUnder}>Add under</Button>}
-      {fieldPick.onRemove && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
+      {fieldPick.onRemove && !fieldPick.isPair && !isUnder && (      /* under a phone's picture, the line above has remove and Done */
         <ActionIcon size={36} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`}
                     title={fieldPick.fewest ? `The list keeps at least ${fieldPick.fewest}` : `Remove ${fieldPick.name}`}
                     data-disabled={fieldPick.fewest ? "true" : undefined} aria-disabled={fieldPick.fewest ? "true" : undefined}

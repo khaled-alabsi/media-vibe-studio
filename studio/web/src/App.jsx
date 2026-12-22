@@ -740,6 +740,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
+       title: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,            // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        onChange: (text) => {
          if (isNumberPicked) {
@@ -786,6 +787,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,
+       textField: fieldItem.textField,
        isAlone: fieldPicking.isLoneItem(sceneEntry.dataSchema, fieldItem.field),
        ...listLimits,
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own

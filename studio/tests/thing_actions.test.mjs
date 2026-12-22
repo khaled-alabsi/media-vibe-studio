@@ -6,6 +6,7 @@ import {readFileSync, readdirSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {placeBar} from "../web/src/bar_place.js";
+import {findListLimits} from "../web/src/field_pick.js";
 import {listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
 import {findMissingTargets} from "../web/src/target_check.js";
 
@@ -77,6 +78,31 @@ test("the bar stands under the title, and right under a picked thing that stands
   assert.deepEqual(placeBar({...frame, itemTop: 200, itemBottom: 400}), {top: 400});
   assert.deepEqual(placeBar({...frame, itemTop: 0, itemBottom: 1080}), {});
   assert.deepEqual(placeBar(frame), {top: 120}, "a thing the page does not draw now");
+});
+
+test("the bar stands beside the picture while the stage has room there defect", () => {
+  // Defect: the bar lay over the lines under the picked thing, so they could not be clicked before "Done".
+  // Fix: with room between the picture and the stage's edge the bar stands there.
+  const frame = {titleBottom: 120, barHeight: 160, frameHeight: 1080, itemTop: 500, itemBottom: 700};
+  assert.deepEqual(placeBar({...frame, roomBelow: 170}), {top: 1080});
+  assert.deepEqual(placeBar({...frame, roomBelow: 100}), {top: 120});
+});
+
+test("an action on a recording is offered only for a side that has one defect", () => {
+  // Defect: a side drawn as a card offered "Play the recording" and "Stop the recording". Fix: `needs_box` names the box a thing must have filled.
+  const versus = readEntry("versus");
+  const scene = makeScene(versus, [[]]);
+  const actionsOf = (place) => listThingActions(versus, scene, 0, `sides.${place}`).map(({action}) => action);
+  assert.deepEqual(actionsOf(0), ["show", "highlight", "result"]);
+  assert.deepEqual(actionsOf(1), ["show", "play", "pause", "highlight", "result"]);
+});
+
+test("two things that always stand together are swapped, never added to defect", () => {
+  // Defect: the bar of a side offered "Add (list full)" and a trash can that no scene can ever use. Fix: such a list is told as a pair.
+  const versus = readEntry("versus");
+  assert.equal(findListLimits(versus.dataSchema, versus.example.data, "sides.0").isPair, true);
+  const agenda = readEntry("agenda");
+  assert.equal(findListLimits(agenda.dataSchema, agenda.example.data, "stops.0").isPair, false);
 });
 
 test("in every tool each offered choice can be switched on and off again and names things the content holds", () => {

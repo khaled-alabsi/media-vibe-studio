@@ -1084,12 +1084,13 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                   style={{width: PHONE_SIDE_BAND_PX}} />
           ))}
           {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} onNote={setTypeNote} />}
-          {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} />}
+          {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} textField={fieldPick.textField} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
                                                                   itemTop={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().top}
                                                                   itemBottom={frameRef.current?.contentDocument?.querySelector(`[data-field="${fieldPick.field}"]`)?.getBoundingClientRect().bottom}
                                                                   frameHeight={frameHeight} roomWidth={boxRef.current?.clientWidth}
+                                                                  roomBelow={((boxRef.current?.clientHeight ?? 0) / scale - frameHeight) / 2}
                                                                   barHeight={BAR_HEIGHT_PX / scale} />}
           {dropBox && <div className="picture-drop-target" style={dropBox} />}
           <button type="button" className={`tool-layer${component === "tool" ? " chosen" : ""}${grabCursor ? ` ${grabCursor}` : ""}`}
@@ -1246,7 +1247,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           {picked && <Button size="compact-md" variant="default" onClick={onOpenPicked}>Open its card</Button>}
           {/* another tool's item tapped on its drawing: its card, its removal, and letting go of it */}
           {fieldPick && <Button size="compact-md" variant="default" onClick={fieldPick.onOpen}>Open its card</Button>}
-          {fieldPick && fieldPick.onRemove && (
+          {fieldPick && fieldPick.onRemove && !fieldPick.isPair && (
             <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
                         onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
           )}
@@ -1264,7 +1265,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           <TextInput key={pickedText.key} ref={pickedTextRef} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
                      placeholder={pickedText.isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
                      value={pickedText.value} autoFocus={pickedText.isNew} maxLength={pickedText.maxLength}
-                     inputMode={pickedText.isNumber ? "decimal" : undefined}
+                     inputMode={pickedText.isNumber ? "decimal" : undefined} label={pickedText.title}
                      description={pickedText.maxLength && <TextCount length={pickedText.value.length} maxLength={pickedText.maxLength} />}
                      onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
         )}

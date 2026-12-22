@@ -72,6 +72,10 @@ function followSides(entry, scene, data) {
     const isPastEnd = worded.score_of !== undefined && worded.score > worded.score_of && worded.score !== before?.score;
     return isPastEnd ? {...worded, score_of: worded.score} : worded;
   });
+  // sides measured against the same number stay so: a score past it raises it for all of them
+  const raised = sides.find((side) => side.score_of > beforeById.get(side.id)?.score_of && side.score_of === side.score);
+  const sharedTotal = raised && beforeById.get(raised.id).score_of;
+  sides = sides.map((side) => (raised && side !== raised && side.score_of === sharedTotal ? {...side, score_of: raised.score_of} : side));
   const readScores = (list) => list.map((side) => side.score);
   const [oldScores, newScores] = [readScores(scene.data.sides), readScores(sides)];
   if (!holdsAll(newScores) || isSame(oldScores, newScores)) {

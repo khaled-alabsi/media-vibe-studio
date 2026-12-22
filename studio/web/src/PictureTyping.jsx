@@ -6,7 +6,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {writeTyped} from "./picture_typing.js";
 import {readTextCount} from "./text_count.js";
 
-const MOST_SCREEN_FONT_PX = 24;     // a title's own size would show a few letters at a time
+const MOST_SCREEN_COUNT_PX = 18;     // the letter count under the box never stands larger than this on the screen
 
 // `onNote` gets why the words typed so far were not taken ("" when they were), for the line under the picture.
 export function PictureTyping({target, onClose, onNote}) {
@@ -46,12 +46,12 @@ export function PictureTyping({target, onClose, onNote}) {
     <>
       <textarea ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value} rows={1}
              maxLength={maxLength} style={{left: rect.left, top: rect.top, width: rect.width,
-                                           fontSize: `min(${fontSize}px, calc(${MOST_SCREEN_FONT_PX}px * var(--inverse-scale)))`}}
+                                           fontSize: `${fontSize}px`}}
              onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={onClose}
              onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />
       {count && <span className={`picture-typing-count${count.isMarked ? " is-marked" : ""}`}
                       style={{left: rect.left, top: rect.top + height,
-                              fontSize: `min(${fontSize * 0.6}px, calc(${MOST_SCREEN_FONT_PX * 0.75}px * var(--inverse-scale)))`}}>{count.text}</span>}
+                              fontSize: `min(${fontSize * 0.75}px, calc(${MOST_SCREEN_COUNT_PX}px * var(--inverse-scale)))`}}>{count.text}</span>}
     </>
   );
 }

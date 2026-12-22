@@ -99,7 +99,9 @@ export function listThingActions(entry, scene, place, field) {
   }
   const thingIdList = listThingIds(entry, scene.data, field);
   const priorEvents = [...listEarlierEvents(scene, place), ...(events || [])];
-  return listOfferedActions(entry, scene.data).filter((action) => takesOneThing(entry, action, scene.data)).flatMap((action) => {
+  // an action on something the thing may lack (`needs_box: "src"`: play a side's recording) is offered while the thing holds it
+  const holdsNeededBox = (action) => entry.actions[action].needs_box === undefined || readFieldValue(scene.data, `${field}.${entry.actions[action].needs_box}`) !== undefined;
+  return listOfferedActions(entry, scene.data).filter((action) => takesOneThing(entry, action, scene.data) && holdsNeededBox(action)).flatMap((action) => {
     const target = findThingTarget(entry, scene, action, field, thingIdList, priorEvents);
     const label = action === "show" ? "Show it" : sayAction(entry.name, action, entry.actions[action]);      // the menu's own words say several ("Show boxes and arrows")
     return target === undefined ? [] : [{action, label, target,

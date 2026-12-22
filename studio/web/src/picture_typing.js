@@ -6,7 +6,11 @@ import {findFieldAt, findFormBox, isNumberText, listBoxesOfText, listTextsAt, no
 const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])";
 const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, the rest the room above and below it
 const LEAST_WIDTH_LETTERS = 8;           // a short word's box is still wide enough to type a longer one
+const LEAST_NUMBER_LETTERS = 2.6;        // a number's box takes four digits of about 0.6 of a letter's height each
+const NUMBER_LINE_HEIGHTS = 1.4;         // the box of a number is one line high: the letters and the room round them
 const LEAST_SCREEN_LETTER_PX = 16;
+const MOST_SCREEN_LETTER_PX = 24;        // words typed at a title's own size would show a few letters at a time
+const MOST_SCREEN_NUMBER_PX = 64;        // a number is short: it is typed near the size it is drawn at
 const ROUNDING_SLACK = 1e-9;             // what a computer's sums of decimals are off by
 const NOTE_TEXT_CHARS = 40;             // so much of a drawn text the line under the picture repeats
 
@@ -96,10 +100,18 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
     range.selectNodeContents([...element.childNodes].find((node) => node.nodeType === 3));
     found = range.getBoundingClientRect();
   }
-  const fontSize = Math.max(found ? found.height * LETTER_SHARE_OF_HEIGHT : 0, LEAST_SCREEN_LETTER_PX / scale);   // readable on screen
-  const width = Math.max(found ? found.width : 0, fontSize * LEAST_WIDTH_LETTERS);
+  const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, isNumber: box.type === "number", scale});
   const middle = found ? {left: found.left + found.width / 2, top: found.top + found.height / 2} : {left: x, top: y};
-  return {box, wordsBox, rect: {left: middle.left - width / 2, top: middle.top - fontSize, width, height: fontSize * 2}, fontSize};
+  return {box, wordsBox, rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
+}
+
+// Give me the size of the box typed in over a drawn text, and of its letters, in the frame's own pixels ({fontSize, width, height}): readable
+// on the screen, over the whole drawn text, and for words small enough that many letters are seen at once.
+export function findTypingSize({drawnWidth, drawnHeight, isNumber, scale}) {
+  const mostScreenPx = isNumber ? MOST_SCREEN_NUMBER_PX : MOST_SCREEN_LETTER_PX;
+  const fontSize = Math.min(Math.max(drawnHeight * LETTER_SHARE_OF_HEIGHT, LEAST_SCREEN_LETTER_PX / scale), mostScreenPx / scale);
+  return {fontSize, width: Math.max(drawnWidth, fontSize * (isNumber ? LEAST_NUMBER_LETTERS : LEAST_WIDTH_LETTERS)),
+          height: Math.max(isNumber ? drawnHeight : 0, fontSize * (isNumber ? NUMBER_LINE_HEIGHTS : 2))};
 }
 
 // Give me the number a person's words say, as a number box takes it, or null when they are no number: "1,200" and "1 200"

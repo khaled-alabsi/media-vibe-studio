@@ -318,17 +318,17 @@ export function removeFieldItem(data, path, schema) {
   return followIndexes(schema, followed, partList[0], place);
 }
 
-// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest},
-// `fewest` the number the list may not go under; an item of no list stands nowhere (all false, 0).
+// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest, isPair},
+// `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
 export function findListLimits(schema, data, path) {
   const partList = splitPath(path);
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, fewest: 0};
+    return {isFirst: false, isLast: false, isFull: false, fewest: 0, isPair: false};
   }
   const {maxItems, minItems = 0} = readFieldSchema(schema, partList.join("."));
-  return {isFirst: place === 0, isLast: place === list.length - 1, isFull: maxItems !== undefined && list.length >= maxItems,
+  return {isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: place === 0, isLast: place === list.length - 1, isFull: maxItems !== undefined && list.length >= maxItems,
           fewest: list.length <= minItems ? minItems : 0};
 }
 

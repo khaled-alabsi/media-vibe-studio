@@ -432,7 +432,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
   const changeItem = (index, item) => onChange(itemList.map((old, place) => (place === index ? item : old)));
   const moveItem = (index, direction) => {
-    markUndo(`Moved ${nameOfItem(index)} ${direction < 0 ? "up" : "down"}`);   // each move is a step of its own
+    const isPair = schema.minItems === 2 && schema.maxItems === 2;
+    markUndo(isPair ? `Swapped ${nameOfItem(0)} and ${nameOfItem(1)}` : `Moved ${nameOfItem(index)} ${direction < 0 ? "up" : "down"}`);   // each move is a step of its own
     const moved = [...itemList];
     [moved[index], moved[index + direction]] = [moved[index + direction], moved[index]];
     onChange(moved, {kind: "move", index, direction});
@@ -706,7 +707,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // or on the picture into it, would stop after the first letter
   const [foldedKeys] = useState(() => new Set());
   const isKeyShownAtOnce = (key, child) => required.has(key) || oneOfKeyList.includes(key) || child.type === "array"
-    || firstKeys.has(key) || (record[key] !== undefined && !foldedKeys.has(key));
+    || child.stands_open === true || firstKeys.has(key) || (record[key] !== undefined && !foldedKeys.has(key));
   // a place on a photo is one thing to the person, so its numbers stand together: before the fold when one of them does
   const photoPlace = findPhotoPlace({schema, record, objectPath, shownEntryList, contentContext, project: madePictures});
   const isPlaceShown = photoPlace !== null && shownEntryList.some(([key, child]) => photoPlace.keySet.has(key) && isKeyShownAtOnce(key, child));
