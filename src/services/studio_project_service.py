@@ -40,6 +40,7 @@ from services import recording_trim_service
 from services import run_input_service
 from services import script_validation_service
 from services import subtitle_image_service
+from services import unchosen_picture_service
 from services import video_format_service
 from services import web_template_contract_service
 from services import voice_personality_service
@@ -458,7 +459,8 @@ def check_project(project: dict) -> None:
     quotation shown or said again, a script that does not say how it holds together."""
 
     _check_scenes(project)
-    refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
+    refusal_list = unchosen_picture_service.list_unchosen_picture_refusals(project) \
+        + list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \

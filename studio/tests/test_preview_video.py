@@ -2,6 +2,7 @@
 real timing of the voice; unchanged scenes and sentences come from the cache."""
 
 import io
+import itertools
 import json
 import subprocess
 
@@ -355,9 +356,12 @@ def _make_checked_speaker(monkeypatch, tmp_path, heard_by_speed):
     it was asked for, and the server answers `heard_by_speed[pace]` for a WAV spoken at that pace. Give the speaker and the
     list of paces the voice was asked for."""
 
-    from services import model_endpoint_client, transcription_wire_service, tts_service
+    from services import model_endpoint_client, transcription_wire_service, tts_service, voice_line_check_service
 
     pace_list = []
+    # the fake server is asked for each saying anew: what it wrote down is kept in no store, the program's own one included
+    unused_number = itertools.count()
+    monkeypatch.setattr(voice_line_check_service, "_build_heard_file", lambda **_: tmp_path / f"heard-{next(unused_number)}.txt")
 
     def fake_speak(engine, voice, text, language, mood="calm", speed_factor=1.0):
         pace_list.append(speed_factor)

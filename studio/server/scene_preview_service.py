@@ -27,6 +27,7 @@ from services import avatar_look_service  # noqa: E402  where a studio scene's a
 from services import presenter_place_service  # noqa: E402  where d2v's own presenter stands
 from services import studio_project_service  # noqa: E402  the headline a scene prints
 from services import timeline_compile_service  # noqa: E402
+from services import unchosen_picture_service  # noqa: E402  the boxes that wait for a picture
 
 PREVIEW_FPS = 30                                          # the live view seeks by time; the rate only fills the timeline
 STYLE_LOCK = threading.Lock()                             # `theme.apply_style` changes the module's colours for everyone
@@ -169,6 +170,11 @@ def compile_scene_timeline(scene: dict,
     every problem d2v's checks found; the timeline is None when a check refuses the scene. A scene of the wrong shape is
     a finding, never a crash. `picture_dir` holds the project's kept pictures a `resource:` name draws; None for none."""
 
+    # a picture the person has not chosen yet is drawn as a grey place, and named among the problems
+    unchosen_list = unchosen_picture_service.list_unchosen_pictures(template=scene["template"], scene_data=scene["data"])
+    if unchosen_list:
+        filled_data = unchosen_picture_service.fill_unchosen_pictures(scene_data=scene["data"], unchosen_list=unchosen_list, resolution=resolution)
+        scene = {**scene, "data": filled_data}
     try:
         spec = _build_visual_spec(scene=scene)
     except pydantic.ValidationError as error:     # the owner is still typing: show what is wrong beside the scene
@@ -184,6 +190,8 @@ def compile_scene_timeline(scene: dict,
     finding_list = plain_findings.say_for_the_studio(report.as_dict()["findings"])
     if timeline is None:
         return None, finding_list
+    finding_list += [{"code": unchosen_picture_service.UNCHOSEN_CODE, "detail": unchosen.detail, "fix": unchosen.fix}
+                     for unchosen in unchosen_list]
     placed_timeline = event_timing.place_event_starts(timeline=timeline)
     placed_timeline["style"] = style_name
 
