@@ -14,7 +14,7 @@ import {
   findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
 } from "./project_model.js";
 import {
-  applyMatchingRules, changePairPlace, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces,fitListsToRules, followGridEdit, followPlaces,followItemPlace, followTypedNumbers, listItemChoices,
+  applyMatchingRules, changePairPlace, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
@@ -513,6 +513,7 @@ function PairField({label, schema, value, isRequired, isStarred, onChange}) {
 // with a zero by the first change.
 function GridField({label, schema, value, onChange}) {
   const {data} = useContext(ContentContext);
+  const gridPath = useContext(FieldPathContext);
   const nameListOf = (key) => (Array.isArray((data || {})[key]) ? data[key] : []);
   const rowNameList = nameListOf(schema.grid_of.rows);
   const columnNameList = nameListOf(schema.grid_of.columns);
@@ -529,9 +530,11 @@ function GridField({label, schema, value, onChange}) {
           <legend>{String(rowName) || `Row ${row + 1}`}</legend>
           <div className="tuple-row">
             {columnNameList.map((columnName, column) => (
-              <NumberBox key={column} label={String(columnName) || `Column ${column + 1}`} ariaLabel={`${label} ${rowName}, ${columnName}`}
-                         value={Array.isArray(rowList[row]) ? rowList[row][column] : undefined} step="any"
-                         onChange={(number) => changeCell(row, column, number)} />
+              <div className="field-slot" key={column} data-field-path={joinFieldPath(gridPath, `${row}.${column}`)}>
+                <NumberBox label={String(columnName) || `Column ${column + 1}`} ariaLabel={`${label} ${rowName}, ${columnName}`}
+                           value={Array.isArray(rowList[row]) ? rowList[row][column] : undefined} step="any"
+                           onChange={(number) => changeCell(row, column, number)} />
+              </div>
             ))}
           </div>
         </fieldset>
@@ -691,6 +694,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
 // A box emptied holds 0, like a cell of a grid.
 function MapKeysField({label, schema, value, onChange}) {
   const {schema: dataSchema, data} = useContext(ContentContext);
+  const mapPath = useContext(FieldPathContext);
   const record = isRecord(value) ? value : {};
   const choiceList = listChoicesFrom(dataSchema, data, schema.keys_from);
   return (
@@ -698,8 +702,10 @@ function MapKeysField({label, schema, value, onChange}) {
       <legend>{label}</legend>
       <div className="tuple-row">
         {choiceList.map((choice) => (
-          <NumberBox key={choice.id} label={choice.label} ariaLabel={`${label} ${choice.label}`} value={record[choice.id]} step="any"
-                     onChange={(number) => onChange({...Object.fromEntries(choiceList.map((other) => [other.id, record[other.id] ?? 0])), [choice.id]: number ?? 0})} />
+          <div className="field-slot" key={choice.id} data-field-path={joinFieldPath(mapPath, choice.id)}>
+            <NumberBox label={choice.label} ariaLabel={`${label} ${choice.label}`} value={record[choice.id]} step="any"
+                       onChange={(number) => onChange({...Object.fromEntries(choiceList.map((other) => [other.id, record[other.id] ?? 0])), [choice.id]: number ?? 0})} />
+          </div>
         ))}
       </div>
     </fieldset>
@@ -789,7 +795,6 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   const required = new Set([...(schema.required || []), ...picked.requiredKeySet, ...(chosenGroup?.required || [])]);
   const oneOfKeyList = findOneOfKeys(schema);
   const chosenKey = oneOfKeyList.find((key) => record[key] !== undefined) || oneOfKeyList[0];
-  const gridList = Object.entries(schema.properties || {}).filter(([, child]) => isRecord(child.grid_of));    // the lists of numbers that are a grid of two lists beside them
   // `edit` is what a list's change was (an item added, removed or moved): the grids made of that list follow it, so a new row has its
   // numbers and a moved or removed row takes its numbers with it
   const changeKey = (key, next, edit) => {
@@ -800,14 +805,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
       updated[key] = next;
     }
     if (edit) {
-      updated = followPlaces(schema, updated, key, edit);      // a case's numbers move and go with their measure
-      for (const [gridKey, child] of gridList) {
-        const axis = child.grid_of.rows === key ? "row" : child.grid_of.columns === key ? "column" : undefined;
-        if (axis) {
-          const columnList = updated[child.grid_of.columns];
-          updated[gridKey] = followGridEdit(record[gridKey], axis, edit, Array.isArray(columnList) ? columnList.length : 0);
-        }
-      }
+      updated = followPlaces(schema, updated, key, edit);      // a case's numbers move and go with their measure, a grid's with their row or column
     }
     if (edit && Array.isArray(next)) {      // a number that is the place of one of this list's items (a quiz's right answer) follows the item
       for (const [placeKey, child] of Object.entries(schema.properties || {})) {
@@ -874,7 +872,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     // a slot of no box of its own (`display: contents`) that carries the field's place in the data, for a tap on the live view;
     // an item's hidden name stands behind a closed "More" when the item has words of its own to show first
     const slot = (
-      <div className="field-slot" key={key} data-field-path={joinFieldPath(objectPath, key)}>
+      <div className="field-slot" key={key} data-field-path={joinFieldPath(objectPath, key)}
+           data-words-path={typeof child.words_into === "string" ? joinFieldPath(objectPath, child.words_into) : undefined}>
         <FieldPathContext.Provider value={joinFieldPath(objectPath, key)}>{shown}</FieldPathContext.Provider>
       </div>
     );

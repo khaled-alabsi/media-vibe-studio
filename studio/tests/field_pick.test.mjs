@@ -57,6 +57,13 @@ test("a state pulled onto another gets an arrow to it, and the note names both d
   assert.equal(sayOrderUnseen(schema, "states.1"), "");
 });
 
+test("a thing with no words is named by its picture in the note", () => {
+  const scene = {objects: [{id: "a", src: "photo:barista"}, {id: "b", src: "resource:IMG_1.png"}]};
+  const moved = {objects: scene.objects.map((object) => ({...object, x: 9}))};
+  assert.equal(sayDrop({properties: {}}, scene, moved, "objects.0"), "Moved barista");
+  assert.equal(sayDrop({properties: {}}, scene, moved, "objects.1"), "Moved it");
+});
+
 test("a pull that changes a thing's own values leaves it at its place", () => {
   const tasks = {tasks: [{label: "Plan", start: 0}, {label: "Build", start: 2}]};
   assert.equal(findMovedField(tasks, {tasks: [{label: "Plan", start: 1}, {label: "Build", start: 2}]}, "tasks.0"), "tasks.0");

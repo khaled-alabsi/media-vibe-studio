@@ -175,14 +175,15 @@ function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, on
 // chosen. `choiceList` is every part the content holds (collectTargetChoices), `positionLists` the numbers each place of positions
 // chooses from, `hint` the contract's line under the boxes (its `target_hint`, empty when it has none), `labelEnd` says whose boxes they
 // are ("action 2 of animation 1").
-function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd, onChange}) {
+// `fieldPath` is the action's place in the scene, so each box is found by the thing on the picture it moves (a gauge's reading).
+function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd, fieldPath, onChange}) {
   const held = Array.isArray(value) ? value : [];
   const context = {positionLists};
   const changeAt = (place, next) => onChange(changeSlotTarget(slotList, choiceList, value, place, next, context));
   // a place that may be left out and is empty ends the row: the places after it (a range's end) show once it is chosen
   const lastShown = slotList.findIndex((slot, place) => slot.optional !== undefined && (held[place] === undefined || held[place] === null || held[place] === ""));
   const boxOf = (slot, place, schema, shown, onBox) => (
-    <div className="target-slot" key={slot.title}>
+    <div className="target-slot" key={slot.title} data-field-path={`${fieldPath}.targets.${place}`}>
       <SchemaField label={`${slot.title} of ${labelEnd}`} shownLabel={slot.title} schema={schema} value={shown} isRequired={true} onChange={onBox} />
     </div>
   );
@@ -226,11 +227,11 @@ function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd,
 // counts (the stops of an agenda). `cells` (listTargetCells) is the rows and columns of an action that may name one cell of a grid: its
 // chosen cells are buttons too, and a choice of a row and a column adds one. An action whose targets are played in order
 // (`rule.isOrdered`) numbers its chosen buttons in that order.
-function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, value, onChange}) {
+function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, fieldPath, value, onChange}) {
   const {need, noneMeaning, hint, maxTargets, minTargets, isAnything, isOfIds, isRequired, isOrdered, startId} = rule;
   if (slotList.length > 0) {
     return <SlotPicker slotList={slotList} choiceList={choiceList} positionLists={positionLists} value={value} hint={slotHint} labelEnd={labelEnd}
-                       onChange={onChange} />;
+                       fieldPath={fieldPath} onChange={onChange} />;
   }
   const chosen = new Set((value || []).map(String));
   if (need === "none" && chosen.size === 0) {
@@ -471,7 +472,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                         brokenStepList={listBrokenPathSteps(entry, event.action, data, event.targets)}
                         positionLists={listSlotPositionLists(entry, event.action, data, playedBefore(eventIndex))}
                         slotHint={typeof (entry.actions[event.action] || {}).target_hint === "string" ? entry.actions[event.action].target_hint : ""}
-                        labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`}
+                        labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`} fieldPath={`animations.${animationIndex}.events.${eventIndex}`}
                         value={event.targets} onChange={(targets) => changeTargets(eventIndex, targets)} />
           <EventFields fieldList={listEventFields(entry, event.action)} event={event} entry={entry} data={data} animationCount={animationCount} animationNumber={animationIndex + 1}
                        labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`} fieldPath={`animations.${animationIndex}.events.${eventIndex}`}

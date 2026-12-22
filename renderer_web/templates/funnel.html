@@ -160,6 +160,7 @@
       if (isValueShown) {
         text.querySelector(".level-value").textContent = `${kit.formatNumber(level.value)}${data.value_suffix || ""}`;
         kit.registerText(`value:${level.id}`, text.querySelector(".level-value"));
+        kit.markField(text.querySelector(".level-value"), `levels.${index}`, `levels.${index}.value`);
       }
       if (isRateShown) {
         const rate = level.value / rateBase * 100;

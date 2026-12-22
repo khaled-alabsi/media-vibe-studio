@@ -1,7 +1,31 @@
 // What typing on the picture writes into a number box of the form. Run: node --test studio/tests/picture_typing.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readTypedNumber} from "../web/src/picture_typing.js";
+import {readTypedNumber, writeTyped} from "../web/src/picture_typing.js";
+
+// Type `text` on the picture over a number box, with the box for words beside it or none; gives {note, writeList}: why nothing was
+// taken, and each [box's name, words] written.
+function typeOver(text, {words, maxLength = -1} = {}) {
+  const writeList = [];
+  const box = {name: "number", type: "number", value: "3.5"};
+  const wordsBox = words === undefined ? null : {name: "words", type: "text", value: words, maxLength};
+  const note = writeTyped({box, wordsBox}, text, {write: (to, value) => writeList.push([to.name, value]), later: (run) => run()});
+  return {note, writeList};
+}
+
+test("words typed in a number's place go to the box the tool has for them, and a number after them empties it defect", () => {
+  // Defect: "5 h 30 min" typed on a stat was dropped without a word. Fix: it goes to the stat's "Words instead of a number".
+  assert.deepEqual(typeOver("5 h 30 min", {words: "", maxLength: 14}), {note: "", writeList: [["words", "5 h 30 min"]]});
+  assert.deepEqual(typeOver("about five and a half hours", {words: "", maxLength: 14}).writeList, [["words", "about five and"]]);
+  assert.deepEqual(typeOver("7", {words: "5 h 30 min"}).writeList, [["number", "7"], ["words", ""]]);
+  assert.deepEqual(typeOver("7", {words: ""}).writeList, [["number", "7"]]);
+});
+
+test("words a tool has no box for leave the number, and the line under the picture says so defect", () => {
+  // Defect: the typed words vanished on Enter and nothing said why. Fix: the line names them and the number that stays.
+  assert.deepEqual(typeOver("fast"), {note: "“fast” is no number. It stays 3.5.", writeList: []});
+  assert.deepEqual(typeOver("", {words: ""}), {note: "A number is needed here. It stays 3.5.", writeList: []});
+});
 
 test("a number typed on the picture with commas is read, and words leave the number as it was defect", () => {
   // Defect: "1,200" or a word typed over a bar's number emptied the number, and the scene stopped drawing. Fix: the words

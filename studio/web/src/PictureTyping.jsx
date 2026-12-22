@@ -3,12 +3,13 @@
 
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 
-import {writeIntoBox} from "./picture_typing.js";
+import {writeTyped} from "./picture_typing.js";
 import {readTextCount} from "./text_count.js";
 
 const MOST_SCREEN_FONT_PX = 24;     // a title's own size would show a few letters at a time
 
-export function PictureTyping({target, onClose}) {
+// `onNote` gets why the words typed so far were not taken ("" when they were), for the line under the picture.
+export function PictureTyping({target, onClose, onNote}) {
   const inputRef = useRef(null);
   const [firstValue] = useState(() => target.box.value);
   const [value, setValue] = useState(firstValue);
@@ -26,7 +27,7 @@ export function PictureTyping({target, onClose}) {
   const type = (typed) => {
     const next = typed.replace(/\n/g, " ");     // a pasted line break stays one run of words, as in the form's box
     setValue(next);
-    writeIntoBox(target.box, next);
+    onNote(writeTyped(target, next));
   };
   const onKeyDown = (event) => {
     event.stopPropagation();                 // the page's own keys (Delete, arrows, F) wait while words are typed

@@ -867,10 +867,21 @@ export function followGridEdit(grid, axis, edit, columnCount, fill = 0) {
   return changeList(rowList);
 }
 
+// Give me the grids of numbers whose rows or columns are the names of the list `key`, as [grid's key, "row" or "column"] each.
+function listGridAxes(schema, key) {
+  return Object.entries(schema?.properties || {}).filter(([, field]) => isRecord(field.grid_of))
+    .flatMap(([gridKey, field]) => (field.grid_of.rows === key ? [[gridKey, "row"]] : field.grid_of.columns === key ? [[gridKey, "column"]] : []));
+}
+
 // Give me the content after the list `key` changed by `edit` (as in `followGridEdit`), with every list that follows its places changed
-// the same way: a list in each item of another list named `follows_places: <key>` (a bar chart's numbers of a case, one per measure).
+// the same way: a list in each item of another list named `follows_places: <key>` (a bar chart's numbers of a case, one per measure),
+// and a grid of numbers whose rows or columns it names (`grid_of`: a heat map's).
 export function followPlaces(schema, data, key, edit) {
   let followed = data;
+  for (const [gridKey, axis] of listGridAxes(schema, key)) {
+    const columnList = followed[schema.properties[gridKey].grid_of.columns];
+    followed = {...followed, [gridKey]: followGridEdit(followed[gridKey], axis, edit, Array.isArray(columnList) ? columnList.length : 0)};
+  }
   for (const [listKey, field] of Object.entries(schema?.properties || {})) {
     const childList = Object.entries(field.items?.properties || {}).filter(([, child]) => child.follows_places === key);
     if (childList.length === 0 || !Array.isArray(followed[listKey])) {
@@ -901,6 +912,13 @@ function fillForPlace(child) {
 // for each item of the list its places follow.
 export function followAddedPlace(schema, data, key, index) {
   let followed = data;
+  for (const [gridKey, axis] of listGridAxes(schema, key)) {      // a new row of zeros, or a zero in every row, where the new name stands
+    const columnCount = followed[schema.properties[gridKey].grid_of.columns]?.length ?? 0;
+    const insertAt = (list, value) => [...list.slice(0, index), value, ...list.slice(index)];
+    const rowList = Array.isArray(followed[gridKey]) ? followed[gridKey] : [];
+    followed = {...followed, [gridKey]: axis === "row" ? insertAt(rowList, Array.from({length: columnCount}, () => 0))
+      : rowList.map((row) => (Array.isArray(row) ? insertAt(row, 0) : row))};
+  }
   for (const [listKey, field] of Object.entries(schema?.properties || {})) {
     const childList = Object.entries(field.items?.properties || {}).filter(([, child]) => child.follows_places === key);
     if (childList.length === 0 || !Array.isArray(followed[listKey]) || listKey === key) {

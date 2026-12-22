@@ -195,6 +195,7 @@
         amountLabel.className = "link-value";
         amountLabel.textContent = `${kit.formatNumber(link.value)}${unit}`;
         stage.appendChild(amountLabel);
+        kit.markField(amountLabel, `links.${link.index}`, `links.${link.index}.value`);
         const middle = path.getPointAtLength(length / 2);
         gsap.set(amountLabel, {x: middle.x - amountLabel.offsetWidth / 2, y: middle.y - amountLabel.offsetHeight / 2, opacity: 0});
         // two flows between the same two boxes get the second one's place in the list after their names

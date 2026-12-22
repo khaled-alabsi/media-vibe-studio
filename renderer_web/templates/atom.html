@@ -146,6 +146,13 @@
     const facts = document.createElement("div");
     facts.className = "element-facts";
     facts.style.cssText += `left:${textPlace.facts.x}px;top:${textPlace.facts.y}px;`;
+    // the counts a person gives stand in parts of their own, each marked with its box; the electrons and the charge follow from the scene
+    const protonFact = document.createElement("span");
+    const neutronFact = document.createElement("span");
+    const workedOutFacts = document.createElement("span");
+    facts.append(protonFact, "\n", neutronFact, "\n", workedOutFacts);
+    kit.markField(protonFact, "protons", "protons");
+    kit.markField(neutronFact, "neutrons", "neutrons");
     stage.append(symbol, name, facts);
     kit.registerText("symbol", symbol);
     kit.registerText("name", name);
@@ -293,7 +300,9 @@
       const electronCount = electrons.filter((electron) => electron.leaveAt > time
         && electron.appearAt + (electron.fliesIn ? electron.flySeconds : 0) <= time).length;
       const say = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-      facts.textContent = `${say(data.protons, "proton")}\n${say(data.neutrons, "neutron")}\n${say(electronCount, "electron")}\n${chargeText}`;
+      protonFact.textContent = say(data.protons, "proton");
+      neutronFact.textContent = say(data.neutrons, "neutron");
+      workedOutFacts.textContent = `${say(electronCount, "electron")}\n${chargeText}`;
     });
   });
 </script>

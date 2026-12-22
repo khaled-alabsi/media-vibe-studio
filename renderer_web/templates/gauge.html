@@ -120,6 +120,19 @@
     const formatNumber = (value) => (decimals === 0 ? String(Math.round(value)) : kit.formatNumber(value, decimals));
     const formatValue = (value) => `${formatNumber(value)}${unitSeparator}${unit}`;
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
+    // A reading is a number of the action that set it, so its words are marked with that action at each moment: the last `set` before
+    // `time` that `isOwn` takes, whose number stands at `place` of its targets. Before the first one it has no box.
+    const markReading = (element, time, isOwn, place) => {
+      const setEvent = timeline.events.filter((event) => event.action === "set" && isOwn(event) && kit.findEventStart(timeline, event) <= time)
+        .sort((first, second) => kit.findEventStart(timeline, second) - kit.findEventStart(timeline, first))[0];
+      if (setEvent) {
+        const field = kit.findEventPath(timeline, setEvent);
+        kit.markField(element, field, `${field}.targets.${place}`);
+      } else {
+        element.removeAttribute("data-field");
+        element.removeAttribute("data-field-text");
+      }
+    };
 
     if (data.kind === "dial") {
       // 1. The dial: coloured zones on a track, a needle, and the value written under the hub.
@@ -239,7 +252,8 @@
         document.fonts.ready.then(fitReading);      // the bold face loads when its words are first drawn: measure again after it
       }
       // the needle and the written value follow the reading on every frame
-      kit.onSeek(() => {
+      kit.onSeek((time) => {
+        markReading(valueText, time, () => true, 0);
         const angleDegrees = angleOf(reading.value) * 180 / Math.PI;
         needle.setAttribute("transform", `rotate(${angleDegrees} ${DIAL_CENTRE.x} ${DIAL_CENTRE.y})`);
         valueText.textContent = formatValue(reading.value);
@@ -330,8 +344,9 @@
         throw new Error(`the bars have no action ${event.action}; they know show, set and highlight`);
       }
     }
-    kit.onSeek(() => {
+    kit.onSeek((time) => {
       for (const found of bars.values()) {
+        markReading(found.valueText, time, (event) => event.targets[0] === found.bar.id, 1);
         // a bar that has its own highest value fills against that one
         const share = (found.reading.value - minimum) / ((found.bar.max ?? maximum) - minimum);
         found.fill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`;

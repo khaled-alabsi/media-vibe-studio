@@ -131,6 +131,7 @@
       element.style.cssText += `left:${LEFT - LABEL_GAP - element.offsetWidth}px;top:${cellY(row) + cellHeight / 2
                                 - element.offsetHeight / 2}px;`;
       kit.registerText(`row:${label}`, element);
+      kit.markField(element, `rows.${row}`, `rows.${row}`);
       labels.push(element);
     });
     (areColumnNamesShown ? data.columns : []).forEach((label, column) => {
@@ -142,6 +143,7 @@
       const labelTop = isTall ? top - element.offsetHeight - COLUMN_LABEL_GAP : top - 44;
       element.style.cssText += `left:${cellX(column) + cellWidth / 2 - element.offsetWidth / 2}px;top:${labelTop}px;`;
       kit.registerText(`column:${label}`, element);
+      kit.markField(element, `columns.${column}`, `columns.${column}`);
       labels.push(element);
     });
 
@@ -165,6 +167,7 @@
         cell.style.color = isTextFurther ? textColour : background;
         kit.registerText(`cell:${data.rows[row]}|${data.columns[column]}`, cell);
       }
+      kit.markField(cell, `values.${row}.${column}`, `values.${row}.${column}`);
       gsap.set(cell, {x: cellX(column), y: cellY(row), opacity: 0});
       stage.appendChild(cell);
       return {cell, value};
@@ -200,6 +203,14 @@
       highEnd.style.cssText += `left:${barLeft + barWidth + LEGEND_END_GAP}px;top:${legendTop - 4}px;`;
       kit.registerText("legend:low", lowEnd);
       kit.registerText("legend:high", highEnd);
+      // an end the person wrote, as a word or a number of the scale; the grid's own smallest or largest number has no box
+      for (const [element, wordKey, scaleKey] of [[lowEnd, "low", "scale_from"], [highEnd, "high", "scale_to"]]) {
+        if (data[wordKey]) {
+          kit.markField(element, wordKey, wordKey);
+        } else if (look[scaleKey] !== undefined) {
+          kit.markField(element, `look.${scaleKey}`, `look.${scaleKey}`);
+        }
+      }
       labels.push(bar, lowEnd, highEnd);
     }
     labels.forEach((element) => gsap.set(element, {opacity: 0}));

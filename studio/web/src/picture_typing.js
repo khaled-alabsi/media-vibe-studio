@@ -7,7 +7,8 @@ const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not(
 const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, the rest the room above and below it
 const LEAST_WIDTH_LETTERS = 8;           // a short word's box is still wide enough to type a longer one
 const LEAST_SCREEN_LETTER_PX = 16;
-const NOTE_TEXT_CHARS = 40;              // so much of a drawn text the line under the picture repeats
+const ROUNDING_SLACK = 1e-9;             // what a computer's sums of decimals are off by
+const NOTE_TEXT_CHARS = 40;             // so much of a drawn text the line under the picture repeats
 
 // Does a drawn text write this value of a box: the number with its unit ("35%" for 35), or the words with more round them, or one
 // line of them? A box with nothing in it yet takes any words: the tool drew its own there.
@@ -19,16 +20,19 @@ function isDrawnFrom(value, drawn) {
   }
   if (readTypedNumber(held) !== null) {
     const number = readTypedNumber((/-?\d[\d.,]*/.exec(seen) || [""])[0].replace(/[.,]$/, ""));
-    return number !== null && Number(number) === Number(readTypedNumber(held));
+    // the tool may draw fewer digits than the box holds: 35.4 as "35%"
+    const roundedBy = number === null ? 0 : 0.5 * 10 ** -(number.split(".")[1] || "").length;
+    return number !== null && Math.abs(Number(number) - Number(readTypedNumber(held))) <= roundedBy + ROUNDING_SLACK;
   }
   return !isNumberText(seen) && (held.includes(seen) || seen.includes(held));
 }
 
 // Which box is typed into, as {box, note}: `fieldBox` is the box of the marked item under the point, `matchList` the boxes that hold
-// `matchText`, the text drawn there, `itemBoxList` all boxes of the marked item, `textList` the drawn texts, the innermost first.
+// `matchText`, the text drawn there, `itemBoxList` all boxes of the marked item, `textList` the drawn texts, the innermost first,
+// `markedText` the whole text of the marked element under the point.
 // The mark decides. Without it, only a text that one single box holds is typed into; a bare number of a page that marks its things
 // (`isMarkedPage`) is no box's number. With no box, `note` says why, so the person is never left with a guess in the wrong box.
-export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], isMarkedPage = false}) {
+export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false}) {
   const isWritable = (box) => Boolean(box) && !box.classList?.contains("json-input");      // a part typed as JSON is no place for a word
   const ownBox = isWritable(fieldBox) ? fieldBox : null;
   const seen = textList[0] ?? "";
@@ -48,7 +52,8 @@ export function chooseTypingBox({fieldBox = null, matchText = "", matchList = []
   }
 
   // 2. No box holds the text as it is drawn: the marked one, when the text is drawn from its value
-  if (ownBox && isDrawnFrom(ownBox.value, seen)) {
+  // (a number drawn in parts, its sign apart from its digits, is read from the whole marked text)
+  if (ownBox && (isDrawnFrom(ownBox.value, seen) || (ownBox.type === "number" && markedText !== "" && isDrawnFrom(ownBox.value, markedText)))) {
     return {box: ownBox, note: ""};
   }
   if (seen === "") {
@@ -58,7 +63,8 @@ export function chooseTypingBox({fieldBox = null, matchText = "", matchList = []
                                                                     : `“${seen.slice(0, NOTE_TEXT_CHARS)}” cannot be typed here. Change it in the form.`};
 }
 
-// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, rect, fontSize}; {note} where a text stands that
+// Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize}, `wordsBox` the box that
+// takes words typed in place of a number (`words_into` of the number's box) or null; {note} where a text stands that
 // no box of the form under `panel` can be named for, saying so; or null where nothing is written.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const textList = listTextsAt(pageDocument, x, y);
@@ -68,6 +74,7 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const {box, note} = chooseTypingBox({
     fieldBox: fieldPick && fieldPick.textField ? findFormBox(panel, fieldPick) : null, matchText, matchList,
     itemBoxList: itemSlot ? [...itemSlot.querySelectorAll("input, textarea")] : [], textList,
+    markedText: pageDocument.elementFromPoint(x, y)?.closest("[data-field-text]")?.textContent ?? "",
     isMarkedPage: pageDocument.querySelector("[data-field]") !== null,
   });
   if (!box) {
@@ -76,6 +83,8 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   if (!box.matches(TYPED_BOXES)) {
     return null;
   }
+  const wordsPath = box.type === "number" ? box.closest("[data-words-path]")?.getAttribute("data-words-path") : null;
+  const wordsBox = wordsPath ? panel.querySelector(`[data-field-path="${CSS.escape(wordsPath)}"]`)?.querySelector(TYPED_BOXES) ?? null : null;
   const wanted = normaliseText(box.value);
   let element = pageDocument.elementFromPoint(x, y);
   while (element && element !== pageDocument.body && normaliseText(element.textContent) !== wanted && normaliseText(readOwnText(element)) !== wanted) {
@@ -90,7 +99,7 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const fontSize = Math.max(found ? found.height * LETTER_SHARE_OF_HEIGHT : 0, LEAST_SCREEN_LETTER_PX / scale);   // readable on screen
   const width = Math.max(found ? found.width : 0, fontSize * LEAST_WIDTH_LETTERS);
   const middle = found ? {left: found.left + found.width / 2, top: found.top + found.height / 2} : {left: x, top: y};
-  return {box, rect: {left: middle.left - width / 2, top: middle.top - fontSize, width, height: fontSize * 2}, fontSize};
+  return {box, wordsBox, rect: {left: middle.left - width / 2, top: middle.top - fontSize, width, height: fontSize * 2}, fontSize};
 }
 
 // Give me the number a person's words say, as a number box takes it, or null when they are no number: "1,200" and "1 200"
@@ -112,4 +121,27 @@ export function writeIntoBox(box, value) {
   }
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), "value").set.call(box, written);
   box.dispatchEvent(new Event("input", {bubbles: true}));
+}
+
+// Write what was typed on the picture into its box (`target` as findTypingTarget gives it). Words in a number's place go into the box the
+// tool has for them; a number typed after them empties that box again. Give back why nothing was taken, or "".
+// The second box is written `later`, once the form has drawn the first change: two changes at once would each start from the old content.
+export function writeTyped({box, wordsBox = null}, typed, {write = writeIntoBox, later = (run) => setTimeout(run, 0)} = {}) {
+  if (box.type !== "number") {
+    write(box, typed);
+    return "";
+  }
+  const words = typed.trim();
+  if (readTypedNumber(typed) !== null) {
+    write(box, typed);
+    if (wordsBox && wordsBox.value !== "") {
+      later(() => write(wordsBox, ""));
+    }
+    return "";
+  }
+  if (wordsBox && words !== "") {
+    write(wordsBox, wordsBox.maxLength > 0 ? words.slice(0, wordsBox.maxLength) : words);
+    return "";
+  }
+  return words === "" ? `A number is needed here. It stays ${box.value}.` : `“${words.slice(0, NOTE_TEXT_CHARS)}” is no number. It stays ${box.value}.`;
 }

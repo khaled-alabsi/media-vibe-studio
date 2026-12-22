@@ -84,6 +84,7 @@
   const UNIT_ALPHA = 0.92;                // a unit is a touch softer than its number
   const DIM_ALPHA = 0.5;                  // a number not spoken about dims to this while another is framed
   const DIM_STEP = 0.05;
+  const MOST_TYPED_DECIMALS = 3;          // a number with no "Decimals" keeps the digits it was typed with, up to so many
   const readRgb = (text) => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
   const paintOver = (paint, ground, alpha) => paint.map((value, channel) => value * alpha + ground[channel] * (1 - alpha));
   const findLuminance = (rgb) => {
@@ -176,7 +177,7 @@
       row.classList.toggle("has-three", block.numbers.length === 3);
       const numbers = block.numbers.map((number, numberIndex) => {
         const holder = make(row, "div", `sb-number${numberIndex > 0 && block.numbers.length > 2 ? " is-small" : ""}`);
-        const decimals = number.decimals ?? 0;
+        const decimals = number.decimals ?? Math.min(MOST_TYPED_DECIMALS, (String(number.value ?? 0).split(".")[1] || "").length);      // as it was typed: 3.5 is 3.5
         const value = make(holder, "div", "sb-value", number.text !== undefined ? number.text : format(number.value ?? 0, decimals));
         const unit = make(holder, "div", "sb-unit", number.unit);
         // a number's words stay inside its own column: the scene check reports them when they still run past it

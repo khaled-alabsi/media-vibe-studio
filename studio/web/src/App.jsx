@@ -699,7 +699,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   // the pulled thing stays the picked one, at its new place: a press on Delete takes it and not the one that moved aside
   const keepPulledPicked = (pick, field) => {
-    setPickedField({field, textField: pick.textField ? field + pick.textField.slice(pick.field.length) : "", sceneId: scene.id});
+    // a text of another part of the content (a racer's value in the shown period) keeps its own place
+    const textField = pick.textField?.startsWith(`${pick.field}.`) ? field + pick.textField.slice(pick.field.length) : pick.textField;
+    setPickedField({field, textField: textField || "", sceneId: scene.id});
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
@@ -720,14 +722,18 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            setTypedNumber({field: fieldItem.textField, text});
          }
          const typed = isNumberPicked ? readTypedNumber(text) : text;
-         if (typed === null) {
+         // words in a number's place go to the box the tool has for them (a time: "5 h 30 min"), else the number stays
+         const wordsPath = isNumberPicked ? fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) : "";
+         if (typed === null && (wordsPath === "" || text.trim() === "")) {
            return;
          }
          if (typedFieldRef.current !== fieldItem.textField) {
            typedFieldRef.current = fieldItem.textField;
            markUndo(`${isNumberPicked ? "Number" : "Words"} of ${fieldName} changed`);
          }
-         const written = isNumberPicked ? {[fieldItem.textField]: Number(typed)}
+         const wordsLimit = wordsPath ? fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).maxLength : undefined;
+         const written = isNumberPicked ? {...(typed === null ? {} : {[fieldItem.textField]: Number(typed)}),
+                                           ...(wordsPath ? {[wordsPath]: typed === null ? text.slice(0, wordsLimit) : undefined} : {})}
            : fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, typed);
          changeScene(writePicked(written));
        }}
@@ -755,6 +761,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,
+       isAlone: fieldPicking.isLoneItem(sceneEntry.dataSchema, fieldItem.field),
        ...listLimits,
        // Delete at the fewest the list takes says why nothing went
        onKeptRemove: listLimits.fewest ? () => setNotice({label: `This list keeps at least ${listLimits.fewest}`, isUndone: true}) : null,

@@ -25,8 +25,9 @@ def test_each_racer_is_marked_and_a_dragged_bar_sets_its_value_in_the_shown_peri
         if not found:
             continue
         marks = sorted(tuple(mark) for mark in found["marks"])
-        harness.check(f"each racer's row is marked with its place and its name, {frame_name} frame",
-                      marks == [("items.0", "items.0.name"), ("items.1", "items.1.name")], str(marks))
+        harness.check(f"each racer's row is marked with its place and its name, its number with its box of the shown period, {frame_name} frame",
+                      marks == [("items.0", "items.0.name"), ("items.0", "periods.0.values.a"),
+                                ("items.1", "items.1.name"), ("items.1", "periods.0.values.b")], str(marks))
         harness.check(f"Bananas' bar dragged two values longer reads 5 in 2000, {frame_name} frame",
                       found["longer"] == {"periods.0.values.b": 5}, str(found["longer"]))
         harness.check(f"a bar dragged far to the left stops at 0, {frame_name} frame", found["past"] == {"periods.0.values.b": 0}, str(found["past"]))

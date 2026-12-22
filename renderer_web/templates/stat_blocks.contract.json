@@ -25,9 +25,9 @@
                                          "items": {"type": "object", "additionalProperties": false, "required": ["unit"],
                                                    "properties": {
                                                      "value": {"title": "Value", "type": "number",
-                                                               "hint": "The number; it counts up from 0"},
+                                                               "hint": "The number; it counts up from 0", "words_into": "text"},
                                                      "decimals": {"title": "Decimals", "type": "integer", "minimum": 0, "maximum": 3,
-                                                                  "hint": "How many digits after the point"},
+                                                                  "hint": "How many digits after the point; left empty, as many as you typed"},
                                                      "text": {"title": "Words instead of a number", "type": "string", "maxLength": 14,
                                                               "hint": "For a time: 5 h 35 min. It does not count up"},
                                                      "unit": {"title": "What it counts", "type": "string", "minLength": 1, "maxLength": 34,
@@ -52,8 +52,8 @@
   },
   "example": {
     "data": {"heading": "Speed of Qwen3.8 27B", "colour": "#2563eb",
-             "blocks": [{"id": "short", "label": "1,000 tokens in the prompt", "numbers": [{"value": 715, "unit": "tokens a second reading"}, {"value": 19.9, "decimals": 1, "unit": "tokens a second writing"}]},
-                        {"id": "long", "label": "37,000 tokens in the prompt", "numbers": [{"value": 1286, "unit": "tokens a second reading"}, {"value": 17.7, "decimals": 1, "unit": "tokens a second writing"}]},
+             "blocks": [{"id": "short", "label": "1,000 tokens in the prompt", "numbers": [{"value": 715, "unit": "tokens a second reading"}, {"value": 19.9, "unit": "tokens a second writing"}]},
+                        {"id": "long", "label": "37,000 tokens in the prompt", "numbers": [{"value": 1286, "unit": "tokens a second reading"}, {"value": 17.7, "unit": "tokens a second writing"}]},
                         {"id": "full", "label": "133,000 tokens in the prompt", "numbers": [{"value": 909, "unit": "tokens a second reading"}, {"value": 13, "unit": "tokens a second writing"}]}]},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "count"}, {"animation": 3, "action": "highlight", "targets": ["long"]}]
   }

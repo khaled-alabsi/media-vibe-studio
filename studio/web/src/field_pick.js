@@ -30,6 +30,13 @@ export function readFieldSchema(schema, path) {
                                 schema || {});
 }
 
+// Give me the place of the box that takes words typed where the number at the path stands (`words_into`: a stat's "Words instead of a
+// number"), or "" when the tool has none.
+export function findWordsPath(schema, path) {
+  const key = readFieldSchema(schema, path).words_into;
+  return typeof key === "string" ? `${String(path).slice(0, String(path).lastIndexOf(".") + 1)}${key}` : "";
+}
+
 // Give me the values to write when `words` are typed into the field at `path`: the words, and the number they set
 // where the field has "sets_number" (a duel side's "12 of 14"), as the form's box does.
 export function listTypedValues(schema, data, path, words) {
@@ -220,7 +227,7 @@ export function addBeside(data, path, textKey, schema) {
   const place = partList[partList.length - 1];
   const listPartList = partList.slice(0, -1);
   const list = readFieldValue(data, listPartList.join("."));
-  if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
+  if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path)) {
     return null;
   }
   // the words typed next go where the list shows its items by (a Venn circle's "name") when the picked item has no box of the asked name
@@ -286,7 +293,7 @@ export function removeFieldItem(data, path, schema) {
   const partList = splitPath(path);
   const place = partList[partList.length - 1];
   const list = readFieldValue(data, partList.slice(0, -1).join("."));
-  if (typeof place !== "number" || !Array.isArray(list) || place >= list.length) {
+  if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path)) {
     return null;
   }
   const without = changeAt(data, partList.slice(0, -1), (held) => held.filter((_, at) => at !== place));
@@ -338,18 +345,41 @@ export function joinFieldItems(data, path, targetPath, schema) {
   return isThere || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity) ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to, schema.properties[linkKey]?.items)]};
 }
 
+// Is the path one number of a grid (a heat map's cell, "values.1.2")? It stands under its row's and its column's name, so it is typed,
+// never added, moved or taken out alone: the numbers after it would stand under the wrong names.
+function isGridCell(schema, path) {
+  const partList = splitPath(path);
+  return partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of);
+}
+
+// Does the thing at the path stand alone: a number of a grid, or a value an action sets (a gauge's reading)? The bar over the picture
+// offers it no place to move to and no neighbour.
+export function isLoneItem(schema, path) {
+  return isGridCell(schema, path) || ANIMATION_PATH.test(path);
+}
+
 // Give me why pulling the item at the path onto another of its list would change nothing on the picture ("order_unseen" of the
 // list: a room's things come in the order of the actions), or "" for a list whose order the picture shows.
 export function sayOrderUnseen(schema, path) {
+  if (isGridCell(schema, path)) {
+    return "A number stays under its row and its column. Double-click it to type another";
+  }
   const field = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
   return typeof field.order_unseen === "string" ? field.order_unseen : "";
 }
 
-// Give me the words a person knows the item at the path by: the text its list shows for it, or its own text, or "" for none.
+// Give me what a library picture shows, from the words that name it ("photo:barista" is "barista"), or "" for a file of the person's own.
+function sayPictureName(source) {
+  const found = /^(?:object|photo):(.+)$/.exec(String(source ?? ""));
+  return found ? found[1] : "";
+}
+
+// Give me the words a person knows the item at the path by: the text its list shows for it, or its own text, or its picture's name, or "".
 export function sayItemName(schema, data, path) {
   const item = readFieldValue(data, path);
   const shownText = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).shown_text;
-  const words = isRecord(item) ? readFieldValue(item, String(shownText ?? "").replace(/\[(\d+)\]/g, ".$1")) ?? item.label ?? item.name ?? item.text : item;
+  const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
+  const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
   return typeof words === "string" ? words.trim() : "";
 }
 

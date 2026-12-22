@@ -1040,7 +1040,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
             <span key={side} className={`phone-cut-band ${side}`} data-testid={`phone-cut-${side}`} aria-hidden="true"
                   style={{width: PHONE_SIDE_BAND_PX}} />
           ))}
-          {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} />}
+          {typing && <PictureTyping target={typing} onClose={() => setTyping(null)} onNote={setTypeNote} />}
           {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}

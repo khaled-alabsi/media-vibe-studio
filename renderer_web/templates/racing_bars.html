@@ -241,13 +241,14 @@
       const valueNow = (itemId) => valueOf(low, itemId) * (1 - share) + valueOf(high, itemId) * share;
       const rankNow = (itemId) => ranks[low].get(itemId) * (1 - share) + ranks[high].get(itemId) * share;
       const opacity = container.opacity;
-      for (const row of rows) {
+      for (const [index, row] of rows.entries()) {
         const rank = rankNow(row.item.id);
         const value = valueNow(row.item.id);
         row.row.style.transform = `translate(${rowsLeft}px, ${rowsTop + rank * rowPitch}px)`;
         row.bar.style.width = `${Math.max(4, (value / largest) * barMax)}px`;
         if (look.show_values !== false) {
           row.value.textContent = format(value);
+          kit.markField(row.value, `items.${index}`, `periods.${shownPeriod}.values.${row.item.id}`);      // typed on, it changes the period shown
         }
         // rows past the shown number fade out below the last place
         row.row.style.opacity = String(opacity * Math.max(0, Math.min(1, shown - rank)));

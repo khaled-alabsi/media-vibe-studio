@@ -27,7 +27,7 @@ function findAddButton(list) {
 // On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture.
 export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, barHeight = 0, isUnder = false}) {
   const isAtBottom = itemTop !== undefined && itemTop < titleBottom + barHeight;     // under the title it would hide the picked thing
-  const place = findPlace(fieldPick.field);
+  const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);
   const move = (direction) => {
     const button = findButton(fieldPick.field, direction < 0 ? " up" : " down");
     if (button) {

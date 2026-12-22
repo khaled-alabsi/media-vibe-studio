@@ -1127,7 +1127,9 @@
           masterTimeline.to(head, {opacity: 1, duration: HEAD_FADE_SECONDS}, begin + 0.2 + duration * 0.85);
           placeText(record.labelEl, record.labelU, axis.y + record.labelV, -50, -100);
           noteElement(jumpId, record.labelEl);
-          kit.markField(record.labelEl, `jumps.${jumpList.indexOf(record.jump)}`, `jumps.${jumpList.indexOf(record.jump)}.label`);
+          // the arc's words, else its size; the size of a jump given by where it lands is worked out, so typing on it opens nothing
+          const jumpField = `jumps.${jumpList.indexOf(record.jump)}`;
+          kit.markField(record.labelEl, jumpField, record.jump.label ? `${jumpField}.label` : record.jump.by !== undefined ? `${jumpField}.by` : "");
           reveal([record.labelEl], begin + 0.2 + duration * 0.45, 0.4, {y: 12});
           popDot(makeDot(axis, record.to, colour, false), begin + 0.2 + duration * 0.8, jumpId);
           lightTick(axis, record.to, colour, begin + 0.2 + duration * 0.85, jumpId);

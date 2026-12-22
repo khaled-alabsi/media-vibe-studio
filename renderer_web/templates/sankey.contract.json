@@ -8,6 +8,7 @@
     "required": ["nodes", "links"],
     "properties": {
       "nodes": {"title": "Boxes of the flow", "type": "array", "minItems": 2, "maxItems": 12, "shown_text": "name",
+                "order_unseen": "A box let go on another draws a flow there, one for each two boxes and never in a circle",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the box", "type": "string", "minLength": 1, "maxLength": 18},
                                          "style": {"title": "Colour of the box", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",

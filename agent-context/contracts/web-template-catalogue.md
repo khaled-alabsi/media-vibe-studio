@@ -1957,7 +1957,7 @@ Actions:
 - `highlight` (targets: block ids): the named block gets a BEST tag and the other blocks dim; a block lit before goes back
 
 ```json
-{"template":"stat_blocks","header":"Stat blocks","web_data":{"heading":"Speed of Qwen3.8 27B","colour":"#2563eb","blocks":[{"id":"short","label":"1,000 tokens in the prompt","numbers":[{"value":715,"unit":"tokens a second reading"},{"value":19.9,"decimals":1,"unit":"tokens a second writing"}]},{"id":"long","label":"37,000 tokens in the prompt","numbers":[{"value":1286,"unit":"tokens a second reading"},{"value":17.7,"decimals":1,"unit":"tokens a second writing"}]},{"id":"full","label":"133,000 tokens in the prompt","numbers":[{"value":909,"unit":"tokens a second reading"},{"value":13,"unit":"tokens a second writing"}]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"count"}]},{"animation":3,"events":[{"action":"highlight","targets":["long"]}]}]}
+{"template":"stat_blocks","header":"Stat blocks","web_data":{"heading":"Speed of Qwen3.8 27B","colour":"#2563eb","blocks":[{"id":"short","label":"1,000 tokens in the prompt","numbers":[{"value":715,"unit":"tokens a second reading"},{"value":19.9,"unit":"tokens a second writing"}]},{"id":"long","label":"37,000 tokens in the prompt","numbers":[{"value":1286,"unit":"tokens a second reading"},{"value":17.7,"unit":"tokens a second writing"}]},{"id":"full","label":"133,000 tokens in the prompt","numbers":[{"value":909,"unit":"tokens a second reading"},{"value":13,"unit":"tokens a second writing"}]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"count"}]},{"animation":3,"events":[{"action":"highlight","targets":["long"]}]}]}
 ```
 
 ## `state_machine`

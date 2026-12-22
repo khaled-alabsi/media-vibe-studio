@@ -48,6 +48,19 @@ test("a text drawn beside a thing's name does not open the name defect", () => {
   assert.equal(chooseTypingBox({fieldBox: name, textList: ["Chlorine 11 protons"], isMarkedPage: true}).box, name, "a click on the card itself opens its name");
 });
 
+test("a number drawn in parts, its sign apart from its digits, opens its box wherever it is hit defect", () => {
+  // Defect: a double-click on the "+" of a jump's "+5" said "+" cannot be typed. Fix: the whole marked text is read, for a number box only.
+  const size = {value: "5", type: "number"};
+  assert.equal(chooseTypingBox({fieldBox: size, textList: ["+"], markedText: "+5", isMarkedPage: true}).box, size);
+  assert.equal(chooseTypingBox({fieldBox: size, textList: ["+"], markedText: "+8", isMarkedPage: true}).box, null);
+  assert.equal(chooseTypingBox({fieldBox: {value: "Chlorine", type: "text"}, textList: ["11 protons"], markedText: "Chlorine 11 protons", isMarkedPage: true}).box, null);
+});
+
+test("a number the tool draws rounded opens its box, another number does not", () => {
+  const open = (value, drawn) => chooseTypingBox({fieldBox: {value}, textList: [drawn], isMarkedPage: true}).box !== null;
+  assert.deepEqual([open("35.4", "35%"), open("7.456", "7.46"), open("35.4", "36%"), open("1200.4", "1,200 EUR")], [true, true, false, true]);
+});
+
 test("a marked number is typed where it stands with its unit, and a name where it is drawn on several lines", () => {
   const open = (value, drawn) => chooseTypingBox({fieldBox: {value}, textList: [drawn], isMarkedPage: true}).box !== null;
   assert.ok(open("1200", "1,200 EUR"));
