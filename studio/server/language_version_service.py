@@ -118,7 +118,8 @@ def build_language_content(content: dict,
     made["name"] = name
     if voice_speed is not None:
         made["voiceSpeed"] = voice_speed                      # a language that needs longer to say the story is spoken a little faster
-    made.pop("voiceTake", None)                             # a take number belongs to the voice it was chosen for
+    made["burnSubtitles"] = True                            # YouTube shows no subtitle track of a wide video, so the new language's words are drawn in
+    made.pop("voiceTake", None)                           # a take number belongs to the voice it was chosen for
     for scene in made["scenes"]:
         _remove_dropped_animations(scene=scene, dropped_index_list=(drop_dict or {}).get(scene["id"], []))
         spoken_animation_list = _find_spoken_animation_list(scene=scene)

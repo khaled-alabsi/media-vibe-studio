@@ -76,6 +76,13 @@ def test_a_spoken_line_of_the_first_language_that_carried_a_mood_is_spoken_plain
     assert moody["animations"][0]["mood"] == "serious", "the content it was made from keeps its mood"
 
 
+def test_a_wide_video_made_in_a_new_language_draws_its_subtitles_into_the_picture_defect():
+    # Defect: a long Arabic version was made with its subtitles only as a track inside the file, which YouTube does not show, so the
+    # viewer saw no words. Fix: every new-language version sets the subtitles to be drawn into the picture.
+    assert _build()["burnSubtitles"] is True
+    assert "burnSubtitles" not in CONTENT, "the content it was made from keeps its own setting"
+
+
 def test_subtitle_lines_with_another_number_than_the_lines_are_refused_by_name():
     with pytest.raises(ValueError, match="scene s01-hook has 2 spoken animations and 1 subtitle lines"):
         _build(subtitle_dict={"s01-hook": ["ليلة واحدة"], "s08-closing": ["منذ تلك الليلة"]})
