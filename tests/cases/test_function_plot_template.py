@@ -135,6 +135,20 @@ def test_tick_numbers_fade_while_the_view_zooms_and_never_pop_defect():
     harness.check(f"no tick number changes by more than {MAX_TICK_STEP} of its opacity in one frame", not popping, str(popping))
 
 
+def test_a_still_plot_counts_in_even_steps_with_no_number_half_faded_defect():
+    # Defect: an axis from 0 to 100 read 0, 10, 20, 30, 40, 60, 70 in a wide frame, since 50 gave way to the 20s and never came back with the
+    # 10s, and in a tall frame 50 stood half faded between 40 and 60. Fix: 50 comes back with the 10s, and a view at rest shows a number or not.
+    data = {"x_range": [0, 100], "y_range": [0, 3], "curves": [{"id": "f", "formula": "2.7 * exp(-(x - 50)^2 / 450)"}]}
+    script = ("return [...document.querySelectorAll('.fp-xtick')].filter((element) => getComputedStyle(element).display !== 'none')"
+              ".map((element) => [Number(element.textContent), Number(getComputedStyle(element).opacity)]).sort((one, other) => one[0] - other[0]);")
+    for name, resolution in [("wide", page_probe.WIDE), ("tall", page_probe.TALL)]:
+        tick_list = _probe_one(data, [(1, {"action": "draw", "targets": ["f"]})], script, resolution=resolution)
+        number_list = [number for number, _ in tick_list]
+        gap_set = {later - earlier for earlier, later in zip(number_list, number_list[1:])}
+        harness.check(f"{name}: the numbers of the axis stand in even steps", len(number_list) >= 3 and len(gap_set) == 1, str(tick_list))
+        harness.check(f"{name}: no number is half faded", all(opacity == 1 for _, opacity in tick_list), str(tick_list))
+
+
 def test_every_word_of_the_tall_example_is_large_enough_for_a_phone():
     example = json.loads((config.WEB_TEMPLATES_DIR / "function_plot.contract.json").read_text(encoding="utf-8"))["example"]
     event_list = [(1, {"action": "draw", "targets": ["f"]}), (1, {"action": "formula", "targets": ["f"]}), (1, {"action": "draw", "targets": ["g"]}),

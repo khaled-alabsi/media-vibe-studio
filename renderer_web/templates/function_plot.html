@@ -64,6 +64,7 @@
   const ZOOM_PAD = 0.14;                  // the share of the fitted y range left free above and below the curves
   const STYLE_ORDER = ["primary", "secondary", "success", "warning"];
   const TICK_FADE_BAND = 1.0;             // a tick level fades in while its ticks are up to this much more crowded than the target
+  const MOVE_EDGE_SHARE = 0.25;           // the first and the last part of a move of the view in which its numbers leave and reach their resting state
   const MIN_TICK_SHARE = 0.12;            // a tick level weaker than this is not drawn at all
   const END_BAND_WIDTHS = 3;              // a number gives way to a crowding number from this many of its widths from an axis end, fully within one width
   const END_GAP_FADE_START = 0.4;   // an end number nearer than this share of its width to the next number is gone; it is whole from one width
@@ -619,6 +620,9 @@
     const POINT_PENALTY = 9;
     const OVERLAP_PENALTY = 400;
     const OUTSIDE_PENALTY_PER_PIXEL = 20;
+    const NEAR_REACH_PX = 320;              // how far from its point a tag is looked a free place for: about a third of the tall plot's width
+    const NEAR_STEP_PX = 16;                // the places tried stand this far apart: a third of a tall tag's height
+    const NEAR_PENALTY_PER_PIXEL = 0.1;     // 90 px further away weigh as much as one curve point under the words
     function listSpots(width, height, anchor, isCentredFirst) {
       const [ax, ay] = anchor;
       const spotList = isCentredFirst ? [[ax - width / 2, ay - height / 2]] : [];
@@ -661,6 +665,24 @@
           best = {left, top, score};
         }
       });
+      if (best.score < POINT_PENALTY) {
+        return best;
+      }
+      // every spot round the point may touch something in a narrow plot: then the free places near it count too, the nearest first
+      const [centreLeft, centreTop] = [anchor[0] - size.width / 2, anchor[1] - size.height / 2];
+      for (let across = -NEAR_REACH_PX; across <= NEAR_REACH_PX; across += NEAR_STEP_PX) {
+        for (let down = -NEAR_REACH_PX; down <= NEAR_REACH_PX; down += NEAR_STEP_PX) {
+          const distanceScore = Math.hypot(across, down) * NEAR_PENALTY_PER_PIXEL;
+          if (distanceScore >= best.score) {
+            continue;
+          }
+          const [left, top] = [centreLeft + across, centreTop + down];
+          const score = scoreSpot(left, top, size.width, size.height, takenList, obstacleRunList) + distanceScore;
+          if (score < best.score) {
+            best = {left, top, score};
+          }
+        }
+      }
       return best;
     }
     const isInsidePlot = (px, py) => px > PLOT.left - 1 && px < PLOT.right + 1 && py > PLOT.top - 1 && py < PLOT.bottom + 1;
@@ -974,12 +996,28 @@
 
     // ---- 7. Axes, grid and ticks, drawn for the view of the moment ----
 
-    const axisState = {opacity: 0, grid: data.grid === false ? 0 : 1};
+    const axisState = {opacity: 0, grid: data.grid === false ? 0 : 1, moving: 0};      // moving: 0 while the view rests, 1 while it moves
     const smoothShare = (value) => Math.min(1, Math.max(0, value)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, value)));
+    const moveList = [];                    // {middle, target}: every move of the view, by the second half way through it
+    // the view the moment starts from or comes to rest at: the last one whose move is more than half done
+    const findRestView = (time) => moveList.filter((move) => move.middle <= time).at(-1)?.target ?? HOME;
+    const tickWidthMap = new Map();         // the width of each number written so far
+    const measureTick = (text) => {
+      if (!tickWidthMap.has(text)) {
+        const element = makeTextElement("fp-tick", text, SIZE.tick, textColour);
+        element.style.visibility = "hidden";
+        tickHolder.appendChild(element);
+        tickWidthMap.set(text, element.offsetWidth);
+        element.remove();
+      }
+      return tickWidthMap.get(text);
+    };
     // Every tick belongs to the coarsest level that holds it (1, 2 and 5 times a power of ten; in pi mode pi/2, pi, 2 pi
     // and 4 pi). A level shows fully while its ticks are no more crowded than the target and fades in as a zoom brings
-    // them closer, so ticks and their numbers fade with the view instead of popping.
-    function listTicks(low, high, count, isXAxis) {
+    // them closer, so ticks and their numbers fade with the view instead of popping. In a view at rest a level shows or not:
+    // a half faded number reads as a fault there.
+    function listTicks({low, high, count, isXAxis, isResting}) {
+      const settle = (share) => (isResting ? Math.round(share) : share);
       const span = high - low;
       const isPi = isXAxis && isPiMode;
       let levelList = [];
@@ -994,7 +1032,7 @@
       }
       const target = span / count;
       const calculateShare = (step) => (step >= target ? 1
-        : smoothShare((step - target / (1 + TICK_FADE_BAND)) / (target - target / (1 + TICK_FADE_BAND))));
+        : settle(smoothShare((step - target / (1 + TICK_FADE_BAND)) / (target - target / (1 + TICK_FADE_BAND)))));
       // a level only a hair visible would stand as a ghost number at rest: it shows from a tenth of its strength
       const shownList = levelList.map((step, index) => ({step, share: calculateShare(step), isCoarsest: index === 0}))
         .filter((level) => level.share > MIN_TICK_SHARE || level.isCoarsest);
@@ -1013,23 +1051,63 @@
           const isFives = !isPi && Math.abs(Math.log10(level.step / 5) % 1) < 1e-9;
           const ratioToTwos = value / (level.step * 0.4);
           const isOnTwos = Math.abs(ratioToTwos - Math.round(ratioToTwos)) < 1e-6;
-          const opacity = isFives && !isOnTwos ? level.share * (1 - calculateShare(level.step * 0.4)) : level.share;
+          // and comes back with the 1 level under both (50 between 40 and 60, once 10, 20 and 30 are there)
+          const opacity = isFives && !isOnTwos
+            ? level.share * Math.max(1 - calculateShare(level.step * 0.4), calculateShare(level.step * 0.2)) : level.share;
           if (!isOwnedByCoarser && opacity > 0.01) {
-            tickList.push({value, opacity, text: isPi ? writeAsPi(value) : writeNumber(value, decimals)});
+            tickList.push({value, opacity, numberShare: 1, text: isPi ? writeAsPi(value) : writeNumber(value, decimals)});
           }
         }
       });
-      return tickList;
+      return isXAxis ? fadeEndNumbers(tickList, {low, high, settle}) : tickList;
+    }
+    // A number within its own width of an end of the x axis gives way to the numbers further in: it fades out as one of them
+    // comes within its width ("−5 −4" never touch). How near the end the number stands and how strong the other number is
+    // both scale the fade, so nothing pops when the view moves and another tick becomes the end one.
+    function fadeEndNumbers(tickList, {low, high, settle}) {
+      const placedList = tickList.map((tick) => {
+        const px = (tick.value - low) / (high - low) * plotWidth;
+        return {tick, px, width: measureTick(tick.text), endDistance: Math.min(px, plotWidth - px)};
+      });
+      return placedList.map(({tick, px, width, endDistance}) => {
+        const endShare = Math.min(1, Math.max(0, (END_BAND_WIDTHS * width - endDistance) / ((END_BAND_WIDTHS - 1) * width)));
+        const crowdList = placedList.filter((inner) => endShare > 0 && inner.tick.opacity > 0.05 && inner.endDistance > endDistance).map((inner) => {
+          const gap = Math.abs(inner.px - px) - (width + inner.width) / 2;
+          return inner.tick.opacity * (1 - smoothShare((gap - END_GAP_FADE_START * width) / ((1 - END_GAP_FADE_START) * width)));
+        });
+        return {...tick, numberShare: settle(1 - endShare * Math.max(0, ...crowdList))};
+      });
+    }
+    // The ticks of the moment on one axis (`lowKey` "x0", `highKey` "x1"). As the view starts to move and comes to rest they go over from and into
+    // those of the resting view, which are whole.
+    function findTicksNow({lowKey, highKey, count}) {
+      const [low, high] = [view[lowKey], view[highKey]];
+      const isXAxis = lowKey === "x0";
+      const restView = findRestView(masterTimeline.time());
+      const restList = listTicks({low: restView[lowKey], high: restView[highKey], count, isXAxis, isResting: true});
+      if (axisState.moving === 0) {
+        return restList;
+      }
+      const keyOf = (tick) => tick.value.toFixed(6);
+      const movingMap = new Map(listTicks({low, high, count, isXAxis, isResting: false}).map((tick) => [keyOf(tick), tick]));
+      const restMap = new Map(restList.filter((tick) => tick.value >= low && tick.value <= high).map((tick) => [keyOf(tick), tick]));
+      const absent = {opacity: 0, numberShare: 0};
+      return [...new Set([...movingMap.keys(), ...restMap.keys()])].map((key) => {
+        const [moving, resting] = [movingMap.get(key) ?? absent, restMap.get(key) ?? absent];
+        const mix = (movingShare, restingShare) => axisState.moving * movingShare + (1 - axisState.moving) * restingShare;
+        const opacity = mix(moving.opacity, resting.opacity);
+        const shownShare = mix(moving.opacity * moving.numberShare, resting.opacity * resting.numberShare);
+        return {...resting, ...moving, text: moving.text ?? resting.text, opacity, numberShare: opacity > 0 ? shownShare / opacity : 0};
+      }).filter((tick) => tick.opacity > 0.01);
     }
     function drawAxes(mapper) {
       axisGroup.setAttribute("opacity", axisState.opacity);
-      const xTickList = listTicks(view.x0, view.x1, Math.max(3, Math.round(plotWidth / (isTall ? 170 : 150))), true);
-      const yTickList = listTicks(view.y0, view.y1, Math.max(3, Math.round(plotHeight / (isTall ? 140 : 95))), false);
+      const xTickList = findTicksNow({lowKey: "x0", highKey: "x1", count: Math.max(3, Math.round(plotWidth / (isTall ? 170 : 150)))});
+      const yTickList = findTicksNow({lowKey: "y0", highKey: "y1", count: Math.max(3, Math.round(plotHeight / (isTall ? 140 : 95)))});
       const gridList = Array.from({length: GRID_BUCKET_COUNT}, () => "");
       const markList = Array.from({length: GRID_BUCKET_COUNT}, () => "");
       const used = new Set();
       const bucketOf = (opacity) => Math.max(0, Math.min(GRID_BUCKET_COUNT - 1, Math.ceil(opacity * GRID_BUCKET_COUNT) - 1));
-      const xPlacedList = [];
       const place = (axisName, tick, px, py, className) => {
         const key = `${axisName}:${tick.value.toFixed(6)}`;
         used.add(key);
@@ -1045,10 +1123,7 @@
         element.style.display = areNumbersShown ? "block" : "none";
         element.style.left = `${px}px`;
         element.style.top = `${py}px`;
-        element.style.opacity = axisState.opacity * tick.opacity;
-        if (axisName === "x") {
-          xPlacedList.push({element, px, tickOpacity: tick.opacity});
-        }
+        element.style.opacity = axisState.opacity * tick.opacity * tick.numberShare;
       };
       for (const tick of xTickList) {
         const px = mapper.toX(tick.value);
@@ -1056,25 +1131,6 @@
         gridList[bucket] += `M${px.toFixed(1)} ${PLOT.top}V${PLOT.bottom}`;
         markList[bucket] += `M${px.toFixed(1)} ${PLOT.bottom}v${SIZE.tickLength}`;
         place("x", tick, px, PLOT.bottom + SIZE.tickLength + 6, "fp-xtick");
-      }
-      // A number within its own width of an end of the x axis gives way to the numbers further in: it fades out as one of them
-      // comes within its width ("−5 −4" never touch). How near the end the number stands and how strong the other number is
-      // both scale the fade, so nothing pops when the view moves and another tick becomes the end one.
-      const endDistanceOf = (placed) => Math.min(placed.px - PLOT.left, PLOT.right - placed.px);
-      const crowdingList = xPlacedList.filter((placed) => placed.tickOpacity > 0.05);
-      for (const placed of xPlacedList) {
-        const width = placed.element.offsetWidth;
-        const endShare = Math.min(1, Math.max(0, (END_BAND_WIDTHS * width - endDistanceOf(placed)) / ((END_BAND_WIDTHS - 1) * width)));
-        if (endShare === 0) {
-          continue;
-        }
-        let crowd = 0;
-        for (const inner of crowdingList.filter((other) => endDistanceOf(other) > endDistanceOf(placed))) {
-          const gap = Math.abs(inner.px - placed.px) - (width + inner.element.offsetWidth) / 2;
-          const roomShare = smoothShare((gap - END_GAP_FADE_START * width) / ((1 - END_GAP_FADE_START) * width));
-          crowd = Math.max(crowd, inner.tickOpacity * (1 - roomShare));
-        }
-        placed.element.style.opacity = axisState.opacity * placed.tickOpacity * (1 - endShare * crowd);
       }
       for (const tick of yTickList) {
         const py = mapper.toY(tick.value);
@@ -1171,6 +1227,9 @@
       for (const key of ["x0", "x1", "y0", "y1"]) {
         tweenFrom(view, {[key]: viewNow[key]}, {[key]: target[key], duration, ease: "power2.inOut"}, start);
       }
+      moveList.push({middle: start + duration / 2, target});
+      tweenFrom(axisState, {moving: 0}, {moving: 1, duration: duration * MOVE_EDGE_SHARE, ease: "none"}, start);
+      tweenFrom(axisState, {moving: 1}, {moving: 0, duration: duration * MOVE_EDGE_SHARE, ease: "none"}, start + duration * (1 - MOVE_EDGE_SHARE));
       for (const curve of curveList) {
         tweenFrom(curve.state, {labelX: curve.state.labelXNow ?? curve.state.labelX},
                   {labelX: labelPositions.get(curve.id), duration, ease: "power2.inOut"}, start);
