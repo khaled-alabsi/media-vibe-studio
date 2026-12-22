@@ -97,7 +97,7 @@
    },
    "animations": [
     {
-     "words": "Keanu Reeves, the star of The Matrix, said these words to Parade magazine in two thousand six.",
+     "words": "Keanu Reeves said these words to Parade magazine in two thousand six.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -123,12 +123,12 @@
        "targets": [
         "said"
        ],
-       "at": 0.58
+       "at": 0.5
       }
      ]
     },
     {
-     "words": "He said them quietly, about the people death had taken from him.",
+     "words": "The star of The Matrix spoke of the people death had taken from him.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -148,8 +148,8 @@
      "words": "To understand his words, we go back to the year he was expecting a child.",
      "mood": "neutral",
      "link": {
-      "kind": "goes_on",
-      "picksUp": "He said them"
+      "kind": "question",
+      "picksUp": "the people death had taken from him"
      },
      "events": [
       {
@@ -174,70 +174,51 @@
    "titleIsDefault": true,
    "context": "The video goes back to the year he was expecting a child; now what happened to her, and what it left him.",
    "turn": "from waiting for a child, to missing a life that never began",
-   "template": "tour_photos",
+   "template": "spotlight_photo",
    "data": {
-    "genre": "rock",
-    "stops": [
+    "light": "none",
+    "photos": [
      {
-      "id": "waiting",
-      "src": "resource:2009-tiff-bucajack-full.jpg",
-      "year": 1999,
-      "from": {
-       "x": 0.42,
-       "y": 0.5
-      },
-      "to": {
-       "x": 0.52,
-       "y": 0.45
-      }
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "from_animation": 1
      },
      {
-      "id": "window",
-      "src": "resource:drawing-winter-window-4.png",
-      "from": {
-       "x": 0.5,
-       "y": 0.42
-      },
-      "to": {
-       "x": 0.5,
-       "y": 0.56
-      }
+      "src": "resource:2008-westwood-cemetery-flowers-tall.jpg",
+      "from_animation": 2
      },
      {
-      "id": "cemetery",
       "src": "resource:2012-westwood-cemetery-path-tall.jpg",
-      "from": {
-       "x": 0.5,
-       "y": 0.35
-      },
-      "to": {
-       "x": 0.5,
-       "y": 0.6
-      }
+      "from_animation": 3
      },
      {
-      "id": "press",
-      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
-      "from": {
-       "x": 0.5,
-       "y": 0.35
-      },
-      "to": {
-       "x": 0.5,
-       "y": 0.5
-      }
+      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "smile",
+      "x": 0.18,
+      "y": 0.22,
+      "w": 0.6,
+      "h": 0.36,
+      "person": true,
+      "note": "1999"
+     },
+     {
+      "id": "flowers",
+      "x": 0.2,
+      "y": 0.62,
+      "w": 0.62,
+      "h": 0.3
      },
      {
       "id": "thinking",
-      "src": "resource:2013-fantastic-fest-portrait.jpg",
-      "from": {
-       "x": 0.5,
-       "y": 0.6
-      },
-      "to": {
-       "x": 0.5,
-       "y": 0.4
-      }
+      "x": 0.26,
+      "y": 0.05,
+      "w": 0.6,
+      "h": 0.5,
+      "person": true
      }
     ]
    },
@@ -251,16 +232,14 @@
      },
      "events": [
       {
-       "action": "stop",
-       "targets": [
-        "waiting"
-       ],
+       "action": "light_up",
+       "targets": [],
        "at": 0.0
       }
      ]
     },
     {
-     "words": "But Ava was stillborn at eight months, on Christmas Eve.",
+     "words": "But Ava died in her mother's womb, about a month before she was due.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -268,47 +247,32 @@
      },
      "events": [
       {
-       "action": "stop",
+       "action": "focus",
        "targets": [
-        "window"
+        "flowers"
        ],
-       "at": 0.1
+       "at": 0.35,
+       "seconds": 3
       }
      ]
     },
     {
-     "words": "They buried her in January.",
+     "words": "Her parents buried her in January.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
-      "picksUp": "stillborn"
+      "picksUp": "Ava died"
      },
-     "events": [
-      {
-       "action": "stop",
-       "targets": [
-        "cemetery"
-       ],
-       "at": 0.1
-      }
-     ]
+     "events": []
     },
     {
-     "words": "That summer, a reporter from Rolling Stone asked him how he felt about fatherhood now.",
+     "words": "That summer, Rolling Stone magazine asked how he felt about fatherhood.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
       "picksUp": "buried her"
      },
-     "events": [
-      {
-       "action": "stop",
-       "targets": [
-        "press"
-       ],
-       "at": 0.1
-      }
-     ]
+     "events": []
     },
     {
      "words": "\"I miss it.\"",
@@ -319,11 +283,12 @@
      },
      "events": [
       {
-       "action": "stop",
+       "action": "focus",
        "targets": [
         "thinking"
        ],
-       "at": 0.0
+       "at": 0.0,
+       "seconds": 3
       }
      ]
     },
@@ -452,7 +417,7 @@
      ]
     },
     {
-     "words": "Early the next morning, Jennifer died in a car crash in Los Angeles.",
+     "words": "The next morning, Jennifer died in a car crash in Los Angeles.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -476,7 +441,7 @@
      ]
     },
     {
-     "words": "Shaken, he called the coroner's office and asked if she was there.",
+     "words": "Shaken, he called the office that examines the dead and asked if she was there.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -493,7 +458,7 @@
      ]
     },
     {
-     "words": "She was.",
+     "words": "She was, and he helped carry her coffin to a grave beside their daughter's.",
      "mood": "neutral",
      "link": {
       "kind": "question",
@@ -505,24 +470,14 @@
        "targets": [
         "graves"
        ],
-       "at": 0.3
-      }
-     ]
-    },
-    {
-     "words": "He helped carry her coffin to a grave beside their daughter's.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "She was"
-     },
-     "events": [
+       "at": 0.12
+      },
       {
        "action": "focus",
        "targets": [
         "graves"
        ],
-       "at": 0.55
+       "at": 0.62
       }
      ]
     }
@@ -539,48 +494,18 @@
    "titleIsDefault": true,
    "context": "Mother and daughter lie side by side; now how he lives with that, five years later, in the interview of the opening.",
    "turn": "from quiet, to anger",
-   "template": "spotlight_photo",
+   "template": "clipping_photo",
    "data": {
-    "light": "none",
-    "photos": [
-     {
-      "src": "resource:2014-portrait.jpg",
-      "from_animation": 1
-     },
-     {
-      "src": "resource:2008-westwood-cemetery-flowers-tall.jpg",
-      "from_animation": 2
-     },
-     {
-      "src": "resource:2024-lana-primavera-tall.jpg",
-      "from_animation": 4
-     }
-    ],
-    "spots": [
-     {
-      "id": "serious",
-      "x": 0.1,
-      "y": 0.05,
-      "w": 0.8,
-      "h": 0.85,
-      "person": true
-     },
-     {
-      "id": "flowers",
-      "x": 0.2,
-      "y": 0.62,
-      "w": 0.62,
-      "h": 0.3
-     },
-     {
-      "id": "angry",
-      "x": 0.17,
-      "y": 0.1,
-      "w": 0.61,
-      "h": 0.62,
-      "person": true
-     }
-    ]
+    "src": "resource:2024-lana-primavera-tall.jpg",
+    "face": {
+     "x": 0.16,
+     "y": 0.13,
+     "w": 0.74,
+     "h": 0.57
+    },
+    "paper": "Parade",
+    "year": 2006,
+    "quote": "Grief changes shape, but it never ends."
    },
    "animations": [
     {
@@ -592,12 +517,9 @@
      },
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "serious"
-       ],
-       "at": 0.1,
-       "seconds": 3
+       "action": "clip_in",
+       "targets": [],
+       "at": 0.9
       }
      ]
     },
@@ -611,7 +533,7 @@
      "events": []
     },
     {
-     "words": "He wondered what life would be like with the people he had lost.",
+     "words": "He wondered what life would be like with those he lost, and he turned angry.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -619,23 +541,11 @@
      },
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "flowers"
-       ],
-       "at": 0.6,
-       "seconds": 2.5
+       "action": "clip_out",
+       "targets": [],
+       "at": 0.7
       }
      ]
-    },
-    {
-     "words": "Then he turned angry.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "He wondered"
-     },
-     "events": []
     },
     {
      "words": "\"Damn it! It's not fair! It's absurd.\"",
@@ -644,16 +554,7 @@
       "kind": "question",
       "picksUp": "turned angry"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "angry"
-       ],
-       "at": 0.3,
-       "seconds": 3
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -688,9 +589,10 @@
      },
      {
       "id": "bass",
-      "kind": "photo",
-      "src": "resource:2024-dogstar-kentish-cropped.jpg",
-      "move": "pull_out"
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-bass.mp4",
+      "clip_start": 0,
+      "clip_end": 4.6
      }
     ]
    },
@@ -776,7 +678,7 @@
       "from_animation": 3
      },
      {
-      "src": "resource:1994-viper-room-memorial-graffiti.jpg",
+      "src": "resource:1994-viper-room-messages-tall.jpg",
       "from_animation": 4
      },
      {
@@ -804,10 +706,10 @@
      },
      {
       "id": "messages",
-      "x": 0.4,
-      "y": 0.1,
-      "w": 0.42,
-      "h": 0.5,
+      "x": 0.33,
+      "y": 0.14,
+      "w": 0.46,
+      "h": 0.4,
       "note": "Messages for River"
      },
      {
@@ -903,7 +805,7 @@
      ]
     },
     {
-     "words": "He never really talked about it.",
+     "words": "The friend said Keanu never really talked about it.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -1115,16 +1017,16 @@
    "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
   },
   {
-   "file": "2009-tiff-josh-jensen-tall.jpg",
-   "credit": "Keanu Reeves at TIFF 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+   "file": "2026-11-dogstar-mexico-city-bass.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
   },
   {
    "file": "2012-westwood-cemetery-path-tall.jpg",
    "credit": "Westwood Village Memorial Park Cemetery 2012 (cut), Carol M. Highsmith, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Pierce_Brothers_Westwood_Village_Memorial_Park_Cemetery,_1218_Glendon_Avenue,_Los_Angeles,_California_LCCN2013632123.tif"
   },
   {
-   "file": "2009-tiff-bucajack-full.jpg",
-   "credit": "Keanu Reeves at TIFF 2009, Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+   "file": "2009-tiff-bucajack-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
   },
   {
    "file": "2013-fantastic-fest-portrait.jpg",
@@ -1159,14 +1061,6 @@
    "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
   },
   {
-   "file": "2024-dogstar-kentish-cropped.jpg",
-   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
-  },
-  {
-   "file": "2014-portrait.jpg",
-   "credit": "Keanu Reeves 2014, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2014.jpg"
-  },
-  {
    "file": "2013-tiff-gabbot-portrait.jpg",
    "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
   },
@@ -1187,8 +1081,8 @@
    "credit": "The Viper Room, Los Angeles, 2006, Mike Dillon, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Viper_Room.jpg"
   },
   {
-   "file": "1994-viper-room-memorial-graffiti.jpg",
-   "credit": "Messages for River Phoenix outside the Viper Room, September 1994, Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ken_outside_Viper_Room_(2077219982).jpg"
+   "file": "1994-viper-room-messages-tall.jpg",
+   "credit": "Messages for River Phoenix outside the Viper Room, September 1994 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ken_outside_Viper_Room_(2077219982).jpg"
   },
   {
    "file": "2019-e3-xbox-1.jpg",
@@ -1209,74 +1103,6 @@
   {
    "file": "2024-lana-primavera-10-cropped-cutout.png",
    "credit": "Keanu Reeves at Primavera Sound 2024 (cut out), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:LanaDRPrimavera310524_(10_of_155)_(53765300307)_(cropped).jpg"
-  },
-  {
-   "file": "drawing-winter-window-4.png",
-   "drawn": true,
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
-   "prompt": "A flat screen print in three colours: a six-pane window seen from inside on Christmas Eve at dusk, the panes red as the evening sky, a wreath with a bow, a candle just put out on the sill with a thick trail of smoke; nobody is in the picture.",
-   "review": {
-    "accepted": true,
-    "critic_saw": "a Christmas window at night, the candle just blown out",
-    "prompt_passes": [
-     "A quiet window on a winter day, a candle unlit on its sill.",
-     "From inside a room, a tall window looks out on bare winter branches; on the sill stands one candle that is not lit; nobody is in the room.",
-     "The look sentence, then: seen from inside on Christmas Eve at dusk; a white wall; six red panes; a wreath with a bow; a candle just put out on the sill with a thick trail of smoke; nobody is in the picture."
-    ],
-    "self_check": [
-     {
-      "question": "shows",
-      "answer": "a six-pane window with red panes, a wreath with a bow, a candle just put out with a thick curl of smoke",
-      "passed": true
-     },
-     {
-      "question": "scene",
-      "answer": "very close to pass 3",
-      "passed": true
-     },
-     {
-      "question": "person",
-      "answer": "no person",
-      "passed": true
-     },
-     {
-      "question": "look",
-      "answer": "white 54, red 31, black 14 percent above the captions",
-      "passed": true
-     },
-     {
-      "question": "body",
-      "answer": "no person, no face, no letters",
-      "passed": true
-     }
-    ],
-    "checks": [
-     {
-      "pass": "prompt",
-      "critic_saw": "every part of pass 3 there",
-      "passed": true,
-      "score": 8
-     },
-     {
-      "pass": "real",
-      "critic_saw": "frame, bars and sill joined and square",
-      "passed": true,
-      "score": 8
-     },
-     {
-      "pass": "story",
-      "critic_saw": "a quiet Christmas Eve at dusk, a candle just put out, nothing of a child or a hospital",
-      "passed": true,
-      "score": 7
-     },
-     {
-      "pass": "people",
-      "critic_saw": "no person and no face",
-      "passed": true,
-      "score": 9
-     }
-    ]
-   }
   }
  ]
 }
