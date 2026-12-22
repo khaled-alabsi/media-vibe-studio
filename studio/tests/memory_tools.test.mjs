@@ -6,7 +6,7 @@ import {readFileSync} from "node:fs";
 import {addBeside, findListLimits, listPickedChoices, sayPickedName, sayPull, sayPullHint} from "../web/src/field_pick.js";
 import {fitNumbers} from "../web/src/fit_numbers.js";
 import {listImpossible} from "../web/src/impossible_values.js";
-import {changeSceneContent} from "../web/src/project_model.js";
+import {changeSceneContent, listActionTargetIds} from "../web/src/project_model.js";
 
 function readEntry(name) {
   const contract = JSON.parse(readFileSync(new URL(`../../renderer_web/templates/${name}.contract.json`, import.meta.url), "utf8"));
@@ -54,8 +54,19 @@ test("a share is named by its part and its memory, in the bar and in the note of
   assert.equal(sayPickedName(hardware.dataSchema, scene, "parts.0.place.0", "parts.0.place.0.gb", hardware.actions), "Model in Graphics card");
   assert.equal(noteOf("parts.0.place.0", "parts.0.place.0.gb", 13.2), "Model in Graphics card set to 13.2");
   assert.equal(noteOf("blocks.1", "blocks.1.used_gb", 8), "Main memory: “Already used, in gigabytes” set to 8");
-  assert.match(sayPullHint(hardware.dataSchema, data, "parts.0.place.0", true), /larger/);
+  assert.match(sayPullHint(hardware.dataSchema, data, "parts.0.place.0", true), /right for more/);
   assert.notEqual(findListLimits(hardware.dataSchema, data, "parts.0.place.0").orderUnseen, "");
+});
+
+test("a note the tool writes itself is called by its box, and names blocks only defect", () => {
+  // Defect: the bar called the note "This item", and the form offered the parts, which a note cannot stand at.
+  const scene = {...makeScene(hardware), animations: [{words: "", mood: "calm", events: [{action: "callout", targets: ["gpu"]}]}]};
+  assert.equal(sayPickedName(hardware.dataSchema, scene, "animations.0.events.0", "animations.0.events.0.text", hardware.actions), "Words on the label");
+  const idsOf = (entry, action) => listActionTargetIds(entry, action, entry.example.data);
+  assert.deepEqual(idsOf(hardware, "callout"), ["gpu", "ram", "ssd"]);
+  assert.deepEqual(idsOf(hardware, "highlight"), ["gpu", "ram", "ssd"]);
+  assert.deepEqual(idsOf(computer, "label"), ["gpu1", "ram"]);
+  assert.deepEqual(idsOf(computer, "mark"), ["qwen", "gpu1", "ram"]);
 });
 
 test("a new share sits in a memory the part is not in yet defect", () => {

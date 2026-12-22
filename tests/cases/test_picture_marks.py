@@ -213,6 +213,38 @@ def test_a_page_that_shows_one_item_at_a_time_marks_the_one_on_screen():
         harness.check(f"{tool} no longer marks its first item", first_item not in found, f"marked {sorted(set(found))}")
 
 
+# tool: an action that writes words of its own on the picture
+WORD_ACTIONS = {
+    "hardware_stack": {"action": "callout", "targets": ["gpu"], "text": "This card is full"},
+    "pc_build": {"action": "mark", "targets": ["ram"], "text": "Experts here"},
+    "film_reel": {"action": "quote", "targets": [], "text": "I never gave up"},
+}
+WORDS_HIT_SCRIPT = """
+  const words = document.querySelector('[data-field-text$=".text"][data-field^="animations."]');
+  if (!words) { return "no mark"; }
+  const box = words.getBoundingClientRect();
+  const hit = document.elementsFromPoint(box.left + box.width / 2, box.bottom - Math.min(20, box.height / 2)).map((element) => element.closest("[data-field]")).find(Boolean);
+  return hit ? hit.getAttribute("data-field-text") : "nothing is hit";
+"""
+
+
+def test_the_words_an_action_writes_are_hit_where_they_stand_defect():
+    # Defect: a note with a line, a tag and a quote had no box behind them, and a click on a note fell through to the stage, so a double-click
+    # on it broke the page. Fix: the words carry the place of their action's text and take the click themselves.
+    cases = []
+    for tool, action in WORD_ACTIONS.items():
+        example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
+        shown = {**action, "targets": action["targets"] or [example["data"]["frames"][0]["id"]]}
+        first = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
+                 for event in example["events"] if event["animation"] <= (1 if tool == "film_reel" else 2)]
+        cases.append(make_case(tool, example["data"], [*first, (3 if tool != "film_reel" else 1, shown)], WORDS_HIT_SCRIPT,
+                               time=8.7 if tool != "film_reel" else 2.8, resolution=WIDE))
+    for tool, found in zip(WORD_ACTIONS, probe(cases)):
+        if found is None:
+            continue
+        harness.check(f"{tool}: the action's words are picked where they stand", str(found).startswith("animations.") and str(found).endswith(".text"), str(found))
+
+
 def test_a_thing_drawn_on_a_canvas_is_marked_while_it_is_shown():
     # Defect: a light, a brush ring, an effect, a host or a number of a matrix picked nothing: a canvas has no element for them.
     # Fix: a see-through box lies over each such thing while it is drawn, and the matrix's numbers name the action they are typed in.

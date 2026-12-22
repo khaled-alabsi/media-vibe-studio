@@ -186,6 +186,7 @@
     },
     "highlight": {
       "targets": "row ids",
+      "target_ids": "row",
       "does": "rings the named rows; the ones ringed before go back",
       "event_fields": {
         "seconds": {

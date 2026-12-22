@@ -9,7 +9,7 @@
     "properties": {
       "blocks": {
         "title": "Memory blocks, the fastest first",
-        "type": "array", "minItems": 2, "maxItems": 3, "shown_text": "title", "picked_choice": "style",
+        "type": "array", "minItems": 2, "maxItems": 3, "shown_text": "title", "picked_choice": "style", "pull_hint": "Pull it onto another one to take its place.",
         "look_of_place": {"style": ["success", "primary", "warning"]},
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "title", "gb"],
@@ -68,7 +68,7 @@
             "place": {
               "title": "Where it sits", "named_in": "block", "takes_free": "block",
               "order_unseen": "A share stands in the memory it sits in: choose another one in the form",
-              "pull_hint": "Pull it to the right to make it larger, to the left to make it smaller.",
+              "pull_hint": "Pull it right for more, left for less.",
               "type": "array", "minItems": 1, "maxItems": 3,
               "items": {
                 "type": "object", "additionalProperties": false, "required": ["block"],
@@ -93,15 +93,15 @@
   },
   "ids": {"block": "blocks[].id", "file": "file.id", "part": "parts[].id"},
   "actions": {
-    "show": {"targets": "block ids", "does": "the named blocks come in, their cells one after the other, and what is already used in them (grey) with its words",
+    "show": {"targets": "block ids", "target_ids": "block", "does": "the named blocks come in, their cells one after the other, and what is already used in them (grey) with its words",
              "event_fields": {"seconds": {"title": "How long a block takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
                               "step": {"title": "Gap between the blocks", "type": "number", "minimum": 0, "maximum": 2, "default": 0.5}}},
     "fill": {"targets": "the file id, or part ids", "target_ids": ["file", "part"], "max_targets": 4,
              "does": "a part's slices fill on every block it sits on, each as wide as its share of the cell or the bar, its exact size appears under the block and its colour joins the key under the stack; with several parts they fill one after the other. With the file: its name tag comes in and its cells fill the first block, then the next one, a cell for each gigabyte",
              "event_fields": {"seconds": {"title": "How long the filling takes", "type": "number", "minimum": 0.2, "maximum": 8, "default": 2.5, "hint": "Shared by the parts named"}}},
-    "highlight": {"targets": "block ids", "does": "rings the named blocks; the ones ringed before go back",
+    "highlight": {"targets": "block ids", "target_ids": "block", "does": "rings the named blocks; the ones ringed before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
-    "callout": {"targets": "a block id", "max_targets": 1, "hint": "A thin line from a block, or from one of its cells, to a short label you write",
+    "callout": {"targets": "a block id", "target_ids": "block", "max_targets": 1, "hint": "A thin line from a block, or from one of its cells, to a short label you write",
                 "does": "a thin glowing line draws from the named block, or from one of its cells when `index` is given, to a small framed label with the given `text`: up to 48 characters, with a line break (`\\n`) for a second line, so the video can say \"this card holds 4 GB\" right on the drawing; left out, the label shows the block's name and size; the label stands in free room beside the block, between two blocks or under the stack, never over a block or its words (the stack gets a little smaller to leave that room when the drawing area is full), its box is as narrow as its lines need and a wrapped line breaks into lines of about the same length; it stays until the next animation's callout comes",
                 "event_fields": {"text": {"title": "Words on the label", "type": "string", "maxLength": 48},
                                  "index": {"title": "Cell to point at, counted from 0", "type": "integer", "minimum": 0, "maximum": 400},
