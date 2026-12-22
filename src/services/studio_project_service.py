@@ -39,6 +39,7 @@ from services import narration_service
 from services import recording_trim_service
 from services import run_input_service
 from services import script_validation_service
+from services import step_file_service
 from services import subtitle_image_service
 from services import unchosen_picture_service
 from services import video_format_service
@@ -1094,6 +1095,21 @@ def list_script_validation_refusals(project: dict) -> list[str]:
         return []
 
     return script_validation_service.list_refusals(project)
+
+
+def list_step_file_refusals(project: dict,
+                            project_dir: Path,
+                            is_voice_only: bool) -> list[str]:
+    """Give me every step of the video's workflow that was skipped before this build, when its concept, style or taste keeps a
+    file of each step (`step_files_kept` in its workflow's design settings), one sentence each."""
+
+    if not project.get("concept"):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None:                                      # a workflow that cannot be built: the style check says why
+        return []
+
+    return step_file_service.list_refusals(workflow=workflow, project_dir=project_dir, is_voice_only=is_voice_only)
 
 
 def list_video_style_refusals(project: dict) -> list[str]:

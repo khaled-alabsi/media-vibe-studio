@@ -10,6 +10,6 @@
     "script": ["chosen-quotation"]
   },
   "settings": {
-    "design": {"quote_shows_speaker_face": true, "tools_left_out": ["set_take"]}
+    "design": {"quote_shows_speaker_face": true, "tools_left_out": ["set_take"], "step_files_kept": true}
   }
 }

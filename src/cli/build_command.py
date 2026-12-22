@@ -62,6 +62,9 @@ def add_build_arguments(parser: argparse.ArgumentParser) -> None:
                         help="speak every animation and stop before the drawing; the next build of the same --output "
                              "takes the spoken lines from the voice cache, so a video waiting for another one to be "
                              "drawn can have its voice made meanwhile")
+    parser.add_argument("--from-page", dest="is_from_page", action="store_true",
+                        help="the studio's page passes this for a person who builds there: the files of the workflow's "
+                             "steps (`flow/`) are not asked for")
     # what `run_command.build_run_context` reads from a `run` line; the build's profile default is the one its parent
     # parser carries (`cli._build_common_parser`), never set here, since this parser shares its arguments with the others
     parser.set_defaults(is_dry_run=False)
@@ -199,6 +202,10 @@ def cmd_build(args: argparse.Namespace) -> int:
             + studio_project_service.list_covered_chin_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_papered_face_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_ruler_focus_refusals(project=project, media_dir=media_dir)
+        if not args.is_from_page:
+            refusal_list += studio_project_service.list_step_file_refusals(project=project,
+                                                                           project_dir=media_dir.parent,
+                                                                           is_voice_only=args.is_voice_only)
         disk_refusal = studio_project_service.find_free_disk_refusal(media_dir.parent)
         refusal_list += [disk_refusal] if disk_refusal else []
         if refusal_list:
