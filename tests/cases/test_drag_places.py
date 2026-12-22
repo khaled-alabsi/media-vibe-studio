@@ -115,9 +115,9 @@ PULLS = [
      'const s = box("rect[data-field=\\"parts.0.place.0\\"]"); return [{x: s.right - 4, y: middle(s).y}, {x: s.right - 4 - s.width / 2, y: middle(s).y}];',
      PC_HALF_SHARE),
     ("pc_build", "the cartridge onto the card, which has room for 5 GB more", None, None, CART_PULL.replace("BLOCK", "0"),
-     {"parts.0.place": [{"block": "gpu1", "gb": 16}, {"block": "ram", "gb": 14.1}]}),
+     {"note": "5 GB of Model moved to RTX 5060 Ti", "parts.0.place": [{"block": "gpu1", "gb": 16}, {"block": "ram", "gb": 14.1}]}),
     ("pc_build", "the cartridge onto a machine that holds nothing yet", PC_EMPTY, [(1, {"action": "show"})], CART_PULL.replace("BLOCK", "0"),
-     {"parts.0": {"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu1", "gb": 9.5}]},
+     {"note": "9.5 GB of the model put into RTX", "parts.0": {"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu1", "gb": 9.5}]},
       "animations.2.events.0": {"action": "fill", "targets": ["model"]}}),
     ("duel_rows", "the end of a right bar, whose words follow", None, None,
      "const b = box(\".dr-bar\", 3); return [{x: b.right - 10, y: b.top + b.height / 2}, {x: b.right - 10 + b.width / 2, y: b.top + b.height / 2}];",
@@ -179,7 +179,7 @@ def test_the_thing_a_tool_is_about_is_pulled_where_it_stands_defect():
         harness.check(f"{tool}: {thing} goes to where it is let go", found["values"] == wanted, str(shown))
         harness.check(f"{tool}: {thing} still goes there once the pull is drawn", found["again"] == wanted, str(shown))
         harness.check(f"{tool}: {thing} is drawn by the page or shifted by the studio while it is pulled",
-                      found["isDrawn"] is (tool not in SHIFTED_TOOLS and wanted is not None and not thing.startswith("the cartridge")), str(shown))
+                      found["isDrawn"] == ("target" if thing.startswith("the cartridge") else tool not in SHIFTED_TOOLS and wanted is not None), str(shown))
 
 
 def test_a_click_turns_the_bit_that_is_seen_in_the_cell_defect():

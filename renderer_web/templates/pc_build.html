@@ -604,7 +604,8 @@
         const id = ["model", "model2", "model3", "model4", "model5"].find((candidate) => !takenIdSet.has(candidate));
         const shown = timeline.animations.filter((animation) => animation.start <= shownTime).pop() || timeline.animations[0];
         const place = timeline.events.filter((event) => event.animation === shown.index).length;
-        return {[`parts.${(data.parts || []).length}`]: {id, title: "Model", kind: "model", place: [{block: blockId, gb: Math.min(room, wholeGb)}]},
+        return {note: `${sizeText(Math.min(room, wholeGb))} of the model put into ${holder.block.title}`,
+                [`parts.${(data.parts || []).length}`]: {id, title: "Model", kind: "model", place: [{block: blockId, gb: Math.min(room, wholeGb)}]},
                 [`animations.${shown.index - 1}.events.${place}`]: {action: "fill", targets: [id]}};
       }
       const {place: placeList} = data.parts[partIndex];
@@ -615,18 +616,22 @@
       }
       const round = (gb) => Math.round(gb * 10) / 10;
       const changed = placeList.map((place) => (place === largest ? {...place, gb: round(place.gb - moved)} : place.block === blockId ? {...place, gb: round(place.gb + moved)} : place));
-      return {[`parts.${partIndex}.place`]: changed.some((place) => place.block === blockId) ? changed : [...changed, {block: blockId, gb: moved}]};
+      return {note: `${sizeText(moved)} of ${data.parts[partIndex].title} moved to ${holder.block.title}`,
+              [`parts.${partIndex}.place`]: changed.some((place) => place.block === blockId) ? changed : [...changed, {block: blockId, gb: moved}]};
     };
     const findShare = (path) => holderList.flatMap((holder) => holder.segments.map(({segment}) => ({holder, segment}))).find(({segment}) => segment.shownPath === path);
     const roomListOf = (holder) => holder.gauge.rows.map((row) => ({element: row.element, lo: row.from, room: row.to - row.from}));
     kit.setDragFilter(/^(model\.title|(parts\.\d+\.place|setups\.\d+\.parts)\.\d+)$/);
+    // the card the cartridge is held over is framed: that is where its gigabytes will go
+    const dropFrame = make("rect", {rx: 28, fill: "none", stroke: accent, "stroke-width": 9, "stroke-dasharray": "24 14", visibility: "hidden"});
+    let droppedOn = null;
     kit.onDrag((field, move) => {
       if (field === "model.title") {
-        const holder = holderList.find((one) => {
-          const rect = blockGroups[one.index].getBoundingClientRect();
+        droppedOn = holderList.find((one) => {
+          const rect = one.local.getBoundingClientRect();
           return move.x >= rect.left && move.x <= rect.right && move.y >= rect.top && move.y <= rect.bottom;
-        });
-        return holder ? pullModelTo(holder) : {note: "Let it go on a card or the main memory"};
+        }) || null;
+        return droppedOn ? pullModelTo(droppedOn) : {note: "Let it go on a card or the main memory"};
       }
       const share = findShare(`${field}.gb`);
       if (!share) {
@@ -639,6 +644,16 @@
       const wanted = kit.roundToStep(segment.shownGb + kit.findAmountAt(roomList, move) - kit.findAmountAt(roomList, start), step);
       return {[`${field}.gb`]: Math.min(TENTH(freeOf(holder) + segment.shownGb), Math.max(step, wanted))};
     }, (field, values) => {
+      if (field === "model.title") {
+        const isGoing = droppedOn !== null && Object.keys(values || {}).some((key) => key !== "note");
+        dropFrame.setAttribute("visibility", isGoing ? "visible" : "hidden");
+        if (isGoing) {
+          Object.entries({x: BLOCK_LEFT - 8, y: droppedOn.top - 8, width: (BLOCK_RIGHT - BLOCK_LEFT) * droppedOn.fit + 16, height: droppedOn.height * droppedOn.fit + 16})
+            .forEach(([key, value]) => dropFrame.setAttribute(key, value));
+        }
+        svg.append(cart, dropFrame);                            // the pulled cartridge goes over the cards, never behind them
+        return "target";
+      }
       const [path, gb] = Object.entries(values || {})[0] || ["", 0];
       for (const holder of holderList) {
         const isPulled = holder.segments.some(({segment}) => segment.shownPath === path);
@@ -654,7 +669,7 @@
           from += size;
         }
       }
-      return field === "model.title" ? false : values !== null;
+      return values !== null;
     });
 
     // 6. Every frame: the fans turn once their card is in, the packets fly, the segments grow.

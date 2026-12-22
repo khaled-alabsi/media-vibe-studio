@@ -12,6 +12,7 @@
   "properties": {
    "model": {
     "title": "The model's cartridge", "shown_text": "title",
+    "pull_hint": "Pull it onto a card or the main memory to put more of it there.",
     "type": "object",
     "additionalProperties": false,
     "required": [
