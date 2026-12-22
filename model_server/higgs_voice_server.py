@@ -50,8 +50,8 @@ class HiggsVoice:
         self.torch = torch
         self.tokenizer = AutoTokenizer.from_pretrained(MODEL_REPOSITORY, cache_dir=models_dir, local_files_only=True)
         self.model = AutoModelForCausalLM.from_pretrained(MODEL_REPOSITORY, trust_remote_code=True, dtype=torch.bfloat16,
-                                                          cache_dir=models_dir,
-                                                          local_files_only=True).to(device).eval()
+                                                          cache_dir=models_dir, local_files_only=True,
+                                                          device_map={"": device}).eval()   # onto the device while it loads: no second copy in main memory first
         self.reference_dict = {}                              # voice -> (samples, rate, transcript)
         for name in VOICE_NAMES:
             samples_array, rate = soundfile.read(str(voice_folder / f"{name}.wav"), dtype="float32", always_2d=True)
