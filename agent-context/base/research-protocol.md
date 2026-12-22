@@ -77,7 +77,8 @@ If you search for media first, you collect pictures of events the story never te
 - Wikimedia Commons: photos, film clips and sound, each with its licence on its file page.
 - Openverse: photos and sound from Flickr, Wikimedia and other collections, filtered by licence.
 - Flickr: photos under Creative Commons, and The Commons, photos with no known copyright restrictions.
-- The Internet Archive: films, TV and radio recordings, home movies, books.
+- The Internet Archive: films, TV and radio recordings, home movies, books. The licence there is what the uploader typed:
+  a film studio's film or a broadcast that somebody else put there is not free.
 - The Library of Congress: photos and recordings. Use only an item whose rights statement says no known restrictions.
 - The US National Archives catalogue, DVIDS (the US military's photos and films), NASA and NOAA: works of the US
   government, mostly in the public domain.

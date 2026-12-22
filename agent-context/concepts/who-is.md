@@ -187,6 +187,8 @@ These hold for the story step in every style of this concept.
 - Select the images of each scene from the usable media, in the order the scene needs them: the file, its line on what it
   really shows, and the event it is for. Give each scene the best image of every event it tells, and one in reserve. An
   image is selected for one scene only, within the budget of its shoot.
+- A photo of the subject was taken within ten years of the year its scene tells, as long as such a photo was found: never a
+  photo of 1990 for an event of 2006 when there is one of 2009.
 - Between two events of the same score, take the one with the better image.
 
 ## Story technique

@@ -50,7 +50,7 @@ Draw only from the third pass, and keep all three. The owner: "I want the prompt
    up" draws a hand. Choose the moment's things so that none of them carries print (a newspaper page, a sign, a neon
    sign, a screen, a poster, a label) unless the moment cannot be told without it: a picture model fills every such
    surface with garbled letters, even when the prompt says "blank". Give every person seen from behind a head pose:
-   "his head facing straight ahead, away from us"; a head that looks down, aside or at another thing turns and shows
+   "his head facing straight ahead, away from us", or "her head" for a woman, and never both words for one person; a head that looks down, aside or at another thing turns and shows
    a cheek, an ear or a profile. In a square or tall frame, ask for each person whole, from head to feet. When the look
    draws people as plain shapes of one colour, two people never touch: ask for a wide empty gap between them, each with
    the arms close to the own body, and tell the touch in the words. Two black arms that meet are drawn as one arm. The
