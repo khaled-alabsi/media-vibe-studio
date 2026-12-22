@@ -1126,7 +1126,7 @@ same change that builds it, and each one names the test that covers it. The page
   and then 85 sentences on nearly the same words; a local Qwen4 35B A3B (Q5) gave the same 20 faults on two runs, in
   about 95 s, and is the steadier reader. Run the check twice on a new model before you trust its sentence rows.
 - **Involved components:** `web/src/StoryCheckDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js` (`checkStory`),
-  `server/project_story_check_service.py`, the program's `services/story_check_service.py`, `server/studio_server.py`
+  `server/project_story_check_service.py`, the program's `steps/story_check_service.py`, `server/studio_server.py`
   (`POST /api/make/story-check`). The same check runs from the command line: `mvs check-story <script or project .json>`.
 - **Tests:** `tests/test_project_story_check.py` (a stand-in language model); the program's
   `tests/cases/test_story_check_command.py` (a stand-in host).
@@ -1147,7 +1147,7 @@ same change that builds it, and each one names the test that covers it. The page
   setting, the model that makes pictures. A project with no finished full video is told to make one first.
 - **Involved components:** `web/src/PictureCheckDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/api_client.js`
   (`checkPictures`), `server/project_picture_check_service.py`, the program's `services/picture_still_service.py` and
-  `services/picture_check_service.py`, `server/studio_server.py` (`POST /api/make/picture-check`). The same check runs
+  `steps/picture_check_service.py`, `server/studio_server.py` (`POST /api/make/picture-check`). The same check runs
   from the command line: `mvs check-pictures <run folder> --scene N`.
 - **Tests:** `tests/test_project_picture_check.py` (two stand-in models and a three-second video); the program's
   `tests/cases/test_picture_check_command.py` (a stand-in host).

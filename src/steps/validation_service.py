@@ -18,10 +18,10 @@ from typing import Callable
 import config
 from models import output_kind
 from models.attempt_request import AttemptRequest
-from models.run_context import RunContext
 from models.scene_check_request import SceneCheckRequest
 from models.validation_report import ValidationReport
-from services.artifact_snapshot_service import Snapshot
+from run_state.artifact_snapshot_service import Snapshot
+from run_state.run_context import RunContext
 from services import run_input_service
 from services import video_format_service
 from validators import direction_validator

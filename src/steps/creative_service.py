@@ -9,7 +9,7 @@ from pathlib import Path
 
 from models import output_contract
 from models.attempt_request import AttemptRequest
-from models.run_context import RunContext
+from run_state.run_context import RunContext
 from schemas import creative_record
 from services import call_log_service
 from services import run_input_service

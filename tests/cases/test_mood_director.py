@@ -25,7 +25,7 @@ from steps import chain_dispatch_service
 from steps import mood_director_service
 from services import run_paths_service
 from services import voice_personality_service
-from services.ignore_list_service import IgnoreList
+from models.ignore_list import IgnoreList
 
 SCRIPT = {"schemaVersion": 1, "characters": [],
           "scenes": [{"id": "s01-start", "animations": [

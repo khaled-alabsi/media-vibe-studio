@@ -25,7 +25,7 @@ from services import picture_hold_service
 from services import record_file_service
 from services import run_input_service
 from steps import validation_service
-from services.ignore_list_service import IgnoreList
+from models.ignore_list import IgnoreList
 from validators import final_video_validator
 from validators import outline_validator
 from validators import scene_validator

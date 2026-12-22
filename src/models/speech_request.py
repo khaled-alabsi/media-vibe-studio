@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from models.zonos3_steer_settings import Zonos3SteerSettings
+from config import Zonos3SteerSettings
 
 
 @dataclass(frozen=True)

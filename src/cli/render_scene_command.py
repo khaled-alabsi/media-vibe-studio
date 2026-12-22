@@ -22,8 +22,8 @@ from models.run_errors import BadTarget
 from models.run_paths import RunPaths
 from models.validation_report import ValidationReport
 from cli import run_command
+from run_state import run_store_service
 from services import record_file_service
-from services import run_store_service
 from steps import scene_build_service
 from steps import validation_service
 from utils import display_path_utils

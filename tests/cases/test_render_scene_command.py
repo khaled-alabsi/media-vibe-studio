@@ -19,7 +19,7 @@ from models.run_paths import RunPaths
 from steps import chain_dispatch_service
 from services import run_input_service
 from steps import scene_build_service
-from services.run_store_service import RunStore
+from run_state.run_store_service import RunStore
 
 SLUG = "s05-summary"                                        # a bullets scene of the rehearsal's answers
 RUN_ID = "20260101-000000"

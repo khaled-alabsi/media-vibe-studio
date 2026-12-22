@@ -19,7 +19,7 @@ from models.run_paths import RunPaths
 from steps import chain_dispatch_service
 from services import record_file_service
 from services import run_paths_service
-from services.ignore_list_service import IgnoreList
+from models.ignore_list import IgnoreList
 from support import pipeline_fakes
 
 ALLOWED_TEMPLATES = ["title", "diagram", "log", "bullets"]    # fixed, so a new template elsewhere changes no message

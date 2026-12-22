@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Callable
 
 from models.attempt_request import AttemptRequest
-from models.run_context import RunContext
+from run_state.run_context import RunContext
 from steps import fact_check_service
 from steps import scene_build_service
 

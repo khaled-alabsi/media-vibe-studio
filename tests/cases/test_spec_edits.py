@@ -16,7 +16,7 @@ from prompts import enhance_messages
 from schemas.spec_edit_record import SpecEditRecord
 from steps import scene_build_service
 from services import spec_edit_service
-from services.ignore_list_service import IgnoreList
+from models.ignore_list import IgnoreList
 
 
 def test_the_repair_request_shows_the_spec_as_the_answer_spells_it_with_no_empty_fields():

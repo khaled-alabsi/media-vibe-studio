@@ -25,8 +25,8 @@ from pathlib import Path
 from typing import Any
 
 from models import output_contract
-from models.run_context import RunContext
 from models.timing_handles import TimingHandles
+from run_state.run_context import RunContext
 from services import call_log_service
 
 __all__ = ["PERFORMANCE_FILE", "UNIT_LEVELS", "read_rows", "open_session", "start_unit", "record_unit",

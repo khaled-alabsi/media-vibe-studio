@@ -26,8 +26,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from models.zonos3_steer_settings import Zonos3SteerSettings
-
 PLAYBOOK_NAME = "mvs"
 # `src/config.py` -> `src/` -> the playbook root. Two levels, because `src/` is FLAT: there is
 # no package directory between this file and the source root.
@@ -312,6 +310,18 @@ class PocketEnglishSettings(_Overlayable):
     # how much faster the copied voice is spoken, the pitch kept (FFmpeg's atempo): the owner heard his own voice at 1.0, asked
     # for "a bit faster" (1.15) and then for "a bit more faster", so 1.25. A project's voice `pocket-copy@1.0` speaks it unchanged
     clone_speed: float = 1.25
+
+
+class Zonos3SteerSettings(BaseModel):
+    """How ZONOS3-Mini's emotion numbers are released over one line, Zyphra's "steer then hold": they run at full strength for
+    `onset_seconds` of speech, fall in a straight line to `hold` times their strength over `ramp_seconds`, and stay there. A
+    number left out is Zyphra's own default for it (onset 4 s, ramp 1 s, hold 0.35)."""
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid", frozen=True)
+
+    hold: float | None = Field(default=None, ge=0, le=1)                   # the share of the emotion that stays; 1 is no release
+    onset_seconds: float | None = Field(default=None, ge=0, le=600)        # seconds of speech at full strength
+    ramp_seconds: float | None = Field(default=None, ge=0, le=600)         # seconds the fall to `hold` takes; 0 is a step
 
 
 class Zonos3Settings(_Overlayable):

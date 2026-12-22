@@ -13,7 +13,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from support import harness
 
-from services.attempt_log_service import AttemptLog
+from run_state.attempt_log_service import AttemptLog
 from utils import chat_transcript_utils
 
 

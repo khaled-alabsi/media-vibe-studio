@@ -14,10 +14,10 @@ from pathlib import Path
 from support import harness
 
 import config
+from config import Zonos3SteerSettings
 from models.controlled_line_spec import ControlledLineSpec
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
-from models.zonos3_steer_settings import Zonos3SteerSettings
 from services import model_endpoint_client
 from services import speech_wire_service
 from services import tts_service

@@ -11,9 +11,9 @@ from functools import lru_cache
 from pathlib import Path
 
 import config
+from config import Zonos3SteerSettings
 from models.voice_personality import LINE_KINDS, VoicePersonalitySpec
 from models.voice_personality_errors import VoicePersonalityUnknown
-from models.zonos3_steer_settings import Zonos3SteerSettings
 
 PERSONALITY_DIR = config.PLAYBOOK_ROOT / "assets" / "voice-personalities"
 CUSTOM_PERSONALITY = "custom"                                 # the menu's choice for "I write the mood tags myself"

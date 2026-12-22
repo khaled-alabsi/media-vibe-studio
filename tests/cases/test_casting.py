@@ -32,7 +32,7 @@ from services import record_file_service
 from services import run_paths_service
 from steps import scene_build_service
 from steps import validation_service
-from services.ignore_list_service import IgnoreList
+from models.ignore_list import IgnoreList
 from validators import direction_validator
 from validators import scene_validator
 

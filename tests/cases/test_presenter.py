@@ -32,7 +32,7 @@ from graph.nodes import finalize_run_node
 from graph.nodes import narrate_node
 from models import output_contract
 from models.assembly_settings import AssemblySettings
-from models.run_context import RunContext
+from models.ignore_list import IgnoreList
 from models.run_identity import RunIdentity
 from prompts import outline_messages
 from schemas import direction_record
@@ -44,8 +44,8 @@ from services import presenter_service
 from services import run_input_service
 from services import tts_service
 from services import video_assembly_service
-from services.ignore_list_service import IgnoreList
-from services.run_store_service import RunStore
+from run_state.run_context import RunContext
+from run_state.run_store_service import RunStore
 
 RED = "0xFF0000"
 

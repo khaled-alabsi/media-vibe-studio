@@ -18,8 +18,8 @@ from pathlib import Path
 
 from models import output_contract
 from models.attempt_request import AttemptRequest
-from models.run_context import RunContext
 from models.validation_report import ValidationReport
+from run_state.run_context import RunContext
 from schemas.visual_spec import VisualSpec
 from services import call_log_service
 from services import image_generation_service

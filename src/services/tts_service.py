@@ -17,11 +17,11 @@ import numpy as np
 import soundfile
 
 import config
+from config import Zonos3SteerSettings
 from models.controlled_line_spec import ControlledLineSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
-from models.zonos3_steer_settings import Zonos3SteerSettings
 from services import chatterbox_speech_service
 from services import draft_voice_file_service
 from services import model_endpoint_client

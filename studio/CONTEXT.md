@@ -604,7 +604,7 @@ template's name), `data` (the template's data in its contract's shape), `animati
 event is d2v's `{action, targets, ...}`), `avatar` (`{shape: none | circle, corner, size: small | large, face}`; a saved `box`, the old square frame, opens as `circle`)
 and an optional `style`. A scene converts to d2v's `VisualSpec` with `header` from `title` (empty while `titleIsDefault`), `web_data` from `data` and
 the animations' events numbered from 1. Saved projects written with the old name 'beats' still open: they are read
-through the retired-names list in studio/web/src/retired_names.js and src/retired_names_service.py, and only the new name is
+through the retired-names list in studio/web/src/retired_names.js and src/utils/retired_names_utils.py, and only the new name is
 written.
 
 ## The samples

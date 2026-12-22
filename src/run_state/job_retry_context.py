@@ -20,8 +20,8 @@ It is deliberately NOT module-level state keyed by attempt number: that shape br
 items run concurrently, and it makes a single node impossible to test in isolation.
 
 Carriers only. The request an attempt is built from is assembled in
-`graph/nodes/retry_loop/attempt_request_builder.py`, which is why this module can live in the
-carrier layer and be imported by name.
+`graph/nodes/retry_loop/attempt_request_builder.py`, which is why this module can be imported by name. It sits beside the
+log and the snapshot its handles are typed with, above the plain data classes of `models/`.
 """
 
 from __future__ import annotations
@@ -30,8 +30,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from agent_client.agent_result import AgentRunResult
-from services.attempt_log_service import AttemptLog
-from services.artifact_snapshot_service import Snapshot
+from run_state.artifact_snapshot_service import Snapshot
+from run_state.attempt_log_service import AttemptLog
 
 __all__ = ["JobRetryContext", "JobRetryHandles", "JobRetryOutcome"]
 

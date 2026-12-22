@@ -16,8 +16,8 @@ from models import output_kind
 from models import video_format
 from models import request_sections
 from models.attempt_request import AttemptRequest
-from models.run_context import RunContext
 from models.scene_plan_request import ScenePlanRequest
+from run_state.run_context import RunContext
 from schemas.visual_spec import VisualSpec
 from services import animation_cue_check_service
 from services import avatar_look_service

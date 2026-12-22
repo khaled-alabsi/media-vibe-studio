@@ -26,8 +26,8 @@ from models import presenter_stage
 from models import video_format
 from models.assembly_settings import AssemblySettings
 from models.pipeline_errors import MissingPhaseInput
-from models.run_context import RunContext
 from models.timing_handles import TimingHandles
+from run_state.run_context import RunContext
 from services import agenda_return_service
 from services import avatar_look_service
 from services import chalkboard_lesson_service

@@ -9,8 +9,8 @@ caller pairs one job's kind with another's inputs, and what was asked is one log
 from __future__ import annotations
 
 from models.attempt_request import AttemptRequest
-from models.job_retry_context import JobRetryContext
-from models.run_context import RunContext
+from run_state.job_retry_context import JobRetryContext
+from run_state.run_context import RunContext
 
 __all__ = ["build_attempt_request", "build_standalone_request"]
 

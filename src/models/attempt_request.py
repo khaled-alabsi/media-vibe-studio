@@ -11,8 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from models.ignore_list import IgnoreList
 from models.run_paths import RunPaths
-from services.ignore_list_service import IgnoreList
 
 __all__ = ["AttemptRequest"]
 

@@ -579,7 +579,7 @@ NAMING_VOCABULARY = json.loads("""
     "show", "shrink", "sign", "skip", "snapshot", "sort", "spawn", "split", "stage", "start",
     "stop", "store", "stream", "strip", "submit", "substitute", "suggest", "summarise",
     "summarize", "supply", "suppress", "sweep", "switch", "sync", "synthesise", "synthesize",
-    "take", "teach", "tell", "terminate", "throw", "time", "trace", "track", "train", "transform",
+    "take", "teach", "tell", "terminate", "throw", "time", "trace", "track", "train", "transcribe", "transform",
     "translate", "trigger", "trim", "truncate", "try", "unescape", "union", "unpack", "unwrap",
     "update", "upgrade", "use", "validate", "verify", "wait", "walk", "warn", "watch", "wire",
     "withhold", "work", "wrap", "write", "yield"
@@ -1105,8 +1105,8 @@ def test_a_nested_context_never_redeclares_its_parents_field():
 
         return set()
 
-    parent = fields(SRC / "models" / "run_context.py", "RunContext")
-    child = fields(SRC / "models" / "job_retry_context.py", "JobRetryContext")
+    parent = fields(SRC / "run_state" / "run_context.py", "RunContext")
+    child = fields(SRC / "run_state" / "job_retry_context.py", "JobRetryContext")
     harness.check("both carriers were found", parent and child, f"parent={parent} child={child}")
     harness.check("the nested context copies nothing from its parent", not (parent & child),
           f"re-declared: {sorted(parent & child)} - take RunContext alongside it instead")

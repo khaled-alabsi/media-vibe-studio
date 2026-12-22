@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from langchain_core.runnables import RunnableConfig
 
-from models.job_retry_context import JobRetryContext
-from models.run_context import RunContext
 from graph.graph_state import AttemptState
-from services import attempt_log_service
-from services.artifact_snapshot_service import Snapshot
+from run_state import attempt_log_service
+from run_state.artifact_snapshot_service import Snapshot
+from run_state.job_retry_context import JobRetryContext
+from run_state.run_context import RunContext
 
 
 def snapshot_node(state: AttemptState,

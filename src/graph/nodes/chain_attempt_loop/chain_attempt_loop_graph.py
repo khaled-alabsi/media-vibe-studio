@@ -19,8 +19,8 @@ from graph.nodes.retry_loop.nodes import capture_node
 from graph.nodes.retry_loop.nodes import record_node
 from graph.nodes.retry_loop.nodes import snapshot_node
 from graph.nodes.retry_loop.nodes import validate_node
-from models.job_retry_context import JobRetryContext
-from models.run_context import RunContext
+from run_state.job_retry_context import JobRetryContext
+from run_state.run_context import RunContext
 
 __all__ = ["build_chain_attempt_graph"]
 

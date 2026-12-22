@@ -36,7 +36,7 @@ from models.validation_report import ValidationReport
 from prompts import final_review_messages
 from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
-from services import artifact_snapshot_service
+from run_state import artifact_snapshot_service
 from services import asset_fetch_service
 from services import animation_timing_service
 from services import chatterbox_speech_service

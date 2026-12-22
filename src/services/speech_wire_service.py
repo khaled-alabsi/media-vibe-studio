@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from pydantic import ValidationError
 
+from config import Zonos3SteerSettings
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
-from models.zonos3_steer_settings import Zonos3SteerSettings
 
 RESPONSE_FORMAT = "wav"                                       # the one format every engine's samples are sent as
 

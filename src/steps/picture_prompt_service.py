@@ -15,7 +15,7 @@ from typing import Callable
 from models import output_contract
 from models.attempt_request import AttemptRequest
 from models.image_generation_errors import PictureRefusedError
-from models.run_context import RunContext
+from run_state.run_context import RunContext
 from services import call_log_service
 from services import run_input_service
 from steps import chain_dispatch_service

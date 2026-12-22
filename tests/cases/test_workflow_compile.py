@@ -19,7 +19,7 @@ from models.run_paths import RunPaths
 from models.workflow_errors import WorkflowRefused
 from steps import chain_dispatch_service
 from services import workflow_compile_service
-from services.ignore_list_service import IgnoreList
+from models.ignore_list import IgnoreList
 
 BASE_STEPS = ["enumerate", "script", "narrate", "direct", "work", "finalize"]  # the program's six steps before workflows
 WHO_IS_STEPS = ["timeline-research", "rank-events", "research-enhancement", "write-story", "script", "validate-script",

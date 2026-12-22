@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from langchain_core.runnables import RunnableConfig
 
-from models.job_retry_context import JobRetryContext
 from graph.graph_state import AttemptState
+from run_state.job_retry_context import JobRetryContext
 
 
 def capture_node(state: AttemptState,

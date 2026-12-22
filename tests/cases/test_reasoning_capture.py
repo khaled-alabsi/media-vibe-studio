@@ -19,7 +19,7 @@ from support import harness
 
 from config import ModelSettings
 from services import chat_model_service
-from services.attempt_log_service import AttemptLog
+from run_state.attempt_log_service import AttemptLog
 from utils import message_content_utils
 from services.openai_compatible_client import OpenAICompatibleChatModel
 

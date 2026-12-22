@@ -6,7 +6,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from models.zonos3_steer_settings import Zonos3SteerSettings
+from config import Zonos3SteerSettings
 
 LINE_KINDS = ("greeting", "number", "question", "goodResult", "badResult", "goodbye", "fact")   # the kinds of line a personality sets a mood for
 
