@@ -182,7 +182,10 @@ export function buildListItem({listSchema, itemList, exampleList, idWord, record
   }
   const exampleItem = Array.isArray(exampleList) ? exampleList[Math.min(itemList.length, exampleList.length - 1)] : undefined;
   const filled = continueSeries(fillRequiredText(buildEmptyValue(itemSchema), itemSchema, exampleItem, itemList), itemSchema, itemList);
-  const named = fillNewShownName(chooseNewShownText(filled, listSchema, itemSchema, exampleItem, itemList), listSchema, itemSchema, idWord, itemList);
+  // items shown by their picture's file have no words of their own: "Photo 1" would be read as a file
+  const isShownByFile = Array.isArray(itemSchema.properties?.[listSchema.shown_text]?.prefix_choices);
+  const named = isShownByFile ? filled
+    : fillNewShownName(chooseNewShownText(filled, listSchema, itemSchema, exampleItem, itemList), listSchema, itemSchema, idWord, itemList);
   const joined = chooseNewItemIds(named, itemSchema, dataSchema, data, itemList, listSchema.no_loops);
   const worded = fillNewPlainText(fillNewPairText(joined, itemSchema, itemList), itemSchema, itemList);
   const made = finishNewItem({made: worded, listSchema, itemList, besideIndex: itemList.length - 1, dataSchema, data});

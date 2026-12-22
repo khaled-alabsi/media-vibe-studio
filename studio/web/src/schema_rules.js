@@ -327,6 +327,12 @@ export function isCopiedList(schema, listPath) {
   return Object.values(schema?.properties || {}).some((field) => field.copies_into === listPath);
 }
 
+// Does a list beside the box stand in its place (`takes_over: ["src"]`: several photos in place of the one)? The box is not offered then.
+export function isTakenOver(parentSchema, key, record) {
+  return Object.entries(parentSchema?.properties || {}).some(([listKey, field]) => (
+    Array.isArray(field.takes_over) && field.takes_over.includes(key) && Array.isArray(record?.[listKey]) && record[listKey].length > 0));
+}
+
 // Does a typed text break the schema's least length or its pattern? An optional box left empty does not.
 export function isTextOutsideSchema(schema, text, isRequired) {
   const typed = text ?? "";

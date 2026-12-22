@@ -223,6 +223,22 @@ test("a new part of a drawing joins no movement before the person names it defec
   assert.deepEqual(changed.animations, scene.animations);
 });
 
+test("the first photo of several is the scene's own photo, and the last one left goes back to it defect", () => {
+  // Defect: Add under "Photos, one after another" made a list of one empty photo beside the scene's photo, and the scene was refused.
+  // Fix: `takes_over` names the boxes the list stands in place of; each photo added comes in with an animation of its own at the end.
+  const brush = readEntry("brush_photo");
+  const scene = sceneOf(brush, brush.example.data, brush.example.events);
+  const {src, keep, ...others} = brush.example.data;
+  const count = scene.animations.length;
+  const two = model.changeSceneContent(brush, scene, {...brush.example.data, photos: [{src: "", from_animation: 1}]});
+  assert.deepEqual(two.data, {...others, photos: [{src, keep, from_animation: 1}, {src: "", from_animation: count + 1}]});
+  assert.equal(two.animations.length, count + 1);
+  const three = model.changeSceneContent(brush, two, {...two.data, photos: [...two.data.photos, {src: "", from_animation: 1}]});
+  assert.deepEqual(three.data.photos.map((photo) => photo.from_animation), [1, count + 1, count + 2]);
+  const one = model.changeSceneContent(brush, two, {...two.data, photos: [two.data.photos[0]]});
+  assert.deepEqual(one.data, {...others, src, keep});
+});
+
 test("a room grows with the things in it defect", () => {
   // Defect: a fifth thing in a room of four pushed another one out, and the picture was refused.
   // Fix: `makes_room` names the number the things must fit in, and an added thing raises it.

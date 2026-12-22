@@ -44,6 +44,8 @@ function listOpenLists(entry, data) {
     } else if (isRecord(value)) {
       const fieldDict = applyMatchingRules(schema, value).properties || {};
       Object.entries(value).forEach(([key, child]) => walk(child, path === "" ? key : `${path}.${key}`, fieldDict[key] || {}));
+      // a list that stands in place of a box the content holds (several photos in place of one) can be begun
+      found.push(...Object.keys(fieldDict).filter((key) => path === "" && fieldDict[key].takes_over && value[key] === undefined));
     }
   };
   walk(data, "", entry.dataSchema);
@@ -54,7 +56,7 @@ function listOpenLists(entry, data) {
 function addToList(entry, scene, path, isBar) {
   const schema = entry.dataSchema;
   const listSchema = readFieldSchema(schema, path);
-  const itemList = readFieldValue(scene.data, path);
+  const itemList = readFieldValue(scene.data, path) ?? [];
   const key = path.split(".").pop();
   if (isBar) {
     const made = addBeside(scene.data, `${path}.${itemList.length - 1}`, listSchema.shown_text ?? "label", schema);
@@ -71,7 +73,7 @@ function addToList(entry, scene, path, isBar) {
 function listAddedScenes(entry, resolution) {
   const scene = buildSceneFromTemplate({...entry, example: {...entry.example, starts_with: undefined}}, "scene-1", "New scene", resolution);
   return listOpenLists(entry, scene.data).flatMap((path) => [false, true].map((isBar) => (
-    {name: `${path} by ${isBar ? "the bar" : "the form"}`, field: `${path}.${readFieldValue(scene.data, path).length}`, scene: addToList(entry, scene, path, isBar)})))
+    {name: `${path} by ${isBar ? "the bar" : "the form"}`, field: `${path}.${readFieldValue(scene.data, path)?.length ?? 1}`, scene: addToList(entry, scene, path, isBar)})))
     .filter((made) => made.scene !== null);
 }
 

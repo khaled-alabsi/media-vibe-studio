@@ -1113,6 +1113,32 @@ function followOneByOne(entry, scene, oldData) {
   return {scene: current, handledSet};
 }
 
+// Give me {data, animations} after a change of a list that stands in place of boxes beside it (`takes_over: ["src"]`: several photos, one after
+// another, in place of the one photo). The first item added makes the one photo the list's first; every item added at the end comes in with an
+// animation of its own at the scene's end; a list with one item left gives it back to the boxes.
+function followTakenOver(schema, scene, changedData) {
+  let [data, animations] = [changedData, scene.animations];
+  for (const [listKey, field] of Object.entries(schema?.properties || {})) {
+    const takenKeyList = field.takes_over;
+    const [oldList, newList] = [scene.data, data].map((content) => (Array.isArray(content?.[listKey]) ? content[listKey] : []));
+    if (!Array.isArray(takenKeyList) || newList.length === oldList.length) {
+      continue;
+    }
+    const itemProperties = field.items?.properties || {};
+    const placeKey = Object.keys(itemProperties).find((key) => itemProperties[key].animation_number === true);
+    const others = Object.fromEntries(Object.entries(data).filter(([key]) => key !== listKey && !takenKeyList.includes(key)));
+    if (newList.length > oldList.length) {
+      const taken = Object.fromEntries(takenKeyList.filter((key) => data[key] !== undefined).map((key) => [key, data[key]]));
+      const before = oldList.length === 0 ? [{...taken, [placeKey]: 1}] : newList.slice(0, -1);
+      animations = [...animations, {words: "", mood: animations[animations.length - 1]?.mood ?? "calm", events: []}];
+      data = {...others, [listKey]: [...before, {...newList[newList.length - 1], [placeKey]: animations.length}]};
+    } else if (newList.length === 1) {
+      data = {...others, ...Object.fromEntries(takenKeyList.filter((key) => newList[0][key] !== undefined).map((key) => [key, newList[0][key]]))};
+    }
+  }
+  return {data, animations};
+}
+
 // Give me the content with room for every item of a list that must fit a number beside it (`makes_room: "total"`: the things in a room of 4).
 function followRoom(schema, data) {
   const roomList = Object.entries(schema?.properties || {}).filter(([key, field]) => typeof field.makes_room === "string" && Array.isArray(data?.[key]));
@@ -1197,8 +1223,10 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
 // follow its change, and an action the new kind of content lacks is dropped. An item removed from a list is taken out of every action
 // (an action left with no target is removed) together with the items that chose it (a route cannot lose an end); an item added to a list
 // is added to the action that shows its siblings.
-export function changeSceneContent(entry, scene, changedData) {
-  const data = followRoom(entry.dataSchema, followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, changedData)));
+export function changeSceneContent(entry, oldScene, changedData) {
+  const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
+  const scene = taken.animations === oldScene.animations ? oldScene : {...oldScene, animations: taken.animations};
+  const data = followRoom(entry.dataSchema, followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, taken.data)));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
     return dropUnofferedEvents(entry, carried);

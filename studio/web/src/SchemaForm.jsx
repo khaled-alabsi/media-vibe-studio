@@ -13,7 +13,7 @@ import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices} from
 import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices} from "./project_model.js";
 import {
   applyMatchingRules, changePairPlace, describeNumberRange, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
-  findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
+  findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTakenOver, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
   readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
@@ -510,7 +510,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
     : buildListItem({listSchema: schema, itemList, exampleList, idWord: idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), record,
                      dataSchema: contentContext.schema, data: contentContext.data}));
   const canAdd = (schema.maxItems === undefined || itemList.length < schema.maxItems) && (freeChoiceList === undefined || freeChoiceList.length > 0);
-  const canRemove = itemList.length > (schema.minItems || 0);
+  const canRemove = itemList.length > (schema.minItems || 0) || Array.isArray(schema.takes_over);      // one photo left goes back to the box it came from
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
   const changeItem = (index, item) => onChange(itemList.map((old, place) => (place === index ? item : old)));
   const moveItem = (index, direction) => {
@@ -750,7 +750,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   // an item's hidden name (`id`) comes after its other boxes, so the first box a person reaches is the item's words
   const shownEntryList = Object.entries(ruled.properties || {})
     .filter(([key, child]) => (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
-                              && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record))
+                              && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record) && !isTakenOver(schema, key, record))
     .sort(([first], [second]) => Number(first === "id") - Number(second === "id"));
   // an object the content may leave out whose parts are required (the table after a resize) is set by a box and starts as the example's
   const buildOptionalObject = (key, child) => (isRecord(exampleData[key]) ? JSON.parse(JSON.stringify(exampleData[key])) : buildEmptyValue(child));

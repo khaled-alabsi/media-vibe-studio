@@ -20,6 +20,8 @@
       },
       "photos": {
         "title": "Photos, one after another",
+        "takes_over": ["src"],
+        "hint": "The photo above becomes the first of them",
         "type": "array",
         "minItems": 2,
         "maxItems": 6,
