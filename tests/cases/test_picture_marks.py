@@ -93,6 +93,18 @@ MARKED_AT_THE_END = {
     "stage_bar": ["shots.1"],
     "tour_photos": ["stops.1", "stops.1.year", "stops.1.place"],
     "year_ruler": ["frames.2", "frames.2.year", "frames.2.caption"],
+    "role_run": ["frames.2", "frames.2.src"],
+}
+
+# tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
+MARKED_AT = {
+    ("spotlight_photo", 5.4): ["src", "spots.0", "spots.0.note"],
+    ("brush_photo", 8.7): ["src", "spots.0", "spots.0.note", "spots.1"],
+    ("depth_photo", 8.7): ["src", "cutout", "cutout.src"],
+    ("pixel_fx", 5.5): ["effects.1.text", "effects.2.text", "effects.2.detail"],
+    ("hosts", 5.4): ["cast.0", "animations.1.events.0", "animations.1.events.0.text"],
+    ("transform_plane", 8.7): ["shapes.0", "animations.1.events.0.text", "animations.1.events.0.name",
+                               *[f"animations.1.events.0.targets.{place}" for place in range(4)]],
 }
 
 
@@ -128,3 +140,19 @@ def test_a_page_that_shows_one_item_at_a_time_marks_the_one_on_screen():
         harness.check(f"{tool} marks what is on screen", not missing, f"no mark for {missing}; marked {sorted(set(found))}")
         first_item = paths[0].rsplit(".", 1)[0] + ".0"
         harness.check(f"{tool} no longer marks its first item", first_item not in found, f"marked {sorted(set(found))}")
+
+
+def test_a_thing_drawn_on_a_canvas_is_marked_while_it_is_shown():
+    # Defect: a light, a brush ring, an effect, a host or a number of a matrix picked nothing: a canvas has no element for them.
+    # Fix: a see-through box lies over each such thing while it is drawn, and the matrix's numbers name the action they are typed in.
+    cases = []
+    for tool, second in MARKED_AT:
+        example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
+        events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]
+                  if event["animation"] <= 3]
+        cases.append(make_case(tool, example["data"], events, WORD_MARKS_SCRIPT, time=second, resolution=WIDE))
+    for ((tool, second), paths), found in zip(MARKED_AT.items(), probe(cases)):
+        if found is None:
+            continue
+        missing = [path for path in paths if path not in found]
+        harness.check(f"{tool} marks what it draws at {second} s", not missing, f"no mark for {missing}; marked {sorted(set(found))}")

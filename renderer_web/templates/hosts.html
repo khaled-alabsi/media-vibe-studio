@@ -76,6 +76,8 @@
   const REFERENCE_ASPECT = 16 / 9;       // the shots are framed for a frame this wide; a narrower frame sees as much sideways
   const RESOURCES = "../../assets/hosts/";
   const HOST_SPACING_METRES = 0.38;      // each of two hosts stands this far from the middle
+  const HOST_HALF_WIDTH_METRES = 0.32;   // a click this far to either side of a host's middle picks the host: less than half the way to the next one
+  const HAIR_OVER_EYES_METRES = 0.25;    // and up to this far over the eyes, where the hair or a robot's head ends
   const HOST_TURN_DEGREES = 26;          // and turns this far toward the other
   const LISTEN_MOVE = "listen";
   const TALK_MOVE = "talk";
@@ -999,7 +1001,7 @@
         }
         // the hand rises as long as the picture takes to open
         const openSeconds = kit.readEventSeconds(event, HOLOGRAM_OPEN_SECONDS);
-        hologramList.push({show: event.targets[0], text: event.text || "", start, end: Infinity,
+        hologramList.push({show: event.targets[0], text: event.text || "", path: kit.findEventPath(timeline, event), start, end: Infinity,
                            openSeconds, closeSeconds: HOLOGRAM_CLOSE_SECONDS,
                            placeList: [{time: start, place: event.from, glideSeconds: HOLOGRAM_GLIDE_SECONDS,
                                         handSeconds: openSeconds * HAND_RISE_SECONDS / HOLOGRAM_OPEN_SECONDS}]});
@@ -1032,6 +1034,7 @@
         element.style.visibility = "hidden";
         document.getElementById("stage").appendChild(element);
         kit.registerText(`hologram-part:${index}:${partIndex}`, element);
+        kit.markField(element, hologram.path, null);
         return {element, anchor: part.anchor, until: part.until ?? Infinity};
       });
     });
@@ -1123,7 +1126,31 @@
       }
     }
 
+    // Where a box of the studio, `halfWidth` metres to each side of `x` and from `low` to `high` over the ground at depth `z`, stands in the frame
+    const measureScreenBox = ({x, z}, halfWidth, low, high) => {
+      const pointList = [[x - halfWidth, low], [x + halfWidth, low], [x - halfWidth, high], [x + halfWidth, high]]
+        .map(([across, up]) => new THREE.Vector3(across, up, z).project(camera))
+        .map((point) => ({x: (point.x + 1) / 2 * WIDTH, y: (1 - point.y) / 2 * HEIGHT}));
+      const [left, right] = [Math.min, Math.max].map((choose) => choose(...pointList.map((point) => point.x)));
+      const [top, bottom] = [Math.min, Math.max].map((choose) => choose(...pointList.map((point) => point.y)));
+
+      return {left, top, width: right - left, height: bottom - top};
+    };
+    const showMarks = kit.makeMarkLayer(canvas);
+    let shownHologram = null;                                 // the open hologram's step, middle and radius, for its mark
+    const markStudio = () => {
+      const areaList = castList.flatMap((hostId, index) => {
+        const character = hostDict[hostId];
+        const {x, y, z} = character.restEyes;
+
+        return character.holder.visible ? [{field: `cast.${index}`, textField: `cast.${index}`, box: measureScreenBox({x, z}, HOST_HALF_WIDTH_METRES, 0, y + HAIR_OVER_EYES_METRES)}] : [];
+      });
+      showMarks(shownHologram === null ? areaList : [...areaList, {field: shownHologram.path, textField: `${shownHologram.path}.text`,
+        box: measureScreenBox(shownHologram.middle, shownHologram.radius, shownHologram.middle.y - shownHologram.radius, shownHologram.middle.y + shownHologram.radius)}]);
+    };
+
     function placeHologram(time, handDict) {
+      shownHologram = null;
       // the open hologram: where it is (a hand, or the middle), how big, how far open, and its show at this moment
       const hologram = hologramList.find((candidate) => candidate.start <= time && time < candidate.end + candidate.closeSeconds);
       hologramList.forEach((candidate) => candidate.partLabelList.forEach((part) => {
@@ -1187,6 +1214,8 @@
 
       // the label under the hologram's lowest point, while it is open and wholly inside the frame
       label.textContent = hologram.text;
+      kit.markField(label, hologram.path, `${hologram.path}.text`);
+      shownHologram = openShare > 0.5 ? {path: hologram.path, middle: frame.holder.position.clone(), radius: spot.radius} : null;
       const under = spot.base.clone().add(new THREE.Vector3(0, -0.04, 0)).project(camera);
       label.style.left = `${(under.x + 1) / 2 * WIDTH}px`;
       label.style.top = `${(1 - under.y) / 2 * HEIGHT + LABEL_GAP_PX}px`;
@@ -1246,6 +1275,7 @@
         handDict[hostId] = characterKit.findHandPoint(character, character.handSide);
       }
       placeHologram(time, handDict);
+      markStudio();
       scene.updateMatrixWorld(true);
       renderer.render(scene, camera);
       // put back in the reverse order, so each bone ends as the clip set it

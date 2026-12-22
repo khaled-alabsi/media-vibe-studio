@@ -9,7 +9,7 @@
      words the camera glides to a part of it while a soft round light falls on that part and the rest dims. A short card slides in beside a
      part, never over a face. The next photo comes up over the one before in a soft crossfade. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
-  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   /* the card is a documentary caption in a band of the frame, never a box on the photo: a thin gold line, the place in small spaced
      capitals, the year or the number large and light; a soft dark gradient behind the band keeps it readable on any photo */
   #scrim { position: absolute; left: 0; width: 100%; height: 34%; pointer-events: none; opacity: 0; }
@@ -21,7 +21,7 @@
   #card .big { font: 300 112px/1.0 "Georgia", "Times New Roman", serif; letter-spacing: 0.02em; margin-top: 10px; }
   /* a person's own words over the photo: a see-through dark band that fades out upwards, so the photo shows through */
   .sp-quote { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 120px 12% 70px; opacity: 0;
-              pointer-events: none; color: #fff; text-align: center; font: italic 500 56px/1.25 "Georgia", "Times New Roman", serif;
+              color: #fff; text-align: center; font: italic 500 56px/1.25 "Georgia", "Times New Roman", serif;
               background: linear-gradient(to top, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.66) 60%, rgba(0, 0, 0, 0) 100%); }
   .sp-quote.is-tall { padding: 120px 130px 24%; }   /* above the subtitles' rows and inside the sides a phone cuts */
   #card .line { overflow: hidden; }
@@ -127,6 +127,8 @@
     // 2. The events in the order of their words, and the camera's and the light's state after each: where it looks, how close, which spot is lit.
     // Each photo has its own camera, which starts wide on it; a card goes when its photo is crossed over.
     const spotById = new Map((data.spots || []).map((spot) => [spot.id, spot]));
+    const pathOfSpot = (spot) => `spots.${[...spotById.keys()].indexOf(spot.id)}`;
+    const showMarks = kit.makeMarkLayer(canvas);
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
       .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
@@ -280,12 +282,13 @@
                                      wideEdge: {left: cardWindow.left + CARD_GAP_PX, top: cardWindow.top + CARD_GAP_PX},
                                      toolName: "spotlight_photo", setting: data.tag});
       kit.registerText(`label:${one.spot.id}:${one.start.toFixed(2)}`, one.tag.element);
+      kit.markField(one.tag.element, pathOfSpot(one.spot), `${pathOfSpot(one.spot)}.note`);
     }
 
     // the quotes: a person's own words on a see-through dark band at the bottom of the frame, from the quote's first word until
     // its photo is crossed over or the next quote comes
     const quoteList = timeline.events.filter((event) => event.action === "quote" && event.text)
-      .map((event) => ({text: event.text, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+      .map((event) => ({text: event.text, path: kit.findEventPath(timeline, event), start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
     quoteList.forEach((one, order) => {
       const nextStart = order + 1 < quoteList.length ? quoteList[order + 1].start : Infinity;
       one.endAt = Math.min(nextStart, segmentList[segmentAt(one.start)].end);
@@ -294,6 +297,7 @@
       one.element.textContent = `“${one.text.replace(/^["“]|["”]$/g, "")}”`;
       tagLayer.appendChild(one.element);
       kit.registerText(`quote:${one.start.toFixed(2)}`, one.element);
+      kit.markField(one.element, one.path, `${one.path}.text`);
     });
 
     // 3. A photo's camera at one moment: the state between the last move's start and end, eased, with the slow push-in on top.
@@ -382,6 +386,7 @@
     const placeCard = (camera, entry, time) => {
       const box = toScreenBox(camera, entry.spot.litBox ?? entry.spot);
       fillCard(entry.spot.note || "");
+      kit.markField(card, pathOfSpot(entry.spot), `${pathOfSpot(entry.spot)}.note`);
       const cardW = card.offsetWidth;
       const cardH = card.offsetHeight;
       const lowTop = cardWindow.bottom - cardH;
@@ -452,6 +457,10 @@
       for (const spot of spotById.values()) {
         spotBoxList[spot.id] = toScreenBox(camera, spot.litBox ?? spot);
       }
+      const photoPath = data.photos ? `photos.${number}` : "src";
+      kit.markField(canvas, photoPath, data.photos ? `${photoPath}.src` : "src");
+      const lit = camera.now.dim > 0.001 ? camera.now.spot : null;      // a part is picked while its light is on
+      showMarks(lit ? [{field: pathOfSpot(lit), textField: `${pathOfSpot(lit)}.note`, box: spotBoxList[lit.id]}] : []);
       window.spotlightState = {time, lamp, photoNumber: number + 1, photoCount: segmentList.length, crossShare,
                                photoRect: {left: camera.left, top: camera.top, width: camera.width, height: camera.height},
                                scaleNow: camera.scale, maxPixelSize: MAX_PIXEL_SIZE, litSpot: camera.now.spot ? camera.now.spot.id : null,

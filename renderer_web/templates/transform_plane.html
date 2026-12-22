@@ -541,6 +541,9 @@
         if (shape.kind === "cube") { shape.outlineBack = linePath(shapeLayer, shape.colour, SIZE.shape, {opacity: 0}); }   // the edges behind the cube, faint
       }
       if (spec.label) { shape.tag = makeTag(`shape:${spec.id}`, SIZE.value); shape.tag.setText(spec.label); }
+      for (const element of [shape.shafts, shape.heads, shape.fill, shape.outline, shape.arrowHead, shape.tag?.element]) {
+        kit.markField(element, `shapes.${index}`, `shapes.${index}.label`);
+      }
       return shape;
     });
     const shapeById = new Map(shapeList.map((shape) => [shape.id, shape]));
@@ -723,7 +726,8 @@
         const duration = seconds(clamp(room * 0.85, 0.3, 3.2));
         tweenFrom(segment.state, {p: 0}, {p: 1, duration, ease: "power1.inOut"}, start);
         const depth = prepared.stackAfter.length;
-        panelEventList.push({time: start, title: segment.title, showStep: depth >= 2, stepName: segment.name, stepMatrix: segment.S,
+        panelEventList.push({time: start, title: segment.title, path: kit.findEventPath(timeline, event), showStep: depth >= 2, stepName: segment.name, stepMatrix: segment.S,
+                             isTyped: action === "matrix", isWholeMatrix: depth === 1 && !data.start_matrix,
                              totalName: nameOf(prepared.stackAfter), stepIsInverse: false});
       } else if (action === "undo") {
         if (eigenKeptFor !== prepared) { fadeEigen(start); }
@@ -736,7 +740,7 @@
         });
         const first = prepared.doomed[0];
         const isAll = prepared.undo === "all";
-        panelEventList.push({time: start, title: event.text || (isAll ? "Undo every step" : `Undo the ${first.noun}`), showStep: !isAll,
+        panelEventList.push({time: start, path: kit.findEventPath(timeline, event), title: event.text || (isAll ? "Undo every step" : `Undo the ${first.noun}`), showStep: !isAll,
                              stepName: `${first.name}⁻¹`, stepMatrix: isAll ? null : inverse(first.S),
                              totalName: nameOf(prepared.stackAfter) || "I"});
       } else if (action === "show" || action === "hide") {
@@ -890,6 +894,15 @@
       : clamp(step.doomed.reduce((sum, segment) => sum + (1 - segment.state.p), 0) / step.doomed.length, 0, 1));
 
     let lastFrameTime = null;
+    // Mark the panel's words with the boxes they come from: the title and the letter of the step shown, and each number of a matrix the
+    // person typed. A matrix the page works out (of a turn, or of two steps together) has no box of its own.
+    const markPanel = ({path, isTyped, isWholeMatrix, showStep}) => {
+      kit.markField(titleEl, path || "panel_title", path ? `${path}.text` : "panel_title");
+      for (const [block, isOwn] of [[stepBlock, showStep], [totalBlock, isWholeMatrix]]) {
+        kit.markField(block.name, isOwn ? path : null, `${path}.name`);
+        block.cells.flat().forEach((cell, place) => kit.markField(cell, isOwn ? path : null, isTyped ? `${path}.targets.${place}` : null));
+      }
+    };
     function drawScene(time) {
       if (typeof time === "number") {
         isPlayingOn = lastFrameTime !== null && time >= lastFrameTime && time - lastFrameTime <= PLAY_STEP_MAX_SECONDS;
@@ -923,6 +936,8 @@
 
       // numbers
       for (const number of numberList) { number.element.style.opacity = vis.numbers * 0.9; if (vis.numbers > 0.3) { takenList.push(number.box); } }
+      const numberBoxCount = takenList.length;
+      let noteBox = null;
       // basis arrows
       const tipList = [];
       basisList.forEach((arrow) => {
@@ -1039,7 +1054,8 @@
         if (set.note) {
           noteEl.style.left = `${(planeBox.left + planeBox.right) / 2 - noteEl.offsetWidth / 2}px`;
           noteEl.style.top = `${planeBox.top + 18}px`;
-          takenList.push({left: planeBox.left, right: planeBox.right, top: planeBox.top, bottom: planeBox.top + noteEl.offsetHeight + 24});
+          noteBox = {left: planeBox.left, right: planeBox.right, top: planeBox.top, bottom: planeBox.top + noteEl.offsetHeight + 24};
+          takenList.push(noteBox);
         }
       }
 
@@ -1076,6 +1092,15 @@
         }
       };
       placeAll();
+      // a number of an axis is left out while a word lies over it, since two texts on one spot read as neither
+      const halfNote = noteEl.offsetWidth / 2;
+      const noteMiddle = (planeBox.left + planeBox.right) / 2;
+      const coverList = takenList.slice(numberBoxCount).map((box) => (box === noteBox ? {...box, left: noteMiddle - halfNote, right: noteMiddle + halfNote} : box));
+      for (const {element, box} of numberList) {
+        const isCovered = coverList.some((cover) => Math.min(box.right, cover.right) - Math.max(box.left, cover.left) > 1
+          && Math.min(box.bottom, cover.bottom) - Math.max(box.top, cover.top) > 1);
+        if (isCovered) { element.style.opacity = 0; }
+      }
 
       // the matrix panel
       const panelEvent = lastBefore(panelEventList, now);
@@ -1095,6 +1120,7 @@
       totalBlock.name.textContent = totalLabel ? `${totalLabel} =` : "";
       totalBlock.name.style.display = totalLabel ? "block" : "none";
       totalBlock.cells.forEach((row, r) => row.forEach((cell, c) => { cell.textContent = fmt(M[r][c]); }));
+      markPanel(panelEvent);
       detEl.textContent = `det = ${fmt(D)}`;
       const kindWord = is3 ? "volumes" : "areas";
       detSub.textContent = Math.abs(D) < 1e-3 ? `squashed flat: ${kindWord} become 0`

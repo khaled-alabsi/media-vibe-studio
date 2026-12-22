@@ -8,7 +8,7 @@
   /* The roles a person is known for, with no words: each picture fills the whole frame and is pushed out upwards by the next one,
      like film running through a camera's gate, and the run rests on the last picture, which the camera then closes in on slowly. */
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; }
-  #runCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #runCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 </style>
 </head>
 <body>
@@ -88,6 +88,7 @@
       context.fillStyle = page;
       context.fillRect(0, 0, FRAME_W, FRAME_H);
       drawPicture(pictureList[number], lift, zoom);
+      kit.markField(canvas, `frames.${number}`, `frames.${number}.src`);
       if (pushed > 0) {
         context.save();
         context.beginPath();

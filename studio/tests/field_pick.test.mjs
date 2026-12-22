@@ -4,10 +4,31 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
-        sayOrderUnseen} from "../web/src/field_pick.js";
+        sayOrderUnseen, sayPickedName} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
+
+test("the bar names a picked photo and a picked number in words a person reads defect", () => {
+  // Defect: the bar called a photo "resource:picture-9bd8374238298542.jpg" and a record's year "This item".
+  // Fix: a photo is called by its box ("The photo") or its item's name, a number by its item's name, else by its box and itself.
+  const photo = {type: "string", title: "The photo", prefix_choices: [{value: "resource:"}]};
+  const schema = {properties: {src: photo, born: {type: "integer", title: "Born"},
+                               frames: {type: "array", shown_text: "id", items: {properties: {id: {type: "string"}, src: {...photo, title: "The picture"}}}},
+                               records: {type: "array", items: {properties: {title: {type: "string"}, year: {type: "integer", title: "Year"}}}}}};
+  const scene = {data: {src: "resource:a.jpg", born: 1931, frames: [{id: "captain", src: "resource:b.jpg"}],
+                        records: [{title: "Morning Light", year: 1977}, {year: 1980}]},
+                 animations: [{events: [{action: "matrix", targets: [1.75, 1]}]}]};
+  const nameOf = (field, textField) => sayPickedName(schema, scene, field, textField);
+  assert.equal(nameOf("src", "src"), "The photo");
+  assert.equal(nameOf("frames.0", "frames.0.src"), "captain");
+  assert.equal(nameOf("born", "born"), "Born 1931");
+  assert.equal(nameOf("records.0", "records.0.year"), "Morning Light");
+  assert.equal(nameOf("records.1", "records.1.year"), "Year 1980");
+  assert.equal(nameOf("records.0", "records.0.title"), "Morning Light");
+  assert.equal(nameOf("animations.0.events.0", "animations.0.events.0.targets.0"), "Number 1.75");
+  assert.equal(nameOf("records.1", "records.1.title"), "This item");
+});
 
 test("the words at a path are read, nested lists included", () => {
   assert.equal(readFieldValue(data, "nodes.1.label"), "Stop");

@@ -392,6 +392,27 @@ export function sayItemName(schema, data, path) {
   return typeof words === "string" ? words.trim() : "";
 }
 
+// Is the box at the path one that takes a picture or a recording? Its value names a file, which no person types or reads.
+export function isPictureField(schema, path) {
+  return Array.isArray(readFieldSchema(schema, path).prefix_choices);
+}
+
+// Give me the name of the picked thing for the bar over the picture: the words clicked on, else what its list calls the item, else the
+// name of its box ("The photo", "Born 1931"), or "This item" where nothing names it.
+export function sayPickedName(schema, scene, field, textField) {
+  const value = textField ? readScenePath(scene, textField) : undefined;
+  const isPicture = Boolean(textField) && isPictureField(schema, textField);
+  if (typeof value === "string" && value.trim() !== "" && !isPicture) {
+    return value;
+  }
+  const isOwnBox = field === textField;
+  const item = readScenePath(scene, field);
+  const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (typeof item?.title === "string" ? item.title.trim() : "");
+  const boxTitle = textField ? readFieldSchema(schema, textField).title : undefined;
+  const boxName = isPicture ? boxTitle : typeof value === "number" ? `${boxTitle ?? "Number"} ${value}` : "";
+  return itemName || boxName || "This item";
+}
+
 // Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links
 // grew by one, else "Moved Clay".
 export function sayDrop(schema, oldData, newData, path) {

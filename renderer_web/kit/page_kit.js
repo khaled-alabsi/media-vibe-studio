@@ -211,15 +211,39 @@
 
   // Mark a drawn element with the place of its item in the scene's data (`nodes.2`), so a tap on it in the studio's live view
   // opens that item in the form; `textField` is the place of the text the element shows (`nodes.2.label`), where the cursor
-  // goes. A video never reads the marks.
+  // goes. An element that serves one item after another is marked again with each; a null `field` takes its mark away.
+  // A video never reads the marks.
   function markField(element, field, textField) {
     if (!element) {
       return;
     }
-    element.setAttribute("data-field", field);
-    if (textField) {
-      element.setAttribute("data-field-text", textField);
+    for (const [name, value] of [["data-field", field], ["data-field-text", field ? textField : null]]) {
+      if (value) {
+        element.setAttribute(name, value);
+      } else {
+        element.removeAttribute(name);
+      }
     }
+  }
+
+  // A thing drawn on a canvas has no element of its own to click. This lays a see-through layer right over the canvas and gives the
+  // function that marks what is drawn now: showMarks([{field, textField, box: {left, top, width, height}}]), each box in the frame's
+  // pixels, a later one above an earlier one. A page calls it at each moment it draws; a thing left out of the list is not marked.
+  function makeMarkLayer(canvas) {
+    const layer = document.createElement("div");
+    Object.assign(layer.style, {position: "absolute", inset: "0", pointerEvents: "none"});
+    canvas.after(layer);
+
+    return (areaList) => {
+      layer.replaceChildren(...areaList.map(({field, textField, box}) => {
+        const area = document.createElement("div");
+        Object.assign(area.style, {position: "absolute", pointerEvents: "auto", left: `${box.left}px`, top: `${box.top}px`,
+                                   width: `${box.width}px`, height: `${box.height}px`});
+        markField(area, field, textField);
+
+        return area;
+      }));
+    };
   }
 
   // Write the years of a life into the element, "1931 – 2019", or the one year that is given, each marked with its own box (`born`, `died`).
@@ -1236,6 +1260,7 @@
     },
     registerText,
     markField,
+    makeMarkLayer,
     writeLifeYears,
     onDrag,
     readDrag,

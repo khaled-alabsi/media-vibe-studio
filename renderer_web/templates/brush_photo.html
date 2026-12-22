@@ -10,7 +10,8 @@
   @font-face { font-family: "Caveat Brush"; src: url("../../assets/downloaded/fonts/CaveatBrush-Regular.ttf"); }
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
   /* the part of the frame the photo leaves stays the room's plain dark colour: never a copy of the photo behind it (constitution rule 4: never a picture on top of a picture) */
-  #photoCanvas, #markCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  #photoCanvas, #markCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #markCanvas { pointer-events: none; }
 </style>
 </head>
 <body>
@@ -89,8 +90,10 @@
 
       return element.getContext("2d");
     };
-    const photoContext = makeCanvas(document.getElementById("photoCanvas"));
+    const photoCanvas = document.getElementById("photoCanvas");
+    const photoContext = makeCanvas(photoCanvas);
     const markCanvas = document.getElementById("markCanvas");
+    const showMarks = kit.makeMarkLayer(markCanvas);
     const roomElement = document.getElementById("room");
     const markContext = makeCanvas(markCanvas);
     const scratchCanvas = document.createElement("canvas");
@@ -414,7 +417,9 @@
         markContext.shadowOffsetY = 3;
         markContext.drawImage(scratchCanvas, 0, 0);
         markContext.restore();
-        shownList.push({kind: mark.kind, spot: mark.spot, progress, fade});
+        const edges = mark.note ? null : BrushKit.measureStroke(mark.stroke);
+        const drawnBox = mark.note || {left: edges.left, top: edges.top, width: edges.right - edges.left, height: edges.bottom - edges.top};
+        shownList.push({kind: mark.kind, spot: mark.spot, progress, fade, box: toScreenBox(camera, drawnBox)});
       }
 
       return shownList;
@@ -424,6 +429,13 @@
       const camera = cameraAt(segment, time);
       const paint = drawPhoto(time, segment, camera);
       const shownList = drawMarks(time, segment, camera);
+      const photoPath = isSeveralPhotos ? `photos.${segment.number}` : "src";
+      kit.markField(photoCanvas, photoPath, isSeveralPhotos ? `${photoPath}.src` : "src");
+      showMarks(shownList.map((mark) => {
+        const at = `spots.${spotList.findIndex((spot) => spot.id === mark.spot)}`;
+
+        return {field: at, textField: `${at}.note`, box: mark.box};
+      }));
       // what a test or a reviewer reads off the page: where the photo, each spot's box and each ring's head box are on the screen now
       const spotBoxList = {};
       const headBoxList = {};

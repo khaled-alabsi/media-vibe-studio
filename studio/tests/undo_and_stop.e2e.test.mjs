@@ -283,6 +283,27 @@ describe("undo and stop", () => {
         assert.deepEqual((await readSaved()).scenes, before.scenes, "the item is back");
       });
 
+      test("one Undo takes back all the words typed into an action's box defect", async () => {
+        // Defect: each letter typed into an action's words was an Undo step of its own, so Undo took back only the last letter.
+        // Fix: what is typed into one box is one step until the cursor leaves it, whichever part of the form the box belongs to.
+        const withPlane = await readSaved();
+        withPlane.scenes.push(model.buildSceneFromTemplate(findTool("transform_plane"), "scene-4", "Plane"));
+        assert.equal((await page.request.put(`${serverUrl}/api/projects/${folder}`, {data: withPlane})).status(), 200);
+        await openProject(page, folder);
+        const before = await readSaved();
+        await selectScene(4);
+        await showPart("Tool");
+        const box = page.locator("[data-field-path='animations.1.events.0.text']").locator("input, textarea").first();
+        await box.waitFor({timeout: SEEN_LIMIT_MS});
+        await box.fill("");
+        await box.blur();
+        await saveAfter(() => topUndo().click());
+        await saveAfter(() => box.pressSequentially("Lean"));
+        await page.waitForFunction((element) => element.value.includes("Lean"), await box.elementHandle());
+        await saveAfter(() => topUndo().click());
+        assert.deepEqual((await readSaved()).scenes[3], before.scenes[3], "the action's words are as they were before the typing");
+      });
+
       test("a remove of the chalkboard's own form is taken back", async () => {
         const board = model.buildSceneFromTemplate(findTool("chalkboard"), "scene-4", "Board");
         const withBoard = await readSaved();
