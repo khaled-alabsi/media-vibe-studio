@@ -335,8 +335,8 @@
         state = {x: lowest + (highest - lowest) * share, y: item.y ?? 0.5, zoom};
       }
       let lastEnd = moveEnd;
-      // the faces the program found on this photo (`photo_faces`, shares of the photo): a focus whose box covers part of one
-      // comes only as close as keeps it whole, and the drift after it stops there (constitution rule 12)
+      // the faces the program found on this photo (`photo_faces`, shares of the photo): a focus whose box covers part of one, or whose
+      // view would cut one beside the box, comes only as close as keeps it whole, and the drift after it stops there (constitution rule 12)
       const faceEntry = (data.photo_faces || []).find((one) => one.src === item.src);
       const faceList = faceEntry ? faceEntry.faces : [];
       const shownAt = (zoom) => ({x: Math.min(1, placeW / (entry.width * entry.coverScale * zoom)), y: Math.min(1, placeH / (entry.height * entry.coverScale * zoom))});
@@ -352,7 +352,17 @@
         const wantedZoom = Math.min(FOCUS_HEIGHT_SHARE * placeH / (box.h * entry.height * entry.coverScale), widthZoomCap / (1 + DRIFT_PER_SECOND * 4));
         const target = {x: box.x + box.w / 2, y: box.y + box.h / 2, zoom: clamp(wantedZoom, 1, entry.maxZoom / (1 + DRIFT_PER_SECOND * 4))};
         driftCap = widthZoomCap > 1 ? Math.max(1, widthZoomCap / target.zoom) : Infinity;   // a box wider than the frame cannot be whole
-        const coveredFaceList = faceList.filter((face) => face.x < box.x + box.w && face.x + face.w > box.x && face.y < box.y + box.h && face.y + face.h > box.y);
+        const touches = (face, area) => face.x < area.x + area.w && face.x + face.w > area.x && face.y < area.y + area.h && face.y + face.h > area.y;
+        // a face beside the box is kept whole too when the view at the box, or the view after its slow push, would cut it
+        const viewAt = (zoom) => {
+          const shown = shownAt(zoom);
+
+          return {x: clamp(target.x - shown.x / 2, 0, 1 - shown.x), y: clamp(target.y - shown.y / 2, 0, 1 - shown.y), w: shown.x, h: shown.y};
+        };
+        const viewList = [viewAt(target.zoom), viewAt(target.zoom * (1 + DRIFT_PER_SECOND * FACE_DRIFT_SECONDS))];
+        const isCutBy = (view, face) => touches(face, view)
+          && (face.x < view.x || face.y < view.y || face.x + face.w > view.x + view.w || face.y + face.h > view.y + view.h);
+        const coveredFaceList = faceList.filter((face) => touches(face, box) || viewList.some((view) => isCutBy(view, face)));
         if (coveredFaceList.length > 0) {
           const aim = {from: {x: target.x, y: target.y}, to: {x: target.x, y: target.y}};
           target.zoom = PhotoCameraKit.findZoomThatHoldsFace({faceList: coveredFaceList, move: aim, coverShown: shownAt(1), wantedZoom: target.zoom,

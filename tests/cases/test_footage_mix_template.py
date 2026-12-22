@@ -451,6 +451,46 @@ def test_a_focus_on_a_box_over_part_of_a_face_keeps_the_face_whole_defect():
                   f"{first_rect['width']:.0f} then {last_rect['width']:.0f}")
 
 
+GUITAR_BOX = {"id": "guitar", "x": 0.2, "y": 0.52, "w": 0.5, "h": 0.3}  # a box under his face that touches no part of it
+FEET_BOX = {"id": "feet", "x": 0.35, "y": 0.86, "w": 0.2, "h": 0.12}    # a box so far down that the camera's view leaves the face wholly out
+
+
+def _list_cut_faces(state_list: list[dict], face: dict) -> list[str]:
+    """Name each moment at which the frame shows only a part of `face` (shares of the photo)."""
+
+    cut_list = []
+    for state in state_list:
+        rect, place = state["layers"][-1]["rect"], state["place"]
+        left, right = (rect["left"] + share * rect["width"] for share in (face["x"], face["x"] + face["w"]))
+        top, bottom = (rect["top"] + share * rect["height"] for share in (face["y"], face["y"] + face["h"]))
+        is_out = right <= 0 or left >= place["width"] or bottom <= 0 or top >= place["height"]
+        is_whole = left >= -0.5 and top >= -0.5 and right <= place["width"] + 0.5 and bottom <= place["height"] + 0.5
+        if not is_out and not is_whole:
+            cut_list.append(f"{state['time']:.2f} s: face {left:.0f} to {right:.0f} across, {top:.0f} to {bottom:.0f} down")
+
+    return cut_list
+
+
+def test_a_focus_beside_a_face_never_rests_with_the_face_cut_defect():
+    # Defect: a camera gliding to a singer's guitar, a box that touches no part of his face, rested with his eyes and hair cut
+    # off by the frame's top. Fix: the camera also keeps whole a face that its view at the box would cut, not only a face the
+    # box covers; a face its view leaves wholly out changes nothing.
+    animation_list = [[{"action": "show", "targets": ["photo-b"]}], [{"action": "focus", "targets": ["guitar"], "seconds": 1.2}]]
+    footage = [{"id": "photo-b", "kind": "photo", "src": WIDE_PHOTO, "move": "push_in", "boxes": [GUITAR_BOX, FEET_BOX]}]
+    spec = _build_spec(footage=footage, animation_list=animation_list)
+    result = _read_page(spec=spec, seconds_list=[2.0, 6.0], face_list=[SPEAKER_FACE])
+    harness.check("the page draws the scene", "value" in result, str(result.get("error"))[:600])
+    rest_list = [state for state in result["value"]["states"] if state["time"] > 3.3]
+    cut_list = _list_cut_faces(state_list=rest_list, face=SPEAKER_FACE)
+    harness.check("the face is whole or wholly out from the glide's end to the scene's end", cut_list == [], str(cut_list[:3]))
+
+    animation_list = [[{"action": "show", "targets": ["photo-b"]}], [{"action": "focus", "targets": ["feet"], "seconds": 1.2}]]
+    spec = _build_spec(footage=footage, animation_list=animation_list)
+    with_face, without_face = (_read_page(spec=spec, seconds_list=[2.0, 6.0], face_list=one) for one in ([SPEAKER_FACE], None))
+    last_widths = [one["value"]["states"][-1]["layers"][-1]["rect"]["width"] for one in (with_face, without_face)]
+    harness.check("a face the view leaves wholly out does not hold the camera back", abs(last_widths[0] - last_widths[1]) < 1, str(last_widths))
+
+
 CLOSE_FACE = {"x": 0.2, "y": 0.2, "w": 0.6, "h": 0.34}           # a close portrait: the face alone takes 60% of the photo's width
 CHIN_BOX = {"id": "chin", "x": 0.3, "y": 0.45, "w": 0.4, "h": 0.15}  # a box round the chin and the neck under it
 
