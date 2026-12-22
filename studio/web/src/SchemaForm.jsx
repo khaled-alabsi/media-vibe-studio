@@ -10,6 +10,7 @@ import {PhotoPlaceField} from "./PhotoPlaceField.jsx";
 import {PlaceNameField} from "./PlaceNameField.jsx";
 import * as photoPlaces from "./photo_place.js";
 import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
+import {followItemKeys} from "./item_keys.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
@@ -65,7 +66,7 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
   const [lastValue, setLastValue] = useState(value);
   if (lastValue !== value) {      // the number changed: by this box, or from outside (Undo, a pull on the picture). A "0" on its way to "0.6" changes none
     setLastValue(value);
-    if (shown !== "" && Number(typed) !== value && typed !== shown) {
+    if (shown === "" ? typed !== "" : Number(typed) !== value && typed !== shown) {
       setTyped(shown);
     }
   }
@@ -413,12 +414,19 @@ function GridField({label, schema, value, onChange}) {
   );
 }
 
+const NO_ITEMS = [];      // a list the scene leaves out: the same empty list at every drawing
+
 function ListField({label, fieldKey, schema, value, isRequired = true, onChange, newItem, idWord, exampleList, record}) {
   const markUndo = useUndoMark();
   const listPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
   const idWordByList = useContext(ListIdWordContext);
-  const itemList = Array.isArray(value) ? value : [];
+  const itemList = Array.isArray(value) ? value : NO_ITEMS;
+  const [heldKeys, setHeldKeys] = useState(null);
+  const cardKeys = followItemKeys(heldKeys, itemList);
+  if (cardKeys !== heldKeys) {
+    setHeldKeys(cardKeys);
+  }
   const itemSchema = schema.items || {};
   const freeChoiceList = listFreeItemChoices(schema, itemList, contentContext.schema, contentContext.data);      // the words or the ids a list that may not repeat does not hold yet
   // each item of such a list offers the choices it does not hold yet and its own, so no two items name the same one
@@ -489,7 +497,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
         )}</legend>
       {typeof schema.hint === "string" && <FieldHint description={schema.hint} />}
       {itemList.map((item, index) => (
-        <div className="list-item" key={index} data-field-path={joinFieldPath(listPath, index)}>
+        <div className="list-item" key={cardKeys.keyList[index]} data-field-path={joinFieldPath(listPath, index)}>
           <FieldPathContext.Provider value={joinFieldPath(listPath, index)}>
             <SchemaField label={headingOfItem(index)} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true} isStarred={isRequired}
                          example={Array.isArray(exampleList) && exampleList.length > 0 ? exampleList[Math.min(index, exampleList.length - 1)] : undefined}
