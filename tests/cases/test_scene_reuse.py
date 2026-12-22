@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from support import harness
 
 from cli import build_command
-from services import scene_build_service
+from steps import scene_build_service
 from services import scene_render_service
 from validators import scene_validator
 

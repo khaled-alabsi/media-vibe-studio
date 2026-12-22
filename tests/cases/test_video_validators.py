@@ -19,12 +19,12 @@ from models.run_paths import RunPaths
 from models.scene_check_request import SceneCheckRequest
 from prompts import outline_messages
 from services import call_log_service
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import narration_service
 from services import picture_hold_service
 from services import record_file_service
 from services import run_input_service
-from services import validation_service
+from steps import validation_service
 from services.ignore_list_service import IgnoreList
 from validators import final_video_validator
 from validators import outline_validator

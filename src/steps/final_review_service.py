@@ -17,7 +17,6 @@ from models.attempt_request import AttemptRequest
 from models.run_context import RunContext
 from models.video_face_spec import VideoFaceSpec
 from services import call_log_service
-from services import chain_dispatch_service
 from services import character_face_service
 from services import live_layout_service
 from services import media_probe_service
@@ -25,6 +24,7 @@ from services import phase_file_service
 from services import presenter_service
 from services import run_input_service
 from services import video_format_service
+from steps import chain_dispatch_service
 from utils import json_store_utils
 
 # The role whose model judges the cuts: the reviewer's, thinking off. It judges stills as the scene reviewer does; with

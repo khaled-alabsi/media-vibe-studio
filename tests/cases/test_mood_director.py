@@ -21,8 +21,8 @@ from models.run_paths import RunPaths
 from prompts import mood_messages
 from prompts import system_prompt_builder
 from schemas import mood_record
-from services import chain_dispatch_service
-from services import mood_director_service
+from steps import chain_dispatch_service
+from steps import mood_director_service
 from services import run_paths_service
 from services import voice_personality_service
 from services.ignore_list_service import IgnoreList

@@ -1,4 +1,4 @@
-"""A Studio project's words read as its viewer hears them: the program's story check (`services.story_check_service`)
+"""A Studio project's words read as its viewer hears them: the program's story check (`steps.story_check_service`)
 asked of the Studio's language host. The model is `MVS_CRITIC_MODEL` when it is set, else the language model; both
 come from the environment or the git-ignored local settings, never from this code."""
 
@@ -13,7 +13,7 @@ from studio_errors import StudioHostError, StudioRequestError
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError  # noqa: E402  (the program's `src/` is on the path just above)
-from services import story_check_service  # noqa: E402
+from steps import story_check_service  # noqa: E402
 
 
 def check_story(settings: maker_service.MakerSettings,

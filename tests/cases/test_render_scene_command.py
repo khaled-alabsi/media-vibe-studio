@@ -16,9 +16,9 @@ from models import output_kind
 from models.run_identity import RunIdentity
 from models.run_input_request import RunInputRequest
 from models.run_paths import RunPaths
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import run_input_service
-from services import scene_build_service
+from steps import scene_build_service
 from services.run_store_service import RunStore
 
 SLUG = "s05-summary"                                        # a bullets scene of the rehearsal's answers

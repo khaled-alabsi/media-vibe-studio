@@ -6,8 +6,8 @@ from typing import Callable
 
 from models.attempt_request import AttemptRequest
 from models.run_context import RunContext
-from services import fact_check_service
-from services import scene_build_service
+from steps import fact_check_service
+from steps import scene_build_service
 
 # kind -> the program step run after its call and before its validator; None for a kind whose record is judged as
 # written. An unknown kind raises: a job wired to no row would skip its build and be judged on stale files.

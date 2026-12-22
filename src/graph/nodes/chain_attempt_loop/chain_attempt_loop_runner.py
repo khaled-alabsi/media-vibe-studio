@@ -16,7 +16,8 @@ from graph.nodes.chain_attempt_loop import chain_attempt_loop_graph
 from models.job_retry_context import JobRetryContext, JobRetryOutcome
 from models import output_contract
 from models.run_context import RunContext
-from services import phase_file_service, validation_service
+from services import phase_file_service
+from steps import validation_service
 from utils import finding_text_utils
 
 # the phases whose one file is the whole answer of one job: the plan and the script (the direction's file is also read

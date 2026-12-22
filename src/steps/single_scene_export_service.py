@@ -13,8 +13,8 @@ import config
 from models import output_kind
 from models import video_format
 from services import media_probe_service
-from services import scene_build_service
 from services import video_assembly_service
+from steps import scene_build_service
 from utils import json_store_utils
 from validators import scene_validator
 

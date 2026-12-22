@@ -18,7 +18,8 @@ from support import harness
 
 from cli import picture_check_command
 from models.picture_check_errors import PictureCheckAnswerError, PictureCheckInputError
-from services import picture_check_service, picture_still_service
+from services import picture_still_service
+from steps import picture_check_service
 
 READER_MODEL = "the-picture-reader"                       # the stand-in answers this model with DESCRIPTIONS
 JUDGE_MODEL = "the-judge"                                 # and this one with JUDGEMENT

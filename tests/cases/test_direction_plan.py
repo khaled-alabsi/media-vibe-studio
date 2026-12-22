@@ -19,7 +19,7 @@ from models.run_context import RunContext
 from models.run_identity import RunIdentity
 from models.run_input_request import RunInputRequest
 from schemas import direction_record
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import phase_file_service
 from services import run_input_service
 from services import template_data_service

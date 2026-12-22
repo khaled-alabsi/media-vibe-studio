@@ -94,8 +94,9 @@ class Speaker:
         from services import tts_service                      # imported when the first preview starts, not at server start
 
         from models import voice_line_check_result
-        from services import mood_director_service, narration_service, voice_line_check_service, voice_personality_service
+        from services import narration_service, voice_line_check_service, voice_personality_service
         from services import studio_project_service
+        from steps import mood_director_service
 
         self.mood_director_service = mood_director_service
         self.studio_project_service = studio_project_service

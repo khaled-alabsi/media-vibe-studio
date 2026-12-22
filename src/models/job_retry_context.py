@@ -4,7 +4,7 @@
 `JobRetryContext` describes the **job**, as DATA: which role runs it, which kind of prompt and
 validator it uses, which phase it belongs to, what to snapshot, and the facts its phase computed.
 Nothing else, and nothing callable - the prompt and the validator are looked up by kind in
-`services/prompt_service.py` and `services/validation_service.py`.
+`services/prompt_service.py` and `steps/validation_service.py`.
 
 **It never re-declares a field `RunContext` already holds.** The repository, the output root, the run
 directory, the store, the budget, the control check and the model all live on the run context, and

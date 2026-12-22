@@ -24,8 +24,8 @@ from models.validation_report import ValidationReport
 from cli import run_command
 from services import record_file_service
 from services import run_store_service
-from services import scene_build_service
-from services import validation_service
+from steps import scene_build_service
+from steps import validation_service
 from utils import display_path_utils
 
 __all__ = ["add_render_scene_arguments", "cmd_render_scene"]

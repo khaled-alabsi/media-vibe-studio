@@ -14,7 +14,7 @@ from support import harness
 
 from models import output_contract
 from models.run_paths import RunPaths
-from services import single_scene_export_service
+from steps import single_scene_export_service
 from validators import final_video_validator
 
 WIDTH = 200

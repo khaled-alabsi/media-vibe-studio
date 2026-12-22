@@ -13,7 +13,7 @@ import config
 from cases import test_direction_plan as direction_plan       # the director's plan the rehearsal answers hold, and a run folder to write it in
 from graph.nodes.retry_loop import attempt_request_builder
 from schemas import direction_record
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import music_bed_service
 from services import phase_file_service
 from services import sound_effect_service

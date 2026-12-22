@@ -26,7 +26,7 @@ from models.scene_plan_request import ScenePlanRequest
 from models.validation_report import ValidationReport
 from prompts import owner_request_messages
 from schemas.visual_spec import VisualSpec
-from services import casting_service
+from steps import casting_service
 from services import picture_source_service
 from services import request_folder_service
 from services import run_input_service

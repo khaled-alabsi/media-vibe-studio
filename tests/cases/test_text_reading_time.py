@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from support import harness
 
 from schemas.visual_spec import VisualSpec
-from services import scene_build_service
+from steps import scene_build_service
 from services import scene_render_service
 from services import timeline_compile_service
 from validators import scene_validator

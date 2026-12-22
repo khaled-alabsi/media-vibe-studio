@@ -16,7 +16,7 @@ from graph.nodes.retry_loop import attempt_request_builder
 from models.job_retry_context import JobRetryContext
 from models.run_context import RunContext
 from services import call_log_service
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from utils import chain_response_utils
 
 # How a reply ends when it was stopped before its answer: at the host's output limit, or by the program's loop check

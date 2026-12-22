@@ -12,8 +12,8 @@ from models.attempt_request import AttemptRequest
 from models.run_context import RunContext
 from schemas import creative_record
 from services import call_log_service
-from services import chain_dispatch_service
 from services import run_input_service
+from steps import chain_dispatch_service
 from utils import json_store_utils
 
 CREATIVE_ROLE = "creative"                                    # the role whose model finds the ideas

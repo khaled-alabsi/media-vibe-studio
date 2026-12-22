@@ -20,7 +20,6 @@ from models import output_kind
 from models import request_sections
 from models import video_format
 from models.run_paths import RunPaths
-from services import content_writer_service
 from services import phase_file_service
 from services import record_file_service
 from services import request_draft_service
@@ -28,6 +27,7 @@ from services import request_folder_service
 from services import run_input_service
 from services import run_operations_service
 from services import stepwise_project_service as project_service
+from steps import content_writer_service
 from utils import display_path_utils
 from utils import request_markdown_utils
 

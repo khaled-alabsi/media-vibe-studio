@@ -32,7 +32,6 @@ from services import agenda_return_service
 from services import avatar_look_service
 from services import chalkboard_lesson_service
 from services import character_face_service
-from services import final_review_service
 from services import listening_clip_service
 from services import media_probe_service
 from services import opening_face_service
@@ -43,17 +42,18 @@ from services import presenter_service
 from services import record_file_service
 from services import run_input_service
 from services import run_resume_service
-from services import scene_build_service
-from services import single_scene_export_service
 from services import subtitle_image_service
-from services import validation_service
 from services import video_assembly_service
 from services import video_format_service
+from steps import final_review_service
+from steps import scene_build_service
+from steps import single_scene_export_service
+from steps import validation_service
 from utils import display_path_utils
 
 PHASE = "finalize"
 PHASE_NUMBER = output_contract.PHASE_NUMBERS[PHASE]
-# Which validator judges the file this phase writes. NOT the phase: see `services/validation_service.py`.
+# Which validator judges the file this phase writes. NOT the phase: see `steps/validation_service.py`.
 FINALIZE_KIND = "finalize"
 CUT_ISSUE_CODE = "CUT_ISSUE"                                  # the finding a scene sent back by the final review carries
 CUT_ASIDE_DIR_NAME = "sent-back"                              # inside the assembly's working folder: the accepted scene

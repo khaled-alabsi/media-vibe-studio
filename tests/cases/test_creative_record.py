@@ -12,8 +12,8 @@ import config
 from prompts import creative_messages
 from prompts import system_prompt_builder
 from schemas import creative_record
-from services import chain_dispatch_service
-from services import creative_service
+from steps import chain_dispatch_service
+from steps import creative_service
 from services import harness_chat_client
 
 SCENE_ID_LIST = ["s01-intro", "s02-agenda", "s03-order-path"]

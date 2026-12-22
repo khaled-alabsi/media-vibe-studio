@@ -17,7 +17,8 @@ from pathlib import Path
 
 import config
 from models.picture_check_errors import PictureCheckAnswerError, PictureCheckInputError
-from services import picture_check_service, picture_still_service
+from services import picture_still_service
+from steps import picture_check_service
 
 TIMEOUT_S = 1800                                          # a first call may load the model; the pairs test read 22 pictures in 60 s
 

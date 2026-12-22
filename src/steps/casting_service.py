@@ -22,13 +22,13 @@ from models.run_context import RunContext
 from models.validation_report import ValidationReport
 from schemas.visual_spec import VisualSpec
 from services import call_log_service
-from services import chain_dispatch_service
 from services import image_generation_service
 from services import look_still_service
 from services import phase_file_service
-from services import picture_prompt_service
 from services import picture_source_service
 from services import run_input_service
+from steps import chain_dispatch_service
+from steps import picture_prompt_service
 from utils import json_store_utils
 from validators import scene_validator
 

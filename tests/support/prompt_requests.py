@@ -16,7 +16,7 @@ from PIL import Image
 from models import output_kind as output_kinds
 from models.attempt_request import AttemptRequest
 from models.run_paths import RunPaths
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import record_file_service
 from services import run_paths_service
 from services.ignore_list_service import IgnoreList

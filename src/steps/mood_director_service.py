@@ -9,8 +9,8 @@ import re
 
 from models.attempt_request import AttemptRequest
 from services import call_log_service
-from services import chain_dispatch_service
 from services import voice_personality_service
+from steps import chain_dispatch_service
 from utils import mood_tag_utils
 
 MOOD_ROLE = "mood"                                            # the role whose model gives the moods

@@ -18,11 +18,11 @@ from schemas import outline_record
 from schemas import review_record
 from schemas import script_record
 from schemas import visual_spec
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import schema_export_service
 from services import template_data_service
 from services import timeline_compile_service
-from services import validation_service
+from steps import validation_service
 from validators import outline_validator
 from validators import script_validator
 

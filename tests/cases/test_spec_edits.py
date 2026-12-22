@@ -14,7 +14,7 @@ from models.attempt_request import AttemptRequest
 from models.run_paths import RunPaths
 from prompts import enhance_messages
 from schemas.spec_edit_record import SpecEditRecord
-from services import scene_build_service
+from steps import scene_build_service
 from services import spec_edit_service
 from services.ignore_list_service import IgnoreList
 

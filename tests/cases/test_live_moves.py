@@ -35,14 +35,14 @@ from models.assembly_settings import AssemblySettings
 from models.live_plan import AvatarSpec
 from models.validation_report import ValidationReport
 from schemas import direction_record
-from services import final_review_service
+from steps import final_review_service
 from services import live_compositor_service
 from services import listening_clip_service
 from services import live_layout_service
 from services import media_probe_service
 from services import presenter_place_service
 from services import presenter_service
-from services import scene_build_service
+from steps import scene_build_service
 from services import video_assembly_service
 from services.clip_frame_service import ClipFrameStore
 from validators import direction_validator

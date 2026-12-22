@@ -22,13 +22,10 @@ from schemas.visual_spec import VisualSpec
 from services import animation_cue_check_service
 from services import avatar_look_service
 from services import call_log_service
-from services import casting_service
-from services import chain_dispatch_service
 from services import chalkboard_lesson_service
 from services import image_generation_service
 from services import live_layout_service
 from services import media_probe_service
-from services import picture_prompt_service
 from services import presenter_place_service
 from services import presenter_service
 from services import record_file_service
@@ -36,8 +33,11 @@ from services import run_input_service
 from services import scene_render_service
 from services import subtitle_image_service
 from services import timeline_compile_service
-from services import validation_service
 from services import video_format_service
+from steps import casting_service
+from steps import chain_dispatch_service
+from steps import picture_prompt_service
+from steps import validation_service
 from utils import json_store_utils
 from utils import retired_names_utils
 from validators import scene_validator

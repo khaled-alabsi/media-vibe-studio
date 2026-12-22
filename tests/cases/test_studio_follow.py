@@ -19,7 +19,7 @@ from models import output_contract
 from models.chain_call_result import ChainCallResult
 from models.run_errors import BadTarget
 from models.run_paths import RunPaths
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import studio_project_service
 from services import video_format_service
 from validators import outline_validator

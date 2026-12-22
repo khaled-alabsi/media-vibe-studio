@@ -11,8 +11,8 @@ from models import output_kind
 from models import request_sections
 from models.attempt_request import AttemptRequest
 from models.run_paths import RunPaths
-from services import chain_dispatch_service
 from services import ignore_list_service
+from steps import chain_dispatch_service
 
 AUTHOR_ROLE = "author"                                        # the role whose model writes the book
 CONTENT_KIND = "content"                                      # its message builder and answer schema

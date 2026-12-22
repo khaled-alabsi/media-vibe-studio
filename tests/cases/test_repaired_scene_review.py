@@ -14,11 +14,11 @@ from graph.nodes.retry_loop import attempt_request_builder
 from models.attempt_request import AttemptRequest
 from models.job_retry_context import JobRetryContext
 from services import call_log_service
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import media_probe_service
 from services import presenter_service
 from services import run_input_service
-from services import scene_build_service
+from steps import scene_build_service
 
 SLUG = "s02-order-path"
 TIMING = {"slug": SLUG, "duration": 6.0,

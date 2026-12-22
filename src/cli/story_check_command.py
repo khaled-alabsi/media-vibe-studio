@@ -15,7 +15,7 @@ from pathlib import Path
 
 import config
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
-from services import story_check_service
+from steps import story_check_service
 
 PROJECT_FILE = "project.json"                             # a Studio project's file: the reading is kept beside it for the build
 TIMEOUT_S = 1800                                         # a first call may load the model; the Gemma test read 114 sentences in 62 s

@@ -17,8 +17,8 @@ from models.attempt_request import AttemptRequest
 from models.image_generation_errors import PictureRefusedError
 from models.run_context import RunContext
 from services import call_log_service
-from services import chain_dispatch_service
 from services import run_input_service
+from steps import chain_dispatch_service
 from utils import json_store_utils
 
 WRITER_ROLE = "illustrator"                                   # the role whose model describes the pictures

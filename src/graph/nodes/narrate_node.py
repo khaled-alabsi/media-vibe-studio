@@ -14,15 +14,15 @@ from models import output_kind
 from models.run_context import RunContext
 from services import animation_timing_service
 from services import draft_pace_service
-from services import mood_director_service
 from services import narration_service
 from services import performance_log_service
 from services import phase_file_service
 from services import presenter_service
 from services import run_input_service
 from services import tts_service
-from services import validation_service
 from services import voice_line_check_service
+from steps import mood_director_service
+from steps import validation_service
 from utils import json_store_utils
 
 PHASE = "narrate"

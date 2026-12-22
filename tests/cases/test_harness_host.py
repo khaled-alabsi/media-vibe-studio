@@ -22,7 +22,7 @@ from support import pipeline_fakes
 import config
 from cli import answer_command
 from models.harness_errors import HarnessAnswerMissing, HarnessNotWaiting
-from services import chain_dispatch_service
+from steps import chain_dispatch_service
 from services import chat_model_service
 from services import harness_chat_client
 from services import harness_pipe_service

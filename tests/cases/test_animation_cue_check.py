@@ -19,7 +19,7 @@ from models.validation_report import ValidationReport
 from services import animation_cue_check_service
 from services import call_log_service
 from services import record_file_service
-from services import scene_build_service
+from steps import scene_build_service
 from services import scene_render_service
 from validators import scene_validator
 

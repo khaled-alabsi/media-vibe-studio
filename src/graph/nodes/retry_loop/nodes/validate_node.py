@@ -16,7 +16,7 @@ from models.job_retry_context import JobRetryContext
 from graph.graph_state import AttemptState
 from models.run_context import RunContext
 from models.validation_report import ValidationReport
-from services import validation_service
+from steps import validation_service
 
 
 def validate_node(state: AttemptState,

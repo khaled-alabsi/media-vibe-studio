@@ -1,5 +1,5 @@
 """The pictures of one scene of a project's newest full video, checked against the sentences they are shown with: the
-program's picture check (`services.picture_check_service`) asked of the Studio's language host. A model that reads
+program's picture check (`steps.picture_check_service`) asked of the Studio's language host. A model that reads
 pictures (`MVS_PICTURE_READER_MODEL`) says what is on screen as each sentence ends, and the critic model
 (`MVS_CRITIC_MODEL`, else the language model) judges whether it belongs to that sentence. Both names come from the
 environment or the git-ignored local settings, never from this code."""
@@ -17,7 +17,8 @@ from studio_errors import StudioHostError, StudioRequestError
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
 from models.picture_check_errors import PictureCheckAnswerError, PictureCheckInputError  # noqa: E402  (the program's `src/` is on the path just above)
-from services import picture_check_service, picture_still_service  # noqa: E402
+from services import picture_still_service  # noqa: E402
+from steps import picture_check_service  # noqa: E402
 
 
 def _fetch_answer(settings: maker_service.MakerSettings,

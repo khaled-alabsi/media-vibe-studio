@@ -33,10 +33,10 @@ from cli import run_command
 from services import machine_awake_service
 from services import run_paths_service
 from services import run_store_service
-from services import scene_build_service
 from services import studio_project_service
-from services import validation_service
 from services import video_format_service
+from steps import scene_build_service
+from steps import validation_service
 from utils import display_path_utils
 from utils import json_store_utils
 

@@ -40,7 +40,7 @@ from services import artifact_snapshot_service
 from services import asset_fetch_service
 from services import animation_timing_service
 from services import chatterbox_speech_service
-from services import final_review_service
+from steps import final_review_service
 from services import media_probe_service
 from services import ming_speech_service
 from services import music_bed_service
@@ -48,9 +48,9 @@ from services import narration_service
 from validators import script_validator
 from services import image_search_service
 from services import pocket_speech_service
-from services import scene_build_service
+from steps import scene_build_service
 from services import scene_render_service
-from services import single_scene_export_service
+from steps import single_scene_export_service
 from services import sound_effect_service
 from services import subtitle_image_service
 from services import template_data_service

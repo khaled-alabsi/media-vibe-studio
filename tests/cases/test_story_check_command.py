@@ -13,7 +13,7 @@ from support import harness
 
 from cli import story_check_command
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
-from services import story_check_service
+from steps import story_check_service
 
 READING = {"links": [[1, 2, "the castle named before", "goes_on", ""],
                      [2, 1, "only a time", "nothing", "Two centuries later, a duke bought it."]],
