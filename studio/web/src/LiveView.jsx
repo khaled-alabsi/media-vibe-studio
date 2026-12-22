@@ -62,7 +62,6 @@ const SIDE_TOOLS_MIN_PX = 150;                     // the room beside the board 
 const PHONE_ADD_WORD = {chart: "Diagram", plot: "Drawn"};   // the words of the two long add buttons on a phone, where eight stand in two rows
 const DRAG_START_PX = 6;                           // a press that moves less than this is a click
 const DOUBLE_CLICK_MS = 250;                       // a click that changes a thing by itself waits this long for a second click, which types instead
-const BAR_HEIGHT_PX = 64;                          // the picked item's bar on the picture, with its room above and below, in screen pixels
 const PULLED_LAYER = "1000";                       // the layer of a pulled thing on its page, over every part a tool draws
 const TOUCH_DRAG_START_PX = 8;                    // a finger's tap wobbles more than a mouse press: a touch drag starts past this
 const SWIPE_PX = 60;                               // a sideways swipe on the stage this long changes the scene
@@ -1120,7 +1119,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                                                                   drawnList={listDrawnBeside(frameRef.current?.contentDocument, fieldPick.field, frameHeight)}
                                                                   frameHeight={frameHeight} roomWidth={boxRef.current?.clientWidth}
                                                                   roomBelow={((boxRef.current?.clientHeight ?? 0) / scale - frameHeight) / 2}
-                                                                  barHeight={BAR_HEIGHT_PX / scale} />}
+                                                                  pixelSize={1 / scale} />}
           {dropBox && <div className="picture-drop-target" style={dropBox} />}
           <button type="button" className={`tool-layer${component === "tool" ? " chosen" : ""}${grabCursor ? ` ${grabCursor}` : ""}`}
                   aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey}
