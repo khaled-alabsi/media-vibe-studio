@@ -7,8 +7,8 @@
     "additionalProperties": false,
     "required": ["cast"],
     "properties": {
-      "cast": {"title": "Hosts in the studio", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,
-               "items": {"enum": ["ada", "milo", "bit", "byte", "vex", "nova", "pixel"]},
+      "cast": {"title": "Hosts in the studio", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "runs_across": true,
+               "items": {"title": "Who stands here", "enum": ["ada", "milo", "bit", "byte", "vex", "nova", "pixel"]},
                "description": "who stands in the studio, left to right; the outer hosts face the middle a little and the camera, a middle host faces the camera. ada and milo are people, bit and byte robots, vex, nova and pixel the cyberpunk-retro crew: keep a group together (ada with milo, bit with byte, vex, nova and pixel)"},
       "steps": {"title": "What the hosts do", "type": "array", "maxItems": 60,
                 "hint": "What a host does from a moment of an animation on: feeling, move, eyes, head", "description": "what a host does from a moment of an animation on: a feeling on the face, a body move, where the eyes look, a head move; each holds until the host's next step changes it. A host with no step looks at the other host, neutral, standing calmly; the speaker of an animation talks with the move `talk` unless a step gives it another move",

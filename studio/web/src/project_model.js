@@ -7,7 +7,7 @@ import {carryKind} from "./kind_change.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
-import {sayAction} from "./menu_words.js";
+import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 import {followSaidOrder, followSaidWords, keepLookOfPlace} from "./talk_rules.js";
 
@@ -545,6 +545,11 @@ function readItemId(item, idKey) {
 }
 
 // Does some box of the schema, at any depth, choose from the list at `idPath`?
+// Does the box hold an id of the list at `idPath`: chosen from it, or a fixed name offered while the list holds it (`held_by`: a host of the cast)?
+function namesList(box, idPath) {
+  return readChoicePaths(box).includes(idPath) || box?.held_by === idPath;
+}
+
 function isChosenFrom(schema, idPath) {
   if (Array.isArray(schema)) {
     return schema.some((part) => isChosenFrom(part, idPath));
@@ -552,7 +557,7 @@ function isChosenFrom(schema, idPath) {
   if (!isPlainRecord(schema)) {
     return false;
   }
-  return readChoicePaths(schema).includes(idPath) || Object.values(schema).some((part) => isChosenFrom(part, idPath));
+  return namesList(schema, idPath) || Object.values(schema).some((part) => isChosenFrom(part, idPath));
 }
 
 // Does the content hold what an action's `needs_data` asks for? A text names a part the content must hold (the hash table's `resize`);
@@ -643,8 +648,8 @@ function isNumberIdBox(entry, named) {
 }
 
 // Give me the {oldId, newId} of the one list item whose id differs between the old and the new data, when the tool
-// names its ids as `list[].id` (or `list[]` for a list of plain values, only when some box chooses from that list: a list nothing
-// chooses from, the hosts' cast, names no id of the content), no other item changed, no other item held the old id and none holds
+// names its ids as `list[].id` (or `list[]` for a list of plain values, only when some box names its values: a list no box
+// names holds no id of the content), no other item changed, no other item held the old id and none holds
 // the new one; else null.
 function findRenamedId(entry, oldData, newData) {
   for (const idPath of Object.values(entry.ids || {})) {
@@ -691,7 +696,7 @@ function followRenamedChoice(schema, value, renamed) {
   if (Array.isArray(value) && isPlainRecord(schema.items)) {            // a list of choices (a move's objects), or a list of boxes
     return value.map((item) => followRenamedChoice(schema.items, item, renamed));
   }
-  if (readChoicePaths(schema).includes(renamed.idPath)) {
+  if (namesList(schema, renamed.idPath)) {
     return isIdValue(value) && String(value) === String(renamed.oldId) ? renamed.newId : value;
   }
   if (schema.keys_from === renamed.idPath && isPlainRecord(value)) {     // a map whose keys are the list's ids (a period's values): the renamed id's number keeps its place
@@ -1371,7 +1376,11 @@ function followSceneContent(entry, oldScene, changedData) {
     return cells !== null && (cells.rows === renamed.idPath || cells.columns === renamed.idPath);
   };
   const followed = changeEventTargets(renamedTargets, (target) => renameCellPart(entry, renamed, target), isCellAction);
-  return dropUnofferedEvents(entry, followed);
+  // an action's own box that names the item (the host who raises a picture)
+  const animations = followed.animations.map((animation) => ({...animation, events: (animation.events || []).map((event) => listEventFields(entry, event.action)
+    .filter(({key, schema}) => namesList(schema, renamed.idPath) && String(event[key]) === String(renamed.oldId))
+    .reduce((named, {key}) => ({...named, [key]: renamed.newId}), event))}));
+  return dropUnofferedEvents(entry, {...followed, animations});
 }
 
 // A list whose items are joined by another ("joined_by": a flowchart's boxes by its arrows) joins one added item that
@@ -1455,6 +1464,25 @@ function listItemsGoneAlong(schema, before, data) {
   });
 }
 
+// Give me, for each action whose box named an item that was removed and now names another one, the words that say so
+// ('"Raised by" is now Milo in animation 2': a deleted host's picture stands over the other one's hand).
+function listTakenOver(entry, old, scene) {
+  const readIds = (data, idPath) => listChoicesFrom(entry.dataSchema, data, idPath).map(({id}) => id);
+  return old.animations.flatMap((animation, at) => {
+    const eventList = scene.animations[at]?.events || [];
+    if ((animation.events || []).length !== eventList.length) {
+      return [];
+    }
+    return eventList.flatMap((event, place) => listEventFields(entry, event.action).flatMap(({key, schema}) => {
+      const oldValue = animation.events[place][key];
+      const isLeft = [...readChoicePaths(schema), schema.held_by].filter(Boolean)
+        .some((idPath) => readIds(old.data, idPath).includes(String(oldValue)) && !readIds(scene.data, idPath).includes(String(oldValue)) && readIds(scene.data, idPath).length < readIds(old.data, idPath).length);
+      return isLeft && animation.events[place].action === event.action && event[key] !== undefined && event[key] !== oldValue
+        ? [`"${schema.title}" is now ${sayChoice(schema, event[key])} in animation ${at + 1}`] : [];
+    }));
+  });
+}
+
 // Give me the words for the actions a change of the content took along ('Also gone: "Swap two cells" in animation 2'), then for the animations left
 // with none, or "" when it took none. Before them it says when a new photo took the example's places along. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
 // buttons take one action each and say so themselves.
@@ -1462,6 +1490,7 @@ export function sayLostActions(before, after, templateList = []) {
   const oldScenes = new Map(before.scenes.map((scene) => [scene.id, scene]));
   const lostList = [];
   const goneList = [];
+  const takenList = [];
   let placeWords = "";
   for (const scene of after.scenes) {
     const old = oldScenes.get(scene.id);
@@ -1477,6 +1506,7 @@ export function sayLostActions(before, after, templateList = []) {
       continue;
     }
     const actions = entry?.actions || {};
+    takenList.push(...(entry ? listTakenOver(entry, old, scene) : []));
     scene.animations.forEach((animation, at) => {
       listLostActions(old.animations[at].events || [], animation.events || [])
         .forEach((name) => lostList.push(`"${sayAction(entry?.name, name, actions[name])}" in animation ${at + 1}`));
@@ -1485,7 +1515,7 @@ export function sayLostActions(before, after, templateList = []) {
   const nameFirst = (wordList, more) => joinWords(wordList.length > MOST_NAMED_ACTIONS + 1
     ? [...wordList.slice(0, MOST_NAMED_ACTIONS), `${wordList.length - MOST_NAMED_ACTIONS} more${more}`] : wordList);
   return [placeWords, goneList.length > 0 ? `Gone with it: ${nameFirst(goneList, "")}` : "", lostList.length > 0 ? `Also gone: ${nameFirst(lostList, " actions")}` : "",
-          sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
+          joinWords(takenList), sayEmptiedAnimations(before, after)].filter(Boolean).join(". ");
 }
 
 // A kind of content the person has written nothing of yet starts from the contract's example of it (`example.by_kind`),

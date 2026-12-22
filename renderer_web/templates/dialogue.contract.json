@@ -8,6 +8,7 @@
     "required": ["characters", "lines"],
     "properties": {
       "characters": {"title": "People in the talk", "type": "array", "minItems": 1, "maxItems": 2, "shown_text": "name",
+                     "order_unseen": "Pull a person to the other side to change where they stand",
                      "look_of_place": {"shirt": ["primary", "secondary"], "hair": ["short", "long"], "skin": ["light", "brown"]},
                      "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                                "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the person", "type": "string", "maxLength": 14},
@@ -24,7 +25,7 @@
       "camera_zoom": {"title": "Camera zoom on the speaker", "type": "number", "minimum": 0, "maximum": 2.5,
                       "hint": "How far the camera zooms in on whoever speaks; 1 or less keeps the picture still",
                       "description": "the camera moves to whoever speaks and zooms in on them, and zooms out at the end to hold both people a moment; 1.8 when left out"},
-      "lines": {"title": "Lines they say", "comes_with": "say", "said_by": "say", "type": "array", "maxItems": 6, "shown_text": "text",
+      "lines": {"title": "Lines they say", "comes_with": "say", "said_by": "say", "picked_choice": "by", "type": "array", "maxItems": 6, "shown_text": "text",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "by", "text"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"},
                                          "by": {"title": "Who says it", "type": "string", "choose_from": "characters[].id"},

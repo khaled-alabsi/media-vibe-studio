@@ -14,6 +14,7 @@ const ICON_PATHS = {
   right: "M9 5l7 7-7 7",
   up: "M12 19V5 M6 11l6-6 6 6",
   down: "M12 5v14 M6 13l6 6 6-6",
+  choose: "M6 9l6 6 6-6",
   trash: "M5 7h14 M10 4h4 M7 7l1 13h8l1-13 M10 11v6 M14 11v6",
   arrow: "M4 12h15 M13 6l6 6-6 6",
   line: "M5 19L19 5",

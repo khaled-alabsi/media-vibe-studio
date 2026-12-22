@@ -4,7 +4,8 @@
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {finishNewItem} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
-import {collectIdFields, makeFreeId} from "./project_model.js";
+import {sayChoice} from "./menu_words.js";
+import {collectIdFields, listChoicesFrom, makeFreeId} from "./project_model.js";
 import {isNamedLink, makeLink} from "./links.js";
 
 function splitPath(path) {
@@ -320,16 +321,49 @@ export function removeFieldItem(data, path, schema) {
 
 // Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest, isPair},
 // `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
+// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `orderUnseen`: why a move would change nothing seen (`order_unseen`).
 export function findListLimits(schema, data, path) {
   const partList = splitPath(path);
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, fewest: 0, isPair: false};
+    return {isFirst: false, isLast: false, isFull: false, fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
   }
-  const {maxItems, minItems = 0} = readFieldSchema(schema, partList.join("."));
-  return {isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: place === 0, isLast: place === list.length - 1, isFull: maxItems !== undefined && list.length >= maxItems,
+  const {maxItems, minItems = 0, runs_across: isAcross = false, order_unseen: orderUnseen = ""} = readFieldSchema(schema, partList.join("."));
+  return {isAcross, orderUnseen, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: place === 0, isLast: place === list.length - 1, isFull: maxItems !== undefined && list.length >= maxItems,
           fewest: list.length <= minItems ? minItems : 0};
+}
+
+// Is the box at the path one whose value is chosen from a list and never typed (a host of the cast)?
+export function isChoiceField(schema, path) {
+  return Array.isArray(readFieldSchema(schema, path).enum);
+}
+
+// Give me the list the picked item at `path` is changed by, as {path, title, value, optionList: [{value, label}]}: the item itself when it is one of
+// fixed names (a host; a name another item holds is left out where no two may be the same), or the box its list names (`picked_choice: "by"`: who says
+// a bubble). null for an item with no such box.
+export function findItemChoice(schema, data, path) {
+  const partList = splitPath(path);
+  const place = partList.pop();
+  const listPath = partList.join(".");
+  const itemList = readFieldValue(data, listPath);
+  if (typeof place !== "number" || !Array.isArray(itemList)) {
+    return null;
+  }
+  const listField = readFieldSchema(schema, listPath);
+  const itemSchema = readFieldSchema(schema, path);
+  if (Array.isArray(itemSchema.enum)) {
+    const isTaken = (name) => listField.uniqueItems === true && itemList.some((other, at) => at !== place && other === name);
+    return {path, title: itemSchema.title || "Change to", value: itemList[place],
+            optionList: itemSchema.enum.filter((name) => !isTaken(name)).map((name) => ({value: name, label: sayChoice(itemSchema, name)}))};
+  }
+  const box = itemSchema.properties?.[listField.picked_choice];
+  if (!box) {
+    return null;
+  }
+  const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
+    : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
+  return {path: `${path}.${listField.picked_choice}`, title: box.title, value: itemList[place]?.[listField.picked_choice], optionList};
 }
 
 // Give me the mark the picked item at `path` ("choices.1") can be given, where a number names one item of its list
@@ -426,6 +460,9 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
+  if (Array.isArray(boxSchema.enum) && value !== undefined) {
+    return sayChoice(boxSchema, value);
+  }
   if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
     return sayPictureName(value) || value;
   }

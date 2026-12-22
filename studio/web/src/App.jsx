@@ -43,7 +43,7 @@ import {StartScreen} from "./StartScreen.jsx";
 import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
-import {listThingActions, toggleThingAction} from "./thing_actions.js";
+import {listOtherAnimations, listThingActions, moveThingAction, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -740,6 +740,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     return isTypedCurrent ? typedNumber.text : String(fieldWords);
   };
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
+    && !fieldPicking.isChoiceField(sceneEntry.dataSchema, fieldItem.textField)      // one of a list: the bar offers the list
     ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
        title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
@@ -787,6 +788,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const shownPlace = Math.min(animationIndex, scene.animations.length - 1);
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field) : {};
+  const itemChoice = fieldItem && sceneEntry ? fieldPicking.findItemChoice(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
+  const otherAnimations = fieldItem && sceneEntry && sceneEntry.name !== "chalkboard" ? listOtherAnimations(sceneEntry, scene, shownPlace, fieldItem.field) : null;
   const fieldPick = fieldItem
     ? {name: fieldName,
        field: fieldItem.field,
@@ -801,7 +804,19 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            markUndo(`${fieldName}: "${label}" ${isOn ? "taken out of" : "added to"} animation ${shownPlace + 1}`);
            changeScene(toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action));
          },
+         otherList: (otherAnimations?.placeList || []).map((place) => ({place, words: scene.animations[place].words.trim()})),
+         onMoveTo: (place) => {
+           markUndo(`Moved ${fieldName} to animation ${place + 1}`);
+           changeScene(moveThingAction(sceneEntry, scene, fieldItem.field, otherAnimations.action, shownPlace, place));
+           setAnimationIndex(place);
+         },
        },
+       choice: itemChoice && {...itemChoice, onChoose: (value, label) => {
+         if (value !== itemChoice.value) {
+           markUndo(`${itemChoice.title}: ${label}`);
+           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, itemChoice.path, value)));
+         }
+       }},
        // Delete at the fewest the list takes says why nothing went
        onKeptRemove: listLimits.fewest ? () => setNotice({label: `This list keeps at least ${listLimits.fewest}`, isUndone: true}) : null,
        mark: itemMark && {title: itemMark.title.toLowerCase(), isMarked: itemMark.isMarked, onMark: () => {

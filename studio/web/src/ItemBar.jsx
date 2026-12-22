@@ -29,7 +29,7 @@ function findAddButton(list) {
 // What the picked thing does in the animation on the screen: a menu of the tool's actions, each with a tick while it names the thing.
 function HereMenu({name, here}) {
   return (
-    <Menu position="bottom" withinPortal closeOnItemClick={false} transitionProps={{duration: MOTION_MS}}>
+    <Menu position="bottom" withinPortal closeOnItemClick={false} transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
       <Menu.Target>
         <Button size="compact-md" variant={here.actionList.some((each) => each.isOn) ? "light" : "default"} leftSection={<Icon name="animation" />}
                 title={`What ${name} does in animation ${here.number}`}>In animation {here.number}</Button>
@@ -39,6 +39,31 @@ function HereMenu({name, here}) {
         {here.actionList.map(({action, label, isOn}) => (
           <Menu.Item key={action} aria-label={isOn ? `${label} (on)` : label} leftSection={isOn ? <Icon name="check" /> : <span className="menu-no-tick" />}
                      onClick={() => here.onToggle(action)}>{label}</Menu.Item>
+        ))}
+        {here.otherList.length > 0 && <Menu.Divider />}
+        {here.otherList.length > 0 && <Menu.Label>Move it to</Menu.Label>}
+        {here.otherList.map(({place, words}) => (
+          <Menu.Item key={place} aria-label={`Move to animation ${place + 1}`} closeMenuOnClick leftSection={<span className="menu-no-tick" />}
+                     onClick={() => here.onMoveTo(place)}>Animation {place + 1}{words && <span className="item-menu-words">{words}</span>}</Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
+// The picked thing changed to another of a list: who stands there, who says the bubble.
+function ChoiceMenu({choice}) {
+  const chosen = choice.optionList.find((option) => option.value === choice.value);
+  return (
+    <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
+      <Menu.Target>
+        <Button size="compact-md" variant="default" aria-label={`${choice.title}: ${chosen?.label ?? choice.value}`} title={choice.title}
+                rightSection={<Icon name="choose" />}>{chosen?.label ?? String(choice.value)}</Button>
+      </Menu.Target>
+      <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
+        <Menu.Label>{choice.title}</Menu.Label>
+        {choice.optionList.map(({value, label}) => (
+          <Menu.Item key={value} leftSection={value === choice.value ? <Icon name="check" /> : <span className="menu-no-tick" />} onClick={() => choice.onChoose(value, label)}>{label}</Menu.Item>
         ))}
       </Menu.Dropdown>
     </Menu>
@@ -53,12 +78,15 @@ function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
 
 const STAGE_EDGE_PX = 16;     // the bar keeps 8 px from each side of the stage; the name gives way first
 const FULL_BAR_PX = 800;    // the bar with every button in words, measured at 1440 px with a name of 160 px
+const CHOICE_PX = 130;      // what a list to choose from takes besides
 
 // On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen.
 export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight, roomBelow = 0, drawnList = [], roomWidth = Infinity, isUnder = false}) {
-  const isNarrow = !isUnder && !fieldPick.isPair && roomWidth < FULL_BAR_PX;
+  const isNarrow = !isUnder && !fieldPick.isPair && roomWidth < FULL_BAR_PX + (fieldPick.choice ? CHOICE_PX : 0);
+  const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : ["Move earlier", "Move later"];
   const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList});
   const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);
+  const canMove = place && !fieldPick.isPair && !fieldPick.orderUnseen;      // where the order is not seen, a move would change nothing on the picture
   const move = (direction) => {
     const button = findButton(fieldPick.field, direction < 0 ? " up" : " down");
     if (button) {
@@ -87,8 +115,9 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
       {!isUnder && <span className="picture-item-name">{fieldPick.name}</span>}
       {fieldPick.here && fieldPick.here.actionList.length > 0 && <HereMenu name={fieldPick.name} here={fieldPick.here} />}
       {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
-      {place && !fieldPick.isPair && <MoveButton icon="up" words="Move earlier" isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
-      {place && !fieldPick.isPair && <MoveButton icon="down" words="Move later" isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
+      {fieldPick.choice && <ChoiceMenu choice={fieldPick.choice} />}
+      {canMove && <MoveButton icon={fieldPick.isAcross ? "left" : "up"} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
+      {canMove && <MoveButton icon={fieldPick.isAcross ? "right" : "down"} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
       {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? "The list is full" : undefined} onClick={add}>{fieldPick.isFull ? "Add (list full)" : "Add"}</Button>}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} onClick={fieldPick.mark.onMark}>

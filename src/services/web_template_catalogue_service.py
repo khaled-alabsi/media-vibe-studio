@@ -145,7 +145,7 @@ def _is_word_of_the_studios_form(
     whose places an item's own list follows (`follows_places`), the list that must hold a fixed choice for the box to offer it
     (`held_by`), why the order of a list's items is not seen on the picture (`order_unseen`), the box
     beside a number that takes words typed in the number's place (`words_into`), the actions that bring a new item of a list in, in an
-    animation of its own (`comes_with`; empty when none does), the action that gives a list's item its value, copied from the one beside a new item (`valued_by`), the action that says a list's items in the list's order (`said_by`), the looks an item takes from its place in the list and keeps when it moves (`look_of_place`), whether a new item starts as a copy of the one beside it (`starts_like_last`), the boxes a new item takes over from the one beside it (`copies_beside`), the number a list's
+    animation of its own (`comes_with`; empty when none does), the action that gives a list's item its value, copied from the one beside a new item (`valued_by`), the action that says a list's items in the list's order (`said_by`), the box of an item the bar over the picture offers (`picked_choice`), whether a list's items stand side by side (`runs_across`), the looks an item takes from its place in the list and keeps when it moves (`look_of_place`), whether a new item starts as a copy of the one beside it (`starts_like_last`), the boxes a new item takes over from the one beside it (`copies_beside`), the number a list's
     items must fit in, raised when they do not (`makes_room`), the end of an item that a new one behind it takes half of (`splits_beside`), the boxes a list stands in place of (`takes_over`), the kind of the
     owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures; `takes_pictures` beside it: both), the choice the chosen file sets (`sets_kind`), whether only a
     scene that has the box already shows it, since its part moved to another tool (`kept_for_old`), whether a name finds its place on earth (`finds_place`), whether an empty box is shown at once and not behind "More settings" (`stands_open`), the photo a picture was made from, which goes when that photo changes (`made_from`), or the look's named
@@ -155,13 +155,13 @@ def _is_word_of_the_studios_form(
     `_is_enum_titles_of_a_field`."""
 
     if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of", "follows_places", "sets_number", "joined_by", "held_by", "order_unseen", "words_into",
-               "comes_with", "makes_room", "made_from", "valued_by", "said_by"):
+               "comes_with", "makes_room", "made_from", "valued_by", "said_by", "picked_choice"):
         return isinstance(child, str)
     if key == "look_of_place":              # what an item left empty takes from its place in the list, box by box: the first item, the second
         return isinstance(child, dict) and bool(child) and all(isinstance(value_list, list) for value_list in child.values())
     if key in ("takes_over", "copies_beside"):
         return isinstance(child, list) and bool(child) and all(isinstance(name, str) for name in child)
-    if key in ("starts_like_last", "takes_pictures", "has_no_direction", "kept_for_old", "finds_place", "stands_open"):
+    if key in ("starts_like_last", "takes_pictures", "has_no_direction", "kept_for_old", "finds_place", "stands_open", "runs_across"):
         return child is True
     if key == "media":
         return child == "recording"
