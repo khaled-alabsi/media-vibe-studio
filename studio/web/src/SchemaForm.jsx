@@ -5,7 +5,7 @@ import {createContext, useContext, useEffect, useId, useRef, useState} from "rea
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
 import {MadePictureContext, PictureField} from "./PictureField.jsx";
-import {sayPictureName} from "./picture_choice.js";
+import {followFileKind, sayPictureName} from "./picture_choice.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
@@ -657,7 +657,10 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
       markUndo("Item removed");
     }
     const buildShown = (child, shownRecord) => (isRecord(child.start_between) ? findStartBetween(child.start_between, shownRecord, contentContext.data) : undefined) ?? buildEmptyValue(child);
-    onChange(followShownBoxes(schema, fitted.record, key, buildShown));     // a box that exists only while shown (a walk's place) starts or goes with the choice
+    // a box that exists only while shown (a walk's place) starts or goes with the choice, also with one the chosen file sets (a clip becomes a photo)
+    const withKind = followFileKind(schema, followShownBoxes(schema, fitted.record, key, buildShown), key);
+    const kindKey = schema.properties?.[key]?.sets_kind?.field;
+    onChange(kindKey ? followShownBoxes(schema, withKind, kindKey, buildShown) : withKind);
   };
   const chooseKey = (key) => {
     const updated = {...record};

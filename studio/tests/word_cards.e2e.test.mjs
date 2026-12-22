@@ -185,6 +185,15 @@ test("a quote's face is uploaded from the box that asks for it defect", async ()
   await page.getByRole("button", {name: /^Upload a picture for/}).click();
   await (await chosen).setFiles(picture);
   await page.frameLocator("iframe[title='Scene page']").locator("img.quote-face[src*='face']").waitFor({state: "attached", timeout: SEEN_LIMIT_MS});
+  // the box shows the file small with its name, and the project's files as small pictures: a menu of names sprang back to the example defect
+  const box = page.locator(".picture-field").first();
+  await box.getByText("face.png", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+  assert.ok(await box.locator("img.picture-small").evaluate((image) => image.decode().then(() => image.naturalWidth > 0)), "the small picture is drawn");
+  await box.getByRole("button", {name: /^Choose a picture of this project for/}).click();
+  const card = page.getByRole("dialog", {name: "Choose a picture"}).getByRole("button", {name: "face.png"});
+  assert.equal(await card.getAttribute("aria-pressed"), "true", "the picture in the box is marked");
+  await card.click();
+  await card.waitFor({state: "hidden", timeout: SEEN_LIMIT_MS});
   await context.close();
 });
 

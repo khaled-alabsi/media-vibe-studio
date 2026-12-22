@@ -337,7 +337,7 @@ describe("the round 13 tool fixes", () => {
         await openDrawn(folder);
         const kinds = details.getByRole("combobox", {name: "Picture of the thing kind", exact: true});
         assert.equal(await kinds.count(), 4, "each of the four things chooses where its picture comes from");
-        assert.deepEqual(await optionTexts(kinds.first()), ["A picture from the library", "A photo of a real thing"]);
+        assert.deepEqual(await optionTexts(kinds.first()), ["A picture from the library", "A photo of a real thing", "A picture you made"]);
         const words = details.getByRole("textbox", {name: "Picture of the thing", exact: true});
         assert.equal(await words.first().inputValue(), "umbrella", "the box holds the words, not \"object:umbrella\"");
         const saved = await changeAndSave((scene) => scene.data.items[0].src === "object:tractor", () => words.first().fill("tractor"));

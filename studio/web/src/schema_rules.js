@@ -62,14 +62,15 @@ export function isShownForRecord(fieldSchema, parentSchema, record) {
 // or a drive has) after the box `changedKey` changed: a box that is now shown and has no value starts as an empty value of its schema (`buildEmpty`), a
 // box that is now hidden loses its value. A box with no such key, a box whose `shown_for` does not name `changedKey` and a record with none are as they were.
 // `buildEmpty(child, record)` gets the record too, so a start can depend on the record's other boxes (a place a step from the person).
+// `only_while_shown: "optional"` is for a box that may be left out: it goes when it is hidden, and nothing is written for it when it is shown.
 export function followShownBoxes(schema, record, changedKey, buildEmpty) {
   let followed = record;
   for (const [key, child] of Object.entries(schema.properties || {})) {
-    if (child.only_while_shown !== true || !isRecord(child.shown_for) || !Object.hasOwn(child.shown_for, changedKey)) {
+    if (!child.only_while_shown ||!isRecord(child.shown_for) || !Object.hasOwn(child.shown_for, changedKey)) {
       continue;
     }
     const isShown = isShownForRecord(child, schema, record);
-    if (isShown && record[key] === undefined) {
+    if (isShown && record[key] === undefined && child.only_while_shown === true) {
       followed = {...followed, [key]: buildEmpty(child, record)};
     } else if (!isShown && record[key] !== undefined) {
       followed = Object.fromEntries(Object.entries(followed).filter(([name]) => name !== key));

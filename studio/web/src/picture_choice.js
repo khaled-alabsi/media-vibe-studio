@@ -80,6 +80,17 @@ export function changePictureKind(schema, value, nextKind) {
   return `${nextKind}${value.slice(kind.length)}`;
 }
 
+// Give me a record after its box `key` changed, with the choice the box's `sets_kind` names set by the file chosen: {field: "kind", recording: "clip",
+// picture: "photo"} makes an item a clip with an .mp4 and a photo with a .jpg. A box with no such key, or no file in it, changes nothing.
+export function followFileKind(schema, record, key) {
+  const rule = schema?.properties?.[key]?.sets_kind;
+  if (!rule || typeof record[key] !== "string" || !/^(resource|sample):./.test(record[key])) {
+    return record;
+  }
+  const kind = isRecordingFile(record[key]) ? rule.recording : rule.picture;
+  return record[rule.field] === kind ? record : {...record, [rule.field]: kind};
+}
+
 // Give me the project after files were kept in it ({file, prompt, credit}): each stands once in the project's list and in the scene's, also when the
 // same file was added before.
 export function joinKeptFiles(project, sceneId, keptList) {

@@ -4,6 +4,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import * as choice from "../web/src/picture_choice.js";
+import * as rules from "../web/src/schema_rules.js";
 
 const PHOTO_BOX = {type: "string", prefix_choices: [{value: "resource:", title: "A picture you gave"}]};
 const MIXED_BOX = {type: "string", prefix_choices: [{value: "object:", title: "A picture from the library"}, {value: "photo:", title: "A photo of a real thing"},
@@ -64,6 +65,21 @@ test("the same file added twice stands in the project and in the scene once defe
   assert.deepEqual(more.pictures.at(-1), {file: "picture-2.jpg", prompt: "Oslo.jpg", credit: "me"});
   assert.deepEqual(more.scenes[1].pictures, ["picture-2.jpg"]);
   assert.equal(more.scenes[0], project.scenes[0], "the other scene is left alone");
+});
+
+test("a photo put where a clip was makes the item a photo, and what only a clip has goes defect", () => {
+  // Defect: footage_mix kept "clip" with a photo in the box, and a photo with the clip's start second, and refused the scene.
+  // Fix: the chosen file sets the kind, and a box of the other kind goes with it.
+  const contract = JSON.parse(readFileSync(new URL("footage_mix.contract.json", TEMPLATES_DIR), "utf8"));
+  const schema = contract.data_schema.properties.footage.items;
+  const clip = {id: "first", kind: "clip", src: "resource:picture-1.jpg", clip_start: 2, speed: 2};
+  const photo = rules.followShownBoxes(schema, choice.followFileKind(schema, clip, "src"), "kind", () => "never asked");
+  assert.deepEqual(photo, {id: "first", kind: "photo", src: "resource:picture-1.jpg"});
+  const back = {...photo, src: "sample:footage-clip.mp4", move: "across"};
+  assert.deepEqual(rules.followShownBoxes(schema, choice.followFileKind(schema, back, "src"), "kind", () => "never asked"),
+                   {id: "first", kind: "clip", src: "sample:footage-clip.mp4"});
+  assert.equal(choice.followFileKind(schema, {...photo, src: ""}, "src").kind, "photo", "an empty box says nothing about the kind");
+  assert.equal(choice.followFileKind(schema, clip, "id"), clip);
 });
 
 test("no tool asks a person to type resource: and a file's name defect", () => {

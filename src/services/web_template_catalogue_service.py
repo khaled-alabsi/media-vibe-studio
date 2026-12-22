@@ -147,7 +147,7 @@ def _is_word_of_the_studios_form(
     beside a number that takes words typed in the number's place (`words_into`), the actions that bring a new item of a list in, in an
     animation of its own (`comes_with`; empty when none does), whether a new item starts as a copy of the one beside it (`starts_like_last`), the number a list's
     items must fit in, raised when they do not (`makes_room`), the boxes a list stands in place of (`takes_over`), the kind of the
-    owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures; `takes_pictures` beside it: both) or the look's named
+    owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures; `takes_pictures` beside it: both), the choice the chosen file sets (`sets_kind`) or the look's named
     colours a colour box offers, by the words each is shown with (`colour`)? A field that is named like one
     has a schema (a dict) for its value, so it is told apart by the value's kind. The words each choice is shown by
     (`enum_titles`) and the sentence each choice shows when chosen (`enum_hints`) are told apart by the schema they sit in, in
@@ -165,7 +165,9 @@ def _is_word_of_the_studios_form(
     if key == "choose_from":
         return isinstance(child, str) or (isinstance(child, list) and bool(child) and all(isinstance(path, str) for path in child))
     if key == "only_while_shown":
-        return child is True
+        return child is True or child == "optional"
+    if key == "sets_kind":                  # the choice a chosen file sets: a clip with an .mp4, a photo with a .jpg
+        return isinstance(child, dict) and set(child) == {"field", "recording", "picture"} and all(isinstance(name, str) for name in child.values())
     if key == "colour":                     # a colour box: the look's named colours by the words the box shows them with
         return (isinstance(child, dict) and bool(child) and all(isinstance(title, str) for title in child.values())
                 and not {"type", "title", "enum", "description", "pattern"} & set(child))     # a property named `colour` holds a schema, a colour box's names do not

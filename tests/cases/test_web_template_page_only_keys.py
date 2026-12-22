@@ -16,7 +16,8 @@ ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "m
                            "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds")   # read by the studio's page only
 FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range", "tall_frame_maximum",
-                          "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of", "joined_by", "order_unseen", "words_into")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of", "joined_by", "order_unseen", "words_into",
+                          "comes_with", "makes_room", "starts_like_last", "takes_over", "takes_pictures", "sets_kind")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -1186,10 +1187,14 @@ def test_enum_hints_and_only_while_shown_name_choices_and_boxes_the_field_has():
     harness.check("each enum_hints names only choices the field offers, each in one line of 1 to 80 characters", not wrong_list, str(wrong_list))
     kept_list = _find_fields_with(key="only_while_shown")
     harness.check("the 3D move's place is held only while the move walks, runs or drives, and the unit chart's room only while its icon is a square",
-                  [(template, name, field["shown_for"]) for template, _, name, field in kept_list]
+                  [(template, name, field["shown_for"]) for template, _, name, field in kept_list if field["only_while_shown"] is True]
                   == [("scene_3d", "to", {"do": ["walk", "run", "drive"]}), ("unit_chart", "items", {"icon": ["square"]})],
                   str([(template, name) for template, _, name, _ in kept_list]))
-    harness.check("each only_while_shown is true and sits on a box that has a shown_for", all(field["only_while_shown"] is True and "shown_for" in field for _, _, _, field in kept_list),
+    harness.check("a clip's boxes go when a photo takes its place, and a photo's when a clip does",
+                  {name: field["shown_for"]["kind"] for template, _, name, field in kept_list if template == "footage_mix"}
+                  == {**dict.fromkeys(("clip_start", "clip_end", "speed", "crop"), ["clip"]), **dict.fromkeys(("move", "x", "y", "boxes"), ["photo"])}, str(kept_list))
+    harness.check("each only_while_shown is true or optional and sits on a box that has a shown_for",
+                  all(field["only_while_shown"] in (True, "optional") and "shown_for" in field for _, _, _, field in kept_list),
                   str(kept_list))
 
 
