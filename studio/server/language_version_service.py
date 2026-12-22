@@ -14,6 +14,22 @@ def _find_spoken_animation_list(scene: dict) -> list[dict]:
     return [animation for animation in scene["animations"] if animation.get("words")]
 
 
+def _shift_from_animation(node: object,
+                          dropped_number_list: list[int]) -> None:
+    """Change in place every `from_animation` of `node` (the sentence a photo starts at, counted from 1) to count the sentences
+    left out before it, so a photo still starts at the same sentence."""
+
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "from_animation" and isinstance(value, int):
+                node[key] = value - len([number for number in dropped_number_list if number < value])
+            else:
+                _shift_from_animation(node=value, dropped_number_list=dropped_number_list)
+    elif isinstance(node, list):
+        for item in node:
+            _shift_from_animation(node=item, dropped_number_list=dropped_number_list)
+
+
 def _remove_dropped_animations(scene: dict,
                                dropped_index_list: list[int]) -> None:
     """Remove from `scene`, in place, the spoken animations at the given places among its spoken animations, their events
@@ -21,6 +37,9 @@ def _remove_dropped_animations(scene: dict,
 
     spoken_animation_list = _find_spoken_animation_list(scene=scene)
     dropped_list = [spoken_animation_list[index] for index in dropped_index_list]
+    dropped_number_list = [number for number, animation in enumerate(scene["animations"], start=1)
+                           if any(animation is dropped for dropped in dropped_list)]
+    _shift_from_animation(node=scene.get("data", {}), dropped_number_list=dropped_number_list)
     scene["animations"] = [animation for animation in scene["animations"]
                            if not any(animation is dropped for dropped in dropped_list)]
 

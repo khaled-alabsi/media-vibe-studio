@@ -88,6 +88,23 @@ def test_the_voice_speed_is_set_when_given_and_left_as_it_was_when_not():
     assert _build()["voiceSpeed"] == 1.0
 
 
+def test_a_photo_that_starts_at_a_sentence_still_starts_at_the_same_sentence_after_earlier_ones_are_left_out_defect():
+    # Defect: a sentence left out moved every later sentence one place up, but a photo's `from_animation` (the sentence it
+    # starts at) kept its old number, so the photo came one sentence late. Fix: each `from_animation` is counted again
+    # without the sentences left out before it.
+    content = {"name": "n", "language": "en", "voice": "v", "scenes": [
+        {"id": "s03", "data": {"photos": [{"src": "a", "from_animation": 1}, {"src": "b", "from_animation": 4}]},
+         "animations": [{"words": "one", "events": []}, {"words": "two", "events": []}, {"words": "three", "events": []},
+                        {"words": "four", "events": []}, {"words": "five", "events": []}]}]}
+
+    made = language_version_service.build_language_content(
+        content=content, language="ar", voice="v", name="n", text_dict={}, drop_dict={"s03": [1]},
+        line_dict={"s03": ["أ", "ب", "ج", "د"]})
+
+    assert [photo["from_animation"] for photo in made["scenes"][0]["data"]["photos"]] == [1, 3]
+    assert [photo["from_animation"] for photo in content["scenes"][0]["data"]["photos"]] == [1, 4]
+
+
 def test_a_spoken_animation_left_out_takes_its_events_with_it():
     made = _build(drop_dict={"s01-hook": [0]}, line_dict={"s01-hook": ["ثم البحيرة."], "s08-closing": ["منذ تلك الليلة."]})
 
