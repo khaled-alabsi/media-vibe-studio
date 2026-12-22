@@ -639,7 +639,8 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
   const boxTitle = boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
-  return itemName || boxName || sayTwoEnds(schema, scene.data, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
+  const writtenBy = ANIMATION_PATH.test(field) && item?.action ? actionDict[item.action]?.event_fields?.[String(textField).split(".").pop()]?.title : "";      // words the tool writes while their box is empty
+  return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
 }
 
 // Give me the name of an arrow or a line by the two things it joins ("Order → Pay"), or "" for a thing that joins none.

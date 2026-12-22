@@ -133,9 +133,10 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   // an arrow is a line with its word beside it: the box stands over that word, or at the line's middle when it has none yet
   const arrow = findArrowOf(pageDocument, fieldPick, box === (fieldPick?.textField ? findFormBox(panel, fieldPick) : null));
   let found = arrow ? findArrowWordPlace(arrow) : element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
-  if (found && !arrow && squash(element.textContent) !== wanted) {      // the element's own words, not the box round its parts
+  const ownWordsNode = found && !arrow && squash(element.textContent) !== wanted ? [...element.childNodes].find((node) => node.nodeType === 3) : undefined;
+  if (ownWordsNode) {      // the element's own words, not the box round its parts
     const range = pageDocument.createRange();
-    range.selectNodeContents([...element.childNodes].find((node) => node.nodeType === 3));
+    range.selectNodeContents(ownWordsNode);
     found = range.getBoundingClientRect();
   }
   const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, isNumber: box.type === "number", scale});

@@ -77,7 +77,7 @@
   },
   "ids": {"frame": "frames[].id", "slot": "frames[].slots[].id", "object": "objects[].id"},
   "actions": {
-    "show": {"targets": "frame and object ids, or none for all", "does": "the named parts appear in order"},
+    "show": {"targets": "frame and object ids, or none for all", "target_ids": ["frame", "object"], "does": "the named parts appear in order"},
     "push": {"targets": "one frame id", "does": "the next frame in the listed order is pushed onto the top of the stack", "target_ids": "frame", "max_targets": 1},
     "pop": {"targets": "none", "does": "the top frame leaves, its arrows with it"},
     "point": {"targets": "[slot id, object id or null]", "does": "the slot's arrow moves to another object, or is cut (null)",

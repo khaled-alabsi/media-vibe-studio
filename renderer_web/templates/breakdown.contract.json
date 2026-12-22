@@ -52,7 +52,7 @@
     "show": {"targets": "the whole's id and the parts' ids", "does": "the whole pops in; each part's line grows down from it, then its card pops in with its icon and points",
              "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.8}}},
-    "highlight": {"targets": "part ids", "does": "rings the named parts; the ones ringed before go back",
+    "highlight": {"targets": "part ids", "target_ids": "part", "does": "rings the named parts; the ones ringed before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
   },
   "example": {
