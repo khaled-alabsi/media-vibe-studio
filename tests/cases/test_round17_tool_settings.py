@@ -193,6 +193,13 @@ def _unit_chart(**extra) -> dict:
     return data
 
 
+def _few_dots(**extra) -> dict:
+    data = {"total": 3, "icon": "dot", "groups": [{"id": "in", "count": 1}]}
+    data.update(extra)
+
+    return data
+
+
 UNIT_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "fill", "targets": ["in"]}, {"animation": 3, "action": "fill", "targets": ["out"]}]
 
 
@@ -341,6 +348,12 @@ CASE_LIST = [
           lambda value, base: value == 0 and base == 1, extra={"show_legend": False}),
     _case("C9", "icon_size caps the size of an icon", "unit_chart", _unit_chart, UNIT_EVENTS, SHAPES,
           lambda value, base: _radii(value) == {10.0} and max(_radii(base)) > 10, extra={"icon_size": 20}),
+    # Defect: three dots were 70 px each, a speck in the middle of a wide frame. Fix: a few dots are drawn large.
+    _case("C9", "a few dots are large, 30 stand ten in a row defect", "unit_chart", _few_dots, UNIT_EVENTS[:2],
+          "() => { const circles = [...document.querySelectorAll('#stage svg circle')]; const top = circles[0].getAttribute('cy');"
+          " return [Number(circles[0].getAttribute('r')), circles.filter((circle) => circle.getAttribute('cy') === top).length]; }",
+          lambda value, base: base[0] >= 100 and base[1] == 3 and value[1] == 10,
+          extra={"total": 30}),
     _case("C9", "empty_style colours the icons no group has", "unit_chart", _unit_chart, UNIT_EVENTS[:2], SHAPES,
           lambda value, base: sum(1 for shape in value if shape["fill"] == RED_RGB) == 15 and sum(1 for shape in base if shape["fill"] == RED_RGB) == 0,
           extra={"empty_style": RED}, shared={"groups": [{"id": "in", "count": 5, "label": "In"}]}),
