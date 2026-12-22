@@ -350,7 +350,7 @@ Use for: items flowing through stations on a belt, piling up in front of the slo
 `web_data` shape:
 
 ```json
-{"required":["stations"],"properties":{"stations":{"type":"array","minItems":1,"maxItems":5,"items":{"required":["id","label","seconds"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":12},"seconds":{"type":"number","minimum":0.1,"maximum":5,"description":"how long an item stays at this station in the animation, never shown: it only sets which station is the slowest"},"time_label":{"type":"string","maxLength":16,"description":"the station's real time as the story tells it, shown under its name (`3 days`, `8 hours`); leave it out to show none"}}}},"item_every":{"type":"number","minimum":0.2,"maximum":5},"item_count":{"type":"integer","minimum":1,"maximum":30},"item_label":{"type":"string","maxLength":12},"done_label":{"type":"string","maxLength":12}}}
+{"required":["stations"],"properties":{"stations":{"type":"array","minItems":1,"maxItems":5,"items":{"required":["id","label","seconds"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":18},"seconds":{"type":"number","minimum":0.1,"maximum":5,"description":"how long an item stays at this station in the animation, never shown: it only sets which station is the slowest"},"time_label":{"type":"string","maxLength":16,"description":"the station's real time as the story tells it, shown under its name (`3 days`, `8 hours`); leave it out to show none"}}}},"item_every":{"type":"number","minimum":0.2,"maximum":5},"item_count":{"type":"integer","minimum":1,"maximum":30},"item_label":{"type":"string","maxLength":12},"done_label":{"type":"string","maxLength":12}}}
 ```
 
 Ids:
@@ -371,14 +371,14 @@ Use for: stages that repeat in a ring (the water cycle, a release cycle, plan-do
 `web_data` shape:
 
 ```json
-{"required":["stages"],"properties":{"stages":{"type":"array","minItems":3,"maxItems":8,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":14},"note":{"type":"string","maxLength":22}}}},"centre":{"type":"string","maxLength":26}}}
+{"required":["stages"],"properties":{"stages":{"type":"array","minItems":3,"maxItems":8,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":14},"note":{"type":"string","maxLength":22},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the stage's border, and of its glow when it is lit; leave it out for the plain border and the accent colour's glow"}}}},"centre":{"type":"string","maxLength":40}}}
 ```
 
 Ids:
 - stage: stages[].id
 
 Actions:
-- `show` (targets: stage ids, or none for every stage clockwise from the top): each named stage appears with the arrow leading into it Event settings, optional: `seconds` (how long it takes, 0.35 s without it), `step` (gap between the stages, 0.35 s without it).
+- `show` (targets: stage ids, or none for every stage clockwise from the top): each named stage appears with the arrow leading into it from a stage already shown; the arrow that closes the ring comes last Event settings, optional: `seconds` (how long it takes, 0.35 s without it), `step` (gap between the stages, 0.35 s without it).
 - `highlight` (targets: stage ids): lights the named stages; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
 - `start` (targets: [stage id]): the token appears on that stage and lights it Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
 - `advance` (targets: [count] (1 when none)): the token moves on that many stages clockwise and lights the one it stops on

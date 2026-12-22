@@ -23,7 +23,7 @@
     justify-content: center;
   }
   .stage-name { font-size: 30px; font-weight: 700; color: var(--text); }
-  .stage-note { font-size: 21px; color: var(--text-muted); margin-top: 4px; }
+  .stage-note { font-size: 28px; line-height: 1.15; color: var(--text-muted); margin-top: 4px; }
   .centre { position: absolute; width: 520px; text-align: center; font-size: 40px; font-weight: 700;
             color: var(--accent); }
   /* tall: words a phone reads, 44 px and more */
@@ -40,9 +40,10 @@
 <script>
   // Stages in a ring (the water cycle, a release cycle, plan-do-check-act), each joined to the next by an arrow, the
   // last back to the first, and a token that travels round the ring, lighting each stage it reaches.
-  // data: {stages: [{id, name, note?}], centre?: "the text in the middle"}
-  //       stages are listed clockwise from the top
-  // events: show       targets: stage ids shown in order with the arrow into each; none shows every stage
+  // data: {stages: [{id, name, note?, style?: "success"}], centre?: "the text in the middle"}
+  //       stages are listed clockwise from the top; `style` colours a stage's border and its glow
+  // events: show       targets: stage ids shown in order with the arrow into each; none shows every stage. An arrow comes
+  //                    once both its stages are on the picture, so the one that closes the ring is the last
   //         highlight  targets: stage ids lit; the ones lit before go back
   //         advance    targets: [count] the token moves on that many stages (1 when none), lighting where it stops
   //         spin       targets: [laps] the token goes round the whole ring that many times (1 when none)
@@ -60,8 +61,15 @@
   // tall: the ring stands in the free part beside the presenter; laid out for the whole frame, the kit shrank it above
   // her and its names stood 21 px high. A box is as wide as the number of stages lets boxes stand round it apart.
   const TALL_BOX_WIDTH_BY_COUNT = {3: 380, 4: 300, 5: 330, 6: 290, 7: 240, 8: 225};
-  const TALL_MIN_NAME_PX = 30;            // a long one-word name shrinks to fit its box, never under this
-  const TALL_MAX_ELONGATION = 2.0;        // a tall ring is at most this many times higher than it is wide: at 1.6 a ring
+  const TALL_MIN_NAME_PX = 30;            // a long word shrinks to fit its box, never under this
+  const WIDE_MIN_NAME_PX = 22;
+  const BOX_INSET = 38;                   // a wide box's padding and border, left and right together
+  const TALL_BOX_INSET = 26;
+  const TOKEN_RADIUS = 20;
+  const TOKEN_GAP = 16;                   // from a box's edge to the token's middle, so it leans on the box and is seen
+  const TOKEN_TURN = 0.22;                // how far round the ring, in stages, the token turns out to a box and back in
+  const TOKEN_SAMPLES = 100;              // places per stage at which the token's way round the boxes is worked out
+  const TALL_MAX_ELONGATION = 2.3;       // a tall ring is at most this many times higher than it is wide: at 1.6 a ring
                                           // of four stages filled 49% of the screen's height
   const CENTRE_TEXT_WIDTH = 520;          // the text in the middle of a wide ring
   const TALL_CENTRE_TEXT_HEIGHT = 120;    // tall: the text in the middle takes about two 52 px lines
@@ -103,6 +111,7 @@
     // 1. The stage boxes, centred on their ring point. A tall frame sets the box width first, and then sizes the ring
     //    from the width the boxes need and the height the tallest one has.
     const indexOf = new Map(data.stages.map((item, index) => [item.id, index]));
+    const colourOf = (index, fallback) => kit.resolveColour(data.stages[index].style, fallback);
     const boxes = data.stages.map((item, index) => {
       const box = document.createElement("div");
       box.className = "stage";
@@ -117,25 +126,30 @@
       if (item.note) {
         box.lastChild.textContent = item.note;
         kit.registerText(`note:${item.id}`, box.lastChild);
+        kit.markField(box.lastChild, `stages.${index}`, `stages.${index}.note`);
+      }
+      if (item.style) {
+        box.style.borderColor = colourOf(index, nodeStroke);
       }
       stage.appendChild(box);
-      if (isTall) {
-        // a name wider than its box shrinks until it fits on one line
-        const name = box.firstChild;
-        const room = TALL_BOX_WIDTH - 24;
-        const fontPx = parseFloat(getComputedStyle(name).fontSize);
-        if (name.scrollWidth > room) {
-          name.style.fontSize = `${Math.max(TALL_MIN_NAME_PX, Math.floor(fontPx * room / name.scrollWidth))}px`;
+      // a word wider than its box shrinks until it fits
+      const room = isTall ? TALL_BOX_WIDTH - TALL_BOX_INSET : WIDE_BOX_WIDTH - BOX_INSET;
+      for (const words of box.children) {
+        const fontPx = parseFloat(getComputedStyle(words).fontSize);
+        if (words.scrollWidth > room) {
+          words.style.fontSize = `${Math.max(isTall ? TALL_MIN_NAME_PX : WIDE_MIN_NAME_PX, Math.floor(fontPx * room / words.scrollWidth))}px`;
         }
       }
       return box;
     });
     const boxWidth = isTall ? TALL_BOX_WIDTH : WIDE_BOX_WIDTH;
+    // a tall ring leaves room for the token outside its boxes, when the scene has one
+    const tokenRoom = timeline.events.some((event) => ["start", "advance", "spin"].includes(event.action)) ? TOKEN_GAP + TOKEN_RADIUS : 0;
     if (isTall) {
       const regionHeight = free.bottom - free.top;
       const tallestBox = Math.max(...boxes.map((box) => box.offsetHeight));
-      radiusX = (free.right - free.left - boxWidth) / 2;
-      radiusY = Math.min((regionHeight - tallestBox) / 2, TALL_MAX_ELONGATION * radiusX);
+      radiusX = (free.right - free.left - boxWidth) / 2 - tokenRoom;
+      radiusY = Math.min((regionHeight - tallestBox) / 2 - tokenRoom, TALL_MAX_ELONGATION * radiusX);
       centreX = (free.left + free.right) / 2;
       centreY = free.top + regionHeight / 2;
     }
@@ -197,10 +211,10 @@
       centre.className = "centre";
       centre.textContent = data.centre;
       // wide: 520 px; tall: what the ring leaves between the boxes at its left and right
-      // tall: as wide as the boxes level with the middle leave, the whole ring's width when none is
+      // tall: as wide as the boxes level with the middle leave, or the arrows at the ring's two sides when none is
       const levelBoxList = boxes.map((box, index) => ({box, point: pointAt(index)}))
         .filter(({box, point}) => Math.abs(point[1] - centreY) < box.offsetHeight / 2 + TALL_CENTRE_TEXT_HEIGHT / 2);
-      const tallHalfWidth = Math.min(radiusX + boxWidth / 2 - CENTRE_TEXT_MARGIN,
+      const tallHalfWidth = Math.min(radiusX - CENTRE_TEXT_MARGIN,
                                      ...levelBoxList.map(({point}) => Math.abs(point[0] - centreX) - boxWidth / 2
                                                                       - CENTRE_TEXT_MARGIN));
       const centreWidth = isTall ? Math.max(CENTRE_TEXT_MIN_WIDTH, 2 * tallHalfWidth) : CENTRE_TEXT_WIDTH;
@@ -210,11 +224,49 @@
       centre.style.top = `${centreY - centre.offsetHeight / 2}px`;
       gsap.set(centre, {opacity: 0});
       kit.registerText("centre", centre);
+      kit.markField(centre, "centre", "centre");
     }
-    // the token runs under the stage boxes: on reaching a stage it goes into the box, and the box lights up, so it
-    // never covers a stage's name
+    // the token runs along the ring between the stages and round the outer edge of each stage's box: under the box it was
+    // seen only on its way, and over it, it would cover the name. How far out it stands at each place of the ring: the
+    // distance to the far side of the box in its way, turned out to and back in smoothly
+    const wayOut = Array.from({length: count * TOKEN_SAMPLES}, (_, sample) => {
+      const [x, y] = pointAt(sample / TOKEN_SAMPLES);
+      const length = Math.hypot(x - centreX, y - centreY);
+      const [towardX, towardY] = [(x - centreX) / length, (y - centreY) / length];
+      return boxes.reduce((most, box, index) => {
+        const [boxX, boxY] = pointAt(index);
+        const cross = (from, toward, middle, half) => {                    // where the line outward enters and leaves the box, on one axis
+          if (Math.abs(toward) < 1e-6) {
+            return Math.abs(from - middle) < half ? [-Infinity, Infinity] : [Infinity, -Infinity];
+          }
+          return [(middle - half - from) / toward, (middle + half - from) / toward].sort((a, b) => a - b);
+        };
+        const [enterX, leaveX] = cross(x, towardX, boxX, box.offsetWidth / 2 + TOKEN_GAP);
+        const [enterY, leaveY] = cross(y, towardY, boxY, box.offsetHeight / 2 + TOKEN_GAP);
+        const leave = Math.min(leaveX, leaveY);
+        return leave > Math.max(enterX, enterY, 0) ? Math.max(most, leave) : most;
+      }, 0);
+    });
+    const turnSamples = Math.round(TOKEN_TURN * TOKEN_SAMPLES);
+    const tokenWay = wayOut.map((_, sample) => {
+      let most = 0;
+      for (let step = -turnSamples; step <= turnSamples; step += 1) {
+        const near = wayOut[(sample + step + wayOut.length) % wayOut.length];
+        most = Math.max(most, near * (0.5 + 0.5 * Math.cos(Math.PI * step / turnSamples)));
+      }
+      return most;
+    });
+    const tokenPointAt = (u) => {
+      const place = (u % count) * TOKEN_SAMPLES;
+      const before = Math.floor(place) % tokenWay.length;
+      const after = (before + 1) % tokenWay.length;
+      const out = tokenWay[before] + (tokenWay[after] - tokenWay[before]) * (place - Math.floor(place));
+      const [x, y] = pointAt(u);
+      const length = Math.hypot(x - centreX, y - centreY);
+      return [x + out * (x - centreX) / length, y + out * (y - centreY) / length];
+    };
     const token = document.createElementNS(SVG_NS, "circle");
-    token.setAttribute("r", "16");
+    token.setAttribute("r", String(TOKEN_RADIUS));
     token.setAttribute("fill", accent);
     token.setAttribute("stroke", css.getPropertyValue("--background").trim());
     token.setAttribute("stroke-width", "4");
@@ -230,13 +282,15 @@
     // 3. The events; the token's journeys are kept as moves and drawn from the time in step 4.
     const moves = [];                                       // {from, to, start, end} in ring positions u
     let tokenAt = null;
-    let litBoxes = [];
+    let litStages = [];                                     // the places of the stages lit now
     const light = (indices, at, seconds = 0.3) => {
-      litBoxes.forEach((box) => masterTimeline.to(box, {borderColor: nodeStroke, boxShadow: "none", duration: seconds}, at));
-      litBoxes = indices.map((index) => boxes[index]);
-      litBoxes.forEach((box) => masterTimeline.to(box, {borderColor: accent, boxShadow: `0 0 26px ${accent}`,
-                                                        duration: seconds}, at));
+      litStages.forEach((index) => masterTimeline.to(boxes[index], {borderColor: colourOf(index, nodeStroke), boxShadow: "none", duration: seconds}, at));
+      litStages = indices;
+      litStages.forEach((index) => masterTimeline.to(boxes[index], {borderColor: colourOf(index, accent), boxShadow: `0 0 26px ${colourOf(index, accent)}`,
+                                                                    duration: seconds}, at));
     };
+    const shownStages = new Set();
+    const drawnArrows = new Set();
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       const targets = event.targets || [];
@@ -244,12 +298,21 @@
         const indices = targets.length > 0 ? targets.map(stageAt) : data.stages.map((_, index) => index);
         const stageSeconds = kit.readEventSeconds(event, 0.35);          // how long a stage and its arrow take to come in
         const stageGap = kit.readEventStep(event, 0.35);                 // the gap between one stage and the next
+        // the arrow from one stage to the next comes once both are on the picture: the first arrow of a ring came from a stage not shown yet
+        const drawArrow = (from, at) => {
+          if (drawnArrows.has(from) || !shownStages.has(from) || !shownStages.has((from + 1) % count)) {
+            return;
+          }
+          drawnArrows.add(from);
+          masterTimeline.set(arrows[from], {opacity: 1}, at);
+          masterTimeline.to(arrows[from], {strokeDashoffset: 0, duration: stageSeconds}, at);
+        };
         indices.forEach((index, order) => {
           const at = start + order * stageGap;
+          shownStages.add(index);
           masterTimeline.fromTo(boxes[index], {opacity: 0, scale: 0.8}, {opacity: 1, scale: 1, duration: stageSeconds}, at);
-          const into = arrows[(index - 1 + count) % count];
-          masterTimeline.set(into, {opacity: 1}, at);
-          masterTimeline.to(into, {strokeDashoffset: 0, duration: stageSeconds}, at);
+          drawArrow((index - 1 + count) % count, at);
+          drawArrow(index, at + stageGap);
         });
         if (centre) {
           masterTimeline.to(centre, {opacity: 1, duration: 0.4}, start + indices.length * stageGap);
@@ -292,7 +355,7 @@
           u = move.from + (move.to - move.from) * eased;
         }
       }
-      const [x, y] = pointAt(u % count);
+      const [x, y] = tokenPointAt(u);
       token.setAttribute("cx", x.toFixed(1));
       token.setAttribute("cy", y.toFixed(1));
     });

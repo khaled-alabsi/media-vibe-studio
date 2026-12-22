@@ -315,6 +315,13 @@ function findInsideList(schema, path) {
   return {words: rule.words, listPath: isOwn ? `${path}.${rule.list}` : rule.list, by: rule.by};
 }
 
+// The small line the thing at the path can have and does not yet (its list's `adds_line: {"words": "Add a note", "box": "note"}`), or null.
+function findMissingLine(schema, data, path) {
+  const listPath = String(path).slice(0, Math.max(0, String(path).lastIndexOf(".")));
+  const rule = /\.\d+$/.test(path) ? readFieldSchema(schema, listPath).adds_line : undefined;
+  return rule && !readFieldValue(data, `${path}.${rule.box}`) ? rule : null;
+}
+
 const isListFull = (listField, list) => listField.maxItems !== undefined && Array.isArray(list) && list.length >= listField.maxItems;
 
 // Give me the bar's button that hangs a new thing under the one at `path` or puts one inside it, as {words, isFull}; null where nothing can (the
@@ -325,6 +332,10 @@ export function findUnderButton(schema, data, path) {
     return {words: listField.add_title ?? "Add under", isFull: isListFull(listField, readFieldValue(data, `${path}.children`))};
   }
   const inside = findInsideList(schema, path);
+  const line = inside ? null : findMissingLine(schema, data, path);
+  if (line) {
+    return {words: line.words, isFull: false};
+  }
   return inside && {words: inside.words, isFull: isListFull(readFieldSchema(schema, inside.listPath), readFieldValue(data, inside.listPath))};
 }
 
@@ -357,6 +368,10 @@ export function addUnder(data, path, textKey, schema) {
   const inside = schema && !readFieldSchema(schema, path).properties?.children ? findInsideList(schema, path) : null;
   if (inside) {
     return addInside(data, path, schema, inside);
+  }
+  const line = schema ? findMissingLine(schema, data, path) : null;
+  if (line) {
+    return {data: writeFieldValue(data, `${path}.${line.box}`, "New"), field: path, textField: `${path}.${line.box}`};
   }
   const childList = Array.isArray(picked.children) ? picked.children : [];
   const item = buildNeighbour(data, picked, textKey);
@@ -465,11 +480,44 @@ export function listPickedChoices(schema, data, path) {
   });
 }
 
+// The mark of the thing whose number is the largest of its list (`marks_most: {"key": "seconds", "words": "Mark as the slowest"}`): the picked one gets
+// it by exchanging its number with the one that has it, so all numbers together stay as they were.
+function markMost(data, listKey, place, {key, words}) {
+  const itemList = data[listKey] || [];
+  const largest = itemList.reduce((most, item, at) => ((item?.[key] ?? 0) > (itemList[most]?.[key] ?? 0) ? at : most), 0);
+  const value = itemList.map((item, at) => (at === place ? {...item, [key]: itemList[largest][key]} : at === largest ? {...item, [key]: itemList[place][key]} : item));
+  return {key: listKey, value, title: words, words, isMarked: largest === place};
+}
+
+// Is the text at `textField` a small line of the thing at `field` (a station's time, a stage's note): words it can do without, and that do not name it?
+export function isSmallLine(schema, data, field, textField) {
+  const key = String(textField ?? "").startsWith(`${field}.`) ? textField.slice(field.length + 1) : "";
+  if (!/^\w+$/.test(key) || ANIMATION_PATH.test(field) || !/\.\d+$/.test(field)) {
+    return false;
+  }
+  const itemSchema = readFieldSchema(schema, field);
+  const box = itemSchema.properties?.[key];
+  const value = readFieldValue(data, textField);
+  const name = sayItemName(schema, data, field);
+  const isPlainText = isRecord(box) && box.type === "string" && !Array.isArray(box.enum) && !box.pattern && box.choose_from === undefined && !Array.isArray(box.prefix_choices);
+  return isPlainText && typeof value === "string" && value.trim() !== "" && name !== "" && name !== dropStars(value.trim())
+    && !(itemSchema.required || []).includes(key) && !isPictureField(schema, textField);
+}
+
+// Give me the data without the small line at the path: its thing stays.
+export function removeSmallLine(data, textField) {
+  return writeFieldValue(data, textField, undefined);
+}
+
 // Give me the mark the picked item at `path` ("choices.1") can be given, where a number names one item of its list
 // (`index_of`: a quiz's right answer) or where a box names one by its id (`marks_item: "Start the search here"`, the words of the bar's button), as
 // {key, value: what the box then holds, title, words, isMarked}; or null where its list has none.
 export function findItemMark(schema, data, path) {
   const [listKey, place, ...rest] = splitPath(path);
+  const most = schema?.properties?.[listKey]?.marks_most;
+  if (most && typeof place === "number" && rest.length === 0) {
+    return markMost(data, listKey, place, most);
+  }
   const found = Object.entries(schema?.properties || {})
     .find(([, field]) => field.index_of === listKey || (typeof field.marks_item === "string" && field.choose_from === `${listKey}[].id`));
   if (!found || typeof place !== "number" || rest.length > 0) {
@@ -631,7 +679,8 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
     return sayChoice(boxSchema, value);
   }
   if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
-    return sayPictureName(value) || dropStars(value);
+    const words = sayPictureName(value) || dropStars(value);
+    return isSmallLine(schema, scene.data, field, textField) ? `${words} (${sayItemName(schema, scene.data, field)})` : words;
   }
   const isOwnBox = field === textField;
   const item = readScenePath(scene, field);

@@ -771,7 +771,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(writePicked(written));
        }}
     : null;
-  const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
+  // a small line picked by itself (a station's time) goes alone: the bin beside "3 days (Build)" keeps the station
+  const isLinePicked = Boolean(fieldItem && sceneEntry) && fieldPicking.isSmallLine(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField);
+  const removedFieldData = isLinePicked ? fieldPicking.removeSmallLine(scene.data, fieldItem.textField)
+    : fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
   // a new thing beside or under the picked one: picked in its place, so typing on the picture names it
   const addNeighbour = (build, place) => {
     const textPath = String(fieldItem.textField || "label");
@@ -791,7 +794,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const shownPlace = Math.min(animationIndex, scene.animations.length - 1);
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
-  const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field, project.resolution) : {};
+  const itemLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field, project.resolution) : {};
+  const listLimits = isLinePicked ? {...itemLimits, fewest: 0} : itemLimits;      // the list keeps its things: only the line goes
   const ownSpeaker = fieldItem && sceneEntry ? findSpeakerOfThing(sceneEntry, scene.data, fieldItem.field) : "";
   const itemChoiceList = fieldItem && sceneEntry ? fieldPicking.listPickedChoices(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
   const underButton = fieldItem && sceneEntry ? fieldPicking.findUnderButton(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;

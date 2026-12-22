@@ -56,7 +56,8 @@ MARKED = {
     "duel_rows": ["rows", "left.name", "right.name"],
     "face_off": ["sides", "banner", "stake"],
     "text_card": ["claim", "fact"],
-    "conveyor": ["stations", "done_label"],
+    "conveyor": ["stations", "item_count", "item_every", "done_label"],
+    "cycle": ["stages", "centre"],
     "results_table": ["rows", "note"],    # not its columns, as one removed or added would leave every row's cells behind
     "gauge": ["caption"],
     "versus": ["sides", "stake"],

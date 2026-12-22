@@ -24,7 +24,7 @@
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
                     "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Multiplies the size of the words on the bodies",
                     "description": "multiplies the size of the words on the bodies: `large` for a lesson watched on a phone"},
-      "bodies": {"title": "Balls and boxes", "type": "array", "minItems": 1, "maxItems": 12, "distinct": {"keys": ["x", "y"], "step": [120, 120]},
+      "bodies": {"title": "Balls and boxes", "type": "array", "minItems": 1, "maxItems": 12, "shown_text": "label", "distinct": {"keys": ["x", "y"], "step": [120, 120]},
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "shape", "x", "y", "size"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "shape": {"title": "Ball or box", "enum": ["ball", "box"]},
                                           "x": {"title": "Place from the left", "type": "number", "minimum": 100, "maximum": 1820},

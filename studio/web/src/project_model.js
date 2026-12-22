@@ -2284,7 +2284,8 @@ function describeItemChoice(item, idKey, shownKey) {
   if (isTextShown) {
     // a cut text keeps its whole words in the tooltip: "Delivered, in parts or…" and its id alone told two buttons apart badly
     const title = shownText.length > TARGET_LABEL_CHARS ? `${shownText} (${id})` : id;
-    return {id, itemKind, label: itemKind ? `${shortenTargetText(shownText)} (${itemKind})` : shortenTargetText(shownText), title};
+    const isKindSaid = itemKind === undefined || itemKind.toLowerCase() === shownText.trim().toLowerCase();      // "Model (model)" says it twice
+    return {id, itemKind, label: isKindSaid ? shortenTargetText(shownText) : `${shortenTargetText(shownText)} (${itemKind})`, title};
   }
   return {id, itemKind, label: id, title: undefined};
 }
@@ -2371,7 +2372,12 @@ export function collectTargetChoices(entry, data) {
                                                                  title: labelOf(String(id)) === String(id) ? undefined : String(id)}));
     }
   }
-  return choiceList;
+  return choiceList.map((choice) => (isLabelShared(choiceList, choice) ? {...choice, label: `${choice.label} (${choice.id})`} : choice));
+}
+
+// Do two parts of one kind show the same words (two balls of "1 kg"), so a button has to say its name too?
+function isLabelShared(choiceList, {id, idKind, label}) {
+  return label !== id && choiceList.some((other) => other.id !== id && other.idKind === idKind && other.label === label);
 }
 
 const KEY_ID_PATH = /^(\w+)\{\}$/;     // `quadrants{}`: every name an object's entries have

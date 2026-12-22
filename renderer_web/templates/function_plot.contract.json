@@ -29,7 +29,7 @@
                     "hint": "Large for a lesson watched on a phone",
                     "description": "the size of every word on the plot (axis names, numbers, curve names, readouts); `large` for a lesson watched on a phone, `small` for long formulas"},
       "curves": {
-        "title": "Curves", "type": "array", "minItems": 1, "maxItems": 4, "comes_with": "draw", "starts_like_last": true,
+        "title": "Curves", "type": "array", "minItems": 1, "maxItems": 4, "shown_text": "label", "comes_with": "draw", "starts_like_last": true,
         "hint": "A curve shows once Draw the curves under Actions names it",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id"],
