@@ -9,8 +9,9 @@ The person is named in the request. When the request names nobody, the agent sug
 line on why now (in the news, a date, a surprising story), and the owner picks one. The person is asked or suggested
 again for every video.
 
-Every video of this concept is made by its workflow (`who-is.workflow.json`), in thirteen steps: timeline research,
-the event ranking, research enhancement, the story, the scriptwriter, the words rule check, the voice, the scene plan,
+Every video of this concept is made by its workflow (`who-is.workflow.json`), in fourteen steps: timeline research,
+the event ranking, research enhancement, the story, the scriptwriter, the script validation (you check and mend the script as
+a whole: it flows and sounds like a story), the words rule check, the voice, the scene plan,
 the words-against-plan check, drawing the sketches, the scene designer, your own look and assembly. Every fault is caught
 at the earliest step that can see it: a fault of the words before the voice is made, a picture held too long by the
 build's own scene check, and only what needs the built frames by your own look at the end. A fault found only on
@@ -188,6 +189,31 @@ These hold for the story step in every style of this concept.
   image is selected for one scene only, within the budget of its shoot.
 - Between two events of the same score, take the one with the better image.
 
+## Story technique
+
+These hold for the story step in every style of this concept. A list of true facts is no story. The owner: "it's not
+entertaining to hear fact without this fact embedded in big story." Work through these in order, and write the result of
+each into the outline:
+
+1. **Join the events with "but" or "so".** Write the chosen events one under the other, and between each two the word that
+   joins them: `but` when the second gets in the way of the first, `so` when the first brings the second about. Where only
+   "and then" fits, look in the research note for what really led there. When the note has nothing, tell the event inside
+   one it does belong to, or take it out. Never make up a cause.
+2. **Give every event a turn.** Write beside it what it changes for the subject, from what to what ("unknown, to known in
+   every home"). An event that ends where it began only informs: take it out, and put the one fact the story needs from it
+   into an event that turns.
+3. **Give every fact a job**, and write the job beside it: the thing in the way, the reason somebody acts, what can be
+   lost, or what came of it. A fact with no job stays out, however true it is.
+4. **Make the viewer want a fact before you give it.** First the trouble or the question, then the fact that answers it.
+5. **Let something come back.** Take one person, wish, thing or sentence from early in the story, and find where the note
+   brings it back, changed, near the end.
+6. **Plan each change of scene as a pair**: the thing the last sentence leaves open, and the same thing in the first
+   sentence of the next scene.
+
+❌ "In nineteen sixty she joined a circus. In nineteen sixty-two she married Paul. In nineteen sixty-five she fell." ✅ She
+joined a circus to fly, but only men flew there. So she trained at night with Paul, who caught her, and she married him.
+Then, one evening, he did not catch her. The facts are the same, and each one now has a job.
+
 ## Story
 
 - There is no separate content step: you read the ranked events, the research note, the usable media and the gap list
@@ -218,6 +244,79 @@ These hold for the story step in every style of this concept.
 - The hook's `opening_image` is the best photo of the person's face, from the request's resources. Put every portrait
   you have side by side and take the one where the face is large, the eyes look at the viewer, the mouth is closed and
   calm, and nothing behind draws the eye. A wider photo of that kind is cropped tall around head and shoulders.
+
+## Script technique
+
+These hold for the script step in every style of this concept: how you lead from one sentence and one scene to the next, and
+how you build a fact into the story.
+
+- Open a sentence on what the one before ended on, and end it on what is new. The next sentence takes that up. ❌ "She
+  bought a boat. A storm sank the harbour's fleet that winter." ✅ "She bought a boat. The boat was three months old when a
+  storm sank it."
+- Choose the link by what the two sentences are to each other. A cause: "That is why", "Because of that". Something in the
+  way: "But", "Still". A question the sentence before raised: answer it. The same person going on: say why he or she goes on.
+- Put a fact inside what somebody does, never in a sentence of its own. ❌ "The bridge was forty metres high. He worked there
+  as a painter." ✅ "He painted the bridge from a rope, forty metres above the water."
+- After two or three sentences of what happened, say in one what it meant to the subject, in the research note's words or
+  facts.
+- Lead over a change of scene with two sentences: the last one ends on a thing that is still open, and the first one of the
+  next scene names that thing. ❌ "He never sent the letter. In nineteen eighty he moved to Rome." ✅ "He never sent the
+  letter. It was still in his coat when he moved to Rome in nineteen eighty."
+- Over a jump of years, say what lasted or what had changed meanwhile.
+- Never begin two sentences in a row with a year or a time.
+
+## Script validation
+
+You do this step yourself on the finished script, before the words rule check and before any voice is made. The usual fault, in
+nearly every script so far: true facts thrown one after the other, with nothing between them. The owner: "I want them
+before building the video because this mistake happen all the time ... It seems like all workers ignore it." The checks
+before looked at single sentences. You look at the whole.
+
+**1. Read it as a viewer.** Read all the spoken words once, aloud and without stopping. Mark each place where you ask "why
+do you tell me this now?" or could stop watching.
+
+**2. Go through the checklist**, and write each answer down:
+
+- The thread, in one sentence: what the subject wanted, what stood in the way, what it cost. When the words do not tell one,
+  find it in the research note.
+- The thread in the words: which spoken words tell the viewer what the subject wanted, and which words near the end come back
+  to it? A thread that stands only in the `thread` field is not told. Go through the events of the note's last years one by
+  one, those after a death too, and write beside each the person, wish or thing of the first scenes it answers. The strongest
+  pair is how the thread comes back. A family or a work that is only named again answers nothing.
+- For every spoken sentence but the first: which words of the sentence before does it take up, and how? One of these:
+  - `cause`: the sentence before brings this one about;
+  - `question`: the sentence before makes the viewer ask, and this one answers;
+  - `contrast`: this one goes against the sentence before, as the facts do;
+  - `goes_on`: the same person or thing goes on, for a reason the viewer knows.
+  A year, "then", "later" or "also" is none of them. Nor is a word that both sentences hold with another meaning ("her own
+  belief", then "his own car"): the thing itself must go on. A sentence you could swap with its neighbour is a thrown fact.
+- For every change of scene: what does the last sentence leave open, and does the first sentence of the next scene take up
+  that very thing?
+- For every scene: what does it turn for the subject, from what to what? A scene that ends where it began only informs.
+- For every fact: what is its job? It is in the way, it is a reason, it can be lost, or it came of something.
+- Do two sentences in a row begin with a year or a time?
+
+**3. Mend every fault**, with the smallest change that works, in this order: turn the sentence round, so it opens on what the
+one before ended on; write the real link in the words, from the research note; put the fact inside what somebody does in the
+sentence beside it; take the fact out, and give its words to the events that stay. When the thread does not come back near the
+end, tell the event of the note that brings it back in one short sentence, in one of the last two scenes before the closing
+question, and pay for its words with the event that has the lowest score and is not marked `must`. Never write a link the note
+does not hold: "so" and "because" are facts too. Keep every rule of the style, its length and its parts included.
+
+**4. Read the whole again**, from the first word, and go back to 2 until no sentence is without its link.
+
+**The quality gate.** Write into the project, and into the script file where there is no project yet:
+
+- `thread`, beside the project's name: the thread in one sentence.
+- `turn`, on every scene with spoken words but the closing question's: what it turns, from what to what.
+- `link`, on every spoken animation but the first of the video and the closing question:
+  `{"kind": "cause", "picksUp": "a storm sank it"}`. `picksUp` is copied word for word from the spoken line right before,
+  across a change of scene too: the words this line takes up.
+
+The build refuses a video of this concept without them. When words change later (a critic's fix, the reworded second version
+of an upload), do this step again on the changed lines and the line after each. Write `script-validation.md`: the thread, the
+spoken words that begin it and the spoken words that come back to it, both copied word for word, then one line for each fault
+you found: the scene, the old words, what was wrong, the new words.
 
 ## Scriptwriter
 
@@ -670,6 +769,10 @@ These hold for the story step in every style of this concept.
   answer); and a scene that only adds the next fact, which it finds by asking what changed for the person between the
   scene's first and last sentence. It refuses as `major` a story of someone saving or helping others that does not say
   who was in danger, from whom, what the person did and what came of it.
+- It tests the script validation's answers, never trusts them: it covers each line's `link`, reads the line and the one before
+  it, and says for itself how the second follows. It refuses as `major` a link that holds only in the `link` field and not in
+  the words a listener hears, a link the research note does not hold, a fact with no job in the story, a thread the spoken words
+  do not begin and do not come back to near the end, and a script with no `script-validation.md`.
 - When a script goes to a second round of this check, give the new critic the decisions the earlier rounds settled, each
   with the rule that settled it ("the closing line names the song by its title, since the letter before it already said
   nobody would play it: rule 35"), and tell it not to reopen them. A fix that puts back words an earlier round took out

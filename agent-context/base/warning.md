@@ -118,7 +118,11 @@ when it is relevant to your work. The constitution's opening says what this file
   nothing. It came back a fifth time in a quotation Short, with the thread rule already written in the concept and the
   style: "The rule is already there, but you ignore it." A rule that says "write the thread" is skipped when nothing in
   the script file shows it. The script file now opens with a `THREAD:` line and ends every scene with a `LEFT OPEN:`
-  line, and the words rule check refuses a script without them: write both before the first spoken sentence.
+  line, and the words rule check refuses a script without them: write both before the first spoken sentence. It came back
+  a sixth time in a finished actor Short whose words had passed every check, and the owner: "this mistake happen all the
+  time ... It seems like all workers ignore it." The who-is concept now has a step of its own for it, "Script validation".
+  Its `link` on a line can be filled in without mending the words: cover the field, read the two lines aloud, and mend the
+  words when you do not hear the link.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write

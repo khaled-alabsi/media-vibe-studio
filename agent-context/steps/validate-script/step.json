@@ -1,0 +1,8 @@
+{
+  "short": "the script checked and mended as a whole: it flows from line to line and sounds like a story",
+  "does": "Reads the finished script as a viewer, checks by a checklist that every sentence is led to by the one before it, that every scene turns something for the subject and that every fact has a job in the story, mends each fault in the words, and writes the thread, each scene's turn and each line's link into the project, without which the build refuses the video.",
+  "runner": "worker",
+  "reads": ["script", "research-note", "outline"],
+  "writes": ["script-validation"],
+  "parts": ["Script validation"]
+}

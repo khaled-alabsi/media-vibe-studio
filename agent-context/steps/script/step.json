@@ -6,5 +6,5 @@
   "workers": ["script", "creative", "fact-check"],
   "reads": ["outline"],
   "writes": ["script"],
-  "parts": ["Scriptwriter", "Fact critic"]
+  "parts": ["Scriptwriter", "Script technique", "Fact critic"]
 }

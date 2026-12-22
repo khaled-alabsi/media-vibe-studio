@@ -7,12 +7,14 @@
     {"replace": "direct", "with": "scene-plan"},
     {"add": "words-against-plan", "after": "scene-plan"},
     {"add": "draw-sketches", "after": "words-against-plan"},
-    {"add": "words-rule-check", "after": "script"},
+    {"add": "validate-script", "after": "script"},
+    {"add": "words-rule-check", "after": "validate-script"},
     {"add": "own-look", "before": "finalize"}
   ],
   "reads": {
     "research-enhancement": ["ranked-events"],
     "script": ["research-note", "usable-media"],
+    "words-rule-check": ["script-validation"],
     "narrate": ["words-rule-check"],
     "scene-plan": ["outline"],
     "work": ["usable-media", "sketches"],
@@ -20,6 +22,6 @@
   },
   "settings": {
     "design": {"background_music_required": true, "narrator_without_moods": true,"closing_question_scene": true, "video_style_named": true,
-               "no_scene_titles": true}
+               "no_scene_titles": true, "script_validated": true}
   }
 }

@@ -6,5 +6,5 @@
   "workers": ["enumerate"],
   "reads": ["request", "research-note", "ranked-events", "usable-media", "gap-list"],
   "writes": ["outline"],
-  "parts": ["Story", "Story events and images"]
+  "parts": ["Story", "Story events and images", "Story technique"]
 }

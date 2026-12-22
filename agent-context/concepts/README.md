@@ -52,7 +52,8 @@ search after it.
 - **Settings:** keyed by step, each holding only the keys this level changes; a key set to `null` goes back to the
   step's default. The key `design` holds the look every step shares (colours, theme, voice, music), and what the
   build checks on every project of the level: `background_music_required`, `closing_question_scene` (the closing
-  question has its own last scene), `no_scene_titles` (no scene prints its title), `video_style_named` (the project names its style in `videoStyle`) and
+  question has its own last scene), `no_scene_titles` (no scene prints its title), `script_validated` (the project holds the script's
+  `thread`, each scene's `turn` and each spoken line's `link`), `video_style_named` (the project names its style in `videoStyle`) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this
@@ -70,9 +71,9 @@ search after it.
 The headings each step reads are in its `step.json` (`parts`): `enumerate` reads `Planner`, `script` reads
 `Scriptwriter` and `Fact critic`, `narrate` reads `Voice`, `direct` reads `Director and casting`, `work` reads
 `Scene designer` and `Tools`, `finalize` reads `Assembly` and `Reviewers and final critic`. The who-is steps read
-`Timeline research`, `Event ranking` (`rank-events`), `Research enhancement` (`research-enhancement`), `Story` and `Story
-events and images` (`write-story`, which takes the place of `enumerate`, so a who-is level writes `Story`, never
-`Planner`), `Scene plan` (`scene-plan`, which takes the
+`Timeline research`, `Event ranking` (`rank-events`), `Research enhancement` (`research-enhancement`), `Story`, `Story
+events and images` and `Story technique` (`write-story`, which takes the place of `enumerate`, so a who-is level writes
+`Story`, never `Planner`), `Script technique` (`script`), `Script validation` (`validate-script`), `Scene plan` (`scene-plan`, which takes the
 place of `direct`), `Words rule check` (`words-rule-check`), `Words against plan` (`words-against-plan`), `Draw
 sketches` (`draw-sketches`), and `Scene review` (`own-look`, the maker's one look at the built video, with no helper). Any other heading is given to every step. A part for a step the workflow does not hold is refused,
 so a concept that replaces `direct` writes `Scene plan`, never `Director and casting`.
@@ -127,11 +128,12 @@ designs so far; it is read first and kept up to date.
 - `teaching`: styles `language-lesson`, `software-explainer`, `chalkboard-lesson`.
 - `news-report`: style `news`.
 - `who-is`: who an interesting public figure is and how they became that, a short biography; its workflow
-  (`who-is.workflow.json`) makes thirteen steps: timeline research, event ranking (each event scored from 0 to 10),
-  research enhancement, story (in place of the planner, with its images), scriptwriter, words rule check, voice, scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, the
+  (`who-is.workflow.json`) makes fourteen steps: timeline research, event ranking (each event scored from 0 to 10),
+  research enhancement, story (in place of the planner, with its images), scriptwriter, script validation (the maker checks
+  and mends the script as a whole: it flows and sounds like a story), words rule check, voice, scene plan (in place of the director), words-against-plan check, draw sketches, scene designer, the
   maker's own look and assembly; styles `who-is-actor`, `who-is-politician`, `who-is-singer` and `who-is-place` (an interesting place in place of a
   person, with the tastes `vacation`, `hidden-gem`, `horror` and `special`, one for each kind of place). The long
-  actor style `who-is-actor_long_15` adds a fourteenth step after the scriptwriter, the copyright review
+  actor style `who-is-actor_long_15` adds a fifteenth step after the script validation, the copyright review
   (`steps/copyright-review/`, part heading `Copyright review`): a separate reviewer judges every part about an
   existing work, and the whole script, before the voice is made.
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,

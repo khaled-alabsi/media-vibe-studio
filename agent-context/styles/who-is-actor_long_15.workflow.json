@@ -1,6 +1,6 @@
 {
   "steps": [
-    {"add": "copyright-review", "after": "script"}
+    {"add": "copyright-review", "after": "validate-script"}
   ],
   "reads": {
     "copyright-review": ["research-note"]

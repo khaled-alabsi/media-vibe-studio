@@ -38,6 +38,7 @@ from services import quote_face_service
 from services import narration_service
 from services import recording_trim_service
 from services import run_input_service
+from services import script_validation_service
 from services import subtitle_image_service
 from services import video_format_service
 from services import web_template_contract_service
@@ -95,6 +96,7 @@ RULER_PAGE_NAME = "year_ruler.html"                            # its page, which
 RULER_FOCUS_ACTION = "focus"                                   # the ruler's step that moves the camera in on a part of the photo
 RULER_FOCUS_BOXES = ("focus", "focus_next")                    # the boxes a frame's first and second focus go to
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
+SCRIPT_VALIDATED_SETTING = "script_validated"                 # a concept's design setting: the script says its thread, each scene's turn and each line's link
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
 LEAD_IN_SETTING = "lead_in_seconds"                           # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
@@ -452,7 +454,7 @@ def check_project(project: dict) -> None:
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
     workflow's scene with no context, a setting (the music) its concept sets otherwise, an opening its style asks for that
     is missing, a title its concept never shows, a file with no credit, a scene's data its tool cannot take, the opening's
-    quotation shown or said again."""
+    quotation shown or said again, a script that does not say how it holds together."""
 
     _check_scenes(project)
     refusal_list = list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
@@ -460,7 +462,7 @@ def check_project(project: dict) -> None:
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project) + list_music_refusals(project) + list_scene_data_refusals(project) \
-        + list_repeated_quotation_refusals(project)
+        + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project)
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:
@@ -1075,6 +1077,19 @@ def list_closing_question_refusals(project: dict) -> list[str]:
                 f"pause over the new photo before the question ({source} asks for this scene)"]
 
     return []
+
+
+def list_script_validation_refusals(project: dict) -> list[str]:
+    """Give me every place where the video's script does not say how it holds together, when its concept, style or taste
+    asks for a validated script (`script_validated` in its workflow's design settings), one sentence each."""
+
+    if not project.get("concept"):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(SCRIPT_VALIDATED_SETTING):   # a workflow that cannot be built: the style check says why
+        return []
+
+    return script_validation_service.list_refusals(project)
 
 
 def list_video_style_refusals(project: dict) -> list[str]:
