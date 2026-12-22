@@ -268,7 +268,25 @@ These hold for the story step in every style of this concept.
  years. One of those parts won him the Laurence Olivier Award." ✅ He wanted the stage and had to wait for it: the
  sixteen years are told as the wait, the award as the moment the wait broke, and the next part opens on what it still
  left him wanting. The owner, of a video that was all calendar: "It was not natural, bad transition in scene, and just
- fact throwing without relationship. It was not entertaining at all."
+ fact throwing without relationship. It was not entertaining at all." Then, of a Short whose rule was already
+ written: "The script doesn't sound like a story, it's just like throwing fact. The rule is already there, but you
+ ignore it." So the thread goes into the script file as lines, never only in your head: the file opens with a `THREAD:`
+ line, and every scene ends with a `LEFT OPEN:` line that says what the viewer wonders when the scene ends; the next
+ scene's first sentence answers exactly that. A scene whose first sentence answers nothing the scene before left open is
+ a jump, whatever year or name links it. ❌ Five true sentences, each with its own year (a student needed money; a
+ teacher asked her friends; one paid; years later he thanked him; he gave to hospitals): each is led to by a date, and
+ nothing changes between them. ✅ The same facts as a thread (he would not let a kindness become a debt), where the
+ scene of the payment ends on why he said nothing for years, and the next scene opens on the day he finally spoke.
+- A story in which one person saves, shelters, defends or helps others tells, in this order: who was in danger or in
+  need and how many they were, who or what threatened them and how the viewer knows it, what the person did and where
+  and on which day, and what came of it for the people they helped. After the scene, a viewer who knows nothing of the
+  place or the time says who was saved from what. The owner, of such a story: "I don't understand how he saved this
+  certain person. I don't understand what is the problem and how they saved. There is no context at all."
+  ❌ "Seventy-seven of the country's actors had been threatened with death. He flew there and led a march for them."
+  ✅ "In that
+  year a letter told seventy-seven actors to leave the country or be killed. They suspected the government's
+  intelligence agency, but could not prove it. A writer phoned him for help. On the day of the deadline, he stood with
+  the actors at their rally. By eleven that night, nobody had come to kill them."
 - Write every sentence for the ear: the person first, then what they did, one clause to a sentence. No sentence waits
  three clauses for its person ("A year before the knighthood, in two thousand nine, the two friends had shared a
  stage"), no chain of -ing clauses before the subject, and no noun that stands for what a person did ("his publicist
@@ -646,6 +664,12 @@ These hold for the story step in every style of this concept.
   it, a new scene by its first words (rules 5, 43); each fact said once (rule 35); every person or animal the words
   put in harm's way with what came of them; every claim as strong as its source line and no stronger; every fact,
   number and name in the research note; the parts the style keeps (where it is, going there, the closing line).
+  It also refuses as `major`: a script file with no `THREAD:` line, a scene with no `LEFT OPEN:` line, and a scene
+  whose first sentence answers nothing the scene before left open (read each pair of scenes, and write what the viewer
+  wonders at the end of the first and which sentence of the second answers it; a year or a name as the only link is no
+  answer); and a scene that only adds the next fact, which it finds by asking what changed for the person between the
+  scene's first and last sentence. It refuses as `major` a story of someone saving or helping others that does not say
+  who was in danger, from whom, what the person did and what came of it.
 - When a script goes to a second round of this check, give the new critic the decisions the earlier rounds settled, each
   with the rule that settled it ("the closing line names the song by its title, since the letter before it already said
   nobody would play it: rule 35"), and tell it not to reopen them. A fix that puts back words an earlier round took out

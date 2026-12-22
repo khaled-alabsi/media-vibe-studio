@@ -97,7 +97,9 @@ Anti-patterns, never in any video of this style:
      7 seconds to read and the build's `TEXT_READ_TOO_SHORT` note names a card read in 3; the viewer has read the words
      once, so five is the shortest that still lets them be read again. Then the question to the viewer in its own last scene, as the
      concept's ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question
-     alone.
+     alone. That last photo is a `depth_photo` scene: the background blurs, darkens and drifts back while the person,
+     cut out of the same photo, comes forward (`pop` in the pause). Every video of this style keeps it. The owner, of
+     the effect on the last image: "I like this effect on the last image. Somehow the background is blurred."
 - Each scene says its year and place when the story moves in time.
 
 ## Quote hunt
@@ -109,7 +111,11 @@ and its notes and media go where that file says. Then:
    whole interviews (video and sound, transcribed with the speech model when no transcript exists), talk shows,
    podcasts, autobiographies and books, letters, speeches, court records, old newspapers (the Internet Archive and
    national newspaper archives), behind-the-scenes and making-of material, and the memories of people who worked with
-   them. Write each candidate word for word, the full passage it stands in, its source and the second or page where it is
+   them. Search what the people closest to the main character said to them or about them too: a wife or husband, a
+   parent, a child, a friend, a colleague. Their words are candidates like the person's own. The owner, of a video that
+   used the person's own words on a door: "What his wife said to him: 'You're still you, and I love you.' That could have been a better
+   quotation ... what the closest people to the main character say can also be used as a quotation." Write each
+   candidate word for word, the full passage it stands in, its source and the second or page where it is
    said. Collect at least ten.
 2. **Count where each candidate is already quoted.** Search its exact words in quotation sites (Wikiquote,
    BrainyQuote, Goodreads, AZQuotes, IMDb quotes) and in a plain web search, and write how many pages list it.
@@ -144,6 +150,8 @@ The owner: "I want a special step for selecting the quotation and give them scor
    - Higher when a whole story stands behind the words (when, to whom, what led to them, what came of them), when they
      open a door into the person's character, and when a free recording of them exists.
    - Lower when quotation sites list the words: one of those is taken only when no other scores above 5.
+   - Lower when another person said the words and no free photo of that person exists: the card shows the speaker's
+     face (the concept's "Scene designer"), so such a candidate is taken only when no other scores above 5.
 4. **Take the one with the highest score.** Between two with the same score, take the one with the better story behind it.
    Write it first in the file, then the next two as reserves, then every other candidate in one line with its score or
    its reason for refusal. For the first three write the words, the full passage, the source with its place in it, the
@@ -241,8 +249,11 @@ outside the card; when the sentence is only what happened, take the sentence the
 - Tell the story behind the words as one story with a thread. Before the first sentence, write the thread in one
   sentence: what the person wanted, what stood in the way, and what the words had to do with it. Every part moves that
   thread: it says what the part before left open, and it leaves something open for the next. A part that only adds the
-  next year or the next fact is the calendar read aloud. The owner: "The whole thing should sound like a story and not
-  like throwing fact or reading some boring document."
+  next year or the next fact is the calendar read aloud. Write the thread as the `THREAD:` line that opens the script
+  file, and end every scene with its `LEFT OPEN:` line, as the concept's "Scriptwriter" says; the words rule check
+  refuses a script without them. The owner: "The whole thing should sound like a story and not like throwing fact or
+  reading some boring document", and of a Short with this rule already written: "The script doesn't sound like a
+  story, it's just like throwing fact. The rule is already there, but you ignore it."
 - Write only the words. Never a tool, an action word or a picture file in a cue: write what the viewer sees in plain
   words ("the photo at the premiere"). The scene plan decides every picture and move after the voice exists.
 - One fact per sentence, each from a note, and short sentences: a sentence the voice needs more than about 6 seconds

@@ -115,7 +115,10 @@ when it is relevant to your work. The constitution's opening says what this file
   showed another. Words cut later to fix pictures that stayed too long were read by nobody as a whole. "Read as a
   viewer" with a model on the PC is an experiment the owner runs on demand, not a step of the workflow: read the words
   aloud in order yourself, write beside each sentence what in the one before leads to it, and change each that has
-  nothing.
+  nothing. It came back a fifth time in a quotation Short, with the thread rule already written in the concept and the
+  style: "The rule is already there, but you ignore it." A rule that says "write the thread" is skipped when nothing in
+  the script file shows it. The script file now opens with a `THREAD:` line and ends every scene with a `LEFT OPEN:`
+  line, and the words rule check refuses a script without them: write both before the first spoken sentence.
 - A bare event slips through a script that was checked sentence by sentence: "he had dinner with twelve soldiers"
   answered "what" with the city, and nothing said why he was there; the place was the city of what came after, not of
   the dinner. The owner had already asked for what and why in every sentence. At each meeting, meal or call, write
