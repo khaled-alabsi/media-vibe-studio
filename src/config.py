@@ -623,8 +623,12 @@ class VoiceSplitSettings(_Overlayable):
 
 
 class ModelServerSettings(_Overlayable):
-    """How long `mvs serve-models` keeps an unused model in memory before it frees it."""
+    """Where the model server, the repository mvs-sp, is on this machine, and how long an unused model stays in memory."""
 
+    # the program starts the model server from here when nobody answers; both are this machine's paths and belong in
+    # playbook.local.json. Empty: the program starts none, and says so.
+    directory: str = ""                                                 # the folder of https://github.com/khaled-alabsi/mvs-sp
+    python: str = ""                                                    # the Python that holds its packages; empty: its `.venv`
     idle_minutes: float = Field(default=30, ge=0)                       # every model's idle time; 0: never freed
     # a model's own idle time by its id (`"zimage": 10`), which replaces `idle_minutes` for that model; 0: never freed
     idle_minutes_by_model: dict[str, float] = Field(default_factory=dict)

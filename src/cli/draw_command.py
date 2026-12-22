@@ -4,18 +4,16 @@ print the seconds each took; the model server is started first when nobody answe
 from __future__ import annotations
 
 import argparse
-import subprocess
-import sys
 import time
 import urllib.parse
 from pathlib import Path
 from typing import Callable
 
 import config
-from cli import serve_models_command
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import drawing_list_service
+from services import model_server_process_service
 
 DEFAULT_MODEL = "klein"                                       # FLUX.2 klein: the picture model that keeps a person from a photo
 DEFAULT_SIZE = "1024x1024"                                    # a square, the shape of a strip's frame (picture protocol, part 5)
@@ -24,29 +22,7 @@ SERVER_START_WAIT_S = 120                                     # how long a serve
 SERVER_POLL_S = 2.0                                           # how often a starting server is asked whether it answers
 
 
-def _start_server_process(host: str,
-                          port: int,
-                          log_path: Path) -> subprocess.Popen:
-    """Start `mvs serve-models` on `host`:`port` as its own process, its output in `log_path`, left running after this
-    command ends."""
-
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open("ab") as log_file:
-        return subprocess.Popen([sys.executable, sys.argv[0], "serve-models", "--host", host, "--port", str(port)],
-                                stdout=log_file, stderr=subprocess.STDOUT, start_new_session=True)
-
-
-_server_starter: Callable[[str, int, Path], subprocess.Popen] = _start_server_process
 _sleeper: Callable[[float], None] = time.sleep
-
-
-def set_server_starter(starter: Callable[[str, int, Path], subprocess.Popen]) -> Callable[[str, int, Path], subprocess.Popen]:
-    """Replace how the model server is started (a test's stand-in); give back the one replaced."""
-
-    global _server_starter
-    replaced, _server_starter = _server_starter, starter
-
-    return replaced
 
 
 def set_sleeper(sleeper: Callable[[float], None]) -> Callable[[float], None]:
@@ -59,33 +35,38 @@ def set_sleeper(sleeper: Callable[[float], None]) -> Callable[[float], None]:
 
 
 def _find_endpoint(server_url: str | None) -> ModelEndpointSpec:
-    """Give me the server to draw on: `--server`, else `providers.image.url`, else `mvs serve-models`' own address."""
+    """Give me the server to draw on: `--server`, else `providers.image.url`, else mvs-sp's own address."""
 
     url = server_url or config.settings.providers.image.url or \
-        f"http://{serve_models_command.DEFAULT_HOST}:{serve_models_command.DEFAULT_PORT}/v1"
+        f"http://{model_server_process_service.DEFAULT_HOST}:{model_server_process_service.DEFAULT_PORT}/v1"
 
     return ModelEndpointSpec(base_url=url, api_key_env="", timeout_s=DRAW_TIMEOUT_S)
 
 
-def _make_server_answer(endpoint: ModelEndpointSpec,
-                        log_path: Path) -> bool:
-    """Start the model server at the endpoint's address when nobody answers there, and wait until it does; does it
-    answer?"""
+def _find_silent_server_reason(endpoint: ModelEndpointSpec,
+                               log_path: Path) -> str | None:
+    """Start the model server at the endpoint's address when nobody answers there, and wait until it does; give me why
+    nobody answers in the end, or None when it answers."""
 
     if drawing_list_service.is_server_up(endpoint=endpoint):
-        return True
+        return None
+    missing_reason = model_server_process_service.find_missing_reason()
+    if missing_reason is not None:
+        return f"nobody answers at {endpoint.base_url}, and {missing_reason}"
     address = urllib.parse.urlsplit(endpoint.base_url)
-    print(f"nobody answers at {endpoint.base_url}: starting mvs serve-models there, its output in {log_path}")
-    _server_starter(address.hostname or serve_models_command.DEFAULT_HOST,
-                    address.port or serve_models_command.DEFAULT_PORT, log_path)
+    print(f"nobody answers at {endpoint.base_url}: starting mvs-sp there, its output in {log_path}")
+    model_server_process_service.start_model_server(host=address.hostname or model_server_process_service.DEFAULT_HOST,
+                                                    port=address.port or model_server_process_service.DEFAULT_PORT,
+                                                    log_path=log_path,
+                                                    should_outlive_program=True)
     waited_s = 0.0
     while waited_s < SERVER_START_WAIT_S:
         _sleeper(SERVER_POLL_S)
         waited_s += SERVER_POLL_S
         if drawing_list_service.is_server_up(endpoint=endpoint):
-            return True
+            return None
 
-    return False
+    return f"the model server at {endpoint.base_url} did not answer within {SERVER_START_WAIT_S} s"
 
 
 def add_draw_arguments(parser: argparse.ArgumentParser) -> None:
@@ -95,7 +76,7 @@ def add_draw_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--out", type=Path, default=None, help="the folder the pictures go in (default: drawings/ "
                                                                 "beside the list)")
     parser.add_argument("--server", default=None, help="the model server's address up to /v1 (default: "
-                                                       "providers.image.url, else mvs serve-models' own address)")
+                                                       "providers.image.url, else mvs-sp's own address)")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="the picture model (default klein)")
     parser.add_argument("--size", default=DEFAULT_SIZE, help="WIDTHxHEIGHT of each picture (default 1024x1024)")
 
@@ -119,8 +100,9 @@ def cmd_draw(args: argparse.Namespace) -> int:
     # 2. A server that answers, started here when it is down
     out_dir = args.out or args.list_path.parent / "drawings"
     endpoint = _find_endpoint(server_url=args.server)
-    if not _make_server_answer(endpoint=endpoint, log_path=args.list_path.parent / "model-server.log"):
-        print(f"REFUSED: the model server at {endpoint.base_url} did not answer within {SERVER_START_WAIT_S} s")
+    silent_reason = _find_silent_server_reason(endpoint=endpoint, log_path=args.list_path.parent / "model-server.log")
+    if silent_reason is not None:
+        print(f"REFUSED: {silent_reason}")
         return 2
 
     # 3. Each picture, one after the other, with its seconds
