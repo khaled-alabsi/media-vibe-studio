@@ -225,6 +225,8 @@ def check_layer_stack_steps(scene_data: dict,
 
         # 1. Does it move the packet on screen on, as the page decides?
         is_same_text = journey is not None and text is not None and journey[0] == text
+        if is_same_text and journey[1] == action and stop_id is not None and layer_id_list.index(stop_id) == journey[2]:
+            continue                                          # it is there already, and stays
         is_going_on_down = action == "down" and is_same_text and journey[1] == "down" and journey[2] < last
         is_going_on_up = action == "up" and is_same_text and ((journey[1] == "up" and journey[2] > 0)
                                                               or (journey[1] == "down" and journey[2] == last))

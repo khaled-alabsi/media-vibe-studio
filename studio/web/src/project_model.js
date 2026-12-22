@@ -1011,9 +1011,16 @@ function followRemovedIds(entry, scene, data) {
   // (the 35, the 2 days) mean nothing without the name
   const needsGone = (event) => Array.isArray(event.targets) && listTargetSlots(entry, event.action, current)
     .some((slot, place) => readSlotKind(slot) === "ids" && slot.optional === undefined && isGone(event.targets[place]));
+  // a place on the way that went (the layer a packet stops at, `goes_beside`) is the one beside it now: left empty, the packet ran on to the bottom
+  const besideMap = findHeirs(scene.data, current, lostMap);
+  const goBeside = (event) => {
+    const slotList = entry.actions?.[event.action]?.target_slots || [];
+    const targets = (event.targets || []).map((target, place) => (slotList[place]?.goes_beside && isGone(target) ? besideMap.get(String(target)) ?? target : target));
+    return targets.some((target, place) => target !== event.targets[place]) ? {...event, targets} : event;
+  };
   const kept = {...scene, data: current,
                 animations: scene.animations.map((animation) => (animation.events === undefined ? animation
-                  : {...animation, events: animation.events.filter((event) => !needsGone(event))
+                  : {...animation, events: animation.events.map(goBeside).filter((event) => !needsGone(event))
                     .map((event) => followRemovedSettings(entry, event, current, lostMap, partSet))}))};
   const followed = changeEventTargets(kept, (target) => (isGone(target) ? undefined : target));
   // an action the removal left with fewer targets than it needs (a compare of two points, now one) goes too

@@ -701,6 +701,10 @@ def test_a_packet_steps_down_one_layer_per_animation_defect():
     _, report = _compile_spec(spec=backwards)
     harness.check("a step back up to a layer already passed is refused", harness.codes(report) == {"PACKET_ALREADY_PAST"}
                   and "logic" in report.findings[0].fix, report.findings)
+    again = copy.deepcopy(backwards)
+    again["animations"][2]["events"][0]["targets"] = ["save note", "logic"]
+    _, report = _compile_spec(spec=again)
+    harness.check("a second stop at the layer the packet is at is taken", report.ok, report.findings)
     fresh = copy.deepcopy(backwards)
     fresh["animations"][2]["events"][0]["targets"] = ["load note", "screen"]
     _, report = _compile_spec(spec=fresh)

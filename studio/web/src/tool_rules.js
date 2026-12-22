@@ -290,12 +290,41 @@ export function sayRuleChange(before, scene) {
   return scene?.template === "graph_walk" && before?.template === "graph_walk" ? sayWalkChange(before, scene) : "";
 }
 
-// Give me the changed scene with what its tool's rule decides worked out again; `before` is the scene before the change.
-export function followRules(entry, before, scene) {
-  const rule = RULES[entry?.name];
-  if (!rule || !scene.data || !before || before.template !== scene.template) {
+// Give me the scene in which new words of a thing that goes on in later animations (a packet's, `same_words` on the action's box) stand there too:
+// each later action that said the old words says the new ones, up to the first that is about another thing.
+function followSameWords(entry, before, scene) {
+  const slotsOf = (event) => entry.actions?.[event?.action]?.target_slots || [];
+  const hasWords = (event) => slotsOf(event)[0]?.same_words === true;
+  const isSameShape = scene.animations?.length === before.animations?.length
+    && scene.animations.every((animation, at) => (animation.events || []).map(({action}) => action).join() === (before.animations[at].events || []).map(({action}) => action).join());
+  if (!isSameShape || !Object.keys(entry?.actions || {}).some((action) => hasWords({action}))) {
     return scene;
   }
-  const followed = rule(before, scene);
+  let change = null;                        // {from, to}: the words changed in an earlier action
+  const animations = scene.animations.map((animation, at) => ({...animation, events: (animation.events || []).map((event, place) => {
+    if (!hasWords(event)) {
+      return event;
+    }
+    const [oldWords, words] = [before.animations[at].events[place].targets?.[0], event.targets?.[0]];
+    if (words !== oldWords) {
+      change = {from: oldWords, to: words};
+      return event;
+    }
+    if (change === null || words !== change.from || change.to === undefined) {
+      change = null;
+      return event;
+    }
+    return {...event, targets: [change.to, ...event.targets.slice(1)]};
+  })}));
+  return {...scene, animations: scene.animations.map((animation, at) => (animation.events === undefined ? animation : animations[at]))};
+}
+
+// Give me the changed scene with what its tool's rule decides worked out again; `before` is the scene before the change.
+export function followRules(entry, before, scene) {
+  if (!entry || !scene.data || !before || before.template !== scene.template) {
+    return scene;
+  }
+  const rule = RULES[entry.name] ?? ((_, changed) => changed);
+  const followed = rule(before, followSameWords(entry, before, scene));
   return isSame(followed, scene) ? scene : followed;
 }

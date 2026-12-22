@@ -343,9 +343,12 @@ def _is_slot_whole(slot: object, is_last: bool, is_optional_tail: bool, contract
     if not (isinstance(slot, dict) and isinstance(slot.get("title"), str) and 0 < len(slot["title"]) <= 24):
         return False
     kind_list = [key for key in SLOT_KIND_KEYS if key in slot]
-    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for", "word_sizes"}:
+    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for", "word_sizes", "same_words", "goes_beside"}:
         return False
     kind, value = kind_list[0], slot[kind_list[0]]
+    # new words that the later actions with the old ones take over; a thing whose place the one beside it takes when it goes
+    if slot.get("same_words", kind == "text") is not (kind == "text") or slot.get("goes_beside", kind == "ids") is not (kind == "ids"):
+        return False
     if "word_sizes" in slot and not (kind == "text" and isinstance(slot["word_sizes"], dict) and slot["word_sizes"] and set(slot["word_sizes"]) <= {"*", "**"}):
         return False                 # the sizes a button gives the words of a typed sentence
     if "shown_for" in slot and not (isinstance(slot["shown_for"], dict) and bool(slot["shown_for"])

@@ -24,6 +24,8 @@
      a software stack); 30 px under a 36 px name still fits the shortest layer of seven */
   .layer-name { font-size: 36px; font-weight: 700; color: var(--text); white-space: nowrap; }
   .layer-note { font-size: 30px; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
+  .is-roomy .layer-name { font-size: 44px; }
+  .is-roomy .layer-note { font-size: 34px; }
   .stack-label { position: absolute; font-size: 30px; font-weight: 700; color: var(--text-muted); text-align: center; }
   .packet { position: absolute; top: 0; display: flex; height: 52px; }
   .chip { height: 52px; width: 0; overflow: hidden; border-radius: 6px 0 0 6px; margin-right: 0; }
@@ -54,7 +56,7 @@
 <script>
   // Layers stacked one on another (the OSI model, a software stack, the layers of the Earth), top layer first, and a
   // packet that passes through them: going down it gains one header per layer, going up it loses them again.
-  // data: {layers: [{id, name, note?}], pair?: false, labels?: ["Sender", "Receiver"]}
+  // data: {layers: [{id, name, note?, style?: "success"}], pair?: false, labels?: ["Sender", "Receiver"]}
   //       pair draws a second, equal stack on the right, joined to the first by a wire under them
   //       labels names whose each stack is, one name above each stack: one name for one stack, two for a pair
   // events: show       targets: layer ids shown in order; none shows every layer, top first
@@ -72,7 +74,9 @@
   const TOP = 170;                         // the wide frame's stack area, under the title and above the captions
   const BOTTOM = 1010;
   const GAP = 14;
-  const MAX_LAYER_PX = 130;                // a layer's most height; a tall frame's layers fill its taller area
+  const MAX_LAYER_PX = 170;                // a layer's most height; a tall frame's layers fill its taller area
+  const WIDE_STACK_PX = 1200;              // one stack in a wide frame; at 900 it took under half of the width
+  const ROOMY_LAYER_PX = 110;              // a wide frame's layer from this height on holds larger words
   const MAX_TALL_LAYER_PX = 330;           // at 260 four layers filled 60% of the tall screen's height, short of what a viewer needs
   const TALL_PAIR_GAP = 60;                // between a tall frame's two stacks, side by side
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -84,7 +88,7 @@
     const stage = document.getElementById("stage");
     const wire = document.getElementById("wire");
     const css = getComputedStyle(document.documentElement);
-    const colourOf = (index) => css.getPropertyValue(LAYER_COLOURS[index % LAYER_COLOURS.length]).trim();
+    const colourOf = (index) => kit.resolveColour(data.layers[index].style, css.getPropertyValue(LAYER_COLOURS[index % LAYER_COLOURS.length]).trim());
     const accent = css.getPropertyValue("--accent").trim();
     const nodeStroke = css.getPropertyValue("--node-stroke").trim();
     const layerCount = data.layers.length;
@@ -105,7 +109,7 @@
     const areaTop = content.isTall ? content.top : TOP;
     const areaBottom = content.isTall ? content.bottom : BOTTOM;
     const stackWidth = content.isTall ? (isPair ? (content.width - TALL_PAIR_GAP) / 2 : content.width)
-                                      : (isPair ? 700 : 900);
+                                      : (isPair ? 700 : WIDE_STACK_PX);
     const stackLefts = content.isTall ? (isPair ? [content.left, content.left + stackWidth + TALL_PAIR_GAP]
                                                 : [content.left])
                                       : (isPair ? [180, frame.width - 180 - stackWidth]
@@ -115,6 +119,9 @@
     const wireRoom = isPair ? 90 : 0;
     const layerHeight = Math.min(content.isTall ? MAX_TALL_LAYER_PX : MAX_LAYER_PX,
                                  (areaBottom - areaTop - labelRoom - wireRoom - GAP * (layerCount - 1)) / layerCount);
+    if (!content.isTall && !isPair && layerHeight >= ROOMY_LAYER_PX) {      // a pair's narrower layers share their width with the packet
+      stage.classList.add("is-roomy");
+    }
     // the stacks, their labels and the wire are centred in the space under the title
     const usedHeight = labelRoom + layerCount * layerHeight + GAP * (layerCount - 1) + wireRoom;
     const firstTop = areaTop + (areaBottom - areaTop - usedHeight) / 2 + labelRoom;
@@ -182,7 +189,8 @@
 
     // 2. A packet: the payload on the right, one hidden header chip per layer on its left, the lowest layer's
     //    outermost; it is anchored by its right edge, so it grows to the left as headers are added.
-    const makePacket = (text, startsFull) => {
+    // In the studio it is marked with the words of the action it comes in with; the later actions it goes on in follow them.
+    const makePacket = (text, startsFull, eventPlace) => {
       const packet = document.createElement("div");
       packet.className = "packet";
       const chips = [];
@@ -202,6 +210,7 @@
       gsap.set(packet, {opacity: 0});
       stage.appendChild(packet);
       kit.registerText(`packet:${text}`, payload);
+      kit.markField(payload, eventPlace, `${eventPlace}.targets.0`);
       return {packet, chips};
     };
     const crossX = isPair ? stackLefts[1] - stackLefts[0] : 0;
@@ -242,6 +251,9 @@
 
         // 3a. Does this event move the packet on screen on, or start a new one?
         const isSameText = journey !== null && journey.text === text;
+        if (isSameText && journey.action === event.action && stopIndex !== null && stopIndex === journey.reached) {
+          continue;                 // it is there already: two actions can stop at one layer once the layer between them was taken away
+        }
         const goesOnDown = event.action === "down" && isSameText && journey.action === "down" && journey.reached < last;
         const goesOnUp = event.action === "up" && isSameText
                          && ((journey.action === "up" && journey.reached > 0)
@@ -277,7 +289,7 @@
           }
           packetCount += 1;
           const startsFull = event.action === "up";
-          journey = {text, ...makePacket(text, startsFull)};
+          journey = {text, ...makePacket(text, startsFull, kit.findEventPath(timeline, event))};
           const enterY = startsFull ? packetTop(last) + 40 : packetTop(0) - 40;
           const enterX = startsFull && isPair ? crossX : 0;
           masterTimeline.set(journey.packet, {y: enterY, x: enterX}, start);
