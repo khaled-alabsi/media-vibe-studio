@@ -132,7 +132,7 @@ def _read_playbook_value(file_name: str,
                          path: list[str]) -> str:
     """Give me one text value of a d2v settings file, or "" when the file or the key is not there."""
 
-    settings_file = repo_paths.D2V_DIR / file_name
+    settings_file = repo_paths.D2V_DIR / "settings" / file_name
     if not settings_file.is_file():
         return ""
     # utf-8-sig reads a file Windows PowerShell saved with a byte-order mark as well as a plain one.

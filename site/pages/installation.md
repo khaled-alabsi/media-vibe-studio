@@ -148,7 +148,7 @@ cd SoulX-FlashHead-main
 ..\venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download as d; d('Soul-AILab/SoulX-FlashHead-1_3B', local_dir='models/SoulX-FlashHead-1_3B', allow_patterns=['Model_Lite/*', 'VAE_LTX/*', '*.json']); d('facebook/wav2vec2-base-960h', local_dir='models/wav2vec2-base-960h')"
 ```
 
-Then point the model server at both folders in `playbook.local.json`:
+Then point the model server at both folders in `settings/playbook.local.json`:
 
 ```json
 {"presenter": {"flashheadDir": "C:\\flashhead\\SoulX-FlashHead-main",
@@ -169,8 +169,8 @@ To make videos through the [agent skill](~/agent-skill/), run `setup-skill-mode`
 [Setting up skill mode](~/skill-mode-setup/)).
 
 The downloads go to `assets/downloaded/`. To keep the models in another folder, such as an external drive, set
-`modelsDir` in `playbook.local.json`, which stays on this machine and out of git. A model already downloaded into
-another folder is found there when that folder is listed in `extraModelsDirs`.
+`modelsDir` in `settings/playbook.local.json`, which stays on this machine and out of git. A model already downloaded
+into another folder is found there when that folder is listed in `extraModelsDirs`.
 
 The image models are many gigabytes. Name the ones you want, like `--image-models iris,klein`,
 or pass `--image-models none` to fetch none, which is the sensible choice on Windows.
@@ -194,7 +194,7 @@ Leave it running, and copy the example settings in a second terminal.
 The copy names the server on `localhost`, port 8791, for every kind.
 
 ```bash
-cp playbook.local.example.json playbook.local.json
+cp settings/playbook.local.example.json settings/playbook.local.json
 ```
 
 On a computer without a large graphics card, English narration needs only Kokoro, which runs on the processor:

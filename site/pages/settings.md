@@ -4,8 +4,8 @@ Settings files let you choose the model hosts, the voices, and the image models 
 
 ## Which file do I change?
 
-Media Vibe Studio reads `playbook.default.json`, which is kept in git and shared by every machine,
-and then `playbook.local.json` on top of it, key by key.
+The settings files are in the `settings/` folder. Media Vibe Studio reads `playbook.default.json`,
+which is kept in git and shared by every machine, and then `playbook.local.json` on top of it, key by key.
 Put your own choices in `playbook.local.json`, which exists on your machine only.
 A misspelled key is refused by name, and a secret never goes in either file.
 
@@ -87,7 +87,7 @@ and points the program at an LM Studio on another machine.
 
 ## How do I switch to a set of settings for one run?
 
-A profile is a file `playbook.NAME.json` that is read on top of the default and local files.
+A profile is a file `settings/playbook.NAME.json` that is read on top of the default and local files.
 Pass `--profile NAME` to a command to use it for that run.
 The repository holds, among others, `harness` (an agent answers every role),
 `tiny-voca` (English spoken by two fixed game-like voices), `glm`, `glm-mlx`, `qwen-mlx`, and `qwen27b`.
@@ -98,7 +98,7 @@ mvs run --profile tiny-voca --output output/coffee.mp4 --resume
 
 ## Which image models can draw pictures?
 
-`image-models.json` lists the image models the program can draw a picture with: `iris`, `klein`,
+`settings/image-models.json` lists the image models the program can draw a picture with: `iris`, `klein`,
 `zimage`, and `sdxs`. The best model that fits the free GPU draws each picture,
 and `sdxs` is the only one that runs on the CPU.
 Name the ones this machine may use in `image.models`, and leave the key out to allow all of them.

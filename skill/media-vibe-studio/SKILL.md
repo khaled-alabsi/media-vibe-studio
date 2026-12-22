@@ -86,8 +86,9 @@ mvs setup-skill-mode              # asks which setup; --setup standard --yes ski
 The voice and the pictures are served by the model server (`mvs serve-models`, port 8791). A build needs its address
 in `providers.*` of the settings it reads (the Studio's build sets it by itself), and `ffmpeg` on the `PATH`. The
 settings files win over a `PB_PROVIDERS__SPEECH__URL` variable, so a variable counts only for a key no settings file
-sets: when this machine's `playbook.local.json` names another address (one only a container answers), build with a
-profile of your own that names the address you reach, kept out of git as `playbook.<name>.local.json` or a name the
+sets: when this machine's `settings/playbook.local.json` names another address (one only a container answers), build
+with a profile of your own in `settings/` that names the address you reach, kept out of git as
+`playbook.<name>.local.json` or a name the
 `.gitignore` lists.
 
 Before a build, read the free memory for the models it loads (the voice, the picture model): `top -l 1 -n 0 | grep

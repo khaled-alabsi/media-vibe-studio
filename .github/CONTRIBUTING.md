@@ -43,9 +43,8 @@ exact version to `requirements.txt`, or to `requirements/requirements-host.txt` 
 the 4 MB cut-out on the processor; `tests/cases/test_no_model_packages.py`
 checks it). Do not create a second environment inside a folder.
 
-Settings you change for your own machine go in `playbook.local.json` (start from `playbook.local.example.json`),
-which git ignores. A secret
-never goes in a settings file: the settings name an environment variable (`apiKeyEnv`) that holds the key.
+Settings you change for your own machine go in `settings/playbook.local.json` (start from
+`settings/playbook.local.example.json`), which git ignores. A secret never goes in a settings file: the settings name an environment variable (`apiKeyEnv`) that holds the key.
 
 ## Run the tests
 

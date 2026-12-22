@@ -104,7 +104,7 @@ def test_no_music_model_has_weights_for_non_commercial_use_and_each_says_its_lic
 
 
 def test_the_facts_of_an_image_model_equal_what_image_models_json_records():
-    catalogue = json.loads((config.PLAYBOOK_ROOT / "image-models.json").read_text(encoding="utf-8-sig"))
+    catalogue = json.loads((config.SETTINGS_DIR / "image-models.json").read_text(encoding="utf-8-sig"))
     for entry in catalogue["models"]:
         facts = model_facts_service.describe_model(model_id=entry["name"])
         harness.check(f"{entry['name']} has facts", facts is not None)

@@ -21,7 +21,7 @@ __all__ = ["CATALOGUE_FILE", "load_catalogue", "find_setup", "list_setup_parts",
            "calculate_missing_size_bytes", "calculate_needed_gpu_memory_gb", "find_free_disk_bytes",
            "format_size", "render_narration_settings", "fetch_setup"]
 
-CATALOGUE_FILE = config.PLAYBOOK_ROOT / "skill-mode-setups.json"
+CATALOGUE_FILE = config.SETTINGS_DIR / "skill-mode-setups.json"
 BYTES_PER_GB = 1_000_000_000                                  # the sizes are written in decimal gigabytes everywhere
 
 

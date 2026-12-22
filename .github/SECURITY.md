@@ -40,5 +40,4 @@ Until the first release, the latest commit on `main` is the only supported versi
 ## Keeping your own keys safe
 
 An API key for a model host comes from the environment variable that a model entry names in `apiKeyEnv`. Do not put a
-key in `playbook.default.json` or `playbook.local.json`, and do not attach a run folder to a public issue before you
-check that it holds no private text.
+key in a file of `settings/`, and do not attach a run folder to a public issue before you check that it holds no private text.

@@ -60,7 +60,7 @@ def test_the_command_is_the_talking_build_with_the_full_profile(monkeypatch):
     assert command[:2] == [sys.executable, str(repo_paths.D2V_DIR / "main.py")]
     assert command[2:] == ["build", "--project", "/p/project.json", "--output", "/p/full/video-1.mp4", "--talking",
                            "--profile", "studio-full"]
-    assert (repo_paths.D2V_DIR / f"playbook.{full_video_service.BUILD_PROFILE}.json").is_file()
+    assert (repo_paths.D2V_DIR / "settings" / f"playbook.{full_video_service.BUILD_PROFILE}.json").is_file()
 
 
 def test_a_refused_settings_entry_is_named_as_the_reason_not_the_checkers_help_link_defect():
@@ -123,7 +123,7 @@ def test_a_face_made_on_a_named_machine_is_called_by_its_name_in_the_progress_an
 
 
 def test_the_machine_names_come_from_the_build_profile_and_this_computers_local_file_on_top(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "PLAYBOOK_ROOT", tmp_path)
+    monkeypatch.setattr(config, "SETTINGS_DIR", tmp_path)
     shared = {"presenter": {"hosts": [{"ssh": "user@gpu-box", "python": "python"}]}, "image": {"hosts": []}}
     local = {"presenter": {"hosts": [{"ssh": "user@gpu-box", "name": "GPU box", "python": "python"}]},
              "image": {"hosts": [{"ssh": "mac-box", "name": "Mac box", "repo": "~/mvs", "python": "python"},

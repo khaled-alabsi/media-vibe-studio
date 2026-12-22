@@ -101,7 +101,7 @@ script validation, in which a separate reviewer judges every part of the words a
 | `model_server/` | The server `mvs serve-models` starts: voices, music, pictures, transcription and clips over HTTP, and which model stays in memory. |
 | `model-server-ui/` | The model workbench, a web page to try every endpoint of the model server. |
 | `tests/` | The offline suite: `run_tests.py`, `cases/` and `support/` (a scripted model). |
-| `playbook.*.json` | Settings: the default, a machine's local file, and named profiles (for example `harness`). |
+| `settings/` | `playbook.*.json`: the default settings, a machine's local file, and named profiles (for example `harness`). `image-models.json` and `skill-mode-setups.json`: the picture models and the skill mode setups to choose from. |
 | `studio/` | The web studio: `server/` (a Python server), `web/` (the React page) and `tests/`. |
 | `site/` | The documentation website, built from `site/pages/`. |
 | `docs/` | Notes for contributors: this file and the container guide. |
@@ -240,7 +240,7 @@ scene passes the same checks as in a run. A project can be exported as a request
 | The steps of one concept, style or taste | its `<name>.workflow.json` beside its `.md`, then `python scripts/check_concepts.py` |
 | A new check | the validator of its phase, with a test that makes it fire |
 | A new template | its renderer or page and contract file, its actions, the catalogue text, a test |
-| A new settings key | `src/config.py` and `playbook.default.json` |
+| A new settings key | `src/config.py` and `settings/playbook.default.json` |
 
 Change a model answer's schema, its instruction, the catalogue and the validator together, then run
 `mvs export-schemas` and the `contract_coherence` test.

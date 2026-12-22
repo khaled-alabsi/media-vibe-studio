@@ -16,7 +16,7 @@ from models.image_model_spec import RUNNER_LIST
 
 __all__ = ["CATALOGUE_FILE", "load_catalogue", "select_allowed_models"]
 
-CATALOGUE_FILE = config.PLAYBOOK_ROOT / "image-models.json"
+CATALOGUE_FILE = config.SETTINGS_DIR / "image-models.json"
 # a field one runner needs and the other does not: left out of an entry, it is empty
 OPTIONAL_FIELD_DEFAULTS = {"pipeline_class": "", "extra_module": "", "gpu_dtype": "", "mflux_command": "",
                            "mflux_base_model": "", "cuda_repository": "", "conditions": "", "is_gated": False,

@@ -73,7 +73,7 @@ from utils import ffmpeg_path_utils  # noqa: E402  puts the folder that holds ff
 
 DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
 DEFAULT_PORT = 8790                                       # a port no other program on this Mac listens on (8765 is taken)
-PLAYBOOK_FILE = repo_paths.D2V_DIR / "playbook.default.json"   # d2v's settings: the voice's moods
+PLAYBOOK_FILE = repo_paths.D2V_DIR / "settings" / "playbook.default.json"   # d2v's settings: the voice's moods
 STATIC_ROOT_DICT = {                                      # a page path's first part -> the folder it is read from
     "node_modules": repo_paths.NODE_MODULES_DIR,
     "media-vibe-studio/renderer_web": repo_paths.D2V_DIR / "renderer_web",

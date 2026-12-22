@@ -61,6 +61,24 @@ def test_a_local_file_saved_with_the_removed_qwen3_tts_setting_still_loads_and_w
     harness.check("the settings accept what is left", accepted.narration.speed == 1.1 and accepted.budgets.max_attempts == 3)
 
 
+def test_a_settings_file_left_in_the_main_folder_stops_the_program_by_its_name():
+    # The settings files moved from the main folder into `settings/`. Git moves only the shared ones: a machine's own
+    # file stays behind, and without this stop its voice engine and model servers would be dropped with no word.
+    folder = Path(tempfile.mkdtemp())
+    (folder / "playbook.local.json").write_text("{}", encoding="utf-8")
+    (folder / "playbook.studio-full.local.json").write_text("{}", encoding="utf-8")
+    try:
+        config.refuse_settings_left_in(folder)
+        refusal = ""
+    except SystemExit as exc:
+        refusal = str(exc)
+    harness.check("the refusal names each file and the folder it belongs in",
+                  "playbook.local.json" in refusal and "playbook.studio-full.local.json" in refusal
+                  and str(folder / "settings") in refusal, refusal)
+    harness.check("a main folder with no settings file is accepted",
+                  config.refuse_settings_left_in(Path(tempfile.mkdtemp())) is None)
+
+
 def test_the_shipped_default_file_is_a_settings_object_the_settings_accept():
     shipped = json.loads(config.DEFAULT_CONFIG_FILE.read_text(encoding="utf-8"))
     harness.check("the default file is there and is a settings object", isinstance(shipped, dict), str(shipped)[:200])

@@ -28,7 +28,9 @@ def _read_language_url(settings_text: str,
 
     old_folder = repo_paths.D2V_DIR
     with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "playbook.local.json").write_text(settings_text, encoding=encoding)
+        settings_dir = Path(folder) / "settings"
+        settings_dir.mkdir()
+        (settings_dir / "playbook.local.json").write_text(settings_text, encoding=encoding)
         repo_paths.D2V_DIR = Path(folder)
         try:
             settings = maker_service.read_maker_settings(environment={})

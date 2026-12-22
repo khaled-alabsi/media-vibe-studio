@@ -13,7 +13,7 @@ Compose creates these folders beside `compose.yaml` on the first start and mount
 
 | On your machine | In the container | Holds |
 | --- | --- | --- |
-| `playbook.local.json` | `/app/playbook.local.json` | Your settings, like the model servers' addresses |
+| `settings/playbook.local.json` | `/app/settings/playbook.local.json` | Your settings, like the model servers' addresses |
 | `output/` | `/app/output` | Finished videos and their run folders |
 | `models/` | `/models` | Image, voice, and presenter model weights |
 | `assets/downloaded/` | `/app/assets/downloaded` | Fonts, voices, and pictures that the first start downloads, about 800 MB |
@@ -57,7 +57,7 @@ podman machine start
 Copy the example settings, set your model host's address in the copy as shown below, and start the Studio.
 
 ```bash
-cp playbook.local.example.json playbook.local.json
+cp settings/playbook.local.example.json settings/playbook.local.json
 podman compose up --build
 ```
 

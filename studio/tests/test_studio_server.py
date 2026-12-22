@@ -214,7 +214,7 @@ def test_the_page_its_libraries_and_the_tool_pages_are_served_and_nothing_outsid
                                 ("/media-vibe-studio/assets/presenters/young-woman.png", "image/png")):
         with urllib.request.urlopen(f"{server_url}{path}") as response:
             assert response.headers["Content-Type"].startswith(expected_type), path
-    for path in ("/../../AGENTS.md", "/media-vibe-studio/playbook.default.json", "/playbook.default.json", "/assets/%2e%2e/%2e%2e/%2e%2e/AGENTS.md",
+    for path in ("/../../AGENTS.md", "/media-vibe-studio/settings/playbook.default.json", "/settings/playbook.default.json", "/assets/%2e%2e/%2e%2e/%2e%2e/AGENTS.md",
                  "/web/js/app.js", "/studio/web/vite.config.mjs"):
         with pytest.raises(urllib.error.HTTPError) as error:
             urllib.request.urlopen(f"{server_url}{path}")

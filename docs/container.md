@@ -7,7 +7,7 @@ are mounted into the container, so the image stays small and a new model needs n
 
 | On your machine | In the container | Holds |
 |---|---|---|
-| `playbook.local.json` | `/app/playbook.local.json` | your settings: the model servers' addresses |
+| `settings/playbook.local.json` | `/app/settings/playbook.local.json` | your settings: the model servers' addresses |
 | `output/` | `/app/output` | finished videos and their run folders |
 | `models/` | `/models` | image, voice and presenter model weights (`MVS_MODELS_DIR`) |
 | `assets/downloaded/` | `/app/assets/downloaded` | fonts, voices and pictures `mvs fetch-assets` downloads; the studio's start fills it the first time (about 800 MB) |
@@ -50,7 +50,7 @@ podman machine start
 With Podman (Docker works the same with `docker` in place of `podman`):
 
 ```bash
-cp playbook.local.example.json playbook.local.json   # then set your model host's address
+cp settings/playbook.local.example.json settings/playbook.local.json   # then set your model host's address
 podman compose up --build
 ```
 

@@ -3,8 +3,8 @@
 
 Two kinds of value live here and they are NOT interchangeable:
 
-  * `Settings` - budgets, hosts, model choices. Overridable from the environment, from
-    `playbook.default.json` (shared, kept in git), from `playbook.local.json` (this machine's, read on
+  * `Settings` - budgets, hosts, model choices. Overridable from the environment, and from the files of
+    `settings/`: from `playbook.default.json` (shared, kept in git), from `playbook.local.json` (this machine's, read on
     top of it, key by key) and from `playbook.<name>.json` when a command line says `--profile <name>`,
     which is read on top of both. Change these freely.
 
@@ -32,12 +32,14 @@ PLAYBOOK_NAME = "mvs"
 PLAYBOOK_ROOT = Path(__file__).resolve().parent.parent
 # Where a finished video, image or animation goes when its command line names no file; git-ignored.
 OUTPUT_DIR = PLAYBOOK_ROOT / "output"
+# Every settings file: the default, this machine's own, the profiles, the image models and the skill mode setups
+SETTINGS_DIR = PLAYBOOK_ROOT / "settings"
 # `MVS_LOCAL_SETTINGS_FILE` names another file in its place: the test runner names one that does not exist, so a
 # machine's own settings (its voice engine, its model servers) never change what the tests expect
-LOCAL_CONFIG_FILE = Path(os.environ.get("MVS_LOCAL_SETTINGS_FILE") or PLAYBOOK_ROOT / "playbook.local.json")
+LOCAL_CONFIG_FILE = Path(os.environ.get("MVS_LOCAL_SETTINGS_FILE") or SETTINGS_DIR / "playbook.local.json")
 # The default settings, kept in git and read first: a machine without its local file runs on them rather than on the
 # code's bare defaults.
-DEFAULT_CONFIG_FILE = PLAYBOOK_ROOT / "playbook.default.json"
+DEFAULT_CONFIG_FILE = SETTINGS_DIR / "playbook.default.json"
 # A named set of settings on top of both, asked for by `--profile NAME`: `playbook.<name>.json` beside them. It is
 # read LAST, so a profile asked for on the command line wins over this machine's own file - the whole point of asking
 # for it. The name reaches a child process through this variable, so a queued job runs the profile its line named.
@@ -731,7 +733,7 @@ def merge_settings(base: dict,
 def build_profile_path(name: str) -> Path:
     """Where a profile's settings live: `playbook.<name>.json` beside the default and local files."""
 
-    return PLAYBOOK_ROOT / f"playbook.{name}.json"
+    return SETTINGS_DIR / f"playbook.{name}.json"
 
 
 # `playbook.<name>.local.json`: this machine's own additions to one profile (its hosts, its paths), read on top of the
@@ -742,7 +744,7 @@ PRIVATE_PROFILE_SUFFIX = ".local"
 def build_private_profile_path(name: str) -> Path:
     """Where this machine's own additions to a profile live: `playbook.<name>.local.json` beside the profile."""
 
-    return PLAYBOOK_ROOT / f"playbook.{name}{PRIVATE_PROFILE_SUFFIX}.json"
+    return SETTINGS_DIR / f"playbook.{name}{PRIVATE_PROFILE_SUFFIX}.json"
 
 
 # `playbook.spec.json` is the generator's description of the playbook, not a set of settings
@@ -752,9 +754,19 @@ _NOT_PROFILES = ("default", "local", "spec")
 def list_profile_names() -> list[str]:
     """The profiles a command line may name: every `playbook.<name>.json` beside the default settings but them."""
 
-    names = sorted(path.name[len("playbook."):-len(".json")] for path in PLAYBOOK_ROOT.glob("playbook.*.json"))
+    names = sorted(path.name[len("playbook."):-len(".json")] for path in SETTINGS_DIR.glob("playbook.*.json"))
 
     return [name for name in names if name not in _NOT_PROFILES and not name.endswith(PRIVATE_PROFILE_SUFFIX)]
+
+
+def refuse_settings_left_in(main_folder: Path) -> None:
+    """Stop the program when a settings file lies in the main folder, where nothing reads it: a machine's own file
+    would otherwise be dropped with no word, and the videos made with another voice and other model servers."""
+
+    name_list = sorted(path.name for path in main_folder.glob("playbook*.json"))
+    if name_list:
+        raise SystemExit(f"The settings files are read from {main_folder / 'settings'}, and these still lie in "
+                         f"{main_folder}: {', '.join(name_list)}. Move them into the settings folder, then start again.")
 
 
 def read_settings_files(default_file: Path,
@@ -789,6 +801,10 @@ def load_profile(name: str) -> list[str]:
 
     return sorted(overrides)
 
+
+# A run whose own settings file is named by the variable reads no local file of this folder, so none can be missed
+if not os.environ.get("MVS_LOCAL_SETTINGS_FILE"):
+    refuse_settings_left_in(PLAYBOOK_ROOT)
 
 # The profile `settings` was built with, empty for the default settings alone
 PROFILE_NAME = ""

@@ -14,7 +14,7 @@ services:
       # who may log in: a JSON file of names and passwords, set in the .env file; empty keeps the built-in admin login
       MVS_USERS_FILE: ${MVS_USERS_FILE:-}
     volumes:
-      - ./playbook.local.json:/app/playbook.local.json:ro      # your settings: model host address, machines, keys' names
+      - ./settings/playbook.local.json:/app/settings/playbook.local.json:ro   # your settings: model host address, machines, keys' names
       - ./output:/app/output                                    # finished videos and their run folders
       - ./models:/models                                        # image, voice and presenter model weights
       - ./assets/downloaded:/app/assets/downloaded              # fonts and pictures `mvs fetch-assets` downloads

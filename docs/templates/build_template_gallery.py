@@ -19,11 +19,11 @@ from PIL import Image
 
 
 def _find_program_root() -> Path:
-    """Give me the d2v folder, the one that holds playbook.default.json, searched upward from this file."""
+    """Give me the program's folder, the one that holds main.py, searched upward from this file."""
     for folder in Path(__file__).resolve().parents:
-        if (folder / "playbook.default.json").is_file():
+        if (folder / "main.py").is_file():
             return folder
-    raise FileNotFoundError("no folder above this script holds playbook.default.json, so d2v was not found")
+    raise FileNotFoundError("no folder above this script holds main.py, so the program was not found")
 
 
 PROGRAM_ROOT = _find_program_root()
