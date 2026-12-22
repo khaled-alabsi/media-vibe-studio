@@ -346,6 +346,24 @@ def test_an_action_its_tool_does_not_have_is_refused_before_the_voice_is_spoken_
                   "\n".join(lines[-6:]))
 
 
+def test_a_scene_that_shows_nothing_at_its_start_is_refused_before_any_drawing_defect():
+    # Defect: a scene whose first sentence had no event was refused only at its own drawing, after four scenes had been drawn.
+    # Fix: the build names every such scene before it draws one; the voice alone may still be made before the scenes are planned.
+    scene_list = [_make_scene(title="planned", template="spotlight_photo", action="focus"), _make_scene(title="empty", template="clipping_photo"),
+                  _make_scene(title="board", template="chalkboard")]
+    for scene in scene_list:
+        scene["id"] = scene["title"]
+    refusal_list = studio_project_service.list_empty_opening_refusals({"scenes": scene_list})
+    harness.check("only the scene with an empty start is named", len(refusal_list) == 1 and "'empty'" in refusal_list[0], str(refusal_list))
+    _, project_file = _make_project("short", {"shape": "none"})
+    project = json.loads(project_file.read_text())
+    project["scenes"][0]["animations"][0]["events"] = []
+    project_file.write_text(json.dumps(project))
+    exit_code, lines, _ = _build(project_file, Path(tempfile.mkdtemp()) / "video.mp4")
+    harness.check("the build stops before the voice and the drawing", exit_code != 0 and any("shows nothing in its first animation" in line for line in lines)
+                  and not any("phase 3" in line for line in lines), "\n".join(lines[-4:]))
+
+
 def test_a_build_on_a_nearly_full_disk_is_refused_before_its_voice_is_spoken_defect():
     # Defect: a place Short's build ran out of disk twice at its scene renders, each after about 20 minutes of voice and
     # drawing, and no video came out. Fix: a build refuses to start, naming the free space, when the disk holding the

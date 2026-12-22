@@ -73,7 +73,8 @@ MAX_OPENING_SHARE = 0.9                                      # an action with no
 MIN_SCENES_OF_ONE_TOOL = 2                                   # one tool builds at most this many scenes of a video (constitution rule 37) ...
 SCENES_PER_EXTRA_TOOL_USE = 8                                # ... or one scene for every this many scenes, in a long video
 MAX_BRUSH_CIRCLES = 1                                        # the brush paints at most this many circles in a whole video (rule 37)
-MAX_PHOTO_SWEEPS = 1                                         # the picture is swept sideways to the next photo, blurred, at most this often in a whole video (rule 37)
+SHOWN_FROM_START_TOOLS = ("custom", "title", "chalkboard")     # the tools whose scene can show something before its first event: the drawing judges them
+MAX_PHOTO_SWEEPS = 1                                        # the picture is swept sideways to the next photo, blurred, at most this often in a whole video (rule 37)
 PHOTO_SWEEP_TOOL = "tour_photos"                              # the tool that sweeps from photo to photo
 PHOTO_SWEEP_ACTION = "stop"                                   # its step that brings a photo; each one after a scene's first is a sweep
 PHOTO_SWEEPS_KEPT_SETTING = "photo_sweeps_kept"               # a style's design setting: its life scene keeps a sweep to every photo
@@ -548,6 +549,16 @@ def _list_photo_sweep_refusals(project: dict) -> list[str]:
 
     return [f"the blurred sweep from one photo to the next comes {sweep_count} times (scene {', '.join(sweep_dict)}): at most "
             f"{MAX_PHOTO_SWEEPS} in a whole video (constitution rule 37); show the photos with another tool"]
+
+
+def list_empty_opening_refusals(project: dict) -> list[str]:
+    """Give me each scene whose first animation has no event, one sentence each, so the build refuses it before any scene is drawn
+    rather than at that scene's own drawing."""
+
+    return [f"the scene {scene.get('id')!r} shows nothing in its first animation: give that animation an event, the scene's first "
+            "picture, move or word"
+            for scene in project["scenes"]
+            if scene.get("template") not in SHOWN_FROM_START_TOOLS and scene.get("animations") and not scene["animations"][0].get("events")]
 
 
 def list_unknown_action_refusals(project: dict) -> list[str]:
