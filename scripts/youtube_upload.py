@@ -7,7 +7,9 @@ Another channel: set YT_CHANNEL=<name> for `login` and for every later command o
   temp/youtube/youtube-token-<name>.json (docs/youtube-token.md).
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private] [publish time, UTC, 2026-12-07T17:00:00Z]
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
-Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
+Playlist: .venv/Scripts/python scripts/youtube_upload.py playlist <video id> "<playlist name>" ["<its description>"]
+  Puts the video into the channel's playlist of that name, and makes the playlist, public, when the channel has none.
+Edit:   .venv/Scripts/python scripts/youtube_upload.py update<video id> "<title>" <description text or a .txt file>
 Privacy: .venv/Scripts/python scripts/youtube_upload.py privacy <video id> public|unlisted|private [publish time, UTC]
   With a publish time the video stays private and YouTube makes it public then: it moves a scheduled video to another day.
 Archive: .venv/Scripts/python scripts/youtube_upload.py archive <video id> <video.mp4>
@@ -39,7 +41,7 @@ from pathlib import Path
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
-from googleapiclient.discovery import build
+from googleapiclient.discovery import Resource, build
 from googleapiclient.http import MediaFileUpload
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -266,6 +268,41 @@ def set_thumbnail(video_id: str, image: Path) -> None:
     print(f"thumbnail set on https://www.youtube.com/watch?v={video_id}")
 
 
+def _list_all(collection: Resource, **arguments: str) -> list[dict]:
+    """Every item of a list YouTube gives in pages of 50."""
+
+    item_list = []
+    page_token = None
+    while True:
+        answer = collection.list(part="snippet", maxResults=50, pageToken=page_token, **arguments).execute()
+        item_list += answer["items"]
+        page_token = answer.get("nextPageToken")
+        if not page_token:
+            return item_list
+
+
+def add_to_playlist(youtube: Resource,
+                    video_id: str,
+                    title: str,
+                    description: str = "") -> str:
+    """Put a video into the channel's playlist of this name, made for everyone to see when there is none; gives its id."""
+
+    playlist_list = _list_all(youtube.playlists(), mine=True)
+    playlist_id = next((item["id"] for item in playlist_list if item["snippet"]["title"] == title), None)
+    entry_list = []
+    if playlist_id is None:
+        body = {"snippet": {"title": title, "description": description}, "status": {"privacyStatus": "public"}}
+        playlist_id = youtube.playlists().insert(part="snippet,status", body=body).execute()["id"]
+    else:
+        entry_list = _list_all(youtube.playlistItems(), playlistId=playlist_id)
+    if all(entry["snippet"]["resourceId"].get("videoId") != video_id for entry in entry_list):
+        resource = {"kind": "youtube#video", "videoId": video_id}
+        youtube.playlistItems().insert(part="snippet",
+                                       body={"snippet": {"playlistId": playlist_id, "resourceId": resource}}).execute()
+
+    return playlist_id
+
+
 def require_channel_accepts(channel: str,
                             language: str,
                             style: str,
@@ -345,6 +382,12 @@ if __name__ == "__main__":
         login()
     elif sys.argv[1] == "thumbnail":
         set_thumbnail(sys.argv[2], Path(sys.argv[3]))
+    elif sys.argv[1] == "playlist":
+        made_id = add_to_playlist(youtube=build("youtube", "v3", credentials=read_credentials()),
+                                  video_id=sys.argv[2],
+                                  title=sys.argv[3],
+                                  description=sys.argv[4] if len(sys.argv) > 4 else "")
+        print(f"in the playlist {sys.argv[3]}: https://www.youtube.com/playlist?list={made_id}")
     elif sys.argv[1] == "update":
         update(sys.argv[2], sys.argv[3], sys.argv[4])
     elif sys.argv[1] == "archive":
