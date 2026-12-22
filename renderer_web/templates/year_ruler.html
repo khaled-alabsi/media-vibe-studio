@@ -46,7 +46,9 @@
   const SEAM_HEIGHT_PX = 90;               // the band's colour runs out over this many rows of the photo's top
   const TAB_SECONDS = 0.5;                // a tab slides in or out in this long, as in daylight_photo
   const TAB_ROOM_PX = 20;                  // the gap between the band and a tab raised off a face, as over the year in the band
-  const SAFE_TOP_PX = 240;                 // a tall frame's words stand at least this far from its top (constitution rule 8)
+  // a caption's letters, the largest first; the smallest capitals stand 34 px tall, a Short's least (constitution rule 8)
+  const TAB_TYPE_LIST = [{sizePx: 56, spacingEm: 0.12}, {sizePx: 52, spacingEm: 0.1}, {sizePx: 48, spacingEm: 0.06}, {sizePx: 47, spacingEm: 0.02}];
+  const SAFE_TOP_PX = 240;                // a tall frame's words stand at least this far from its top (constitution rule 8)
   const FACE_LOOK_SECONDS = 0.1;           // how often the moving photo's faces are compared with the tab's place while it stands
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels a focus draws one photo pixel over, as in spotlight_photo
   const FOCUS_HEIGHT_SHARE = 0.42;         // a focused part stands this share of the photo area's height, as in spotlight_photo
@@ -201,10 +203,21 @@
 
       return {scale, place};
     };
+    // a long caption gets smaller letters, set closer, until the tab stands whole between the side margins
     const fillTab = (frame) => {
+      const words = Object.assign(document.createElement("div"), {className: "words", textContent: frame.caption});
       tab.textContent = "";
-      tab.append(Object.assign(document.createElement("div"), {className: "bar"}),
-                 Object.assign(document.createElement("div"), {className: "words", textContent: frame.caption}));
+      tab.append(Object.assign(document.createElement("div"), {className: "bar"}), words);
+      const isFitting = TAB_TYPE_LIST.some(({sizePx, spacingEm}) => {
+        words.style.fontSize = `${sizePx}px`;
+        words.style.letterSpacing = `${spacingEm}em`;
+
+        return tab.offsetWidth <= FRAME_W - 2 * sideInset;
+      });
+      if (!isFitting) {
+        throw new Error(`year_ruler: the caption "${frame.caption}" is wider than the frame between its side margins in the smallest `
+                        + "letters; shorten it");
+      }
     };
     // how far from the frame's top the tab stands: low in the photo, above the subtitles (420 px from a tall frame's bottom,
     // constitution rule 8), or right under the band when it would lie on a face there while it stands (constitution rule 37)

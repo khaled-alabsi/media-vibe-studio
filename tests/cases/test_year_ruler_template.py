@@ -226,6 +226,24 @@ def test_a_tab_never_stands_on_a_face_defect():
                   and "face" in error_text, error_text[:400])
 
 
+def test_a_long_caption_stands_whole_between_the_side_margins_defect():
+    # Defect: "Rolling Stone magazine" has the 22 letters a caption may have, and the tall frame's edge cut its end off.
+    # Fix: a caption too wide for the frame gets smaller letters, set closer, and stays at least 34 px tall in its capitals.
+    script = ("const tab = document.getElementById('tab').getBoundingClientRect(); const words = document.querySelector('#tab .words');"
+              "return {left: tab.left, right: tab.right, size: parseFloat(getComputedStyle(words).fontSize)};")
+    found_by_caption = {}
+    for caption in ("Rolling Stone magazine", "Hollywood Walk of Fame", "Korea"):
+        data = {"frames": [{"id": "late", "src": str(_write_photos() / "late.png"), "year": 2000, "caption": caption},
+                           {"id": "dark", "src": str(_write_photos() / "tall.png"), "year": 2005}]}
+        event_list = [(1, {"action": "caption", "targets": ["late"]})]
+        found = page_probe.probe([page_probe.make_case("year_ruler", data, event_list, script, resolution=page_probe.TALL)])[0]
+        harness.check(f"{caption}: the whole tab stands inside the side margins",
+                      found is not None and found["left"] >= 119 and found["right"] <= 961, str(found))
+        found_by_caption[caption] = found
+    harness.check("a long caption's capitals stay readable", found_by_caption["Rolling Stone magazine"]["size"] >= 47, str(found_by_caption))
+    harness.check("a short caption keeps its large letters", found_by_caption["Korea"]["size"] == 56, str(found_by_caption))
+
+
 def test_a_focus_box_too_tall_is_refused_for_its_box_not_for_the_photo_size_defect():
     # Defect: a drawing of 3456 x 6144 with a focus box 0.4 of its height was refused as "too small for a focus", so the maker
     # enlarged it and was refused again; the box, not the photo, kept the camera from coming closer. Fix: the refusal names the
