@@ -49,7 +49,8 @@ WEB_TEMPLATES_DIR_NAME = "templates"                           # under the web s
 ATTEMPT_FILES = ("timeline.json", "custom_scene.py", "video.mp4", "render.log", scene_validator.COMPILE_REPORT_FILE,
                  scene_validator.RENDER_REPORT_FILE, scene_validator.LAYOUT_REPORT_FILE, scene_validator.REVIEW_FILE,
                  scene_validator.CASTING_FILE, animation_cue_check_service.TIMES_FILE)
-KEYFRAME_DIR = "keyframes"                                    # one still per animation, what the reviewer is shown
+OPEN_TIMELINE_FILE = "open-timeline.json"                     # the timeline a scene's page is only opened with, before any drawing
+KEYFRAME_DIR = "keyframes"                                   # one still per animation, what the reviewer is shown
 KEYFRAME_LEAD_S = 0.15                                        # an animation's still is cut this long before the animation ends
 EDITS_DIR_NAME = "_edits"                                    # under 05_scenes/: each scene's render before a re-render
 BUILD_SEED_FIELD = "videoSeed"                               # the timeline's field that holds the video's name
@@ -142,6 +143,22 @@ def _build_cache_key(timeline: dict,
         + _compute_renderer_hash(template_name)
 
     return hashlib.sha256(key_source.encode("utf-8")).hexdigest()[:24]
+
+
+def _open_scene_page(scene_dir: Path,
+                     timeline: dict) -> dict:
+    """Give me whether the scene's page takes the scene, with nothing drawn: `ok`, and the page's own words in `error` when it
+    refuses. A scene drawn before with the same input was taken then, and a scene with no web page is left to its drawing."""
+
+    template_name = timeline.get("template", "")
+    page = WEB_RENDERER_DIR / WEB_TEMPLATES_DIR_NAME / f"{template_name}.html"
+    cached_video = RENDER_CACHE_DIR / _build_cache_key(timeline=timeline, custom_code=None) / "video.mp4"
+    if template_name == CUSTOM_TEMPLATE or not page.is_file() or cached_video.is_file():
+        return {"ok": True, "error": ""}
+    timeline_path = scene_dir / OPEN_TIMELINE_FILE
+    json_store_utils.write_json(timeline_path, {**timeline, "openOnly": True})
+
+    return scene_render_service.render_scene(timeline_path=timeline_path, scene_dir=scene_dir)
 
 
 def _render_with_cache(scene_dir: Path,
@@ -317,8 +334,10 @@ def _is_object_check_due(spec: VisualSpec) -> bool:
 
 def _render_scene_from_record(ctx: RunContext,
                               request: AttemptRequest,
-                              is_object_check_on: bool) -> dict | None:
-    """The body of `render_scene_from_record`, run while the scene's picture describer is set."""
+                              is_object_check_on: bool,
+                              is_open_only: bool = False) -> dict | None:
+    """The body of `render_scene_from_record`, run while the scene's picture describer is set; with `is_open_only` the
+    scene's page is opened and nothing is drawn."""
 
     # 1. clear what an earlier render of this scene left, so no check reads a stale file
     slug = request.inputs["slug"]
@@ -412,6 +431,8 @@ def _render_scene_from_record(ctx: RunContext,
         timeline["presenterBox"] = avatar_look_service.find_scene_avatar_box(
             format_name=request.inputs.get("video_format") or video_format.LANDSCAPE,
             kind_name=request.inputs.get("output_kind") or "", place=tuple(avatar_look["place"]))
+    if is_open_only:
+        return _open_scene_page(scene_dir=scene_dir, timeline=timeline)
     json_store_utils.write_json(scene_dir / "timeline.json", timeline)
     outcome = _render_with_cache(scene_dir, timeline, spec.custom_code if spec.template == "custom" else None)
     if outcome["ok"]:
@@ -453,6 +474,19 @@ def draw_chalkboard_scene_again(ctx: RunContext,
     json_store_utils.write_json(scene_dir / scene_validator.RENDER_REPORT_FILE, outcome)
 
     return True
+
+
+def open_scene_from_record(ctx: RunContext,
+                           request: AttemptRequest) -> dict | None:
+    """Give me whether the page of the scene's record on disk takes the scene, with no model call and nothing drawn; None when
+    the record is missing, does not parse or does not compile (the drawing's own checks name why)."""
+
+    describer = picture_prompt_service.build_describer(ctx=ctx, scene_id=request.inputs["slug"], can_call_model=False)
+    previous_describer = image_generation_service.set_picture_describer(describer)
+    try:
+        return _render_scene_from_record(ctx=ctx, request=request, is_object_check_on=False, is_open_only=True)
+    finally:
+        image_generation_service.set_picture_describer(previous_describer)
 
 
 def render_scene_from_record(ctx: RunContext,

@@ -115,6 +115,38 @@ def _open_store(paths: RunPaths,
     return store
 
 
+def _build_scene_request(ctx: RunContext,
+                         slug: str) -> AttemptRequest:
+    inputs = work_one_node.build_scene_job(ctx, slug).inputs
+
+    return AttemptRequest(job_kind=work_one_node.WORK_KIND, attempt=0, repository=ctx.repository, module=ctx.module,
+                          paths=ctx.paths, ignore=ctx.ignore, inputs=inputs)
+
+
+def _open_every_scene(ctx: RunContext,
+                      slug_list: list[str]) -> list[str]:
+    """Open every scene's page once and draw nothing; give me the ids of those a page refuses, each named in the log with the
+    page's own words. A scene that does not compile (no outcome) is judged by the drawing's own checks, which name why."""
+
+    started = time.monotonic()
+    refused_list = []
+    for position, slug in enumerate(slug_list, start=1):
+        outcome = scene_build_service.open_scene_from_record(ctx=ctx, request=_build_scene_request(ctx, slug))
+        if outcome is None:
+            ctx.log.info(f"  scene {position} of {len(slug_list)}: {slug}")
+            if not _render_scene(ctx, slug, position):
+                refused_list.append(slug)
+        elif not outcome["ok"]:
+            ctx.log.info(f"  scene {position} of {len(slug_list)}: {slug}")
+            ctx.log.info(f"      refused  SCENE_NOT_OPENED: {outcome['error']}")
+            ctx.store.set_item_status(slug, "blocked", attempts=1, blockedReason=outcome["error"], blockedFindings=[])
+            refused_list.append(slug)
+    ctx.log.info(f"  opened {len(slug_list)} scenes before the drawing, {len(refused_list)} refused "
+                 f"({time.monotonic() - started:.1f} s)")
+
+    return refused_list
+
+
 def _render_scene(ctx: RunContext,
                   slug: str,
                   position: int) -> bool:
@@ -123,9 +155,7 @@ def _render_scene(ctx: RunContext,
     which build. Give me whether the checks accept it."""
 
     started = time.monotonic()
-    inputs = work_one_node.build_scene_job(ctx, slug).inputs
-    request = AttemptRequest(job_kind=work_one_node.WORK_KIND, attempt=0, repository=ctx.repository, module=ctx.module,
-                             paths=ctx.paths, ignore=ctx.ignore, inputs=inputs)
+    request = _build_scene_request(ctx, slug)
     outcome = scene_build_service.render_scene_from_record(ctx, request, is_object_check_on=False)
     if outcome and outcome.get("reusedFrom"):
         ctx.log.info(f"      scene {position} reused from {outcome['reusedFrom']}")
@@ -150,9 +180,12 @@ def _render_scene(ctx: RunContext,
 
 def _render_every_scene(ctx: RunContext,
                         slug_list: list[str]) -> list[str]:
-    """Render and judge every scene in the project's order; give me the ids of those the checks refused."""
+    """Render and judge every scene in the project's order; give me the ids of those the checks refused. None is drawn while
+    a page refuses its scene: a scene was once refused only after ten minutes of drawing the ones before it."""
 
-    refused_list = []
+    refused_list = _open_every_scene(ctx, slug_list)
+    if refused_list:
+        return refused_list
     for position, slug in enumerate(slug_list, start=1):
         ctx.log.info(f"  scene {position} of {len(slug_list)}: {slug}")
         if not _render_scene(ctx, slug, position):
