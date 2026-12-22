@@ -41,7 +41,7 @@ function listRecordsOnPath(data, path) {
   return recordList;
 }
 
-const PHOTO_KEYS = ["src", "photo"];     // the names the contracts give the box of a photo or a recording
+export const PHOTO_KEYS = ["src", "photo"];    // the names the contracts give the box of a photo or a recording
 const readPhoto = (record) => PHOTO_KEYS.map((key) => (isRecord(record) ? record[key] : undefined)).find((value) => typeof value === "string" && value !== "") ?? "";
 const hasPhoto = (record) => readPhoto(record) !== "";
 

@@ -1,11 +1,12 @@
 // The form's box for a photo or a recording: a small picture of what is chosen with its name, Upload, and the project's files as small
 // pictures to click. Where the tool also takes words (a photo to search for, a thing of the library), a menu says where the picture comes
 // from, and the words are typed. The rules are in `picture_choice.js`.
-import {createContext, useContext, useEffect, useId, useState} from "react";
+import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
 import {Button, FileButton, Modal, NativeSelect, Text, TextInput, UnstyledButton} from "@mantine/core";
 import * as choice from "./picture_choice.js";
 import {nameInput} from "./input_name.js";
 import {isRecordingFile} from "./own_files.js";
+import {askFaces} from "./photo_faces.js";
 import {RemoveButton} from "./RemoveButton.jsx";
 import {readKnownNames} from "./schema_rules.js";
 import {MOTION_MS} from "./theme.js";
@@ -70,9 +71,13 @@ export function PictureField({label, name, schema, value, isRequired, knownNames
   const [awaited, setAwaited] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [problem, setProblem] = useState("");
-  const put = (next) => {
+  // the faces of the photo are known before it is put in, so a place the tool needs stands on a face at once and one Undo takes both back
+  const changeRef = useRef(onChange);
+  changeRef.current = onChange;                // what was typed while the faces were looked for stays
+  const put = async (next) => {
+    await askFaces(next, project.folder);
     markUndo(`${kindName[0].toUpperCase()}${kindName.slice(1)} chosen`);      // a step of its own for Undo
-    onChange(next);
+    changeRef.current(next);
   };
   useEffect(() => {
     if (awaited && project.pictureList.some((picture) => picture.file === awaited)) {

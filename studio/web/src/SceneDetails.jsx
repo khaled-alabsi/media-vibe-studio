@@ -13,6 +13,7 @@ import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
+import {readKnownFaces} from "./photo_faces.js";
 import {useUndoMark} from "./undo_mark.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
 import {VoiceModelPicker} from "./VoiceModelPicker.jsx";
@@ -647,7 +648,7 @@ function ToolSettings({scene, entry, frame, knownNames, lookColours, madePicture
           <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
                        idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationList={scene.animations} frame={frame}
                        knownNames={knownNames} lookColours={lookColours} madePictures={madePictures}
-                       onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
+                       onChange={(data) => onChange(changeSceneContent(entry, scene, data, {findFaces: (photo) => readKnownFaces(photo, madePictures.folder)}))}>
             {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}
           </ContentForm>
         </div>

@@ -3,10 +3,10 @@
 // rules are in `photo_place.js`; the numbers stay in the form, behind "Exact numbers".
 import {useEffect, useRef, useState} from "react";
 import {Slider, Text} from "@mantine/core";
-import * as api from "./api_client.js";
 import {isRecordingFile} from "./own_files.js";
+import {askFaces} from "./photo_faces.js";
 import * as place from "./photo_place.js";
-import {PROJECT_PREFIX, findPictureAddress} from "./picture_choice.js";
+import {findPictureAddress} from "./picture_choice.js";
 import {useUndoMark} from "./undo_mark.js";
 
 const PULL_START_PX = 3;               // a press that moves less than this, in screen pixels, is a click and pulls nothing
@@ -17,28 +17,15 @@ const ARROW_SHIFTS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], 
 const LEAD_SECONDS = 2;                // how far after its start a recording is shown at first: a screen recording often begins black
 const SAME_FACE_SHARE = 0.02;         // a face this near the frame on every side is the frame: it is not offered again
 
-const facesByAddress = new Map();      // the faces of a photo, asked for once while the page is open
-
-// Give me the faces of the photo in the box's value; none for a recording, the example's photo, or when the server cannot look.
+// Give me the faces of the photo in the box's value, none until they came.
 function useFaces(photo, folder) {
-  const address = findPictureAddress(photo, folder);
-  const isAsked = photo.startsWith(PROJECT_PREFIX) && !isRecordingFile(photo);
-  const [found, setFound] = useState({address: "", faceList: []});
+  const [found, setFound] = useState({photo: "", faceList: []});
   useEffect(() => {
-    if (!isAsked) {
-      return undefined;
-    }
     let isShown = true;
-    if (!facesByAddress.has(address)) {
-      facesByAddress.set(address, api.findPictureFaces(folder, photo.slice(PROJECT_PREFIX.length)).then((answer) => answer.faces, () => {
-        facesByAddress.delete(address);        // asked again next time; without faces the place is pulled by hand
-        return [];
-      }));
-    }
-    facesByAddress.get(address).then((faceList) => { if (isShown) setFound({address, faceList}); });
+    askFaces(photo, folder).then((faceList) => { if (isShown) setFound({photo, faceList}); });
     return () => { isShown = false; };
-  }, [address, isAsked]);
-  return isAsked && found.address === address ? found.faceList : [];
+  }, [photo, folder]);
+  return found.photo === photo ? found.faceList : [];
 }
 
 const toPercent = (share) => `${share * 100}%`;

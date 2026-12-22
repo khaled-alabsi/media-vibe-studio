@@ -5,6 +5,7 @@ import {stripMoodTags} from "./mood_tags.js";
 import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
 import {makeLink} from "./links.js";
+import {movePlacesToNewPhoto} from "./new_photo.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -1223,7 +1224,22 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
 // follow its change, and an action the new kind of content lacks is dropped. An item removed from a list is taken out of every action
 // (an action left with no target is removed) together with the items that chose it (a route cannot lose an end); an item added to a list
 // is added to the action that shows its siblings.
-export function changeSceneContent(entry, oldScene, changedData) {
+// With a photo of the person's own in the place of the example's, the example's places on it go or move first (`new_photo.js`): `findFaces(photo)` gives
+// the faces known of a photo. An animation with no words that only spoke of those places goes with them.
+export function changeSceneContent(entry, oldScene, changedData, {findFaces} = {}) {
+  const before = oldScene.data;
+  const data = isRecord(before) && isRecord(changedData)
+    ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
+  const changed = followSceneContent(entry, oldScene, data);
+  if (JSON.stringify(data) === JSON.stringify(changedData)) {
+    return changed;
+  }
+  const isLeftEmpty = (animation, index) => (animation.events || []).length === 0 && (oldScene.animations[index]?.events || []).length > 0 && countWords(animation.words) === 0;
+  const keptList = changed.animations.length === oldScene.animations.length ? changed.animations.filter((animation, index) => !isLeftEmpty(animation, index)) : changed.animations;
+  return keptList.length === 0 ? changed : {...changed, animations: keptList};
+}
+
+function followSceneContent(entry, oldScene, changedData) {
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
   const scene = taken.animations === oldScene.animations ? oldScene : {...oldScene, animations: taken.animations};
   const data = followRoom(entry.dataSchema, followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, taken.data)));
