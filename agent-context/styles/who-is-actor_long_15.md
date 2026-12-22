@@ -365,8 +365,8 @@ They are editorial estimates, never legal findings.
 - The tools that carry an actor's life in the wide frame: `film_reel` for a stretch of dated events, each frame a
   photo with its year; `spotlight_photo` for one photo the voice says more about; `face_tour` for a group photo
   whose people are named; `text_card` of kind `quote` for the actor's words with their face; `screen_recording` with
-  `layout` tv for the actor's own recording; `clipping_photo` when the voice quotes a newspaper; `brush_photo` for
-  one or two photos the voice says more about than they show; `memorial_photo` for the death; `film_archive` or
+  `layout` tv for the actor's own recording; when the voice quotes a newspaper, a photo of the actor whose caption
+  names the paper and the year, never `clipping_photo` (a picture on a picture); `brush_photo` for one or two photos the voice says more about than they show; `memorial_photo` for the death; `film_archive` or
   another of the short style's shelves for the works in one place.
 - In the wide frame a quote's photo fills the screen while the voice leads into the quote, then keeps the left part
   and the words come in beside it. Give it a photo of at least 960 x 540 pixels, the face in its upper half; a photo
