@@ -29,6 +29,7 @@ import {sayCutPaste} from "./paste_limit.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
 import {findNewAnimation} from "./shown_animation.js";
+import {createLatestOnly} from "./latest_only.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
 import {SaveSceneDialog} from "./SaveSceneDialog.jsx";
@@ -44,7 +45,8 @@ import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
 
 const SAVE_WAIT_MS = 600;       // a pause in typing this long saves the project
 const PREVIEW_WAIT_MS = 500;    // a pause this long rebuilds the live view of the scene being edited
-const NOTICE_MS = 8000;         // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
+const checkNewestScene = createLatestOnly(api.checkScene);      // the server draws a scene for its check, one at a time: a check per edit would hold the saves back
+const NOTICE_MS = 8000;        // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
 const PHONE_TABS = [["scenes", "Scenes"], ["view", "View"], ["details", "Details"]];
 const PROJECT_HASH = /^#\/project\/([a-z0-9-]+)$/;
 const MUSIC_HASH = /^#\/music\/([a-z0-9-]+)$/;   // the address of a music video's page
@@ -553,8 +555,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         // the scene d2v's compile checks accept is drawn once by d2v, which refuses what its template page cannot show
         setCheckDict((old) => ({...old, [scene.id]: []}));
         if (preview.timeline) {
-          api.checkScene(scene, project.resolution, look, project.folder)
-            .then((answer) => { if (token === checkToken.current) setCheckDict((old) => ({...old, [scene.id]: answer.findings})); })
+          checkNewestScene(scene, project.resolution, look, project.folder)
+            .then((answer) => { if (answer && token === checkToken.current) setCheckDict((old) => ({...old, [scene.id]: answer.findings})); })
             .catch(() => {});
         }
       } catch (error) {
