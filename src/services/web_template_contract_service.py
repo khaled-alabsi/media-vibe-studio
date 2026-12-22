@@ -350,7 +350,8 @@ def _check_footage_items(item_list: list[dict],
 
     for item in item_list:
         is_clip = item["kind"] == "clip"
-        wrong_list = [field for field in (FOOTAGE_PHOTO_ONLY_FIELDS if is_clip else FOOTAGE_CLIP_ONLY_FIELDS) if field in item]
+        other_kind_fields = FOOTAGE_PHOTO_ONLY_FIELDS if is_clip else FOOTAGE_CLIP_ONLY_FIELDS
+        wrong_list = [field for field in other_kind_fields if field in item and item[field] != []]      # an emptied list names nothing
         if wrong_list:
             report.add("FOOTAGE_FIELD", f"footage_mix: the {item['kind']} {item['id']} has {', '.join(wrong_list)}, which only a "
                                         f"{'photo' if is_clip else 'clip'} has",

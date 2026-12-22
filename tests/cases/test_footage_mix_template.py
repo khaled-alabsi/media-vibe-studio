@@ -179,6 +179,17 @@ def test_each_item_that_does_not_fit_its_kind_is_refused_by_name():
         harness.check(f"{name} is refused with {code}", code in code_list, str(code_list))
 
 
+def test_a_clip_whose_parts_to_go_to_were_all_removed_is_drawn_defect():
+    # Defect: in the Studio, adding a part to a clip and removing it again left the scene refused for good ("has boxes, which only a photo has").
+    # Fix: an empty list of boxes counts as no boxes; a clip with a box in the list is still refused.
+    show_all = [[{"action": "show", "targets": ["clip-a"]}], [{"action": "show", "targets": ["photo-b"]}], [{"action": "show", "targets": ["clip-c"]}]]
+    emptied_code_list = _find_codes(spec=_build_spec(footage=_with_item(0, boxes=[]), animation_list=show_all), seconds_list=[3, 3, 3])
+    harness.check("a clip with an empty list of boxes is not refused", emptied_code_list == [], str(emptied_code_list))
+    boxed_clip = _with_item(0, boxes=[{"id": "corner", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2}])
+    boxed_code_list = _find_codes(spec=_build_spec(footage=boxed_clip, animation_list=show_all), seconds_list=[3, 3, 3])
+    harness.check("a clip with a box is refused", "FOOTAGE_FIELD" in boxed_code_list, str(boxed_code_list))
+
+
 def test_each_event_that_breaks_the_footage_rules_is_refused_by_name():
     show_a = {"action": "show", "targets": ["clip-a"]}
     for name, footage, events in (
