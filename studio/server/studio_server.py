@@ -60,6 +60,7 @@ import voice_library_service
 import voice_server_service
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
 from models.transcription_errors import TranscriptionHostError, TranscriptionRefusedError  # noqa: E402
+from services import avatar_look_service  # noqa: E402  where the finished video lays a face
 from services import music_bed_service  # noqa: E402  the voice treatments the Voice tab offers
 from services import sound_effect_service  # noqa: E402  the sets of sound effects the Voice tab offers
 from services import transcription_service  # noqa: E402  push to talk: the words of a recording the page made
@@ -909,6 +910,18 @@ def list_music_tracks() -> list[dict]:
     return [{"id": sound["id"], "title": sound["title"], "mood": sound["mood"]} for sound in sound_list if sound["kind"] == "music"]
 
 
+def list_video_kinds() -> dict:
+    """Give me the kinds of video a project can be, each with its frame, the face a new one starts with and where the
+    finished video lays a face of each size in each corner."""
+
+    kind_dict = {}
+    for kind, settings in project_store.KIND_SETTINGS.items():
+        width, height = settings["resolution"]
+        kind_dict[kind] = {**settings, "avatarPlaces": avatar_look_service.list_avatar_places(is_tall=height > width)}
+
+    return kind_dict
+
+
 def build_catalogue() -> dict:
     """Give me what the page offers: the tools, the looks, the voice's moods, the avatar faces and the names a map's boxes know."""
 
@@ -927,7 +940,7 @@ def build_catalogue() -> dict:
             "personalities": list_personalities(),         # the voice personalities, for the Personality menu
             "announcerStyles": announcer_style_service.build_menu_entries(),   # the announcer styles, for a scene's Announcer style menu
             "soundSets": sound_effect_service.list_sound_sets(),
-            "kinds": project_store.KIND_SETTINGS,
+            "kinds": list_video_kinds(),
             "knownNames": known_names_service.load_known_names()}
 
 

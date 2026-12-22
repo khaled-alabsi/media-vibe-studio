@@ -91,6 +91,14 @@ def find_avatar_place(is_tall: bool,
     return left, top, side
 
 
+def list_avatar_places(is_tall: bool) -> dict:
+    """Give me where the avatar's square stands on the screen for every size and corner, as {size: {corner: [left, top,
+    side]}} in pixels."""
+
+    return {size: {corner: list(find_avatar_place(is_tall=is_tall, corner=corner, size=size)) for corner in CORNERS}
+            for size in SIZES}
+
+
 def find_scene_avatar_box(format_name: str,
                           kind_name: str,
                           place: tuple[int, int, int]) -> dict:

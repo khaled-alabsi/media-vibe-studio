@@ -632,7 +632,7 @@ describe("D11: the avatar is dragged on the stage and its size is changed there"
     assert.equal((await save).scenes[0].avatar.corner, "bottom-left");
     await page.getByTestId("avatar-box").waitFor();
     const placed = await avatar.boundingBox();
-    assert.ok(placed.x < frame.x + frame.width / 2 && placed.y > frame.y + frame.height / 2, "the circle stands in the bottom left");
+    assert.ok(placed.x + placed.width / 2 < frame.x + frame.width / 2 && placed.y + placed.height / 2 > frame.y + frame.height / 2, "the circle stands in the bottom left");
     const handle = await page.getByTestId("avatar-size-handle").boundingBox();
     const middle = {x: placed.x + placed.width / 2, y: placed.y + placed.height / 2};
     const largeSave = waitForProjectSave(page, (project) => project.scenes[0].avatar.size === "large");

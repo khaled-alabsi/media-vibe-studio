@@ -502,7 +502,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (added.kind === "avatar") {
       const kindAvatar = catalogue.kinds[project.kind].avatar;
       const avatar = scene.avatar && scene.avatar.shape !== "none" ? scene.avatar : {...kindAvatar, size: "small"};
-      changeScene({...scene, avatar: {...avatar, ...(corner ? {corner, size: "small"} : {})}});
+      changeScene({...scene, avatar: {...avatar, ...(corner ? {corner} : {})}});
     }
     chooseComponent(added.kind);
   };
@@ -924,7 +924,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         <div className="panel panel-view">
           {!isPhone && !isStageOnly && <ComponentBar {...barProps} onAdd={(added) => addComponent(added, null)} />}
           <PartBoundary name="The picture" change={scene}>
-          <LiveView key={scene.id} project={project} scene={scene} entry={catalogue.templates.find((item) => item.name === scene.template)} preview={preview}
+          <LiveView key={scene.id} project={project} scene={scene} videoKind={catalogue.kinds[project.kind]} entry={catalogue.templates.find((item) => item.name === scene.template)} preview={preview}
                     isBuilding={buildingId === scene.id} animationIndex={Math.min(animationIndex, scene.animations.length - 1)}
                     onAnimationIndex={setAnimationIndex} component={component} onComponent={chooseComponent}
                     onDropComponent={addComponent} onAvatarChange={changeAvatar} pageProblem={pageProblemDict[scene.id] || null}

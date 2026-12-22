@@ -819,10 +819,8 @@ function AvatarSettings({project, scene, catalogue, onChange, onProjectChange}) 
             <div className="field-row">
               <NativeSelect label="Size" aria-label="Avatar size" name="avatar-size" value={avatar.size || "small"} data={toOptions(AVATAR_SIZES)}
                             onChange={(event) => changeAvatar({size: event.currentTarget.value})} />
-              {avatar.size !== "large" && (
-                <NativeSelect label="Corner" aria-label="Avatar corner" name="avatar-corner" value={avatar.corner || "top-right"}
-                              data={toOptions(AVATAR_CORNERS)} onChange={(event) => changeAvatar({corner: event.currentTarget.value})} />
-              )}
+              <NativeSelect label="Corner" aria-label="Avatar corner" name="avatar-corner" value={avatar.corner || catalogue.kinds[project.kind].avatar.corner}
+                            data={toOptions(AVATAR_CORNERS)} onChange={(event) => changeAvatar({corner: event.currentTarget.value})} />
             </div>
             <FaceSelect project={project} titles={titles} label="Face" ariaLabel="Avatar face" value={avatar.face || ""}
                         data={[{value: "", label: `Project face (${sayFace(project, project.face, titles)})`}, ...faceOptions]}
