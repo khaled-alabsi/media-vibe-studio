@@ -1,0 +1,1102 @@
+{
+ "name": "Who is place, horror: Lake Nyos (Arabic) 5",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "lake-nyos-dark-cameroon",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "nyos-rim-1986.png",
+   "prompt": "",
+   "credit": "Lake Nyos, 1986, Jack Lockwood, US Geological Survey, public domain (Wikimedia Commons, Nyos Lake.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "cow-1986.png",
+   "prompt": "",
+   "credit": "Cow suffocated by CO2 from Lake Nyos, 1986, Jack Lockwood, US Geological Survey, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-48km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-6km.png",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "night-foam-2.png",
+   "prompt": "A round crater lake at night, its dark water seething with white foam under a low pale gas cloud. Steep dark grassy hills ring the lake, with one low gap in the rim at the bottom of the frame. Across a wide patch in the middle of the black water, about half the lake across, the surface boils and fizzes with countless small bubbles and white froth, churned into low bulging mounds. From the foam a low, flat, heavy cloud of pale grey gas spreads outward across the water, hugging the surface and creeping toward the gap in the rim. Above, a waning gibbous moon shows faintly behind thin cloud and lights the foam. The hills are empty grassland, as in the Cameroon highlands in 1986. Seen from a high point on the rim. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+   "credit": "illustration made for this video with FLUX.2 klein 4B (Black Forest Labs, Apache 2.0) through the model server, seed 23; two small poles on the horizon painted out; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A tall night drawing of a round dark lake in a green grassy crater, with a big mass of white foam and bubbles boiling up across the middle and a thin plume of smoke or steam at the right rim; a viewer would call it a foaming crater lake under the full moon. No buildings, people, animals, faces or letters; no religion, culture or time it should not have.",
+    "accepted": true,
+    "prompt_passes": [
+     "A round crater lake at night whose deep water rises and foams up in its middle. Steep dark grassy hills ring the lake. In the middle of the black water a wide patch of white foam and bubbles rises and spreads in rings. Seen from a high point on the rim, under a faint moon. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "A round crater lake at night whose deep water rises and foams up in its middle. Steep dark grassy hills of the Cameroon highlands ring the lake, bare of buildings, roads and lights, as in 1986. In the middle of the black water a wide patch of white foam and bubbles rises and spreads in rings. Seen from a high point on the rim, under a faint moon. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "A round crater lake at night, its dark water seething with white foam under a low pale gas cloud. Steep dark grassy hills ring the lake, with one low gap in the rim at the bottom of the frame. Across a wide patch in the middle of the black water, about half the lake across, the surface boils and fizzes with countless small bubbles and white froth, churned into low bulging mounds. From the foam a low, flat, heavy cloud of pale grey gas spreads outward across the water, hugging the surface and creeping toward the gap in the rim. Above, a waning gibbous moon shows faintly behind thin cloud and lights the foam. The hills are empty grassland, as in the Cameroon highlands in 1986. Seen from a high point on the rim. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a dark crater lake at night with a wide mass of white foam and gas mounds boiling up in its middle, under the moon",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the lake narrows to the gap at the bottom instead of being round, the moon is nearly full instead of waning, and the gas sits as mounds on the foam instead of a flat sheet creeping to the gap; the foam, the gas, the rim gap and the empty hills the sentences need are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: dark ink lines with muted blue-grey and green-grey washes, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person or animal; no face; no letters; two small power poles on the horizon, wrong for 1986, were painted out",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Foam, bubbles, rim gap and empty hills are there; the lake is heart-shaped, the slopes gentle, the gas puffy mounds rather than a flat cloud creeping to the gap, the moon nearly full. Scene close enough, in the look.",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "No melted or broken parts, no letters, faces or people; the pointed lake end reads as a spillway; two tiny smudges where the poles were, since painted out again.",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A lake bubbling and foaming over at night, which is the moment the deep water rose and the gas burst free; right time and place, no person. The lake is gentler than Nyos's crater and a smoke wisp rises at the far shore.",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face or figure; the foam, the crack, the grass and the rock read as what they are.",
+      "passed": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "night-gas-village-2.png",
+   "prompt": "At night, a thick, heavy grey gas fills the whole floor of a valley and floods a small hamlet of mud-brick houses up to their doors. Seen from a little above, at the edge of the hamlet, looking up the valley. The gas lies low and dense over all the ground, from wall to wall of the valley, about as high as the doors, rolling forward in heavy curling waves drawn with fine ink lines and soft grey washes; its top is level, and the dark air above it is clear. It hides the lower half of every house, every path and all the grass, and at its front edge it presses the banana leaves flat. About eight small rectangular houses with mud-brick walls and corrugated zinc roofs stand half sunk in the gas, dark and silent; every window is black and every door shut. At the far end the valley climbs to a long, low, dark ridge, the rim of a crater lake, under a night sky with a faint moon behind thin cloud. The whole picture is in night colours, dark blue-grey and black, the zinc roofs catching a little moonlight. The hamlet is in the Cameroon highlands in 1986, with no road, car or electric light. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+   "credit": "illustration made for this video with Z-Image Turbo (Tongyi, Apache 2.0) through the model server, seed 7, after FLUX.2 klein failed five drawings of the gas; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "drawn": true,
+   "review": {
+    "critic_saw": "A moonlit night over a hill village where thick swirling grey gas fills the valley around six brick huts with corrugated metal roofs, banana leaves in front; a viewer would call it a toxic cloud over an African village. Rural Central African highland village, recent era; no religion, face, person, animal or letters.",
+    "accepted": true,
+    "prompt_passes": [
+     "A pale gas cloud pours down a valley at night into a small hamlet of houses. Seen from above and behind on a hillside, the valley runs from a crater rim at the top of the frame to the hamlet at the bottom, between dark grassy hills. The gas flows down the valley floor and reaches the first houses. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "A pale gas cloud pours down a valley at night into a small hamlet of houses. Seen from above and behind on a hillside, the valley runs from a crater rim at the top of the frame to the hamlet at the bottom, between dark grassy hills. The hamlet, in the Cameroon highlands in 1986, has about ten small rectangular houses with mud-brick walls and corrugated zinc roofs, with banana plants and small maize plots between them, and no road, car or electric light. The gas flows down the valley floor and reaches the first houses. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo.",
+     "At night, a thick, heavy grey gas fills the whole floor of a valley and floods a small hamlet of mud-brick houses up to their doors. Seen from a little above, at the edge of the hamlet, looking up the valley. The gas lies low and dense over all the ground, from wall to wall of the valley, about as high as the doors, rolling forward in heavy curling waves drawn with fine ink lines and soft grey washes; its top is level, and the dark air above it is clear. It hides the lower half of every house, every path and all the grass, and at its front edge it presses the banana leaves flat. About eight small rectangular houses with mud-brick walls and corrugated zinc roofs stand half sunk in the gas, dark and silent; every window is black and every door shut. At the far end the valley climbs to a long, low, dark ridge, the rim of a crater lake, under a night sky with a faint moon behind thin cloud. The whole picture is in night colours, dark blue-grey and black, the zinc roofs catching a little moonlight. The hamlet is in the Cameroon highlands in 1986, with no road, car or electric light. A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a heavy swirling grey gas flooding down a valley at night and swallowing the back houses of a mud-brick village",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the gas buries the back houses but the three front houses stand at its edge on clear ground, there are 6 houses instead of about 8, and two doors stand dark and open; the gas pouring into the village at night, the zinc roofs, the dark windows and the low rim the sentences need are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: dark ink lines with muted blue-grey washes, night colours, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person or animal; no face; no letters, signature checked in both bottom corners",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "Gas floods the valley wall to wall in heavy curling ink waves into the hamlet at night, windows black, zinc roofs in moonlight, low ridge, faint moon; the three front houses stand clear, 6 houses, two doors open, no flattened banana leaves. Scene close enough, in the look.",
+      "passed": true
+     },
+     {
+      "pass": "real",
+      "critic_saw": "No bent or melted buildings, roofs and brick courses coherent; small oddities at full size only (two round holes in walls, a pale lump by a door, a shrub in the gas); no face or text.",
+      "passed": true
+     },
+     {
+      "pass": "story",
+      "critic_saw": "It shows the very thing: heavy gas running down a valley into a village of mud-brick houses with zinc roofs, dark shut-in houses for the sleepers; 1986 Cameroon highlands, no volcano cone or eruption. The swirls could read as water; the words settle it.",
+      "passed": true
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person, face or figure anywhere, every door and window checked at 2x to 4x; no ghost shape.",
+      "passed": true
+     }
+    ]
+   }
+  },
+  {
+   "file": "shore-panorama-1986.png",
+   "prompt": "",
+   "credit": "Lake Nyos on 1 September 1986, US Geological Survey, public domain (Wikimedia Commons, Tml15-16 Nc.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "lake-aerial-1986.png",
+   "prompt": "",
+   "credit": "Lake Nyos, 1986, Jack Lockwood, US Geological Survey, public domain (Wikimedia Commons, Lake Nyos 1986 001.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "lake-layers-cut.png",
+   "prompt": "",
+   "credit": "Stratified meromictic lakes with dissolved CO2, Holly Hudson and Bob Kirschner, CC BY 4.0 (Wikimedia Commons, Meromictic stratified Lakes.jpg); changed: its right part cut tall and its labels removed"
+  },
+  {
+   "file": "raft-2001.png",
+   "prompt": "",
+   "credit": "Degassing raft on Lake Nyos, 2001, Bill Evans, US Geological Survey, public domain (Wikimedia Commons, Lake Nyos 2001.jpg), cut; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "canoes-1992-cut.png",
+   "prompt": "",
+   "credit": "Lake Nyos, 1992, Bill Evans, US Geological Survey, public domain (Wikimedia Commons, Lake Nyos 1992.jpg), cut; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "fountain-2006.png",
+   "prompt": "",
+   "credit": "The Lake Nyos degassing pipe in operation, 2006, Bill Evans, US Geological Survey, public domain (Wikimedia Commons, Lake nyos co2 vent.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the night drawing of the foaming lake, the lake from the air just after the gas at the number of its dead, then the lake in its crater at its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "aerial",
+      "kind": "photo",
+      "src": "resource:lake-aerial-1986.png",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.55
+     },
+     {
+      "id": "rim",
+      "kind": "photo",
+      "src": "resource:nyos-rim-1986.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "بحيرة نيوس",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "فِي لَيْلَةٍ وَاحِدَةْ، قَتَلَ غَازُ بُحَيْرَةٍ أَلْفًا وَسَبْعَمِئَةٍ وَسِتَّةً وَأَرْبَعِينَ شَخْصًا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "في ليلة واحدة، قتل غاز بحيرة ألفا وسبعمئة وستة وأربعين شخصا."
+    },
+    {
+     "words": "اِسْمُ هَذِهِ الْبُحَيْرَةِ بُحَيْرَةُ نِيُوسْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rim"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "اسم هذه البحيرة بحيرة نيوس.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بحيرة"
+     }
+    }
+   ],
+   "turn": "من لا شيء نعرفه إلى اسم بحيرة قتلت في ليلة واحدة"
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the lake's name and its dead: now where it lies, how far from the capital a viewer knows, and that it fills a volcano's crater.",
+   "template": "place_dive",
+   "data": {
+    "name": "بحيرة نيوس",
+    "country": "الكاميرون",
+    "lat": 6.441,
+    "lon": 10.298,
+    "city": {
+     "name": "ياوندي",
+     "lat": 3.848,
+     "lon": 11.502
+    },
+    "pictures": [
+     {
+      "id": "w48",
+      "src": "resource:dive-48km.jpg",
+      "width_km": 48
+     },
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَقَعُ فِي شَمَالِ غَرْبِ الْكَامِيرُونْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.7,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "تقع في شمال غرب الكاميرون.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بحيرة نيوس"
+     }
+    },
+    {
+     "words": "وَتَبْعُدُ عَنْهَا الْعَاصِمَةُ يَاوُنْدِي نَحْوَ ثَلَاثِمِئَةٍ وَخَمْسَةَ عَشَرَ كِيلُومِتْرًا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w48"
+       ],
+       "at": 0.95
+      }
+     ],
+     "subtitle": "وتبعد عنها العاصمة ياوندي نحو ثلاثمئة وخمسة عشر كيلومترا.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الكاميرون"
+     }
+    },
+    {
+     "words": "تَمْلَأُ الْبُحَيْرَةُ فُوَّهَةَ بُرْكَانْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w24"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "تملأ البحيرة فوهة بركان.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "عنها"
+     }
+    }
+   ],
+   "turn": "من اسم على الخريطة إلى فوهة بركان في الكاميرون"
+  },
+  {
+   "id": "s03-night",
+   "title": "The night",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the lake fills a volcano's crater: now the night its deep water rose, the gas that came out, where it went, and why it killed.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:night-foam-2.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:night-gas-village-2.png",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "magma",
+      "x": 0.0,
+      "y": 0.79,
+      "w": 0.92,
+      "h": 0.18
+     },
+     {
+      "id": "deep",
+      "x": 0.0,
+      "y": 0.49,
+      "w": 0.46,
+      "h": 0.19
+     },
+     {
+      "id": "lake",
+      "x": 0.0,
+      "y": 0.36,
+      "w": 1.0,
+      "h": 0.5,
+      "note": "1986"
+     },
+     {
+      "id": "column",
+      "x": 0.12,
+      "y": 0.47,
+      "w": 0.76,
+      "h": 0.22
+     },
+     {
+      "id": "village",
+      "x": 0.1,
+      "y": 0.18,
+      "w": 0.8,
+      "h": 0.28
+     },
+     {
+      "id": "hut",
+      "x": 0.57,
+      "y": 0.71,
+      "w": 0.43,
+      "h": 0.23
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "فِي لَيْلَةٍ مِنْ شَهْرِ أُغُسْطُسَ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَسِتَّةٍ وَثَمَانِينْ، صَعِدَتْ مِيَاهُ الْبُحَيْرَةِ الْعَمِيقَةُ فَجْأَةً إِلَى السَّطْحْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.25,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "في ليلة من شهر أغسطس عام ألف وتسعمئة وستة وثمانين، صعدت مياه البحيرة العميقة فجأة إلى السطح.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فوهة بركان"
+     }
+    },
+    {
+     "words": "وَخَلَصَ الْعُلَمَاءُ إِلَى أَنَّ الْغَازَ انْدَفَعَ فِي نَافُورَةٍ مِنَ الرَّغْوَةِ يَبْلُغُ ارْتِفَاعُهَا نَحْوَ مِئَةِ مِتْرْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "column"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وخلص العلماء إلى أن الغاز اندفع في نافورة من الرغوة يبلغ ارتفاعها نحو مئة متر.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "صعدت مياه البحيرة العميقة"
+     }
+    },
+    {
+     "words": "هَذَا الْغَازْ، ثَانِي أُكْسِيدِ الْكَرْبُونْ، أَثْقَلُ مِنَ الْهَوَاءْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "هذا الغاز، ثاني أكسيد الكربون، أثقل من الهواء.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الغاز"
+     }
+    },
+    {
+     "words": "اِنْسَابَ الْغَازُ عَبْرَ الْوِدْيَانِ إِلَى قُرَى نِيُوسْ وَكَامْ وَتْشَا وَسُوبُومْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "village"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "انساب الغاز عبر الوديان إلى قرى نيوس وكام وتشا وسوبوم.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "أثقل من الهواء"
+     }
+    },
+    {
+     "words": "كَانَ مُعْظَمُ الضَّحَايَا نَائِمِينْ، فَفَقَدُوا الْوَعْيَ سَرِيعًا وَاخْتَنَقُوا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hut"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "كان معظم الضحايا نائمين، ففقدوا الوعي سريعا واختنقوا.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "قرى نيوس وكام وتشا وسوبوم"
+     }
+    },
+    {
+     "words": "فِي سُوبُومْ، نَجَا جُوزِيفْ نِكْوَيْنْ مِنْ تِلْكَ اللَّيْلَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "في سوبوم، نجا جوزيف نكوين من تلك الليلة.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "واختنقوا"
+     }
+    },
+    {
+     "words": "اِسْتَيْقَظَ عَاجِزًا عَنِ الْكَلَامْ، وَوَجَدَ ابْنَتَهُ وَجِيرَانَهُ مَوْتَى.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "استيقظ عاجزا عن الكلام، ووجد ابنته وجيرانه موتى.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "نجا جوزيف نكوين"
+     }
+    }
+   ],
+   "turn": "من بحيرة ساكنة إلى غاز يخنق القرى والناجي الوحيد"
+  },
+  {
+   "id": "s04-morning",
+   "title": "The marks it left",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard of the people the gas killed, and of one man who woke to find his neighbours dead: now the animals it killed too, what the lake looked like after, what Cameroon's officials first said had caused it, and that nobody knows.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cow",
+      "kind": "photo",
+      "src": "resource:cow-1986.png",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "shore",
+      "kind": "photo",
+      "src": "resource:shore-panorama-1986.png",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.55,
+      "boxes": [
+       {
+        "id": "water",
+        "x": 0.02,
+        "y": 0.42,
+        "w": 0.5,
+        "h": 0.3
+       },
+       {
+        "id": "hills",
+        "x": 0.3,
+        "y": 0.1,
+        "w": 0.6,
+        "h": 0.35
+       },
+       {
+        "id": "near",
+        "x": 0.1,
+        "y": 0.5,
+        "w": 0.25,
+        "h": 0.15
+       },
+       {
+        "id": "torn",
+        "x": 0.55,
+        "y": 0.35,
+        "w": 0.4,
+        "h": 0.35
+       }
+      ]
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَقَتَلَ الْغَازُ مَوَاشِيَ الْقَرَوِيِّينَ أَيْضًا، ثَلَاثَةَ آلَافٍ وَخَمْسَمِئَةٍ مِنْهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cow"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وقتل الغاز مواشي القرويين أيضا، ثلاثة آلاف وخمسمئة منها.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "موتى"
+     }
+    },
+    {
+     "words": "وَتَغَيَّرَ شَكْلُ الْبُحَيْرَةِ نَفْسِهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وتغير شكل البحيرة نفسها.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الغاز"
+     }
+    },
+    {
+     "words": "فَقَدْ صَارَتْ مِيَاهُهَا الصَّافِيَةُ بُنِّيَّةً مَائِلَةً إِلَى الْحُمْرَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "water"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "فقد صارت مياهها الصافية بنية مائلة إلى الحمرة.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "شكل البحيرة نفسها"
+     }
+    },
+    {
+     "words": "إِذْ صَدِئَ الْحَدِيدُ الَّذِي فِي مِيَاهِ الْقَاعِ حِينَ لَامَسَ الْهَوَاءْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "near"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "إذ صدئ الحديد الذي في مياه القاع حين لامس الهواء.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "بنية مائلة إلى الحمرة"
+     }
+    },
+    {
+     "words": "فَمَا الَّذِي دَفَعَ تِلْكَ الْمِيَاهَ إِلَى الْأَعْلَى؟",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "فما الذي دفع تلك المياه إلى الأعلى؟",
+     "link": {
+      "kind": "question",
+      "picksUp": "مياه القاع"
+     }
+    },
+    {
+     "words": "وَيُرَجِّحُ مُعْظَمُ الْجِيُولُوجِيِّينَ الْيَوْمَ أَنَّ انْهِيَارًا أَرْضِيًّا هُوَ مَا أَطْلَقَ ذَلِكْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "torn"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ويرجح معظم الجيولوجيين اليوم أن انهيارا أرضيا هو ما أطلق ذلك.",
+     "link": {
+      "kind": "question",
+      "picksUp": "دفع تلك المياه إلى الأعلى"
+     }
+    }
+   ],
+   "turn": "من ليلة الموت إلى آثارها وسؤال ما الذي دفع الماء"
+  },
+  {
+   "id": "s06-pipe",
+   "title": "The pipe",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows what killed and that its cause was argued over: now the pipe put in to let the gas out, why it works (the magma's gas held down in the cold bottom water), who watches the lake, and what a traveller is warned of today.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:raft-2001.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:lake-layers-cut.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:fountain-2006.png",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "magma",
+      "x": 0.0,
+      "y": 0.79,
+      "w": 0.92,
+      "h": 0.18
+     },
+     {
+      "id": "deep",
+      "x": 0.0,
+      "y": 0.49,
+      "w": 0.46,
+      "h": 0.19
+     },
+     {
+      "id": "pipes",
+      "x": 0.52,
+      "y": 0.38,
+      "w": 0.14,
+      "h": 0.14,
+      "note": "1995"
+     },
+     {
+      "id": "raft",
+      "x": 0.18,
+      "y": 0.39,
+      "w": 0.7,
+      "h": 0.2,
+      "note": "2001"
+     },
+     {
+      "id": "column",
+      "x": 0.3,
+      "y": 0.6,
+      "w": 0.12,
+      "h": 0.18
+     },
+     {
+      "id": "shore",
+      "x": 0.8,
+      "y": 0.68,
+      "w": 0.1,
+      "h": 0.1
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَأَيًّا كَانَ السَّبَبْ، فَقَدْ تَمْتَلِئُ الْمِيَاهُ الْعَمِيقَةُ بِالْغَازِ مِنْ جَدِيدْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "وأيا كان السبب، فقد تمتلئ المياه العميقة بالغاز من جديد.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أطلق ذلك"
+     }
+    },
+    {
+     "words": "فِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَخَمْسَةٍ وَتِسْعِينْ، أَثْبَتَ الْفَرِيقُ الْفَرَنْسِيُّ بِقِيَادَةِ مِيشِيلْ هَالْبْوَاكْسْ أَنَّ أُنْبُوبًا يُمْكِنُهُ إِخْرَاجُ الْغَازْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "pipes"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "pipes"
+       ],
+       "at": 0.8,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "في عام ألف وتسعمئة وخمسة وتسعين، أثبت الفريق الفرنسي بقيادة ميشيل هالبواكس أن أنبوبا يمكنه إخراج الغاز.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بالغاز من جديد"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفَيْنِ وَوَاحِدْ، رُكِّبَ أَوَّلُ أُنْبُوبٍ دَائِمْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "raft"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "raft"
+       ],
+       "at": 0.55,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وفي عام ألفين وواحد، ركب أول أنبوب دائم.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أنبوبا"
+     }
+    },
+    {
+     "words": "وَتَحْبِسُ الْمِيَاهُ الْبَارِدَةُ فِي الْقَاعِ ذَلِكَ الْغَازْ، تَحْتَ ضَغْطِ الْمِيَاهِ الَّتِي فَوْقَهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "deep"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وتحبس المياه الباردة في القاع ذلك الغاز، تحت ضغط المياه التي فوقها.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أول أنبوب دائم"
+     }
+    },
+    {
+     "words": "يَرْفَعُ الْأُنْبُوبُ تِلْكَ الْمِيَاهَ إِلَى الْأَعْلَى، وَمَعَ صُعُودِهَا يَخِفُّ الثِّقْلُ الْوَاقِعُ عَلَيْهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "يرفع الأنبوب تلك المياه إلى الأعلى، ومع صعودها يخف الثقل الواقع عليها.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "ضغط المياه"
+     }
+    },
+    {
+     "words": "اِرْتَفَعَتِ النَّافُورَةُ فِي هَذِهِ الصُّورَةِ نَحْوَ سَبْعَةٍ وَثَلَاثِينَ مِتْرًا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "column"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ارتفعت النافورة في هذه الصورة نحو سبعة وثلاثين مترا.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "يرفع الأنبوب"
+     }
+    },
+    {
+     "words": "وَحَتَّى مَعَ وُجُودِ الْأُنْبُوبْ، تُرَاقِبُ السُّلُطَاتُ فِي الْكَامِيرُونِ الْبُحَيْرَةَ عَنْ كَثَبْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "وحتى مع وجود الأنبوب، تراقب السلطات في الكاميرون البحيرة عن كثب.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "النافورة"
+     }
+    },
+    {
+     "words": "لَكِنَّ بَرِيطَانِيَا لَا تَزَالُ تُحَذِّرُ الْمُسَافِرِينَ مِنْ أَنَّ انْفِجَارًا جَدِيدًا قَدْ يَقَعُ دُونَ إِنْذَارٍ يُذْكَرْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "لكن بريطانيا لا تزال تحذر المسافرين من أن انفجارا جديدا قد يقع دون إنذار يذكر.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "تراقب السلطات في الكاميرون"
+     }
+    }
+   ],
+   "turn": "من خطر قد يعود إلى أنابيب تخرج الغاز"
+  },
+  {
+   "id": "s08-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard what the lake is today: the camera rises from it back up to the earth, while one sentence goes back to the night it killed and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "بحيرة نيوس",
+    "country": "الكاميرون",
+    "lat": 6.441,
+    "lon": 10.298,
+    "pictures": [
+     {
+      "id": "w48",
+      "src": "resource:dive-48km.jpg",
+      "width_km": 48
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "وَمُنْذُ تِلْكَ اللَّيْلَةْ، رُكِّبَتْ ثَلَاثَةُ أَنَابِيبَ دَائِمَةٍ فِي الْبُحَيْرَةْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "ومنذ تلك الليلة، ركبت ثلاثة أنابيب دائمة في البحيرة.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "انفجارا جديدا"
+     }
+    }
+   ],
+   "turn": "من الأنابيب إلى بحيرة تحت المراقبة اليوم"
+  }
+ ],
+ "thread": "بحيرة نيوس خزنت غازا تحت مياهها، وفي ليلة واحدة اندفع الغاز فقتل ألفا وسبعمئة وستة وأربعين شخصا، والآن تخرجه أنابيب قبل أن يتكرر ذلك."
+}
