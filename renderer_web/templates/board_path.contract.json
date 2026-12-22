@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["stops", "pieces"],
     "properties": {
-      "stops": {"title": "Stops of the path", "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "label",
+      "stops": {"title": "Stops of the path", "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "label", "adds_line": {"words": "Add a small line", "box": "note"},
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},

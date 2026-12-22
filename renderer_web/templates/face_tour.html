@@ -163,6 +163,7 @@
         const role = document.createElement("span");
         role.className = "ft-role";
         role.textContent = face.role;
+        kit.markField(role, `faces.${face.order}`, `faces.${face.order}.role`);
         card.appendChild(role);
       }
       cardLayer.appendChild(card);

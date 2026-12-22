@@ -150,6 +150,31 @@ def test_each_part_of_a_side_opens_its_own_box_defect():
         harness.check(f"{tool}: {selector} opens {text_field}", found == [text_field, is_made], str(found))
 
 
+def test_a_line_added_in_the_bar_is_drawn_with_a_place_of_its_own():
+    # `adds_line`: the bar writes "New" into the thing's box and lets the person type over it, so the page draws it and marks it with that box
+    cases, name_list = [], []
+    for path in sorted(TEMPLATES.glob("*.contract.json")):
+        contract = json.loads(path.read_text(encoding="utf-8"))
+        example = contract["example"]
+        for list_key, list_schema in contract["data_schema"].get("properties", {}).items():
+            if "adds_line" not in list_schema or not example["data"].get(list_key):
+                continue
+            box = list_schema["adds_line"]["box"]
+            item_list = [{**item, box: "New"} for item in example["data"][list_key]]
+            events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
+                      for event in example["events"] if event["animation"] <= 3]
+            script = (f"return [...document.querySelectorAll('[data-field-text^=\"{list_key}.\"][data-field-text$=\".{box}\"]')]"
+                      ".filter((element) => element.getBoundingClientRect().width > 0).map((element) => element.textContent.trim());")
+            tool = contract["template"]
+            cases.append(make_case(tool, {**example["data"], list_key: item_list}, events, script, time=8.7, resolution=find_frame(tool)))
+            name_list.append(f"{tool}: {list_schema['adds_line']['words']}")
+    for name, found in zip(name_list, probe(cases)):
+        if found is None:
+            continue
+        is_drawn = any("new" in words.lower() for words in found)
+        harness.check(f"{name}: the line is drawn and marked", is_drawn, str(found))
+
+
 def test_the_drawing_of_a_thing_is_picked_and_not_only_its_words_defect():
     # Defect: a click on an atom's shell, a device, the line between two devices or a person picked nothing; only the name under it did.
     # Fix: the drawing carries the mark of its thing too, on a canvas through a see-through part laid over what is drawn there.

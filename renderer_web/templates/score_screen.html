@@ -274,6 +274,7 @@
       card.querySelector(".ss-player-name").textContent = player.name;
       if (player.note) {
         card.querySelector(".ss-player-note").textContent = player.note;
+        kit.markField(card.querySelector(".ss-player-note"), `players.${index}`, `players.${index}.note`);
       }
       kit.registerText(`player:${player.id}`, card.querySelector(".ss-player-name"));
       kit.markField(card, `players.${index}`, `players.${index}.name`);

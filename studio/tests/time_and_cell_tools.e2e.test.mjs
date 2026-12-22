@@ -420,7 +420,7 @@ describe("the round 5 tool fixes", () => {
         await openTool(conveyor);
         let saved = waitForSave(page, (scene) => scene.data.stations.length === 3);
         await details.getByRole("button", {name: "Add Stations of the line", exact: true}).click();
-        assert.deepEqual((await saved).data.stations[2], {id: "station", label: "Test", seconds: 1.8});
+        assert.deepEqual((await saved).data.stations[2], {id: "station", label: "Test 2", seconds: 1.8});     // no two stations show one name
         const station = details.getByLabel("Name of the station", {exact: true}).nth(2);
         assert.notEqual(await station.getAttribute("aria-invalid"), "true");
         await station.fill("");

@@ -137,6 +137,7 @@
       kit.registerText(`layer:${stackIndex}:${layer.id}`, box.firstChild);
       if (layer.note) {
         box.lastChild.textContent = layer.note;
+        kit.markField(box.lastChild, `layers.${index}`, `layers.${index}.note`);
         kit.registerText(`note:${stackIndex}:${layer.id}`, box.lastChild);
       }
       kit.markField(box, `layers.${index}`, `layers.${index}.name`);

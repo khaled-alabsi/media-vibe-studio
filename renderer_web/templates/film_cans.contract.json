@@ -11,7 +11,7 @@
     "properties": {
       "cans": {
         "title": "The film cans on the shelf",
-        "comes_with": "open",
+        "comes_with": "open", "adds_line": {"words": "Add its film", "box": "work"},
         "type": "array",
         "minItems": 1,
         "maxItems": 6,

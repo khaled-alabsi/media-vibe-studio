@@ -10,7 +10,7 @@
     ],
     "properties": {
       "frames": {
-        "title": "The frames on the wall",
+        "title": "The frames on the wall", "adds_line": {"words": "Add a year", "box": "year"},
         "type": "array",
         "minItems": 2,
         "maxItems": 4,

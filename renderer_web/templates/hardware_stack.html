@@ -757,6 +757,9 @@
       kit.registerText(`block:${block.id}`, parts.title);
       kit.markField(element, `blocks.${blocks.indexOf(block)}`, `blocks.${blocks.indexOf(block)}.title`);
       kit.markField(parts.size, `blocks.${blocks.indexOf(block)}`, `blocks.${blocks.indexOf(block)}.gb`);
+      if (block.note) {
+        kit.markField(parts.note, `blocks.${blocks.indexOf(block)}`, `blocks.${blocks.indexOf(block)}.note`);
+      }
       stage.appendChild(element);
       gsap.set(element, {opacity: 0});
       const cellsTop = y + HEAD_TOP_PX + blockPlan.headHeight + HEAD_TO_CELLS_PX;

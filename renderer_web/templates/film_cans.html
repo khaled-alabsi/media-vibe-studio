@@ -311,6 +311,11 @@
         image.style.transformOrigin = `50% ${focus}%`;
         canById.set(spec.id, can);
         kit.markField(parts.root, `cans.${slot.realIndex}`, `cans.${slot.realIndex}.role`);
+        const smallWords = [...parts.yearText.children];                        // the film, when it has one, then the year
+        kit.markField(smallWords.at(-1), `cans.${slot.realIndex}`, `cans.${slot.realIndex}.year`);
+        if (spec.work) {
+          kit.markField(smallWords[0], `cans.${slot.realIndex}`, `cans.${slot.realIndex}.work`, true);   // drawn in capitals
+        }
         document.getElementById("glows").append(parts.glow);
       } else {
         parts.card.remove();

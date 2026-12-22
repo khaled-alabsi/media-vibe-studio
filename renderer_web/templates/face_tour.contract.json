@@ -24,7 +24,7 @@
       },
       "faces": {
         "title": "The faces to visit",
-        "comes_with": "visit",
+        "comes_with": "visit", "adds_line": {"words": "Add a role", "box": "role"},
         "distinct": {"keys": ["x", "y"], "step": [0.2, 0.2], "sizes": ["w", "h"]},
         "type": "array",
         "minItems": 1,
