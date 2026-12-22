@@ -54,7 +54,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 24,
-              "hint": "Michael Caine",
+              "hint": "For example Anna Berg",
               "description": "the person's name as the narration says it, written on the card; a short name (first and last name, or the last name) keeps the card small"
             },
             "role": {
@@ -62,7 +62,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 32,
-              "hint": "Alfred",
+              "hint": "For example the captain",
               "description": "optional: who the person is in this photo (a character, a job), written small under the name; leave it out when the name says enough"
             },
             "x": {

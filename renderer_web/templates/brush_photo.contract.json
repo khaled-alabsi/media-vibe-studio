@@ -249,14 +249,14 @@
             "person": {
               "title": "The box is a person's face",
               "type": "boolean",
-              "hint": "true for a face",
+              "hint": "On when the box is round a face",
               "description": "true when the box is a person's face, from the hairline down to the chin and from ear to ear: a `circle` then goes round the whole head, with the hair, the ears, the chin and the neck inside the ring, and never across the face. Leave it out for anything that is not a face"
             },
             "note": {
               "title": "Hand-written word",
               "type": "string",
               "maxLength": 16,
-              "hint": "1971",
+              "hint": "For example 1971",
               "description": "the one short word or number `scribble_note` writes beside this box: a year, a place, an age; never a word the voice says at that moment, since the subtitles show those. Only needed when a `scribble_note` names this spot"
             }
           }

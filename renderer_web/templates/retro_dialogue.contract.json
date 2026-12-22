@@ -100,7 +100,7 @@
         "enum_titles": {
           "frames": "Framed portraits, the speaker steps out",
           "call": "A cyberpunk call: two big windows",
-          "novel": "A visual novel: big characters at the sides"
+          "novel": "A visual novel: two big characters"
         }
       },
       "badges": {
@@ -129,7 +129,8 @@
               "title": "Icon",
               "type": "string",
               "maxLength": 4,
-              "hint": "One emoji, such as a building or a hospital"
+              "kept_for_old": true,
+              "hint": "Leave empty: videos are drawn without icons"
             }
           }
         }

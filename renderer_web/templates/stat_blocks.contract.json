@@ -11,7 +11,7 @@
                   "hint": "Takes the title's place: Speed of Qwen3.8 27B. Left empty, the title shows"},
       "colour": {"title": "Colour of the blocks", "type": "string", "maxLength": 9,
                  "colour": {"primary": "Main colour", "success": "Green", "warning": "Orange", "danger": "Red"},
-                 "hint": "A colour name (primary, success, danger, warning) or #rrggbb; each block gets a little darker than the one above"},
+                 "hint": "Each block gets a little darker than the one above"},
       "blocks": {"title": "The blocks", "type": "array", "minItems": 2, "maxItems": 5, "shown_text": "label",
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "numbers"],
                            "properties": {
@@ -31,7 +31,7 @@
                                                      "text": {"title": "Words instead of a number", "type": "string", "maxLength": 14,
                                                               "hint": "For a time: 5 h 35 min. It does not count up"},
                                                      "unit": {"title": "What it counts", "type": "string", "minLength": 1, "maxLength": 34,
-                                                              "hint": "tokens a second reading"}
+                                                              "hint": "For example visitors a day"}
                                                    }}}
                            }}},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}

@@ -21,7 +21,7 @@
           "rpg_menu": "Pixel role-playing game menu"
         },
         "default": "arcade",
-        "hint": "The menu look draws every box as a framed blue window, the bars as status bars, the ringed row with a pointing hand and the closing line as a dialogue box with a blinking arrow"
+        "hint": "An arcade game, or the blue windows of a role-playing game's menu"
       },
       "players": {
         "title": "The contenders",

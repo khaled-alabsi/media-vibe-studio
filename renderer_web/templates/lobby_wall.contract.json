@@ -43,14 +43,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 14,
-              "hint": "King Claudius",
+              "hint": "For example King Claudius",
               "description": "the role's name as the viewer knows it, short enough for the sign at a size a phone reads (14 letters or fewer, spaces included)"
             },
             "year": {
               "title": "Year on the sign",
               "type": "string",
               "maxLength": 12,
-              "hint": "1980",
+              "hint": "For example 1980",
               "description": "the year of the role, under its name on the sign"
             },
             "number": {

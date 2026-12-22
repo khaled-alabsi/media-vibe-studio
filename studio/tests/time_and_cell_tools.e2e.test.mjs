@@ -235,7 +235,7 @@ describe("the round 5 tool fixes", () => {
         await details.getByRole("button", {name: "Add action to animation 4", exact: true}).click();
         const added = eventOf(4, 3);
         await added.getByRole("combobox").selectOption("highlight");
-        assert.deepEqual(await targetButtons(added).allInnerTexts(), ["0", "1", "2", "3", "4", "5"]);
+        assert.deepEqual(await targetButtons(added).allInnerTexts(), ["2 (0)", "5 (1)", "8 (2)", "12 (3)", "16 (4)", "23 (5)"]);
         await added.getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
         await shot("cell-buttons");
         await expectNoSidewaysOverflow(page, "the data structure's actions");

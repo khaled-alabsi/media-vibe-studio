@@ -18,7 +18,7 @@
         "title": "Name on the labels",
         "type": "string",
         "maxLength": 24,
-        "hint": "Queen",
+        "hint": "For example The Night Birds",
         "description": "the singer's or the band's name as it stands on the records, printed on every disc's label"
       },
       "records": {
@@ -35,7 +35,7 @@
           "required": ["id", "title", "year"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
-            "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "Bohemian Rhapsody", "description": "the song's or the album's name, as the voice says it"},
+            "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "For example Summer Rain", "description": "the song's or the album's name, as the voice says it"},
             "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"},
             "certified": {"title": "Its record award", "type": "string", "enum": ["none", "gold", "platinum"],
                           "enum_titles": {"none": "No record award", "gold": "A gold record", "platinum": "A platinum record"},

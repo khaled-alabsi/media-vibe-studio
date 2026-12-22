@@ -15,7 +15,10 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the block", "type": "string", "minLength": 1, "maxLength": 24},
-            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, or gpu or ram for a drawn graphics card or memory stick"},
+            "icon": {"title": "Drawing beside the name",
+                     "kind_choices": {"unset": "None", "kinds": [{"title": "A graphics card"}, {"title": "A memory stick"}, {"title": "A disk"}, {"title": "An emoji of your own", "start": "📦"}]},
+                     "oneOf": [{"const": "gpu"}, {"const": "ram"}, {"const": "disk"}, {"title": "Emoji", "type": "string", "maxLength": 4, "pattern": "^(?!(gpu|ram|disk)$)"}],
+                     "description": "gpu, ram or disk for the drawn graphics card, memory stick or disk"},
             "gb": {"title": "Size in gigabytes", "type": "number", "minimum": 1, "maximum": 2000, "hint": "One decimal is allowed: a card of 16,311 MiB is 15.9"},
             "bar": {"title": "Draw as one bar", "type": "boolean", "hint": "For a big disk: one bar at its real size, not one cell per unit"},
             "used_gb": {"title": "Already used, in gigabytes", "type": "number", "minimum": 0, "maximum": 2000, "hint": "What the system and other programs already hold, in grey; one decimal"},
@@ -55,7 +58,7 @@
                      "enum_titles": {"model": "The model", "context": "Its context", "other": "Something else"},
                      "hint": "Each kind has its own colour; the context is the memory the prompt takes"},
             "measured": {"title": "Size was measured", "type": "boolean", "default": true,
-                         "hint": "Set false when nobody measured how much it takes: it is drawn as one hatched area (the Context block) named by its title only, with no number and no words about measuring",
+                         "hint": "Off when nobody measured it: a striped area with its name and no number",
                          "description": "false draws the part hatched, in its own colour for unmeasured parts, over the room its block has left (or `share` of it), with its title alone in the label and the colour key and no gigabytes; give its places no `gb`. Never invent a size for a part that was not measured"},
             "place": {
               "title": "Where it sits",
@@ -64,8 +67,8 @@
                 "type": "object", "additionalProperties": false, "required": ["block"],
                 "properties": {
                   "block": {"title": "Memory block", "type": "string", "choose_from": "blocks[].id"},
-                  "gb": {"title": "Gigabytes taken", "type": "number", "minimum": 0.1, "maximum": 2000, "hint": "As measured, one decimal; what a block holds in all may not pass its size; left out only when `measured` is false"},
-                  "share": {"title": "Share of the room left", "type": "number", "minimum": 0.05, "maximum": 1, "hint": "Only for a part that was not measured: how much of the block's free room the hatched area covers, 1 (the default) is all of it; no number is shown"}
+                  "gb": {"title": "Gigabytes taken", "type": "number", "minimum": 0.1, "maximum": 2000, "hint": "All parts of a block together may not be larger than the block"},
+                  "share": {"title": "Share of the room left", "type": "number", "minimum": 0.05, "maximum": 1, "hint": "For a part not measured: how much of the free room it covers, 1 is all"}
                 }
               }
             }
@@ -112,7 +115,7 @@
     "data": {"unit_gb": 2,
              "blocks": [{"id": "gpu", "title": "Graphics card", "icon": "gpu", "gb": 15.9, "note": "RTX 5060 Ti", "used_gb": 0.5, "used_label": "Windows"},
                         {"id": "ram", "title": "Main memory", "icon": "ram", "gb": 48, "used_gb": 6, "used_label": "System and programs"},
-                        {"id": "ssd", "title": "Disk (SSD)", "icon": "💽", "gb": 1000, "bar": true, "used_gb": 651, "used_label": "System and files"}],
+                        {"id": "ssd", "title": "Disk (SSD)", "icon": "disk", "gb": 1000, "bar": true, "used_gb": 651, "used_label": "System and files"}],
              "parts": [{"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu", "gb": 10.4}, {"block": "ram", "gb": 28.3}, {"block": "ssd", "gb": 78}]},
                        {"id": "context", "title": "Context", "kind": "context", "place": [{"block": "gpu", "gb": 1.1}, {"block": "ram", "gb": 2.3}]}]},
     "events": [{"animation": 1, "action": "show", "targets": ["gpu", "ram", "ssd"]}, {"animation": 2, "action": "fill", "targets": ["model"]},

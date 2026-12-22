@@ -14,7 +14,7 @@
                                             "time_label": {"title": "Real time shown", "type": "string", "maxLength": 16, "hint": "How long the station takes, such as 3 days; leave out to show none", "description": "the station's real time as the story tells it, shown under its name (`3 days`, `8 hours`); leave it out to show none"}}}},
       "item_every": {"title": "Seconds between items", "type": "number", "minimum": 0.2, "maximum": 5},
       "item_count": {"title": "Number of items", "type": "integer", "minimum": 1, "maximum": 30},
-      "item_label": {"title": "Name of an item", "type": "string", "maxLength": 12},
+      "item_label": {"title": "Name of the items", "type": "string", "maxLength": 12, "hint": "What rides the belt. For example: meals. It stands before the count"},
       "done_label": {"title": "Word for finished items", "type": "string", "maxLength": 12}
     }
   },

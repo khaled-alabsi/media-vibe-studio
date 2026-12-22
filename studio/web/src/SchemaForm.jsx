@@ -4,6 +4,7 @@
 import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
+import {NO_CHOICE_WORDS, NO_THING_WORDS, sayChoice} from "./menu_words.js";
 import {MadePictureContext, PictureField} from "./PictureField.jsx";
 import {PhotoPlaceField} from "./PhotoPlaceField.jsx";
 import {PlaceNameField} from "./PlaceNameField.jsx";
@@ -124,14 +125,14 @@ function joinFieldPath(path, key) {
 
 // A box that names another part of the content (`choose_from: "nodes[].id"`): a choice of that list's ids, each shown by its
 // text. The value stays the id. A value the list no longer holds stays chosen, marked red, so a change of the list does not
-// change it unseen. A box that may be left empty offers "(none)".
+// change it unseen. A box that may be left empty offers "None".
 function ChoiceField({label, name, schema, value, isRequired, onChange}) {
   const {schema: dataSchema, data} = useContext(ContentContext);
   const choiceList = listChoicesFrom(dataSchema, data, schema.choose_from);
   const isHeld = choiceList.some((choice) => choice.id === value);
   const isLost = !isHeld && value !== undefined && value !== "";
   const optionList = [...(isHeld ? [] : [{value: value ?? "", label: isLost ? `${value} (not in the list)` : "(choose)"}]),
-                      ...(!isRequired && isHeld ? [{value: "", label: "(none)"}] : []),
+                      ...(!isRequired && isHeld ? [{value: "", label: NO_THING_WORDS}] : []),
                       ...choiceList.filter((choice) => !(schema.exclude_choices || []).includes(String(choice.id))).map((choice) => ({value: choice.id, label: choice.label}))];
   return (
     <>
@@ -167,23 +168,22 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     return (
       // with the look's colours, a row of swatches of the colours the drawing uses; an empty choice is the tool's own pick
       <ColourControl label={name} ariaLabel={label} value={value}
-                     optionList={listColourOptions(schema, {isRequired, emptyLabel: contentContext.lookColours ? "(automatic)" : "(none)"})}
+                     optionList={listColourOptions(schema, {isRequired})}
                      swatchDict={contentContext.lookColours || null} hint={hint} onChange={onChange} />
     );
   }
   if (schema.enum) {
-    const titleDict = schema.enum_titles || {};
     // `held_by` names a list of the content: a fixed choice is offered only while that list holds it (a hologram floats to a host
     // who is in the studio), beside the names no list holds (the middle, the camera) and the one chosen now
     const heldList = typeof schema.held_by === "string" ? listHeldChoices(contentContext.schema, contentContext.data, schema) : schema.enum;
     const offeredList = schema.enum.filter((option) => heldList.includes(option) || option === value);
-    const optionList = offeredList.map((option) => ({value: String(option), label: String(titleDict[option] ?? option)}));
-    const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);     // a choice with a start (a move) has no "(none)": it is always one of its kinds
+    const optionList = offeredList.map((option) => ({value: String(option), label: sayChoice(schema, option)}));
+    const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);     // a choice with a start (a move) has no empty choice: it is always one of its kinds
     return (
       <>
         <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={value ?? (hasStart ? schema.default : "")}
                       onChange={(event) => onChange(event.currentTarget.value)}
-                      data={isRequired || hasStart ? optionList : [{value: "", label: "(none)"}, ...optionList]} />
+                      data={isRequired || hasStart ? optionList : [{value: "", label: NO_CHOICE_WORDS}, ...optionList]} />
         {hint}
       </>
     );
@@ -870,7 +870,7 @@ function KindChoiceField({label, schema, value, isRequired, onChange}) {
       <NativeSelect label={label} aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={chosen} data={optionList}
                     onChange={(event) => chooseKind(event.currentTarget.value)} />
       {chosenAlternative !== undefined && !("const" in chosenAlternative) && (
-        <SchemaField label={`${label} region`} schema={chosenAlternative} value={value} isRequired={true} onChange={onChange} />
+        <SchemaField label={chosenAlternative.title || `${label} region`} schema={chosenAlternative} value={value} isRequired={true} onChange={onChange} />
       )}
     </fieldset>
   );

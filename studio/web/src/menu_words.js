@@ -1,0 +1,124 @@
+// The words a menu of the form shows for an action or a choice, in the words of a person who makes a video and never the contract's code word. A contract's
+// own words (`menu_title` of an action, `enum_titles` of a choice) come first; the rest is here, so no menu can show a bare code word.
+
+// an action many tools have
+const ACTION_WORDS = {
+  show: "Show", highlight: "Light up", fill: "Fill", caption: "Write the caption", play: "Play the recording", pause: "Stop the recording", clear: "Take the marks away",
+  result: "Show the result", stamp: "Press the stamp", mark: "Mark", point: "Point", place: "Put in its place", move: "Move", done: "Turn green for good",
+  enter: "Come in", say: "Speak", run: "Run", start: "Start", wide: "Show the whole picture", focus: "Go closer", quote: "Show the quotation", overview: "Show everyone",
+};
+
+// an action whose word means something of its own in this tool
+const TOOL_ACTION_WORDS = {
+  agenda: {show: "Draw the route", light: "Light a stop"},
+  app_screen: {type: "Type into a box", click: "Press a button", highlight: "Put a ring round"},
+  arcade_machine: {highlight: "Move the cursor to a game", select: "Start a game", back: "Back to the menu", judge: "Mark the games good or bad", look: "Move the camera", credits: "Show the credits"},
+  atom: {add: "Add an electron", remove: "Take an electron away", nucleus: "Light the nucleus"},
+  bar_panels: {show: "Grow the bars", highlight: "Put a ring round"},
+  bits: {flip: "Turn bits over", set: "Set a bit", shift: "Slide all bits"},
+  board_mock: {drag: "Drag a card to a column", note: "Pin a note"},
+  board_path: {show: "Draw the road", move: "Walk to a stop"},
+  breakdown: {highlight: "Put a ring round"},
+  brush_photo: {circle: "Paint a ring round", underline: "Paint a line under", scribble_note: "Write a word beside", paint_in: "Paint the photo in"},
+  clipping_photo: {clip_in: "Bring the clipping in", clip_out: "Take the clipping away"},
+  clock: {run: "Let the time run", mark: "Write a label", highlight: "Light the rim"},
+  conveyor: {start: "Start the belt"},
+  cycle: {start: "Put the marker on a stage", advance: "Move the marker on", spin: "Go round the ring"},
+  data_structure: {cross_out: "Cross out", compare: "Compare two cells", swap: "Swap two cells", set: "Change a value", point: "Move an arrow", count: "Change the counter",
+                   push: "Put on top (push)", pop: "Take off the top (pop)", enqueue: "Join at the back (enqueue)", dequeue: "Leave at the front (dequeue)"},
+  depth_photo: {pop: "Bring the person forward", settle: "Back to the flat photo"},
+  dialogue: {wave: "Wave", point: "Point to the middle", nod: "Nod"},
+  duel_rows: {show: "Show the two sides", reveal: "Grow a row's bars"},
+  face_off: {show: "Show the two sides", stake: "Show the line at the bottom", banner: "Show the banner", result: "Count up the scores", highlight: "Crown the winner"},
+  face_tour: {visit: "Go to a face"},
+  film_archive: {visit: "Go to a film"},
+  film_cans: {open: "Open a can", close: "Close the can"},
+  film_reel: {roll: "Roll to a photo", caption: "Write on a photo", marquee: "Bring the name sign in", rename: "Change the name on the sign"},
+  footage_mix: {show: "Show a clip or photo", insert: "Cut in for a few seconds", cut: "Jump to another second", stretch: "Make it last longer", focus: "Go closer to a part", text: "Write over the footage"},
+  funnel: {pour: "Pour the dots through"},
+  game_cabinet: {point: "Point at a place"},
+  gauge: {show: "Show it empty", set: "Move to a value"},
+  git_history: {show: "Show commits", head: "Move HEAD", branch: "Start a branch", fast_forward: "Fast-forward a branch", conflict: "Show a conflict"},
+  globe: {turn: "Turn to a place", mark: "Set pins", arc: "Fly from place to place"},
+  gold_disc_wall: {award: "Light a gold record"},
+  graph_walk: {show: "Draw the graph", visit: "Visit a node", explore: "Follow a line", frontier: "Change the waiting list"},
+  hardware_stack: {fill: "Fill with a part", highlight: "Put a ring round", callout: "Write a note with a line"},
+  heat_map: {show: "Colour in row by row", sweep: "Colour in column by column", highlight: "Put a frame round"},
+  hosts: {show: "Turn the studio's lights on", hologram: "Open a picture over the hand", hologram_move: "Float the picture away", hologram_off: "Close the picture"},
+  isometric: {send: "Send a packet", alert: "Turn red", recover: "Back to normal"},
+  kinetic_text: {say: "Fly the words in"},
+  laptop_xray: {label: "Write a name or size", fill: "Fill with a part of the file", spill: "Run over", screen: "Change the screen", dial: "Turn the dial"},
+  layer_stack: {down: "Send down the left stack", up: "Send up the right stack", send: "Send all the way"},
+  lineup: {result: "Show the results", overview: "Show all sides small", rank: "Hand out the medals"},
+  lobby_wall: {light: "Light a frame", wide: "Show the whole wall"},
+  map: {show: "Show the land", mark: "Set pins", route: "Draw a route", shade: "Colour a country"},
+  matrix: {show: "Show the four corners"},
+  memorial_fade: {remember: "Fade and write the years"},
+  memorial_photo: {remember: "Turn grey and write the years"},
+  memory: {push: "Call a function (push)", pop: "Return from it (pop)", point: "Move an arrow", free: "Free an object"},
+  mind_map: {highlight: "Put a ring round"},
+  number_line: {show: "Draw the line", mark: "Set points", jump: "Jump", shade: "Shade a part", split: "Cut into equal parts", take: "Fill the first parts", compare: "Compare two numbers", zoom: "Open a part larger", clear: "Clear the line"},
+  pc_build: {label: "Write a name or size", fill: "Fill with a part", highlight: "Put a ring round", mark: "Hang a tag on a part", setup: "Change to another setup"},
+  physics: {release: "Let it fall", push: "Push"},
+  pixel_fx: {play: "Play the effect"},
+  place_dive: {country: "Turn to the country", city: "Show the nearest city", map: "Fall into the map", zoom: "Fall into a picture", name: "Write the place's name", photo: "Show the photo", rise: "Rise back out"},
+  process_path: {highlight: "Put a ring round"},
+  racing_bars: {show: "Show the first bars", play: "Run the race"},
+  record_crate: {pull: "Pull a sleeve up"},
+  results_table: {show: "Show rows"},
+  retro_dialogue: {badge: "Show the badges", clear: "Take the badges away", light: "Light a badge"},
+  role_run: {run: "Run the pictures"},
+  sankey: {show: "Show the boxes", flow: "Let it flow", trace: "Follow a path"},
+  score_screen: {highlight: "Put a ring round"},
+  screen_recording: {point: "Point at a place", zoom: "Zoom in on a place", clear: "Take marks or words away", title: "Show the title", text: "Write over the recording", next: "Next recording"},
+  set_take: {focus: "Pull the picture sharp", slate: "Bring the board up", write: "Write a row", clap: "Clap"},
+  sketch_strip: {run: "Run to a sketch"},
+  split_title: {show: "Bring the title in"},
+  spotlight_photo: {light_up: "Light the photo", focus: "Light a part", label: "Write place and year", wide: "Show the whole photo"},
+  stage_bar: {bar: "Bring the bar in", print: "Print on the bar"},
+  stat_blocks: {count: "Count up", focus: "Put a frame round", highlight: "Give the BEST tag"},
+  text_card: {show: "Show the card", author: "Show who said it", meaning: "Show the meaning", example: "Show the example", stamp: "Stamp it a myth", fact: "Show the fact", think: "Give time to think", reveal: "Show the right one"},
+  tour_photos: {stop: "Next photo"},
+  transcript_quote: {mark: "Bring the words in"},
+  transform_plane: {hide: "Hide", stretch: "Stretch", squeeze: "Squeeze", shear: "Slant (shear)", rotate: "Turn", flip: "Mirror", project: "Press flat (project)", matrix: "Move by a matrix",
+                    undo: "Undo the last move", determinant: "Show the area (determinant)", eigen: "Show the arrows that keep their line", eigenvalues: "Write the eigenvalues",
+                    equation: "Write the equation", camera: "Move the camera"},
+  unit_chart: {fill: "Colour a group", put: "Put a thing in", grow: "Make a thing larger", take_out: "Take a thing out"},
+  venn: {show: "Draw the circles", place: "Put in its part"},
+  versus: {highlight: "Crown the winner", result: "Show the result"},
+  video_shelf: {tip: "Tip a box out"},
+  year_ruler: {show: "Run to a year", caption: "Write on the photo", focus: "Go closer to the photo"},
+};
+
+// a choice whose code word is no word for a person, whichever box it stands in
+const CHOICE_WORDS = {
+  "2d": "A plane (two axes)", "3d": "Space (three axes)", "1d": "A line (one axis)", input: "Box to type in", ram: "Main memory", card: "Graphics card", used: "Already taken",
+  scatter_clusters: "Groups of dots", regression: "Line through dots", classes: "Two kinds of dots", normal_curve: "Bell curve", point_3d: "Point in space", vectors: "Arrows",
+  "nod-yes": "Nod yes", "shake-no": "Shake the head", "two-shot": "Both hosts", linear: "Even", ease: "Smooth", none: "None", dot: "Dots", square: "Squares", row: "Side by side",
+  parade: "One after another", fullscreen: "One fills the screen", partly: "Partly", good: "Good: a tick", bad: "Bad: a cross", spot: "A round light", idle: "Stand still",
+};
+
+// Give me a code word as a person writes it: "road_trip" is "Road trip".
+const sayWord = (word) => {
+  const words = String(word).replace(/[_-]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+// Give me the words of an action in a menu; `action` is the contract's entry, whose own words win.
+export function sayAction(toolName, actionName, action) {
+  return action?.menu_title || TOOL_ACTION_WORDS[toolName]?.[actionName] || ACTION_WORDS[actionName] || sayWord(actionName);
+}
+
+// Give me the words of one choice of a box; a number or a word with a space in it is shown as it is.
+export function sayChoice(schema, choice) {
+  const own = schema.enum_titles?.[choice];
+  if (own !== undefined) {
+    return String(own);
+  }
+  return typeof choice === "string" ? CHOICE_WORDS[choice] || sayWord(choice) : String(choice);
+}
+
+// What stands in a menu while nothing is chosen in it: the tool then draws the thing its own way.
+export const NO_CHOICE_WORDS = "As the tool draws it";
+// what stands there for a box that names another thing of the content (the thing above, the arrow's end): there is none
+export const NO_THING_WORDS = "None";

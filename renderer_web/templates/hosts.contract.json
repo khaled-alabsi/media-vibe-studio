@@ -34,10 +34,10 @@
                                                   "description": "two-shot: both hosts from the waist up, a hologram between them; medium: one host from the waist up with the hologram in their hand; close: one host's head and shoulders"},
                                          "on": {"title": "Host in the shot", "enum": ["ada", "milo", "bit", "byte", "vex", "nova", "pixel"], "held_by": "cast[]","description": "whom a medium or close shot frames"}}}},
       "dance_beat_seconds": {"title": "Seconds between two dance beats", "type": "number", "minimum": 0.3, "maximum": 1.2,
-                             "hint": "How fast the robot dance's arms snap from pose to pose; 0.5 is 120 beats a minute",
+                             "hint": "How fast the robot dances; 0.5 is 120 beats a minute",
                              "description": "the seconds between two snaps of `robot-dance`'s arms, counted from the scene's start; 0.5 (120 beats a minute) when left out. Give it only when the scene's music and its beat are known (60 divided by the music's beats a minute)"},
       "studio_look": {"title": "Look of the studio", "enum": ["studio", "synthwave", "arcade", "comic"],
-                      "hint": "studio: the dark blue studio with glowing rings; synthwave: a neon night with a glowing grid floor, a striped sun and old-screen scan lines; arcade: an old video game in big pixels, with a pixel city, a score bar and a blinking INSERT COIN; comic: a comic-book panel, hosts in flat colours with ink outlines before a halftone action burst, POW and ZAP bubbles on the beat",
+                      "enum_titles": {"studio": "Dark blue studio with rings", "synthwave": "Neon night with a striped sun", "arcade": "Old video game in big pixels", "comic": "Comic book"},
                       "description": "the stage the hosts stand on; `studio` when left out. `synthwave` is the 80s retro-cyberpunk look: magenta and cyan lights, a grid floor rolling toward the camera, a striped sun on the horizon, scan lines over the picture"}
     }
   },

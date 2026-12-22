@@ -225,7 +225,9 @@
           item.shape.setAttribute("transform", `translate(${x} ${y})`);
         }
       }
-      counter.textContent = `${data.done_label || "done"}: ${doneCount} / ${items.length}`;
+      // with a name for the items the counter says what it counts ("meal: 3 / 10 shipped")
+      counter.textContent = data.item_label ? `${data.item_label}: ${doneCount} / ${items.length} ${data.done_label || "done"}`
+        : `${data.done_label || "done"}: ${doneCount} / ${items.length}`;
     });
   });
 </script>

@@ -23,7 +23,7 @@
                "hint": "What the numbers count, or where they come from"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"},
       "arcade": {"title": "Arcade look", "type": "boolean",
-                 "hint": "8-bit letters, square rows, hard shadows and a neon frame, for a retro game video"}
+                 "hint": "Game letters, square rows and a neon frame"}
     }
   },
   "ids": {"row": "rows[].id"},

@@ -54,14 +54,14 @@
               "title": "Year printed on the frame",
               "type": "string",
               "maxLength": 12,
-              "hint": "1956",
+              "hint": "For example 1956",
               "description": "the year the photo was taken; the year of the moment the words tell (born 1933) goes in the caption, never on a photo of another year"
             },
             "caption": {
               "title": "Caption on the frame",
               "type": "string",
               "maxLength": 26,
-              "hint": "Zulu, 1964"
+              "hint": "For example First role, 1964"
             },
             "focus": {
               "title": "Height to keep in view, in percent",
@@ -92,7 +92,7 @@
             "fill": {
               "title": "Fill the frame",
               "type": "boolean",
-              "default": true,
+              "kept_for_old": true,
               "description": "changes nothing: every photo fills its frame, cropped round `focus`, and a photo whose shape the frame would crop below half of it is refused; kept so older projects still open"
             }
           }
@@ -110,20 +110,20 @@
             "title": "Small line",
             "type": "string",
             "maxLength": 22,
-            "hint": "Knighted 2000"
+            "hint": "For example Now playing"
           },
           "name": {
             "title": "Name in lights",
             "type": "string",
             "minLength": 1,
             "maxLength": 22,
-            "hint": "Sir Michael Caine"
+            "hint": "For example Anna Berg"
           },
           "then": {
             "title": "New name it flips to",
             "type": "string",
             "maxLength": 22,
-            "hint": "Michael Caine"
+            "hint": "For example the name a person took later"
           }
         }
       }

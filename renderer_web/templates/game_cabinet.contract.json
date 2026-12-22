@@ -34,9 +34,9 @@
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
                             "label": {"title": "What it counts", "type": "string", "minLength": 1, "maxLength": 14,
-                                      "hint": "Build, Fix rounds, Tests"},
+                                      "hint": "For example Lives or Level"},
                             "value": {"title": "The number", "type": "string", "minLength": 1, "maxLength": 10,
-                                      "hint": "9 min, 1, 24/24"},
+                                      "hint": "For example 9 min or 24/24"},
                             "tone": {"title": "Colour of the chip", "enum": ["plain", "good", "bad"], "default": "plain",
                                      "enum_titles": {"plain": "A friendly colour of its own", "good": "Green: a good number", "bad": "Grey: a poor number"}}
                           }}},

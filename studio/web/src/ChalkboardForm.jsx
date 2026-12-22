@@ -54,7 +54,7 @@ function applyPatch(record, patch) {
 }
 const COLOUR_OPTIONS = [{value: "", label: "(white)"}, ...toOptions(CHALK_COLOUR_LIST.filter((colour) => colour !== "white"))];
 const MARK_OPTIONS = [{value: "", label: "(yellow)"}, ...toOptions(CHALK_COLOUR_LIST.filter((colour) => colour !== "yellow"))];
-const LINE_OPTIONS = [{value: "", label: "(none)"}, ...toOptions(CHALK_COLOUR_LIST)];
+const LINE_OPTIONS = [{value: "", label: "No line"}, ...toOptions(CHALK_COLOUR_LIST)];
 
 const FOLD_AFTER_CELLS = 3;       // a board with more words, formulas and diagrams than this folds each card's settings
 

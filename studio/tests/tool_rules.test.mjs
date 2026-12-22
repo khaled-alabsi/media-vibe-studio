@@ -59,6 +59,12 @@ test("fewer buckets keep every key inside the table and the rule's words name th
   assert.deepEqual(byHand.data.entries, [["cat", 0], ["dog", 0]], "a bucket that is gone is the one the count wraps round to");
 });
 
+test("a bucket typed past the table's end stays as typed, so its box can say it is wrong defect", () => {
+  // Defect: 9 typed in a table of 4 buckets became 1 with no word. Fix: only another number of buckets moves a key placed by hand.
+  const byHand = change(table, makeExampleScene(table), {placed_by: "hand"});
+  assert.deepEqual(change(table, byHand, {entries: [["cat", 3], ["dog", 9]]}).data.entries, [["cat", 3], ["dog", 9]]);
+});
+
 test("the grown table holds the keys the table has when it grows defect", () => {
   // Defect: a key added after the resize was set stopped the scene: "resize.entries names Ana ..., but the table holds ...".
   // Fix: the grown table's keys are worked out from the keys before it.

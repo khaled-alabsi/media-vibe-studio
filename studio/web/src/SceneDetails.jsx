@@ -14,6 +14,7 @@ import {LookCards} from "./LookCards.jsx";
 import {ToolLooks} from "./ToolLooks.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
+import {sayAction} from "./menu_words.js";
 import {readKnownFaces} from "./photo_faces.js";
 import {useUndoMark} from "./undo_mark.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
@@ -56,8 +57,8 @@ export const COMPONENT_TABS =[["tool", "Tool"], ["words", "Voice"], ["picture", 
 
 const toOptions = (pairList) => pairList.map(([value, label]) => ({value, label}));
 const toNames = (nameList) => nameList.map((name) => ({value: name, label: name}));
-// "cross out" for cross_out, or the action's own `menu_title` in the contract ("Writes" for the chalkboard's write)
-const toActionOptions = (nameList, actionDict = {}) => nameList.map((name) => ({value: name, label: (actionDict[name] || {}).menu_title || sayToolName(name)}));
+// each action in the words of its tool's menu ("Cross out" for cross_out)
+const toActionOptions = (nameList, entry) => nameList.map((name) => ({value: name, label: sayAction(entry.name, name, entry.actions?.[name])}));
 
 // A tool's or an action's help text: its sentence in everyday words (`hint`) when the contract has one, else the first
 // part of its text without the backticks round code words, and a button for the rest.
@@ -434,7 +435,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     const addedId = targets.map(String).find((id) => !oldSet.has(id));
     const takenId = [...oldSet].find((id) => !targets.map(String).includes(id));
     const nameOf = (id) => (choiceById.get(id) || {label: id}).label;
-    const actionWords = toActionOptions([events[eventIndex].action], entry.actions)[0].label;
+    const actionWords = toActionOptions([events[eventIndex].action], entry)[0].label;
     markUndo(sayTargetChange({addedName: addedId === undefined ? undefined : nameOf(addedId),
                               takenName: takenId === undefined ? undefined : nameOf(takenId), actionWords, where}));
     if (entry.name === "chalkboard") {
@@ -451,7 +452,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
         <div className="event" key={eventIndex} data-field-path={`animations.${animationIndex}.events.${eventIndex}`}>
           <div className="event-head">
             <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}`}
-                          data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames], entry.actions)} className="event-select"
+                          data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames], entry)} className="event-select"
                           onChange={(change) => {
                             const next = change.currentTarget.value;
                             markUndo(`Action of ${where} changed`);

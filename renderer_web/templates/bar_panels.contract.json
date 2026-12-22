@@ -43,9 +43,9 @@
         }
       },
       "grouped": {"title": "One diagram", "type": "boolean", "default": true,
-                  "hint": "On (the default): one diagram, each case a row with the measures' bars under each other and a legend. Off: one panel per measure, side by side"},
+                  "hint": "On: all bars in one diagram. Off: one diagram for each measure, side by side"},
       "note": {"title": "What was held the same", "type": "string", "maxLength": 90,
-               "hint": "One line under the diagram, such as the build, the card and the prompt every bar was measured with"},
+               "hint": "One line under the diagram, for example All measured on a Monday"},
       "arcade": {"title": "Arcade look", "type": "boolean",
                  "hint": "8-bit letters, square bars and hard shadows, wide video"}
     }

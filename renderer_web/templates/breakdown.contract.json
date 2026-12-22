@@ -13,7 +13,7 @@
         "properties": {
           "id": {"title": "Name to refer to it", "type": "string"},
           "title": {"title": "Name of the whole", "type": "string", "minLength": 1, "maxLength": 28},
-          "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "Leave empty: videos are drawn without icons"},
+          "icon": {"title": "Icon", "type": "string", "maxLength": 4, "kept_for_old": true, "hint": "Leave empty: videos are drawn without icons"},
           "note": {"title": "Line under the name", "type": "string", "maxLength": 60}
         }
       },
@@ -25,7 +25,7 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the part", "type": "string", "minLength": 1, "maxLength": 22},
-            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "Leave empty: videos are drawn without icons"},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "kept_for_old": true, "hint": "Leave empty: videos are drawn without icons"},
             "note": {"title": "Line under the name", "type": "string", "maxLength": 48},
             "points": {"title": "Small points", "type": "array", "maxItems": 3,
                        "items": {"type": "string", "minLength": 1, "maxLength": 30}}

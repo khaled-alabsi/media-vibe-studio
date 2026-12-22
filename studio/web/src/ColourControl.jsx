@@ -15,8 +15,8 @@ const SWATCH_PARTS = {alphaOverlay: "swatch-alpha"};
 const START_OWN_COLOUR = convertHslToHex(PRIMARY_HUE, 60, 44);   // the colour the picker starts on when "A colour of my own" is chosen: the studio's own teal
 
 // Give me the choices of a colour field of a schema (`colour: {name: title}`, in the order the contract lists them), the
-// first one "(none)" for a field that may be left empty.
-export function listColourOptions(schema, {isRequired = false, emptyLabel = "(none)"} = {}) {
+// first one "Automatic" (the tool's own pick) for a field that may be left empty.
+export function listColourOptions(schema, {isRequired = false, emptyLabel = "Automatic"} = {}) {
   const optionList = Object.entries(schema.colour || {}).map(([value, title]) => ({value, label: String(title)}));
   return isRequired ? optionList : [{value: "", label: emptyLabel}, ...optionList];
 }
@@ -24,7 +24,7 @@ export function listColourOptions(schema, {isRequired = false, emptyLabel = "(no
 // `optionList` holds every named choice, the empty one included; `value` is a name, a #rrggbb text or empty. With
 // `swatchDict` ({name: colour}, the chalkboard's chalks) the choices are a row of round swatches, the chosen one ringed,
 // "A colour of my own" last; an empty choice is a swatch of the colour its label names in brackets ("(white)"), or a
-// crossed-out swatch for "(none)".
+// crossed-out swatch for "Automatic" and "No line".
 export function ColourControl({label, ariaLabel, value, optionList, onChange, hint = null, swatchDict = null}) {
   const text = value ?? "";
   const isOwn = OWN_COLOUR_PATTERN.test(text);
@@ -50,7 +50,7 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
           <div className="swatch-row" role="radiogroup" aria-label={ariaLabel}>
             {optionList.map((option) => {
               const colour = colourOf(option);
-              const name = option.value ? option.label : `${option.label === "(none)" ? "No line" : option.label.replace(/[()]/g, "")} (the default)`;
+              const name = option.value ? option.label : `${option.label.replace(/[()]/g, "")} (the default)`;
               return (
                 <ColorSwatch key={option.value || "default"} component="button" type="button" role="radio" aria-checked={chosen === option.value}
                              aria-label={name} title={name} color={colour || "transparent"} radius="xl" classNames={SWATCH_PARTS}

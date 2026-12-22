@@ -184,11 +184,11 @@ test("the note names the actions a change took away defect", () => {
   const array = makeScene(structure, structure.example.data, [[{action: "show"}], [{action: "swap", targets: [0, 1]}, {action: "highlight", targets: [1]}], [{action: "swap", targets: [1, 2]}]]);
   const stack = model.changeSceneContent(structure, array, {...array.data, kind: "stack"});
   const say = (before, after, entry) => model.sayLostActions({scenes: [before]}, {scenes: [after]}, [entry]);
-  assert.equal(say(array, stack, structure), "Also gone: swap in animation 2 and swap in animation 3. Animation 3 now does nothing");
+  assert.equal(say(array, stack, structure), "Also gone: \"Swap two cells\" in animation 2 and \"Swap two cells\" in animation 3. Animation 3 now does nothing");
   const cycle = readEntry("cycle");
   const walk = makeExampleScene(cycle);
   const shorter = model.changeSceneContent(cycle, walk, {...walk.data, stages: walk.data.stages.slice(1)});
-  assert.equal(say(walk, shorter, cycle), "Also gone: start in animation 2. Animation 2 now does nothing");
+  assert.equal(say(walk, shorter, cycle), "Also gone: \"Put the marker on a stage\" in animation 2. Animation 2 now does nothing");
   assert.equal(say(walk, walk, cycle), "");
   const swapped = {...walk, animations: [walk.animations[1], walk.animations[0], walk.animations[2]]};
   assert.equal(say(walk, swapped, cycle), "", "an animation moved loses nothing");

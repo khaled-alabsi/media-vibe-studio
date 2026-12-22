@@ -38,14 +38,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 24,
-              "hint": "King Claudius",
+              "hint": "For example King Claudius",
               "description": "the role (or the film's name) written on the can's paper label, in capitals; a long one is set smaller. Say what the voice does not say at that moment"
             },
             "work": {
               "title": "Production on the label",
               "type": "string",
               "maxLength": 22,
-              "hint": "Hamlet",
+              "hint": "For example Hamlet",
               "description": "the play or film the role is in, written before the year on the label's second line; leave it out when the role says it already"
             },
             "year": {
@@ -53,7 +53,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 12,
-              "hint": "1980",
+              "hint": "For example 1980",
               "description": "the year of the role, written in red on the label's second line"
             },
             "src": {

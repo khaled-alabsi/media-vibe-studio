@@ -28,7 +28,7 @@
               "description": "`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the frame under the band; a wide photo is cut tall around its subject first"
             },
             "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; the ruler runs to it"},
-            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "Rome", "description": "a place or a name of this event for its tab: one the voice says over this photo or leaves out, never the sentence's own words"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its tab: one the voice says over this photo or leaves out, never the sentence's own words"},
             "focus": {
               "title": "Part to come closer to",
               "type": "object",

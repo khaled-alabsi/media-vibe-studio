@@ -19,7 +19,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["label"],
-          "properties": {"label": {"title": "Name of the stop", "hint": "Every stop needs a name", "type": "string", "minLength": 1, "maxLength": 24}}
+          "properties": {"label": {"title": "Name of the stop", "hint": "For example Lunch", "type": "string", "minLength": 1, "maxLength": 24}}
         }
       },
       "step": {"title": "Short return before stop", "type": "integer", "minimum": 2, "maximum": 5}

@@ -50,9 +50,11 @@ function placeKeys(before, scene) {
     data = {...data, placed_by: "hand"};
   }
   const rule = KEY_RULES[data.placed_by];
+  // a bucket set by hand moves only when the table gets another number of buckets; one typed past the table's end stays, and its box is red
+  const isTableChanged = before.data?.buckets !== data.buckets || before.data?.resize?.buckets !== data.resize?.buckets;
   const place = (key, bucket, count) => {
     const number = rule ? rule.measure(key) : null;
-    return number !== null ? number % count : Number.isInteger(bucket) ? bucket % count : bucket;
+    return number !== null ? number % count : isTableChanged && Number.isInteger(bucket) ? bucket % count : bucket;
   };
   // 1. the keys there from the start, and the ones the actions put in, look up and take out
   const entries = data.entries?.map((entry) => [entry[0], place(entry[0], entry[1], data.buckets)]);

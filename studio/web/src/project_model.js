@@ -7,6 +7,7 @@ import {carryKind} from "./kind_change.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
+import {sayAction} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
@@ -1373,7 +1374,7 @@ function listLostActions(oldEventList, eventList) {
   return place === eventList.length ? lostList : [];
 }
 
-// Give me the words for the actions a change of the content took along ("Also gone: swap in animation 2"), then for the animations left
+// Give me the words for the actions a change of the content took along ('Also gone: "Swap two cells" in animation 2'), then for the animations left
 // with none, or "" when it took none. Before them it says when a new photo took the example's places along. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
 // buttons take one action each and say so themselves.
 export function sayLostActions(before, after, templateList = []) {
@@ -1395,7 +1396,7 @@ export function sayLostActions(before, after, templateList = []) {
     const actions = entry?.actions || {};
     scene.animations.forEach((animation, at) => {
       listLostActions(old.animations[at].events || [], animation.events || [])
-        .forEach((name) => lostList.push(`${actions[name]?.menu_title || sayToolName(name)} in animation ${at + 1}`));
+        .forEach((name) => lostList.push(`"${sayAction(entry?.name, name, actions[name])}" in animation ${at + 1}`));
     });
   }
   const named = lostList.length > MOST_NAMED_ACTIONS + 1
