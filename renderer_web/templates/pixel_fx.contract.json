@@ -11,6 +11,7 @@
     "properties": {
       "effects": {
         "title": "The effects of the scene",
+        "comes_with": "play",
         "type": "array",
         "minItems": 1,
         "maxItems": 12,

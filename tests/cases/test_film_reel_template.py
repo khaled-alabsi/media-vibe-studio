@@ -64,7 +64,7 @@ SCENES = [("mixed", [{"id": "a", "year": "1950", "caption": "First"}, {"id": "b"
           ("titled", [{"id": "g", "year": "1990", "caption": "Under a title"}], {"g": 0.0}, None, True)]
 # frames the page must refuse: a landscape photo the tall frame would crop below the share it keeps, and a photo it would have
 # to enlarge more than twice
-REFUSED_FRAMES = [("w", "keep only"), ("t", "enlarge it")]
+REFUSED_FRAMES = [("w", "keep only"), ("t", "enlarged 2.27 times")]
 
 READ_EVERY_MOMENT = f"""
 const effectiveOpacity = (element) => {{

@@ -47,6 +47,7 @@
       },
       "parts": {
         "title": "Parts of the figure",
+        "starts_like_last": true,
         "type": "array",
         "maxItems": 24,
         "shown_text": "id",

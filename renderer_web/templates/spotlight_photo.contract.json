@@ -66,6 +66,7 @@
       },
       "spots": {
         "title": "Parts to go to",
+        "comes_with": "focus",
         "type": "array",
         "maxItems": 6,
         "shown_text": "id",

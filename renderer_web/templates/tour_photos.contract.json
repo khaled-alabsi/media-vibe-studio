@@ -16,6 +16,7 @@
       },
       "stops": {
         "title": "The life's photos",
+        "comes_with": "stop",
         "type": "array",
         "minItems": 2,
         "maxItems": 8,

@@ -100,6 +100,7 @@
    },
    "parts": {
     "title": "What the machine holds",
+    "comes_with": "fill",
     "type": "array",
     "maxItems": 8,
     "shown_text": "title",
@@ -147,8 +148,9 @@
         ],
         "properties": {
          "block": {
-          "title": "Block id",
-          "type": "string"
+          "title": "Where it sits",
+          "type": "string",
+          "choose_from": "blocks[].id"
          },
          "gb": {
           "title": "Gigabytes there",
@@ -194,12 +196,14 @@
         ],
         "properties": {
          "part": {
-          "title": "Part id",
-          "type": "string"
+          "title": "Part of the model",
+          "type": "string",
+          "choose_from": "parts[].id"
          },
          "block": {
-          "title": "Block id",
-          "type": "string"
+          "title": "Where it sits",
+          "type": "string",
+          "choose_from": "blocks[].id"
          },
          "gb": {
           "title": "Gigabytes there",

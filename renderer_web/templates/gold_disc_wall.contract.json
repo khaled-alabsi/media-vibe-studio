@@ -23,6 +23,7 @@
       },
       "records": {
         "title": "The works",
+        "comes_with": "award",
         "type": "array",
         "minItems": 2,
         "maxItems": 12,

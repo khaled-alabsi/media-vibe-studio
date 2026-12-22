@@ -117,7 +117,30 @@ test("a new case, period or group gets the parts its tool needs, shaped like the
   const race = {items: [{id: "x", name: "X"}, {id: "y", name: "Y"}], periods: [{label: "2000", values: {x: 5, y: 7}}]};
   assert.deepEqual(addBeside(race, "periods.0", "label", schemaOf("racing_bars")).data.periods[1].values, {x: 0, y: 0});
   const dots = {groups: [{id: "g", label: "G", points: [[1, 2], [3, 4]]}]};
-  assert.deepEqual(addBeside(dots, "groups.0", "label", schemaOf("scatter")).data.groups[1].points, []);
+  assert.deepEqual(addBeside(dots, "groups.0", "label", schemaOf("scatter")).data.groups[1].points, [[2, 3]], "one dot, in the middle of the picked group's, so the group is seen");
+});
+
+test("a new thing starts with values its boxes take, at a place no other thing holds defect", () => {
+  // Defect: a new photo was named "New", which its box refuses, a new country was its neighbour's a second time, and a new face lay under the old one.
+  // Fix: finishNewItem gives a small name where only those are taken, leaves a known name to choose, and finds a free place.
+  const schemaOf = (tool) => JSON.parse(readFileSync(new URL(`../../renderer_web/templates/${tool}.contract.json`, import.meta.url), "utf8")).data_schema;
+  const stops = {stops: [{id: "first", src: "resource:a.jpg"}]};
+  assert.match(addBeside(stops, "stops.0", "id", schemaOf("tour_photos")).data.stops[1].id, /^[a-z0-9_-]+$/);
+  const shaded = {shades: [{country: "France", style: "primary"}]};
+  assert.notEqual(addBeside(shaded, "shades.0", "country", schemaOf("map")).data.shades[1].country, "France");
+  const faces = {photo: "resource:a.jpg", faces: [{id: "a", name: "A", x: 0.75, y: 0.3, w: 0.2, h: 0.2}]};
+  const made = addBeside(faces, "faces.0", "name", schemaOf("face_tour")).data.faces[1];
+  assert.ok(made.x !== 0.75 || made.y !== 0.3, JSON.stringify(made));
+  assert.ok(made.x + made.w <= 1 && made.y + made.h <= 1, `the whole box is on the photo: ${JSON.stringify(made)}`);
+});
+
+test("the keys of a table after it grew take no new key of their own defect", () => {
+  // Defect: "Add" on a key of the grown table made a key the first table lacks, and the scene was refused.
+  // Fix: a list that copies another one (`copies_into`) gains its items with that one alone.
+  const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/hash_table.contract.json", import.meta.url), "utf8")).data_schema;
+  const data = {entries: [{key: "cat", bucket: 1}], resize: {buckets: 8, entries: [{key: "cat", bucket: 1}]}};
+  assert.equal(addBeside(data, "resize.entries.0", "key", schema), null);
+  assert.equal(addBeside(data, "entries.0", "key", schema).data.entries.length, 2);
 });
 
 test("a new jump or shaded interval has the size or the end its tool needs defect", () => {
@@ -133,7 +156,7 @@ test("a new map route is a copy with no words the route cannot hold defect", () 
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/map.contract.json", import.meta.url), "utf8")).data_schema;
   const data = {places: [{id: "a", name: "A", lon: 1, lat: 2}, {id: "b", name: "B", lon: 3, lat: 4}], routes: [{id: "r", from: "a", to: "b"}]};
   const made = addBeside(data, "routes.0", "label", schema);
-  assert.deepEqual(made.data.routes[1], {id: "item", from: "a", to: "b"});
+  assert.deepEqual(made.data.routes[1], {id: "item", from: "b", to: "a"}, "it joins two places no other route joins, so it is seen");
   assert.equal(made.textKey, null, "no box of the new route takes the words typed next");
 });
 

@@ -21,7 +21,7 @@
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "label": {"title": "Name of the place", "type": "string", "minLength": 1, "maxLength": 18},
                                           "lon": {"title": "Longitude", "type": "number", "minimum": -180, "maximum": 180},
                                           "lat": {"title": "Latitude", "type": "number", "minimum": -90, "maximum": 90}}}},
-      "routes": {"title": "Routes between places", "type": "array", "maxItems": 6,
+      "routes": {"title": "Routes between places", "comes_with": "route","type": "array", "maxItems": 6,
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "from", "to"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "from": {"title": "Route starts at", "type": "string", "choose_from": "places[].id"},
                                           "to": {"title": "Route ends at", "type": "string", "choose_from": "places[].id"},

@@ -428,7 +428,9 @@ def _compile_web_timeline(spec: VisualSpec,
     template_data = photo_face_service.add_photo_faces(template=spec.template, template_data=template_data)
     if spec.template == svg_drawing_client_service.TEMPLATE:
         # the picture becomes its drawing in named parts here, made by the model server once and kept
-        template_data = svg_drawing_client_service.build_drawing_data(template_data=template_data, report=report)
+        used_id_set = {target for event in events for target in event.get("targets") or []}
+        template_data = svg_drawing_client_service.build_drawing_data(template_data=template_data, report=report,
+                                                                      used_id_set=used_id_set)
         if template_data is None:
             return None, report
     if spec.template == "hosts":

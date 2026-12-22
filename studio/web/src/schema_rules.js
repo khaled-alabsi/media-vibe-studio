@@ -322,6 +322,11 @@ export function expandSchemaRefs(schema) {
   return expand(rest, 0);
 }
 
+// Is the list at the path a copy of another one (`copies_into`: the keys of a table after it grew)? It gains and loses its items with that one alone.
+export function isCopiedList(schema, listPath) {
+  return Object.values(schema?.properties || {}).some((field) => field.copies_into === listPath);
+}
+
 // Does a typed text break the schema's least length or its pattern? An optional box left empty does not.
 export function isTextOutsideSchema(schema, text, isRequired) {
   const typed = text ?? "";

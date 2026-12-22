@@ -3,7 +3,8 @@
 // circles, arcs, angles, words and rings, each in its own step).
 import {useEffect, useRef} from "react";
 import {Button, Checkbox, NativeSelect, Text, TextInput} from "@mantine/core";
-import {NumberBox, OptionalField, SchemaField, SuggestionContext, buildEmptyValue} from "./SchemaForm.jsx";
+import {buildEmptyValue} from "./new_item.js";
+import {NumberBox, OptionalField, SchemaField, SuggestionContext} from "./SchemaForm.jsx";
 import {PAIR_WORD_DICT, addShare, changeShareName, changeShareNumber, isPairedKind, listShareRows, moveShare, removeShare} from "./diagram_pairs.js";
 import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, startPieceNear, switchChartKind} from "./chalkboard_model.js";
 import {ChartKindPicker} from "./ChartKindPicker.jsx";

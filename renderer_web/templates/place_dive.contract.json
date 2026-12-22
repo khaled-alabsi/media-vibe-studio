@@ -17,6 +17,7 @@
               "description": "the place's longitude in degrees, east positive"},
       "pictures": {
         "title": "Pictures from space, widest first",
+        "comes_with": "zoom",
         "type": "array",
         "minItems": 1,
         "maxItems": 5,

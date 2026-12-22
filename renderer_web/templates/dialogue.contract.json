@@ -21,7 +21,7 @@
       "camera_zoom": {"title": "Camera zoom on the speaker", "type": "number", "minimum": 0, "maximum": 2.5,
                       "hint": "How far the camera zooms in on whoever speaks; 1 or less keeps the picture still",
                       "description": "the camera moves to whoever speaks and zooms in on them, and zooms out at the end to hold both people a moment; 1.8 when left out"},
-      "lines": {"title": "Lines they say", "type": "array", "maxItems": 6, "shown_text": "text",
+      "lines": {"title": "Lines they say", "comes_with": "say","type": "array", "maxItems": 6, "shown_text": "text",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "by", "text"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"},
                                          "by": {"title": "Who says it", "type": "string", "choose_from": "characters[].id"},

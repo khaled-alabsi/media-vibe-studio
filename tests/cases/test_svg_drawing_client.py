@@ -29,7 +29,8 @@ ENDPOINT = ModelEndpointSpec(base_url="http://drawing-server/v1", api_key_env=""
 
 def _draw_with_stand_in(template_data: dict,
                         answer: dict | Exception,
-                        call_list: list) -> tuple[dict | None, ValidationReport]:
+                        call_list: list,
+                        used_id_set: set[str] | None = None) -> tuple[dict | None, ValidationReport]:
     """Run `build_drawing_data` with a server that answers `answer` and a fresh drawings folder."""
 
     def send_stand_in(endpoint, path, field_dict, file_dict):
@@ -49,7 +50,7 @@ def _draw_with_stand_in(template_data: dict,
             picture_path = Path(folder) / "trex.png"
             picture_path.write_bytes(b"a picture")
             data = svg_drawing_client_service.build_drawing_data(template_data={**template_data, "src": str(picture_path)},
-                                                                 report=report)
+                                                                 report=report, used_id_set=used_id_set)
             # the same picture again: the kept drawing, no second request
             if data is not None:
                 svg_drawing_client_service.build_drawing_data(template_data={**template_data, "src": str(picture_path)},
@@ -105,6 +106,19 @@ def test_a_part_the_drawing_lacks_is_refused_with_the_drawing_s_parts():
     harness.check("the finding lists the parts the drawing has, so the scene can name one",
                   finding_list == [("DRAWING_PART_UNKNOWN", "name one of the drawing's parts: far-arm, body-and-tail, "
                                                             "mouth, teeth")], str(finding_list))
+
+
+def test_a_part_just_added_that_no_action_names_leaves_the_drawing_standing_defect():
+    # Defect: "Add" under the parts of a drawing made the whole picture go, since the new part's word named nothing in the drawing yet.
+    # Fix: a part no action names is left out when the drawing lacks it; one an action moves is still refused.
+    template_data = {"parts": [{"id": "bite", "name": "mouth"}, {"id": "new", "name": "New"}]}
+    answer = {"data": [{"svg": DRAWING_TEXT}]}
+    data, report = _draw_with_stand_in(template_data=template_data, answer=answer, call_list=[], used_id_set={"bite"})
+    harness.check("the drawing stands with the part it has",
+                  report.ok and data is not None and [part["id"] for part in data["parts"]] == ["bite"], str(report.findings))
+    data, report = _draw_with_stand_in(template_data=template_data, answer=answer, call_list=[], used_id_set={"bite", "new"})
+    finding_list = [finding.code for finding in report.findings]
+    harness.check("a part an action moves is still refused", data is None and finding_list == ["DRAWING_PART_UNKNOWN"], str(finding_list))
 
 
 def test_a_server_that_gives_no_drawing_refuses_the_scene_naming_the_setting():

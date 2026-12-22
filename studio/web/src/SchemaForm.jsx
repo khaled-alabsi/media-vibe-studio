@@ -9,69 +9,16 @@ import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {TextCount} from "./TextCount.jsx";
+import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices} from "./new_item.js";
+import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices} from "./project_model.js";
 import {
-  chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText,
-  findStartBetween, listChoicesFrom, listHeldChoices, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
-} from "./project_model.js";
-import {
-  applyMatchingRules, changePairPlace, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
-  findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
-  listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
+  applyMatchingRules, changePairPlace, describeNumberRange, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
+  findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
+  readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
 import {carryKeyGroup} from "./kind_change.js";
 import {carryNumbers, nameKind} from "./value_kinds.js";
-
-// Give me the empty value a schema asks for, to add a new item to a list.
-export function buildEmptyValue(schema) {
-  if (!schema) {
-    return "";
-  }
-  if ("const" in schema) {
-    return schema.const;
-  }
-  if (schema.default !== undefined && schema.type !== "boolean") {     // a start the contract gives a text, a number or a choice (a pendulum hangs from 960); a flag's default is how the page draws it
-    return JSON.parse(JSON.stringify(schema.default));
-  }
-  if (schema.enum) {
-    return schema.enum[0];
-  }
-  const alternativeList = schema.anyOf || schema.oneOf || [];
-  if (alternativeList.length > 0 && alternativeList.every((entry) => entry.type || entry.enum)) {
-    return buildEmptyValue(alternativeList[0]);
-  }
-  const type = Array.isArray(schema.type) ? schema.type[0] : schema.type;
-  switch (type) {
-    case "object": {
-      const value = {};
-      for (const key of schema.required || []) {
-        value[key] = buildEmptyValue((schema.properties || {})[key]);
-      }
-      const oneOfKeyList = findOneOfKeys(schema);
-      if (oneOfKeyList.length > 0) {                 // an object that holds one of several things starts with the first
-        value[oneOfKeyList[0]] = buildEmptyValue(schema.properties[oneOfKeyList[0]]);
-      }
-      return value;
-    }
-    case "array": {
-      if (Array.isArray(schema.prefixItems)) {         // a pair: each place starts as its own kind of value (a key, a bucket number)
-        return schema.prefixItems.slice(0, schema.minItems ?? schema.prefixItems.length).map(buildEmptyValue);
-      }
-      const value = [];
-      for (let index = 0; index < (schema.minItems || 0); index += 1) {
-        value.push(buildEmptyValue(schema.items));
-      }
-      return value;
-    }
-    case "number":
-    case "integer":
-      return schema.minimum ?? (schema.exclusiveMinimum === undefined ? 0 : schema.exclusiveMinimum + 1);
-    case "boolean":
-      return false;
-    default:
-      return "";
-  }
-}
 
 // Give me a field's name without the number a list adds to its items: "through 2" gives "through".
 function findBaseLabel(label) {
@@ -551,44 +498,13 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const idWordByList = useContext(ListIdWordContext);
   const itemList = Array.isArray(value) ? value : [];
   const itemSchema = schema.items || {};
-  // An item with an id gets a free one when it is added, so the writer does not type it and two items never share one;
-  // the id starts from the item's kind when it has one ("button", "button2"). A text the schema needs non-empty starts
-  // as the example's text for that place, so the picture never goes empty from a new item; a list that shows its items by a
-  // text (`shown_text`) never gives two items one text; a list of plain values that may not repeat (`uniqueItems`) starts a
-  // new value with one it does not hold; a list whose items may not share a place (`distinct`) starts a new item in a free one.
-  const hasId = Array.isArray(itemSchema.required) && itemSchema.required.includes("id");
-  const choiceIdList = itemSchema.choose_from !== undefined ? listChoicesFrom(contentContext.schema, contentContext.data, itemSchema.choose_from).map((choice) => choice.id) : [];
-  const freeChoiceList = listFreeChoices(schema, itemList, choiceIdList);      // the words or the ids a list that may not repeat does not hold yet
+  const freeChoiceList = listFreeItemChoices(schema, itemList, contentContext.schema, contentContext.data);      // the words or the ids a list that may not repeat does not hold yet
   // each item of such a list offers the choices it does not hold yet and its own, so no two items name the same one
   const itemSchemaAt = (index) => (freeChoiceList !== undefined && itemSchema.choose_from !== undefined
     ? {...itemSchema, exclude_choices: itemList.filter((_, place) => place !== index && itemList[place] !== itemList[index]).map(String)} : itemSchema);
-  const buildNewItem = () => {
-    if (newItem) {
-      return newItem();
-    }
-    if (freeChoiceList !== undefined) {
-      return freeChoiceList[0];
-    }
-    if (isRecord(schema.start_between)) {                          // a bend of a route starts half way between the route's two places
-      const middle = findStartBetween(schema.start_between, record, contentContext.data);
-      if (middle !== undefined) {
-        return middle;
-      }
-    }
-    const exampleItem = Array.isArray(exampleList) ? exampleList[Math.min(itemList.length, exampleList.length - 1)] : undefined;
-    const filled = continueSeries(fillRequiredText(buildEmptyValue(itemSchema), itemSchema, exampleItem, itemList), itemSchema, itemList);
-    const named = fillNewShownName(chooseNewShownText(filled, schema, itemSchema, exampleItem, itemList), schema, itemSchema,
-                                   idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), itemList);
-    const placed = isRecord(schema.distinct) ? {...named, ...findFreePlace(itemList, itemSchema, schema.distinct)} : named;
-    const empty = fillNewPlainText(fillNewPairText(chooseNewItemIds(placed, itemSchema, contentContext.schema, contentContext.data, itemList, schema.no_loops),
-                                                   itemSchema, itemList), itemSchema, itemList);   // a box that names another part starts with one that exists
-    if (!hasId) {
-      return empty;
-    }
-    const takenIdSet = new Set(itemList.map((item) => (item && item.id !== undefined ? String(item.id) : undefined)).filter((id) => id !== undefined));
-    collectIdFields(contentContext.data, takenIdSet);                 // an id is free in the whole content: two slots of two frames never share one
-    return {...empty, id: makeFreeId([...takenIdSet], chooseNewItemIdBase(empty, idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey)))};
-  };
+  const buildNewItem = () => (newItem ? newItem()
+    : buildListItem({listSchema: schema, itemList, exampleList, idWord: idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), record,
+                     dataSchema: contentContext.schema, data: contentContext.data}));
   const canAdd = (schema.maxItems === undefined || itemList.length < schema.maxItems) && (freeChoiceList === undefined || freeChoiceList.length > 0);
   const canRemove = itemList.length > (schema.minItems || 0);
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
@@ -607,7 +523,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the
   // measures alone add, move and remove them
   const placeNameList = findPlaceNames(schema, contentContext.schema, contentContext.data);
-  const isPlaceList = placeNameList !== undefined && placeNameList.length === itemList.length;
+  const isPlaceList = isCopiedList(contentContext.schema, listPath) || (placeNameList !== undefined && placeNameList.length === itemList.length);
   const nameOfItem = (index) => wordsOfItem(index) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
   // an item is headed by its words ("Boxes of the chart: Create session", "Flows between boxes: Salary → Rent"), else by its place
   const headingOfItem = (index) => placeNameList?.[index]
@@ -760,15 +676,6 @@ function MapField({label, schema, value, onChange}) {
       )}
     </fieldset>
   );
-}
-
-// The key a schema's `anyOf` of `{required: [key]}` offers, one for each way to fill the object (a cell holds a word, a
-// formula, a diagram: one of them); empty when the `anyOf` is something else.
-function findOneOfKeys(schema) {
-  const alternativeList = schema.anyOf || [];
-  const isKeyChoice = alternativeList.length > 1 && alternativeList.every((entry) => !entry.type && !entry.enum
-    && Array.isArray(entry.required) && entry.required.length === 1);
-  return isKeyChoice ? alternativeList.map((entry) => entry.required[0]) : [];
 }
 
 // The groups of keys a schema's `anyOf` of `{title, required: [...]}` offers: two shapes of one content, each filling

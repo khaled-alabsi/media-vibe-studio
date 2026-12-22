@@ -90,10 +90,12 @@ def _load_drawing(picture_path: Path) -> str | None:
 
 
 def build_drawing_data(template_data: dict,
-                       report: ValidationReport) -> dict | None:
+                       report: ValidationReport,
+                       used_id_set: set[str] | None = None) -> dict | None:
     """Give me an `svg_drawing` scene's data with its drawing (`svg`) and each named part's group in the drawing
     (`parts[].group`), or None after adding to `report` why there is none. `template_data["src"]` is the picture's file,
-    as the picture sources were resolved."""
+    as the picture sources were resolved. `used_id_set` holds the parts the actions name: a part none names (one just added, its
+    word not typed yet) is left out when the drawing lacks it, since it changes nothing on the picture."""
 
     try:
         svg_text = _load_drawing(picture_path=Path(template_data["src"]))
@@ -109,6 +111,8 @@ def build_drawing_data(template_data: dict,
     part_list = []
     for part in template_data.get("parts", []):
         group = find_part_id(words=part["name"], part_id_list=part_id_list)
+        if group is None and used_id_set is not None and part["id"] not in used_id_set:
+            continue
         if group is None:
             report.add("DRAWING_PART_UNKNOWN", f"the drawing has no part {part['name']!r}",
                        fix=f"name one of the drawing's parts: {', '.join(part_id_list)}")

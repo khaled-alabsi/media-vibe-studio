@@ -275,6 +275,7 @@
       words[1].style.left = `${scaleX(BLOCK_RIGHT - 28) - words[1].offsetWidth}px`;
       words[1].style.color = accentWords;
       const place = `blocks.${blocks.indexOf(block)}`;
+      kit.markField(holder, place, `${place}.title`);      // the drawn card or memory is picked too, also while its name is not shown
       kit.markField(words[0], place, `${place}.title`);
       kit.markField(words[1], place, `${place}.gb`);
       const legendTop = top + (height - 46) * fit;

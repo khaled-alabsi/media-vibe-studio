@@ -1042,13 +1042,95 @@ function listIdLists(data, idPath) {
   return found;
 }
 
+// Give me the actions that bring a new item of a list in, one list of names for each animation it gets: the contract's `comes_with`, "roll,
+// caption" for one animation with both, "send; reply" for two animations. None for a list whose items come together, or by no action ("").
+function readComingActions(field) {
+  return !field.comes_with ? [] : field.comes_with.split(";").map((part) => part.split(",").map((name) => name.trim()));
+}
+
+// Give me the content with every number that names an animation from `place` on (`animation_number`: the animation a photo comes in) raised by `count`.
+function moveAnimationNumbers(schema, value, place, count) {
+  if (Array.isArray(value)) {
+    return value.map((item) => moveAnimationNumbers(schema?.items, item, place, count));
+  }
+  if (isPlainRecord(value) && isPlainRecord(schema)) {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, moveAnimationNumbers((schema.properties || {})[key], child, place, count)]));
+  }
+  return schema?.animation_number === true && typeof value === "number" && value > place ? value + count : value;
+}
+
+// Give me the place among the animations where a new item comes in: right after the last animation that names the item beside it (by the
+// action that brings items in, else by any), else after the last one that brings an item in, else at the end.
+function findComingPlace(animationList, actionName, besideTarget) {
+  const names = (event) => besideTarget !== undefined && (event.targets || []).map(String).includes(String(besideTarget));
+  const findLast = (isWanted) => animationList.reduce((found, animation, at) => ((animation.events || []).some(isWanted) ? at : found), -1);
+  const place = [(event) => event.action === actionName && names(event), names, (event) => event.action === actionName].map(findLast).find((at) => at >= 0);
+  return place === undefined ? animationList.length : place + 1;
+}
+
+// Give me {scene, handledSet}: the scene with an animation of its own for every new item of a list whose items come in one by one (`comes_with`),
+// right after the item it stands beside, so the ones before are seen first; `handledSet` holds those lists' id paths. A list whose actions
+// count its items (an agenda's stops: `light [2]`) has the later numbers raised, so each action keeps its stop.
+function followOneByOne(entry, scene, oldData) {
+  let current = scene;
+  const handledSet = new Set();
+  for (const [listKey, field] of Object.entries(entry.dataSchema?.properties || {})) {
+    const comingList = readComingActions(field);
+    const [oldList, newList] = [oldData, scene.data].map((content) => (Array.isArray(content?.[listKey]) ? content[listKey] : []));
+    const idPath = Object.values(entry.ids || {}).find((path) => readListIdPath(path)?.listKey === listKey);
+    if (field.comes_with === "" && idPath) {
+      handledSet.add(idPath);            // a drawing's part is there already: the person names it first, then moves it
+    }
+    if (comingList.length === 0 || newList.length <= oldList.length) {
+      continue;
+    }
+    const actionName = comingList[0][0];
+    const idKey = idPath && readListIdPath(idPath).idKey;
+    const rule = entry.actions?.[actionName]?.target_numbers;
+    const readTarget = (place) => (idPath ? readItemId(newList[place], idKey) : place + (rule?.from ?? 0));
+    const oldIdSet = new Set(idPath ? oldList.map((item) => String(readItemId(item, idKey))) : []);
+    const firstChanged = newList.findIndex((item, place) => JSON.stringify(item) !== JSON.stringify(oldList[place]));
+    const isNew = (_, place) => (idPath ? !oldIdSet.has(String(readTarget(place))) : place >= firstChanged && place < firstChanged + newList.length - oldList.length);
+    const placeList = newList.map((_, place) => place).filter((place) => isNew(newList[place], place));
+    for (const place of placeList) {
+      const target = readTarget(place);
+      if (!idPath) {
+        const isCounted = (event) => entry.actions?.[event.action]?.target_numbers?.list === listKey;
+        current = changeEventTargets(current, (number) => (typeof number === "number" && number >= target ? number + 1 : number), isCounted);
+      } else if (current.animations.some((animation) => (animation.events || []).some((event) => event.action === actionName && (event.targets || []).map(String).includes(String(target))))) {
+        continue;                       // its action is there already (the same request, now a message between two parties)
+      }
+      const at = findComingPlace(current.animations, actionName, place > 0 ? readTarget(place - 1) : undefined);
+      const added = comingList.map((nameList) => ({words: "", mood: current.animations[at - 1]?.mood ?? "calm",
+                                                   events: nameList.map((action) => completeEvent(entry, current.data, {action, targets: [target]}))}));
+      current = {...current, data: moveAnimationNumbers(entry.dataSchema, current.data, at, added.length),
+                 animations: [...current.animations.slice(0, at), ...added, ...current.animations.slice(at)]};
+    }
+    if (idPath) {
+      handledSet.add(idPath);
+    }
+  }
+  return {scene: current, handledSet};
+}
+
+// Give me the content with room for every item of a list that must fit a number beside it (`makes_room: "total"`: the things in a room of 4).
+function followRoom(schema, data) {
+  const roomList = Object.entries(schema?.properties || {}).filter(([key, field]) => typeof field.makes_room === "string" && Array.isArray(data?.[key]));
+  return roomList.reduce((roomy, [key, field]) => {
+    const most = schema.properties[field.makes_room]?.maximum ?? Infinity;
+    return typeof roomy[field.makes_room] === "number" && roomy[key].length > roomy[field.makes_room]
+      ? {...roomy, [field.makes_room]: Math.min(most, roomy[key].length)} : roomy;
+  }, data);
+}
+
 // Give me the scene with every new item of the content added to the action that shows the item's siblings: the other ids of the same list
 // (under the same parent, for a list inside a list). The first action whose targets hold every sibling and which takes one more target
 // gets the new id; when no action holds them all (a flowchart names its boxes in groups), the latest `show` that names a sibling gets it,
 // so the new item appears at the end. An item with no sibling, or whose siblings no `show` names, changes nothing.
-function followAddedIds(entry, scene, oldData) {
+// `handledSet` holds the id paths whose new items have an animation already (followOneByOne).
+function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
   let animationList = scene.animations;
-  for (const idPath of listPlainIdPaths(entry).filter((path) => !/\||\{\}/.test(path))) {
+  for (const idPath of listPlainIdPaths(entry).filter((path) => !/\||\{\}/.test(path) && !handledSet.has(path))) {
     const [oldList, newList] = [oldData, scene.data].map((content) => collectIds(content, idPath).map(String));
     if (newList.length <= oldList.length) {
       continue;
@@ -1116,7 +1198,7 @@ function followAddedIds(entry, scene, oldData) {
 // (an action left with no target is removed) together with the items that chose it (a route cannot lose an end); an item added to a list
 // is added to the action that shows its siblings.
 export function changeSceneContent(entry, scene, changedData) {
-  const data = followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, changedData));
+  const data = followRoom(entry.dataSchema, followJoinedItems(entry.dataSchema, scene.data, followCopiedLists(entry.dataSchema, scene.data, changedData)));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
     return dropUnofferedEvents(entry, carried);
@@ -1128,7 +1210,8 @@ export function changeSceneContent(entry, scene, changedData) {
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
     const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
-    const withAdded = followAddedIds(entry, withoutRemoved, scene.data);
+    const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
+    const withAdded = followAddedIds(entry, oneByOne.scene, scene.data, oneByOne.handledSet);
     return dropUnofferedEvents(entry, {...withAdded, data: fitMapKeys(entry.dataSchema, withAdded.data)});
   }
   const changed = {...scene, data: fitMapKeys(entry.dataSchema, followRenamedChoice(entry.dataSchema, data, renamed))};

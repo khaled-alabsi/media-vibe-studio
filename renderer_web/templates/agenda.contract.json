@@ -10,6 +10,7 @@
       "look": {"title": "Look of the route", "enum": ["game_map", "metro", "road_trip", "puzzle", "climb", "board_game"]},
       "stops": {
         "title": "Stops of the route",
+        "comes_with": "light",
         "type": "array",
         "minItems": 2,
         "maxItems": 5,

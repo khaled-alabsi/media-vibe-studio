@@ -9,6 +9,7 @@
     "properties": {
       "footage": {
         "title": "The clips and photos",
+        "comes_with": "show",
         "type": "array",
         "minItems": 1,
         "maxItems": 12,

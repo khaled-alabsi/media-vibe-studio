@@ -40,7 +40,7 @@
                             "tone": {"title": "Colour of the chip", "enum": ["plain", "good", "bad"], "default": "plain",
                                      "enum_titles": {"plain": "A friendly colour of its own", "good": "Green: a good number", "bad": "Grey: a poor number"}}
                           }}},
-      "stamps": {"title": "Verdict stamps", "type": "array", "maxItems": 6, "shown_text": "text",
+      "stamps": {"title": "Verdict stamps", "comes_with": "stamp","type": "array", "maxItems": 6, "shown_text": "text",
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "mood"],
                            "properties": {
                              "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
@@ -51,7 +51,7 @@
                                                       "bad": "Bad: grey, wobbles and sighs"},
                                       "hint": "Pick it by the result, not by the words"}
                            }}},
-      "marks": {"title": "Places to point at", "type": "array", "maxItems": 8, "shown_text": "label",
+      "marks": {"title": "Places to point at", "comes_with": "point","type": "array", "maxItems": 8, "shown_text": "label",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y", "width", "height"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},

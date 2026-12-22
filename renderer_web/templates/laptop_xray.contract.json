@@ -174,8 +174,9 @@
         ],
         "properties": {
          "block": {
-          "title": "Block id",
-          "type": "string"
+          "title": "Where it sits",
+          "type": "string",
+          "choose_from": "blocks[].id"
          },
          "gb": {
           "title": "Gigabytes there",
@@ -191,6 +192,8 @@
    },
    "spills": {
     "title": "Spills: a card that overfills",
+    "comes_with": "spill",
+    "starts_like_last": true,
     "type": "array",
     "maxItems": 3,
     "shown_text": "id",
@@ -211,18 +214,21 @@
        "type": "string"
       },
       "part": {
-       "title": "Part id",
+       "title": "Part that spills",
        "type": "string",
+       "choose_from": "parts[].id",
        "hint": "The part whose gigabytes fall out"
       },
       "from": {
        "title": "The card that overfills",
-       "type": "string"
+       "type": "string",
+       "choose_from": "blocks[].id"
       },
       "to": {
        "title": "Where the pieces fall",
        "type": "string",
-       "hint": "The main memory's block id"
+       "choose_from": "blocks[].id",
+       "hint": "The main memory"
       },
       "gb": {
        "title": "Gigabytes that fall",
@@ -257,6 +263,7 @@
    },
    "screens": {
     "title": "The laptop's screens",
+    "comes_with": "screen",
     "type": "array",
     "maxItems": 6,
     "shown_text": "id",

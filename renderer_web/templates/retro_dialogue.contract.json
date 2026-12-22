@@ -59,6 +59,7 @@
       },
       "lines": {
         "title": "Lines they say",
+        "comes_with": "say",
         "type": "array",
         "minItems": 1,
         "maxItems": 8,

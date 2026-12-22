@@ -61,13 +61,31 @@ KIND_CHANGES = [
 ]
 
 
-def _make_new_scenes(change_list: list[dict] | None = None) -> list[dict]:
-    """Give me each tool's new scene in each frame, as the Studio's page makes it, or one scene for each change of `change_list`."""
+# Is the thing at the path FIELD (or a part of it) seen at the end of an animation? 1 yes, 0 no, -1 when the page marks no thing of that list.
+SEEN_FIELD_SCRIPT = SEEN_SCRIPT.replace("  return countList;\n", """
+  const field = FIELD;
+  const listPath = field.slice(0, field.lastIndexOf("."));
+  const marksOf = (path) => [...document.querySelectorAll("#stage [data-field]")]
+    .filter((element) => element.getAttribute("data-field") === path || element.getAttribute("data-field").startsWith(`${path}.`));
+  if (marksOf(listPath).length === 0) { return {countList, seen: -1}; }
+  for (const second of secondList) {
+    await window.D2V.seek(second);
+    if (marksOf(field).some((element) => isSeen(element) || [...element.querySelectorAll("*")].some(isSeen))) { return {countList, seen: 1}; }
+  }
+  return {countList, seen: 0};
+""")
+
+
+def _make_new_scenes(change_list: list[dict] | None = None,
+                     is_adding: bool = False) -> list[dict]:
+    """Give me each tool's new scene in each frame, as the Studio's page makes it, or one scene for each change of `change_list`, or one for
+    each Add of each list (`is_adding`)."""
 
     wanted = [name for name in os.environ.get("D2V_NEW_SCENE_TOOLS", "").split(",") if name]
     entry_list = [entry for entry in template_catalogue_service.load_template_catalogue() if not wanted or entry["name"] in wanted]
     run = subprocess.run(["node", str(config.PLAYBOOK_ROOT / "tests" / "support" / "new_scenes.mjs")],
-                         input=json.dumps({"entryList": entry_list, "resolutionList": list(FRAME_NAMES), "changeList": change_list}),
+                         input=json.dumps({"entryList": entry_list, "resolutionList": list(FRAME_NAMES), "changeList": change_list,
+                                           "isAdding": is_adding}),
                          capture_output=True, text=True, timeout=60, check=False)
     harness.check("the Studio's page code makes the new scenes", run.returncode == 0, run.stderr[-600:])
 
@@ -81,7 +99,7 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
     for item in item_list:
         resolution = tuple(item["resolution"])
         kind = next((item["scene"]["data"][key] for key in ("mode", "kind", "dimension") if key in item["scene"]["data"]), "")
-        name = f"{item['tool']} {kind} {FRAME_NAMES[resolution]}"
+        name = f"{item['tool']} {item.get('name', kind)} {FRAME_NAMES[resolution]}"
         preview = scene_preview_service.build_scene_preview(scene=item["scene"], resolution=resolution, style_name=STYLE_NAME,
                                                             project_dir=None)
         harness.check(f"{name}: the checks take the new scene", preview["timeline"] is not None, str(preview["findings"])[:500])
@@ -91,14 +109,18 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
         timeline, _ = scene_preview_service.compile_scene_timeline(scene=item["scene"], timing=timing, resolution=resolution,
                                                                    style_name=STYLE_NAME, fps=15)
         second_list = [round(animation["end"] - 0.05, 3) for animation in timing["animations"]]
-        script = SEEN_SCRIPT.replace("SECONDS", json.dumps(second_list))
+        script = (SEEN_FIELD_SCRIPT.replace("FIELD", json.dumps(item["field"])) if "field" in item else SEEN_SCRIPT).replace("SECONDS", json.dumps(second_list))
         case_list.append({"templatesDir": str(page_probe.PAGES), "timeline": timeline, "style": preview["style"], "seek": 0,
                           "expression": f"async () => {{{script}}}"})
         name_list.append(name)
     for name, result in zip(name_list, page_probe.probe_results(case_list)):
         harness.check(f"{name}: the page draws the new scene", "value" in result, str(result.get("error"))[:500])
-        empty_list = [number for number, count in enumerate(result.get("value", []), start=1) if count == 0]
+        value = result.get("value", [])
+        count_list = value["countList"] if isinstance(value, dict) else value
+        empty_list = [number for number, count in enumerate(count_list, start=1) if count == 0]
         harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen at the end of animation {empty_list}")
+        if isinstance(value, dict):
+            harness.check(f"{name}: the new thing is seen", value["seen"] != 0, "it is on the picture at the end of no animation")
 
 
 def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
@@ -111,3 +133,9 @@ def test_a_scene_whose_kind_changed_or_lost_a_part_still_draws_defect():
     # Defect: a countdown made a clock, a dial made bars, a plane made space, a client and server made several parties, and a cabinet without its
     # phone were refused until boxes were filled in by hand. Fix: the change carries the values and the actions into the new kind.
     _check_scenes_draw(_make_new_scenes(change_list=KIND_CHANGES))
+
+
+def test_every_add_makes_a_thing_that_draws_and_is_seen_defect():
+    # Defect: "+ Add" in the form and "Add" in the bar made two different things, and many of either stopped the scene or never came on the
+    # picture. Fix: both make the same thing, which draws as it is and has an action that shows it.
+    _check_scenes_draw(_make_new_scenes(is_adding=True))

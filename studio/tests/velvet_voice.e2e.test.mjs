@@ -1,6 +1,6 @@
 // VelvetVoice in the studio, checked in a real browser at 1440, 1100, 768, 390 (an iPhone 13 with a finger) and 320 px: the Voice tab offers
 // VelvetVoice beside the other speech models with its voices and a box that makes a voice from a sentence (it shows a waiting text, then
-// plays the new voice once and keeps it in the voice list), and the Fast preview offers the draft voice, Kokoro first. The voice server is
+// plays the new voice once and keeps it in the voice list), and the Fast preview offers the draft voice, VelvetVoice first. The voice server is
 // a fake one (studio/tests/fake_model_host.py): no model is loaded, and no voice is made from a description by a real model.
 // Screenshots go to temp/velvet-studio/.
 // Run: node --test --test-timeout=900000 studio/tests/velvet_voice.e2e.test.mjs
@@ -147,7 +147,7 @@ for (const size of SIZE_LIST) {
       await shot("voice-tab");
     });
 
-    test("the Fast preview offers the draft voice with Kokoro first, and sends the one that is chosen", async () => {
+    test("the Fast preview offers the draft voice with VelvetVoice first, and sends the one that is chosen", async () => {
       const requestList = [];
       await page.route("**/api/projects/*/preview-video", (route) => {
         if (route.request().method() === "POST") {
@@ -165,8 +165,8 @@ for (const size of SIZE_LIST) {
       };
       let dialog = await openPreview();
       const draftMenu = dialog.getByRole("combobox", {name: "Draft voice", exact: true});
-      assert.deepEqual(await draftMenu.locator("option").allTextContents(), ["Kokoro", "VelvetVoice"]);
-      assert.equal(await draftMenu.inputValue(), "kokoro", "Kokoro is the default");
+      assert.deepEqual(await draftMenu.locator("option").allTextContents(), ["VelvetVoice", "Kokoro"]);
+      assert.equal(await draftMenu.inputValue(), "velvet", "VelvetVoice is the default for an English video");
       // Defect: the summary line read "English voice: Velvet:alba" for a VelvetVoice voice. Fix: it names the voice, "Alba".
       assert.match(await page.getByTestId("make-summary-line").innerText(), /English voice: Alba/);
       await expectInsideScreen(draftMenu, size.width, "the draft voice menu");
@@ -184,12 +184,12 @@ for (const size of SIZE_LIST) {
       await dialog.getByTestId("preview-failed").waitFor({timeout: SEEN_LIMIT_MS});
       await page.keyboard.press("Escape");
       dialog = await openPreview();
-      await dialog.getByRole("combobox", {name: "Draft voice", exact: true}).selectOption({label: "VelvetVoice"});
+      await dialog.getByRole("combobox", {name: "Draft voice", exact: true}).selectOption({label: "Kokoro"});
       await press(dialog.getByRole("button", {name: "Make the preview"}));
       await dialog.getByTestId("preview-failed").waitFor({timeout: SEEN_LIMIT_MS});
       await page.keyboard.press("Escape");
 
-      assert.deepEqual(requestList, [{draftVoice: "kokoro"}, {draftVoice: "velvet"}]);
+      assert.deepEqual(requestList, [{draftVoice: "velvet"}, {draftVoice: "kokoro"}]);
       await page.unroute("**/api/projects/*/preview-video");
     });
 

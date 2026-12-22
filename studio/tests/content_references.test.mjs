@@ -118,14 +118,16 @@ test("a new item whose siblings no action names together, and no show names, cha
   assert.deepEqual(changed.animations[0].events[0].targets, ["web", "html"]);
 });
 
-test("a new place of a screen recording gets no point or zoom of its own", () => {
+test("a new place of a screen recording is pointed at in an animation of its own", () => {
   // Defect: a place added to a recording that points at each of its places in turn got a point of its own right after the
-  // last one, and that point took the arrow away while the words were still about it.
+  // last one, and that point took the arrow away while the words were still about it. Its own animation leaves the other's words alone.
   const recording = readEntry("screen_recording");
   const scene = sceneOf(recording, recording.example.data, recording.example.events);
   const marks = [...recording.example.data.marks, {id: "form", x: 0.1, y: 0.1, width: 0.3, height: 0.3}];
   const changed = model.changeSceneContent(recording, scene, {...recording.example.data, marks});
-  assert.deepEqual(changed.animations, scene.animations);
+  const own = changed.animations.filter((animation) => animation.events.some((event) => event.targets?.includes("form")));
+  assert.deepEqual(own.map((animation) => animation.events.map((event) => event.action)), [["point"]]);
+  assert.deepEqual(changed.animations.filter((animation) => animation !== own[0]), scene.animations, "the other animations stay as they were");
 });
 
 test("a rename that makes two ids equal removes no id from the actions", () => {
@@ -181,14 +183,53 @@ test("a new flowchart arrow joins the last show that names an arrow, not the sen
   assert.deepEqual(changed.animations[2].events[0].targets, ["start->check", "check->session"]);
 });
 
-test("a new line of a dialogue is said right after the last line, in its own say", () => {
+test("a new line of a dialogue is said right after the last line, in an animation of its own", () => {
   // Defect: a say names one line, so no action could take a new line, and it was drawn nowhere until wired by hand.
   const talk = readEntry("dialogue");
   const data = talk.example.data;
   const scene = sceneOf(talk, data, talk.example.events);
   const changed = model.changeSceneContent(talk, scene, {...data, lines: [...data.lines, {id: "b", by: "mia", text: "Then add a server."}]});
-  assert.deepEqual(changed.animations[2].events.map((event) => [event.action, event.targets]), [["say", ["a"]], ["say", ["b"]]]);
+  assert.deepEqual(changed.animations.slice(2, 4).map((animation) => animation.events.map((event) => [event.action, event.targets])), [[["say", ["a"]]], [["say", ["b"]]]]);
+  assert.equal(changed.animations.length, scene.animations.length + 1);
   assert.deepEqual(changed.animations[0].events, scene.animations[0].events, "the enter is left alone");
+});
+
+test("a new thing comes in right after the thing it stands beside, with every action its tool brings things in by defect", () => {
+  // Defect: Add between two photos of a film reel, two requests or two stops gave a thing no action showed, or one that came in with its neighbour.
+  // Fix: `comes_with` in the contract names the actions of the new thing's own animation ("roll, caption"), or of its animations ("send; reply").
+  const reel = readEntry("film_reel");
+  const reelScene = sceneOf(reel, reel.example.data, reel.example.events);
+  const [young, star] = reel.example.data.frames;
+  const between = model.changeSceneContent(reel, reelScene, {...reel.example.data, frames: [young, {...young, id: "middle"}, star]});
+  assert.deepEqual(between.animations.map((animation) => animation.events.map((event) => [event.action, ...(event.targets || [])].join(" "))),
+                   [["roll young", "caption young"], ["roll middle", "caption middle"], ["roll star", "caption star"], ["marquee"]]);
+
+  const agenda = readEntry("agenda");
+  const agendaScene = sceneOf(agenda, agenda.example.data, agenda.example.events);
+  const lightsOf = (scene) => scene.animations.flatMap((animation) => animation.events.filter((event) => event.action === "light").map((event) => event.targets[0]));
+  const [first, ...otherStops] = agenda.example.data.stops;
+  const moreStops = model.changeSceneContent(agenda, agendaScene, {...agenda.example.data, stops: [first, {...first, title: "New"}, ...otherStops]});
+  const oldLights = lightsOf(agendaScene);
+  assert.deepEqual(lightsOf(moreStops), [...oldLights.filter((stop) => stop <= 1), 2, ...oldLights.filter((stop) => stop > 1).map((stop) => stop + 1)],
+                   "each older stop is still lit by its own animation");
+});
+
+test("a new part of a drawing joins no movement before the person names it defect", () => {
+  // Defect: the new part was added to the movement of the tail, under a word the drawing has no part for, and the picture went.
+  // Fix: `comes_with` is empty for the parts, so a new one is in no action.
+  const drawing = readEntry("svg_drawing");
+  const scene = sceneOf(drawing, drawing.example.data, drawing.example.events);
+  const changed = model.changeSceneContent(drawing, scene, {...drawing.example.data, parts: [...drawing.example.data.parts, {id: "new", name: "New"}]});
+  assert.deepEqual(changed.animations, scene.animations);
+});
+
+test("a room grows with the things in it defect", () => {
+  // Defect: a fifth thing in a room of four pushed another one out, and the picture was refused.
+  // Fix: `makes_room` names the number the things must fit in, and an added thing raises it.
+  const room = readEntry("unit_chart");
+  const scene = sceneOf(room, room.example.data, room.example.events);
+  const changed = model.changeSceneContent(room, scene, {...room.example.data, items: [...room.example.data.items, {id: "new", src: "object:book"}]});
+  assert.equal(changed.data.total, 5);
 });
 
 test("a new venn circle never joins a highlight of the other circles", () => {

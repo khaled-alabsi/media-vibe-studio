@@ -2,7 +2,8 @@
 // read its words, write them, or remove the item, each giving new data and leaving the old as it was.
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
-import {followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
+import {finishNewItem} from "./new_item.js";
+import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {collectIdFields, makeFreeId} from "./project_model.js";
 import {makeLink} from "./links.js";
 
@@ -220,6 +221,11 @@ function makeNewNameUnique(item, key, list) {
   return item;
 }
 
+// Give me the boxes of an item that go on from the items before them (`series: "next"`: the name of a period).
+function listNextFields(itemSchema) {
+  return Object.fromEntries(Object.entries(itemSchema.properties || {}).filter(([, field]) => field.series === "next"));
+}
+
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
 // path names no item of a list. A box of a flowchart ("nodes" joined by "edges") is also joined to the picked box.
 export function addBeside(data, path, textKey, schema) {
@@ -227,7 +233,7 @@ export function addBeside(data, path, textKey, schema) {
   const place = partList[partList.length - 1];
   const listPartList = partList.slice(0, -1);
   const list = readFieldValue(data, listPartList.join("."));
-  if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path)) {
+  if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path) || isCopiedList(schema, listPartList.join("."))) {
     return null;
   }
   // the words typed next go where the list shows its items by (a Venn circle's "name") when the picked item has no box of the asked name
@@ -244,7 +250,10 @@ export function addBeside(data, path, textKey, schema) {
   const ruledRequired = itemSchema && isRecord(list[place]) ? [...pickFieldsForValue(itemSchema, list[place]).requiredKeySet] : [];
   const needed = itemSchema ? [...new Set([...(itemSchema.required || []), ...ruledRequired])] : undefined;
   const built = buildNeighbour(data, list[place], key, needed, schema, path, {next: list[place + 1], previous: list[place - 1]});
-  const item = makeNewNameUnique(built, key, list);
+  const continued = isRecord(built) && itemSchema ? continueSeries(built, {properties: listNextFields(itemSchema)}, list) : built;      // a period goes on from the ones before it
+  const finished = schema ? finishNewItem({made: continued, listSchema: {...readFieldSchema(schema, listPartList.join(".")), items: itemSchema}, itemList: list, besideIndex: place,
+                                           dataSchema: schema, data}) : continued;
+  const item = makeNewNameUnique(finished, key, list);
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place + 1), item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
     added = {...added, edges: [...data.edges, makeLink(data.edges, list[place], item.id)]};

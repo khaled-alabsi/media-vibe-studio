@@ -12,6 +12,7 @@
       "server": {"title": "The server", "type": "object", "required": ["label"], "properties": {"label": {"title": "Name of the server", "type": "string", "minLength": 1, "maxLength": 16}}},
       "exchanges": {
         "title": "Requests and answers",
+        "comes_with": "send; reply",
         "type": "array", "minItems": 1, "maxItems": 2,
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "request", "response"],
@@ -43,6 +44,7 @@
       },
       "messages": {
         "title": "Messages",
+        "comes_with": "send",
         "description": "the messages in the order they are sent, from the top of the picture down; each goes from one party to another, so any party can send to any other. Its answer, when it has one, comes back from the receiver to the sender",
         "type": "array", "minItems": 1, "maxItems": 8,
         "items": {

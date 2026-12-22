@@ -16,6 +16,7 @@
       },
       "records": {
         "title": "The works",
+        "comes_with": "pull",
         "type": "array",
         "minItems": 2,
         "maxItems": 6,

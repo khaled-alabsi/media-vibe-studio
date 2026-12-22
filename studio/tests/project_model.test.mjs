@@ -291,7 +291,7 @@ test("renaming a list item's id renames it in every animation's action, and a mo
   assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [{...first, id: "a"}, {...second, id: "b"}]})),
                    [[["p1"]], [["p2"]]], "two ids changed at once are not renames");
   assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [first, second, {id: "p3", text: "x"}]})),
-                   [[["p1"]], [["p2"], ["p3"]]], "a new item renames nothing; it gets a step of its own after the last phrase");
+                   [[["p1"]], [["p2"]], [["p3"]]], "a new item renames nothing; it gets an animation of its own after the last phrase");
   const pie = readEntry("pie");
   const pieScene = model.buildSceneFromTemplate(pie, "scene-2", "Pie");
   const [search, ...others] = pieScene.data.slices;

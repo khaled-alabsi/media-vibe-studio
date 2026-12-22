@@ -104,9 +104,10 @@
   // the frame stands between strips kept inside the side band a phone cuts, so a photo a little wider than tall (1.39) fills 62%
   const FRAME_MIN_HEIGHT_SHARE = 0.6;
   // in a wide frame the strip runs across the screen and rolls sideways: the frame in the light is as wide as its photo can
-  // fill, between slivers of the cells before and after it at the left and right edges, or at least this share of the room
+  // fill, between slivers of the cells before and after it at the left and right edges, or at least this share of the room:
+  // a standing photo (4 to 5) under a sign of two lines fills 0.52 of it
   const ACROSS_SLIVER_PX = 110;
-  const ACROSS_FRAME_MIN_WIDTH_SHARE = 0.6;
+  const ACROSS_FRAME_MIN_WIDTH_SHARE = 0.5;
   const ACROSS_STRIP_RUN_PX = 2000;    // the strip runs on this far past the first and the last cell, so no end of it is seen
   const FILL_MIN_KEPT_SHARE = 0.5;     // a photo fills its frame only when the crop keeps this share of it (a square photo keeps 55% in the tall frame); a photo whose shape would lose more is refused
   const FILL_PUSH_SCALE = 1.08;        // a cropped photo pushes in this far over its time

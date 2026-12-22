@@ -9,6 +9,7 @@
     "properties": {
       "frames": {
         "title": "The events' photos",
+        "comes_with": "show, caption",
         "type": "array",
         "minItems": 2,
         "maxItems": 12,

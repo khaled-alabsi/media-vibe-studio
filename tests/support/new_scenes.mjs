@@ -1,16 +1,22 @@
 // The scenes the Studio's page makes from the tools' examples, for the tests that draw them. Reads {entryList, resolutionList} as JSON from its
 // input (`entryList` as the Studio's server lists the tools) and prints [{tool, resolution, scene}], one for each tool in each frame the
 // page offers it in. With a `changeList` ([{tool, set, remove, group}]) it prints one for each change instead: the tool's example with every
-// action it has, its content then changed as the form changes it (`set` boxes, `remove` parts, `group` the boxes of its other way).
+// action it has, its content then changed as the form changes it (`set` boxes, `remove` parts, `group` the boxes of its other way). With
+// `isAdding` it prints, for each list of each tool's example, the scene after one Add in the form and after one Add in the bar over the
+// picture, in the first frame the tool is made for: {tool, resolution, name, field: the new item's path, scene}.
+import {addBeside, readFieldSchema, readFieldValue, writeFieldValue} from "../../studio/web/src/field_pick.js";
 import {isMadeForFrame} from "../../studio/web/src/frame_shape.js";
 import {carryKeyGroup} from "../../studio/web/src/kind_change.js";
-import {buildSceneFromTemplate, changeSceneContent} from "../../studio/web/src/project_model.js";
+import {buildListItem} from "../../studio/web/src/new_item.js";
+import {buildSceneFromTemplate, changeSceneContent, listIdWordByList, sayIdWordOfKey} from "../../studio/web/src/project_model.js";
+import {applyMatchingRules, expandSchemaRefs, findPlaceNames, followPlaces, isCopiedList, isRecord} from "../../studio/web/src/schema_rules.js";
 
 let input = "";
 for await (const part of process.stdin) {
   input += part;
 }
-const {entryList, resolutionList, changeList} = JSON.parse(input);
+const {entryList: listedEntryList, resolutionList, changeList, isAdding} = JSON.parse(input);
+const entryList = listedEntryList.map((entry) => ({...entry, dataSchema: expandSchemaRefs(entry.dataSchema)}));      // as the page takes them
 
 // Give me the tool's example with one change of its content: `remove` and the boxes of the way it was filled in go, `set` comes.
 function buildChangedScene(entry, {set = {}, remove = [], group}, resolution) {
@@ -20,8 +26,63 @@ function buildChangedScene(entry, {set = {}, remove = [], group}, resolution) {
   return changeSceneContent(entry, scene, {...kept, ...(group ? carryKeyGroup(scene.data, group) : {}), ...set});
 }
 
-const makeSceneList = (entry, resolution) => (changeList ? changeList.filter((change) => change.tool === entry.name)
-  .map((change) => buildChangedScene(entry, change, resolution)) : [buildSceneFromTemplate(entry, "scene-1", "New scene", resolution)]);
+// Give me the paths of the lists a person can add to: every list the content holds that is not full (as its holder's own choices limit it) and is
+// no grid, no pair, no copy of another list and no list whose numbers follow another one, the first item of each looked into for lists of its own.
+function listOpenLists(entry, data) {
+  const found = [];
+  const walk = (value, path, schema) => {
+    if (Array.isArray(value)) {
+      if (schema.grid_of) {
+        return;
+      }
+      const isOpen = value.length > 0 && value.length < (schema.maxItems ?? Infinity) && !schema.prefixItems && !isCopiedList(entry.dataSchema, path)
+        && findPlaceNames(schema, entry.dataSchema, data) === undefined && isRecord(schema.items);
+      if (isOpen) {
+        found.push(path);
+      }
+      walk(value[0], `${path}.0`, schema.items || {});
+    } else if (isRecord(value)) {
+      const fieldDict = applyMatchingRules(schema, value).properties || {};
+      Object.entries(value).forEach(([key, child]) => walk(child, path === "" ? key : `${path}.${key}`, fieldDict[key] || {}));
+    }
+  };
+  walk(data, "", entry.dataSchema);
+  return found;
+}
+
+// Give me the scene after "+ Add" under the list at `path` in the form, or after "Add" in the bar with the list's last item picked.
+function addToList(entry, scene, path, isBar) {
+  const schema = entry.dataSchema;
+  const listSchema = readFieldSchema(schema, path);
+  const itemList = readFieldValue(scene.data, path);
+  const key = path.split(".").pop();
+  if (isBar) {
+    const made = addBeside(scene.data, `${path}.${itemList.length - 1}`, listSchema.shown_text ?? "label", schema);
+    return made ? changeSceneContent(entry, scene, made.data) : null;
+  }
+  const holderPath = path.includes(".") ? path.slice(0, path.lastIndexOf(".")) : "";
+  const item = buildListItem({listSchema, itemList, exampleList: readFieldValue(entry.example.data, path), idWord: listIdWordByList(entry)[key] ?? sayIdWordOfKey(key),
+                              record: readFieldValue(scene.data, holderPath), dataSchema: schema, data: scene.data});
+  const added = writeFieldValue(scene.data, path, [...itemList, item]);
+  const followed = holderPath === "" ? followPlaces(schema, added, key, {kind: "add", index: itemList.length}) : added;
+  return changeSceneContent(entry, scene, followed);
+}
+
+function listAddedScenes(entry, resolution) {
+  const scene = buildSceneFromTemplate({...entry, example: {...entry.example, starts_with: undefined}}, "scene-1", "New scene", resolution);
+  return listOpenLists(entry, scene.data).flatMap((path) => [false, true].map((isBar) => (
+    {name: `${path} by ${isBar ? "the bar" : "the form"}`, field: `${path}.${readFieldValue(scene.data, path).length}`, scene: addToList(entry, scene, path, isBar)})))
+    .filter((made) => made.scene !== null);
+}
+
+function makeSceneList(entry, resolution) {
+  if (isAdding) {
+    return entry.name === "chalkboard" ? [] : listAddedScenes(entry, resolution);        // the chalkboard has a form and a row of its own
+  }
+  return (changeList ? changeList.filter((change) => change.tool === entry.name).map((change) => buildChangedScene(entry, change, resolution))
+    : [buildSceneFromTemplate(entry, "scene-1", "New scene", resolution)]).map((scene) => ({scene}));
+}
+
 const sceneList = entryList.flatMap((entry) => resolutionList.filter((resolution) => isMadeForFrame(entry, resolution))
-  .flatMap((resolution) => makeSceneList(entry, resolution).map((scene) => ({tool: entry.name, resolution, scene}))));
+  .slice(0, isAdding ? 1 : undefined).flatMap((resolution) => makeSceneList(entry, resolution).map((made) => ({tool: entry.name, resolution, ...made}))));
 process.stdout.write(JSON.stringify(sceneList));

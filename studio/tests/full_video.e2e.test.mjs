@@ -90,8 +90,8 @@ async function createProject(page, name) {
 async function openFullVideo(page) {
   await page.getByRole("button", {name: "Make the video"}).click();
   await page.getByRole("menuitem").first().waitFor();   // round 15: the menu fades in, so its items are there a moment after the click
-  assert.deepEqual(await page.getByRole("menuitem").allTextContents(), ["Export for the agent", "Fast preview", "Full video", "Check the facts",
-                    "Make a Short from this video", "Keep as a sample", "Upload to YouTube"]);
+  assert.deepEqual(await page.getByRole("menuitem").allTextContents(), ["Export for the agent", "Pre-video", "Fast preview", "Full video", "Check the facts",
+                    "Read as a viewer", "Check the pictures", "Make a Short from this video", "Keep as a sample", "Upload to YouTube"]);
   await page.getByRole("menuitem", {name: "Full video"}).click();
   return page.getByRole("dialog", {name: "Full video"});
 }
