@@ -20,7 +20,7 @@ import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {SizedWordsBox} from "./SizedWords.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices, sayWhyFull} from "./new_item.js";
-import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices, sayNumberedItem} from "./project_model.js";
+import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices, sayKindName, sayNumberedItem} from "./project_model.js";
 import {
   applyMatchingRules, changePairPlace, describeNumberRange, fillMatrix, findGridFill, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTakenOver, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
@@ -499,7 +499,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const {pictureList, folder: madeFolder} = useContext(MadePictureContext);
   const shownSchema = (itemSchema.properties || {})[shownKey];
   const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : dropStars(String(shown)));
-  const wordsOfItem = (index) => (schema.item_name && isRecord(itemList[index]) ? sayNumberedItem(schema.item_name, itemList[index], index)
+  const wordsOfItem = (index) => (sayKindName(schema.kind_names, itemList[index]) ? sayKindName(schema.kind_names, itemList[index])
+    : schema.item_name && isRecord(itemList[index]) ? sayNumberedItem(schema.item_name, itemList[index], index)
     : isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
     :sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the

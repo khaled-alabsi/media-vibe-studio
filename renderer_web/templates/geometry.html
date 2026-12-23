@@ -51,6 +51,10 @@
   const HOT_WIDTH_FACTOR = 1.7;            // a highlighted line is this much thicker
   const CAMERA_SECONDS = 0.5;              // the window widens this fast when an event brings parts
   const MIN_WINDOW_SHARE = 0.35;           // the window is never narrower than this share of the finished figure
+  const OWN_CORNER_SHARE = 0.9;            // the words of an angle stand at most this share as far from their own corner as from any other point
+  const FULL_WORDS_ARM = 12;               // an angle whose shorter side is this many times its words' size writes them at full size
+  const LEAST_TAG_SCALE = 0.62;            // and in a small figure never under this share of it,
+  const PHONE_WORD_PX = 45;                // in a tall frame never under this height, which a phone still reads
   const SQUARE_STYLES = ["secondary", "success", "warning"];
   const DEFAULT_STYLES = {segment: "primary", ray: "primary", line: "primary", circle: "primary", arc: "secondary",
                           angle: "warning", polygon: "primary", square: "secondary", perpendicular: "success",
@@ -208,6 +212,7 @@
       stage.appendChild(element);
       kit.registerText(textId, element);
       const tag = {element, text: "", id: textId,
+        setScale(scale) { element.style.fontSize = `${(fontSize * scale).toFixed(1)}px`; },
         setText(text) { if (text !== tag.text) { tag.text = text; element.textContent = text; } },
         measure() { return {width: element.offsetWidth, height: element.offsetHeight}; }};
       return tag;
@@ -478,7 +483,7 @@
       angle: {
         points: () => ({}),
         extent: (spec) => [posOf(spec.at), posOf(spec.from), posOf(spec.to)],
-        compute(spec, map) {
+        compute(spec, map, ctx) {
           const vertex = posOf(spec.at);
           const {start, delta} = angleOf(spec.at, spec.from, spec.to);
           const armPx = Math.min(length(sub(map.pt(posOf(spec.from)), map.pt(vertex))), length(sub(map.pt(posOf(spec.to)), map.pt(vertex))));
@@ -504,7 +509,11 @@
           }
           const innerPx = isRight ? clamp(SIZE.rightFrac * armPx, SIZE.rightMin, SIZE.rightMax) * 1.4 : radiusPx + ((spec.arcs || 1) - 1) * SIZE.arcGap;
           const direction = [Math.cos(middle), -Math.sin(middle)];
-          return {runs, fill, spots(width, height) {
+          // in a small figure the words are smaller, and never nearer to another point than to their own corner: gamma beside A says something false
+          const isOwnPlace = (place) => ctx.shownPlaces.every((other) => length(sub(other, vertexPx)) < 1
+            || length(sub(place, vertexPx)) < OWN_CORNER_SHARE * length(sub(place, other)));
+          const leastTagScale = isTall ? Math.min(1, PHONE_WORD_PX / SIZE.angleText) : LEAST_TAG_SCALE;
+          return {runs, fill, isOwnPlace, tagScale: clamp(armPx / (SIZE.angleText * FULL_WORDS_ARM), leastTagScale, 1), spots(width, height) {
             const spotList = [];
             for (let reach = innerPx + 14 + supportOf(direction, width, height), index = 0; index < 14; reach += 20, index += 1) {
               spotList.push([vertexPx[0] + direction[0] * reach - width / 2, vertexPx[1] + direction[1] * reach - height / 2, index * 0.3]);
@@ -679,6 +688,7 @@
       part.head = makeSvg(part.group, "circle", {r: SIZE.head, fill: part.colour, display: "none"});
       part.tag = KINDS_WITH_TEXT.has(spec.kind) ? makeTag(`part:${spec.id}`, spec.kind === "square" || spec.kind === "polygon" ? SIZE.areaText
                                                    : spec.kind === "angle" || spec.kind === "arc" || spec.kind === "bisector" ? SIZE.angleText : SIZE.value) : null;
+      if (part.tag) { kit.markField(part.tag.element, `parts.${partSpecList.indexOf(spec)}`, `parts.${partSpecList.indexOf(spec)}.text`); }
       part.tagColour = part.colour;
       return part;
     });
@@ -798,6 +808,7 @@
 
     // ---- 6. Placing tags ----
     const OVERLAP_PENALTY = 400;
+    const FOREIGN_PENALTY = 2000;            // for a place that belongs to another corner
     const POINT_PENALTY = 6;
     const OUTSIDE_PENALTY = 20;
     const OBSTACLE_MARGIN = 7;
@@ -831,11 +842,16 @@
     // frame ago while that one touches no line, no other tag and not the frame's edge, so a name does not hop while a point
     // moves; it picks the best candidate when it first appears and again when its candidate would clash. When every candidate
     // clashes, places farther away from the part's own are tried, so a crowded figure still puts the word on free paper.
-    function putTag(tag, spotList, opacity, takenList, obstacleList, limit, colour) {
+    // `isOwnPlace` (an angle's words) says whether a middle belongs to the tag's own part: another place counts as taken, whatever else is wrong.
+    function putTag(tag, spotList, opacity, takenList, obstacleList, limit, colour, isOwnPlace = () => true) {
       if (opacity < 0.01 || !spotList) { tag.element.style.opacity = 0; tag.keptIndex = -1; tag.lastSpot = null; return; }
       const size = tag.measure();
       const candidateList = spotList(size.width, size.height);
-      const resultList = candidateList.map(([left, top]) => scoreSpot(left, top, size.width, size.height, takenList, obstacleList, limit));
+      const judge = ([left, top]) => {
+        const result = scoreSpot(left, top, size.width, size.height, takenList, obstacleList, limit);
+        return isOwnPlace([left + size.width / 2, top + size.height / 2]) ? result : {...result, score: result.score + FOREIGN_PENALTY, isClash: true};
+      };
+      const resultList = candidateList.map(judge);
       const pickBest = (list, scores) => list.reduce((best, [left, top, bonus], index) => (
         best === null || scores[index].score + bonus < best.score ? {left, top, score: scores[index].score + bonus, hits: scores[index].hits, index, isClash: scores[index].isClash} : best), null);
       let best = pickBest(candidateList, resultList);
@@ -857,7 +873,7 @@
       } else if (best.isClash) {
         const middle = [candidateList[0][0] + size.width / 2, candidateList[0][1] + size.height / 2];
         const farList = spotsAround(middle, [0, -1], size.width, size.height, [20, 70, 130, 200, 280], 6);
-        const farResultList = farList.map(([left, top]) => scoreSpot(left, top, size.width, size.height, takenList, obstacleList, limit));
+        const farResultList = farList.map(judge);
         const farBest = pickBest(farList, farResultList);
         if (farBest.score < best.score) { best = {...farBest, index: -1}; }
       }
@@ -945,6 +961,10 @@
 
     // A point dragged in the studio's live view takes the place under the drop: a free point the place snapped to the graph paper's
     // step, a point on a circle the whole degrees under the drop. A midpoint, a foot, a part, or a drop off the picture writes nothing.
+    // A point that a Move or a Slide has taken elsewhere by the moment shown gets its place in that action: that is where the person sees it stand.
+    const findLastMove = (id) => timeline.events.filter((event) => ["move", "orbit"].includes(event.action) && String((event.targets || [])[0]) === id
+                                                                   && kit.findEventStart(timeline, event) <= (lastFrameTime ?? 0))
+      .sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second)).pop();
     kit.setDragFilter(/^points\.\d+$/);
     kit.onDrag((field, move) => {
       const found = /^points\.(\d+)$/.exec(field);
@@ -954,14 +974,16 @@
       const drop = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
       if (drop.x < 0 || drop.x > frame.width || drop.y < 0 || drop.y > frame.height) { return null; }
       const [x, y] = map.plane([drop.x, drop.y]);
+      const moved = findLastMove(spec.id);
+      const movedPath = moved && `${kit.findEventPath(timeline, moved)}.targets`;
       if (spec.at) {
         const snap = (value) => Number((Math.round(value / grid.step) * grid.step).toFixed(6));
-        return {[`points.${found[1]}.at`]: [snap(x), snap(y)]};
+        return moved ? {[movedPath]: [spec.id, snap(x), snap(y)]} : {[`points.${found[1]}.at`]: [snap(x), snap(y)]};
       }
       if (spec.polar) {
         const centre = posOf(spec.polar[0]);
         const degrees = Math.round(Math.atan2(y - centre[1], x - centre[0]) * 180 / Math.PI);
-        return {[`points.${found[1]}.polar.2`]: (degrees + 360) % 360};
+        return moved ? {[movedPath]: [spec.id, (degrees + 360) % 360]} : {[`points.${found[1]}.polar.2`]: (degrees + 360) % 360};
       }
       return null;
     });
@@ -995,6 +1017,7 @@
                    centre: PART_CENTRE_FALLBACK};
       // the centre of the figure: the middle of the points that are on show, so a name or a value goes away from it
       const shownPoints = pointList.filter((point) => point.state.appear > 0.01);
+      ctx.shownPlaces = shownPoints.map((point) => map.pt(posOf(point.id)));
       if (shownPoints.length > 0) {
         ctx.centre = shownPoints.reduce((sum, point) => add(sum, mul(map.pt(posOf(point.id)), 1 / shownPoints.length)), [0, 0]);
       }
@@ -1043,7 +1066,8 @@
           const words = [hasText && state.text >= 0.5 ? part.spec.text : null, hasMeasure && state.measure >= 0.5 ? measureText(part) : null].filter(Boolean);
           if (words.length === 0 && (hasText || hasMeasure)) { words.push(hasText ? part.spec.text : measureText(part)); }
           part.tag.setText(words.join(" = "));
-          requestList.push({tag: part.tag, spots: geometry.spots, colour,
+          part.tag.setScale(geometry.tagScale ?? 1);
+          requestList.push({tag: part.tag, spots: geometry.spots, isOwnPlace: geometry.isOwnPlace, colour,
                             opacity: Math.max(hasText ? state.text : 0, hasMeasure ? state.measure : 0) * state.opacity * (state.reveal >= 0.9 ? 1 : 0),
                             priority: part.kind === "square" || part.kind === "polygon" ? 1 : part.kind === "angle" || part.kind === "arc" || part.kind === "bisector" ? 2 : 3});
         }
@@ -1081,7 +1105,7 @@
       const limit = {left: figureBox.left, right: figureBox.right, top: figureBox.top - (isTall ? 0 : 24), bottom: figureBox.bottom};
       const takenList = [];
       requestList.sort((first, second) => first.priority - second.priority);
-      for (const request of requestList) { putTag(request.tag, request.spots, request.opacity, takenList, obstacleList, limit, request.colour); }
+      for (const request of requestList) { putTag(request.tag, request.spots, request.opacity, takenList, obstacleList, limit, request.colour, request.isOwnPlace); }
       // notes
       for (const item of noteList) {
         const words = item.kind === "equation" ? writeEquation(item.tokens) : item.words;
