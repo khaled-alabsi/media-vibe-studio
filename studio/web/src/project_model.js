@@ -1524,7 +1524,8 @@ function followSceneContent(entry, oldScene, changedData) {
   }
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
-    const withoutRemoved = followRemovedIds(entry, followRemovedPlaces(entry, followChangedArrowIds(entry, scene, data), data), data);
+    const removed = followRemovedIds(entry, followRemovedPlaces(entry, followChangedArrowIds(entry, scene, data), data), data);
+    const withoutRemoved = {...removed, data: keepLookOfPlace(entry.dataSchema, scene.data, removed.data)};      // what went along with the removed thing moved places too
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
     const linkedPaths = isLinkNamed ? listJoinedIdPaths(entry) : [];      // the actions name the new box and its arrows already, in the old arrow's place
     const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, new Set([...oneByOne.handledSet, ...linkedPaths])), scene.data);

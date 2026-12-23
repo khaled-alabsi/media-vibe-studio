@@ -111,6 +111,14 @@ test("a speed goes with the last screen that has a number defect", () => {
   assert.deepEqual(takeAway(entry, scene, "screens.1").data.spills[0].speed, scene.data.spills[0].speed);
 });
 
+test("a part left alone by a removed card keeps its colour defect", () => {
+  // Defect: the card took its part of the file along, and the part in the main memory turned from blue to the accent colour. Fix: the colours
+  // are kept after everything that goes with the removed thing is gone.
+  const entry = readEntry("laptop_xray");
+  const changed = takeAway(entry, makeExampleScene(entry), "blocks.0");
+  assert.deepEqual(changed.data.parts.map(({id, tint}) => [id, tint]), [["inram", "blue"]]);
+});
+
 test("removing the right quiz answer on the picture marks no other as right defect", () => {
   // Defect: the number of the right answer stayed, so the next answer took its place and the video taught it as right.
   const schema = {properties: {choices: {type: "array"}, answer: {type: "integer", index_of: "choices"}}};
