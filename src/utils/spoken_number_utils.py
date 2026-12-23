@@ -1,6 +1,6 @@
 """Write the numbers of a line as digits, so "forty", "40" and "vierzig" are one word when a spoken line is compared with
 the script's: English, German and Turkish number words (a run of them is one number: "one hundred and five" is 105; English
-ordinals such as "twenty-eighth" are 28; a year said in two parts, "twenty eleven", is 2011) and digits written the way each
+ordinals such as "twenty-eighth" are 28; a year said in two parts, "twenty eleven", is 2011, and "nineteen fifties" 1950) and digits written the way each
 language writes them ("3.5" in English, "3,5" and "1.000" in German and Turkish)."""
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ KIND_SCALE = "scale"                                          # a thousand, a mi
 KIND_AND = "and"                                              # English "one hundred and five"
 KIND_POINT = "point"                                          # the decimal marker said as a word: "three point five"
 KIND_ORDINAL = "ordinal"                                      # a number said as its place in a row ("eighth"): adds to the number before it and ends the number
+KIND_DECADE = "decade"                                        # ten years named by their first ("fifties"): may be a year's second part ("nineteen fifties") and ends the number
 COMMA_DECIMAL_LANGUAGES = ("de", "tr")                        # write 3,5 and 1.000; English writes 3.5 and 1,000
 YEAR_FIRST_PART = range(11, 21)                               # "nineteen eighty four" and "twenty twenty": a year read in two parts
 YEAR_SECOND_PART = (20, 30, 40, 50, 60, 70, 80, 90)
@@ -31,10 +32,16 @@ ENGLISH_ORDINAL_DICT = {
     "thirtieth": (KIND_ORDINAL, 30), "fortieth": (KIND_ORDINAL, 40), "fiftieth": (KIND_ORDINAL, 50),
     "sixtieth": (KIND_ORDINAL, 60), "seventieth": (KIND_ORDINAL, 70), "eightieth": (KIND_ORDINAL, 80),
     "ninetieth": (KIND_ORDINAL, 90)}
+# the English decade words; "nineteen fifties" is 1950, the number left of the digits "1950s"
+ENGLISH_DECADE_DICT = {
+    "twenties": (KIND_DECADE, 20), "thirties": (KIND_DECADE, 30), "forties": (KIND_DECADE, 40),
+    "fifties": (KIND_DECADE, 50), "sixties": (KIND_DECADE, 60), "seventies": (KIND_DECADE, 70),
+    "eighties": (KIND_DECADE, 80), "nineties": (KIND_DECADE, 90)}
 
 # the number words of each language in the folded spelling of `spoken_word_match_utils` (no capitals, no accents)
 ENGLISH_WORD_DICT = {
     **ENGLISH_ORDINAL_DICT,
+    **ENGLISH_DECADE_DICT,
     "zero": (KIND_VALUE, 0), "one": (KIND_VALUE, 1), "two": (KIND_VALUE, 2), "three": (KIND_VALUE, 3),
     "four": (KIND_VALUE, 4), "five": (KIND_VALUE, 5), "six": (KIND_VALUE, 6), "seven": (KIND_VALUE, 7),
     "eight": (KIND_VALUE, 8), "nine": (KIND_VALUE, 9), "ten": (KIND_VALUE, 10), "eleven": (KIND_VALUE, 11),
@@ -238,7 +245,7 @@ def _read_number(word_list: list[str],
         if classified is None:
             break
         kind, part = classified[0], Decimal(classified[1])
-        if kind in (KIND_VALUE, KIND_ORDINAL):
+        if kind in (KIND_VALUE, KIND_ORDINAL, KIND_DECADE):
             if is_digits and is_started:
                 break
             if is_digits and _find_next_kind(word_list=word_list, index=index, language=language) not in (KIND_HUNDRED,
@@ -249,7 +256,7 @@ def _read_number(word_list: list[str],
                 current = part
             elif part < _find_smallest_place(current):
                 current += part
-            elif kind == KIND_VALUE and year_prefix == 0 and _is_year_second_part(first=current, second=part):
+            elif kind != KIND_ORDINAL and year_prefix == 0 and _is_year_second_part(first=current, second=part):
                 year_prefix, current = current * 100, part
             else:
                 break
@@ -273,7 +280,7 @@ def _read_number(word_list: list[str],
         is_started = True
         last_kind = kind
         index += 1
-        if kind == KIND_ORDINAL:
+        if kind in (KIND_ORDINAL, KIND_DECADE):
             break
     if not is_started:
         return None, start
