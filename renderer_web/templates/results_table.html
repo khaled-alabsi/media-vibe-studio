@@ -41,12 +41,24 @@
     padding: 0 28px;
     line-height: 1.15;
   }
+  /* an empty cell is as high as a line of words, so a click finds it */
+  .results-cell:empty { min-height: 1.15em; }
+  /* a cell far longer than the others of its column: it alone takes more lines, and its column is as wide as half its letters need */
+  .results-cell.is-long {
+    box-sizing: border-box;
+    width: var(--long-width);
+    min-width: 100%;
+    max-width: 100%;
+    padding-top: 0.3em;
+    padding-bottom: 0.3em;
+    white-space: normal;
+  }
   /* a number and its unit stay on one line: "10.7 minutes" broken over two lines read as two values */
   .results-cell.is-number {
     text-align: right;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
+  .results-cell.is-number:not(.is-long) { white-space: nowrap; }
   /* --rt-min is the least a row's name or the note is high (the page sets it for each frame's shape) */
   .results-cell.is-name {
     font-weight: 600;
@@ -59,6 +71,7 @@
     border-radius: 14px;
     background: color-mix(in srgb, var(--accent) 26%, transparent);
     box-shadow: inset 10px 0 0 var(--accent);
+    pointer-events: none;     /* it lies over the cells: a press is for the cell under it */
     opacity: 0;
   }
   /* a flagged row: a red bar at its left edge and its name in red */
@@ -141,6 +154,9 @@
   const MIN_TEXT_SHARE = 0.03;               // wide frame: a row's name and the note are at least this share of the frame's height (32 px of 1080)
   const ROW_SHRINK_STEP = 0.94;              // the rows get this much lower while the table's content is taller than its box
   const ROW_SHRINK_MAX_STEPS = 12;
+  const LONG_CELL_LETTERS = 16;              // a cell with more letters than this, and
+  const LONG_CELL_TIMES = 2;                 // this many times as many as the middle cell of the others in its column, takes lines of its own
+  const LONG_CELL_WIDTH_SHARE = 0.36;        // and asks for no more than this share of the table's width
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -149,9 +165,19 @@
     const content = kit.contentArea();
     const free = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : content;
     const columnCount = data.columns.length;
+    // one cell far longer than the others of its column wraps by itself: it neither shrinks the table nor turns a column of numbers into one of words
+    const lengthOf = (row, column) => (row.cells[column] ?? "").trim().length;
+    const isAloneInColumn = (rowIndex, column) => data.rows.every((row, place) => place === rowIndex || lengthOf(row, column) === 0);
+    const isLongCell = (rowIndex, column) => {
+      // the first cell filled in a column has no others yet: it is measured against the column's title
+      const otherList = column > 0 && isAloneInColumn(rowIndex, column) ? [data.columns[column].trim().length]
+                      : data.rows.filter((row, place) => place !== rowIndex && lengthOf(row, column) > 0).map((row) => lengthOf(row, column)).sort((one, other) => one - other);
+      const length = lengthOf(data.rows[rowIndex], column);
+      return length > LONG_CELL_LETTERS && otherList.length > 0 && length > LONG_CELL_TIMES * otherList[Math.floor((otherList.length - 1) / 2)];
+    };
     // a column whose every value is a number is set to the right, its title too; the others hold words
-    const isNumberColumn = data.columns.map((_, column) => data.rows.every((row) =>
-      row.cells[column] === undefined || row.cells[column] === "" || NUMBER_PATTERN.test(row.cells[column].trim())));
+    const isNumberColumn = data.columns.map((_, column) => data.rows.every((row, rowIndex) =>
+      row.cells[column] === undefined || row.cells[column] === "" || (isLongCell(rowIndex, column) && !isAloneInColumn(rowIndex, column)) || NUMBER_PATTERN.test(row.cells[column].trim())));
     const hasWordColumn = isNumberColumn.some((isNumber, column) => column > 0 && !isNumber);
 
     // the table takes the free area's width up to a width that suits its columns, centred in it; its rows share the height.
@@ -198,7 +224,7 @@
 
     const head = document.createElement("div");
     head.className = "results-row results-head";
-    data.columns.forEach((title, column) => head.appendChild(makeCell(title, column)));
+    data.columns.forEach((title, column) => kit.markField(head.appendChild(makeCell(title, column)), `columns.${column}`, `columns.${column}`));
     head.querySelector(".is-name")?.classList.remove("is-name");
     table.appendChild(head);
     kit.registerText("columns", head);
@@ -214,6 +240,10 @@
       data.columns.forEach((_, column) => {
         const cell = element.appendChild(makeCell(row.cells[column], column));
         kit.markField(cell, `rows.${rowIndex}`, `rows.${rowIndex}.cells.${column}`);
+        if (isLongCell(rowIndex, column)) {
+          cell.classList.add("is-long");
+          cell.style.setProperty("--long-width", `min(${Math.ceil(row.cells[column].length / 2)}ch + 56px, ${Math.round(width * LONG_CELL_WIDTH_SHARE)}px)`);
+        }
       });
       table.appendChild(element);
       kit.registerText(`row:${row.id}`, element);
@@ -233,7 +263,7 @@
     // broken over three lines ran into the rows under it
     await document.fonts.ready;
     // a name that already stands at the least size cannot get smaller, so a break in it is no reason to shrink the other cells
-    const isAnyCellBroken = () => [...table.querySelectorAll(".is-body .results-cell")].some((cell) =>
+    const isAnyCellBroken = () => [...table.querySelectorAll(".is-body .results-cell:not(.is-long)")].some((cell) =>
       !(cell.classList.contains("is-name") && cellSize * textScale <= minTextPx) &&
       cell.getBoundingClientRect().height > parseFloat(getComputedStyle(cell).fontSize) * BROKEN_LINE_SHARE);
     const minCellSize = isArcade ? ARCADE_MIN_CELL_SIZE_PX : MIN_CELL_SIZE_PX;

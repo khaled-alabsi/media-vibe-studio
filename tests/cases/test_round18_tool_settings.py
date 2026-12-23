@@ -220,20 +220,20 @@ def test_heat_map_cells_take_a_gap_corners_a_border_decimals_a_frame_and_no_name
     # Defect: the cells were 6 px apart with round corners and a border, wrote each number with its own decimals, were framed
     # in the text colour 5 px wide when highlighted, and the row and column names could not be left out. Fix: a `look` of
     # `cell_gap`, `cell_corners`, `cell_border`, `decimals`, `frame_colour`, `frame_width`, `show_row_names` and
-    # `show_column_names`; with none of them the grid is drawn as before.
-    look = {"cell_gap": 20, "cell_corners": "square", "cell_border": False, "decimals": 1, "frame_colour": GREEN, "frame_width": 9,
+    # `show_column_names`; with none of them the grid is drawn as before, its frame 9 px wide so it shows on a phone.
+    look = {"cell_gap": 20, "cell_corners": "square", "cell_border": False, "decimals": 1, "frame_colour": GREEN, "frame_width": 12,
             "show_row_names": False, "show_column_names": False}
     plain, set_up = page_probe.probe([page_probe.make_case("heat_map", HEAT_MAP, HEAT_MAP_EVENTS, HEAT_MAP_FACTS),
                                       page_probe.make_case("heat_map", {**HEAT_MAP, "look": look}, HEAT_MAP_EVENTS, HEAT_MAP_FACTS)])
-    harness.check("a grid with no new key has 6 px gaps, a 5 px frame, its numbers as given and both kinds of names",
-                  _near(plain["gap"], 6, 0.5) and plain["frameWidth"] == "5px" and plain["texts"][0] == "2°"
+    harness.check("a grid with no new key has 6 px gaps, a 9 px frame, its numbers as given and both kinds of names",
+                  _near(plain["gap"], 6, 0.5) and plain["frameWidth"] == "9px" and plain["texts"][0] == "2°"
                   and plain["rowNames"] == 2 and plain["columnNames"] == 2, str(plain))
     harness.check("the cells are 20 px apart", _near(set_up["gap"], 20, 0.5), str(set_up["gap"]))
     harness.check("the corners are square and the border is gone", set_up["radius"] == "0px" and set_up["border"] == "0px"
                   and plain["radius"] != "0px" and plain["border"] != "0px", f"{set_up['radius']} {set_up['border']} against {plain['radius']} {plain['border']}")
     harness.check("every number is written with one decimal", set_up["texts"] == ["2.0°", "18.0°", "9.0°", "27.0°"],
                   str(set_up["texts"]))
-    harness.check("the frame is 9 px wide and in the colour chosen", set_up["frameWidth"] == "9px" and set_up["frameColour"] == GREEN_RGB,
+    harness.check("the frame is 12 px wide and in the colour chosen", set_up["frameWidth"] == "12px" and set_up["frameColour"] == GREEN_RGB,
                   f"{set_up['frameWidth']} {set_up['frameColour']}")
     harness.check("the row and column names are left out when they are turned off", set_up["rowNames"] == 0 and set_up["columnNames"] == 0,
                   f"{set_up['rowNames']} rows, {set_up['columnNames']} columns")

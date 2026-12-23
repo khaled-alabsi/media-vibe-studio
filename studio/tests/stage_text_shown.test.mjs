@@ -37,6 +37,15 @@ test("a hidden thing is not picked, though nothing shown is there defect", () =>
   assert.equal(findFieldAt(pageDocument, 10, 10), null);
 });
 
+test("an unseen part of a thing lets the tap through to what lies under it defect", () => {
+  // Defect: the light of a table's row, faded out, lay over the row's cells, and a tap on a cell picked the row it belongs to.
+  // Fix: the part under the tap must be seen itself, not only the marked thing it stands in.
+  const {pageDocument, elementList} = buildPage([{field: "light", opacity: 0}, {field: "rows.0.cells.1"}, {field: "rows.0"}]);
+  const [light, , row] = elementList;
+  light.closest = () => row;
+  assert.equal(findFieldAt(pageDocument, 10, 10).field, "rows.0.cells.1");
+});
+
 test("a parent's fading counts, and display none hides", () => {
   const {elementList, styleOf} = buildPage([{field: "a", opacity: 1}, {field: "b", opacity: 0.5}, {field: "c", display: "none"}]);
   const [child, parent, gone] = elementList;
