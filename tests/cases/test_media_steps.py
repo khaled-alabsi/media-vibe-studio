@@ -781,9 +781,10 @@ def test_a_scene_whose_picture_writes_its_words_gets_no_burned_subtitles_while_t
     # Defect: a quotation Short showed its opening quote only as small subtitles, and the owner: "Ah you showing it as
     # subtitles. That is too stupid". Fix: the quote card writes the words large, and the assembly burns no subtitles over
     # a scene whose picture writes its own words, so they never stand twice; the subtitle file still holds them.
+    # Defect: the version with German subtitles then opened on English words alone. Fix: a quote card's translation is burned.
     root = Path(tempfile.mkdtemp())
     scenes = []
-    for index, text in enumerate(("It's too late for me.", "He said it in nineteen ninety-one."), start=1):
+    for index, text in enumerate(("It's too late for me.", "He said it in nineteen ninety-one.", "You have to slow down."), start=1):
         slug = f"s0{index}-a"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=30:d=1.5",
                         "-c:v", "libx264", "-pix_fmt", "yuv420p", str(root / f"{slug}.mp4")], check=True)
@@ -792,6 +793,7 @@ def test_a_scene_whose_picture_writes_its_words_gets_no_burned_subtitles_while_t
         soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * 1.5), dtype=np.float32), 24000)
         scenes.append({"slug": slug, "duration": 1.5, "sampleRate": 24000, "audio": f"03_audio/{slug}/scene.wav",
                        "animations": [{"index": 1, "start": 0.0, "end": 1.2, "text": text}]})
+    scenes[2]["animations"][0]["subtitle"] = "Du musst langsamer werden."
     clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
     burned_text_list = []
     real_overlay = subtitle_image_service.build_subtitle_overlay
@@ -803,9 +805,11 @@ def test_a_scene_whose_picture_writes_its_words_gets_no_burned_subtitles_while_t
     subtitle_image_service.build_subtitle_overlay = recording_overlay
     try:
         video_assembly_service.assemble_video(clips, {"language": "en", "scenes": scenes}, root, root / "out.mp4",
-                                              AssemblySettings(is_burning_captions=True, word_writing_slugs=["s01-a"]))
+                                              AssemblySettings(is_burning_captions=True, word_writing_slugs=["s01-a", "s03-a"]))
     finally:
         subtitle_image_service.build_subtitle_overlay = real_overlay
+    harness.check("the German translation of a quote card is burned over it", "Du musst langsamer werden." in burned_text_list,
+                  str(burned_text_list))
     harness.check("no subtitle is burned over the scene that writes its own words", "It's too late for me." not in burned_text_list,
                   str(burned_text_list))
     harness.check("the other scene keeps its burned subtitle", "He said it in nineteen ninety-one." in burned_text_list,

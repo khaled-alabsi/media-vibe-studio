@@ -36,7 +36,7 @@ from utils import srt_utils
 WORK_DIR_NAME = output_contract.ASSEMBLY_DIR_NAME              # the joined video, the narration track, the cue list
 FFMPEG_TIMEOUT_S = 3600                                       # joining two minutes of video takes seconds; laying a round talking face over a 4-minute 1080p video passed 600 s on a busy Mac
 SUBTITLE_LANGUAGES = {"en": "eng", "de": "deu", "tr": "tur", "ar": "ara"}  # ISO 639-2 codes of the subtitle track
-EDGE_ROWS = 6                                                 # the scene's rows drawn out above and below it on a tall canvas
+EDGE_ROWS = 6                                               # the scene's rows drawn out above and below it on a tall canvas
 EDGE_BLUR = 100                                               # softens those rows, so a photo's edge reads as a glow, not stripes
 # a video never stops on its last word (constitution rule 36): its last picture holds, then fades to black with the sound
 # (the owner, of a video that stopped 1.8 s after its last word: "The end of the video feel like hard cut off")
@@ -370,8 +370,12 @@ def assemble_video(scene_clips: list[dict],
             narration.append(_match_audio_length(output_root / scene_timing["audio"], clip_seconds, rate))
         scene_cue_list = srt_utils.build_cues(scene_timing["animations"], offset)
         cues += scene_cue_list
-        # a scene whose picture writes its spoken words itself gets no subtitles burned over it
-        if clip["slug"] not in settings.word_writing_slugs:
+        # a scene whose picture writes its spoken words itself gets no subtitles burned over it, only their translation
+        # (`subtitle`: the words of an animation read in another language than it is spoken in)
+        if clip["slug"] in settings.word_writing_slugs:
+            translated_list = [animation for animation in scene_timing["animations"] if animation.get("subtitle")]
+            burned_cue_list += srt_utils.build_cues(translated_list, offset)
+        else:
             burned_cue_list += scene_cue_list
         placed.append({"slug": clip["slug"], "start": round(offset, 3), "seconds": round(clip_seconds, 3),
                        "isFallback": clip.get("isFallback", False)})
