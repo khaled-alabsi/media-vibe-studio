@@ -97,7 +97,8 @@ same kind of video posted from a visible, unmarked window got views.
 Add `--at 2026-12-15T21:00:00Z` to plan the post instead: TikTok keeps the video and makes it public at that time. It
 takes a time at least 15 minutes and at most 30 days ahead, with minutes in steps of 5. Open the picture
 the command names, `temp/tiktok/last-page-<caption file's name>.png`, and check that the list shows the video with its
-time.
+time. The command also says whether the list shows the post; when it does not, look at TikTok Studio's list yourself, and
+never post the video a second time before you did.
 
 TikTok's terms restrict automated use of its website, and a change of the page can stop the command. The way TikTok
 offers to programs is a draft, which leaves the last steps to the phone. Make its login once with

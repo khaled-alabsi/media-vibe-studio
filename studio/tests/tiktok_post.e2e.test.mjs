@@ -8,7 +8,7 @@ import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 
 import "./no_local_settings.mjs";
-import { fillUploadPage, openBrowser, openFilledUploadPage, publish, TikTokPostError } from "../../scripts/tiktok_post.mjs";
+import { fillUploadPage, isInList, openBrowser, openFilledUploadPage, publish, TikTokPostError } from "../../scripts/tiktok_post.mjs";
 
 const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload";
 const CAPTION = "He was an actor.\n\nWhich film?\n\n#OneTag #TwoTag\n\nCredits: youtube.com/watch?v=1";
@@ -166,6 +166,21 @@ test("a planned post whose list page never goes quiet still ends as planned defe
   await fillUploadPage(page, { video, caption: CAPTION, cover: undefined, hasAiLabel: false, publishTime: new Date(2026, 11, 15, 22, 0) });
   await publish(page, { isScheduled: true });
   assert.equal(page.url(), "https://www.tiktok.com/tiktokstudio/content", "the post went through to the list");
+});
+
+test("a planned post missing from the list's first page is found on the next look defect", async () => {
+  // Defect: the command said "planned" while its picture of the list lacked the new post, so nobody knew whether TikTok had
+  // it. Fix: the list is loaded again until it shows the caption's first words, and the command says whether it did.
+  let openCount = 0;
+  const page = await openPage();
+  await page.route("**/tiktokstudio/content", (route) => {
+    openCount += 1;
+    return route.fulfill({ contentType: "text/html", body: openCount === 1 ? "<p>An older post</p>" : "<p>An older post</p><p>He was an actor. Which film?</p>" });
+  });
+  await page.goto("https://www.tiktok.com/tiktokstudio/content");
+  assert.equal(await isInList(page, "He was an actor.", { waitMs: 300 }), true);
+  assert.equal(openCount, 2, "the list was loaded once more");
+  assert.equal(await isInList(page, "She was a singer.", { waitMs: 300 }), false, "a post that is not there is not reported");
 });
 
 test("a day of the next month is reached through the calendar's arrow", async () => {

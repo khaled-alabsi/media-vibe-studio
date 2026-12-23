@@ -25,7 +25,10 @@ const UPLOAD_ADDRESS = "https://www.tiktok.com/tiktokstudio/upload?from=webapp";
 const LOGIN_WAIT_MS = 10 * 60 * 1000;                              // our choice: ten minutes to sign in
 const UPLOAD_WAIT_MS = 20 * 60 * 1000;                             // our choice: a large film on a slow line
 const POST_WAIT_MS = 2 * 60 * 1000;                                // our choice: TikTok needed seconds
-const LETTER_PAUSE_MS = 60;                                        // our choice: a tag is typed at a person's pace
+const LIST_WAIT_MS = 15 * 1000;                                    // our choice: the list came within seconds
+const LIST_TRIES = 3;                                              // our choice: a list without the new post showed it on the next look
+const CAPTION_START_LETTERS = 40;                                  // our choice: enough of a caption to know its post by
+const LETTER_PAUSE_MS = 60;                                       // our choice: a tag is typed at a person's pace
 const CAPTION_TRIES = 3;                                           // TikTok's editor once dropped a line that went in whole on the next try
 const COVER_TRIES = 3;                                             // our choice: one of three tries once showed a black cover
 const COVER_WAIT_MS = 4000;                                        // our choice: the right cover showed at once
@@ -221,6 +224,17 @@ export async function openFilledUploadPage(context, uploadRequest) {
   }
 }
 
+/** Tell me whether TikTok Studio's list, open on this page, shows a post whose caption starts with these words. The list
+ * is loaded again when it does not, since it was once shown without the post that had just been planned. */
+export async function isInList(page, captionStart, { waitMs = LIST_WAIT_MS } = {}) {
+  for (let attempt = 1; attempt <= LIST_TRIES; attempt += 1) {
+    if (await page.getByText(captionStart).first().waitFor({ timeout: waitMs }).then(() => true, () => false)) return true;
+    if (attempt < LIST_TRIES) await page.reload();
+  }
+
+  return false;
+}
+
 /** Press the post button once, and wait for TikTok Studio's list. It gives no link: a new post has none in the list
  * while TikTok reviews it, so the first link there is an older post's. */
 export async function publish(page, { isScheduled = false } = {}) {
@@ -287,7 +301,9 @@ async function post({ video, captionFile, cover, hasAiLabel, isTry, publishTime 
     if (isTry) console.log(`everything is filled in, and nothing is posted; see temp/tiktok/${pictureName}`);
     else if (publishTime) {
       await publish(page, { isScheduled: true });
+      const isListed = await isInList(page, caption.split("\n")[0].slice(0, CAPTION_START_LETTERS).trim());
       console.log(`planned for ${publishTime.toISOString()}; see temp/tiktok/${pictureName}`);
+      console.log(isListed ? "the list shows the post" : "the list does not show the post yet: look at TikTok Studio's list before you post it a second time");
     } else {
       await publish(page);
       console.log("posted; find it in TikTok Studio's list by its caption once TikTok has reviewed it");
