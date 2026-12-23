@@ -8,7 +8,7 @@ import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readNumberOrText} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
-import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayNumberedItem} from "./project_model.js";
+import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayKindName, sayNumberedItem} from "./project_model.js";
 import {listWaitingIds} from "./schedule_follow.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followFileKind, sayBoxKind} from "./picture_choice.js";
@@ -671,6 +671,10 @@ export function showTypedPair(schema, path, held, typed) {
 export function sayItemName(schema, data, path) {
   const item = readFieldValue(data, path);
   const listSchema = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
+  const kindName = isRecord(item) ? sayKindName(listSchema.kind_names, item) : "";
+  if (kindName) {
+    return kindName;
+  }
   if (listSchema.item_name && isRecord(item)) {
     return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()));
   }

@@ -158,11 +158,16 @@ def _is_word_of_the_studios_form(
                "comes_with", "first_comes_with", "makes_room", "made_from", "valued_by", "said_by", "picked_choice", "add_title", "adds_between", "linked_like_beside", "order_among",
                "marks_item", "pull_hint", "picked_name", "takes_free", "named_in", "colours_in",       # `colours_in`: the list beside a list of plain values that holds each one's colour
                "on_line",                    # `on_line`: what the things of a list are on a line of numbers (a point, a jump, a span), so a new one finds a free place there
+               "on_plane",                   # `on_plane`: "point" for a figure's points, so a new one has a letter and a free place of its own
                "on_plot",                    # `on_plot`: "curve" for a plot's curves, so a new one is moved off the one it is made like
                "typed_beside"):             # `typed_beside`: the number of an item that a phone lets a person type beside its name
         return isinstance(child, str)
     if key == "adds_inside":                # the bar's button that puts a new thing inside the picked one: its words, the list it goes to and the box that names its owner
         return isinstance(child, dict) and {"words", "list"} <= set(child) <= {"words", "list", "by"} and all(isinstance(name, str) for name in child.values())
+    if key == "joins":                      # what the bar draws from the picked thing to one or two others of its list: the words, the list the drawn thing goes to, its id's word and its boxes
+        return isinstance(child, list) and bool(child) and all(isinstance(rule, dict) and set(rule) == {"list", "id", "words", "make"} for rule in child)
+    if key == "kind_names":                 # what an item is called by its kind and its boxes: {"angle": ["Angle at {at}"]}, the first of a kind's names whose boxes are filled
+        return isinstance(child, dict) and bool(child) and all(isinstance(words, list) and bool(words) for words in child.values())
     if key == "marks_most":                 # a button of the bar: its words, and the item's box it fills with its largest number
         return isinstance(child, dict) and set(child) == {"words", "key"} and all(isinstance(name, str) for name in child.values())
     if key == "adds_line":                  # one button of the bar or several: its words, the item's box it fills, and what the box starts as ("New" when left out)

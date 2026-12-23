@@ -38,7 +38,7 @@
                                                          "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"}, "hint": "Left empty it has no colour"},
                                          "bottom_right": {"title": "Bottom right corner", "type": "string", "pattern": "^(none|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
                                                           "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"}, "hint": "Left empty it has no colour"}}},
-      "dot_size": {"title": "Size of the dots", "type": "number", "minimum": 10, "maximum": 50, "default": 22, "hint": "Larger dots for a lesson watched on a phone",
+      "dot_size": {"title": "Size of the dots", "type": "number", "minimum": 10, "maximum": 50, "hint": "Left empty: 22, and 30 in a tall video",
                    "description": "the size of every item's dot in pixels (22 wide, 30 tall); larger for a lesson watched on a phone, smaller for 8 items that crowd one corner"},
       "show_border": {"title": "Grid lines", "type": "boolean", "default": true, "hint": "Turn off for corners told apart by colour alone",
                       "description": "false draws the corners without their border lines, for a matrix told apart by `quadrant_styles` colours"},

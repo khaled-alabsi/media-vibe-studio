@@ -13,6 +13,12 @@
         "minItems": 1,
         "maxItems": 16,
         "shown_text": "id",
+        "on_plane": "point",
+        "pull_hint": "Pull it to another place. Its lines and angles follow.",
+        "joins": [{"list": "parts", "id": "line", "words": "Line to {0}", "make": {"kind": "segment", "from": "{own}", "to": "{0}"}},
+                  {"list": "parts", "id": "circle", "words": "Circle through {0}", "make": {"kind": "circle", "centre": "{own}", "through": "{0}"}},
+                  {"list": "parts", "id": "triangle", "words": "Triangle with {0} and {1}", "make": {"kind": "polygon", "points": ["{own}", "{0}", "{1}"]}},
+                  {"list": "parts", "id": "angle", "words": "Angle between {0} and {1}", "make": {"kind": "angle", "at": "{own}", "from": "{0}", "to": "{1}"}}],
         "hint": "A point shows with its name at a Place action or the first Draw that uses it",
         "description": "the figure's named points. A free point (`at`) can `move`, a point on a circle (`polar`) can `orbit`, a `midpoint` and a `foot` follow other points",
         "items": {
@@ -51,6 +57,10 @@
         "type": "array",
         "maxItems": 24,
         "shown_text": "id",
+        "kind_names": {"segment": ["Line {from}{to}"], "ray": ["Ray {from}{to}"], "line": ["Line through {from} and {to}"], "circle": ["Circle round {centre}", "Circle through {through_three}"],
+                       "arc": ["Arc {from}{to}"], "angle": ["Angle at {at}"], "polygon": ["Triangle {points:3}", "Shape {points}"], "square": ["Square on {on}"],
+                       "perpendicular": ["Perpendicular from {from}"], "bisector": ["Angle bisector at {at}"], "perp_bisector": ["Perpendicular bisector of {from}{to}"],
+                       "equal": ["Equal-length ticks"], "parallel": ["Parallel marks"]},
         "hint": "A part shows once a Draw names it; list squares before the lines that bound them",
         "description": "the lines, circles, angles and marks of the figure, built on the points and drawn by a `draw` action; list squares and triangles before the lines that bound them",
         "items": {
