@@ -101,7 +101,7 @@
       "targets": "none",
       "plays_once": true,
       "needs_data": "city",
-      "does": "after the `country` step, the camera closes in until the scene's `city` stands beside the place (as close as the earth's photo stays sharp); a dot lands on the city with its name, a dashed line joins it to the place, and the country's name goes. Put it on the word that names the city, in the sentence that says how far it is",
+      "does": "after the `country` step, the camera closes in until the scene's `city` stands beside the place (as close as the earth's photo stays sharp); a dot lands on the city with its name, a dashed line joins it to the place, and the country's name goes. The city goes as the next move starts. A city thousands of kilometres away fits too: the earth then starts smaller. Put it on the word that names the city, in the sentence that says how far it is",
       "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 1, "maximum": 4, "default": 1.4}}
     },
     "map": {

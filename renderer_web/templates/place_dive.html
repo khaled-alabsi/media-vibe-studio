@@ -100,8 +100,9 @@
   // drawn at 2 screen pixels per map pixel (it stays sharp); a city nearer than CITY_MIN_PX there is refused by name
   const CITY_SPAN_PX = 420;
   const CITY_MIN_PX = 90;
-  const CITY_IN_SECONDS = 0.6;              // the city's dot, name and line come in this long, from its step's start
-  const CITY_TAG_GAP_PX = 34;               // the city's name stands at least this far over or under its dot
+  const CITY_IN_SECONDS = 0.4;             // the city's dot, name and line come in this long, from its step's start
+  const CITY_OUT_SECONDS = 0.25;            // and go in this long, ending as the next move starts
+  const CITY_TAG_GAP_PX = 34;              // the city's name stands at least this far over or under its dot
   const MARKER_RADIUS_PX = 46;              // the ring of the place's marker (.pd-marker .ring)
   const CITY_NAME_CLEAR_PX = 12;            // and the city's name stays this far from that ring
   const MIN_MOVE_SECONDS = 1.0;
@@ -209,7 +210,7 @@
     const accent = kit.resolveColour("accent", "#e8603c");
     document.documentElement.style.setProperty("--pd-accent", accent);
     const place = isTall ? TALL_PLACE : {x: FRAME_W / 2, y: FRAME_H / 2};
-    const startScale = isTall ? TALL_EARTH_RADIUS_PX : WIDE_EARTH_RADIUS_PX;
+    const usualStartScale = isTall ? TALL_EARTH_RADIUS_PX : WIDE_EARTH_RADIUS_PX;
 
     // 1. The pictures, each with the scale at which it first covers the whole frame round the place
     const [earthImage, world, ...pictureImageList] = await Promise.all([
@@ -326,6 +327,24 @@
       : authoredStepList;
     // the scene's moment on the fall's clock: before the rise's word the fall's end, after the hold's start the fall's start
     const toPlanTime = (time) => (riseStep ? clamp(sceneEnd - RISE_HOLD_SECONDS - time, 0, planEnd) : time);
+    // the nearest city a viewer knows: the camera closes in until it stands CITY_SPAN_PX from the place as the next move starts, as
+    // far as the earth's photo stays sharp; a city too near the place to stand apart from its marker there is refused by name. The
+    // camera never moves out, so for a city thousands of kilometres away the earth starts small enough to hold it in the frame
+    const cityStep = stepList.find((one) => one.event.action === "city") || null;
+    if (cityStep && !data.city) {
+      throw new Error("place_dive: a `city` step needs the scene's `city` (its name, lat and lon)");
+    }
+    const cityAngle = data.city ? d3.geoDistance([data.lon, data.lat], [data.city.lon, data.city.lat]) : 0;
+    const stepAfterCity = cityStep ? stepList.find((one) => one.event.action in MOVE_SECONDS && one.start > cityStep.start + 0.05) : null;
+    const citySinkSeconds = cityStep ? (stepAfterCity ? stepAfterCity.start : planEnd) - cityStep.start : 0;
+    const cityScale = cityStep
+      ? Math.min(CITY_SPAN_PX / Math.max(Math.sin(cityAngle), 1e-6) * Math.exp(-DRIFT_PER_SECOND * citySinkSeconds), EARTH_SHARP_SCALE) : 0;
+    if (cityStep && cityScale * Math.sin(cityAngle) < CITY_MIN_PX) {
+      throw new Error(`place_dive: the city ${data.city.name} is ${Math.round(cityAngle * EARTH_RADIUS_KM)} km from the place, too near `
+                      + `to stand apart from its marker on the earth (${Math.round(cityScale * Math.sin(cityAngle))} px, at least ${CITY_MIN_PX}): `
+                      + `name a city farther away, or say the distance over the map step`);
+    }
+    const startScale = cityStep ? Math.min(usualStartScale, cityScale * Math.exp(-DRIFT_PER_SECOND * cityStep.start)) : usualStartScale;
     const earthFadeScale = Math.min(EARTH_SHARP_SCALE / EARTH_FADE_SPAN, Math.max(startScale * 1.15, EARTH_SHARP_SCALE / EARTH_FADE_SPAN));
     const mapWidthKm = pictureList.length > 0 ? MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km : LAST_MAP_KM;
     const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1, FRAME_W * EARTH_RADIUS_KM / mapWidthKm);
@@ -336,20 +355,6 @@
     const isMapBare = isOpenSea || isMapOneColourAt(pictureList.length > 0 ? pictureList[0].coverScale : mapScale);
     const zoomStart = new Map();
     const moveList = [];
-    // the nearest city a viewer knows: the camera closes in until it stands CITY_SPAN_PX from the place, as far as the earth's
-    // photo stays sharp; a city too near the place to stand apart from its marker there is refused by name
-    const hasCityStep = stepList.some((one) => one.event.action === "city");
-    if (hasCityStep && !data.city) {
-      throw new Error("place_dive: a `city` step needs the scene's `city` (its name, lat and lon)");
-    }
-    const cityAngle = data.city ? d3.geoDistance([data.lon, data.lat], [data.city.lon, data.city.lat]) : 0;
-    const cityScale = data.city ? Math.min(CITY_SPAN_PX / Math.max(Math.sin(cityAngle), 1e-6), EARTH_SHARP_SCALE) : 0;
-    if (hasCityStep && cityScale * Math.sin(cityAngle) < CITY_MIN_PX) {
-      throw new Error(`place_dive: the city ${data.city.name} is ${Math.round(cityAngle * EARTH_RADIUS_KM)} km from the place, too near `
-                      + `to stand apart from its marker on the earth (${Math.round(cityScale * Math.sin(cityAngle))} px, at least ${CITY_MIN_PX}): `
-                      + `name a city farther away, or say the distance over the map step`);
-    }
-
     // the camera's scale at a moment: eased moves in log scale from where the camera is when each starts, a slow sink between them;
     // a move cut short by the next one ends where the next one starts
     const scaleAt = (time) => {
@@ -444,9 +449,11 @@
     const nameStep = findEvent("name");
     const photoStep = findEvent("photo");
     const countryStep = findEvent("country");
-    const cityStep = findEvent("city");
-    // the city comes in once the camera has closed in far enough for it to stand apart from the place's marker
+    // the city comes in once the camera has closed in far enough for it to stand apart from the place's marker, and has gone when the
+    // next move starts: a zoom would carry its dot and its name out of the frame
     const cityInTime = cityStep ? findTimeOfScale(CITY_MIN_PX / Math.max(Math.sin(cityAngle), 1e-6), cityStep.start) : Infinity;
+    const moveAfterCity = cityStep ? moveList.find((move) => !move.isTurn && move.start > cityStep.start + 0.05) : null;
+    const cityOutTime = moveAfterCity ? moveAfterCity.start - CITY_OUT_SECONDS : Infinity;
     // where the earth faces: turned away, turning slowly by itself, then to the place at the country's word
     const viewAt = (time) => {
       const turnStart = turn ? turn.start : 0;
@@ -665,10 +672,11 @@
       const landed = countryStep ? smoothstep((time - countryStep.start - 0.2) / 0.6) : 1;
       marker.style.transform = `translate(${projected[0]}px, ${projected[1]}px) scale(${0.4 + 0.6 * landed})`;
       marker.style.opacity = String(landed * (1 - coveredShare));
-      // the city's dot, name and line come in at its step and go with the marker; the country's name goes as they come
-      const cityShown = cityStep ? smoothstep((time - cityInTime) / CITY_IN_SECONDS) * (1 - coveredShare) : 0;
+      // the city's dot, name and line come in at its step and go before the next move; the country's name goes for good as they come
+      const cityCame = cityStep ? smoothstep((time - cityInTime) / CITY_IN_SECONDS) : 0;
+      const cityShown = cityCame * (1 - smoothstep((time - cityOutTime) / CITY_OUT_SECONDS)) * (1 - coveredShare);
       const tagShown = (countryStep && data.country ? smoothstep((time - countryStep.start) / TAG_SECONDS) : 0)
-                       * (1 - smoothstep(Math.log(scale / earthFadeScale) / Math.log(EARTH_FADE_SPAN))) * (1 - cityShown);
+                       * (1 - smoothstep(Math.log(scale / earthFadeScale) / Math.log(EARTH_FADE_SPAN))) * (1 - cityCame);
       placeLabel(tag, {x: projected[0], y: projected[1]}, 62, tagShown);
       let cityState = null;
       if (cityStep) {

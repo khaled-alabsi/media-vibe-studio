@@ -497,15 +497,17 @@ YAOUNDE = {"name": "Yaoundé", "lat": 3.848, "lon": 11.502}   # Cameroon's capit
 YOLA = {"name": "Yola", "lat": 9.203, "lon": 12.495}          # a Nigerian city about 390 km northeast of Lake Nyos
 NGAOUNDERE = {"name": "Ngaoundéré", "lat": 7.327, "lon": 13.584}  # a Cameroonian city about 375 km east of Lake Nyos
 WUM = {"name": "Wum", "lat": 6.383, "lon": 10.067}            # the town 30 km west of the lake
+KALAUPAPA = {"name": "Kalaupapa", "country": "United States", "lat": 21.19, "lon": -156.98}   # on an island in open sea
+LOS_ANGELES = {"name": "Los Angeles", "lat": 34.05, "lon": -118.24}   # about 4,000 km from Kalaupapa, over the sea
 
 
-def _build_city_timeline(city: dict) -> tuple[dict, dict, float]:
-    """Compile a tall Lake Nyos dive with a `city` step after the country: country, city, the three inland pictures, the name."""
+def _build_city_timeline(city: dict, place: dict = LAKE_NYOS) -> tuple[dict, dict, float]:
+    """Compile a tall dive onto the place with a `city` step after the country: country, city, the three pictures, the name."""
 
     picture_list = _make_picture_list("tall")
     for picture, width_km in zip(picture_list, INLAND_PICTURE_KM):
         picture["width_km"] = width_km
-    data = {**LAKE_NYOS, "pictures": picture_list, "city": city}
+    data = {**place, "pictures": picture_list, "city": city}
     animation_events = [[{"action": "country", "targets": []}], [{"action": "city", "targets": []}]]
     animation_events += [[{"action": "zoom", "targets": [picture["id"]]}] for picture in picture_list]
     animation_events[-1].append({"action": "name", "targets": []})
@@ -574,6 +576,31 @@ def test_where_a_place_is_shows_the_nearest_city_a_viewer_knows_and_the_way_to_i
     findings = page_probe.find_scene_check_findings(timeline=placed, style=look)
     harness.check("the build's scene check finds nothing on the dive with a city", findings == [],
                   str([finding.as_dict() for finding in findings])[:900])
+
+
+def test_a_city_far_over_the_sea_stands_inside_the_frame_and_goes_before_the_next_zoom_defect():
+    # Defect: in the Kalaupapa Short the dot of Los Angeles lay outside the tall frame, and the zoom that followed carried its
+    # name out over the frame's top. Fix: the earth starts small enough to hold a far city, and the city has gone when the next move starts.
+    for place, city in ((KALAUPAPA, LOS_ANGELES), (LAKE_NYOS, YAOUNDE)):
+        placed, look, duration = _build_city_timeline(city=city, place=place)
+        script = CITY_SCRIPT % {"end": duration - 0.6, "step": 0.1}
+        (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                               "expression": f"async () => {{{script}}}"}])
+        states = result.get("value", [])
+        whole = [state for state in states if state["city"]["shown"] > 0.99]
+        harness.check(f"{city['name']} stands whole for at least 1.5 s", len(whole) * 0.1 >= 1.5, f"{len(whole)} {str(result.get('error'))[:400]}")
+        width, height = page_probe.TALL
+        outside = [(round(state["time"], 1), [round(side) for side in state["city"]["point"]]) for state in states if state["city"]["shown"] > 0
+                   and not (0 < state["city"]["point"][0] < width and 0 < state["city"]["point"][1] < height)]
+        harness.check(f"the dot of {city['name']} is inside the frame whenever it shows", outside == [], str(outside[:3]))
+        carried = [(round(state["time"], 1), round(state["city"]["tagBox"]["top"])) for state in states if state["city"]["shown"] > 0
+                   and not (0 <= state["city"]["tagBox"]["top"] and state["city"]["tagBox"]["bottom"] <= height)]
+        harness.check(f"the name {city['name']} is inside the frame whenever it shows", carried == [], str(carried[:3]))
+        next_move = 2 * SECONDS_PER_ANIMATION
+        late = [round(state["time"], 1) for state in states if state["time"] > next_move + 0.05 and state["city"]["shown"] > 0]
+        harness.check(f"{city['name']} has gone when the next zoom starts", late == [], str(late[:3]))
+        back = [round(state["time"], 1) for state in states if whole and state["time"] > whole[0]["time"] and state["tag"] > 0.01]
+        harness.check(f"the country's name does not come back after {city['name']}", back == [], str(back[:3]))
 
 
 MARKER_OVERLAP_SCRIPT = """
