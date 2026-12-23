@@ -441,7 +441,7 @@ test("the app screen offers click its buttons and type its inputs, each by its t
   const physicsBodies = readEntry("physics");
   const bodyList = physicsBodies.example.data.bodies;
   const sayBodies = (bodies) => model.collectTargetChoices(physicsBodies, {...physicsBodies.example.data, bodies}).map((choice) => choice.label);
-  assert.deepEqual(sayBodies(bodyList.map(({label, ...body}) => body)), ["ball", "box", "bob"], "a body with no word on it keeps its id");
+  assert.deepEqual(sayBodies(bodyList.map(({label, ...body}) => body)), ["Ball 1", "Box 2", "Ball 3"], "a body with no word on it is called by what it is");
   assert.deepEqual(sayBodies(bodyList.map((body, index) => ({...body, label: index < 2 ? "1 kg" : "2 kg"}))), ["1 kg (ball)", "1 kg (box)", "2 kg"],
                    "two bodies with the same word on them are told apart");
 });

@@ -1184,6 +1184,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
                                                                   {...measureItem(frameRef.current?.contentDocument, fieldPick.field)}
                                                                   drawnList={listDrawnBeside(frameRef.current?.contentDocument, fieldPick.field, frameHeight)}
+                                                                  isFootTaken={Boolean(firstFinding || (pageProblem && !isProblemInRedLine))}
                                                                   frameHeight={frameHeight} roomWidth={boxRef.current?.clientWidth}
                                                                   roomBelow={((boxRef.current?.clientHeight ?? 0) / scale - frameHeight) / 2}
                                                                   pixelSize={1 / scale} />}

@@ -244,7 +244,13 @@ function followListsBeside(made, itemSchema, beside) {
 // Give me the new thing as the picture can draw it at once, whoever made it: with values its boxes take, at a free place, not joining two
 // things that are joined already, and in a list that says so (`starts_like_last`: a figure's parts, whose needs depend on their kind) with the
 // parts of the thing beside it, or with the boxes it names (`copies_beside`: a contender's score). `besideIndex` is the place of the thing it was added beside.
-export function finishNewItem({made, listSchema, itemList, besideIndex, dataSchema, data}) {
+export function finishNewItem(options) {
+  const placed = placeNewItem(options);
+  const rule = options.listSchema.starts_with;      // boxes every new thing of the list starts with ({"held": true, "label": null}; null: left empty)
+  return isRecord(rule) && isRecord(placed) ? Object.fromEntries(Object.entries({...placed, ...rule}).filter(([key, value]) => !(key in rule) || value !== null)) : placed;
+}
+
+function placeNewItem({made, listSchema, itemList, besideIndex, dataSchema, data}) {
   const itemSchema = listSchema.items || {};
   const beside = itemList[besideIndex];
   const freeChoiceList = listFreeItemChoices(listSchema, itemList, dataSchema, data);

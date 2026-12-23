@@ -41,8 +41,21 @@
   const FLOOR_Y = 960;
   const RAMP_GRIP_PX = 44;              // the see-through line over a ramp's line, for the pull in the studio
   const RAMP_END_SHARE = 0.2;           // a pull this near a ramp's end, as a share of its length, turns the ramp
+  const STEEPEST_RAMP = 60;             // degrees, and its shortest and longest length: a pull stops there
+  const RAMP_LENGTHS = [100, 1600];
+  const STRING_GRIP_PX = 36;            // the see-through line over a pendulum's string, for the pull in the studio
+  const PIVOT_DOT_PX = 9;               // the dot at the point a pendulum hangs from
+  const PIVOT_TOP_PX = 60;              // no higher than this, so its dot stays under the title
+  const REST_PX = 20;                  // a body that moves less than this in its first REST_SECONDS stands on something
+  const REST_SECONDS = 0.5;
+  const LIFTED_PX = 10;                 // a body let go this far over the floor is in the air
+  const LEAST_LABEL_PX = 22;            // a word on a body is written smaller to fit into it, never under this
+  const LETTER_HEIGHT_EM = 0.72;
+  const LABEL_ROOM_PX = 6;             // the room between a body's outline and its word
   const TALL_FLOOR_OVERHANG_PX = 60;   // a tall frame's floor runs this far past the outermost body or ramp
+  const TALL_WORLD_HEIGHT_PX = 940;     // the height from the ground slab's foot to over the highest place a body can have
   const TALL_LABEL_SCREEN_PX = 48;      // a tall frame's body names, as they stand on the screen after the fit
+  const TALL_LEAST_LABEL_SCREEN_PX = 45;   // and the least of them, which a phone still reads
   const TALL_FIT_MAX_ZOOM = 2.0;        // the kit's fit: at most this enlargement, less its padding (page_kit.js)
   const TALL_FIT_PADDING = 1.05;
   // A world laid out for a wide frame is wider than it is high, so on a tall screen its bodies stand in a band a third
@@ -65,15 +78,50 @@
     const speed = data.speed ?? 1;                       // 1 is real time; less shows the motion in slow motion
     labelFontSize = (data.label_size ?? 28) * kit.applyTextScale(data.text_size ?? "normal");
 
-    // 1. The world: a floor, walls, ramps, bodies and pendulum strings. `floor` and `walls` false leave them out, so
-    // a body falls out of the picture.
+    const findRampEnds = (ramp) => {
+      const dx = Math.cos(ramp.angle * Math.PI / 180) * ramp.length / 2;
+      const dy = Math.sin(ramp.angle * Math.PI / 180) * ramp.length / 2;
+      return {left: {x: ramp.x - dx, y: ramp.y - dy}, right: {x: ramp.x + dx, y: ramp.y + dy}};
+    };
+
+    // 0. The part of the world the frame shows. A wide frame shows all of it. A tall one shows the part the bodies, ramps
+    // and pendulums need where they start, no narrower than fills the free part's height, or the part `tall_view` names,
+    // widened to hold them all. It never depends on where the bodies go, so a pull of one thing leaves the rest in place.
+    const area = kit.contentArea();
+    const free = area.isTall ? kit.findLargestFreeArea(timeline.presenterBox) : null;
+    const bodyById = new Map(data.bodies.map((spec) => [spec.id, spec]));
+    const findTallView = () => {
+      const spanList = [
+        ...data.bodies.map((spec) => [spec.x - spec.size / 2, spec.x + spec.size / 2]),
+        ...(data.ramps || []).map((ramp) => { const {left, right} = findRampEnds(ramp); return [Math.min(left.x, right.x), Math.max(left.x, right.x)]; }),
+        ...(data.pendulums || []).flatMap((pendulum) => {
+          const bob = bodyById.get(pendulum.body);
+          if (!bob) { return []; }                      // named with its fault below, where the string is tied
+          const [pivotX, pivotY] = pendulum.pivot;
+          const reach = (bob.y > pivotY ? Math.abs(bob.x - pivotX) : Math.hypot(bob.x - pivotX, bob.y - pivotY)) + bob.size / 2;
+          return [[pivotX - reach, pivotX + reach]];
+        })];
+      const needed = {left: Math.min(...spanList.map(([left]) => left)), right: Math.max(...spanList.map(([, right]) => right))};
+      if (Array.isArray(data.tall_view) && data.tall_view.length === 2) {
+        const [from, to] = [Math.min(...data.tall_view), Math.max(...data.tall_view)];
+        return {left: Math.max(0, Math.min(from, needed.left)), right: Math.min(1920, Math.max(to, needed.right))};
+      }
+      const least = TALL_WORLD_HEIGHT_PX * (free.right - free.left) / ((free.bottom - free.top) * TALL_PANEL_FILL_SHARE);
+      const width = Math.min(1920, Math.max(needed.right - needed.left + 2 * TALL_FLOOR_OVERHANG_PX, least));
+      const left = Math.max(0, Math.min(1920 - width, (needed.left + needed.right - width) / 2));
+      return {left: Math.floor(left), right: Math.ceil(left + width)};
+    };
+    const view = area.isTall ? findTallView() : {left: 0, right: 1920};
+
+    // 1. The world: a floor, walls at the sides of the shown part, ramps, bodies and pendulum strings. `floor` and `walls`
+    // false leave them out, so a body falls out of the picture.
     const fixedList = [];
     if (data.floor !== false) {
       fixedList.push(Bodies.rectangle(960, FLOOR_Y + 40, 2400, 80, {isStatic: true}));
     }
     if (data.walls !== false) {
-      fixedList.push(Bodies.rectangle(-40, 540, 80, 2000, {isStatic: true}),
-                     Bodies.rectangle(1960, 540, 80, 2000, {isStatic: true}));
+      fixedList.push(Bodies.rectangle(view.left - 40, 540, 80, 2000, {isStatic: true}),
+                     Bodies.rectangle(view.right + 40, 540, 80, 2000, {isStatic: true}));
     }
     for (const ramp of data.ramps || []) {
       fixedList.push(Bodies.rectangle(ramp.x, ramp.y, ramp.length, 16,
@@ -126,6 +174,9 @@
           action.event.targets.forEach((bodyId) => Body.setStatic(bodies.get(bodyId).body, false));
         } else {
           const [bodyId, vx, vy] = action.event.targets;
+          if (bodies.get(bodyId).body.isStatic) {
+            Body.setStatic(bodies.get(bodyId).body, false);       // a push lets a held body go
+          }
           Body.setVelocity(bodies.get(bodyId).body, {x: vx ?? 0, y: vy ?? 0});     // a speed left out is 0: a push of a body id alone stands still
         }
       }
@@ -151,50 +202,31 @@
       svg.appendChild(element);
       return element;
     };
-    // A tall frame shows only the part of the world the bodies and ramps use, enlarged by the fit above the presenter:
-    // a floor drawn across the whole 1920 px world shrank the scene to half, and "1 kg" stood 11 px high.
-    const isTall = kit.contentArea().isTall;
+    // A tall frame shows only a part of the world (`view`), enlarged by the fit above the presenter: a floor drawn across
+    // the whole 1920 px world shrank the scene to half, and "1 kg" stood 11 px high.
     let floorLeft = 100;
     let floorRight = 1820;
     let panel = null;                   // a tall frame's panel {left, top, width, height} in world pixels
-    if (isTall) {
-      const used = {left: Infinity, right: -Infinity, top: FLOOR_Y};
-      const take = (x, y, half) => {
-        used.left = Math.min(used.left, x - half);
-        used.right = Math.max(used.right, x + half);
-        used.top = Math.min(used.top, y - half);
-      };
-      recording.forEach((frameStates) => frameStates.forEach((state, index) => {
-        take(state.x, state.y, [...bodies.values()][index].spec.size / 2);
-      }));
-      for (const ramp of data.ramps || []) {
-        const dx = Math.abs(Math.cos(ramp.angle * Math.PI / 180) * ramp.length / 2);
-        const dy = Math.abs(Math.sin(ramp.angle * Math.PI / 180) * ramp.length / 2);
-        take(ramp.x - dx, ramp.y - dy, 8);
-        take(ramp.x + dx, ramp.y + dy, 8);
-      }
-      for (const pendulum of data.pendulums || []) {
-        take(pendulum.pivot[0], pendulum.pivot[1], 4);
-      }
-      floorLeft = Math.max(0, used.left - TALL_FLOOR_OVERHANG_PX);
-      floorRight = Math.min(1920, used.right + TALL_FLOOR_OVERHANG_PX);
+    let leastLabelSize = LEAST_LABEL_PX;
+    if (area.isTall) {
+      floorLeft = view.left;
+      floorRight = view.right;
       const viewWidth = floorRight - floorLeft;
-      const free = kit.findLargestFreeArea(timeline.presenterBox);
       // The world a worker lays out is as wide as it is high, and the fit stops at the free part's width. The panel
       // stands down the free part's height instead: as high as it takes for the fit to fill TALL_PANEL_FILL_SHARE of
-      // it, and at least as high as the bodies and ramps use. Its bottom is the ground slab under the floor line.
+      // it, and at least as high as a body can stand. Its bottom is the ground slab under the floor line.
       const zoomByWidth = Math.min((free.right - free.left) / viewWidth, TALL_FIT_MAX_ZOOM) / TALL_FIT_PADDING;
-      const usedHeight = FLOOR_Y + TALL_GROUND_SLAB_PX - (used.top - TALL_FLOOR_OVERHANG_PX);
-      const panelHeight = Math.max(usedHeight, TALL_PANEL_FILL_SHARE * (free.bottom - free.top) / zoomByWidth);
+      const panelHeight = Math.max(TALL_WORLD_HEIGHT_PX, TALL_PANEL_FILL_SHARE * (free.bottom - free.top) / zoomByWidth);
       panel = {left: floorLeft, top: FLOOR_Y + TALL_GROUND_SLAB_PX - panelHeight, width: viewWidth, height: panelHeight};
       // the drawing's box is the panel only: a 1920 x 1080 svg was measured by the fit as the scene's size
       svg.setAttribute("viewBox", `${panel.left} ${panel.top} ${panel.width} ${panel.height}`);
       svg.setAttribute("width", String(panel.width));
       svg.setAttribute("height", String(panel.height));
-      svg.style.cssText = `position:absolute;left:${panel.left}px;top:${panel.top}px;overflow:visible;`;
+      svg.style.cssText = `position:absolute;left:${panel.left}px;top:${panel.top}px;overflow:hidden;`;       // with no walls a body leaves the panel
       // the fit enlarges the panel into the free area; the labels are sized so they stand 48 px on the screen
       const zoom = Math.min(zoomByWidth, (free.bottom - free.top) / panel.height / TALL_FIT_PADDING);
       labelFontSize = Math.max(labelFontSize, TALL_LABEL_SCREEN_PX * kit.applyTextScale(data.text_size) / zoom);
+      leastLabelSize = TALL_LEAST_LABEL_SCREEN_PX / zoom;
     }
     if (panel) {
       svgElement("rect", {x: panel.left, y: panel.top, width: panel.width, height: panel.height, rx: 24,
@@ -208,11 +240,6 @@
       svgElement("line", {x1: floorLeft, x2: floorRight, y1: FLOOR_Y, y2: FLOOR_Y, stroke: read("--edge"),
                           "stroke-width": 5});
     }
-    const findRampEnds = (ramp) => {
-      const dx = Math.cos(ramp.angle * Math.PI / 180) * ramp.length / 2;
-      const dy = Math.sin(ramp.angle * Math.PI / 180) * ramp.length / 2;
-      return {left: {x: ramp.x - dx, y: ramp.y - dy}, right: {x: ramp.x + dx, y: ramp.y + dy}};
-    };
     // a ramp is its line and a wide see-through one over it, which a finger can take hold of in the studio
     const rampLineList = (data.ramps || []).map((ramp, index) => [[kit.resolveColour(ramp.style, read("--edge")), ramp.thickness ?? 10], ["transparent", RAMP_GRIP_PX]]
       .map(([stroke, width]) => {
@@ -244,10 +271,27 @@
         trailList.push({frame, dot: svgElement("circle", {cx: place.x, cy: place.y, r: TRAIL_DOT_PX, fill: trailColour, opacity: 0})});
       }
     });
+    // A body's word stands on it, written smaller when it is too wide for it (never under the least size, nor when the scene
+    // sets the size itself); one that still does not fit stands right above the body. Gives how far above the middle it stands.
+    const fitLabel = (label, spec) => {
+      const room = spec.size - 2 * (spec.outline ?? 5) - LABEL_ROOM_PX;
+      label.style.fontSize = `${labelFontSize}px`;
+      const widest = Math.hypot(label.offsetWidth, spec.shape === "box" ? 0 : labelFontSize * LETTER_HEIGHT_EM);      // corner to corner, inside a ball
+      const fitting = labelFontSize * Math.min(1, room / widest);
+      if (fitting >= labelFontSize || (data.label_size === undefined && fitting >= leastLabelSize)) {
+        label.style.fontSize = `${Math.floor(fitting)}px`;
+        return 0;
+      }
+      return spec.size / 2 + (spec.outline ?? 5) / 2 + label.offsetHeight / 2;
+    };
     const drawn = [];
+    const pendulumOf = new Map((data.pendulums || []).map((pendulum, index) => [pendulum.body, index]));
     for (const {spec, pivot} of bodies.values()) {
       const colour = kit.resolveColour(spec.style || "primary", read("--stroke-primary"));
       const string = pivot && data.show_strings !== false ? svgElement("line", {stroke: read("--text-muted"), "stroke-width": 3}) : null;
+      const stringPartList = string ? [string, svgElement("path", {d: "M0 0", fill: "none", stroke: "transparent", "stroke-width": STRING_GRIP_PX, "pointer-events": "stroke"}),
+                                       svgElement("circle", {r: PIVOT_DOT_PX, fill: read("--text-muted")})] : [];
+      stringPartList.forEach((part) => kit.markField(part, `pendulums.${pendulumOf.get(spec.id)}`, null));
       // `fill`: pale (the colour at a third, as before), solid, or only the outline
       const fillKind = spec.fill ?? "pale";
       const fill = fillKind === "solid" ? colour : fillKind === "outline" ? "none" : `${colour}55`;
@@ -257,18 +301,29 @@
                               fill, stroke: colour, "stroke-width": outline})
         : svgElement("circle", {r: spec.size / 2, fill, stroke: colour, "stroke-width": outline});
       let label = null;
+      let labelLift = 0;
       if (spec.label) {
         label = document.createElement("div");
         label.className = "body-label";
         label.textContent = spec.label;
-        label.style.fontSize = `${labelFontSize}px`;
         stage.appendChild(label);
+        labelLift = fitLabel(label, spec);
         kit.registerText(`body:${spec.id}`, label);
       }
       const at = `bodies.${data.bodies.indexOf(spec)}`;
       [shape, label].forEach((part) => kit.markField(part, at, `${at}.label`));
-      drawn.push({spec, shape, label, string, pivot, colour, glow: {amount: 0}});
+      drawn.push({spec, shape, label, labelLift, string, stringPartList, pivot, colour, glow: {amount: 0}});
     }
+    const drawString = (item, [x, y], state) => {
+      const [line, grip, dot] = item.stringPartList;
+      Object.entries({x1: x, y1: y, x2: state.x, y2: state.y}).forEach(([key, value]) => line.setAttribute(key, String(value)));
+      grip.setAttribute("d", `M${x} ${y}L${state.x} ${state.y}`);
+      dot.setAttribute("cx", String(x));
+      dot.setAttribute("cy", String(y));
+    };
+    // a pull keeps the part of the world a tall frame shows, whatever it moves
+    const keepView = () => (area.isTall && String(data.tall_view) !== String([view.left, view.right]) ? {tall_view: [view.left, view.right]} : {});
+    const clampTo = (value, low, high) => Math.round(low > high ? (low + high) / 2 : Math.max(low, Math.min(high, value)));
     // a body dragged on the studio's live view gets the place it starts from, inside the room the tool allows. One that has
     // already fallen or rolled starts from where it is let go, and the studio goes to the animation that shows it there.
     let shownFrame = 0;
@@ -279,25 +334,45 @@
       const ramp = data.ramps[index];
       const end = kit.findDrawingPoint(svg, move);
       const start = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});
-      const inside = ({x, y}) => ({x: Math.round(Math.max(100, Math.min(1820, x))), y: Math.round(Math.max(140, Math.min(950, y)))});
-      const write = (values) => Object.fromEntries(Object.entries(values).map(([key, value]) => [`ramps.${index}.${key}`, value]));
+      const inside = ({x, y}, half = 0) => ({x: clampTo(x, Math.max(100, view.left + half), Math.min(1820, view.right - half)), y: clampTo(y, 140, 950)});
+      const write = (values) => ({...Object.fromEntries(Object.entries(values).map(([key, value]) => [`ramps.${index}.${key}`, value])), ...keepView()});
       const {left, right} = findRampEnds(ramp);
       const awayFrom = (point) => Math.hypot(start.x - point.x, start.y - point.y);
       if (Math.min(awayFrom(left), awayFrom(right)) > ramp.length * RAMP_END_SHARE) {
-        return write(inside({x: ramp.x + end.x - start.x, y: ramp.y + end.y - start.y}));
+        return write(inside({x: ramp.x + end.x - start.x, y: ramp.y + end.y - start.y}, area.isTall ? (right.x - left.x) / 2 : 0));
       }
+      // the other end stays; a pull steeper, shorter or longer than the tool's ramps are stops at the last one it draws
       const isLeft = awayFrom(left) < awayFrom(right);
-      const pulled = {x: (isLeft ? left : right).x + end.x - start.x, y: (isLeft ? left : right).y + end.y - start.y};
-      const [from, to] = isLeft ? [pulled, right] : [left, pulled];
-      const angle = Math.round(Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI);
-      const length = Math.round(Math.hypot(to.x - from.x, to.y - from.y));
-      if (Math.abs(angle) > 60 || length < 100 || length > 1600) {          // steeper, shorter or longer than the tool's ramps are
-        return null;
-      }
-      return write({...inside({x: (from.x + to.x) / 2, y: (from.y + to.y) / 2}), length, angle});
+      const still = isLeft ? right : left;
+      const own = isLeft ? left : right;
+      const pulled = {x: Math.max(view.left, Math.min(view.right, own.x + end.x - start.x)), y: own.y + end.y - start.y};
+      const [across, down] = isLeft ? [still.x - pulled.x, still.y - pulled.y] : [pulled.x - still.x, pulled.y - still.y];
+      const angle = clampTo(Math.atan2(down, Math.max(across, 1)) * 180 / Math.PI, -STEEPEST_RAMP, STEEPEST_RAMP);
+      const length = clampTo(Math.hypot(Math.max(across, 1), down), ...RAMP_LENGTHS);
+      const half = (isLeft ? -1 : 1) * length / 2;
+      return write({...inside({x: still.x + Math.cos(angle * Math.PI / 180) * half, y: still.y + Math.sin(angle * Math.PI / 180) * half}), length, angle});
     };
-    kit.setDragFilter(/^(bodies|ramps)\.\d+$/);
+    // a pull of a pendulum moves the point it hangs from; its body stays where it starts
+    const readPivotPull = (index, move) => {
+      const end = kit.findDrawingPoint(svg, move);
+      const start = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});
+      const [x, y] = data.pendulums[index].pivot;
+      const pivot = [clampTo(x + end.x - start.x, view.left, view.right), clampTo(y + end.y - start.y, PIVOT_TOP_PX, FLOOR_Y)];
+      return {[`pendulums.${index}.pivot`]: pivot, ...keepView()};
+    };
+    // A body that stood on something and is let go in the air is held there: it would be on the floor again before it is seen.
+    const holdLifted = (field, body, index, y) => {
+      const restFrame = Math.min(recording.length - 1, Math.round(REST_SECONDS * timeline.fps));
+      const isResting = Math.hypot(recording[restFrame][index].x - body.x, recording[restFrame][index].y - body.y) < REST_PX;
+      const isInAir = data.floor === false || y + body.size / 2 < FLOOR_Y - LIFTED_PX;
+      return !body.held && !pendulumOf.has(body.id) && isResting && isInAir ? {[`${field}.held`]: true, note: "It is held there until an action lets it fall"} : {};
+    };
+    kit.setDragFilter(/^(bodies|ramps|pendulums)\.\d+$/);
     kit.onDrag((field, move) => {
+      const pendulumFound = /^pendulums\.(\d+)$/.exec(field);
+      if (pendulumFound) {
+        return readPivotPull(Number(pendulumFound[1]), move);
+      }
       const rampFound = /^ramps\.(\d+)$/.exec(field);
       if (rampFound) {
         return readRampPull(Number(rampFound[1]), move);
@@ -308,15 +383,25 @@
         return null;
       }
       const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
-      const within = (value, low, high) => Math.round(Math.max(low, Math.min(high, value)));
       const index = drawn.findIndex((item) => item.spec === body);
       const isAway = hasLeftStart(index, shownFrame);
       const from = isAway ? recording[shownFrame][index] : body;
-      const place = {[`${field}.x`]: within(from.x + move.dx / zoom, 100, 1820), [`${field}.y`]: within(from.y + move.dy / zoom, 140, 950)};
+      const half = area.isTall ? body.size / 2 : 0;
+      const x = clampTo(from.x + move.dx / zoom, Math.max(100, view.left + half), Math.min(1820, view.right - half));
+      const y = clampTo(from.y + move.dy / zoom, 140, 950);
+      const place = {[`${field}.x`]: x, [`${field}.y`]: y, ...holdLifted(field, body, index, y), ...keepView()};
       const isAtStart = (animation) => !hasLeftStart(index, Math.min(recording.length - 1, Math.round(animation.end * timeline.fps)));
       const startAnimation = isAway ? timeline.animations.filter(isAtStart).pop() : null;
       return startAnimation ? {...place, show_animation: startAnimation.index} : place;
     }, (field, values) => {
+      const pendulumFound = /^pendulums\.(\d+)$/.exec(field);
+      if (pendulumFound) {
+        const item = drawn.find(({spec}) => spec.id === data.pendulums[Number(pendulumFound[1])].body);
+        if (item?.string) {
+          drawString(item, values?.[`${field}.pivot`] ?? item.pivot, recording[shownFrame][drawn.indexOf(item)]);
+        }
+        return values !== null;
+      }
       const rampFound = /^ramps\.(\d+)$/.exec(field);
       if (!rampFound) {
         return false;
@@ -346,15 +431,15 @@
         const item = drawn[index];
         item.shape.setAttribute("transform", `translate(${state.x} ${state.y}) rotate(${state.angle * 180 / Math.PI})`);
         item.shape.setAttribute("stroke", item.glow.amount > 0.5 ? accent : item.colour);
+        // a tall frame's body that left the panel is not drawn, so neither its word nor its box counts for the fit
+        const isGone = panel !== null && (state.x < panel.left || state.x > panel.left + panel.width || state.y > panel.top + panel.height);
+        [item.shape, item.label].forEach((part) => { if (part) { part.style.visibility = isGone ? "hidden" : ""; } });
         if (item.label) {
           item.label.style.left = `${state.x}px`;
-          item.label.style.top = `${state.y}px`;
+          item.label.style.top = `${state.y - item.labelLift}px`;
         }
         if (item.string) {
-          item.string.setAttribute("x1", item.pivot[0]);
-          item.string.setAttribute("y1", item.pivot[1]);
-          item.string.setAttribute("x2", state.x);
-          item.string.setAttribute("y2", state.y);
+          drawString(item, item.pivot, state);
         }
       });
     });

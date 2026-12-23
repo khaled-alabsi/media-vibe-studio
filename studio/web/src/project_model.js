@@ -2509,9 +2509,10 @@ function describeItemChoice(item, idKey, shownKey) {
 }
 
 // Give me the name of an item that has no words of its own, by its list's `item_name` ({"word": "Event", "boxes": ["year", "caption"]}): what stands in those
-// boxes ("1958, Lisbon"), else the word with its place in the list ("Event 2").
-export function sayNumberedItem({word, boxes = []}, item, place) {
-  return boxes.map((key) => String(item?.[key] ?? "").trim()).filter(Boolean).join(", ") || `${word} ${place + 1}`;
+// boxes ("1958, Lisbon"), else the word with its place in the list ("Event 2"). `word_by` gives each choice of a box a word of its own ({"shape": {"box": "Box"}}).
+export function sayNumberedItem({word, boxes = [], word_by: wordBy = {}}, item, place) {
+  const ownWord = Object.entries(wordBy).map(([key, wordDict]) => wordDict[item?.[key]]).find((found) => found !== undefined);
+  return boxes.map((key) => String(item?.[key] ?? "").trim()).filter(Boolean).join(", ") || `${ownWord ?? word} ${place + 1}`;
 }
 
 // Give me the name of an item by what it is and where, from its list's `kind_names` ({"angle": ["Angle at {at}"], "polygon": ["Triangle {points:3}", "Shape

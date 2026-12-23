@@ -88,5 +88,31 @@ test("on a phone the picture stays above the details while you type", async () =
   await box.fill("Newsletters", {timeout: SEEN_LIMIT_MS});
   await page.frameLocator("iframe[title='Scene page']").getByText("Newsletters", {exact: true}).first()
     .waitFor({state: "visible", timeout: SEEN_LIMIT_MS});
+
+  // Defect: the second of two quick taps on the words of the picture pressed a button of the form the first one had opened.
+  // Fix: a form that has just opened takes no tap for a moment.
+  await page.getByRole("tab", {name: "View"}).click();
+  const title = page.frameLocator("iframe[title='Scene page']").locator(".d2v-header");
+  await title.waitFor({state: "visible", timeout: SEEN_LIMIT_MS});
+  const watched = page.evaluate(() => new Promise((resolve) => {
+    const editor = document.querySelector(".editor");
+    const details = document.querySelector(".panel-details");
+    const isTapTaken = () => {
+      const {left, top, width, height} = details.getBoundingClientRect();
+      return details.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    };
+    new MutationObserver((_, observer) => {
+      if (editor.dataset.tab === "details") {
+        observer.disconnect();
+        const quickTap = {isOpen: details.getBoundingClientRect().height > 0, isTaken: isTapTaken()};
+        setTimeout(() => resolve([quickTap, isTapTaken()]), 700);
+      }
+    }).observe(editor, {attributes: true, attributeFilter: ["data-tab"]});
+  }));
+  const spot = await title.boundingBox();
+  await page.touchscreen.tap(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  const [quick, later] = await watched;
+  assert.deepEqual(quick, {isOpen: true, isTaken: false}, "a second quick tap presses nothing in the form");
+  assert.equal(later, true, "a moment later the form takes taps");
   await context.close();
 });

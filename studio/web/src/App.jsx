@@ -60,7 +60,8 @@ import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
 const SAVE_WAIT_MS = 600;       // a pause in typing this long saves the project
 const PREVIEW_WAIT_MS = 500;    // a pause this long rebuilds the live view of the scene being edited
 const checkNewestScene = createLatestOnly(api.checkScene);      // the server draws a scene for its check, one at a time: a check per edit would hold the saves back
-const NOTICE_MS = 8000;        // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
+const FRESH_FORM_MS = 450;     // the second tap of a double tap on the picture changes nothing in the form the first one opened
+const NOTICE_MS = 8000;       // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
 const LONG_NOTICE_LETTERS = 26;      // a notice longer than this takes more than three lines beside the Play buttons of a small screen
 const PHONE_TABS = [["scenes", "Scenes"], ["view", "View"], ["details", "Details"]];
 const PROJECT_HASH = /^#\/project\/([a-z0-9-]+)$/;
@@ -115,6 +116,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [buildingId, setBuildingId] = useState("");
   const [saveProblem, setSaveProblem] = useState("");   // shown only when a save failed; a save that works says nothing
   const [phoneTab, setPhoneTab] = useState("view");
+  const [isFormFresh, setIsFormFresh] = useState(false);      // the form has just come under the finger that opened it
   const [component, setComponent] = useState("tool");
   const [pickMode, setPickMode] = useState("");   // "" | "add" (the bar's All tools: a new scene) | "change" (Change tool: this scene)
   const [isSharing, setIsSharing] = useState(false);
@@ -358,8 +360,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // 2. A part of the scene chosen (tapped on the scene, or a tab of the details): its settings open on the right.
   const chooseComponent = (name) => {
     setComponent(name);
-    if (isPhoneLayout()) {
+    if (isPhoneLayout() && phoneTab !== "details") {
       setPhoneTab("details");
+      setIsFormFresh(true);
+      setTimeout(() => setIsFormFresh(false), FRESH_FORM_MS);
     }
   };
   const changeTool = (entry) => {
@@ -1001,7 +1005,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const barProps = {catalogue, project, onPickTool: () => { setIsAdding(false); setPickMode("add"); }};
   return (
     <UndoMarkContext.Provider value={markUndo}>
-    <div className="editor" data-tab={phoneTab} data-stage-only={isStageOnly ? "true" : "false"}>
+    <div className="editor" data-tab={phoneTab} data-form-fresh={isFormFresh ? "true" : undefined} data-stage-only={isStageOnly ? "true" : "false"}>
       <header className="top-bar">
         <UnstyledButton className="logo-button" aria-label="All projects" onClick={onClose}>
           <LogoMark size={32} />

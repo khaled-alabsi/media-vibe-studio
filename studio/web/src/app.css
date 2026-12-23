@@ -706,6 +706,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .editor[data-tab=details] .panels { display: flex; flex-direction: column; }
   .editor[data-tab=details] .panel-view { display: flex; flex: none; height: 28dvh; }
   .editor[data-tab=details] .panel-details { flex: 1; min-height: 0; height: auto; }
+  .editor[data-form-fresh=true] .panel-details { pointer-events: none; }     /* the second of two quick taps on the picture presses no button of the form */
   .editor[data-tab=details] .panel-view > :not(.live-view),
   .editor[data-tab=details] .live-view > :not(.stage) { display: none; }
   .editor[data-tab=details] .live-view { overflow: hidden; grid-template-rows: minmax(0, 1fr); }

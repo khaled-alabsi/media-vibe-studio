@@ -174,7 +174,10 @@ def _is_word_of_the_studios_form(
         return all(isinstance(line, dict) and {"words", "box"} <= set(line) <= {"words", "box", "start"} and isinstance(line["words"], str) and isinstance(line["box"], str)
                    for line in (child if isinstance(child, list) and child else [child]))
     if key == "item_name":                  # what an item without words of its own is called: a word with its number, or what stands in its boxes
-        return isinstance(child, dict) and isinstance(child.get("word"), str) and set(child) <= {"word", "boxes"} and isinstance(child.get("boxes", []), list)
+        has_known_parts = isinstance(child, dict) and isinstance(child.get("word"), str) and set(child) <= {"word", "boxes", "word_by"}
+        return has_known_parts and isinstance(child.get("boxes", []), list) and isinstance(child.get("word_by", {}), dict)     # `word_by`: a box, and the word of each of its choices
+    if key == "starts_with":                # the boxes every new thing of the list starts with (null: that box is left empty)
+        return isinstance(child, dict) and bool(child) and all(value is None or isinstance(value, (bool, int, float, str)) for value in child.values())
     if key == "on_face":                    # a tick set when the thing's place is put on a face found on the photo, and the actions exchanged then (a line under it for a ring)
         return isinstance(child, dict) and all(isinstance(name, str) for name in child.values())
     if key == "goes_with":                # the action whose thing these items came in with, and the action that brings them in

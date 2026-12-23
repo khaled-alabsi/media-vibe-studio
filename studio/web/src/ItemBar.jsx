@@ -127,7 +127,7 @@ const ROOM_AROUND_PX = 16;   // above and below the bar together
 
 // On a phone (`isUnder`) the picture is too small to hold it, so it stands as a row under the picture. `roomWidth` is the stage's width on the screen,
 // `pixelSize` how many of the frame's pixels one pixel of the screen is.
-export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, pixelSize = 0, frameHeight, roomBelow = 0, drawnList = [], roomWidth = Infinity, isUnder = false}) {
+export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBottom, pixelSize = 0, frameHeight, roomBelow = 0, drawnList = [], isFootTaken = false, roomWidth = Infinity, isUnder = false}) {
   const barRef = useRef(null);
   const [ownHeight, setOwnHeight] = useState(ONE_ROW_PX);
   // the bar covers as little of the drawing as it can: as long as its buttons do not fit into one row, it takes shorter ones (before anything is painted),
@@ -148,7 +148,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
   const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : fieldPick.isUpwards ? ["Move down", "Move up"]
     : fieldPick.isDownwards ? ["Move up", "Move down"] : ["Move earlier", "Move later"];
   const [backIcon, onIcon] = fieldPick.isAcross ? ["left", "right"] : fieldPick.isUpwards ? ["down", "up"] : ["up", "down"];
-  const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList});
+  const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList, isFootTaken});
   const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);
   const canMove = place && !fieldPick.isPair && !fieldPick.orderUnseen;      // where the order is not seen, a move would change nothing on the picture
   const move = (direction) => {

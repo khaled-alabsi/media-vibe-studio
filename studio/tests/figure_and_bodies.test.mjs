@@ -4,6 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {placeBar} from "../web/src/bar_place.js";
 import {addBeside, sayPickedName} from "../web/src/field_pick.js";
 import {drawJoin, listJoins} from "../web/src/figure_things.js";
 import {buildListItem} from "../web/src/new_item.js";
@@ -59,6 +60,42 @@ test("a point is joined to another one from its bar defect", () => {
   assert.deepEqual(angle.data.parts, [{id: "angle", kind: "angle", at: "A", from: "B", to: "C"}]);
   const drawn = changeSceneContent(figure, makeScene(figure), {...figure.example.data, parts: [...figure.example.data.parts, line.data.parts[0]]});
   assert.ok(drawn.animations.some(({events}) => events.some((event) => event.action === "draw" && event.targets.includes("line"))), "and a pen draws it");
+});
+
+const world = readEntry("physics");
+
+test("a new body has no word on it and is held where it is put defect", () => {
+  // Defect: Add on the box made one with "New" written on it in the video, and pulled into the air it was drawn on the floor again.
+  const fromBar = addBeside(world.example.data, "bodies.1", "label", world.dataSchema).data.bodies[2];
+  const {bodies: listSchema} = world.dataSchema.properties;
+  const inForm = buildListItem({listSchema, itemList: world.example.data.bodies, exampleList: world.example.data.bodies, idWord: "body", record: world.example.data,
+                                dataSchema: world.dataSchema, data: world.example.data});
+  for (const [who, body] of [["the bar", fromBar], ["the form", inForm]]) {
+    assert.deepEqual([body.label, body.held], [undefined, true], `${who}: ${JSON.stringify(body)}`);
+    assert.ok(body.id && body.shape && body.size > 0, JSON.stringify(body));
+  }
+});
+
+test("a body, a ramp and a pendulum are called by what they are defect", () => {
+  // Defect: the bar called a box without a word "Balls and boxes, number 2".
+  const scene = makeScene(world);
+  const say = (field) => sayPickedName(world.dataSchema, scene, field, "", world.actions);
+  assert.deepEqual(["bodies.0", "bodies.1", "bodies.2", "ramps.0", "pendulums.0"].map(say), ["1 kg", "Box 2", "Ball 3", "Ramp 1", "Pendulum 1"]);
+  assert.deepEqual(collectTargetChoices(world, scene.data).map(({label}) => label), ["1 kg", "Box 2", "Ball 3"]);
+});
+
+test("the friction of a body and of a ramp is asked for as grip, whose 0 is ice defect", () => {
+  // Defect: "How slippery it is" stood over a number whose 0 is ice and 1 is rubber.
+  const {bodies, ramps} = world.dataSchema.properties;
+  assert.deepEqual([bodies, ramps].map(({items}) => items.properties.friction.title), ["How much it grips", "How much the ramp grips"]);
+});
+
+test("the bar leaves the picture's foot to the note that says why a scene cannot be drawn defect", () => {
+  // Defect: "This scene cannot be drawn ..." lay over the bar at the foot, so its buttons could not be read or pressed.
+  const frame = {titleBottom: 100, itemTop: 150, itemBottom: 700, barHeight: 90, frameHeight: 1080};
+  assert.deepEqual(placeBar({...frame, itemBottom: 1000}), {}, "without a note it stands at the foot");
+  assert.deepEqual(placeBar({...frame, itemBottom: 1000, isFootTaken: true}), {top: 100});
+  assert.deepEqual(placeBar({...frame, roomBelow: 200, isFootTaken: true}), {top: 100}, "the note takes the strip under the picture too");
 });
 
 test("what is drawn already is not offered again, and a crowd of points offers lines and circles alone", () => {
