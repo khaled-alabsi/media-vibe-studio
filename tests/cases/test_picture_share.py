@@ -69,6 +69,14 @@ def test_one_page_written_in_two_ways_is_one_photo_defect() -> None:
     assert len(refusal_list) == 1 and "(river.jpg)" in refusal_list[0], refusal_list
 
 
+def test_two_pictures_from_one_site_are_no_shared_photo_defect() -> None:
+    # Defect: two place videos showed other places from space, both credited with the map site's own address, and the second was refused.
+    # Fix: an address that names a site and no page on it says nothing about which picture it is, so it is not compared.
+    for site in ("https://s2maps.eu", "https://s2maps.eu/"):
+        assert _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"gorge-from-space.jpg": site}),
+                              sample=_build_project(words=FIRST_WORDS, file_dict={"desert-from-space.jpg": site})) == [], site
+
+
 def test_photos_of_its_own_and_a_shared_film_pass() -> None:
     film_dict = {"concert.mp4": "https://www.youtube.com/watch?v=concert"}
     refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"sea.jpg": f"{PAGE}Sea.jpg"} | film_dict),

@@ -11,7 +11,9 @@ from pathlib import Path
 from services import photo_repeat_service
 
 PROJECT_FILE = "project.json"
-SOURCE_ADDRESS = re.compile(r"https?://[^\s|]+")              # the page a picture's credit names: every cut made here has the same
+# The page a picture's credit names: every cut made here has the same. An address with no page after the site's name (a map site's
+# own address, under every picture from space) does not say which picture it is, so it does not count.
+SOURCE_ADDRESS = re.compile(r"https?://[^\s|/]+/[^\s|]+")
 # Commons keeps cropped copies of one photo under pages of their own, and each copy's name still holds the photo's Flickr number.
 FLICKR_NUMBER = re.compile(r"(?<!\d)\d{10,11}(?!\d)")
 WORD = re.compile(r"[a-z']{4,}")                              # a shorter word ("the", "and") stands in every script
