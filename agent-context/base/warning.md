@@ -41,7 +41,9 @@ when it is relevant to your work. The constitution's opening says what this file
   of one more box.
 - A tall frame shows only the middle part of a wide photo (about 42% of a 4:3 photo's width, and three quarters of a
   3:4 photo's), so words printed near a photo's sides (a shrine's name sign, a box's lettering) are cut through: cut a
-  tall copy that holds each such word whole, or leaves it wholly out, before the build.
+  tall copy that holds each such word whole, or leaves it wholly out, before the build. A camera move cuts words the same way: a move on
+  a map stopped with the town's name cut by the frame's edge, and no check saw it. Look at the last frame of each move on
+  a map or a sign.
 - A Short's narration must stay under 180 seconds: the build refuses a longer one, so a script near the limit is cut
   before the voice is made, not after.
 - A who-is video always has background music. A session read the owner's words against an emotional voice mood
@@ -70,7 +72,9 @@ when it is relevant to your work. The constitution's opening says what this file
   to rewritten words: 416 words spoke 181.2 s and were refused. Count the words again after every round of fixes,
   before the build. It came back a third time in a singer Short planned at 2.43 words a second: 412 words spoke
   182.7 s in Savannah's voice at speed 1.0 and were refused after the whole voice was made. Divide by 2.2, never
-  more, and keep the narration under about 170 s, about 370 words.
+  more, and keep the narration under about 170 s, about 370 words. It came back a fourth time in a place Short of 373 words
+  cut into 31 short lines: 179.6 s, since every line adds a pause of about 0.9 s. Count the lines too: the words divided
+  by 2.43, plus 0.9 s for each line, gave the measured length.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
   Explanations added after the owner's remarks then took it to 176 s, which the build accepts and the end logo refuses:
@@ -210,7 +214,9 @@ when it is relevant to your work. The constitution's opening says what this file
   enlarged to 2,068 px: "Ok it work". A page of a document (a hearing's cover, a letter) taken from a PDF's small
   preview is drawn again from the PDF itself instead (`pdftoppm -f <page> -l <page> -r 300 -jpeg <file.pdf> <name>`): a
   time line refused a 960 px hearing cover as too small for its focus, after the voice, and the same page from the
-  government's PDF came out 2550 px wide and sharp.
+  government's PDF came out 2550 px wide and sharp. A photo scanned from a printed page or taken off a screen carries a
+  pattern of dots or a mesh, and the enlarger draws it sharper: smooth the small photo first (`ffmpeg -i <photo> -vf
+  "gblur=sigma=1.2" <smoothed>`), enlarge that one, and look at it at full size.
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of
   height, and about 1000 px (562 x 999) when the camera moves over it. A cut that takes marks or labels off a picture
   shrinks it: count the cut's pixels against 562 x 999 before the build, and cut a taller window when it falls short.
