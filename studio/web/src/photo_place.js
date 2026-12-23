@@ -167,6 +167,18 @@ export function putPlaceOnFace(schema, record, keys, face) {
   return tickKey === undefined ? placed : {...placed, [tickKey]: true};
 }
 
+// Give me a new item of a tour's faces on the next face of the photo, from left to right, that no item stands on; the item as it is when none is free.
+export function placeOnFreeFace(itemSchema, item, itemList, faceList) {
+  const keys = findPlaceKeys(itemSchema);
+  const isTaken = (face) => itemList.some((other) => {
+    const [middleX, middleY] = [face.x + face.w / 2, face.y + face.h / 2];
+    const box = readPlace(itemSchema, other, keys);
+    return middleX >= box.x && middleX <= box.x + box.width && middleY >= box.y && middleY <= box.y + box.height;
+  });
+  const free = keys === null ? undefined : [...faceList].sort((one, other) => one.x - other.x).find((face) => !isTaken(face));
+  return free === undefined ? item : putPlaceOnFace(itemSchema, item, keys, free);
+}
+
 function placeOnFace(schema, record, keys, face) {
   if (keys.width === undefined) {
     return centrePlace(schema, record, keys, face.x + face.w / 2, face.y + face.h / 2);

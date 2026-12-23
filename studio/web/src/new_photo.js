@@ -65,7 +65,7 @@ function orderAs(before, after) {
 export function movePlacesToNewPhoto({schema, exampleData, before: contentBefore, after, animationList = [], findFaces = () => []}) {
   const before = orderAs(contentBefore, after);
   // 1. Is this place still the example's, on a photo that was changed? Where the face stands belongs to its photo, whoever set it.
-  const isFacePlace = (path) => path.split(".").at(-1) === "face";
+  const isFacePlace = (path) => /(^|\.)(face|faces\.\d+)$/.test(path);
   const isLeftBehind = (placeSchema, record, path) => {
     const keys = photoPlaces.findPlaceKeys(placeSchema);
     if (keys === null || !isRecord(record)) {
@@ -84,23 +84,28 @@ export function movePlacesToNewPhoto({schema, exampleData, before: contentBefore
     return face ? photoPlaces.putPlaceOnFace(placeSchema, record, keys, face) : {...record, ...photoPlaces.buildStartPlace(placeSchema, keys)};
   };
 
-  // 2. A list of places: the example's ones go. A list that needs some (a tour's faces) gets one for each face found, from left to right.
+  // 2. A list of places: the example's ones go. A list that needs some (a tour's faces) gets one for each face found, from left to right as the old
+  // ones stood, with the names the person typed. Where no face is found, only the person can say where their people stand: those stay.
   const visitPlaceList = (listSchema, list, path) => {
-    const kept = list.filter((item, index) => !isLeftBehind(listSchema.items, item, joinPath(path, index)));
+    const faceList = facesOf(listSchema.items, joinPath(path, 0));
+    const isExampleWord = (key, value) => listExampleValues(exampleData, [...path.split("."), "0", key]).includes(value);
+    const isTyped = (item) => typeof item?.name === "string" && !isExampleWord("name", item.name);
+    const kept = list.filter((item, index) => !isLeftBehind(listSchema.items, item, joinPath(path, index)) || (faceList.length === 0 && isTyped(item)));
     const least = listSchema.minItems ?? 0;
     if (kept.length === list.length || kept.length >= least) {
       return kept;
     }
     const oldList = list.filter((item) => !kept.includes(item));
-    const faceList = facesOf(listSchema.items, joinPath(path, 0)).slice(0, oldList.length).sort((first, second) => first.x - second.x);
+    const movedList = oldList.slice(0, Math.max(Math.min(faceList.length, oldList.length), least - kept.length));
+    const fromLeft = [...movedList].sort((one, other) => one.x - other.x);
+    const goalList = faceList.slice(0, movedList.length).sort((one, other) => one.x - other.x);
     const nameKey = listSchema.items.properties?.name?.type === "string" ? "name" : undefined;
-    const made = oldList.slice(0, Math.max(faceList.length, least - kept.length))
-      .map((item, index) => ({...putOn(listSchema.items, item, faceList[index]), ...(nameKey ? {[nameKey]: `Name ${index + 1}`} : {})}));
-    return [...kept, ...made.map((item) => dropWords(listSchema.items, item, nameKey))];
+    const made = movedList.map((item, index) => ({...putOn(listSchema.items, item, goalList[fromLeft.indexOf(item)]), ...(nameKey && !isTyped(item) ? {[nameKey]: `Name ${index + 1}`} : {})}));
+    return [...kept, ...made.map((item) => dropWords(listSchema.items, item, nameKey, isExampleWord))];
   };
   // the words the example wrote for its own person (a role) go with them, where the tool can do without
-  const dropWords = (itemSchema, item, nameKey) => Object.fromEntries(Object.entries(item).filter(([key]) => (
-    key === "id" || key === nameKey || (itemSchema.required || []).includes(key) || itemSchema.properties?.[key]?.type !== "string" || itemSchema.properties[key].enum)));
+  const dropWords = (itemSchema, item, nameKey, isExampleWord) => Object.fromEntries(Object.entries(item).filter(([key, value]) => (
+    key === "id" || key === nameKey || (itemSchema.required || []).includes(key) || itemSchema.properties?.[key]?.type !== "string" || itemSchema.properties[key].enum || !isExampleWord(key, value))));
 
   // 3. Every part of the content, at any depth.
   const visit = (partSchema, value, path) => {

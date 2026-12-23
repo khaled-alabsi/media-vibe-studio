@@ -121,6 +121,7 @@
       }
     },
     "overview": {
+      "comes_last": true,
       "targets": "none",
       "does": "the card of the face before fades out and the camera pulls back to the whole group, with no card: the words that sum up the group, or the scene's last words. In a tall video a photo large enough fills the frame's height and the camera walks along the group",
       "event_fields": {

@@ -2,6 +2,7 @@
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText, findStartBetween, listChoicesFrom, makeFreeId,
 } from "./project_model.js";
+import {placeOnFreeFace} from "./photo_place.js";
 import {continueSeries, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
 
 // The key a schema's `anyOf` of `{required: [key]}` offers, one for each way to fill the object (a cell holds a word, a
@@ -226,8 +227,14 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
 // example's text for that place, so the picture never goes empty from a new item; a list that shows its items by a text (`shown_text`) never
 // gives two items one text; a list of plain values that may not repeat (`uniqueItems`) starts a new value with one it does not hold; a list
 // whose items may not share a place (`distinct`) starts a new item in a free one; a box that names another part starts with one that exists.
-// `record` is the part of the content that holds the list, `exampleList` the example's own list.
-export function buildListItem({listSchema, itemList, exampleList, idWord, record, dataSchema, data}) {
+// `record` is the part of the content that holds the list, `exampleList` the example's own list, `faceList` the faces found on the photo of a list of
+// faces: a new card stands on the next one without a card, and is called "New", never by a name of the example's people.
+export function buildListItem({faceList, ...options}) {
+  const made = buildPlainItem(options);
+  return faceList === undefined ? made : placeOnFreeFace(options.listSchema.items, {...made, name: "New"}, options.itemList, faceList);
+}
+
+function buildPlainItem({listSchema, itemList, exampleList, idWord, record, dataSchema, data}) {
   const itemSchema = listSchema.items || {};
   const freeChoiceList = listFreeItemChoices(listSchema, itemList, dataSchema, data);
   if (freeChoiceList !== undefined) {

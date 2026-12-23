@@ -8,6 +8,7 @@ import {NO_CHOICE_WORDS, NO_THING_WORDS, sayChoice} from "./menu_words.js";
 import {MadePictureContext, PictureField} from "./PictureField.jsx";
 import {PhotoPlaceField} from "./PhotoPlaceField.jsx";
 import {PlaceNameField} from "./PlaceNameField.jsx";
+import {canHaveFaces, readKnownFaces} from "./photo_faces.js";
 import * as photoPlaces from "./photo_place.js";
 import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
 import {isNamedByItsWords} from "./field_pick.js";
@@ -447,6 +448,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
     ? {...itemSchema, exclude_choices: itemList.filter((_, place) => place !== index && itemList[place] !== itemList[index]).map(String)} : itemSchema);
   const buildNewItem = () => (newItem ? newItem()
     : buildListItem({listSchema: schema, itemList, exampleList, idWord: idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), record,
+                     faceList: fieldKey === "faces" && canHaveFaces(contentContext.data?.src) ? readKnownFaces(contentContext.data.src, madeFolder) : undefined,
                      dataSchema: contentContext.schema, data: contentContext.data}));
   const whyFull = sayWhyFull(schema, itemList, contentContext.schema, contentContext.data);
   const canAdd = whyFull === "";
@@ -464,7 +466,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const shownKey = typeof schema.shown_text === "string" ? schema.shown_text : undefined;
   // an item's words: its own when the list shows its items by a text, else the words of the items it names ("Salary → Rent")
   // an item shown by its picture is called by the name the file had, never by the name it has in the project
-  const {pictureList} = useContext(MadePictureContext);
+  const {pictureList, folder: madeFolder} = useContext(MadePictureContext);
   const shownSchema = (itemSchema.properties || {})[shownKey];
   const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : dropStars(String(shown)));
   const wordsOfItem = (index) => (schema.item_name && isRecord(itemList[index]) ? sayNumberedItem(schema.item_name, itemList[index], index)

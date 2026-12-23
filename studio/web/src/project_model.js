@@ -1733,6 +1733,16 @@ function listTakenOver(entry, old, scene) {
   });
 }
 
+// Give me the words for the cards of a tour of faces that went over to the faces of a new photo, with the names no face was found for; "" for any other content.
+function sayMovedFaces(before, data) {
+  const [oldList, list] = [before?.faces, data?.faces];
+  if (!Array.isArray(oldList) || !Array.isArray(list) || list.length === 0) {
+    return "";
+  }
+  const lostList = oldList.filter((item) => !list.some((other) => other.id === item.id)).map((item) => item.name);
+  return `The cards went to the faces of the new photo${lostList.length > 0 ? `; no face was found for ${joinWords(lostList)}` : ""}`;
+}
+
 // Give me the words for the actions a change of the content took along ('Also gone: "Swap two cells" in animation 2'), then for the animations left
 // with none, or "" when it took none. Before them it says when a new photo took the example's places along. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
 // buttons take one action each and say so themselves.
@@ -1751,7 +1761,7 @@ export function sayLostActions(before, after, templateList = []) {
     }
     const entry = templateList.find((one) => one.name === scene.template);
     if (entry?.dataSchema && isPlaceLeftWithOldPhoto(entry.dataSchema, old.data, scene.data)) {
-      placeWords = "The places marked on the example's photo are gone";
+      placeWords = sayMovedFaces(old.data, scene.data) || (JSON.stringify(old.data) === JSON.stringify(entry.example?.data) ? "The places marked on the example's photo are gone" : "The places marked on the old photo are gone");
     }
     goneList.push(...listItemsGoneAlong(entry?.dataSchema, old.data, scene.data));
     joinedList.push(...sayRejoined(entry?.dataSchema, old.data, scene.data));

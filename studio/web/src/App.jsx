@@ -908,7 +908,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.value}));
        }},
        picture: pictureBox && {path: pictureBox.path, words: pictureBox.words, onChoose: () => setChoosingPath(pictureBox.path)},
-       onAdd: () => addNeighbour(fieldPicking.addBeside, "beside"),
+       onAdd: () => addNeighbour((...given) => fieldPicking.addBeside(...given, readKnownFaces(scene.data?.src, project.folder)), "beside"),
        under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
        onRemove: removedFieldData ? () => {

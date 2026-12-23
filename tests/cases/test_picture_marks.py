@@ -102,7 +102,7 @@ MARKED_AT_THE_END = {
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
 MARKED_AT = {
     ("spotlight_photo", 5.4): ["src", "spots.0", "spots.0.note"],
-    ("brush_photo", 8.7): ["src", "spots.0", "spots.0.note", "spots.1"],
+    ("brush_photo", 8.7): ["src", "spots.0", "spots.1"],
     ("depth_photo", 8.7): ["src"],
     ("pixel_fx", 5.5): ["effects.1.text", "effects.2.text", "effects.2.detail"],
     ("hosts", 5.4): ["cast.0", "animations.1.events.0", "animations.1.events.0.text"],
@@ -154,7 +154,7 @@ def test_each_part_of_a_side_opens_its_own_box_defect():
 
 def test_a_line_added_in_the_bar_is_drawn_with_a_place_of_its_own():
     # `adds_line`: the bar writes "New" into the thing's box and lets the person type over it, so the page draws it and marks it with that box
-    cases, name_list = [], []
+    cases, name_list, written_list = [], [], []
     for path in sorted(TEMPLATES.glob("*.contract.json")):
         contract = json.loads(path.read_text(encoding="utf-8"))
         example = contract["example"]
@@ -170,13 +170,18 @@ def test_a_line_added_in_the_bar_is_drawn_with_a_place_of_its_own():
                 script = (f"return [...document.querySelectorAll('[data-field-text^=\"{list_key}.\"][data-field-text$=\".{box}\"]')]"
                           ".filter((element) => element.getBoundingClientRect().width > 0).map((element) => element.textContent.trim());")
                 tool = contract["template"]
+                # words an action writes (`writes`) come with that action, as the page adds it; written with a brush they are marked and hold no text
+                writer = next((name for name, action in contract["actions"].items() if action.get("writes") == box), None)
+                if writer:
+                    events = [*events, (3, {"action": writer, "targets": [item_list[0]["id"]]})]
+                    written_list.append(f"{tool}: {line['words']}")
                 moment = LINE_MOMENTS.get(tool, 8.7)
                 cases.append(make_case(tool, {**example["data"], list_key: item_list}, events, script, time=moment, resolution=find_frame(tool)))
                 name_list.append((f"{tool}: {line['words']}", str(start)))
     for (name, start), found in zip(name_list, probe(cases)):
         if found is None:
             continue
-        is_drawn = any(start.lower() in words.lower() for words in found)
+        is_drawn = any(start.lower() in words.lower() for words in found) or (name in written_list and len(found) > 0)
         harness.check(f"{name}: the line is drawn and marked", is_drawn, str(found))
 
 

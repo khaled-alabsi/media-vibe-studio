@@ -3,6 +3,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {addBeside} from "../web/src/field_pick.js";
+import {buildListItem} from "../web/src/new_item.js";
 import {movePlacesToNewPhoto} from "../web/src/new_photo.js";
 import {buildSceneFromTemplate, changeSceneContent, sayLostActions} from "../web/src/project_model.js";
 
@@ -94,6 +96,38 @@ test("a tour of faces has one stop for each face found, from left to right, and 
   assert.deepEqual(tour.moved.faces.map((face) => face.id), tour.before.faces.slice(0, 2).map((face) => face.id), "the actions still name them");
   const exampleNames = tour.before.faces.map((face) => face.name);
   assert.ok(tour.moved.faces.every((face) => face.name !== "" && !exampleNames.includes(face.name)));
+});
+
+test("the names a person typed go to the faces of the next photo, from left to right defect", () => {
+  // Defect: a second photo of one's own kept the face places of the first, so a card named a lamp. Fix: the cards go to the new photo's faces with their names.
+  const own = [{id: "b", name: "Ben", role: "drums", x: 0.7, y: 0.1, w: 0.1, h: 0.2}, {id: "a", name: "Ada", x: 0.1, y: 0.1, w: 0.1, h: 0.2}, {id: "c", name: "Cem", x: 0.8, y: 0.5, w: 0.1, h: 0.2}];
+  const change = (faceList) => movePlacesToNewPhoto({schema: readEntry("face_tour").dataSchema, exampleData: readEntry("face_tour").example.data,
+                                                     before: {src: "resource:one.jpg", faces: own}, after: {src: "resource:two.jpg", faces: own}, findFaces: () => faceList}).faces;
+  const sorted = [FACE, OTHER_FACE].sort((one, other) => one.x - other.x);
+  assert.deepEqual(change([FACE, OTHER_FACE]).map(({name, role, x}) => [name, role, x]), [["Ben", "drums", sorted[1].x], ["Ada", undefined, sorted[0].x]], "a third name has no face");
+  assert.deepEqual(change([]), own, "with no face found the cards stay for the person to pull");
+});
+
+test("a new card stands on the next face without one, and is called New defect", () => {
+  // Defect: "+ Add" wrote a name of the example and framed no face. Fix: the card takes the next face found that has none.
+  const {dataSchema, example} = readEntry("face_tour");
+  const listSchema = dataSchema.properties.faces;
+  const own = [{id: "a", name: "Ada", x: FACE.x, y: FACE.y, w: FACE.w, h: FACE.h}];
+  const data = {src: "resource:own.jpg", faces: own};
+  const made = buildListItem({listSchema, itemList: own, exampleList: example.data.faces, idWord: "face", record: data, dataSchema, data, faceList: [FACE, OTHER_FACE]});
+  assert.deepEqual([made.name, made.x, made.w], ["New", OTHER_FACE.x, OTHER_FACE.w]);
+  const beside = addBeside(data, "faces.0", "name", dataSchema, [FACE, OTHER_FACE]);
+  assert.deepEqual([beside.data.faces[1].x, beside.data.faces[1].name], [OTHER_FACE.x, "New"]);
+});
+
+test("the note of a new photo speaks of the old photo, and says which cards moved defect", () => {
+  // Defect: the note spoke of "the example's photo" after a photo of one's own was changed. Fix: it names the old photo, or the cards that went to the new faces.
+  const project = (scene) => ({scenes: [scene]});
+  const change = (name, before, after) => sayLostActions(project({id: "s", template: name, data: before, animations: []}), project({id: "s", template: name, data: after, animations: []}), [readEntry(name)]);
+  const spots = [{id: "a", x: 0.1, y: 0.1, w: 0.1, h: 0.1}];
+  assert.match(change("spotlight_photo", {src: "resource:one.jpg", spots}, {src: "resource:two.jpg", spots: []}), /places marked on the old photo are gone/);
+  const [ada, ben] = [{id: "a", name: "Ada", x: 0.1, y: 0.1, w: 0.1, h: 0.1}, {id: "b", name: "Ben", x: 0.3, y: 0.1, w: 0.1, h: 0.1}];
+  assert.match(change("face_tour", {src: "resource:one.jpg", faces: [ada, ben]}, {src: "resource:two.jpg", faces: [{...ada, x: 0.5}]}), /The cards went to the faces of the new photo; no face was found for Ben/);
 });
 
 test("an item with a photo of its own loses the example's point when its photo changes, and the items beside it keep theirs", () => {

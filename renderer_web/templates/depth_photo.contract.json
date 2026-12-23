@@ -32,7 +32,7 @@
         }
       },
       "face": {
-        "title": "The face",
+        "title": "The face, kept in view",
         "type": "object",
         "additionalProperties": false,
         "required": ["x", "y", "w", "h"],
@@ -50,6 +50,7 @@
   "actions": {
     "pop": {
       "hint": "The background goes back and the person comes forward",
+      "plays_once": true,
       "targets": "none",
       "does": "the background blurs, darkens and grows a little smaller as if further away, while the person comes forward with a soft shadow; after it the two layers drift slowly apart to the scene's end. Put it on the words that name the person or what made them known",
       "event_fields": {
@@ -58,6 +59,7 @@
     },
     "settle": {
       "hint": "Both go back to the flat photo",
+      "plays_once": true,
       "targets": "none",
       "does": "the background comes back sharp and the person goes back into it: the words that leave the person for something else",
       "event_fields": {

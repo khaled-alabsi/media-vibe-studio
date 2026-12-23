@@ -3,6 +3,7 @@
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {splitLink} from "./joined_links.js";
+import {placeOnFreeFace} from "./photo_place.js";
 import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
@@ -264,7 +265,8 @@ function passOnMarks(item, beside, itemProps) {
 
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
 // path names no item of a list. A box of a flowchart ("nodes" joined by "edges") is also joined to the picked box; added at an arrow, a box stands in it.
-export function addBeside(data, path, textKey, schema) {
+// `faceList` holds the faces found on the photo, for a list of faces: the new card stands on the next one without a card.
+export function addBeside(data, path, textKey, schema, faceList = []) {
   const partList = splitPath(path);
   const place = partList[partList.length - 1];
   const listPartList = partList.slice(0, -1);
@@ -296,7 +298,8 @@ export function addBeside(data, path, textKey, schema) {
   const continued = isRecord(built) && itemSchema ? continueSeries(built, {properties: listNextFields(itemSchema)}, list) : built;      // a period goes on from the ones before it
   const finished = schema ? finishNewItem({made: continued, listSchema: {...readFieldSchema(schema, listPartList.join(".")), items: itemSchema}, itemList: list, besideIndex: place,
                                            dataSchema: schema, data}) : continued;
-  const named = makeNewNameUnique(finished, key, list);
+  const free = listPartList.at(-1) === "faces" && itemSchema ? placeOnFreeFace(itemSchema, finished, list, faceList) : finished;
+  const named = makeNewNameUnique(free, key, list);
   const {item, beside} = isRecord(named) && isRecord(list[place]) ? passOnMarks(named, list[place], itemProps) : {item: named, beside: list[place]};
   let added = changeAt(data, listPartList, (held) => [...held.slice(0, place), beside, item, ...held.slice(place + 1)]);
   if (listPartList.join(".") === "nodes" && Array.isArray(data.edges) && list[place].id !== undefined && item.id !== undefined) {
