@@ -13,11 +13,12 @@
   #photoCanvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #finder { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-  #slate { position: absolute; will-change: transform; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45)); }
+  #slate { position: absolute; display: flex; flex-direction: column; will-change: transform; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45)); }
   #slate .stick { height: 48px; box-sizing: border-box; border: 5px solid #111; border-radius: 8px;
                   background: repeating-linear-gradient(118deg, #111 0 46px, #fbfaf6 46px 92px); }
   #arm { transform-origin: 30px 50%; will-change: transform; }
-  #board { box-sizing: border-box; background: #fbfaf6; border: 6px solid #111; border-top-width: 0; border-radius: 0 0 12px 12px; }
+  #board { order: 1;                       /* under its two sticks, though written before them: a row's own line is the first thing marked as the row */
+           box-sizing: border-box; background: #fbfaf6; border: 6px solid #111; border-top-width: 0; border-radius: 0 0 12px 12px; }
   #board .row { display: flex; align-items: baseline; gap: 22px; padding: 0 30px; white-space: nowrap; overflow: hidden; }
   #board .row + .row { border-top: 4px solid #111; }
   #board .label { font: 700 44px/1 "Inter", system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #5b5f66; }
@@ -26,13 +27,16 @@
   #board .row.small .ink { font-size: 64px; line-height: 90px; }
   #board .row.big { height: 134px; }
   #board .row.big .ink { font-size: 116px; line-height: 134px; }
+  /* a large row whose words do not fit beside its label: the label over them, the words across the whole board */
+  #board .row.big.stacked { height: 164px; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; }
+  #board .row.big.stacked .ink { line-height: 1.1; }
 </style>
 </head>
 <body>
 <div id="stage"><div id="room">
   <canvas id="photoCanvas"></canvas>
   <svg id="finder" xmlns="http://www.w3.org/2000/svg"></svg>
-  <div id="slate"><div class="stick" id="arm"></div><div class="stick"></div><div id="board"></div></div>
+  <div id="slate"><div id="board"></div><div class="stick" id="arm"></div><div class="stick"></div></div>
   <div id="flash"></div>
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
@@ -51,7 +55,9 @@
   const BORDER_BELOW_SAFE_PX = 30;         // the board's lower border may stand this far under the safe frame; its words stay inside
   const CHIN_GAP_PX = 24;                  // between the chin and the board's arm; chosen on the tall preview
   const MIN_BOARD_ROOM_PX = 330;           // two sticks and one big and one small row need this much height under the chin
-  const ARM_OPEN_DEGREES = -9;             // the arm's angle while the board waits: wider, and its far end crossed the chin on the tall preview
+  const ROW_SIDE_PX = 30;                  // a row's words keep this far from the board's sides, as its padding says
+  const LEAST_INK_PX = 32;                 // the marker's words shrink to this before a long label gives way
+  const ARM_OPEN_DEGREES = -9;            // the arm's angle while the board waits: wider, and its far end crossed the chin on the tall preview
   const TILT_DEGREES = -2.5;               // the board is held a little crooked, as a hand holds it; chosen on the tall preview
   const SWAY_DEGREES = 0.5;                // and sways this much while it is held
   const RISE_SECONDS = 0.55;               // the board comes up in this long
@@ -113,7 +119,7 @@
       const element = Object.assign(document.createElement("div"), {className: `row ${row.big ? "big" : "small"}`});
       const label = Object.assign(document.createElement("span"), {className: "label", textContent: row.label || ""});
       const ink = Object.assign(document.createElement("span"), {className: "ink", textContent: row.text});
-      element.append(label, ink);
+      element.append(...(row.label ? [label] : []), ink);
       board.append(element);
       const at = `rows.${number}`;
       [[element, "text"], [label, "label"], [ink, "text"]].forEach(([part, key]) => kit.markField(part, at, `${at}.${key}`));
@@ -123,27 +129,48 @@
     // the build's checks see the board's words as one block: the board is tilted, and the upright boxes of two tilted
     // rows overlap by some pixels where the words on the board do not
     kit.registerText("board", board);
-    // a row's words never run past the board: a long name is written smaller
-    for (const row of rowList) {
-      let size = parseFloat(getComputedStyle(row.ink).fontSize);
-      while (row.element.scrollWidth > row.element.clientWidth && size > 40) {
-        size -= 4;
-        row.ink.style.fontSize = `${size}px`;
+    // a click on the stripes picks the board's first row, never the photo behind them
+    slate.querySelectorAll(".stick").forEach((stick) => kit.markField(stick, "rows.0", "rows.0.text"));
+    // a row's words never run past the board: a long name is written smaller, and beside a long label the label too
+    const isTooWide = (row) => row.element.scrollWidth > row.element.clientWidth || row.ink.offsetWidth > row.element.clientWidth - 2 * ROW_SIDE_PX;
+    const shrink = (row, part, least) => {
+      let size = parseFloat(getComputedStyle(part).fontSize);
+      while (isTooWide(row) && size > least) {
+        size -= 2;
+        part.style.fontSize = `${size}px`;
       }
+    };
+    const fitRow = (row) => {
+      row.ink.style.fontSize = "";
+      row.label.style.fontSize = "";
+      shrink(row, row.ink, LEAST_INK_PX);
+      shrink(row, row.label, LEAST_INK_PX);
+      shrink(row, row.ink, LEAST_INK_PX / 2);
+    };
+    // the photo is drawn so its chin stands over a board of this height, if it can be
+    const findPhotoFit = (boardHeight) => {
+      const chinPlace = {photoWidth: photoW, photoHeight: photoH, face, lowestChinY: slateBottom - Math.max(MIN_BOARD_ROOM_PX, boardHeight) - CHIN_GAP_PX,
+                         areaWidth: FRAME_W, areaHeight: FRAME_H};
+      const scale = PhotoCameraKit.findScaleForChin({...chinPlace, scale: coverScale, mostScale: kit.MAX_FILL_SCALE / ((1 + PUSH_IN_SHARE) * (1 + BREATH_SHARE))});
+      const place = PhotoCameraKit.placeWithChinAbove({...chinPlace, scale});
+
+      return {chinPlace, scale, chinY: place.top + (face.y + face.h) * place.height};
+    };
+    // a large row too long to stand beside its label takes the whole width under it, as long as the higher board leaves the chin free
+    const stackedList = rowList.filter((row) => row.element.matches(".big") && row.label.isConnected && isTooWide(row));
+    stackedList.forEach((row) => row.element.classList.add("stacked"));
+    if (stackedList.length > 0 && findPhotoFit(slate.offsetHeight).chinY + CHIN_GAP_PX > slateBottom - slate.offsetHeight + 0.5) {
+      stackedList.forEach((row) => row.element.classList.remove("stacked"));
     }
+    rowList.forEach(fitRow);
     const slateHeight = slate.offsetHeight;
     // the board hangs with its lower edge on the lowest row it may reach, so a short board stands low, clear of the chin
     slate.style.top = `${slateBottom - slateHeight}px`;
     slate.style.transformOrigin = "50% 100%";
     // the chin stands above the board through the whole scene: a photo whose face stands low is drawn closer, its lower part out of the frame
-    const lowestChinY = slateBottom - Math.max(MIN_BOARD_ROOM_PX, slateHeight) - CHIN_GAP_PX;
-    const mostScale = kit.MAX_FILL_SCALE / ((1 + PUSH_IN_SHARE) * (1 + BREATH_SHARE));
-    const baseScale = PhotoCameraKit.findScaleForChin({photoWidth: photoW, photoHeight: photoH, scale: coverScale, mostScale, face, lowestChinY,
-                                                       areaWidth: FRAME_W, areaHeight: FRAME_H});
-    const placeAt = (scale) => PhotoCameraKit.placeWithChinAbove({photoWidth: photoW, photoHeight: photoH, scale, face, lowestChinY,
-                                                                  areaWidth: FRAME_W, areaHeight: FRAME_H});
-    const restPlace = placeAt(baseScale);
-    const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
+    const {chinPlace, scale: baseScale, chinY} = findPhotoFit(slateHeight);
+    let shownFace = face;                    // another one while the photo is pulled in the studio
+    const placeAt = (scale) => PhotoCameraKit.placeWithChinAbove({...chinPlace, scale, face: shownFace});
     if (chinY + CHIN_GAP_PX > slateBottom - MIN_BOARD_ROOM_PX + 0.5) {      // half a pixel for the rounding of a chin lifted right to the line
       throw new Error("This photo leaves no room under the face for the clapperboard. Choose a photo with the head higher up.");
     }
@@ -225,6 +252,11 @@
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
+    PhotoCameraKit.pullPhotoSideways({kit, face, areaWidth: FRAME_W, readPlace: () => window.setTakeState.photoRect, draw: (pulledFace) => {
+      shownFace = pulledFace;
+      drawMoment(window.setTakeState.time);
+      shownFace = face;
+    }});
     console.log(`set_take: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, board rows ${Math.round(slateBottom - slateHeight)} to ${slateBottom}`);
 
     // 6. The layout report looks at the picture once each event's change is done.

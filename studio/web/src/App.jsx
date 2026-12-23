@@ -27,6 +27,7 @@ import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber} from "./picture_typing.js";
+import {removeStep, sayPointer, sayStep} from "./picked_step.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
 import {findWrittenPath} from "./written_words.js";
 import {sayTick} from "./undo_words.js";
@@ -760,14 +761,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   // the pulled thing stays the picked one, at its new place: a press on Delete takes it and not the one that moved aside
   const keepPulledPicked = (pick, field) => {
-    // a text of another part of the content (a racer's value in the shown period) keeps its own place
-    const textField = pick.textField?.startsWith(`${pick.field}.`) ? field + pick.textField.slice(pick.field.length) : pick.textField;
     pulledPickRef.current = {field: pick.field, textField: pick.textField || "", sceneId: scene.id};
-    setPickedField({field, textField: textField || "", sceneId: scene.id});
+    setPickedField({field, textField: fieldPicking.followTextField(pick.textField, pick.field, field), sceneId: scene.id});
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
-  const fieldName = fieldItem ? fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions) : "This item";
+  const fieldName = !fieldItem ? "This item" : sayStep(sceneEntry.dataSchema, scene, fieldItem.field, sceneEntry.actions)
+    || sayPointer(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField, fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField))
+    || fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions);
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
     const isTypedCurrent = typedNumber?.field === fieldItem.textField
@@ -807,6 +808,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const isLinePicked = Boolean(fieldItem && sceneEntry) && fieldPicking.isSmallLine(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField);
   const removedFieldData = isLinePicked ? fieldPicking.removeSmallLine(scene.data, fieldItem.textField)
     : fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
+  const sceneWithoutStep = fieldItem && sceneEntry ? removeStep(scene, fieldItem.field, sceneEntry.actions) : null;      // a thing an action brought in goes with that action
   // a new thing beside or under the picked one: picked in its place, so typing on the picture names it
   const addNeighbour = (build, place) => {
     const textPath = String(fieldItem.textField || "label");
@@ -854,7 +856,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            // an action that writes words (a quotation) came with "New": the cursor goes into its box, to type over it
            const eventPlace = toggled.animations[shownPlace].events.length - 1;
            const isNewAction = toggled.animations[shownPlace].events.length > (scene.animations[shownPlace].events || []).length;
-           const wordsKey = isNewAction && Object.entries(sceneEntry.actions[action].event_fields || {}).find(([, box]) => box.required === true && box.type === "string" && !box.enum && !box.choose_from)?.[0];
+           const valueSlot = (sceneEntry.actions[action].target_slots || []).findIndex((slot) => slot.value === true);      // a new node or cell: its value
+           const wordsKey = isNewAction && (Object.entries(sceneEntry.actions[action].event_fields || {}).find(([, box]) => box.required === true && box.type === "string" && !box.enum && !box.choose_from)?.[0]
+             ?? (sceneEntry.actions[action].on_picked && valueSlot >= 0 ? `targets.${valueSlot}` : undefined));
            if (wordsKey) {
              const eventField = `animations.${shownPlace}.events.${eventPlace}`;
              setPickedField({field: eventField, textField: `${eventField}.${wordsKey}`, sceneId: scene.id});
@@ -890,7 +894,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        choiceList: itemChoiceList.map((choice) => ({...choice, onChoose: (value, label) => {
          if (value !== choice.value) {
            markUndo(`${choice.title}: ${label}`);
-           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, choice.path, value === "" ? undefined : value)));
+           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writePickedChoice(scene.data, choice, value)));
          }
        }})),
        // an arrow changes places with another one out of the same box, which may not be its neighbour in the list
@@ -911,10 +915,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        onAdd: () => addNeighbour((...given) => fieldPicking.addBeside(...given, readKnownFaces(scene.data?.src, project.folder)), "beside"),
        under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
-       onRemove: removedFieldData ? () => {
-         markUndo(`Removed ${fieldName}`);
+       onRemove: removedFieldData || sceneWithoutStep ? () => {
+         markUndo(`Removed ${fieldName.replace(/^Arrow from /, "the arrow from ")}`);
          setPickedField(null);
-         changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData, {isRemoval: true}));
+         changeScene(sceneWithoutStep ?? model.changeSceneContent(sceneEntry, scene, removedFieldData, {isRemoval: true}));
        } : null,
        onType: () => {                  // a letter typed on the picture: the item's box takes it, in place of its words
          const panel = document.querySelector(".panel-details");
@@ -1007,7 +1011,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
                     onFieldMoved={(field) => {
                       setMovedThing({before: scene, field: fieldItem.field, newField: field});
-                      setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old));
+                      setPickedField((old) => (old ? {...old, field, textField: fieldPicking.followTextField(old.textField, old.field, field)} : old));
                     }}
                     onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place;
                       const unseen = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field);

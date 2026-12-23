@@ -62,7 +62,7 @@
   "ids": {"key": "a key's text, as given in entries or a put", "bucket": "bucket numbers 0 to buckets - 1"},
   "actions": {
     "show": {"menu_title": "Show the table", "targets": "none", "does": "the hash function and the buckets appear, then the starting entries"},
-    "put": {"menu_title": "Put a key in", "targets": "[key, bucket]", "target_hint": "The key, then its bucket number: from 0 to one less than the number of buckets",
+    "put": {"menu_title": "Put a key in", "picked_as": "{0}","targets": "[key, bucket]", "target_hint": "The key, then its bucket number: from 0 to one less than the number of buckets",
             "target_slots": [{"title": "Key", "value": true}, {"title": "Bucket", "positions": {"count_of": ["buckets", "resize.buckets"], "from": 0}}], "does": "the key goes through the hash function, an arrow points at the bucket it picks, and the key joins the end of that bucket's chain"},
     "get": {"menu_title": "Look up a key", "hint": "The arrow points at the key's bucket and the chain is read entry by entry, until the key turns green or a red cross shows it is missing", "targets": "[key] for a key in the table; [key, bucket] for a key not in it",
             "target_hint": "The key; for a key not in the table, then its bucket number (0 to buckets - 1)",

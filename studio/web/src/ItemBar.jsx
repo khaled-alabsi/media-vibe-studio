@@ -126,7 +126,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
   const barHeight = (ownHeight + ROOM_AROUND_PX) * pixelSize;
   const isNarrow = level > 0;
   const isNameChosen = fieldPick.choiceList.some((choice) => choice.path === fieldPick.field && !choice.isNamed);      // a host's list says its name already
-  const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : ["Move earlier", "Move later"];
+  const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : fieldPick.isUpwards ? ["Move down", "Move up"] : ["Move earlier", "Move later"];
+  const [backIcon, onIcon] = fieldPick.isAcross ? ["left", "right"] : fieldPick.isUpwards ? ["down", "up"] : ["up", "down"];
   const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList});
   const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);
   const canMove = place && !fieldPick.isPair && !fieldPick.orderUnseen;      // where the order is not seen, a move would change nothing on the picture
@@ -166,8 +167,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
       {fieldPick.choiceList.map((choice) => <ChoiceMenu key={choice.path} choice={choice} isAlone={isUnder && choice.path === fieldPick.field} />)}
       {fieldPick.picture && <Button size="compact-md" variant="default" aria-label={fieldPick.picture.words} title={`${fieldPick.picture.words}, also by a double-click on it`}
                                     onClick={fieldPick.picture.onChoose}>{level < 2 ? fieldPick.picture.words : sayLastWords(fieldPick.picture.words)}</Button>}
-      {canMove && <MoveButton icon={fieldPick.isAcross ? "left" : "up"} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
-      {canMove && <MoveButton icon={fieldPick.isAcross ? "right" : "down"} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
+      {canMove && <MoveButton icon={backIcon} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
+      {canMove && <MoveButton icon={onIcon} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
       {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? `No more can be added: ${fieldPick.whyFull}` : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? `Add (${fieldPick.whyFull})` : "Add"}</Button>}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} title={fieldPick.mark.title} aria-label={fieldPick.mark.words}

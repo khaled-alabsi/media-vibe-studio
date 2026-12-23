@@ -72,6 +72,9 @@ PIECE_PULL = ('const p = box("[data-field=\\"pieces.0\\"]"); const s = box("circ
               "return [middle(p), {x: middle(s).x + 15, y: middle(s).y - 60}];")
 SPOT_PULL = ('const b = box("[data-field=\\"spots.1\\"]"); const photo = window.STATE.photoRect;'
              "return [middle(b), {x: middle(b).x + 0.1 * photo.width, y: middle(b).y}];")
+# where no face was found the page leaves "It is a face" to the person, so the light's photo has a found one
+FOUND_FACE_CASE = "the light taken off a face the program found"
+FACE_PLACE = {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21}
 ISOMETRIC_ONTO_THE_OTHER = ('const a = middle(box("[data-field=\\"tiles.0\\"].tile-label")); const b = middle(box("[data-field=\\"tiles.1\\"].tile-label"));'
                             "return [{x: a.x, y: a.y - 170}, {x: b.x, y: b.y - 170}];")
 MEMORY_DATA = {"frames": [{"id": "main", "name": "main", "slots": [{"id": "count", "name": "count", "value": 3}]}],
@@ -148,13 +151,13 @@ PULLS = [
      'const d = box("circle[data-field=\\"commits.2\\"]"); const o = box("circle[data-field=\\"commits.0\\"]");'
      "return [middle(d), {x: middle(d).x, y: middle(o).y + 10}];", {"commits.2.branch": "main"}),
     ("spotlight_photo", "the light", None, None, SPOT_PULL.replace("STATE", "spotlightState"), {"spots.1.x": 0.26, "spots.1.y": 0.545}),
-    ("spotlight_photo", "the light taken off a face", None, [(1, {"action": "light_up", "targets": []}), (2, {"action": "focus", "targets": ["face"]})],
+    ("spotlight_photo", FOUND_FACE_CASE, None, [(1, {"action": "light_up", "targets": []}), (2, {"action": "focus", "targets": ["face"]})],
      'const b = window.spotlightState.spotBoxList.face; const photo = window.spotlightState.photoRect; const from = {x: b.left + b.width / 2, y: b.top + b.height / 2};'
-     "return [from, {x: photo.left + 0.2 * photo.width, y: from.y}];", {"spots.0.x": 0.143, "spots.0.y": 0.16, "spots.0.person": False}),
+     "return [from, {x: photo.left + 0.2 * photo.width, y: from.y}];", {"spots.0.x": 0.142, "spots.0.y": 0.129, "spots.0.person": False}),   # the middle of the light, which is larger than the face
     ("brush_photo", "a mark", None, None, SPOT_PULL.replace("STATE", "brushState"), {"spots.1.x": 0.495, "spots.1.y": 0.545}),
     ("isometric", "a device let go on another one, which the studio joins to it", None, None, ISOMETRIC_ONTO_THE_OTHER, None),
     ("memory", "a variable let go on an object", MEMORY_DATA, [(1, {"action": "show"})], SLOT_ONTO_OBJECT,
-     {"frames.0.slots.0.points_to": "u1", "note": "Arrow from count to Ana"}),
+     {"frames.0.slots.0.points_to": "u1", "note": "Arrow from count to Ana, in place of its value 3"}),
     ("memory", "a variable whose arrow was moved before", MEMORY_DATA, [(1, {"action": "show"}), (2, {"action": "point", "targets": ["count", "u2"]})],
      SLOT_ONTO_OBJECT, {"animations.1.events.0.targets.1": "u1", "note": "Arrow from count to Ana"}),
 ]
@@ -166,12 +169,15 @@ def test_the_thing_a_tool_is_about_is_pulled_where_it_stands_defect():
     # Defect: a needle, a clock's hand, a border of two slices, a bar's end and an arrow of the plane took no pull; only their number in the
     # form changed them. Fix: the page reads the number at the point where the thing is let go, and draws the pull while it goes on.
     cases = []
-    for tool, _, data, event_list, pull, _ in PULLS:
+    for tool, thing, data, event_list, pull, _ in PULLS:
         example = json.loads((TEMPLATES / f"{tool}.contract.json").read_text(encoding="utf-8"))["example"]
         example_event_list = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
                               for event in example["events"] if event["animation"] <= 3 and event["action"] != "highlight"]
         cases.append(make_case(tool, data or example["data"], event_list or example_event_list, PULL_SCRIPT.replace("PULL", pull),
                                time=8.7, resolution=WIDE))
+        if thing == FOUND_FACE_CASE:
+            page_data = cases[-1]["timeline"]["data"]
+            page_data["photo_faces"] = [{"src": page_data["src"], "faces": [FACE_PLACE]}]
     for (tool, thing, _, _, _, wanted), found in zip(PULLS, probe(cases)):
         if found is None:
             continue

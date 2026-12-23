@@ -414,11 +414,12 @@ def test_racing_bars_take_a_colour_per_bar_a_thickness_a_gap_values_a_period_nam
         page_probe.make_case("racing_bars", RACING, RACING_EVENTS, RACING_FACTS),
         page_probe.make_case("racing_bars", {**RACING, "items": item_list, "look": look}, RACING_EVENTS, RACING_FACTS),
         page_probe.make_case("racing_bars", {**RACING, "look": decimals_look}, RACING_EVENTS, RACING_FACTS)])
-    harness.check("bars with no new key are 76 px apart, write their values and the period, and glow when lit",
-                  plain["pitch"] == 76 and plain["values"] != [] and plain["period"] is not None and plain["lit"] and "24px" in plain["lit"],
+    # two bars alone in a wide frame are drawn 1.8 times as large, their words with them
+    harness.check("bars with no new key are 137 px apart (76 px at 1.8), write their values and the period, and glow when lit",
+                  plain["pitch"] == 137 and plain["values"] != [] and plain["period"] is not None and plain["lit"] and "24px" in plain["lit"],
                   str(plain))
     harness.check("a bar takes the colour chosen", set_up["colours"][0] == MAGENTA_RGB and plain["colours"][0] != MAGENTA_RGB, str(set_up["colours"]))
-    harness.check("thick bars are 68 px high and 40 px apart (108 px a row)", set_up["heights"] == ["68px", "68px"] and set_up["pitch"] == 108,
+    harness.check("thick bars are 122 px high and 72 px apart (68 and 40 px at 1.8)", set_up["heights"] == ["122px", "122px"] and set_up["pitch"] == 194,
                   f"{set_up['heights']}, pitch {set_up['pitch']}")
     harness.check("the values and the period are left out when they are turned off", set_up["values"] == [] and set_up["period"] is None,
                   f"{set_up['values']}, {set_up['period']}")

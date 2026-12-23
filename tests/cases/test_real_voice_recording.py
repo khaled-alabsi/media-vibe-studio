@@ -267,3 +267,12 @@ def test_a_recording_fades_in_and_out_and_its_subtitles_are_quoted_defect():
                   str(cue_text_list))
     harness.check("the recording's subtitles open and close with quotation marks",
                   cue_text_list[1].startswith("“") and cue_text_list[-1].endswith("”"), str(cue_text_list))
+
+
+def test_a_recording_whose_subtitle_has_quotation_marks_gets_no_second_pair_defect():
+    # Defect: a recording's German subtitle written with its own marks was shown with two pairs, “„Es tat mir leid.“”.
+    # Fix: words that already open or close with a quotation mark of any language keep the marks they have.
+    for written in ("„Es tat mir sehr leid.“", "“I was sorry.”", '"I was sorry."', "«J'étais désolé.»"):
+        animations = [{"start": 0.0, "end": 2.0, "isRecording": True, "text": "I was sorry.", "subtitle": written}]
+        cue_text_list = [cue["text"] for cue in srt_utils.build_cues(animations=animations, offset=0.0)]
+        harness.check(f"the subtitle {written} is shown as written", cue_text_list == [written], str(cue_text_list))

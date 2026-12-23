@@ -7,6 +7,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {removeFieldItem} from "../web/src/field_pick.js";
 import {buildSceneFromTemplate, changeSceneContent} from "../web/src/project_model.js";
+import {followRules} from "../web/src/tool_rules.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
 
@@ -17,7 +18,7 @@ function readEntry(name) {
 
 // The events of each animation after the thing at `field` is taken away, in short: "light 1", "insert 1 9".
 function listEventsWithout(entry, scene, field) {
-  const changed = changeSceneContent(entry, scene, removeFieldItem(scene.data, field, entry.dataSchema), {isRemoval: true});
+  const changed = followRules(entry, scene, changeSceneContent(entry, scene, removeFieldItem(scene.data, field, entry.dataSchema), {isRemoval: true}));      // as the page does
   return changed.animations.map((animation) => animation.events.map(({action, targets = []}) => [action, ...targets].join(" ")));
 }
 
@@ -34,8 +35,8 @@ test("a stop taken away takes its light along, and the later stops are lit by th
 test("an action on two cells goes with one of them, and an action on several keeps the others", () => {
   const array = readEntry("data_structure");
   const swapping = {id: "scene-1", template: "data_structure", data: {kind: "array", values: [4, 7, 2, 9]},
-                    animations: [[{action: "swap", targets: [1, 3]}], [{action: "swap", targets: [0, 3]}]].map((events) => ({words: "said", events}))};
-  assert.deepEqual(listEventsWithout(array, swapping, "values.1"), [[], ["swap 0 2"]]);
+                    animations: [[{action: "swap", targets: [1, 3]}], [{action: "swap", targets: [0, 2]}], [{action: "swap", targets: [1, 3]}]].map((events) => ({words: "said", events}))};
+  assert.deepEqual(listEventsWithout(array, swapping, "values.1"), [[], ["swap 0 1"], []], "the 7 stood at place 3 by then, so the third swap was about it too");
   const atom = readEntry("atom");
   const shining = {id: "scene-1", template: "atom", data: {...atom.example.data, shells: [2, 8, 1]}, animations: [{words: "said", events: [{action: "highlight", targets: [1, 3]}]}]};
   assert.deepEqual(listEventsWithout(atom, shining, "shells.2"), [["highlight 1"]]);

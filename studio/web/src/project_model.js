@@ -10,6 +10,7 @@ import {followScores} from "./score_follow.js";
 import {fitNumbers} from "./fit_numbers.js";
 import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
+import {playList} from "./played_list.js";
 import {followRemovedPlaces} from "./removed_places.js";
 import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
 import {dropWritingActions} from "./written_words.js";
@@ -588,11 +589,12 @@ export function isOnlyActionTaken(entry, data, animationList) {
 
 // Give me the action "+ Action" adds, {action, target?}, or null when the scene plays all there is. A tool whose actions are steps done once
 // (`plays_once`: a dive's fall) gives its next step that is not there yet, a step on a thing once for each thing; a step that is played
-// "alone" (the dive's rise) is never added beside others. Any other tool gives its first action.
+// "alone" (the dive's rise) is never added beside others. Any other tool gives its first action, but one that names nothing (Show the list) only once.
 export function findNextAction(entry, data, animationList) {
   const nameList = listOfferedActions(entry, data);
   if (!nameList.some((name) => entry.actions[name].plays_once)) {
-    return nameList.length === 0 || isOnlyActionTaken(entry, data, animationList) ? null : {action: nameList[0]};
+    const isPlayed = (name) => describeTargetNeed(entry.actions[name].targets) === "none" && animationList.some((animation) => (animation.events || []).some((event) => event.action === name));
+    return nameList.length === 0 || isOnlyActionTaken(entry, data, animationList) ? null : {action: nameList.find((name) => !isPlayed(name)) ?? nameList[0]};
   }
   const isAlone = (name) => entry.actions[name]?.plays_once === "alone";
   const eventList = animationList.flatMap((animation) => animation.events || []);
@@ -1550,7 +1552,37 @@ function makeLinkRules(entry) {
   };
 }
 
-function followSceneContent(entry, oldScene, changedData) {
+// Give me the scene without the actions that took away a thing the content lost. Such an action names nothing: it takes the last thing of its list that
+// has come in (`takes_last: "frames"`: a return takes the newest function), so once that thing is gone it would take another one.
+function dropTakingOfLost(entry, scene, data) {
+  const listIds = (content, listKey) => (content?.[listKey] || []).map((item) => item.id);
+  const isShorter = (listKey) => listIds(data, listKey).length < listIds(scene.data, listKey).length;      // a renamed thing is not lost
+  const takerDict = Object.fromEntries(Object.entries(entry.actions || {}).filter(([, action]) => typeof action.takes_last === "string" && isShorter(action.takes_last))
+    .map(([name, action]) => [name, action.takes_last]));
+  if (Object.keys(takerDict).length === 0) {
+    return scene;
+  }
+  const inDict = Object.fromEntries(Object.values(takerDict).map((listKey) => [listKey, new Set()]));
+  const isKept = (event) => {
+    const listKey = takerDict[event.action];
+    if (listKey === undefined) {
+      const targets = event.targets || [];
+      for (const [key, inSet] of Object.entries(inDict)) {
+        const idList = listIds(scene.data, key);
+        const isAll = event.action === "show" && targets.length === 0;
+        idList.filter((id) => isAll || (["show", entry.dataSchema.properties[key].comes_with].includes(event.action) && targets.includes(id))).forEach((id) => inSet.add(id));
+      }
+      return true;
+    }
+    const takenId = listIds(scene.data, listKey).filter((id) => inDict[listKey].has(id)).at(-1);
+    inDict[listKey].delete(takenId);
+    return takenId === undefined || listIds(data, listKey).includes(takenId);
+  };
+  return {...scene, animations: scene.animations.map((animation) => (animation.events === undefined ? animation : {...animation, events: animation.events.filter(isKept)}))};
+}
+
+function followSceneContent(entry, sceneBefore, changedData) {
+  const oldScene = dropTakingOfLost(entry, sceneBefore, changedData);
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
   const {data: joined, replacedDict} = followJoinedLinks(entry.dataSchema, oldScene.data, followJoinedItems(entry.dataSchema, oldScene.data, followCopiedLists(entry.dataSchema, oldScene.data, taken.data)));
   const scene = taken.animations === oldScene.animations && Object.keys(replacedDict).length === 0 ? oldScene
@@ -2104,14 +2136,6 @@ export function listSlotPositionLists(entry, actionName, data, priorEvents = [])
   return listTargetSlots(entry, actionName, data).map((slot) => (readSlotKind(slot) === "positions" ? listSlotPositions(slot, data, priorEvents) : []));
 }
 
-// How each action changes the values of a list, for the tools whose actions do: the linked list's insert and remove, the array's swap and set.
-const LIST_CHANGES = {
-  insert: (values, [place, value]) => values.splice(place, 0, value),
-  remove: (values, [place]) => values.splice(place, 1),
-  swap: (values, [one, other]) => { [values[one], values[other]] = [values[other], values[one]]; },
-  set: (values, [place, value]) => { values[place] = value; },
-};
-
 // Give me the words for the places an action chooses from, by place: what stands there at that moment ("Ben (1)"), and for a place a new thing
 // goes to what it comes before ("before Ben (1)", "at the end (4)"). `slotPlace` is the place in the action's `target_slots`, null for an action
 // whose targets are all places. Nothing for places of a text, of a count, or of things that have no words.
@@ -2122,10 +2146,7 @@ export function listPlaceLabels(entry, actionName, slotPlace, data, priorEvents 
     return {};
   }
   const shownKey = entry.dataSchema?.properties?.[rule.list]?.shown_text;
-  const values = source.map((item) => (isPlainRecord(item) ? item[shownKey] : item));
-  for (const event of shownKey ? [] : priorEvents) {
-    LIST_CHANGES[event.action]?.(values, event.targets || []);
-  }
+  const values = playList(source.map((item) => (isPlainRecord(item) ? item[shownKey] : item)), shownKey ? [] : priorEvents);
   const from = typeof rule.from === "number" ? rule.from : 0;
   const isNamed = (value) => ["string", "number"].includes(typeof value) && String(value) !== "";
   const labelList = values.map((value, place) => [from + place, isNamed(value) ? `${rule.past_end ? "before " : ""}${value} (${from + place})` : String(from + place)]);
@@ -2219,7 +2240,9 @@ export function arrangeTargetsInSlots(slotList, choiceList, targets, context = {
       }
       arranged.push(carried);
     } else {
-      arranged.push(carried !== undefined && isSlotValueHeld(slot, carried, choiceList, positionList) ? carried : startSlotValue(slot, positionList));
+      const isTaken = (position) => kind === "positions" && slotList.some((other, at) => at < place && other.positions?.list === slot.positions.list && arranged[at] === position);
+      const freeList = positionList.filter((position) => !isTaken(position));      // two places of one list start as two different things (the cells of a swap)
+      arranged.push(carried !== undefined && isSlotValueHeld(slot, carried, choiceList, positionList) ? carried : startSlotValue(slot, freeList.length > 0 ? freeList : positionList));
     }
   }
   return arranged;

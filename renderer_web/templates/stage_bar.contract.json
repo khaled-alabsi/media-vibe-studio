@@ -107,8 +107,8 @@
       "song": "The Long Road Home",
       "name": "Ada Example",
       "shots": [
-        {"src": "sample:example-photo.jpg", "from": {"x": 0.4, "y": 0.3}, "to": {"x": 0.5, "y": 0.25}},
-        {"src": "sample:example-photo.jpg", "from": {"x": 0.6, "y": 0.4}, "to": {"x": 0.45, "y": 0.3}}
+        {"src": "sample:example-young.jpg", "from": {"x": 0.4, "y": 0.3}, "to": {"x": 0.5, "y": 0.25}},
+        {"src": "sample:example-later.jpg", "from": {"x": 0.6, "y": 0.4}, "to": {"x": 0.45, "y": 0.3}}
       ]
     },
     "events": [

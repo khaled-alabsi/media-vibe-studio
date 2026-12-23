@@ -2,9 +2,10 @@
 // there, and the scene after one is switched on or off. The bar over the picture offers them; the form's buttons do the same.
 
 import {readFieldValue} from "./field_pick.js";
-import {sayAction} from "./menu_words.js";
+import {sayActionOnOne} from "./menu_words.js";
 import {buildNewAction, collectTargetChoices, completeEvent, describeTargetRule, findTargetNumberRule, listActionTargetIds, listFixedTargets,
         listOfferedActions, listTargetSlots} from "./project_model.js";
+import {findPlaceAtMoment, followStepChange, playList} from "./played_list.js";
 import {followSaidWords, moveCompanions} from "./talk_rules.js";
 import {dropStars} from "./word_sizes.js";
 
@@ -61,8 +62,11 @@ function findThingTarget(entry, scene, actionName, field, thingIdList, priorEven
   const numberRule = findTargetNumberRule(entry, actionName, data);
   const item = LIST_ITEM_PATH.exec(field);
   if (numberRule) {
-    const number = item && numberRule.list === item[1] ? numberRule.from + Number(item[2]) : undefined;
-    return offeredList.find((id) => id === number);
+    if (!item || numberRule.list !== item[1]) {
+      return undefined;
+    }
+    const place = numberRule.changed_by === undefined ? Number(item[2]) : findPlaceAtMoment(data[item[1]].length, Number(item[2]), priorEvents);
+    return place < 0 ? undefined : offeredList.find((id) => id === numberRule.from + place);
   }
   if (listFixedTargets(entry, actionName).includes(field)) {
     return offeredList.find((id) => id === field);
@@ -94,35 +98,100 @@ function isNamed(entry, data, event, target) {
   return targetList.length === 0 ? describeTargetRule(entry, event.action, data).need === "optional" : targetList.some((id) => String(id) === String(target));
 }
 
-// Give me what the thing at `field` can do in the animation at `place`, in the order of the tool's menu, as {action, label, target, isOn}.
+// ---- the steps on a thing known by its place in a list (`on_picked` of an action: {"list": "values", "words": "Swap it with {other}"}) ----
+
+// Give me the places among an action's `target_slots` that count this list.
+const listPlaceSlots = (slotList, listKey) => slotList.flatMap((slot, at) => (slot.positions?.list === listKey ? [at] : []));
+
+// Give me the targets that make the step about the thing at `at`, or null when there is no other thing for its other place: that is the next one, or
+// the one before the last. A named arrow is one not in the scene yet, else the one used last.
+function buildStepTargets(scene, action, listKey, at, values) {
+  const slotList = action.target_slots || [];
+  const placeSlots = listPlaceSlots(slotList, listKey);
+  const other = at + 1 < values.length ? at + 1 : at - 1;
+  if (placeSlots.length > 1 && other < 0) {
+    return null;
+  }
+  const usedList = scene.animations.flatMap((animation) => animation.events || []).filter((event) => event.action === action.name).map((event) => event.targets?.[0]);
+  return slotList.map((slot, slotAt) => {
+    if (placeSlots.includes(slotAt)) {
+      return (slot.positions.from ?? 0) + (slotAt !== placeSlots[0] ? other : action.on_picked.is_after ? at + 1 : at);
+    }
+    return Array.isArray(slot.names) ? slot.names.find((name) => !usedList.includes(name)) ?? usedList.at(-1) : slot.text ? usedList.at(-1) ?? slot.default ?? "here" : slot.default ?? "new";
+  });
+}
+
+// Give me the steps the picked thing of a list can take in the animation at `place`, as {action, label, isOn, eventPlace?, targets?}: `eventPlace` is the
+// step that is there, `targets` those of the one to add. A step that brings a new thing in (`adds`) is never on: a second one adds another.
+function listStepActions(entry, scene, place, field) {
+  const [, listKey, index] = LIST_ITEM_PATH.exec(field) || [];
+  const startList = scene.data[listKey];
+  const events = scene.animations[place].events || [];
+  const readMoment = (eventPlace) => {
+    const played = [...listEarlierEvents(scene, place), ...events.slice(0, eventPlace)];
+    return {at: findPlaceAtMoment(startList.length, Number(index), played), values: playList(startList, played)};
+  };
+  return listOfferedActions(entry, scene.data).flatMap((name) => {
+    const action = {...entry.actions[name], name};
+    const rule = action.on_picked;
+    if (listKey === undefined || rule?.list !== listKey) {
+      return [];
+    }
+    const placeSlots = listPlaceSlots(action.target_slots || [], listKey);
+    const isAtEnd = ({at, values}) => rule.only === undefined || at === (rule.only === "last" ? values.length - 1 : 0);
+    const say = (targets, {at, values}) => rule.words.replace("{other}", values[placeSlots.map((slotAt) => targets[slotAt]).find((target) => target !== at)] ?? "nothing")
+      .replace(/\{(\d+)\}/g, (_, slotAt) => targets[Number(slotAt)]);
+    const isAbout = (event, moment) => moment.at >= 0 && isAtEnd(moment) && (placeSlots.length === 0 || placeSlots.some((slotAt) => event.targets?.[slotAt] === moment.at));
+    const eventPlace = rule.adds ? -1 : events.findIndex((event, eventAt) => event.action === name && isAbout(event, readMoment(eventAt)));
+    if (eventPlace >= 0) {
+      return [{action: name, label: say(events[eventPlace].targets || [], readMoment(eventPlace)), isOn: true, eventPlace}];
+    }
+    const moment = readMoment(events.length);
+    const targets = moment.at >= 0 && isAtEnd(moment) ? buildStepTargets(scene, action, listKey, moment.at, moment.values) : null;
+    return targets === null ? [] : [{action: name, label: say(targets, moment), isOn: false, targets}];
+  });
+}
+
+// Give me what the thing at `field` can do in the animation at `place`, in the order of the tool's menu, as {action, label, target, isOn}; the steps on
+// a thing known by its place come after them, as `listStepActions` gives them.
 export function listThingActions(entry, scene, place, field) {
   const events = scene.animations[place]?.events;
   if (/^animations\./.test(field) || readFieldValue(scene.data, field) === undefined || scene.animations[place] === undefined) {
     return [];
   }
   const thingIdList = listThingIds(entry, scene.data, field);
-  const priorEvents = [...listEarlierEvents(scene, place), ...(events || [])];
+  // a thing known by its place is named by the place it has when the action plays: at the last action of that name, else after all of them
+  const readPrior = (action) => {
+    const lastPlace = (events || []).findLastIndex((event) => event.action === action);
+    return [...listEarlierEvents(scene, place), ...(events || []).slice(0, lastPlace < 0 ? undefined : lastPlace)];
+  };
   // an action on something the thing may lack (`needs_box: "src"`: play a side's recording) is offered while the thing holds it
   const holdsNeededBox = (action) => entry.actions[action].needs_box === undefined || readFieldValue(scene.data, `${field}.${entry.actions[action].needs_box}`) !== undefined;
-  return listOfferedActions(entry, scene.data).filter((action) => takesOneThing(entry, action, scene.data) && holdsNeededBox(action)).flatMap((action) => {
-    const target = findThingTarget(entry, scene, action, field, thingIdList, priorEvents);
-    const label = action === "show" ? "Show it" : sayAction(entry.name, action, entry.actions[action]);      // the menu's own words say several ("Show boxes and arrows")
+  const nameActions = listOfferedActions(entry, scene.data).filter((action) => takesOneThing(entry, action, scene.data) && holdsNeededBox(action)).flatMap((action) => {
+    const target = findThingTarget(entry, scene, action, field, thingIdList, readPrior(action));
+    const label = sayActionOnOne(entry.name, action, entry.actions[action]);
     return target === undefined ? [] : [{action, label, target,
                                          isOn: (events || []).some((event) => event.action === action && isNamed(entry, scene.data, event, target))}];
   });
+  return [...nameActions, ...listStepActions(entry, scene, place, field)];
 }
+
+// Does an action of the animation name the thing at `field` itself (one that stands for all things does not)?
+const isNamedIn = (entry, scene, place, field, action) => {
+  const target = listThingActions(entry, scene, place, field).find((each) => each.action === action)?.target;
+  return target !== undefined && (scene.animations[place].events || []).some((event) => event.action === action && (event.targets || []).some((id) => String(id) === String(target)));
+};
 
 // Give me the other animations the picked thing can be moved to from the one at `place`, as {action, placeList}: the one action that names it there,
 // and every animation where that action does not name it yet. null when none or several name it there, since then it is not clear what moves.
 export function listOtherAnimations(entry, scene, place, field) {
-  const onList = listThingActions(entry, scene, place, field)
-    .filter(({action, target}) => (scene.animations[place].events || []).some((event) => event.action === action && (event.targets || []).some((id) => String(id) === String(target))));
+  const onList = listThingActions(entry, scene, place, field).filter(({action, target}) => target !== undefined && isNamedIn(entry, scene, place, field, action));
   if (onList.length !== 1) {
     return null;
   }
-  const [{action, target}] = onList;
-  const isThere = (animation) => (animation.events || []).some((event) => event.action === action && (event.targets || []).some((id) => String(id) === String(target)));
-  const placeList = scene.animations.flatMap((animation, at) => (at === place || isThere(animation) ? [] : [at]));
+  const [{action}] = onList;
+  const isOffered = (at) => listThingActions(entry, scene, at, field).some((each) => each.action === action);      // a node taken out before has no place there
+  const placeList = scene.animations.flatMap((_, at) => (at === place || isNamedIn(entry, scene, at, field, action) || !isOffered(at) ? [] : [at]));
   return placeList.length > 0 ? {action, placeList} : null;
 }
 
@@ -199,10 +268,11 @@ export function moveThingAction(entry, scene, field, action, from, to) {
   const {maxTargets} = describeTargetRule(entry, action, scene.data);
   const isExchange = findExchangedEvent(entry, scene, action, to) !== undefined;
   const keptTargets = isExchange ? goal.targets : source.targets.filter((id) => String(id) !== String(target));
+  const newTarget = listThingActions(entry, scene, to, field).find((each) => each.action === action)?.target ?? target;      // its place there, when it is known by one
   const leftList = scene.animations[from].events.flatMap((event) => (event !== source ? [event] : keptTargets.length > 0 ? [{...event, targets: keptTargets}] : []));
   const isJoined = goal !== undefined && !isExchange && (maxTargets === undefined || goal.targets.length < maxTargets);
   const takenList = isExchange || isJoined
-    ? goalList.map((event, at) => (at === goalPlace ? {...event, targets: isExchange ? [target] : [...event.targets, target]} : event)) : [...goalList, {...source, targets: [target]}];
+    ? goalList.map((event, at) => (at === goalPlace ? {...event, targets: isExchange ? [newTarget] : [...event.targets, newTarget]} : event)) : [...goalList, {...source, targets: [newTarget]}];
   const movedList = scene.animations.map((animation, at) => (at === from ? {...animation, events: leftList} : at === to ? {...animation, events: takenList} : animation));
   return followSaidWords(entry, scene, {...scene, animations: moveCompanions(entry, scene.animations, movedList)});
 }
@@ -227,6 +297,9 @@ export function toggleThingAction(entry, scene, place, field, action) {
   const {target, isOn} = found;
   const events = scene.animations[place].events || [];
   const writeEvents = (next) => ({...scene, animations: scene.animations.map((animation, at) => (at === place ? {...animation, events: next} : animation))});
+  if (entry.actions[action].on_picked) {      // a step on the thing's place: the later ones go on naming the same things
+    return followStepChange(entry, scene, writeEvents(isOn ? events.filter((_, at) => at !== found.eventPlace) : [...events, {action, targets: found.targets}]));
+  }
   if (isOn) {
     return writeEvents(events.flatMap((event) => {
       if (event.action !== action || !isNamed(entry, data, event, target)) {

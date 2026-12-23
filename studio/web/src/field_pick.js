@@ -127,7 +127,12 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
   const numberDict = Object.fromEntries(Object.entries(picked || {})
     .filter(([key, value]) => key !== "id" && typeof value === "number"
       && (!needed || needed.includes(key) || isSeriesKey(schema, path, key))));
-  const listDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && isRecord(picked[key][0]))
+  // a list of things of their own (a function's variables, each with an id) that may be empty starts empty
+  const startsEmpty = (key) => {
+    const field = schema ? readFieldSchema(schema, `${path}.${key}`) : {};
+    return field.items?.properties?.id !== undefined && !(field.minItems > 0);
+  };
+  const listDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && isRecord(picked[key][0]) && !startsEmpty(key))
     .map((key) => {
       const first = picked[key][0];
       const nestedNeeded = (schema && readFieldSchema(schema, `${path}.${key}.0`).required) || [];
@@ -229,6 +234,9 @@ function makeNewNameUnique(item, key, list) {
   };
   if (item === "New") {
     return unique("New", list);
+  }
+  if (Array.isArray(item) && item[0] === "New") {      // a pair known by its first word (a key and its bucket): a second "New" was not drawn
+    return [unique("New", list.map((each) => each?.[0])), ...item.slice(1)];
   }
   if (isRecord(item) && typeof key === "string" && !key.includes(".") && item[key] === "New") {
     return {...item, [key]: unique("New", list.map((each) => (isRecord(each) ? each[key] : each)))};
@@ -420,7 +428,7 @@ export function removeFieldItem(data, path, schema) {
 
 // Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, whyFull, fewest, isPair},
 // `whyFull` why the list takes no more ("" while it does), `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
-// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `orderUnseen`: why a move would change nothing seen (`order_unseen`).
+// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `isUpwards`: the first stands at the bottom; `orderUnseen`: why a move would change nothing seen (`order_unseen`).
 // `backPlace` and `onPlace`: the places it changes with; in a list where only the items with the same `order_among` box have an order that is seen (the
 // arrows out of one box), those of such items. `frame` ([width, height]) is the project's: some lists stand side by side in a wide one only.
 export function findListLimits(schema, data, path, frame) {
@@ -428,17 +436,18 @@ export function findListLimits(schema, data, path, frame) {
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
+    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, isUpwards: false, orderUnseen: ""};
   }
   const listSchema = readFieldSchema(schema, partList.join("."));
-  const {maxItems, minItems = 0, runs_across: across, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
+  const {maxItems, minItems = 0, runs_across: run, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
+  const across = isRecord(run) ? run[data[schema.kind_field ?? "kind"]] : run;      // each kind of the content runs its own way (an array across, a stack up)
   const isBetweenFull = typeof between === "string" && isListFull(readFieldSchema(schema, between), readFieldValue(data, between));      // a box put into an arrow needs room among the boxes too
   const isAcross = across === true || (across === "wide" && (frame === undefined || frame[0] > frame[1]));
   const placeList = list.map((_, at) => at).filter((at) => amongKey === undefined || list[at]?.[amongKey] === list[place]?.[amongKey]);
   const [backPlace, onPlace] = [placeList.filter((at) => at < place).pop(), placeList.find((at) => at > place)];
   const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : list.length < 2 ? "It is the only one" : unseen;
   const whyFull = isBetweenFull ? "list full" : sayWhyFull(listSchema, list, schema, data);
-  return {isAcross, orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
+  return {isAcross, isUpwards: across === "up", orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
           isFull: whyFull !== "", whyFull,
           fewest: list.length <= minItems ? minItems : 0};
 }
@@ -446,8 +455,11 @@ export function findListLimits(schema, data, path, frame) {
 // Is the box at the path one whose value is chosen from a list and never typed (a host of the cast)?
 export function isChoiceField(schema, path) {
   const field = readFieldSchema(schema, path);
-  return Array.isArray(field.enum) || isColourBox(field);
+  return Array.isArray(field.enum) || isColourBox(field) || isPointerBox(field);
 }
+
+// Is this the schema of a box that points to another thing by its id and is emptied when that one goes (a variable's object)?
+const isPointerBox = (field) => isRecord(field) && field.choose_from !== undefined && field.held_by !== undefined;
 
 // Is this the schema of a box that holds a colour? A thing with a box named `colour` holds that one among its properties instead.
 const isColourBox = (field) => isRecord(field.colour) && field.type === "string";
@@ -496,7 +508,22 @@ export function listPickedChoices(schema, data, path) {
     return [{path, title: itemSchema.title || "Change to", value: itemList[place],
              optionList: itemSchema.enum.filter((name) => !isTaken(name)).map((name) => ({value: name, label: sayChoice(itemSchema, name)}))}];
   }
-  return offerBoxes(itemSchema, itemList[place], listField.picked_choice);
+  // a value that is no record keeps its colour in a list beside its own (`colours_in: "cell_colours"`: a cell's)
+  const besideList = listField.colours_in ? [offerColours(`${listField.colours_in}.${place}`, readFieldSchema(schema, `${listField.colours_in}.${place}`))] : [];
+  return [...offerBoxes(itemSchema, itemList[place], listField.picked_choice), ...besideList];
+}
+
+// Give me the content with one choice of `listPickedChoices` changed to `value`, "" for none. A list of colours beside a list of values is filled up
+// to the picked one, and goes when no colour is left in it.
+export function writePickedChoice(data, choice, value) {
+  const found = /^(\w+)\.(\d+)$/.exec(choice.path);
+  if (!choice.isColour || !found) {
+    return writeFieldValue(data, choice.path, value === "" ? undefined : value);
+  }
+  const {[found[1]]: held = [], ...rest} = data;
+  const colours = Array.from({length: Math.max(held.length, Number(found[2]) + 1)}, (_, at) => (at === Number(found[2]) ? value : held[at] ?? ""));
+  const count = colours.findLastIndex((colour) => colour !== "") + 1;
+  return count > 0 ? {...rest, [found[1]]: colours.slice(0, count)} : rest;
 }
 
 // The mark of the thing whose number is the largest of its list (`marks_most: {"key": "seconds", "words": "Mark as the slowest"}`): the picked one gets
@@ -521,7 +548,7 @@ export function isSmallLine(schema, data, field, textField) {
   const isPlainText = isRecord(box) && box.type === "string" && !Array.isArray(box.enum) && !box.pattern && box.choose_from === undefined && !Array.isArray(box.prefix_choices);
   // a thing called by what stands in its boxes (`item_name`: a mark by its hand-written word) is still there without those words
   const isCalledByBoxes = readFieldSchema(schema, field.slice(0, field.lastIndexOf("."))).item_name?.boxes?.includes(key) === true;
-  return isPlainText && typeof value === "string" && value.trim() !== "" && name !== "" && (isCalledByBoxes || name !== dropStars(value.trim()))
+  return (isPlainText || isPointerBox(box)) && typeof value === "string" && value.trim() !== "" && name !== "" && (isCalledByBoxes || name !== dropStars(value.trim()))
     && !(itemSchema.required || []).includes(key) && !isPictureField(schema, textField);
 }
 
@@ -609,8 +636,14 @@ export function sayItemName(schema, data, path) {
   }
   const shownText = listSchema.shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
-  const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
-  return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayShareName(schema, data, path);
+  const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : Array.isArray(item) ? item.find((part) => typeof part === "string") : item;      // a pair by its word (a key and its bucket)
+  return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayOwnNumber(schema, item, path) || sayShareName(schema, data, path);
+}
+
+// Give me the number that is the thing itself ("12", a node's value), or "" for any other: it stands in a list whose things may be words too. A number in
+// a list of numbers alone is a count or a place (the electrons of a ring).
+function sayOwnNumber(schema, value, path) {
+  return typeof value === "number" && /^\w+\.\d+$/.test(path) && [readFieldSchema(schema, path).type].flat().includes("string") ? String(value) : "";
 }
 
 // Give me the name of a share of a thing, by the thing and the place it sits in ("Model in Graphics card"): its list says which box holds the
@@ -779,7 +812,7 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
   const writtenBy = ANIMATION_PATH.test(field) && item?.action ? actionDict[item.action]?.event_fields?.[String(textField).split(".").pop()]?.title : "";      // words the tool writes while their box is empty
-  return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
+  return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayOwnNumber(schema, value, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
 }
 
 // Give me the name of an arrow or a line by the two things it joins ("Order → Pay"), or "" for a thing that joins none.
@@ -800,7 +833,8 @@ function sayPlaceName(schema, field) {
 // a thing of a list by its name ("Words of Clay changed").
 export function sayTyped(schema, {field, textField}, thingName, isNumber) {
   const {title} = field === textField && !ANIMATION_PATH.test(field) ? readFieldSchema(schema, field) : {};
-  return `${title || `${isNumber ? "Number" : "Words"} of ${thingName}`} changed`;
+  const isOwnNumber = isNumber && /^-?\d+(\.\d+)?$/.test(thingName);      // a cell called by its number
+  return `${title || (isOwnNumber ? thingName : `${isNumber ? "Number" : "Words"} of ${thingName}`)} changed`;
 }
 
 // Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links
@@ -903,6 +937,13 @@ function findIdPath(node, id, path) {
     }
   }
   return "";
+}
+
+// Give me the path of the words of a picked thing after it moved from `field` to `newField`: they go with it when they are its own (one of its
+// boxes, or the thing itself in a list of plain words); a text of another part of the content (a racer's value in a period) keeps its place.
+export function followTextField(textField, field, newField) {
+  const isOwn = textField === field || String(textField ?? "").startsWith(`${field}.`);
+  return isOwn ? newField + textField.slice(field.length) : textField ?? "";
 }
 
 // A thing was pulled on the picture and its page gave new data. Give me the path the thing at `path` has there: its new

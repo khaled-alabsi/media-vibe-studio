@@ -1,0 +1,1332 @@
+{
+ "name": "Who was Walter Koenig (film set, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "walter-koenig-sad-piano-strings",
+ "thread": "Being Russian was dangerous in his father's home and made the son famous; he wanted to be worthy of a father who never saw it, and he came back to him through his own son.",
+ "pictures": [
+  {
+   "file": "role-1-marine.png",
+   "drawn": true,
+   "prompt": "A large white peaked service cap with a red band and a black visor lies on a closed footlocker at the front, in the middle. The footlocker is red with black studded edges, and three plain white sergeant's chevrons are painted on its front; the picture's lower edge cuts it. Behind it stands one long black barracks with a pointed roof and six plain windows, and one tall bare flagpole behind its right side, under a flat red sky. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "Joining the military: sergeant, barracks, marine service",
+    "accepted": true,
+    "prompt_passes": [
+     "A Marine's peaked cap on a crate at a parade ground.",
+     "A white peaked service cap of the 1960s with a black band and a black visor stands on a wooden crate at the edge of a white parade ground. Behind it one flagpole and one long low barracks.",
+     "A large white peaked service cap with a red band and a black visor lies on a closed footlocker at the front, in the middle. The footlocker is red with black studded edges, and three plain white sergeant's chevrons are painted on its front; the picture's lower edge cuts it. Behind it stands one long black barracks with a pointed roof and six plain windows, and one tall bare flagpole behind its right side, under a flat red sky. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a sergeant's white peaked cap on a red footlocker before a barracks",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "barracks, service cap and footlocker read at once",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a sergeant at a military base, the cap points to the Marines",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nothing reads as a body",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-gang.png",
+   "drawn": true,
+   "prompt": "A mock trial's room in a cellar: one empty black chair stands in the middle of a white floor, in the white cone of light of one black hanging lamp. A red baseball bat with a black grip leans against the right side of the chair, its knob on the floor. At the front, cut by the picture's lower edge, a big wooden box with a white top serves as the judge's table, and a hammer lies on its top. Behind them a flat red brick wall with one small high cellar window. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "Interrogation room: gangster, a crime story",
+    "accepted": true,
+    "prompt_passes": [
+     "An empty chair waits under a hanging lamp in a cellar, with a baseball bat beside it.",
+     "One plain wooden chair of the 1960s stands alone in the light of one hanging metal lamp in a cellar with a brick wall and a small barred window. A baseball bat leans against the chair.",
+     "A mock trial's room in a cellar: one empty black chair stands in the middle of a white floor, in the white cone of light of one black hanging lamp. A red baseball bat with a black grip leans against the right side of the chair, its knob on the floor. At the front, cut by the picture's lower edge, a big wooden box with a white top serves as the judge's table, and a hammer lies on its top. Behind them a flat red brick wall with one small high cellar window. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an empty chair under a lamp in a cellar, a bat beside it, a hammer on a box",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, the hammer lies on the box, the bat touches the chair",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the bat rests against the chair, all reads",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a gang putting someone on trial",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-moon.png",
+   "drawn": true,
+   "prompt": "A small black landing craft on four thin legs, with a round window, a dish and a ladder, stands on the white ground of the Moon. A line of black boot prints leads from the front of the picture to the ladder, between three round craters with black rims. The round white Earth with black lands of different sizes stands high on the right in a flat red sky. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "Moon landing: astronaut, space mission",
+    "accepted": true,
+    "prompt_passes": [
+     "A landing craft on the Moon, with boot prints that lead to it.",
+     "A small landing craft on four thin legs, with a ladder, stands on the white ground of the Moon between round craters. Boot prints of one astronaut lead to its ladder, and the Earth stands over it.",
+     "A small black landing craft on four thin legs, with a round window, a dish and a ladder, stands on the white ground of the Moon. A line of black boot prints leads from the front of the picture to the ladder, between three round craters with black rims. The round white Earth with black lands of different sizes stands high on the right in a flat red sky. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a landing craft on the Moon with boot prints to its ladder",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, the Earth reads as Earth",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "all reads at once and is placed well",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an astronaut on the Moon at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-sawyer.png",
+   "drawn": true,
+   "prompt": "At the front a picket fence, its left part painted white and its right part not painted yet, with a black bucket of white paint before it, out of which the handle of a brush stands. Behind the fence an open black motor car of 1912 with thin spoked wheels, a steering wheel and an upright windscreen stands on a red river bank. Behind it a wide white river, on which a black paddle steamer with two tall chimneys, white smoke and one round paddle wheel passes, before low black hills under a flat red sky. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "Old American river town: Mark Twain, a boy's chores",
+    "accepted": true,
+    "prompt_passes": [
+     "An open car of 1912 on a river bank, with a paddle steamer on the river.",
+     "An open motor car of 1912 with thin spoked wheels stands on the bank of a wide river. A paddle steamer with two tall chimneys passes, and the driver's hat lies on the car's bonnet.",
+     "At the front a picket fence, its left part painted white and its right part not painted yet, with a black bucket of white paint before it, out of which the handle of a brush stands. Behind the fence an open black motor car of 1912 with thin spoked wheels, a steering wheel and an upright windscreen stands on a red river bank. Behind it a wide white river, on which a black paddle steamer with two tall chimneys, white smoke and one round paddle wheel passes, before low black hills under a flat red sky. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a half-painted fence, an old open car and a paddle steamer on a river",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, bucket and brush handle read",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "all sits properly",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the half-painted fence suggests Tom Sawyer by the river",
+      "passed": true,
+      "score": 5
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-telepath.png",
+   "drawn": true,
+   "prompt": "One pair of closed black handcuffs, joined by a short chain, hangs upright from a round black peg on the white metal wall of a space station with rows of rivets. Over it a big round window with a thick black riveted frame shows a white planet with a thin ring and small white stars in flat red space. A red floor runs along the bottom. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "Space prison: arrest or crime story aboard a spaceship",
+    "accepted": true,
+    "prompt_passes": [
+     "Handcuffs hang on the wall of a space station.",
+     "One pair of closed black handcuffs hangs from a hook on the white riveted wall of a space station, under a big round window with a ringed planet in it.",
+     "One pair of closed black handcuffs, joined by a short chain, hangs upright from a round black peg on the white metal wall of a space station with rows of rivets. Over it a big round window with a thick black riveted frame shows a white planet with a thin ring and small white stars in flat red space. A red floor runs along the bottom. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "handcuffs on the wall of a space station under a round window",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, the cuffs hang from the peg",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "porthole, planet and handcuffs read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a space station policeman",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-navigator.png",
+   "drawn": true,
+   "prompt": "An empty black swivel chair with a red panel in its back, two armrests with white pads, one post and a round foot stands on a red floor at the front, in the middle, seen from behind and whole. Before it a wide curved black control desk with two rows of plain round white and red lights runs across the picture. Over the desk one huge window with round corners shows a large white planet with red bands and many small white stars in flat red space. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "Spaceship bridge: starship captain, science fiction",
+    "accepted": true,
+    "prompt_passes": [
+     "The navigator's empty chair at a starship's control desk before a window full of stars.",
+     "A low swivel chair stands at the wide curved control desk of a starship. Plain round lights cover the desk, and one huge window before it shows a planet and stars.",
+     "An empty black swivel chair with a red panel in its back, two armrests with white pads, one post and a round foot stands on a red floor at the front, in the middle, seen from behind and whole. Before it a wide curved black control desk with two rows of plain round white and red lights runs across the picture. Over the desk one huge window with round corners shows a large white planet with red bands and many small white stars in flat red space. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an empty chair at a starship's control desk before a window on a planet",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, the whole chair and desk are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "reads at once as a ship's bridge",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the helm of a starship",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "1967-nbc-publicity-chekov.jpg",
+   "credit": "Walter Koenig as Chekov, NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Walter_Koenig_Star_Trek.JPG"
+  },
+  {
+   "file": "1930s-chicago-skyscrapers.jpg",
+   "credit": "Chicago skyscrapers, 1930s, Newberry Library, public domain, https://commons.wikimedia.org/wiki/File:Chicago_skyscrapers,_1930s_(NBY_3184).jpg"
+  },
+  {
+   "file": "1948-fbi-close-4x.png",
+   "credit": "Communist leader arrested in New York in 1948 (cut from a sheet of six), FBI, public domain, https://commons.wikimedia.org/wiki/File:Six_Arrested_Communist%27s_Mugshots_1948.jpg"
+  },
+  {
+   "file": "1954-mccarthy-4x.png",
+   "credit": "Senator McCarthy at the Army hearings (cut), United States Senate, public domain, https://commons.wikimedia.org/wiki/File:Welch-McCarthy-Hearings.jpg"
+  },
+  {
+   "file": "1963-lee-marvin-4x.png",
+   "credit": "Walter Koenig in The Great Adventure, 1963 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Lee_Marvin_Walter_Koenig_The_Great_Adventure_1963.JPG"
+  },
+  {
+   "file": "1967-gold-uniform-4x.png",
+   "credit": "Captain's uniform of Star Trek at the Henry Ford Museum (cut), Joe Ross, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Captain_Kirk%27s_Uniform_-_Star_Trek_-_Exploring_New_Worlds_Exhibit_at_the_Henry_Ford_Museum.jpg"
+  },
+  {
+   "file": "1968-crew-4x.png",
+   "credit": "Star Trek crew members (cut), NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Star_Trek_crew_members.jpg"
+  },
+  {
+   "file": "1979-texas-tall.jpg",
+   "credit": "Walter Koenig in 1979 (cut), Steve Rainwater, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Walter_Koenig_in_1979.jpg"
+  },
+  {
+   "file": "1996-bonn-4x.png",
+   "credit": "Walter Koenig in Bonn (cut), Diane Krauss (DianeAnna), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Walter_Koenig.jpg"
+  },
+  {
+   "file": "2007-comiccon-dallas.jpg",
+   "credit": "Walter Koenig in Dallas, 2007, Charles Roberts, CC BY 2.0, https://commons.wikimedia.org/wiki/File:ComicCon_Dallas_(17_March_2007)_(100).jpg"
+  },
+  {
+   "file": "2007-refugees-4x.png",
+   "credit": "Mae La refugee camp (cut), Mikhail Esteves, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Mae_La_refugee_camp.jpg"
+  },
+  {
+   "file": "2011-stanley-park-tall.jpg",
+   "credit": "Beaver Lake in Stanley Park (cut), Guilhem Vellut, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Beaver_Lake_in_Stanley_Park_(5451967727).jpg"
+  },
+  {
+   "file": "2016-convention-tall.jpg",
+   "credit": "Walter Koenig in 2016 (cut), Mike Muegel, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Walter_Koenig_(29513587725).jpg"
+  },
+  {
+   "file": "2012-ceremony-4x.png",
+   "credit": "Walter Koenig at his Walk of Fame ceremony, 2012 (cut), Angela George, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:WalterKoenigHWOFSept2012.jpg"
+  },
+  {
+   "file": "2012-nimoy-4x.png",
+   "credit": "Leonard Nimoy at the ceremony, 2012 (cut), Angela George, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:LeonardNimoyHWOFSept2012.jpg"
+  },
+  {
+   "file": "2018-grand-rapids-his-father.mp4",
+   "credit": "Walter Koenig at Grand Rapids Comic-Con, 2018 (cut), The Truffle Shuffle, CC BY 3.0, https://www.youtube.com/watch?v=Yz_CbuHOKfQ"
+  },
+  {
+   "file": "2023-06-phoenix-light-tall.jpg",
+   "credit": "Walter Koenig in Phoenix, 2023 (cut, lightened), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Walter_Koenig_(52954823173).jpg"
+  },
+  {
+   "file": "2024-07-raleigh-galaxycon-01.jpg",
+   "credit": "Walter Koenig in Raleigh, 2024, Super Festivals, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Walter_Koenig_Photo_Op_GalaxyCon_Raleigh_2024.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the starship's navigator last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "marine",
+      "src": "resource:role-1-marine.png"
+     },
+     {
+      "id": "gang",
+      "src": "resource:role-2-gang.png"
+     },
+     {
+      "id": "moon",
+      "src": "resource:role-3-moon.png"
+     },
+     {
+      "id": "sawyer",
+      "src": "resource:role-4-sawyer.png"
+     },
+     {
+      "id": "telepath",
+      "src": "resource:role-5-telepath.png"
+     },
+     {
+      "id": "navigator",
+      "src": "resource:role-7-navigator.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Chekov's face",
+   "context": "After the roles: his face as Chekov, where Chekov's accent came from, and his name.",
+   "turn": "from a role everybody knows, to a man whose accent came from his own father",
+   "template": "set_take",
+   "data": {
+    "src": "resource:1967-nbc-publicity-chekov.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.18,
+     "w": 0.44,
+     "h": 0.38
+    },
+    "rows": [
+     {
+      "id": "accent",
+      "label": "Accent",
+      "text": "from his own father"
+     },
+     {
+      "id": "name",
+      "label": "Name",
+      "text": "Walter Koenig",
+      "big": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Pavel Chekov, Star Trek's young Russian. He borrowed Chekov's accent from his own father. The actor's name was Walter Koenig.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "slate",
+       "targets": [],
+       "at": 0.44
+      },
+      {
+       "action": "write",
+       "targets": [
+        "accent"
+       ],
+       "at": 0.6
+      },
+      {
+       "action": "write",
+       "targets": [
+        "name"
+       ],
+       "at": 0.88
+      }
+     ],
+     "hold": 0.4,
+     "subtitle": "Du kennst ihn als Pavel Chekov, den jungen Russen aus „Star Trek“. Chekovs Akzent hatte er von seinem eigenen Vater. Der Schauspieler hieß Walter Koenig."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening ended on his name and his father's accent; the life now starts at his birth and says who that father was.",
+   "turn": "from a Russian home that burns its books, to a famous Russian on television, to a father who loses his son",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "chicago",
+      "src": "resource:1930s-chicago-skyscrapers.jpg",
+      "year": 1936,
+      "caption": "Chicago",
+      "focus": {
+       "x": 0.25,
+       "y": 0.66,
+       "w": 0.5,
+       "h": 0.25
+      }
+     },
+     {
+      "id": "arrested",
+      "src": "resource:1948-fbi-close-4x.png",
+      "year": 1950,
+      "caption": "Arrested communist"
+     },
+     {
+      "id": "mccarthy",
+      "src": "resource:1954-mccarthy-4x.png",
+      "year": 1950,
+      "caption": "Senator McCarthy"
+     },
+     {
+      "id": "novak",
+      "src": "resource:1963-lee-marvin-4x.png",
+      "year": 1963,
+      "focus": {
+       "x": 0.17,
+       "y": 0.1,
+       "w": 0.36,
+       "h": 0.3
+      }
+     },
+     {
+      "id": "uniform",
+      "src": "resource:1967-gold-uniform-4x.png",
+      "year": 1967,
+      "focus": {
+       "x": 0.42,
+       "y": 0.44,
+       "w": 0.32,
+       "h": 0.25
+      }
+     },
+     {
+      "id": "crew",
+      "src": "resource:1968-crew-4x.png",
+      "year": 1968,
+      "focus": {
+       "x": 0.02,
+       "y": 0.14,
+       "w": 0.2,
+       "h": 0.16
+      }
+     },
+     {
+      "id": "comeback",
+      "src": "resource:1979-texas-tall.jpg",
+      "year": 1979
+     },
+     {
+      "id": "babylon",
+      "src": "resource:1996-bonn-4x.png",
+      "year": 1994,
+      "focus": {
+       "x": 0.25,
+       "y": 0.14,
+       "w": 0.45,
+       "h": 0.3
+      }
+     },
+     {
+      "id": "older",
+      "src": "resource:2007-comiccon-dallas.jpg",
+      "year": 1994
+     },
+     {
+      "id": "refugees",
+      "src": "resource:2007-refugees-4x.png",
+      "year": 2007,
+      "focus": {
+       "x": 0.47,
+       "y": 0.42,
+       "w": 0.3,
+       "h": 0.2
+      }
+     },
+     {
+      "id": "park",
+      "src": "resource:2011-stanley-park-tall.jpg",
+      "year": 2010,
+      "caption": "Stanley Park"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Walter was born in Chicago, in nineteen thirty-six. His father was a Russian Jewish immigrant and an outspoken communist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Walter Koenig"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "chicago"
+       ],
+       "at": 0.16
+      },
+      {
+       "action": "show",
+       "targets": [
+        "chicago"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "chicago"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Walter wurde 1936 in Chicago geboren. Sein Vater war ein russisch-jüdischer Einwanderer und bekennender Kommunist."
+    },
+    {
+     "words": "In New York, around nineteen fifty, Walter discovered a note telling communists to get out.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "an outspoken communist"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "arrested"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "arrested"
+       ],
+       "at": 0.36
+      }
+     ],
+     "subtitle": "Um 1950 fand Walter in New York einen Zettel, der Kommunisten aufforderte zu verschwinden."
+    },
+    {
+     "words": "His father was afraid of prison camps. The family began to burn its Russian books.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "telling communists to get out"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mccarthy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "mccarthy"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "Sein Vater hatte Angst vor Gefangenenlagern. Die Familie begann, ihre russischen Bücher zu verbrennen."
+    },
+    {
+     "words": "Yet in nineteen sixty-three Walter played a Russian in the series Mister Novak.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "burn its Russian books"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "novak"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "novak"
+       ],
+       "at": 0.75
+      }
+     ],
+     "subtitle": "Doch 1963 spielte Walter in der Serie „Mr. Novak“ einen Russen."
+    },
+    {
+     "words": "Walter auditioned for Star Trek in nineteen sixty-seven. The producers told him nothing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Walter played a Russian"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "uniform"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "1967 sprach Walter für „Star Trek“ vor. Die Produzenten sagten ihm nichts."
+    },
+    {
+     "words": "Then a costume man measured him, and Walter knew that he had the part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "told him nothing"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "uniform"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Dann nahm ein Mann vom Kostüm seine Maße, und Walter wusste, dass er die Rolle hatte."
+    },
+    {
+     "words": "While he played Chekov, in nineteen sixty-eight, he became a father. He and his wife, Judy Levitt, had two children, Andrew and Danielle.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he had the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crew"
+       ],
+       "at": 0.19
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "crew"
+       ],
+       "at": 0.46
+      }
+     ],
+     "subtitle": "Während er Chekov spielte, wurde er 1968 Vater. Mit seiner Frau Judy Levitt bekam er zwei Kinder, Andrew und Danielle."
+    },
+    {
+     "words": "Star Trek came to an end, but in nineteen seventy-nine Chekov was back in films.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "While he played Chekov"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "comeback"
+       ],
+       "at": 0.35
+      }
+     ],
+     "subtitle": "„Star Trek“ ging zu Ende, doch 1979 war Chekov in Filmen wieder da."
+    },
+    {
+     "words": "In nineteen ninety-four Walter went into another space series, Babylon Five. He played Bester there, a mean policeman who reads minds.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Chekov was back in films"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "babylon"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "babylon"
+       ],
+       "at": 0.82
+      }
+     ],
+     "subtitle": "1994 kam Walter zu einer weiteren Weltraumserie, „Babylon 5“. Dort spielte er Bester, einen fiesen Polizisten, der Gedanken liest."
+    },
+    {
+     "words": "Away from the screen, Walter's son Andrew was an activist, like Walter's father.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He played Bester"
+     },
+     "events": [],
+     "subtitle": "Abseits der Kamera war Walters Sohn Andrew Aktivist, wie Walters Vater."
+    },
+    {
+     "words": "Walter felt he had let this family tradition down. So in two thousand seven he went with Andrew to meet refugees from Burma.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "like Walter's father"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "older"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "refugees"
+       ],
+       "at": 0.52
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "refugees"
+       ],
+       "at": 0.92
+      }
+     ],
+     "subtitle": "Walter fand, dass er dieser Familientradition nicht gerecht geworden war. Also traf er 2007 mit Andrew Flüchtlinge aus Burma."
+    },
+    {
+     "words": "But Andrew suffered from depression. In February twenty ten, friends found him dead in a park in Vancouver. He had taken his own life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he went with Andrew to meet refugees from Burma"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "park"
+       ],
+       "at": 0.37
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "park"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Doch Andrew litt an Depressionen. Im Februar 2010 fanden Freunde ihn tot in einem Park in Vancouver. Er hatte sich das Leben genommen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-quote",
+   "title": "What he told the reporters",
+   "context": "His son was just found dead; on that same day he spoke to reporters, and these are his words.",
+   "turn": "from a father who has lost his son, to a father who speaks for the sons of others",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "There are people that really, really care.",
+    "author": "Walter Koenig, 2010",
+    "face": {
+     "src": "resource:2016-convention-tall.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "That day Walter told reporters that people who think of suicide should talk to someone. These were his words. \"There are people that really, really care.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "He had taken his own life."
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.57
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.86
+      }
+     ],
+     "hold": 0.6,
+     "subtitle": "An diesem Tag sagte Walter zu Reportern, wer an Suizid denkt, solle mit jemandem reden. Das waren seine Worte: „Es gibt Menschen, denen es wirklich, wirklich nicht egal ist.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-honour",
+   "title": "The friends at his star",
+   "context": "He had just said that there are people who care; two years later his own friends came to his Hollywood star.",
+   "turn": "from the friends who came for him, to the father who never could",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2012-ceremony-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2012-nimoy-4x.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1967-nbc-publicity-chekov.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "walter",
+      "x": 0.26,
+      "y": 0.22,
+      "w": 0.55,
+      "h": 0.36,
+      "person": true
+     },
+     {
+      "id": "nimoy",
+      "x": 0.1,
+      "y": 0.1,
+      "w": 0.6,
+      "h": 0.48,
+      "person": true
+     },
+     {
+      "id": "chekov",
+      "x": 0.25,
+      "y": 0.18,
+      "w": 0.44,
+      "h": 0.38,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Walter had friends like that, and in twenty twelve they watched him get his Hollywood star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "people that really, really care"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "walter"
+       ],
+       "at": 0.05,
+       "seconds": 3.0
+      }
+     ],
+     "subtitle": "Walter hatte solche Freunde, und 2012 sahen sie zu, wie er seinen Hollywood-Stern bekam."
+    },
+    {
+     "words": "Leonard Nimoy, the Spock of Star Trek, said that Walter had made Chekov a flesh and blood person.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "friends like that"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "nimoy"
+       ],
+       "at": 0.1,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "Leonard Nimoy, der Spock aus „Star Trek“, sagte, Walter habe Chekov zu einem Menschen aus Fleisch und Blut gemacht."
+    },
+    {
+     "words": "But Walter's own father never saw him as Chekov. He had died before Star Trek.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Walter had made Chekov a flesh and blood person"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "chekov"
+       ],
+       "at": 0.5,
+       "seconds": 2.5
+      }
+     ],
+     "subtitle": "Doch Walters eigener Vater sah ihn nie als Chekov. Er war vor „Star Trek“ gestorben."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-own-words",
+   "title": "In his own words: his father",
+   "context": "The narrator has just said that his father never saw him as Chekov; he tells his fans himself what that meant to him.",
+   "turn": "from a father who is missing, to a son who says that he still misses him",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2018-grand-rapids-his-father.mp4",
+    "recording_width": 640,
+    "recording_height": 360,
+    "layout": "tv",
+    "clip_start": 10.4,
+    "speed": 1,
+    "film_sound": false,
+    "crop": {
+     "x": 0.26,
+     "y": 0.1,
+     "width": 0.58,
+     "height": 0.58
+    }
+   },
+   "animations": [
+    {
+     "words": "At a convention in twenty eighteen, Walter told his fans what he felt about that.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He had died before Star Trek."
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "2018 erzählte Walter seinen Fans auf einer Convention, was er dabei empfand."
+    },
+    {
+     "words": "I felt very bad that my dad didn't get to see me play the Russian.",
+     "mood": "neutral",
+     "recording": "resource:2018-grand-rapids-his-father.mp4@10.4-15.6",
+     "link": {
+      "kind": "question",
+      "picksUp": "what he felt about that"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Es tat mir sehr leid, dass mein Vater nicht mehr sehen konnte, wie ich den Russen spiele.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "context": "His father never saw him play the Russian; his wife did, and her death leads to his own, the last event of the time line.",
+   "turn": "from the one who never saw him, to the son he lies near",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2023-06-phoenix-light-tall.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.17,
+     "w": 0.48,
+     "h": 0.29
+    },
+    "name": "Walter Koenig",
+    "born": 1936,
+    "died": 2026,
+    "place": "Los Angeles"
+   },
+   "animations": [
+    {
+     "words": "Walter's wife, Judy, did see it. She died in twenty twenty-two. Walter's heart failed, and in October twenty twenty-six he died at home in Los Angeles. His ashes lie in the same cemetery as his son Andrew.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "my dad didn't get to see me"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.47
+      }
+     ],
+     "subtitle": "Walters Frau Judy hat es gesehen. Sie starb 2022. Walters Herz versagte, und im Oktober 2026 starb er zu Hause in Los Angeles. Seine Asche liegt auf demselben Friedhof wie die seines Sohnes Andrew."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him not shown before, a pause, then the closing question alone.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2024-07-raleigh-galaxycon-01.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.2,
+      "y": 0.24,
+      "w": 0.55,
+      "h": 0.42,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Which Walter Koenig role is your favourite?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 3.4,
+     "subtitle": "Welche Rolle von Walter Koenig ist deine liebste?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ],
+ "burnSubtitles": true
+}

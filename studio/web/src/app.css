@@ -183,6 +183,9 @@ small { font-size: var(--mantine-font-size-xs); }
 .picked-shape { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: 3; pointer-events: none; }
 .picked-shape path { fill: none; stroke: var(--mantine-primary-color-filled); stroke-width: calc(3px * var(--inverse-scale)); stroke-linejoin: round; }
 .picked-shape.is-line path { stroke-linecap: round; opacity: 0.55; }
+/* a band's mask: what is white shows, what is black does not */
+.picked-shape .band-outside { fill: white; }
+.picked-shape .band-inside { stroke: black; }
 /* the box a double-click opens over a text of the picture, in the frame's own pixels */
 .picture-typing { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 12px; text-align: center; font-family: inherit;
                   resize: none; overflow: hidden; line-height: 1.25;
