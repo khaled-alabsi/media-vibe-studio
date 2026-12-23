@@ -515,7 +515,9 @@ you found: the scene, the old words, what was wrong, the new words.
   the photo, or take another.
 - Read every word that can be read in the photo (a name card on a table, a badge, a poster behind him). When it names another
   person, or another film than the sentence speaks of, cut it out of the photo or take another photo: a viewer takes a name card
-  before a person for that person's name. ❌ An actor at a table behind the card "Carl Rinsch, director".
+  before a person for that person's name. ❌ An actor at a table behind the card "Carl Rinsch, director". A sign or a name that is
+  the subject of the photo stands in the tall cut whole; when it is too wide for that, take another photo. ❌ The Hollywood sign
+  cut to "OLLYWO".
 - A caption, a name or a year never stands over a face, or over lettering in the photo (a poster, a sponsor's wall, a shop
   sign): put it in another place, or cut the lettering out of the photo. On a film, look at the first, the middle and the
   last second it is shown before you choose the place, since the person moves; on a photo that fills the frame with a
@@ -928,8 +930,8 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a photo in which the person does or wears something the words of that second do not speak of: write beside each
   still what the person does and wears, and name the word that explains it. An instrument, a stage headphone, a racing suit or a
   weapon with no such word goes back to "Scene plan".
-- Refuse as `major` a still in which another person's name can be read beside the person (a name card on a table, a badge): read every
-  word in the photo at full size.
+- Refuse as `major` a still in which another person's name can be read beside the person (a name card on a table, a badge), and a
+  still whose subject is a sign with a part of its word cut off: read every word in the photo at full size.
 - Refuse as `major` a video that looks like another finished video of the same person: lay the stills of both side by side, and
   send back every picture that stands in both, the opening portrait first.
 - Look at every portrait of the person in the media before you pass the opening. An opening photo with the mouth open
