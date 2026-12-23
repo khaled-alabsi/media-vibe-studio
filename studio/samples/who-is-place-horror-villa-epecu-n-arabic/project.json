@@ -1,0 +1,1043 @@
+{
+ "name": "Who is place, horror: Villa Epecuén (Arabic)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "epecuen-dark-pampas",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "2016-atardecer-en-epecuen-1.jpg",
+   "prompt": "",
+   "credit": "Sunset over the ruins of Epecuén, 2016, Versalles420, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2011-crepusculo-sobre-el-lago-epecuen-buenos-aires-argentina-panoramio.jpg",
+   "prompt": "",
+   "credit": "Dusk over Lake Epecuén, 2011, rodoluca, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2016-el-hotel-1.jpg",
+   "prompt": "",
+   "credit": "A ruined hotel of Villa Epecuén at night, 2016, Versalles420, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-epecuen-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-epecuen-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "2016-space-sentinel2-cloudless-epecuen-6km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "1928-minas-epecuen-zorras-decauville-eran-utilizadas-para-llevar-a-los-turi.png",
+   "prompt": "",
+   "credit": "Bathers at Minas Epecuén, 14 January 1928, Fotografía Soiza, Carhué, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1980-costanera-de-villa-epecuen.png",
+   "prompt": "",
+   "credit": "The lake front of Villa Epecuén, 1980, unknown photographer, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1985-05-23-nasa-landsat5-epecuen-before-the-flood.png",
+   "prompt": "",
+   "credit": "Lake Epecuén, 23 May 1985, NASA Earth Observatory images by Robert Simmon, using Landsat data from the USGS EROS Data Center, public domain"
+  },
+  {
+   "file": "1986-02-03-nasa-landsat5-epecuen-under-water.png",
+   "prompt": "",
+   "credit": "Lake Epecuén, 3 February 1986, NASA Earth Observatory images by Robert Simmon, using Landsat data from the USGS EROS Data Center, public domain"
+  },
+  {
+   "file": "coffins-1985-4x.png",
+   "drawn": true,
+   "prompt": "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. One closed wooden coffin floats on pale grey flood water in a drowned cemetery, a rope tied to its head. The coffin fills the lower half of the picture, seen from the side and a little above: a classic six-sided coffin, wide at the shoulders and narrow at the feet, with a solid closed lid, dark old wood, floating low with water lapping at its sides. A single rope is tied to its narrow head end and runs straight and tight away from us across the water until it leaves the picture at the top edge. Behind it, farther off, two more closed coffins drift on the same water. Around them only the flat tops of sunken stone tomb slabs break the still surface. Far back, a low whitewashed wall half under water and flat grassland under a grey overcast sky. No person, no boat, no house, no letters, no crosses, no numbers.",
+   "credit": "Illustration drawn for this video by FLUX.2 klein 4B (Black Forest Labs) through the model server; no free photo of the floating coffins of 1985 exists; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0",
+   "review": {
+    "critic_saw": "Three plain wooden coffins floating on flat, still grey water; two farther back joined by a rope, the nearest large with a rope trailing from its end; a pale stone slab at a grassy bank; an ink and grey wash sketch of a flooded cemetery or flood scene.",
+    "accepted": true,
+    "prompt_passes": [
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. Plain wooden coffins float on still flood water that has drowned a small town cemetery: closed wooden coffins, long and narrow, some tilted, one half sunk, a rope tying them in a line, the tops of low tombs and iron railings above the water, a low cemetery wall at the back, a grey overcast sky, seen from a low angle just above the water.",
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. November 1985, a small town of the Argentine pampas: plain closed wooden coffins of the time float on pale grey salt flood water in its cemetery, tied by a rope; a low whitewashed wall half under water, flat open grassland, eucalyptus in spring leaf; no person, no boat, no crosses and no inscriptions.",
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. One closed wooden coffin floats on pale grey flood water in a drowned cemetery, a rope tied to its head. The coffin fills the lower half of the picture, seen from the side and a little above: a classic six-sided coffin, wide at the shoulders and narrow at the feet, with a solid closed lid, dark old wood, floating low with water lapping at its sides. A single rope is tied to its narrow head end and runs straight and tight away from us across the water until it leaves the picture at the top edge. Behind it, farther off, two more closed coffins drift on the same water. Around them only the flat tops of sunken stone tomb slabs break the still surface. Far back, a low whitewashed wall half under water and flat grassland under a grey overcast sky. No person, no boat, no house, no letters, no crosses, no numbers."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "closed wooden coffins afloat in a flooded cemetery, one large in front with a rope at its head, two behind joined by a rope",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the coffins, the rope, the tomb slab, the low wall and the grassland are there; the rope leaves at the bottom left instead of the top, a detail the sentence does not need",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "yes: dark ink with blue-grey washes, plainly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no head, no hand, no face; no surface carries marks that read as letters; the coffins are whole",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: the coffin is straight-sided, the rope is tied at the near end and runs slack toward us; no person, in the look",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "three solid coffins floating believably with ripples and reflections; ropes attached at both ends; no letters or faces; a faint pale streak at the left",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "floating coffins on a rope read at once, the towing told by the rope without a person or boat; the cemetery only hinted; no body or ghost, sober",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, figure, face, hand or body part anywhere, reflections included",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "2009-ruinas-de-epecuen-pcia-buenos-aires.png",
+   "prompt": "",
+   "credit": "The ruins of Epecuén, 2009, Marinka1946, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2011-don-pablo-novak-el-unico-habitante-de-epecuen-panoramio.jpg",
+   "prompt": "",
+   "credit": "Don Pablo Novak, the only inhabitant of Epecuén, 2011, josecarrizo, CC BY 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2024-laguna-epecuen-03.jpg",
+   "prompt": "",
+   "credit": "Dead trees before Lake Epecuén, 2024, KehDon, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2015-decir-adios.jpg",
+   "prompt": "",
+   "credit": "Decir adiós, the dead trees and ruins of Epecuén, 2015, Amjel105, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "2022-matadero-en-las-ruinas-de-epecuen-22.jpg",
+   "prompt": "",
+   "credit": "The slaughterhouse of Epecuén, 2022, Gafotos, CC BY-SA 4.0 (Wikimedia Commons)"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the ruins at dusk, dead trees standing in the lake at dusk and a ruined hotel at night, said with the strangest fact of the town and its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "trees",
+      "kind": "photo",
+      "src": "resource:2016-atardecer-en-epecuen-1.jpg",
+      "move": "push_in",
+      "x": 0.8,
+      "y": 0.75
+     },
+     {
+      "id": "path",
+      "kind": "photo",
+      "src": "resource:2011-crepusculo-sobre-el-lago-epecuen-buenos-aires-argentina-panoramio.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "hotel",
+      "kind": "photo",
+      "src": "resource:2016-el-hotel-1.jpg",
+      "move": "pull_out",
+      "x": 0.45,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "فيلا إيبيكوين",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "غَمَرَتْ بُحَيْرَةٌ مَالِحَةٌ بَلْدَةً وَأَبْقَتْهَا تَحْتَ الْمَاءِ نَحْوَ خَمْسَةٍ وَعِشْرِينَ عَامًا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "trees"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "path"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "غمرت بحيرة مالحة بلدة وأبقتها تحت الماء نحو خمسة وعشرين عاما."
+    },
+    {
+     "words": "هَذِهِ هِيَ فِيلَّا إِيبِيكُوِينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hotel"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "هذه هي فيلا إيبيكوين.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بلدة"
+     }
+    }
+   ],
+   "turn": "من لا شيء نعرفه إلى بلدة غمرتها بحيرة مالحة سنوات"
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name and that a salt lake drowned it: now where it lies, the nearest big city a viewer may know, and the town's place by the lake from space.",
+   "template": "place_dive",
+   "data": {
+    "name": "فيلا إيبيكوين",
+    "country": "الأرجنتين",
+    "lat": -37.1315,
+    "lon": -62.8101,
+    "city": {
+     "name": "بوينس آيرس",
+     "lat": -34.6037,
+     "lon": -58.3816
+    },
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-24km.jpg",
+      "width_km": 24
+     },
+     {
+      "id": "w12",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-12km.jpg",
+      "width_km": 12
+     },
+     {
+      "id": "w6",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-6km.jpg",
+      "width_km": 6
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَقَعُ فِي مُقَاطَعَةِ بُوِينُوسْ آيْرِسْ الْأَرْجَنْتِينِيَّةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.05,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "تقع في مقاطعة بوينس آيرس الأرجنتينية.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فيلا إيبيكوين"
+     }
+    },
+    {
+     "words": "وَتَبْعُدُ عَنْهَا عَاصِمَةُ الْأَرْجَنْتِينِ، بُوِينُوسْ آيْرِسْ، نَحْوَ سَبْعِ سَاعَاتٍ بِالسَّيَّارَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.25
+      }
+     ],
+     "subtitle": "وتبعد عنها عاصمة الأرجنتين، بوينس آيرس، نحو سبع ساعات بالسيارة.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "مقاطعة بوينوس آيرس"
+     }
+    },
+    {
+     "words": "وَتَقَعُ أَنْقَاضُهَا عَلَى شَاطِئِ بُحَيْرَةِ إِيبِيكُوِينْ، عَلَى بُعْدِ نَحْوِ سَبْعَةِ كِيلُومِتْرَاتٍ مِنْ بَلْدَةِ كَارْوِيهْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w24"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.3
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.55
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w6"
+       ],
+       "at": 0.8
+      }
+     ],
+     "subtitle": "وتقع أنقاضها على شاطئ بحيرة إيبيكوين، على بعد نحو سبعة كيلومترات من بلدة كاروي.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بوينوس آيرس"
+     }
+    }
+   ],
+   "turn": "من بلدة تحت الماء إلى مكانها وبعدها عن العاصمة"
+  },
+  {
+   "id": "s03-walk",
+   "title": "The story walk",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen where the town lies by its lake: now how a resort became a town, how the rising lake was held back and broke through in 1985, where its people went, and what the water did to its cemetery, with the firefighter's own words.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1928-minas-epecuen-zorras-decauville-eran-utilizadas-para-llevar-a-los-turi.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1980-costanera-de-villa-epecuen.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1985-05-23-nasa-landsat5-epecuen-before-the-flood.png",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:1986-02-03-nasa-landsat5-epecuen-under-water.png",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:coffins-1985-4x.png",
+      "from_animation": 9
+     }
+    ],
+    "spots": [
+     {
+      "id": "sign",
+      "x": 0.18,
+      "y": 0.32,
+      "w": 0.42,
+      "h": 0.32,
+      "note": "1921"
+     },
+     {
+      "id": "pier",
+      "x": 0.55,
+      "y": 0.35,
+      "w": 0.4,
+      "h": 0.3,
+      "note": "1970s"
+     },
+     {
+      "id": "lake",
+      "x": 0.36,
+      "y": 0.4,
+      "w": 0.26,
+      "h": 0.2,
+      "note": "1977"
+     },
+     {
+      "id": "town",
+      "x": 0.5,
+      "y": 0.48,
+      "w": 0.14,
+      "h": 0.12,
+      "note": "1985"
+     },
+     {
+      "id": "far",
+      "x": 0.22,
+      "y": 0.35,
+      "w": 0.42,
+      "h": 0.13
+     },
+     {
+      "id": "near",
+      "x": 0.2,
+      "y": 0.58,
+      "w": 0.5,
+      "h": 0.26
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَنَمَتِ الْبَلْدَةُ مِنْ مُنْتَجَعٍ افْتُتِحَ عَلَى شَاطِئِ الْبُحَيْرَةِ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَوَاحِدٍ وَعِشْرِينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.35,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.7,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "ونمت البلدة من منتجع افتتح على شاطئ البحيرة عام ألف وتسعمئة وواحد وعشرين.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بحيرة إيبيكوين"
+     }
+    },
+    {
+     "words": "وَجَاءَ الْمُصَابُونَ بِالرُّومَاتِيزْمِ لِلِاسْتِحْمَامِ فِي مَاءِ الْبُحَيْرَةِ، وَهُوَ أَكْثَرُ مِلُوحَةً مِنْ مَاءِ الْبَحْرِ بِأَكْثَرَ مِنْ سَبْعِ مَرَّاتْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "وجاء المصابون بالروماتيزم للاستحمام في ماء البحيرة، وهو أكثر ملوحة من ماء البحر بأكثر من سبع مرات.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "منتجع افتتح على شاطئ البحيرة"
+     }
+    },
+    {
+     "words": "وَفِي سَبْعِينِيَّاتِ الْقَرْنِ الْعِشْرِينَ، عَاشَ فِي الْبَلْدَةِ نَحْوُ أَلْفٍ وَخَمْسِمِئَةِ شَخْصْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "pier"
+       ],
+       "at": 0.15,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وفي سبعينيات القرن العشرين، عاش في البلدة نحو ألف وخمسمئة شخص.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ماء البحيرة"
+     }
+    },
+    {
+     "words": "لَكِنَّ الْبُحَيْرَةَ لَمْ يَكُنْ لَهَا مَخْرَجٌ، وَكَانَ مَنْسُوبُهَا يَرْتَفِعْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "pier"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "لكن البحيرة لم يكن لها مخرج، وكان منسوبها يرتفع.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "عاش في البلدة"
+     }
+    },
+    {
+     "words": "وَمُنْذُ عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَسَبْعَةٍ وَسَبْعِينَ، رُفِعَ سَدٌّ تُرَابِيٌّ فِي وَجْهِ الْبُحَيْرَةِ، أَعْلَى كُلَّ عَامْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.15,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "ومنذ عام ألف وتسعمئة وسبعة وسبعين، رفع سد ترابي في وجه البحيرة، أعلى كل عام.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "منسوبها يرتفع"
+     }
+    },
+    {
+     "words": "لَكِنَّ عَاصِفَةً دَفَعَتِ الْبُحَيْرَةَ نَحْوَ السَّدِّ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن عاصفة دفعت البحيرة نحو السد.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أعلى كل عام"
+     }
+    },
+    {
+     "words": "وَفِي لَيْلَةِ الْعَاشِرِ مِنْ نُوفَمْبَرَ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَخَمْسَةٍ وَثَمَانِينَ، انْكَسَرَ السَّدّْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "town"
+       ],
+       "at": 0.4,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "town"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وفي ليلة العاشر من نوفمبر عام ألف وتسعمئة وخمسة وثمانين، انكسر السد.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "دفعت البحيرة نحو السد"
+     }
+    },
+    {
+     "words": "وَهَرَبَ مُعْظَمُ أَهْلِ الْبَلْدَةِ إِلَى كَارْوِيهْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "وهرب معظم أهل البلدة إلى كاروي.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "انكسر السد"
+     }
+    },
+    {
+     "words": "وَوَصَلَ الْمَاءُ إِلَى الْمَقْبَرَةِ أَيْضًا، وَطَفَتْ مِئَاتُ التَّوَابِيتْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "far"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ووصل الماء إلى المقبرة أيضا، وطفت مئات التوابيت.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "معظم أهل البلدة"
+     }
+    },
+    {
+     "words": "وَسَحَبَهَا رَجُلُ إِطْفَاءٍ، هُوَ لِيتُو سُوتُوفِيَا، فِي صَفٍّ مِنْ قَارِبْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "وسحبها رجل إطفاء، هو ليتو سوتوفيا، في صف من قارب.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "مئات التوابيت"
+     }
+    },
+    {
+     "words": "وَنُقِلَ الْمَوْتَى إِلَى ثَلَاثِ بَلْدَاتْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "ونقل الموتى إلى ثلاث بلدات.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "في صف من قارب"
+     }
+    }
+   ],
+   "turn": "من منتجع حي على البحيرة إلى سد ينكسر وبلدة تغرق"
+  },
+  {
+   "id": "s04-ruins",
+   "title": "The ruins and the last man",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town drowned and its dead were moved: now how the water left and the ruins came back, the one man who lived beside them, his own words, and his death.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:2009-ruinas-de-epecuen-pcia-buenos-aires.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.65,
+      "boxes": [
+       {
+        "id": "ruin",
+        "x": 0.55,
+        "y": 0.7,
+        "w": 0.3,
+        "h": 0.2
+       }
+      ]
+     },
+     {
+      "id": "novak",
+      "kind": "photo",
+      "src": "resource:2011-don-pablo-novak-el-unico-habitante-de-epecuen-panoramio.jpg",
+      "move": "pull_out",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "shore",
+      "kind": "photo",
+      "src": "resource:2024-laguna-epecuen-03.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.55
+     }
+    ],
+    "texts": [
+     {
+      "id": "y2009",
+      "text": "2009",
+      "place": "top_left"
+     },
+     {
+      "id": "pn",
+      "text": "بابلو نوفاك",
+      "place": "top_left"
+     },
+     {
+      "id": "y2024",
+      "text": "2024",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَجَاءَ جَفَافٌ، وَمُنْذُ نَحْوِ عَامِ أَلْفَيْنِ وَتِسْعَةٍ انْخَفَضَتِ الْبُحَيْرَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2009"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "وجاء جفاف، ومنذ نحو عام ألفين وتسعة انخفضت البحيرة.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ونقل الموتى"
+     }
+    },
+    {
+     "words": "وَعَادَتِ الْأَنْقَاضُ، بَيْضَاءَ بِالْمِلْحْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ruin"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وعادت الأنقاض، بيضاء بالملح.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "انخفضت البحيرة"
+     }
+    },
+    {
+     "words": "وَعَاشَ رَجُلٌ وَاحِدٌ بِجَانِبِهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "novak"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وعاش رجل واحد بجانبها.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الأنقاض"
+     }
+    },
+    {
+     "words": "هُوَ بَابْلُو نُوفَاكْ، الْمَوْلُودُ فِي الْبَلْدَةِ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَثَلَاثِينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "pn"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "هو بابلو نوفاك، المولود في البلدة عام ألف وتسعمئة وثلاثين.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "رجل واحد"
+     }
+    },
+    {
+     "words": "وَفِي الْحَادِيَةِ وَالثَّمَانِينَ، حَكَى لِصَحَفِيٍّ عَنْ أَيَّامِهِ هُنَاكْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وفي الحادية والثمانين، حكى لصحفي عن أيامه هناك.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بابلو نوفاك"
+     }
+    },
+    {
+     "words": "\"كُنْتُ وَحِيدًا تَمَامًا. طَوَالَ الْيَوْمِ، كُلَّ يَوْمْ.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "\"كنت وحيدا تماما. طوال اليوم، كل يوم.\"",
+     "link": {
+      "kind": "question",
+      "picksUp": "حكى لصحفي عن أيامه هناك"
+     }
+    },
+    {
+     "words": "وَتُوُفِّيَ بَابْلُو نُوفَاكْ بَعْدَ سَكْتَةٍ دِمَاغِيَّةٍ فِي يَنَايِرَ عَامَ أَلْفَيْنِ وَأَرْبَعَةٍ وَعِشْرِينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "y2024"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "وتوفي بابلو نوفاك بعد سكتة دماغية في يناير عام ألفين وأربعة وعشرين.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وحيدا تماما"
+     }
+    }
+   ],
+   "turn": "من بلدة غارقة إلى أنقاض بيضاء يعيش بينها رجل واحد"
+  },
+  {
+   "id": "s05-today",
+   "title": "Today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the last man died: now what protects the ruins, what the province's lawmakers said of the town, who lets visitors in, and what they may not enter and why.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2015-decir-adios.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2022-matadero-en-las-ruinas-de-epecuen-22.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "tree",
+      "x": 0.4,
+      "y": 0.45,
+      "w": 0.24,
+      "h": 0.42,
+      "note": "2014"
+     },
+     {
+      "id": "visitor",
+      "x": 0.66,
+      "y": 0.55,
+      "w": 0.16,
+      "h": 0.3
+     },
+     {
+      "id": "tower",
+      "x": 0.3,
+      "y": 0.05,
+      "w": 0.35,
+      "h": 0.55
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَالْيَوْمَ، تَسْمَحُ بَلَدِيَّةُ أَدُولْفُو أَلْسِينَا لِلزُّوَّارِ بِالْمَشْيِ بَيْنَ الْأَنْقَاضِ عَلَى مَسَارَاتٍ مُحَدَّدَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "visitor"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "واليوم، تسمح بلدية أدولفو ألسينا للزوار بالمشي بين الأنقاض على مسارات محددة.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "سكتة دماغية"
+     }
+    },
+    {
+     "words": "وَلَا يَجُوزُ لِلزُّوَّارِ دُخُولُ الْمَسْلَخِ وَلَا الْمَبَانِي الْمُهَدَّمَةِ، حَيْثُ تُوجَدُ آبَارٌ عَمِيقَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ولا يجوز للزوار دخول المسلخ ولا المباني المهدمة، حيث توجد آبار عميقة.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "مسارات محددة"
+     }
+    }
+   ],
+   "turn": "من أنقاض مهجورة إلى معلم محمي يمشي الزوار بين مساراته"
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard what visitors may not enter: the camera rises from the lake back up to the earth, while one sentence goes back to the opening's drowned town and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "فيلا إيبيكوين",
+    "country": "الأرجنتين",
+    "lat": -37.1315,
+    "lon": -62.8101,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:2016-space-sentinel2-cloudless-epecuen-24km.jpg",
+      "width_km": 24
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "بَعْدَ وَاحِدٍ وَأَرْبَعِينَ عَامًا عَلَى وُصُولِ الْمَاءِ، لَا يَسْكُنُ أَحَدٌ فِي فِيلَّا إِيبِيكُوِينْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "بعد واحد وأربعين عاما على وصول الماء، لا يسكن أحد في فيلا إيبيكوين.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "آبار عميقة"
+     }
+    }
+   ],
+   "turn": "من بلدة محمية إلى بلدة لا يسكنها أحد بعد واحد وأربعين عاما"
+  }
+ ],
+ "thread": "كانت فيلا إيبيكوين منتجعا حيا على بحيرة مالحة، ثم ارتفعت البحيرة وانكسر السد فغمرتها، وعادت أنقاضها بيضاء بالملح ولم يبق فيها إلا رجل واحد، واليوم لا يسكنها أحد."
+}

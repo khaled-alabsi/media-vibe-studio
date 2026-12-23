@@ -188,7 +188,12 @@ These hold for the story step in every style of this concept.
 - For each scene write the story in a few plain sentences: what happens, what it changes, and what it leaves open for the
   next scene. The scriptwriter turns these sentences into the spoken words, so a scene that only names its events is not
   finished.
-- Select the images of each scene from the usable media, in the order the scene needs them: the file, its line on what it
+- Before you tell a scene, copy the facts it tells from the events' lines in the research note, in the note's words. The story
+  says only what the copied facts say: what somebody felt, wanted or told somebody else stands in the note, or it stays out.
+  Wrong: "Her father was proud", when the note says only that her father came to the play.
+- Write out everything the scriptwriter needs, the choosing and the thread too, since that step sees only what stands in the
+  file. Then read the written story again beside each rule of the step, and change each place that breaks one.
+- Look at each image before you select it. Select the images of each scene from the usable media, in the order the scene needs them: the file, its line on what it
   really shows, and the event it is for. Give each scene the best image of every event it tells, and one in reserve. An
   image is selected for one scene only, within the budget of its shoot.
 - A photo of the subject was taken within ten years of the year its scene tells, as long as such a photo was found: never a

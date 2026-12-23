@@ -1,0 +1,970 @@
+{
+ "name": "Who is place, horror: Bikini Atoll (Arabic)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "dark",
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the bombs set off over the atoll, then its name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "able",
+      "kind": "clip",
+      "src": "resource:able.mp4",
+      "clip_start": 2
+     },
+     {
+      "id": "baker",
+      "kind": "photo",
+      "src": "resource:baker-1946-a.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bravo",
+      "kind": "clip",
+      "src": "resource:bravo.mp4",
+      "clip_start": 40,
+      "crop": {
+       "x": 0.34,
+       "y": 0,
+       "width": 0.36,
+       "height": 1
+      }
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "جزر بيكيني المرجانية",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "فَجَّرَتِ الْوِلَايَاتُ الْمُتَّحِدَةُ ثَلَاثًا وَعِشْرِينَ قُنْبُلَةً نَوَوِيَّةً فَوْقَ هَذِهِ الْجُزُرِ، وَلَا يَزَالُ أَهْلُهَا مَمْنُوعِينَ مِنَ الْعَوْدَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "able"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "baker"
+       ],
+       "at": 0.4,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "bravo"
+       ],
+       "at": 0.75,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "فجرت الولايات المتحدة ثلاثا وعشرين قنبلة نووية فوق هذه الجزر، ولا يزال أهلها ممنوعين من العودة."
+    },
+    {
+     "words": "هَذِهِ هِيَ جُزُرُ بِيكِينِي الْمَرْجَانِيَّةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.35
+      }
+     ],
+     "take": 7,
+     "subtitle": "هذه هي جزر بيكيني المرجانية.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "هذه الجزر"
+     }
+    }
+   ],
+   "musicInPauses": "up",
+   "turn": "من لا شيء نعرفه إلى جزر فجرت فوقها قنابل وأهلها ممنوعون من العودة"
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the atoll's name and its bombs: now where it lies, and why the bombs came to it.",
+   "template": "place_dive",
+   "data": {
+    "name": "جزر بيكيني المرجانية",
+    "country": "جزر مارشال",
+    "lat": 11.6018,
+    "lon": 164.9975,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:dive-region-tall.jpg",
+      "width_km": 96.18,
+      "x": 0.659,
+      "y": 0.449
+     },
+     {
+      "id": "atoll58",
+      "src": "resource:dive-atoll-58.jpg",
+      "width_km": 57.6
+     },
+     {
+      "id": "atoll43",
+      "src": "resource:dive-atoll-43.jpg",
+      "width_km": 43.2
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَقَعُ فِي جُزُرِ مَارْشَالْ، عَلَى بُعْدِ ثَمَانِمِئَةٍ وَخَمْسِينَ كِيلُومِتْرًا مِنْ عَاصِمَتِهَا مَاجُورُو.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.4
+      }
+     ],
+     "take": 7,
+     "subtitle": "تقع في جزر مارشال، على بعد ثمانمئة وخمسين كيلومترا من عاصمتها ماجورو.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "جزر بيكيني"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَسِتَّةٍ وَأَرْبَعِينَ، أَرَادَتِ الْوِلَايَاتُ الْمُتَّحِدَةُ تَجْرِبَةَ قُنْبُلَتِهَا الذَّرِّيَّةِ عَلَى أُسْطُولٍ فِي بُحَيْرَتِهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "region"
+       ],
+       "at": 0.1,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "atoll58"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.45
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "atoll43"
+       ],
+       "at": 0.65
+      }
+     ],
+     "take": 7,
+     "subtitle": "وفي عام ألف وتسعمئة وستة وأربعين، أرادت الولايات المتحدة تجربة قنبلتها الذرية على أسطول في بحيرتها.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "عاصمتها ماجورو"
+     }
+    }
+   ],
+   "turn": "من جزر ممنوعة إلى مكانها وسبب اختيار بحيرتها للتجربة"
+  },
+  {
+   "id": "s03-people",
+   "title": "The people leave",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the navy wanted the lagoon: now the people who lived round it, and what was done with them.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:islanders-leaving-1946.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:islanders-outrigger-loaded-1946.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:lst-1108-rongerik-1946.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "people",
+      "x": 0.3,
+      "y": 0.25,
+      "w": 0.45,
+      "h": 0.45
+     },
+     {
+      "id": "canoe",
+      "x": 0.1,
+      "y": 0.22,
+      "w": 0.42,
+      "h": 0.3,
+      "note": "1946"
+     },
+     {
+      "id": "ship",
+      "x": 0.03,
+      "y": 0.33,
+      "w": 0.59,
+      "h": 0.32
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "لَكِنَّ الْبُحَيْرَةَ لَمْ تَكُنْ فَارِغَةً، فَقَدْ عَاشَ حَوْلَهَا مِئَةٌ وَسَبْعَةٌ وَسِتُّونَ شَخْصًا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "people"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "take": 7,
+     "subtitle": "لكن البحيرة لم تكن فارغة، فقد عاش حولها مئة وسبعة وستون شخصا.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "في بحيرتها"
+     }
+    },
+    {
+     "words": "فَطَلَبَ مِنْهُمُ الْحَاكِمُ الْبَحْرِيُّ الْمُغَادَرَةَ فِي مَارِسَ، مِنْ أَجْلِ خَيْرِ الْبَشَرِيَّةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "canoe"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "canoe"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "take": 7,
+     "subtitle": "فطلب منهم الحاكم البحري المغادرة في مارس، من أجل خير البشرية.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "مئة وسبعة وستون شخصا"
+     }
+    },
+    {
+     "words": "وَظَنُّوا أَنَّهُمْ سَيَعُودُونَ قَرِيبًا، لَكِنَّ الْبَحْرِيَّةَ نَقَلَتْهُمْ إِلَى جَزِيرَةٍ أَصْغَرَ مِنْ أَنْ تُطْعِمَهُمْ، فَجَاعُوا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "take": 7,
+     "subtitle": "وظنوا أنهم سيعودون قريبا، لكن البحرية نقلتهم إلى جزيرة أصغر من أن تطعمهم، فجاعوا.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "المغادرة"
+     }
+    }
+   ],
+   "turn": "من بحيرة يسكنها مئة وسبعة وستون شخصا إلى أهل يخرجون منها جائعين"
+  },
+  {
+   "id": "s04-bombs",
+   "title": "The bombs",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "With the people gone, the lagoon was free: now the fleet, the animals, the bombs that hit them and what the biggest one left.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "prinz",
+      "kind": "photo",
+      "src": "resource:prinz-eugen-lagoon-1946.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "goats",
+      "kind": "clip",
+      "src": "resource:goats.mp4",
+      "clip_start": 2
+     },
+     {
+      "id": "rats",
+      "kind": "clip",
+      "src": "resource:rats-cage.mp4",
+      "clip_start": 2
+     },
+     {
+      "id": "able",
+      "kind": "clip",
+      "src": "resource:able.mp4",
+      "clip_start": 9
+     },
+     {
+      "id": "baker",
+      "kind": "photo",
+      "src": "resource:baker-wide.jpg",
+      "move": "across"
+     },
+     {
+      "id": "saratoga",
+      "kind": "photo",
+      "src": "resource:saratoga-sinking-1946.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bravo",
+      "kind": "clip",
+      "src": "resource:bravo.mp4",
+      "clip_start": 3,
+      "crop": {
+       "x": 0.34,
+       "y": 0,
+       "width": 0.36,
+       "height": 1
+      }
+     },
+     {
+      "id": "boat",
+      "kind": "photo",
+      "src": "resource:fukuryu-maru-bow.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "name",
+        "x": 0.2,
+        "y": 0.05,
+        "w": 0.36,
+        "h": 0.13
+       }
+      ]
+     },
+     {
+      "id": "crater",
+      "kind": "photo",
+      "src": "resource:bikini-landsat-2001.png",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "hole",
+        "x": 0.18,
+        "y": 0.08,
+        "w": 0.11,
+        "h": 0.14
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1946",
+      "text": "1946",
+      "place": "top_left"
+     },
+     {
+      "id": "y1954",
+      "text": "1954",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَبَعْدَ رَحِيلِهِمْ، مَلَأَتِ الْبَحْرِيَّةُ بُحَيْرَتَهُمْ بِخَمْسٍ وَتِسْعِينَ سَفِينَةً قَدِيمَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prinz"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1946"
+       ],
+       "at": 0.05
+      }
+     ],
+     "take": 7,
+     "subtitle": "وبعد رحيلهم، ملأت البحرية بحيرتهم بخمس وتسعين سفينة قديمة.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "نقلتهم إلى جزيرة"
+     }
+    },
+    {
+     "words": "وَانْفَجَرَتِ الْقُنْبُلَةُ الْأُولَى فِي الْجَوِّ فِي أَوَّلِ يُولْيُو.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "able"
+       ],
+       "at": 0.1,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "وانفجرت القنبلة الأولى في الجو في أول يوليو.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "سفينة قديمة"
+     }
+    },
+    {
+     "words": "وَبَعْدَ ثَلَاثَةِ أَسَابِيعَ، انْفَجَرَتِ الثَّانِيَةُ تَحْتَ الْمَاءِ، وَقَذَفَتِ الْبُحَيْرَةَ إِلَى السَّمَاءْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "baker"
+       ],
+       "at": 0.3,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "وبعد ثلاثة أسابيع، انفجرت الثانية تحت الماء، وقذفت البحيرة إلى السماء.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "القنبلة الأولى"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَأَرْبَعَةٍ وَخَمْسِينَ، بَعْدَ ثَمَانِيَةِ أَعْوَامٍ، جَاءَتْ قُنْبُلَةُ كَاسِلْ بْرَافُو أَقْوَى بِأَلْفِ ضِعْفٍ مِنْ قُنْبُلَةِ هِيرُوشِيمَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bravo"
+       ],
+       "at": 0.05,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1954"
+       ],
+       "at": 0.15
+      },
+      {
+       "action": "cut",
+       "targets": [
+        "bravo"
+       ],
+       "jump_to": 30,
+       "at": 0.55
+      }
+     ],
+     "take": 7,
+     "subtitle": "وفي عام ألف وتسعمئة وأربعة وخمسين، بعد ثمانية أعوام، جاءت قنبلة كاسل برافو أقوى بألف ضعف من قنبلة هيروشيما.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "انفجرت الثانية"
+     }
+    },
+    {
+     "words": "وَبَعْدَ تِسْعِينَ دَقِيقَةً، سَقَطَ رَمَادُهَا عَلَى قَارِبِ صَيْدٍ يَابَانِيٍّ، وَمَرِضَ رِجَالُهُ الثَّلَاثَةُ وَالْعِشْرُونَ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boat"
+       ],
+       "at": 0.1,
+       "how": "fade"
+      }
+     ],
+     "take": 7,
+     "subtitle": "وبعد تسعين دقيقة، سقط رمادها على قارب صيد ياباني، ومرض رجاله الثلاثة والعشرون.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "أقوى بألف ضعف"
+     }
+    },
+    {
+     "words": "وَمَاتَ مُشَغِّلُ اللَّاسِلْكِيِّ، آيْكِيتْشِي كُوبَايَامَا، بِالْإِشْعَاعِ بَعْدَ سَبْعَةِ أَشْهُرْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "name"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ومات مشغل اللاسلكي، آيكيتشي كوباياما، بالإشعاع بعد سبعة أشهر.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "ومرض رجاله"
+     }
+    },
+    {
+     "words": "وَتَرَكَتْ فِي الشِّعَابِ حُفْرَةً عَرْضُهَا كِيلُومِتْرَانِ، تُرَى حَتَّى الْيَوْمِ مِنَ الْفَضَاءْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crater"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.3,
+       "seconds": 2.5
+      }
+     ],
+     "take": 7,
+     "subtitle": "وتركت في الشعاب حفرة عرضها كيلومتران، ترى حتى اليوم من الفضاء.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بالإشعاع"
+     }
+    }
+   ],
+   "turn": "من بحيرة فارغة من أهلها إلى قنابل تنفجر فيها وإشعاع يقتل بحارا بعيدا"
+  },
+  {
+   "id": "s05-after",
+   "title": "After the bombs",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows how strong the bombs were: now whether the people could go home, and who is on the atoll today.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:bikini-island-aerial-2005.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:survey-helicopter-1978.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:bikini-welcome-sign-2005.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:bikini-reef-aerial-2005.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "island",
+      "x": 0.45,
+      "y": 0.45,
+      "w": 0.3,
+      "h": 0.35,
+      "note": "1972"
+     },
+     {
+      "id": "survey",
+      "x": 0.02,
+      "y": 0.15,
+      "w": 0.72,
+      "h": 0.45,
+      "note": "1978"
+     },
+     {
+      "id": "sign",
+      "x": 0.5,
+      "y": 0.36,
+      "w": 0.3,
+      "h": 0.28
+     },
+     {
+      "id": "reef",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.5,
+      "h": 0.5
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَاثْنَيْنِ وَسَبْعِينَ، قِيلَ لِلْأَهَالِي إِنَّ دِيَارَهُمْ آمِنَةٌ، فَعَادَ نَحْوُ مِئَةٍ مِنْهُمْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "island"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "island"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "take": 7,
+     "subtitle": "وفي عام ألف وتسعمئة واثنين وسبعين، قيل للأهالي إن ديارهم آمنة، فعاد نحو مئة منهم.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ترى حتى اليوم"
+     }
+    },
+    {
+     "words": "لَكِنَّ أَجْسَامَهُمْ حَمَلَتْ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَثَمَانِيَةٍ وَسَبْعِينَ إِحْدَى عَشْرَةَ مَرَّةً مِنَ السِّيزْيُومِ الْمُشِعِّ، مِنْ جَوْزِ الْهِنْدِ وَالسَّرَطَانَاتِ الَّتِي أَكَلُوهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "survey"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "survey"
+       ],
+       "at": 0.15,
+       "place": "top_left"
+      }
+     ],
+     "take": 7,
+     "subtitle": "لكن أجسامهم حملت عام ألف وتسعمئة وثمانية وسبعين إحدى عشرة مرة من السيزيوم المشع، من جوز الهند والسرطانات التي أكلوها.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "فعاد نحو مئة"
+     }
+    },
+    {
+     "words": "فَغَادَرَ الْجَمِيعُ، مِئَةٌ وَثَمَانِيَةٌ وَسَبْعُونَ، مَرَّةً أُخْرَى فِي سِبْتَمْبَرْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.15,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "فغادر الجميع، مئة وثمانية وسبعون، مرة أخرى في سبتمبر.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "التي أكلوها"
+     }
+    },
+    {
+     "words": "وَلِهَذَا لَا يَعِيشُ فِيهَا الْيَوْمَ إِلَّا أَرْبَعَةٌ إِلَى سِتَّةِ حُرَّاسٍ، وَأَكْثَرُ مِنْ خَمْسَةِ آلَافٍ مِنْ أَهْلِهَا فِي أَمَاكِنَ أُخْرَى.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "reef"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "take": 7,
+     "subtitle": "ولهذا لا يعيش فيها اليوم إلا أربعة إلى ستة حراس، وأكثر من خمسة آلاف من أهلها في أماكن أخرى.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "مرة أخرى"
+     }
+    }
+   ],
+   "turn": "من أهل يعودون إلى أجساد محملة بالإشعاع وخروج ثان"
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard what the atoll is today: the camera rises out of the lagoon, back up to the earth the video fell from, while one sentence goes back to the opening, the twenty-three bombs and the people who cannot go home.",
+   "template": "place_dive",
+   "data": {
+    "name": "جزر بيكيني المرجانية",
+    "country": "جزر مارشال",
+    "lat": 11.6018,
+    "lon": 164.9975,
+    "pictures": [
+     {
+      "id": "region",
+      "src": "resource:dive-region-tall.jpg",
+      "width_km": 96.18,
+      "x": 0.659,
+      "y": 0.449
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "بَعْدَ ثَمَانٍ وَسِتِّينَ عَامًا عَلَى آخِرِ الْقَنَابِلِ الثَّلَاثِ وَالْعِشْرِينَ، الْبُحَيْرَةُ هَادِئَةٌ، وَأَهْلُهَا لَمْ يَعُودُوا إِلَى دِيَارِهِمْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "بعد ثمان وستين عاما على آخر القنابل الثلاث والعشرين، البحيرة هادئة، وأهلها لم يعودوا إلى ديارهم.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أماكن أخرى"
+     }
+    }
+   ],
+   "turn": "من أهل في أماكن أخرى إلى بحيرة هادئة وأهل لم يعودوا"
+  }
+ ],
+ "voice": "higgs:arabic-thaddeus",
+ "music": "bikini-atoll-dark-pacific",
+ "pictures": [
+  {
+   "file": "able.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "baker-1946-a.jpg",
+   "prompt": "",
+   "credit": "Baker nuclear test at Bikini Atoll, 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "baker-wide.jpg",
+   "prompt": "",
+   "credit": "Operation Crossroads Baker (wide), United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bravo.mp4",
+   "prompt": "",
+   "credit": "Castle Bravo 15 megaton detonation, 1954, United States Department of Energy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "goats.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "rats-cage.mp4",
+   "prompt": "",
+   "credit": "Operations Crossroads, atom bomb test, Bikini Atoll, 111-ADC-7171, United States Army, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "islanders-outrigger-loaded-1946.jpg",
+   "prompt": "",
+   "credit": "Native outriggers are loaded aboard LST-1108 at Bikini Atoll, March 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "lst-1108-rongerik-1946.jpg",
+   "prompt": "",
+   "credit": "LST-1108 arrives at Rongerik Atoll on 8 March 1946, United States Department of Defense, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "prinz-eugen-lagoon-1946.jpg",
+   "prompt": "",
+   "credit": "Cruiser Prinz Eugen anchored in Bikini Lagoon on 14 June 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-landsat-2001.png",
+   "prompt": "",
+   "credit": "Bikini Atoll 2001-01-14, Landsat 7 ETM+, NASA/USGS, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "dive-region-tall.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons (cut from the whole scene)"
+  },
+  {
+   "file": "dive-atoll-58.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons"
+  },
+  {
+   "file": "dive-atoll-43.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll, Marshall Islands, Landsat 8 data courtesy USGS, processed by Paul Quast (Overview), CC BY 2.0, Wikimedia Commons"
+  },
+  {
+   "file": "islanders-leaving-1946.jpg",
+   "prompt": "",
+   "credit": "Bikini islanders board a landing craft as they leave Bikini Atoll, March 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "saratoga-sinking-1946.jpg",
+   "prompt": "",
+   "credit": "USS Saratoga (CV-3) sinking in Bikini Atoll lagoon, 25 July 1946, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "fukuryu-maru-bow.jpg",
+   "prompt": "",
+   "credit": "The bow of the Daigo Fukuryu Maru, 2007, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "survey-helicopter-1978.jpg",
+   "prompt": "",
+   "credit": "A navy SH-3G Sea King over Bikini Atoll during an aerial radiation survey, November 1978, United States Navy, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-island-aerial-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-welcome-sign-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-reef-aerial-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  },
+  {
+   "file": "bikini-beach-2005.jpg",
+   "prompt": "",
+   "credit": "Bikini Atoll Nuclear Test Site (Marshall Islands), 2005, Ron Van Oers, UNESCO, CC BY-SA 3.0 IGO, Wikimedia Commons"
+  }
+ ],
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voiceSpeed": 1.1,
+ "thread": "أخذت البحرية بحيرة بيكيني من أهلها لتجرب فيها القنابل فتشردوا، ولما عاد بعضهم وجدوا أجسامهم محملة بالسيزيوم المشع فغادروا مرة أخرى، والبحيرة اليوم هادئة وأهلها لم يعودوا."
+}

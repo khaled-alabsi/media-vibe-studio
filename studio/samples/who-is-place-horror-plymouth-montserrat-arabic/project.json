@@ -1,0 +1,887 @@
+{
+ "name": "Who is place, horror: Plymouth, Montserrat (Arabic)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "plymouth-dark-caribbean",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "town-cloud-2003.png",
+   "prompt": "",
+   "credit": "Plymouth and the Soufriere Hills volcano, 11 March 2003, Mike Schinkel, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "street-houses-2007.jpg",
+   "prompt": "",
+   "credit": "Aerial view of Plymouth after the eruption, 22 April 2007, Godot13, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "dome-2012.png",
+   "prompt": "",
+   "credit": "The Soufriere Hills volcano, 4 March 2012, giggel, CC BY 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-6km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "street-1995.png",
+   "prompt": "",
+   "credit": "Plymouth, 20 August 1995, Cynthia Gardner, public domain (Public Domain Mark 1.0); date stamp cut off; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "flow-path-2012.png",
+   "prompt": "",
+   "credit": "The side of the Soufriere Hills volcano showing the path of pyroclastic flows, 24 May 2012, Patrick Hawks, CC BY 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "empty-town-1997.png",
+   "prompt": "",
+   "credit": "Plymouth covered in ash, 12 July 1997, R. P. Hoblitt, U.S. Geological Survey, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "aftermath-04-2007.jpg",
+   "prompt": "",
+   "credit": "Soufrière Hills volcanic aftermath (Aerial views, Montserrat, 2007) 04, 22 April 2007, Godot13, CC BY-SA 4.0, Wikimedia Commons"
+  },
+  {
+   "file": "burned-farmland-1997.png",
+   "prompt": "",
+   "credit": "Vegetation burned by a pyroclastic flow along the Belham stream channel, 12 July 1997, R. P. Hoblitt, U.S. Geological Survey, public domain; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "town-centre-2006.jpg",
+   "prompt": "",
+   "credit": "Plymouth from a helicopter, about 2006, Xb-70, CC BY-SA 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "bank-2006.png",
+   "prompt": "",
+   "credit": "Damaged houses in Plymouth, 2006, Wailunip, CC BY-SA 2.5 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "hotel-2012.png",
+   "prompt": "",
+   "credit": "Abandoned hotel near Plymouth, 2012, Pat Hawks, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "empty-houses-2003.png",
+   "prompt": "",
+   "credit": "Plymouth from the sea, 11 March 2003, Mike Schinkel, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "brades-2019.png",
+   "prompt": "",
+   "credit": "Temporary administration building, Brades, 2019, Martin Mergili, CC BY-SA 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "lost-capital-2019.jpg",
+   "prompt": "",
+   "credit": "The lost capital of Montserrat, 16 February 2019, Martin Mergili (distributed via imaggeo.egu.eu), CC BY 3.0"
+  },
+  {
+   "file": "from-hill-2011.png",
+   "prompt": "",
+   "credit": "Plymouth from a hill, 7 June 2011, David Stanley, CC BY 2.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the buried town under the volcano's cloud, a street nobody lives in and the steaming dome, said with the town's name and its strangest fact.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cloud",
+      "kind": "photo",
+      "src": "resource:town-cloud-2003.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.62
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:street-houses-2007.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "dome",
+      "kind": "photo",
+      "src": "resource:dome-2012.png",
+      "move": "pull_out",
+      "x": 0.6,
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "بليموث",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "ظَلَّتْ بِلِيمُوثْ، عَاصِمَةُ مُونْتْسِيرَاتَ الْقَدِيمَةُ، خَالِيَةً سِتَّةَ عَشَرَ شَهْرًا قَبْلَ أَنْ يَدْفِنَهَا بُرْكَانْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cloud"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.4,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "dome"
+       ],
+       "at": 0.78,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ظلت بليموث، عاصمة مونتسيرات القديمة، خالية ستة عشر شهرا قبل أن يدفنها بركان."
+    }
+   ],
+   "turn": "من لا شيء نعرفه إلى عاصمة خالية دفنها بركان"
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name, its island and that a volcano buried it: now where the island lies, a city a viewer may know, and where the town lay on it.",
+   "template": "place_dive",
+   "data": {
+    "name": "بليموث",
+    "country": "مونتسيرات",
+    "lat": 16.7064,
+    "lon": -62.2158,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     },
+     {
+      "id": "w6",
+      "src": "resource:dive-6km.jpg",
+      "width_km": 6
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "مُونْتْسِيرَاتُ إِقْلِيمٌ بَرِيطَانِيٌّ فِي الْبَحْرِ الْكَارِيبِيّْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.05,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "مونتسيرات إقليم بريطاني في البحر الكاريبي.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "مونتسيرات"
+     }
+    },
+    {
+     "words": "وَكَانَتْ بِلِيمُوثْ عَلَى سَاحِلِهَا الْجَنُوبِيِّ الْغَرْبِيِّ، تَحْتَ بُرْكَانِ تِلَالِ سُوفْرِيرْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w24"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.05
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w6"
+       ],
+       "at": 0.75
+      }
+     ],
+     "subtitle": "وكانت بليموث على ساحلها الجنوبي الغربي، تحت بركان تلال سوفرير.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "مونتسيرات إقليم"
+     }
+    }
+   ],
+   "turn": "من عاصمة مدفونة إلى مكانها تحت بركان في الكاريبي"
+  },
+  {
+   "id": "s03-walk",
+   "title": "The story walk",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the town lie under the volcano: now why people lived there, how the volcano woke, how the town was emptied, the first deaths with what the island's leader said of them, and the flows reaching the town.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:street-1995.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:burned-farmland-1997.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:aftermath-04-2007.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:town-centre-2006.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "hills",
+      "x": 0.35,
+      "y": 0.15,
+      "w": 0.55,
+      "h": 0.4,
+      "note": "1995"
+     },
+     {
+      "id": "track",
+      "x": 0.45,
+      "y": 0.5,
+      "w": 0.4,
+      "h": 0.35,
+      "note": "1996"
+     },
+     {
+      "id": "roofs",
+      "x": 0.1,
+      "y": 0.5,
+      "w": 0.45,
+      "h": 0.35
+     },
+     {
+      "id": "band",
+      "x": 0.4,
+      "y": 0.45,
+      "w": 0.25,
+      "h": 0.45,
+      "note": "1997"
+     },
+     {
+      "id": "blocks",
+      "x": 0.5,
+      "y": 0.45,
+      "w": 0.4,
+      "h": 0.2,
+      "note": "1997"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "بُنِيَتْ بِلِيمُوثْ عَلَى حِمَمٍ قَدِيمَةٍ، وَظَنَّ النَّاسُ أَنَّ الْبُرْكَانَ خَلْفَهَا قَدْ خَمَدْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "بنيت بليموث على حمم قديمة، وظن الناس أن البركان خلفها قد خمد.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بركان تلال سوفرير"
+     }
+    },
+    {
+     "words": "وَفِي يُولْيُو عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَخَمْسَةٍ وَتِسْعِينَ، اسْتَيْقَظَ الْبُرْكَانْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "hills"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وفي يوليو عام ألف وتسعمئة وخمسة وتسعين، استيقظ البركان.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "قد خمد"
+     }
+    },
+    {
+     "words": "وَجَاءَتْ أَوَّلُ الْوَفَيَاتِ فِي يُونْيُو عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَسَبْعَةٍ وَتِسْعِينَ، حِينَ انْهَارَ جُزْءٌ مِنْ قُبَّةِ الْحِمَمْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "band"
+       ],
+       "at": 0.25,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وجاءت أول الوفيات في يونيو عام ألف وتسعمئة وسبعة وتسعين، حين انهار جزء من قبة الحمم.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "استيقظ البركان"
+     }
+    },
+    {
+     "words": "وَمَاتَ تِسْعَةَ عَشَرَ شَخْصًا فِي قُرًى بِالشَّرْقِ، مُعْظَمُهُمْ مُزَارِعُونْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "ومات تسعة عشر شخصا في قرى بالشرق، معظمهم مزارعون.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "انهار جزء من قبة الحمم"
+     }
+    },
+    {
+     "words": "وَبَعْدَ يَوْمَيْنِ، خَاطَبَ كَبِيرُ الْوُزَرَاءِ بِرْتْرَانْدْ أُوزْبُورْنْ أَهْلَ الْجَزِيرَةِ بِهَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وبعد يومين، خاطب كبير الوزراء برتراند أوزبورن أهل الجزيرة بهذه الكلمات.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "تسعة عشر شخصا"
+     }
+    },
+    {
+     "words": "\"مَاتَ أَحِبَّاءُ لَنَا بِسَبَبِ ذَلِكَ، لَكِنَّ الْأَرْقَامَ لَيْسَتْ مُهِمَّةً اللَّيْلَةْ.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "track"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "\"مات أحباء لنا بسبب ذلك، لكن الأرقام ليست مهمة الليلة.\"",
+     "link": {
+      "kind": "question",
+      "picksUp": "بهذه الكلمات"
+     }
+    },
+    {
+     "words": "\"حَيَاةُ أَيِّ شَخْصٍ لَا تُقَدَّرُ بِثَمَنْ.\"",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "\"حياة أي شخص لا تقدر بثمن.\"",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الأرقام ليست مهمة"
+     }
+    },
+    {
+     "words": "وَفِي أُغُسْطُسَ، وَصَلَتِ التَّدَفُّقَاتُ إِلَى بِلِيمُوثَ نَفْسِهَا، وَأَحْرَقَتْ كَثِيرًا مِنْ مَبَانِيهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "blocks"
+       ],
+       "at": 0.02,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "blocks"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وفي أغسطس، وصلت التدفقات إلى بليموث نفسها، وأحرقت كثيرا من مبانيها.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "لا تقدر بثمن"
+     }
+    }
+   ],
+   "turn": "من بلدة آمنة فوق بركان خامد إلى بلدة تحرقها التدفقات بعد وفيات"
+  },
+  {
+   "id": "s04-row",
+   "title": "The row with London",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the flows burn the empty town: now what Britain offered the islanders, how they and their leaders answered, and how many left.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "bank",
+      "kind": "photo",
+      "src": "resource:bank-2006.png",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.6,
+      "boxes": [
+       {
+        "id": "sign",
+        "x": 0.1,
+        "y": 0.6,
+        "w": 0.35,
+        "h": 0.15
+       }
+      ]
+     },
+     {
+      "id": "hotel",
+      "kind": "photo",
+      "src": "resource:hotel-2012.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.45,
+      "boxes": [
+       {
+        "id": "roof",
+        "x": 0.4,
+        "y": 0.05,
+        "w": 0.55,
+        "h": 0.4
+       }
+      ]
+     },
+     {
+      "id": "houses",
+      "kind": "photo",
+      "src": "resource:empty-houses-2003.png",
+      "move": "across",
+      "x": 0.5,
+      "y": 0.45
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَبَعْدَ أَنْ وَصَلَتِ التَّدَفُّقَاتُ إِلَى بِلِيمُوثْ، طَلَبَتْ لَنْدَنْ مِنَ السُّكَّانِ الْمُغَادَرَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bank"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وبعد أن وصلت التدفقات إلى بليموث، طلبت لندن من السكان المغادرة.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "وأحرقت كثيرا من مبانيها"
+     }
+    },
+    {
+     "words": "وَعَرَضَتْ عَلَى كُلِّ بَالِغٍ أَقَلَّ مِنْ أَلْفَيْنِ وَخَمْسِمِئَةِ جُنَيْهٍ إِسْتِرْلِينِيّْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "وعرضت على كل بالغ أقل من ألفين وخمسمئة جنيه إسترليني.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "طلبت لندن"
+     }
+    },
+    {
+     "words": "فَرَفَضَ السُّكَّانُ الْعَرْضَ، وَاسْتَقَالَ كَبِيرُ الْوُزَرَاءِ بِرْتْرَانْدْ أُوزْبُورْنْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "فرفض السكان العرض، واستقال كبير الوزراء برتراند أوزبورن.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "أقل من ألفين وخمسمئة"
+     }
+    },
+    {
+     "words": "وَبَعْدَ أَيَّامٍ، نَقَلَتْ صَحِيفَةُ إِيرِيشْ تَايْمْزْ عَنْ وَزِيرَةِ الْمُسَاعَدَاتِ الْبَرِيطَانِيَّةِ، كْلِيرْ شُورْتْ، كَلَامًا عَنْ قَادَةِ الْجَزِيرَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hotel"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وبعد أيام، نقلت صحيفة إيريش تايمز عن وزيرة المساعدات البريطانية، كلير شورت، كلاما عن قادة الجزيرة.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "واستقال كبير الوزراء"
+     }
+    },
+    {
+     "words": "\"سَيَطْلُبُونَ فِيَلَةً ذَهَبِيَّةً بَعْدَ ذَلِكْ.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "roof"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "\"سيطلبون فيلة ذهبية بعد ذلك.\"",
+     "link": {
+      "kind": "question",
+      "picksUp": "كلاما عن قادة الجزيرة"
+     }
+    },
+    {
+     "words": "فَأَجَابَ كَبِيرُ الْوُزَرَاءِ الْجَدِيدُ، دَيْفِدْ بْرَانْدْتْ، بِهَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "فأجاب كبير الوزراء الجديد، ديفد براندت، بهذه الكلمات.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "فيلة ذهبية"
+     }
+    },
+    {
+     "words": "\"لَا نَطْلُبُ تَرَفًا. لَقَدْ فَقَدَ شَعْبُنَا كُلَّ مَا يَمْلِكْ.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "houses"
+       ],
+       "at": 0.45,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "\"لا نطلب ترفا. لقد فقد شعبنا كل ما يملك.\"",
+     "link": {
+      "kind": "question",
+      "picksUp": "بهذه الكلمات"
+     }
+    },
+    {
+     "words": "وَغَادَرَ مُونْتْسِيرَاتَ نَحْوُ ثُلُثَيْ سُكَّانِهَا، أَغْلَبُهُمْ إِلَى بَرِيطَانْيَا.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وغادر مونتسيرات نحو ثلثي سكانها، أغلبهم إلى بريطانيا.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "فقد شعبنا كل ما يملك"
+     }
+    }
+   ],
+   "turn": "من سكان يطلبون عونا إلى عرض يرفضونه وثلثين يغادرون"
+  },
+  {
+   "id": "s05-today",
+   "title": "Today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows most islanders left: now where the government went, what the old capital is today, and how and from where a visitor may see it.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:brades-2019.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:lost-capital-2019.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:from-hill-2011.png",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "offices",
+      "x": 0.05,
+      "y": 0.28,
+      "w": 0.55,
+      "h": 0.16,
+      "note": "Brades"
+     },
+     {
+      "id": "ruins",
+      "x": 0.1,
+      "y": 0.7,
+      "w": 0.6,
+      "h": 0.25
+     },
+     {
+      "id": "town",
+      "x": 0.0,
+      "y": 0.25,
+      "w": 0.6,
+      "h": 0.25
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَبِلَا بِلِيمُوثْ، انْتَقَلَتِ الْحُكُومَةُ شَمَالًا إِلَى بْرَيْدِزْ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَثَمَانِيَةٍ وَتِسْعِينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "offices"
+       ],
+       "at": 0.55,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وبلا بليموث، انتقلت الحكومة شمالا إلى بريدز عام ألف وتسعمئة وثمانية وتسعين.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "نحو ثلثي سكانها"
+     }
+    },
+    {
+     "words": "وَتَقَعُ بِلِيمُوثْ فِي مِنْطَقَةٍ مُغْلَقَةٍ، قَدْ تَنْدَفِعُ فِيهَا التَّدَفُّقَاتُ فِي أَيِّ وَقْتٍ دُونَ إِنْذَارْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وتقع بليموث في منطقة مغلقة، قد تندفع فيها التدفقات في أي وقت دون إنذار.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "انتقلت الحكومة شمالا"
+     }
+    },
+    {
+     "words": "وَلَا تَسْمَحُ الْحُكُومَةُ لِلزُّوَّارِ بِالدُّخُولِ إِلَّا فِي جَوْلَاتٍ مَعَ مُشَغِّلِينَ مَحَلِّيِّينَ مُعْتَمَدِينْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ولا تسمح الحكومة للزوار بالدخول إلا في جولات مع مشغلين محليين معتمدين.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "دون إنذار"
+     }
+    }
+   ],
+   "turn": "من جزيرة بلا عاصمتها إلى منطقة مغلقة لا يدخلها الزوار إلا بجولات"
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the town can be seen only from a hill: the camera rises from the island back up to the earth, while one sentence goes back to the opening's buried, empty town and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "بليموث",
+    "country": "مونتسيرات",
+    "lat": 16.7064,
+    "lon": -62.2158,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "بَعْدَ تِسْعَةٍ وَعِشْرِينَ عَامًا عَلَى أَنْ دَفَنَهَا الْبُرْكَانُ، لَا تَزَالُ بِلِيمُوثْ خَالِيَةً تَحْتَ رَمَادِهَا.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "بعد تسعة وعشرين عاما على أن دفنها البركان، لا تزال بليموث خالية تحت رمادها.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "مشغلين محليين معتمدين"
+     }
+    }
+   ],
+   "turn": "من منطقة مغلقة إلى بلدة ما زالت خالية بعد تسعة وعشرين عاما"
+  }
+ ],
+ "thread": "كانت بليموث عاصمة حية تحت بركان ظنه الناس خامدا، ثم استيقظ البركان ودفنها، فرفض السكان عرض لندن وغادر ثلثاهم، ولا تزال البلدة خالية تحت رمادها."
+}
