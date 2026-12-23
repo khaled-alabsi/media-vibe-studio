@@ -1,7 +1,7 @@
 // The content form of a scene: built from the tool's data schema (its contract), one field per value, so every tool
 // gets its own form with no form written by hand. A value that is one of several kinds, a pair of numbers, a list that
 // can be reordered and a map of names each get their own control; a part the form cannot draw is edited as JSON in place.
-import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
+import {createContext, useContext, useEffect, useId, useMemo, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
 import {NO_CHOICE_WORDS, NO_THING_WORDS, sayChoice} from "./menu_words.js";
@@ -123,11 +123,12 @@ export function TimeBox({label, ariaLabel, value, placeholder = "", onChange}) {
       setTyped(shown);
     }
   }
-  const isWrong = typed.trim() !== "" && readTime(typed) === null;
+  const [isFocused, setIsFocused] = useState(false);
+  const isWrong = isFocused && typed.trim() !== "" && readTime(typed) === null;
   return (
-    <TextInput label={label} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={typed} placeholder={placeholder === "" ? undefined : placeholder} autoComplete="off"
+    <TextInput label={label} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={isFocused ? typed : shown} placeholder={placeholder === "" ? undefined : placeholder} autoComplete="off"
                error={isWrong || typeof value !== "number" ? true : undefined} data-takes-time="yes"
-               onFocus={(event) => event.currentTarget.select()}
+               onFocus={(event) => { setIsFocused(true); event.currentTarget.select(); }}
                onChange={(event) => {
                  const text = event.currentTarget.value;
                  setTyped(text);
@@ -136,7 +137,7 @@ export function TimeBox({label, ariaLabel, value, placeholder = "", onChange}) {
                    onChange(seconds ?? undefined);
                  }
                }}
-               onBlur={() => setTyped(shown)} />
+               onBlur={() => { setIsFocused(false); setTyped(shown); }} />
   );
 }
 
@@ -505,7 +506,7 @@ function ListField({label, fieldKey, schema: listSchema, value, isRequired = tru
   const listPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
   // what a commit follows is chosen from the ones before it, each once; its box shows every line the picture draws
-  const followedIdList = listShownFollowed(contentContext.schema, contentContext.data, listPath);
+  const followedIdList = useMemo(() => listShownFollowed(contentContext.schema, contentContext.data, listPath), [contentContext.schema, contentContext.data, listPath]);      // one list while the content stays, as the cards' keys follow it
   const lateIdList = listUnfollowable(contentContext.schema, contentContext.data, listPath);
   const schema = lateIdList === undefined ? listSchema : {...listSchema, uniqueItems: true, items: {...listSchema.items, exclude_choices: lateIdList}};
   const idWordByList = useContext(ListIdWordContext);

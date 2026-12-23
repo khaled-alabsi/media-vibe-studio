@@ -486,10 +486,10 @@ function moveInList(list, from, to) {
 // Give me why the thing at the path may not take the place of the one at `targetPath`: one of the two, or one between them, follows the other
 // ("“add search box” follows “first page”, so it stays after it"). "" where nothing keeps it.
 export function sayWhyStuck(schema, data, path, targetPath) {
-  const [listKey, from] = splitPath(path);
+  const [listKey, from, ...inside] = splitPath(path);
   const to = splitPath(targetPath).at(-1);
   const list = data?.[listKey];
-  const found = Array.isArray(list) && typeof from === "number" && typeof to === "number" ? findOrderBreak(schema, listKey, list, moveInList(list, from, to)) : null;
+  const found = Array.isArray(list) && inside.length === 0 && typeof from === "number" && typeof to === "number" ? findOrderBreak(schema, listKey, list, moveInList(list, from, to)) : null;
   return found ? `“${sayItemName(schema, data, `${listKey}.${found.place}`)}” follows “${sayItemName(schema, data, `${listKey}.${found.followedPlace}`)}”, so it stays after it` : "";
 }
 

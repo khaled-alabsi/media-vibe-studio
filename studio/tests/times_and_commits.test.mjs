@@ -102,6 +102,7 @@ test("a commit is never moved before the one it follows defect", () => {
   assert.equal(moveFieldItem(history, "commits.4", "commits.1", git.dataSchema), null);
   assert.match(sayWhyStuck(git.dataSchema, history, "commits.4", "commits.1"), /“keep both names” follows/);
   assert.equal(sayWhyStuck(git.dataSchema, history, "commits.3", "commits.2"), "");
+  assert.equal(sayWhyStuck(git.dataSchema, history, "commits.4.parents.0", "commits.4.parents.1"), "", "the two it follows may change places");
   assert.deepEqual(moveFieldItem(history, "commits.3", "commits.2", git.dataSchema).commits.map(({id}) => id), ["c1", "c2", "c4", "c3", "c5"]);
   assert.equal(findListLimits(readEntry("flowchart").dataSchema, readEntry("flowchart").example.data, "nodes.1").whyNotBack, "", "a list nothing follows in has no such reason");
 });
