@@ -1,0 +1,1340 @@
+{
+ "name": "Who was Clint Eastwood (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "clint-eastwood-resolve",
+ "thread": "He wanted to decide for himself how a film is made; networks and studios kept telling him no, and he hung on, for the lowest pay, until the decision was his.",
+ "pictures": [
+  {
+   "file": "role-1-stranger.png",
+   "drawn": true,
+   "prompt": "A big dark hat with a wide curved brim and a grey band sits on a wooden post before a huge white sun on a hatched grey sky. A striped blanket with fringes hangs round the post like a poncho. Under it a belt with a square buckle, and on the right a grey holster with a dark revolver in it, its grip up. Behind, the dark flat houses of a desert village, a cactus on the left. White ground. Nobody is there.",
+   "credit": "Illustration made by code, painted in pencil by the program",
+   "review": {
+    "critic_saw": "hat and striped poncho with cactus, adobe houses and sun; a Western with a lone gunslinger",
+    "accepted": true,
+    "prompt_passes": [
+     "A wide-brimmed hat on a post with a gun belt, a desert village behind.",
+     "A black hat with a wide brim sits on a wooden post before a huge sun, a gun belt with bullets and a holstered revolver is slung over the post, a small desert village behind.",
+     "A big dark hat with a wide curved brim and a grey band sits on a wooden post before a huge white sun on a hatched grey sky. A striped blanket with fringes hangs round the post like a poncho. Under it a belt with a square buckle, and on the right a grey holster with a dark revolver in it, its grip up. Behind, the dark flat houses of a desert village, a cactus on the left. White ground. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a wide hat and a poncho on a post, a holster, a desert village, a huge sun",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close to pass 3; the holster is small",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil in black and grey with hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the post barely reads, the holster looks like a cup, the revolver is unclear",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "holster and gun are muddled but small, no letters",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "hat, poncho, cactus and huge sun read as a Western gunman",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no face or body, only hat and poncho suggest a figure",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-island.png",
+   "drawn": true,
+   "prompt": "A dark rock in the bay under a hatched grey sky with a white full moon. On it a long white prison house with six barred windows, a white and dark lighthouse on the left, a white water tower on the right. In front on white water with dark waves floats an empty dark rubber raft with a grey inside, a dark paddle lies across it. Nobody is there.",
+   "credit": "Illustration made by code, painted in pencil by the program",
+   "review": {
+    "critic_saw": "island prison with lighthouse and water tower, and an empty raft with a paddle; a prison escape from Alcatraz",
+    "accepted": true,
+    "prompt_passes": [
+     "A prison island with an empty raft on the water.",
+     "The rock with its prison house, a lighthouse and a water tower under a full moon, an empty rubber raft with a paddle on the water in front.",
+     "A dark rock in the bay under a hatched grey sky with a white full moon. On it a long white prison house with six barred windows, a white and dark lighthouse on the left, a white water tower on the right. In front on white water with dark waves floats an empty dark rubber raft with a grey inside, a dark paddle lies across it. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a prison island by moonlight with an empty raft in front",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil in black and grey with hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts present, the rock has odd white zigzags",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "lighthouse, tower, windows and raft built right, no letters",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "prison rock and empty raft read clearly as an escape from Alcatraz",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-ape-truck.png",
+   "drawn": true,
+   "prompt": "A white pickup truck of the 1970s comes straight towards us on a dark road. Behind its windscreen sits a grey orangutan with a dark face and a white mouth, looking at us, both hands on the steering wheel. Grey hatched ground, dark mountains with snow on two peaks, a grey sun on a white sky. No person is there.",
+   "credit": "Illustration made by code, painted in pencil by the program",
+   "review": {
+    "critic_saw": "a smiling ape driving a truck on a road; a road comedy with an orangutan",
+    "accepted": true,
+    "prompt_passes": [
+     "An orangutan in a pickup truck.",
+     "An orangutan sits in the cab of an old pickup truck on a mountain road, its long arm hanging out of the side window.",
+     "A white pickup truck of the 1970s comes straight towards us on a dark road. Behind its windscreen sits a grey orangutan with a dark face and a white mouth, looking at us, both hands on the steering wheel. Grey hatched ground, dark mountains with snow on two peaks, a grey sun on a white sky. No person is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an orangutan at the wheel of a pickup truck",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil in black and grey with hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "an animal, no person, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all present, the orangutan reads more like a cartoon monkey",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "stiff hands and head tufts, nothing reads as broken",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an ape in a truck works, though the ape drives",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-covered-bridge.png",
+   "drawn": true,
+   "prompt": "The front of a grey wooden covered bridge with a dark gable roof and a small white window, through its opening we see the wooden sides and daylight at the far end. A dark road leads into it over a river with waves, round trees on both sides, a white sky. In front on the right a dark camera stands on a tripod. Nobody is there.",
+   "credit": "Illustration made by code, painted in pencil by the program",
+   "review": {
+    "critic_saw": "a wooden covered bridge with a camera on a tripod; a photographer's romance at a covered bridge",
+    "accepted": true,
+    "prompt_passes": [
+     "A red covered bridge with a camera on a tripod in front.",
+     "A red wooden covered bridge at the end of a country road, a photographer's camera on its tripod stands in front.",
+     "The front of a grey wooden covered bridge with a dark gable roof and a small white window, through its opening we see the wooden sides and daylight at the far end. A dark road leads into it over a river with waves, round trees on both sides, a white sky. In front on the right a dark camera stands on a tripod. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a covered wooden bridge and a camera on a tripod",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close to pass 3; little of the river shows",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil in black and grey with hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the river is only a few wave strokes, everything else present",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "camera and tripod built right, small white slivers at the edges",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a camera before a covered bridge works, the front could briefly read as a barn",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-boxing-corner.png",
+   "drawn": true,
+   "prompt": "The corner of a boxing ring seen from inside: a dark post with a thick grey cushion, three ropes to each side, a white floor. Two white hanging lamps throw white light on a dark hatched hall. A pair of grey boxing gloves hangs by its laces, tied in a bow, from the top rope on the left. On the floor on the right a stool with a grey seat and a white bucket with a grey stripe. Nobody is there.",
+   "credit": "Illustration made by code, painted in pencil by the program",
+   "review": {
+    "critic_saw": "boxing gloves, corner post, ropes, stool and bucket under two lamps; a boxing drama",
+    "accepted": true,
+    "prompt_passes": [
+     "The corner of a boxing ring with gloves on the rope.",
+     "The corner of an empty boxing ring under two lamps, a pair of red boxing gloves hangs from the top rope, a stool and a bucket stand in the corner.",
+     "The corner of a boxing ring seen from inside: a dark post with a thick grey cushion, three ropes to each side, a white floor. Two white hanging lamps throw white light on a dark hatched hall. A pair of grey boxing gloves hangs by its laces, tied in a bow, from the top rope on the left. On the floor on the right a stool with a grey seat and a white bucket with a grey stripe. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the corner of a boxing ring with gloves, a stool and a bucket",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil in black and grey with hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the corner's angle is flat, the floor has a dark border line",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the post's pad resembles a suitcase, the glove thumbs are odd hooks",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "gloves, ropes, stool and bucket read as a boxing corner",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-inspector.png",
+   "drawn": true,
+   "prompt": "A big dark revolver with a long barrel to the left and a grey grip lies before a big white police star with seven points and a ball on each point. Behind it a steep dark street climbs to the right with a grey cable car on its tracks, past a row of tall narrow wooden houses with bay windows, gables and cornices in white and dark. A hatched grey sky. Nobody is there.",
+   "credit": "Illustration made by code, painted in pencil by the program",
+   "review": {
+    "critic_saw": "a cable car on a steep street of old wooden houses, with a star badge and a revolver; a San Francisco police thriller",
+    "accepted": true,
+    "prompt_passes": [
+     "A big revolver before a police star in San Francisco.",
+     "A long-barrelled revolver before a big police star with seven points, a steep street of San Francisco with a cable car behind.",
+     "A big dark revolver with a long barrel to the left and a grey grip lies before a big white police star with seven points and a ball on each point. Behind it a steep dark street climbs to the right with a grey cable car on its tracks, past a row of tall narrow wooden houses with bay windows, gables and cornices in white and dark. A hatched grey sky. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a long revolver, a police star, a steep street with a cable car",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there; after the critics the cable car's wheels were set onto the rail",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil in black and grey with hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all present, the cable car's wheels make it look like a bus",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the revolver's shape is slightly clumsy but clearly a gun",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "big revolver, police star and a steep San Francisco street",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "1971-dirty-harry.jpg",
+   "credit": "Clint Eastwood as Dirty Harry, press photo (cut), NBC, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_-_Dirty_Harry_NBC_press_photo.webp"
+  },
+  {
+   "file": "skyraider.jpg",
+   "credit": "A Douglas AD Skyraider (sky extended),Clemens Vasters, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Douglas_A-1_Skyraider_(AD-4NA,_126965)_(7911148090).jpg"
+  },
+  {
+   "file": "point-reyes.jpg",
+   "credit": "The coast of Point Reyes, California (cut), King of Hearts, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chimney_Rock_Trail_Point_Reyes_December_2016_panorama_1.jpg"
+  },
+  {
+   "file": "1955-navy.jpg",
+   "credit": "Clint Eastwood in Francis in the Navy, 1955 (cut), Universal-International, public domain, https://commons.wikimedia.org/wiki/File:Eastwood_%26_O'Connor_Francis_in_the_Navy_Still.jpg"
+  },
+  {
+   "file": "sf-1930.jpg",
+   "credit": "San Francisco from the air, published 1936 (cut), Board of State Harbor Commissioners, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Biennial_report_of_the_Board_of_State_Harbor_Commissioners_for_(1936)_(14591886938).jpg"
+  },
+  {
+   "file": "pool.jpg",
+   "credit": "Workers dig a swimming pool in Oak Ridge, 1945 (cut), Ed Westcott, US Department of Energy, public domain, https://commons.wikimedia.org/wiki/File:Swimming_Pool_Construction_Grove_Center_Oak_Ridge_(8169228522).jpg"
+  },
+  {
+   "file": "cbs.jpg",
+   "credit": "CBS Television City, Los Angeles (cut), Gary Minnaert, public domain, https://commons.wikimedia.org/wiki/File:CBS_TelevisionCity02.jpg"
+  },
+  {
+   "file": "1959-rawhide.jpg",
+   "credit": "Clint Eastwood in Rawhide, 1959 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_Viveca_Lindfors_Rawhide_1959_(cropped).jpg"
+  },
+  {
+   "file": "1962-rawhide.jpg",
+   "credit": "Clint Eastwood in Rawhide, 1962 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_Don_Hight_Rawhide_1962.JPG"
+  },
+  {
+   "file": "1975-sergio-leone.jpg",
+   "credit": "Sergio Leone, 1975 (cut), author unknown, public domain in Italy, https://commons.wikimedia.org/wiki/File:Sergio_Leone_1975.jpg"
+  },
+  {
+   "file": "1968-star.jpg",
+   "credit": "Clint Eastwood, press photo for Hang 'Em High, 1968 (cut), United Artists, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_Hang_'Em_High_1968_original_press_photo.webp"
+  },
+  {
+   "file": "1969-mexico.jpg",
+   "credit": "Clint Eastwood in Mexico, 1969 (cut), Universal Pictures, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_(1969_photo_in_Mexico).jpg"
+  },
+  {
+   "file": "1972-breezy.jpg",
+   "credit": "Clint Eastwood on the set of Breezy (cut), Universal Pictures, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_on_the_set_of_Breezy_(Universal_Pictures_publicity_photo).jpg"
+  },
+  {
+   "file": "1975-filming.jpg",
+   "credit": "Clint Eastwood filming The Outlaw Josey Wales (cut), Warner Bros., public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_filming_The_Outlaw_Josey_Wales_(1976_publicity_photo).jpg"
+  },
+  {
+   "file": "1976-alone.jpg",
+   "credit": "Clint Eastwood, 1976 (cut), Colin Dangaard, public domain, https://commons.wikimedia.org/wiki/File:Josey_Wales_publicity.jpg"
+  },
+  {
+   "file": "1981-alone.jpg",
+   "credit": "Clint Eastwood visiting NASA (cut), NASA, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood,_NASA.jpg"
+  },
+  {
+   "file": "1987-alone.jpg",
+   "credit": "Clint Eastwood at the White House, 1987 (cut), White House, public domain, https://commons.wikimedia.org/wiki/File:Ronald_Reagan_and_Clint_Eastwood.jpg"
+  },
+  {
+   "file": "1992-alone.jpg",
+   "credit": "Clint Eastwood at a dinner (cut), Roland Godefroy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Clint-eastwood-06b.jpg"
+  },
+  {
+   "file": "1993-cannes.jpg",
+   "credit": "Clint Eastwood in Cannes, 1993 (cut), Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_Cannes_1993.jpg"
+  },
+  {
+   "file": "oscar-statue.jpg",
+   "credit": "Giant Oscar statues at the Governor's Ball (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Governor's_Ball_(2072031516).jpg"
+  },
+  {
+   "file": "1996-car.jpg",
+   "credit": "Clint Eastwood leaving a film set (cut), Kingkongphoto, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_leaving_a_movie_set.jpg"
+  },
+  {
+   "file": "2007-oscars.jpg",
+   "credit": "Clint Eastwood at the Academy Awards, 2007 (cut), US Army, public domain, https://commons.wikimedia.org/wiki/File:Clint_and_Dina_Eastwood.jpg"
+  },
+  {
+   "file": "2005-microphones.jpg",
+   "credit": "Clint Eastwood speaking, 2005 (cut), US Department of the Interior, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_DOI_1675.jpg"
+  },
+  {
+   "file": "2008-cannes.jpg",
+   "credit": "Clint Eastwood in Cannes, 2008 (cut), Fanny Bouton, CC BY-SA 1.0, https://commons.wikimedia.org/wiki/File:ClintEastwoodCannesMay08.jpg"
+  },
+  {
+   "file": "2011-premiere.jpg",
+   "credit": "Clint Eastwood at the premiere of J. Edgar, 2011 (cut), Erin A. Kirk-Cuomo, US Department of Defense, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_J._Edgar_Premier,_November_2011_(cropped).jpg"
+  },
+  {
+   "file": "2014-stage.jpg",
+   "credit": "Clint Eastwood at a judges' conference, 2014 (cut), US Court of Appeals for the Ninth Circuit, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_at_2014_Ninth_Circuit_Judicial_Conference.jpg"
+  },
+  {
+   "file": "2019-wide.jpg",
+   "credit": "Clint Eastwood at Camp Pendleton, 2019 (cut), Lance Cpl. Melissa I. Ugalde, US Marine Corps, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_visits_MCB_Camp_Pendleton_(1).jpg"
+  },
+  {
+   "file": "2009-bbc-front-row-voice.wav",
+   "credit": "The voice of Clint Eastwood, BBC Radio 4 Front Row, 31 December 2009, BBC, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Clint_Eastwood_BBC_Radio4_Front_Row_31_Dec_2009_b00pfl98.flac"
+  },
+  {
+   "file": "2015-february-portrait.jpg",
+   "credit": "Clint Eastwood, February 2015, Gary Harrington, US government, public domain, https://commons.wikimedia.org/wiki/File:Clint_Eastwood,_February_2015_(cropped).jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the police inspector of San Francisco last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "stranger",
+      "src": "resource:role-1-stranger.png"
+     },
+     {
+      "id": "island",
+      "src": "resource:role-2-island.png"
+     },
+     {
+      "id": "ape",
+      "src": "resource:role-3-ape-truck.png"
+     },
+     {
+      "id": "bridge",
+      "src": "resource:role-4-covered-bridge.png"
+     },
+     {
+      "id": "boxing",
+      "src": "resource:role-5-boxing-corner.png"
+     },
+     {
+      "id": "inspector",
+      "src": "resource:role-7-inspector.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Dirty Harry's face",
+   "context": "After the roles: his face as the inspector the last drawing stood for, then the soldier he was before, and his name.",
+   "turn": "from a famous police inspector to a young soldier who swam for his life",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "person",
+      "kind": "photo",
+      "src": "resource:1971-dirty-harry.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "plane",
+      "kind": "photo",
+      "src": "resource:skyraider.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "coast",
+      "kind": "photo",
+      "src": "resource:point-reyes.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Clint Eastwood",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Dirty Harry, the San Francisco police inspector.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "person"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The actor was once a soldier. His plane ran out of fuel over the Pacific. He swam ashore. His name was Clint Eastwood.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the San Francisco police inspector"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "plane"
+       ],
+       "at": 0.25
+      },
+      {
+       "action": "show",
+       "targets": [
+        "coast"
+       ],
+       "at": 0.65
+      },
+      {
+       "action": "show",
+       "targets": [
+        "person"
+       ],
+       "at": 0.81
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.89
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening ended on the name of the soldier who swam ashore; the life now says where he was from and how he came to films.",
+   "turn": "from an actor whom a studio drops, to a director who works for the lowest pay",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "city",
+      "src": "resource:sf-1930.jpg",
+      "year": 1930
+     },
+     {
+      "id": "navy",
+      "src": "resource:1955-navy.jpg",
+      "year": 1955
+     },
+     {
+      "id": "pool",
+      "src": "resource:pool.jpg",
+      "year": 1957
+     },
+     {
+      "id": "cbs",
+      "src": "resource:cbs.jpg",
+      "year": 1958
+     },
+     {
+      "id": "cowboy",
+      "src": "resource:1959-rawhide.jpg",
+      "year": 1958
+     },
+     {
+      "id": "bored",
+      "src": "resource:1962-rawhide.jpg",
+      "year": 1962
+     },
+     {
+      "id": "leone",
+      "src": "resource:1975-sergio-leone.jpg",
+      "year": 1964,
+      "caption": "Sergio Leone"
+     },
+     {
+      "id": "star",
+      "src": "resource:1968-star.jpg",
+      "year": 1967
+     },
+     {
+      "id": "father",
+      "src": "resource:1969-mexico.jpg",
+      "year": 1970
+     },
+     {
+      "id": "director",
+      "src": "resource:1972-breezy.jpg",
+      "year": 1971
+     },
+     {
+      "id": "camera",
+      "src": "resource:1975-filming.jpg",
+      "year": 1975
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Born in San Francisco in nineteen thirty, he took an acting class after the army.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "His name was Clint Eastwood"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "city"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "The studio Universal signed him for tiny parts, then dropped him. So he dug swimming pools, and wanted to give up.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he took an acting class"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "navy"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "pool"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "But in nineteen fifty-eight, a CBS production boss asked if he was an actor. He got a cowboy's part in the series Rawhide.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wanted to give up"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cbs"
+       ],
+       "at": 0.07
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cowboy"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "He wanted to direct episodes too, but CBS barred its actors from that.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the series Rawhide"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bored"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "The part bored him. So in nineteen sixty-four, he became the Italian director Sergio Leone's Man with No Name. Leone's three Westerns made Eastwood a star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He wanted to direct episodes too"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "leone"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "leone"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.86
+      }
+     ]
+    },
+    {
+     "words": "But in nineteen seventy, his father died of a heart attack. The shock made Eastwood work faster.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "made Eastwood a star"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "father"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "He still wanted to direct, so he asked Universal for a thriller. The studio agreed, for the lowest pay allowed. The film did well enough, and he kept directing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "made Eastwood work faster"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "camera"
+       ],
+       "at": 0.72
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-work",
+   "title": "His children and his Oscars",
+   "context": "He has just begun to direct and goes on with it; now the video says what stood behind that work, his children, and what the work brought him.",
+   "turn": "from a film no one wanted made, to a director whose films win Oscars",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "off_screen",
+      "kind": "photo",
+      "src": "resource:1976-alone.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "children",
+      "kind": "photo",
+      "src": "resource:1981-alone.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "drawer",
+      "kind": "photo",
+      "src": "resource:1987-alone.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "editor",
+      "kind": "photo",
+      "src": "resource:1993-cannes.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "western",
+      "kind": "photo",
+      "src": "resource:1992-alone.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:oscar-statue.jpg",
+      "move": "push_in",
+      "y": 0.55
+     },
+     {
+      "id": "car",
+      "kind": "photo",
+      "src": "resource:1996-car.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "red_carpet",
+      "kind": "photo",
+      "src": "resource:2007-oscars.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "microphones",
+      "kind": "photo",
+      "src": "resource:2005-microphones.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "voice",
+      "kind": "photo",
+      "src": "resource:2008-cannes.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Off screen, he had eight children but acknowledged only half at their births. All eight are Laurie, Kimber, Kyle, Alison, Scott, Kathryn, Francesca and Morgan.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he kept directing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "off_screen"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "children"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "At work, he put other things first. For ten years, the script of Unforgiven lay in his drawer. His story editor had told him to get rid of it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "All eight"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "drawer"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "editor"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-two, he made this Western. It won four Oscars, and he was best director.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "get rid of it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "western"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Still, Warner Brothers turned down Million Dollar Baby as a boxing film. He made it, and it won four more Oscars.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he was best director"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "car"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "red_carpet"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "How did he know he was right? In two thousand nine, he told BBC radio about his acting.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "turned down Million Dollar Baby"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "microphones"
+       ],
+       "at": 0.34
+      }
+     ]
+    },
+    {
+     "words": "You know, after fifty five years of doing it you kind of get a idea of when you're on key and when you're off key.",
+     "mood": "neutral",
+     "recording": "resource:2009-bbc-front-row-voice.wav@0.2-6.8",
+     "link": {
+      "kind": "question",
+      "picksUp": "he told BBC radio"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "voice"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-quote",
+   "title": "How he kept going",
+   "context": "He has just said that fifty-five years of acting told him when he was right; five years later he says what kept him working.",
+   "turn": "from fifty-five years of work to a man who refuses to act old",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I just never let the old man in. I was always looking for new things to do.",
+    "author": "Clint Eastwood, 2014",
+    "face": {
+     "src": "resource:2011-premiere.jpg",
+     "focus": 24
+    }
+   },
+   "animations": [
+    {
+     "words": "Five years later, he told a reporter how he kept going. \"I just never let the old man in. I was always looking for new things to do.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "fifty five years of doing it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.4
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-last-film",
+   "title": "The last film",
+   "context": "He has just said that he was always looking for new things to do; this is the last of them, made in the year his partner died.",
+   "turn": "from new things to do to the last of them",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2014-stage.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.15,
+      "y": 0.1,
+      "w": 0.75,
+      "h": 0.65,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At ninety-four, he brought out his last film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "looking for new things to do"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "Months before, his partner Christina Sandera had died of a heart attack.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his last film"
+     },
+     "events": [],
+     "hold": 0.2
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "context": "His last film is out and his partner is dead; two years later he dies himself, the last event of the time line.",
+   "turn": "from a last film to a goodbye",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2019-wide.jpg",
+    "face": {
+     "x": 0.5,
+     "y": 0.09,
+     "w": 0.39,
+     "h": 0.27
+    },
+    "name": "Clint Eastwood",
+    "born": 1930,
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "Eastwood died in December twenty twenty-six, of natural causes. After his death, the director Steven Spielberg said that Eastwood trusted his gut.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his partner Christina Sandera had died"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him not shown before, a pause, then the closing question alone.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2015-february-portrait.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.2,
+      "y": 0.04,
+      "w": 0.6,
+      "h": 0.42,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Clint Eastwood film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ],
+ "drawingLook": "pencil"
+}
