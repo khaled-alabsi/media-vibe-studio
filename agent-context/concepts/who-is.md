@@ -513,6 +513,9 @@ you found: the scene, the old words, what was wrong, the new words.
 - A photo with a stranger in it, beside the subject or alone (a visitor in front of a wall, a passer-by), is not shown at words
   that speak of somebody, by name or not ("a friend said"): a viewer takes the stranger for that person. Cut the stranger out of
   the photo, or take another.
+- Read every word that can be read in the photo (a name card on a table, a badge, a poster behind him). When it names another
+  person, or another film than the sentence speaks of, cut it out of the photo or take another photo: a viewer takes a name card
+  before a person for that person's name. ❌ An actor at a table behind the card "Carl Rinsch, director".
 - A caption, a name or a year never stands over a face, or over lettering in the photo (a poster, a sponsor's wall, a shop
   sign): put it in another place, or cut the lettering out of the photo. On a film, look at the first, the middle and the
   last second it is shown before you choose the place, since the person moves; on a photo that fills the frame with a
@@ -770,7 +773,7 @@ you found: the scene, the old words, what was wrong, the new words.
   things the words count of which only some are shown (two daughters, one photo); a picture that shows another person, place or year than the words (a
   stand-in presented as the real thing); a picture that could stand for any such place or thing of anyone (a hospital, a
   centre's building, a street with nobody in it); a photo in which the person does or wears something the words do not speak of
-  (an instrument, a stage headphone, a sports suit); a picture another finished video of the person shows; a picture or a word that comes in before the word that names it; a picture
+  (an instrument, a stage headphone, a sports suit); a photo in which another person's name can be read (a name card, a badge); a picture another finished video of the person shows; a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
   photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice
   says at the same time; a title; a caption that names something the picture does not show or the sentence does not
@@ -925,6 +928,8 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a photo in which the person does or wears something the words of that second do not speak of: write beside each
   still what the person does and wears, and name the word that explains it. An instrument, a stage headphone, a racing suit or a
   weapon with no such word goes back to "Scene plan".
+- Refuse as `major` a still in which another person's name can be read beside the person (a name card on a table, a badge): read every
+  word in the photo at full size.
 - Refuse as `major` a video that looks like another finished video of the same person: lay the stills of both side by side, and
   send back every picture that stands in both, the opening portrait first.
 - Look at every portrait of the person in the media before you pass the opening. An opening photo with the mouth open
