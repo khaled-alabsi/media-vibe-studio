@@ -92,6 +92,25 @@ def test_an_arrow_between_two_things_that_stand_close_stays_between_them_defect(
         harness.check("it reaches no deeper than its head into the frame", arrow["bottom"] <= frame["top"] + 30, f"{arrow} {frame}")
 
 
+def test_an_arrow_beside_a_column_points_at_the_word_below_defect():
+    # Defect: past a thing between two words of a column, the arrow's head pointed down beside the lower word, at bare board.
+    # Fix: the arrow bends round the thing in its way and its head points at the word.
+    cells = [{"id": "ich", "text": "ich", "note": "I", "frame": "box", "stage": 1, "at": [0.31, 0.23], "size": 0.8}, {**CHART, "stage": 2, "at": [0.5, 0.52], "size": 0.45},
+             {"id": "wir", "text": "wir", "note": "we", "frame": "circle", "stage": 3, "at": [0.3, 0.7], "size": 0.8}]
+    script = """
+      const lengths = [...document.querySelectorAll('[data-piece="arrow:ich->wir"] path')].map((path) => [path.getPointAtLength(path.getTotalLength() * 0.9), path.getPointAtLength(path.getTotalLength())]);
+      return lengths[0].map(({x, y}) => [x, y]);
+    """
+    events = [(1, {"action": "write", "targets": ["ich", "sales", "wir"]}), (2, {"action": "arrow", "targets": ["ich->wir"]})]
+    [found] = probe([make_case("chalkboard", {"cells": cells, "arrows": [{"from": "ich", "to": "wir"}]}, events, script, time=8.9, resolution=TALL)])
+    if found:
+        (from_x, from_y), (tip_x, tip_y) = found
+        middle_x, middle_y = 0.3 * TALL[0], 0.7 * TALL[1]
+        towards = (tip_x - from_x) * (middle_x - tip_x) + (tip_y - from_y) * (middle_y - tip_y)
+        share = towards / max(1e-6, ((tip_x - from_x) ** 2 + (tip_y - from_y) ** 2) ** 0.5 * ((middle_x - tip_x) ** 2 + (middle_y - tip_y) ** 2) ** 0.5)
+        harness.check("the head points at the word, within about 45 degrees", share > 0.7, f"{found}, {share:.2f}")
+
+
 def test_a_line_alone_on_a_board_is_drawn_defect():
     # Defect: a board with a drawn line and no word was refused, and nothing was drawn, in the played scene either.
     # Fix: a drawn line is content of its own, so a board may hold no word.

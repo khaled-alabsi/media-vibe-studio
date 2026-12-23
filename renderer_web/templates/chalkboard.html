@@ -2181,7 +2181,7 @@
     });
     // The shortest way from the edge of one cell to the edge of another over one point of the board, clear of every cell on their part, as {from, to,
     // points}; null when there is none (the arrow then runs straight).
-    const SHORTEST_ARROW_PX = 20, LARGEST_ARROW_GAP_PX = 60,BEND_COLUMNS = 32, BEND_ROWS = 20;
+    const ROW_ARROW_SLOPE = 0.85, SHORTEST_ARROW_PX = 20,LARGEST_ARROW_GAP_PX = 60,BEND_COLUMNS = 32, BEND_ROWS = 20;
     const findShortBend = (fromCell, toCell, boardLeft) => {
       const gap = 14, clear = 24, margin = 40;
       const edgeToward = (box, [x, y]) => {
@@ -2375,7 +2375,8 @@
           const gapTo = (box, [x, y]) => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
           const isArchGood = [bend.from, ...bend.points, bend.to].every(isOnBoard)
             && gapTo(from.cell.box, bend.from) <= LARGEST_ARROW_GAP_PX && gapTo(to.cell.box, bend.to) <= LARGEST_ARROW_GAP_PX;
-          if (!isArchGood) bend = findShortBend(from.cell, to.cell, boardLeft);
+          // (beside a column the arch's head points past the word below, so only a row of words takes it first)
+          if (!isArchGood || Math.abs(unit[0]) < ROW_ARROW_SLOPE) bend = findShortBend(from.cell, to.cell, boardLeft) ?? (isArchGood ? bend : null);
           if (bend) {
             start = bend.from;
             end = bend.to;
