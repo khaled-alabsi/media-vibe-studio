@@ -1,0 +1,1084 @@
+{
+ "name": "Keanu Reeves: You don't (quotation, second video)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "keanu-reeves-own-way-piano",
+ "thread": "He wanted to be an actor as himself, one after the other told him what he had to do for it, he refused and paid for it, and his mother had told him the opposite before any of them.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from what others say you must do, to not doing it",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2025-tiff-02.jpg",
+    "face": {
+     "x": 0.3261,
+     "y": 0.1918,
+     "w": 0.3442,
+     "h": 0.3909
+    },
+    "words": "Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't."
+   },
+   "animations": [
+    {
+     "words": "\"Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, who the other people are, and where it began.",
+   "turn": "from a film star, to a newcomer whose name is wrong",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-red-light.mp4",
+      "clip_start": 0.3,
+      "clip_end": 5.1,
+      "speed": 0.65
+     },
+     {
+      "id": "seated",
+      "kind": "photo",
+      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "city",
+      "kind": "photo",
+      "src": "resource:1985-los-angeles-venice-beach-shops-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "place",
+      "text": "Los Angeles",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves, the Matrix star, said these words to Rolling Stone magazine in two thousand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "And the lesson being"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "The other people in his words were agents and studios in Hollywood.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "seated"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They began the day he landed in Los Angeles in the mid-eighties, with his name.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "agents and studios in Hollywood"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "city"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "place"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-name",
+   "title": "The name",
+   "titleIsDefault": true,
+   "context": "They began with his name; now what was wrong with it, and what he did.",
+   "turn": "from a name he gives up, to a name he takes back",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1986-press-photo-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2003-fox-theater-visalia-marquee-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1986-press-photo-tall.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "from_animation": 8
+     }
+    ],
+    "spots": [
+     {
+      "id": "keanu",
+      "x": 0.05,
+      "y": 0.15,
+      "w": 0.6,
+      "h": 0.4,
+      "person": true,
+      "note": "Keanu"
+     },
+     {
+      "id": "sign",
+      "x": 0.13,
+      "y": 0.62,
+      "w": 0.76,
+      "h": 0.14
+     },
+     {
+      "id": "casey",
+      "x": 0.05,
+      "y": 0.15,
+      "w": 0.6,
+      "h": 0.4,
+      "person": true,
+      "note": "Casey Reeves"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His agents said the name Keanu was too ethnic.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "with his name"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "keanu"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "A studio executive phoned his agent with a warning.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His agents"
+     },
+     "events": []
+    },
+    {
+     "words": "\"That's a name that will never appear on a marquee.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "with a warning"
+     },
+     "events": []
+    },
+    {
+     "words": "A marquee is the bright sign over a cinema door.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on a marquee"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.2,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "Keanu wanted to act, so he went to auditions as Casey Reeves.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a cinema door"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "casey"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "After a couple of months he was Keanu again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "as Casey Reeves"
+     },
+     "events": []
+    },
+    {
+     "words": "He gave Rolling Stone the reason.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he was Keanu again"
+     },
+     "events": []
+    },
+    {
+     "words": "\"It's so not who I am.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the reason"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-ship",
+   "title": "The ship",
+   "titleIsDefault": true,
+   "context": "He took his name back; now, as Keanu, he has a hit, and they tell him again what he has to do.",
+   "turn": "from the star of a hit, to a man with a closed door",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "bus",
+      "src": "resource:2026-gm-new-look-bus-marysville-tall.jpg",
+      "year": 1994
+     },
+     {
+      "id": "hit",
+      "src": "resource:2009-berlin-portrait.jpg",
+      "year": 1994
+     },
+     {
+      "id": "director",
+      "src": "resource:1975-jan-de-bont-premiere-tall.jpg",
+      "year": 1996,
+      "caption": "Jan de Bont"
+     },
+     {
+      "id": "sandra",
+      "src": "resource:2013-sandra-bullock-comic-con-tall.jpg",
+      "year": 1996,
+      "caption": "Sandra Bullock"
+     },
+     {
+      "id": "repeats",
+      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "year": 1996
+     },
+     {
+      "id": "reads",
+      "src": "resource:2014-john-wick-hanks-reading-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "ship",
+      "src": "resource:2013-seabourn-legend-stern-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "offered",
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "refuses",
+      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "answers",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "closed",
+      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "year": 1996
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "As Keanu, he saved a speeding bus in the film Speed, in nineteen ninety-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "who I am"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bus"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "It was a hit, so the studio planned another.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the film Speed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hit"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The director came to him with Sandra Bullock, his partner on the bus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "planned another"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "director"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sandra"
+       ],
+       "at": 0.48
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "sandra"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "Keanu later repeated their words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "came to him with Sandra Bullock"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "repeats"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"You've got to do this.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "their words"
+     },
+     "events": []
+    },
+    {
+     "words": "But Keanu had read the script, and told them he could not.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "You've got to do this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reads"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"It's called Speed, and it's on a cruise ship.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he could not"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "The studio's head then offered him twelve million dollars, in nineteen ninety-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "it's on a cruise ship"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "offered"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Keanu turned it down, and said why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "twelve million dollars"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "refuses"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"If I do this film, I will not come back up.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said why"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "answers"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The studio did not work with him again for about ten years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "I will not come back up"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "closed"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-own-way",
+   "title": "His own way",
+   "titleIsDefault": true,
+   "context": "One studio closed its door; now what he did instead.",
+   "turn": "from a closed door, to the film the world knows him by",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "band",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-bass.mp4",
+      "clip_start": 0.0,
+      "clip_end": 5.0,
+      "speed": 0.8
+     },
+     {
+      "id": "fog",
+      "kind": "photo",
+      "src": "resource:2019-e3-xbox-1.jpg",
+      "move": "push_in",
+      "x": 0.47,
+      "y": 0.4
+     },
+     {
+      "id": "laughs",
+      "kind": "photo",
+      "src": "resource:2019-e3-xbox-4-laughing-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "dogstar",
+      "text": "Dogstar",
+      "place": "bottom"
+     },
+     {
+      "id": "matrix",
+      "text": "The Matrix, 1999",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu skipped the ship and went on tour with his band, Dogstar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "did not work with him again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "band"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "dogstar"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Then he loved a script, and played its hacker in a fake world.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "skipped the ship"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fog"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The film, The Matrix, was America's number one in nineteen ninety-nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "its hacker in a fake world"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughs"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.15
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-star",
+   "title": "The star",
+   "titleIsDefault": true,
+   "context": "The Matrix was number one; now what became of the name they did not want, and whom he thanked for it.",
+   "turn": "from a name nobody wanted, to the one person who had left the choice to him",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2005-walk-of-fame-star-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2014-john-wick-fantastic-fest-3-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2014-john-wick-fantastic-fest-10-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "his-name",
+      "x": 0.254,
+      "y": 0.398,
+      "w": 0.492,
+      "h": 0.045
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His films put the name Keanu on Hollywood's Walk of Fame in two thousand five.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "America's number one"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "his-name"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "At the ceremony he thanked his mother with a memory.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hollywood's Walk of Fame"
+     },
+     "events": []
+    },
+    {
+     "words": "At fifteen, he had asked her if he could be an actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "with a memory"
+     },
+     "events": []
+    },
+    {
+     "words": "Her answer did not say what he had to do. She said, \"Whatever you want.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he had asked her"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "His mother had left the choice to him; now back to the year of the words, and why he said them.",
+   "turn": "from her answer, back to his own words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "steady",
+      "src": "resource:2019-sao-paulo-portrait.jpg",
+      "year": 2000
+     },
+     {
+      "id": "speaks",
+      "src": "resource:2013-fantastic-fest-stage-bw-tall.jpg",
+      "year": 2000
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Hollywood told him the opposite, and by two thousand he had learned to refuse.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Whatever you want"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "steady"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words that opened this video.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he had learned to refuse"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2025-tiff-02.jpg",
+    "face": {
+     "x": 0.3261,
+     "y": 0.1918,
+     "w": 0.3442,
+     "h": 0.3909
+    },
+    "words": "Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "He refused what they said he had to do; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2026-dogstar-tons-of-rock-3.jpg",
+    "cutout": {
+     "src": "resource:2026-dogstar-tons-of-rock-3-cutout.png"
+    },
+    "face": {
+     "x": 0.2801,
+     "y": 0.2,
+     "w": 0.2592,
+     "h": 0.2838
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did people say you had to do that you never did?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2025-tiff-02.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-red-light.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-bass.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+  },
+  {
+   "file": "1985-los-angeles-venice-beach-shops-tall.jpg",
+   "credit": "Shops, Venice, Los Angeles, 1985 (cut), John Margolies, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Shops,_Venice,_California_LCCN2017712587.tif"
+  },
+  {
+   "file": "1986-press-photo-tall.jpg",
+   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+  },
+  {
+   "file": "2003-fox-theater-visalia-marquee-tall.jpg",
+   "credit": "Fox Theater, Visalia, California, 2003 (cut), John Margolies, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Fox_Theater,_Visalia,_California_LCCN2017707838.tif"
+  },
+  {
+   "file": "2013-tiff-man-of-tai-chi-04.jpg",
+   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  },
+  {
+   "file": "2026-gm-new-look-bus-marysville-tall.jpg",
+   "credit": "GM New Look bus in Marysville, 2026 (cut), SounderBruce, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Community_Transit_historic_GM_New_Look_bus_at_Marysville_Opera_House.jpg"
+  },
+  {
+   "file": "2009-berlin-portrait.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "1975-jan-de-bont-premiere-tall.jpg",
+   "credit": "Jan de Bont, 1975 (cut), Rob Bogaerts for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Jan_de_Bont_Katie_Tippel_Premiere_1975.jpg"
+  },
+  {
+   "file": "2013-sandra-bullock-comic-con-tall.jpg",
+   "credit": "Sandra Bullock at San Diego Comic-Con 2013 (cut), Gage Skidmore, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Sandra_Bullock_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-reading-tall.jpg",
+   "credit": "Keanu Reeves, John Wick red carpet, Fantastic Fest 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves,_John_Wick_Red_Carpet,_Fantastic_Fest_2014_Austin,_Texas_2014--11_(21131325711).jpg"
+  },
+  {
+   "file": "2013-seabourn-legend-stern-tall.jpg",
+   "credit": "The cruise ship Seabourn Legend, 2013 (cut), Piergiuliano Chesi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Seabourn_Legend_02.JPG"
+  },
+  {
+   "file": "2009-tiff-bucajack-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+  },
+  {
+   "file": "2016-festival-of-speed-tall.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+  },
+  {
+   "file": "2024-lana-primavera-tall.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-bw-tall.jpg",
+   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+  },
+  {
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+  },
+  {
+   "file": "2019-e3-xbox-4-laughing-tall.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(4).jpg"
+  },
+  {
+   "file": "2005-walk-of-fame-star-tall.jpg",
+   "credit": "Keanu Reeves's star on the Hollywood Walk of Fame, 2005 (cut out), Michael Labowicz, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_Star.jpg"
+  },
+  {
+   "file": "2009-tiff-josh-jensen-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-3-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20502502883/"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-10-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21123618845/"
+  },
+  {
+   "file": "2019-sao-paulo-portrait.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-stage-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615415265).jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-3.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026, Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-3-cutout.png",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut out), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg"
+  }
+ ]
+}

@@ -216,7 +216,7 @@
       "from_animation": 4
      },
      {
-      "src": "resource:2013-fantastic-fest-stage-lean-bw-tall.jpg",
+      "src": "resource:2013-fantastic-fest-stage-bw-tall.jpg",
       "from_animation": 5
      }
     ],
@@ -235,14 +235,6 @@
       "y": 0.64,
       "w": 0.62,
       "h": 0.34
-     },
-     {
-      "id": "hand",
-      "x": 0.4,
-      "y": 0.12,
-      "w": 0.6,
-      "h": 0.56,
-      "person": true
      }
     ]
    },
@@ -308,16 +300,7 @@
       "kind": "goes_on",
       "picksUp": "Keanu did"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "hand"
-       ],
-       "at": 0.5,
-       "seconds": 3
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -749,123 +732,35 @@
    }
   },
   {
-   "id": "s07-alone",
-   "title": "Alone in his room",
-   "titleIsDefault": true,
-   "context": "The part was worth the fear; now the years after the play, when he still says Hamlet's lines with nobody there.",
-   "turn": "from a full theatre, to an empty room",
-   "template": "brush_photo",
-   "data": {
-    "photos": [
-     {
-      "src": "resource:2009-tiff-bucajack-tall.jpg",
-      "from_animation": 1
-     },
-     {
-      "src": "resource:2019-sao-paulo-portrait.jpg",
-      "from_animation": 2
-     }
-    ],
-    "spots": []
-   },
-   "animations": [
-    {
-     "words": "Five years after the play, he still took Hamlet with him when he travelled.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "it's worth it"
-     },
-     "events": [
-      {
-       "action": "paint_in",
-       "targets": [],
-       "at": 0.0
-      }
-     ]
-    },
-    {
-     "words": "Alone in his room, he said the lines aloud.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "took Hamlet with him"
-     },
-     "events": []
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s08-melancholy",
-   "title": "What drew him to it",
-   "titleIsDefault": true,
-   "context": "He says the lines aloud alone; now what he told Rolling Stone draws him to the play.",
-   "turn": "from saying the lines, to why he says them",
-   "template": "clipping_photo",
-   "data": {
-    "src": "resource:2024-lana-primavera-tall.jpg",
-    "face": {
-     "x": 0.214,
-     "y": 0.16,
-     "w": 0.593,
-     "h": 0.51
-    },
-    "paper": "Rolling Stone",
-    "year": 2000,
-    "quote": "I love the melancholy, I guess, perhaps, of it"
-   },
-   "animations": [
-    {
-     "words": "He told Rolling Stone what drew him to the play.",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "said the lines aloud"
-     },
-     "events": [
-      {
-       "action": "clip_in",
-       "targets": [],
-       "at": 0.8
-      }
-     ]
-    },
-    {
-     "words": "\"I love the melancholy, I guess, perhaps, of it.\"",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "what drew him to the play"
-     },
-     "events": [
-      {
-       "action": "clip_out",
-       "targets": [],
-       "at": 0.85
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s09-why",
+   "id": "s08-why",
    "title": "Why he said the words",
    "titleIsDefault": true,
-   "context": "He loves the melancholy of the play; now what the play taught him all the same, and that this is why he said the words.",
+   "context": "The part was worth the fear; now the years after the play, when he still says the lines alone, what draws him to them, and why he said the words.",
    "turn": "from a part he once played, to a part that never lets him finish",
    "template": "year_ruler",
    "data": {
     "frames": [
+     {
+      "id": "travels",
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "year": 2000
+     },
+     {
+      "id": "alone",
+      "src": "resource:2019-sao-paulo-portrait.jpg",
+      "year": 2000
+     },
+     {
+      "id": "told",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "year": 2000,
+      "caption": "Rolling Stone magazine"
+     },
+     {
+      "id": "melancholy",
+      "src": "resource:2019-sao-paulo-left-handed-tall.jpg",
+      "year": 2000
+     },
      {
       "id": "bows",
       "src": "resource:2024-dogstar-kentish-cropped.jpg",
@@ -885,6 +780,81 @@
     ]
    },
    "animations": [
+    {
+     "words": "Five years after the play, he still took Hamlet with him when he travelled.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "it's worth it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "travels"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Alone in his room, he said the lines aloud.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "took Hamlet with him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He told Rolling Stone what drew him to the play.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said the lines aloud"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "told"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "told"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "\"I love the melancholy, I guess, perhaps, of it.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what drew him to the play"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "melancholy"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
     {
      "words": "He loved that sadness, though the play had taught him that Hamlet always wants more.",
      "mood": "neutral",
@@ -1015,6 +985,10 @@
  ],
  "pictures": [
   {
+   "file": "2019-sao-paulo-left-handed-tall.jpg",
+   "credit": "Keanu Reeves is left-handed, April 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_is_left-handed_--_April_2019_(cropped_image).jpg"
+  },
+  {
    "file": "2026-dogstar-tons-of-rock-3.jpg",
    "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026, Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg"
   },
@@ -1043,8 +1017,8 @@
    "credit": "The Death of Mercutio, Edwin Austin Abbey, public domain, https://commons.wikimedia.org/wiki/File:Edwin_Austin_Abbey,_The_Death_of_Mercutio_-_Act_III,_Scene_I,_Romeo_and_Juliet.jpg"
   },
   {
-   "file": "2013-fantastic-fest-stage-lean-bw-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615292435).jpg"
+   "file": "2013-fantastic-fest-stage-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615415265).jpg"
   },
   {
    "file": "2011-manitoba-theatre-centre-tall.jpg",
