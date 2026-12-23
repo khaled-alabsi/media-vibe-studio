@@ -192,6 +192,25 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     return held?.place === animationIndex ? held.time : findAnimationSecond(timing, animationIndex, kit);
   };
 
+  // A pulled thing stays where it was let go: a page that chooses its view from its things (a map fitted to its pins) gets the view of the
+  // pull back while that thing stays picked at that animation. Another pick, another animation and Play draw the page in its own view again.
+  const heldViewRef = useRef(null);            // {field, place of the animation, view}
+  const isPlayDueRef = useRef(false);          // Play was pressed while a view was held: it starts once the page is drawn without it
+  const letViewGo = () => {
+    const isHeld = heldViewRef.current !== null;
+    if (isHeld) {
+      heldViewRef.current = null;
+      setRedrawCount((count) => count + 1);
+    }
+    return isHeld;
+  };
+  const pickedNow = fieldPick?.field;
+  useEffect(() => {
+    if (heldViewRef.current && (heldViewRef.current.field !== pickedNow || heldViewRef.current.place !== animationIndex)) {
+      letViewGo();
+    }
+  }, [pickedNow, animationIndex]);
+
   // 2. A new timeline loads a fresh page of the tool, beside the one that is shown; when it has drawn the scene, it takes its place.
   const onFrameLoad = async () => {
     const isNewest = builtNow !== null && shown.key === builtNow.key;        // the picture kept after a failure is not the newest build
@@ -204,6 +223,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       wasDrawnHiddenRef.current = isHidden;
       // the tool's page gets a copy: some pages hang their elements on the data they are given, and an element inside the
       // project's own data cannot be saved or compared, which left the whole studio blank
+      kit.holdView?.(heldViewRef.current?.view ?? null);
       await kit.loadScene(structuredClone(addBasePath(timeline, findBasePath(document.baseURI))), shown.style);
       kitRef.current = kit;
       // a recording answers its seek once its picture of that second is there; the page swaps in only then, so it never
@@ -308,6 +328,10 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     if (!kitRef.current || !timeline) {
       return;
     }
+    if (letViewGo()) {
+      isPlayDueRef.current = true;
+      return;
+    }
     const startedAt = performance.now();
     let reportedIndex = animationIndex;                  // the animation this play last reported: the render's own index goes stale while it plays
     setIsPlaying(true);
@@ -347,6 +371,12 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       play();
     }
   }, [playToken, pageState]);
+  useEffect(() => {
+    if (isPlayDueRef.current && drawnReactKey === reactKey) {
+      isPlayDueRef.current = false;
+      play();
+    }
+  }, [drawnReactKey, reactKey]);
 
   // 5. A component dropped on the scene: its kind, and for the avatar the corner it was dropped in.
   const onDragOver = (event) => {
@@ -969,7 +999,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         return;
       }
       const answer = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
-      const {show_animation: shownAnimation, note, picks: madeField, ...values} = answer || {};
+      const {show_animation: shownAnimation, note, picks: madeField, holds_view: view, ...values} = answer || {};
       const isChanged = Object.keys(values).length > 0;
       if (!isChanged) {
         pageKit?.drawDrag?.(drag.fieldPick.field, null);      // nothing changed: the page draws the thing where it stood
@@ -977,6 +1007,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       if (answer && !isChanged) {
         onDroppedNowhere?.(drag.fieldPick, true, note);
       } else if (answer && onFieldDragged) {
+        heldViewRef.current = view ? {field: drag.fieldPick.field, place: shownAnimation ? shownAnimation - 1 : animationIndex, view} : null;
         onFieldDragged(drag.fieldPick, values, note, madeField);
         if (shownAnimation) {      // the drag changed the thing's start: the picture goes to where the start is seen
           onSeek(sceneIndex, shownAnimation - 1);

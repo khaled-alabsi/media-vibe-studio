@@ -869,7 +869,7 @@ Use for: the earth from space: the globe turns to a place, arcs fly between citi
 `web_data` shape:
 
 ```json
-{"required":["places"],"properties":{"start_lon":{"type":"number","minimum":-180,"maximum":180},"start_lat":{"type":"number","minimum":-60,"maximum":60},"places":{"type":"array","minItems":1,"maxItems":6,"items":{"required":["id","label","lon","lat"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":18},"lon":{"type":"number","minimum":-180,"maximum":180},"lat":{"type":"number","minimum":-90,"maximum":90}}}},"arcs":{"type":"array","maxItems":4,"items":{"required":["id","from","to"],"properties":{"id":{"type":"string"},"from":{"type":"string"},"to":{"type":"string"}}}}}}
+{"required":["places"],"properties":{"start_lon":{"type":"number","minimum":-180,"maximum":180},"start_lat":{"type":"number","minimum":-60,"maximum":60},"tall_view":{"enum":["follow","whole"],"description":"a tall frame only: `follow` is a close-up whose camera travels with each arc; `whole` draws the globe as wide as the content area and keeps the places shown so far in sight"},"places":{"type":"array","minItems":1,"maxItems":6,"items":{"required":["id","label","lon","lat"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":18},"lon":{"type":"number","minimum":-180,"maximum":180},"lat":{"type":"number","minimum":-90,"maximum":90}}}},"arcs":{"type":"array","maxItems":4,"items":{"required":["id","from","to"],"properties":{"id":{"type":"string"},"from":{"type":"string"},"to":{"type":"string"}}}}}}
 ```
 
 Ids:

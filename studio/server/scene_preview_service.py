@@ -148,7 +148,8 @@ def build_scene_preview(scene: dict,
     # 2. d2v's checks and the page's timeline, with each event's start second.
     picture_dir = project_dir / MEDIA_DIR_NAME if project_dir is not None else None
     timeline, finding_list = compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
-                                                    style_name=style_name, fps=PREVIEW_FPS, picture_dir=picture_dir)
+                                                    style_name=style_name, fps=PREVIEW_FPS, picture_dir=picture_dir,
+                                                    is_live_view=True)
     if timeline is None:
         return {"timeline": None, "style": None, "timing": timing, "findings": finding_list}
 
@@ -165,11 +166,17 @@ def compile_scene_timeline(scene: dict,
                            resolution: tuple[int, int],
                            style_name: str,
                            fps: int,
-                           picture_dir: Path | None = None) -> tuple[dict | None, list[dict]]:
+                           picture_dir: Path | None = None,
+                           is_live_view: bool = False) -> tuple[dict | None, list[dict]]:
     """Give me d2v's timeline of one scene at the given animation timing, its every event placed at its start second, and
     every problem d2v's checks found; the timeline is None when a check refuses the scene. A scene of the wrong shape is
-    a finding, never a crash. `picture_dir` holds the project's kept pictures a `resource:` name draws; None for none."""
+    a finding, never a crash. `picture_dir` holds the project's kept pictures a `resource:` name draws; None for none.
+    `is_live_view` leaves out a thing the library lacks and names its box, where the video's build has its picture made."""
 
+    # a thing typed that no picture of the library shows stopped the whole scene: the live view draws the scene without it
+    unknown_list = unchosen_picture_service.list_unknown_things(template=scene["template"], scene_data=scene["data"]) if is_live_view else []
+    if unknown_list:
+        scene = {**scene, "data": unchosen_picture_service.leave_out_unknown_things(scene_data=scene["data"], unknown_list=unknown_list)}
     # a picture the person has not chosen yet is drawn as a grey place, and named among the problems
     unchosen_list = unchosen_picture_service.list_unchosen_pictures(template=scene["template"], scene_data=scene["data"])
     if unchosen_list:
@@ -192,6 +199,8 @@ def compile_scene_timeline(scene: dict,
         return None, finding_list
     finding_list += [{"code": unchosen_picture_service.UNCHOSEN_CODE, "detail": unchosen.detail, "fix": unchosen.fix}
                      for unchosen in unchosen_list]
+    finding_list += [{"code": unchosen_picture_service.UNKNOWN_CODE, "detail": unknown.detail, "fix": unknown.fix}
+                     for unknown in unknown_list]
     placed_timeline = event_timing.place_event_starts(timeline=timeline)
     placed_timeline["style"] = style_name
 

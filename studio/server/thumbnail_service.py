@@ -68,7 +68,7 @@ def _build_job(item: dict,
     timing = scene_preview_service.estimate_timing(scene=scene)
     timeline, finding_list = scene_preview_service.compile_scene_timeline(
         scene=scene, timing=timing, resolution=(resolution[0], resolution[1]), style_name=style["NAME"], fps=FPS,
-        picture_dir=_find_picture_dir(item=item, projects_dir=projects_dir))
+        picture_dir=_find_picture_dir(item=item, projects_dir=projects_dir), is_live_view=True)
     if timeline is None:
         return "", None, finding_list[0]["detail"] if finding_list else "the scene cannot be drawn yet"
     first_animation_end = timing["animations"][0]["end"] if timing["animations"] else 0.0

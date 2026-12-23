@@ -160,8 +160,8 @@ test("a photo is changed from its bar and by a double-click on it defect", async
   assert.ok(after.startsWith("resource:") && after !== before, `the new photo is in the box: ${after}`);
 
   const several = await openToolScene("lobby_wall");
+  await several.findMiddle("First role");      // the wall has faded in
   const spot = await several.page.frameLocator("iframe[title='Scene page']").locator("[data-field='frames.0']").first().boundingBox();
-  await several.page.waitForTimeout(1500);
   await several.page.mouse.dblclick(spot.x + spot.width / 2, spot.y + spot.height * 0.4);
   await several.page.getByRole("dialog", {name: "Choose a picture"}).waitFor({timeout: SEEN_LIMIT_MS});
 });

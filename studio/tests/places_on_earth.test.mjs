@@ -36,6 +36,12 @@ test("a city is found by its name in several languages, with or without its acce
   assert.deepEqual(findPlaces("", 6), []);
 });
 
+test("a place is offered under the name that was typed defect", () => {
+  // Defect: "Copenhagen" was answered with "København, Denmark", and choosing it changed the name. Fix: the name that starts with the typed text is offered.
+  const find = (text) => findPlaces(text, 1)[0]?.typedName;
+  assert.deepEqual(["Copenh", "Københ", "Kairo"].map(find), ["Copenhagen", "København", "Kairo"]);
+});
+
 test("a new name on the globe and the map moves its pin defect", () => {
   // Defect: with the names typed on the picture, "Cairo" stood in Germany and "Lima" in Japan, and nothing said that a name moves nothing.
   // Fix: a name the list of places knows sets the pin.

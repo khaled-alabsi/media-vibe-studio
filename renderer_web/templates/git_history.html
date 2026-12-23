@@ -275,7 +275,7 @@
     // how wide the tags of one commit stand side by side, at most, written at `size`
     const measureTagRow = (size) => {
       const probe = document.createElement("div");
-      probe.className = "tag";
+      probe.className = "tag branch-tag";       // with the border every tag has: without it three tags came out 3 px too wide
       probe.style.fontSize = `${size}px`;
       stage.appendChild(probe);
       const width = Math.max(0, ...tagRows.map((nameList) => nameList.reduce((sum, name) => {

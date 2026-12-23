@@ -1665,7 +1665,8 @@ function listItemsGoneAlong(schema, before, data) {
       return chosenList !== listKey && idList.length > 0 && idList.every((id) => readIds(before, chosenList).includes(id) && !readIds(data, chosenList).includes(id));
     });
     const oldItemList = Array.isArray(before?.[listKey]) && Array.isArray(data?.[listKey]) ? before[listKey] : [];
-    return oldItemList.filter((item) => item?.id !== undefined && !keptSet.has(item.id) && item[field.shown_text] && hasLostChoice(item)).map((item) => `"${item[field.shown_text]}"`);
+    const sayItem = (item) => item[field.shown_text] || sayEndsOf(item, schema, before, listKey);
+    return oldItemList.filter((item) => item?.id !== undefined && !keptSet.has(item.id) && sayItem(item) && hasLostChoice(item)).map((item) => `"${sayItem(item)}"`);
   });
 }
 
@@ -2327,6 +2328,17 @@ function describeItemChoice(item, idKey, shownKey) {
   return {id, itemKind, label: id, title: undefined};
 }
 
+// Give me the words for an item of a list that joins two others and has no words of its own ("Frankfurt → New York" for a route), or "".
+function sayEndsOf(item, dataSchema, data, listKey) {
+  return item?.from !== undefined && item?.to !== undefined ? sayItemByChoices(item, dataSchema?.properties?.[listKey]?.items, dataSchema, data) ?? "" : "";
+}
+
+// Give me the choice of an item under the words of its two ends, where only its id would name it.
+function nameByTwoEnds(choice, item, dataSchema, data, listKey) {
+  const words = choice.label === choice.id ? sayEndsOf(item, dataSchema, data, listKey) : "";
+  return words === "" ? choice : {...choice, label: words, title: choice.id};
+}
+
 // Give me the parts of the data that hold an id at a path through lists inside lists (`frames[].slots[].id`) or below a part
 // (`centre..id`), as {ownerList, idKey}: the parts themselves, in the order collectIds reads their ids, and the key their id is under.
 function collectIdOwners(data, idPath) {
@@ -2398,7 +2410,7 @@ export function collectTargetChoices(entry, data) {
     if (Array.isArray(itemList)) {
       const shownKey = ((((entry.dataSchema || {}).properties || {})[named[1]]) || {}).shown_text;
       itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]]))
-        .forEach((item) => choiceList.push({...describeItemChoice(item, named[2], shownKey), idKind}));
+        .forEach((item) => choiceList.push({...nameByTwoEnds(describeItemChoice(item, named[2], shownKey), item, entry.dataSchema, data, named[1]), idKind}));
     } else if (/\.\w+$/.test(idPath) && !/->|\||:|\{\}/.test(idPath)) {      // ids of the items of lists inside lists, or of every part below one: each by its own text
       const {ownerList, idKey} = collectIdOwners(data, idPath);
       const shownKey = findShownTextKey(entry.dataSchema, idPath);

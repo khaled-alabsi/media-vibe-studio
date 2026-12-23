@@ -71,7 +71,7 @@ MARKED = {
     "motion": ["objects"],
     "physics": ["bodies"],
     "bits": ["bits", "label"],
-    "globe": ["places"],
+    "globe": ["places", "arcs"],
     "isometric": ["tiles"],
     "scene_3d": ["people"],
     "film_reel": ["frames"],

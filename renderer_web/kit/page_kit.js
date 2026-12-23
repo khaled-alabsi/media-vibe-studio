@@ -352,6 +352,16 @@
     const drawn = dragDrawer === null ? false : dragDrawer(field, values);
     return drawn === true || drawn === "target" ? drawn : false;
   }
+  // A page that chooses its view from its things (a map fitted to its pins, a globe that keeps them in sight) would show a pulled thing
+  // somewhere else than where it was let go. Its pull's answer may hold the view of that moment as `holds_view`: the studio gives it back
+  // before it loads the scene again, as long as the thing stays picked, and the page reads it here. A video never holds a view.
+  let heldView = null;
+  function holdView(view) {
+    heldView = view;
+  }
+  function readHeldView() {
+    return heldView;
+  }
   // A place on a photo (`x`, `y`, `w`, `h` as shares of it) after a pull, kept whole on the photo; `photoRect` is where the
   // photo stands in the frame at that moment.
   function movePhotoPlace(field, place, move, photoRect) {
@@ -1500,6 +1510,8 @@
     onDrag,
     readDrag,
     drawDrag,
+    holdView,
+    readHeldView,
     onTap,
     readTap,
     movePhotoPlace,

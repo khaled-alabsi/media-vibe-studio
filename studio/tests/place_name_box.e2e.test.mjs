@@ -105,6 +105,14 @@ describe("a place on earth", () => {
       await boxes.nth(1).focus();
       await list.filter({hasText: "Rome, Italy"}).waitFor({state: "hidden"});
       assert.equal(await list.filter({visible: true}).count(), 0, "no list stands open once the box is left");
+
+      await boxes.first().fill("Copenh");
+      await list.filter({hasText: "Copenhagen, Denmark"}).waitFor();
+      await boxes.first().fill("Copenhagen");
+      await list.filter({hasText: "Copenhagen, Denmark"}).waitFor();
+      await boxes.first().press("Enter");
+      await list.filter({hasText: "Copenhagen, Denmark"}).waitFor({state: "hidden"});
+      assert.equal(await boxes.first().inputValue(), "Copenhagen", "Enter keeps the name as it was typed");
       await context.close();
     });
   }

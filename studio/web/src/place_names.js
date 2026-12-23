@@ -1,7 +1,7 @@
 // The places of the earth by their names: 7,577 cities, islands and capes from Natural Earth (assets/geo/place-names.json), the largest city first.
 // A box whose contract says `finds_place` offers them, and a name typed anywhere, on the picture too, moves its pin there.
 
-let placeList = [];                 // {name, country, lat, lon, keyList}: keyList is every name of the place, folded
+let placeList = [];                 // {name, country, lat, lon, nameList, keyList}: every name of the place, and the same names folded
 let placeByKey = new Map();         // folded name -> the largest place of that name
 
 // "Zürich" and "zurich" are one name: small letters, no accents.
@@ -9,7 +9,10 @@ const foldName = (name) => String(name ?? "").normalize("NFD").replace(/\p{M}/gu
 
 // Keep the list the server gave: rows of [name, country, latitude, longitude, its other names ...].
 export function keepPlaces(rowList) {
-  placeList = rowList.map(([name, country, lat, lon, ...otherList]) => ({name, country, lat, lon, keyList: [...new Set([name, ...otherList].map(foldName))]}));
+  placeList = rowList.map(([name, country, lat, lon, ...otherList]) => {
+    const nameList = [name, ...otherList];
+    return {name, country, lat, lon, nameList, keyList: nameList.map(foldName)};
+  });
   placeByKey = new Map();
   // a place's own name comes before another's name in some language: "Mexico" as a word for the city never hides a town called so
   for (const pickKeys of [(place) => place.keyList.slice(0, 1), (place) => place.keyList.slice(1)]) {
@@ -31,13 +34,15 @@ export function findPlaceByName(name) {
   return key === "" ? null : placeByKey.get(key) ?? null;
 }
 
-// Give me up to `most` places whose name starts with the text, in any language, the largest first.
+// Give me up to `most` places whose name starts with the text, in any language, the largest first; `typedName` is the name of the place that
+// was typed ("Copenhagen", never "København" for it).
 export function findPlaces(text, most) {
   const start = foldName(text);
   const foundList = [];
   for (const place of start === "" ? [] : placeList) {
-    if (place.keyList.some((key) => key.startsWith(start))) {
-      foundList.push(place);
+    const at = place.keyList.findIndex((key) => key.startsWith(start));
+    if (at >= 0) {
+      foundList.push({...place, typedName: place.nameList[at]});
     }
     if (foundList.length === most) {
       break;
