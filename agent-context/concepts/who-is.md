@@ -608,7 +608,10 @@ you found: the scene, the old words, what was wrong, the new words.
   in the next videos".
   The music follows the feeling of the story first and the person's work second: a story of loss gets slow, sad music, never
   the feel of the person's action films. Write the feeling in one word before you ask for the music, and ask for at least 120
-  seconds, so no short loop repeats under the whole video. The owner, of a story of deaths over a warm, mysterious track made
+  seconds, so no short loop repeats under the whole video. Make it with `main.py make-music --id <person>-<feeling>
+  --title ... --feeling <one word> --mood ... --description "<instruments, pace, colour>"`: it asks the model server for the
+  music, makes it equally loud from start to end, refuses a track with a silent part, and puts it into the sound library.
+  The owner, of a story of deaths over a warm, mysterious track made
   for an actor of fantasy series: "Background music dont fit to the sad video".
   No sound effects. The owner, of a video built with no music:
   "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
