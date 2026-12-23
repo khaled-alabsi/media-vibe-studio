@@ -80,6 +80,18 @@ def test_an_arrow_starts_and_ends_at_its_two_things_on_the_board_defect():
         harness.check(f"{name}: the thing between them is drawn", middle["right"] > middle["left"], str(middle))
 
 
+def test_an_arrow_between_two_things_that_stand_close_stays_between_them_defect():
+    # Defect: between two words closer than the arrow's own margins the arrow ran backwards, across the word it left.
+    # Fix: the arrow then goes from frame to frame, the meanings left out, with margins that fit the gap.
+    cells = [{"id": "du", "text": "du", "note": "you", "frame": "box", "stage": 1, "at": [0.66, 0.54], "size": 1.15},
+             {"id": "wir", "text": "wir", "note": "we", "frame": "circle", "stage": 2, "at": [0.816, 0.269], "size": 1.15}]
+    found = probe_board({"cells": cells, "arrows": [{"from": "du", "to": "wir"}]}, ["du", "wir"], arrows=["du->wir"])
+    if found:
+        arrow, frame, word = (found["boxes"][piece] for piece in ("arrow:du->wir", "frame:du", "cell:du"))
+        harness.check("the arrow does not cross the word it leaves", is_apart(arrow, word), f"{arrow} {word}")
+        harness.check("it reaches no deeper than its head into the frame", arrow["bottom"] <= frame["top"] + 30, f"{arrow} {frame}")
+
+
 def test_a_line_alone_on_a_board_is_drawn_defect():
     # Defect: a board with a drawn line and no word was refused, and nothing was drawn, in the played scene either.
     # Fix: a drawn line is content of its own, so a board may hold no word.

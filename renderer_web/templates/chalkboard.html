@@ -2181,7 +2181,7 @@
     });
     // The shortest way from the edge of one cell to the edge of another over one point of the board, clear of every cell on their part, as {from, to,
     // points}; null when there is none (the arrow then runs straight).
-    const LARGEST_ARROW_GAP_PX = 60, BEND_COLUMNS = 32, BEND_ROWS = 20;
+    const SHORTEST_ARROW_PX = 20, LARGEST_ARROW_GAP_PX = 60,BEND_COLUMNS = 32, BEND_ROWS = 20;
     const findShortBend = (fromCell, toCell, boardLeft) => {
       const gap = 14, clear = 24, margin = 40;
       const edgeToward = (box, [x, y]) => {
@@ -2250,6 +2250,17 @@
           const right = dx >= 0, margin = 16;
           start = [right ? fromEdge.right + margin : fromEdge.left - margin, fromY];
           end = [right ? toEdge.left - margin : toEdge.right + margin, toY + spread * (to.box.bottom - to.box.top)];
+        }
+        // two things closer than the margins (a meaning hanging into the gap): from frame to frame, a fifth of the gap free at each end, or the
+        // arrow would run backwards across the word it leaves
+        const along = vertical ? 1 : 0, way = Math.sign(vertical ? dy : dx) || 1;
+        if (!isPlace && (end[along] - start[along]) * way < SHORTEST_ARROW_PX) {
+          const [near, far] = vertical ? ["top", "bottom"] : ["left", "right"];
+          const [fromBox, toBox] = [from.cell.wordBox, to.cell.wordBox];
+          const leave = way > 0 ? fromBox[far] : fromBox[near], reach = way > 0 ? toBox[near] : toBox[far];
+          const free = Math.max(0, (reach - leave) * way) / 5;
+          start[along] = leave + way * free;
+          end[along] = reach - way * free;
         }
         // a place inside a matrix is ringed, and the arrow leaves (or reaches) the ring itself when that straight path
         // keeps clear of the matrix's other entries: an arrow leaving the edge under the "3" read as taking the 3
