@@ -110,6 +110,16 @@ def test_a_camera_move_to_a_rock_while_the_voice_names_a_person_is_refused_defec
         harness.check(f"{template}: a move to the part the sentence names passes", spoken_list == [], str(spoken_list))
 
 
+def test_the_light_on_the_face_of_the_person_told_of_needs_no_words_defect():
+    # Defect: the check for camera moves refused the light that falls on a person's own face in their portrait, since a life's
+    # sentences say "he" and name no face. Fix: a box marked as a face is left to the checker who reads the words.
+    scene = {"id": "s01-opening", "title": "The opening", "template": "spotlight_photo",
+             "data": {"src": "resource:portrait.png", "spots": [{"id": "face", "x": 0.3, "y": 0.2, "w": 0.3, "h": 0.3, "person": True}]},
+             "animations": [{"words": "He left school at fifteen.", "events": [{"action": "focus", "targets": ["face"], "at": 0.0}]}]}
+    refusal_list = studio_project_service.list_unnamed_focus_refusals(project={"kind": "short", "scenes": [scene]})
+    harness.check("the light on the person's face passes with no `named_by`", refusal_list == [], str(refusal_list))
+
+
 def test_a_ruler_photo_too_small_for_a_focus_is_refused_before_the_voice():
     small_list = _list_refusals(focus_height=0.2, photo_size=(700, 1244))
     harness.check("a photo the camera would show the pixels of is refused, naming its size",

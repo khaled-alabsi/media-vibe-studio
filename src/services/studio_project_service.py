@@ -1741,6 +1741,8 @@ def _list_unnamed_box_refusals(scene: dict,
             box_id = str((event.get("targets") or [""])[0])
             if event.get("action") != "focus" or box_id not in box_dict:   # the tool names a box that is missing
                 continue
+            if box_dict[box_id].get("person"):                 # a face: whose it is, the checker of words and pictures judges
+                continue
             fault = _find_unnamed_part_fault(box=box_dict[box_id], words=words)
             if fault:
                 refusal_list.append(f"scene {position} ({scene['title']}): the camera goes to the part {box_id!r} of the photo while "
