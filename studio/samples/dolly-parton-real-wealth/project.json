@@ -78,11 +78,11 @@
       "y": 0.35
      },
      {
-      "id": "guitar",
+      "id": "tells",
       "kind": "photo",
-      "src": "resource:p04-patchwork-guitar.jpg",
+      "src": "resource:q04-on-stage-2004.jpg",
       "move": "push_in",
-      "x": 0.5,
+      "x": 0.4,
       "y": 0.5
      }
     ],
@@ -147,7 +147,7 @@
       {
        "action": "show",
        "targets": [
-        "guitar"
+        "tells"
        ],
        "at": 0.0
       }
@@ -171,45 +171,39 @@
     "frames": [
      {
       "id": "mountains",
-      "src": "resource:p05-smoky-mountains.jpg",
+      "src": "resource:q05-smoky-mountains-1930s.jpg",
       "caption": "The mountains of Tennessee"
      },
      {
       "id": "home",
-      "src": "resource:p06-mountain-home.jpg"
+      "src": "resource:q06-papered-wall.jpg"
      },
      {
       "id": "scraps",
-      "src": "resource:p07-scraps.jpg"
+      "src": "resource:q07-heap-of-scraps.jpg"
      },
      {
-      "id": "coat",
-      "src": "resource:p08-the-coat.jpg",
-      "keep": {
-       "x": 0.17,
-       "y": 0.14,
-       "w": 0.74,
-       "h": 0.7
-      }
+      "id": "corduroy",
+      "src": "resource:q08-corduroy.jpg"
      },
      {
       "id": "joseph",
-      "src": "resource:p09-josephs-coat.jpg",
+      "src": "resource:q09-joseph-gets-the-coat.jpg",
       "keep": {
-       "x": 0.17,
-       "y": 0.08,
-       "w": 0.75,
-       "h": 0.78
+       "x": 0.01,
+       "y": 0.2,
+       "w": 0.76,
+       "h": 0.6
       }
      },
      {
-      "id": "proud",
-      "src": "resource:p10-film-coat.jpg",
+      "id": "coat",
+      "src": "resource:q10-the-coat.jpg",
       "keep": {
-       "x": 0.09,
-       "y": 0.06,
-       "w": 0.75,
-       "h": 0.8
+       "x": 0.07,
+       "y": 0.13,
+       "w": 0.73,
+       "h": 0.66
       }
      }
     ]
@@ -257,10 +251,10 @@
      ]
     },
     {
-     "words": "But somebody sent the family a box of scraps for quilts.",
+     "words": "So relatives sent them old clothes, and scraps for quilts.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
+      "kind": "cause",
       "picksUp": "no money for one"
      },
      "events": [
@@ -274,19 +268,19 @@
      ]
     },
     {
-     "words": "From corduroy scraps, her mother sewed a coat.",
+     "words": "From corduroy scraps, her mother sewed Dolly a coat.",
      "mood": "neutral",
      "link": {
-      "kind": "cause",
-      "picksUp": "a box of scraps"
+      "kind": "goes_on",
+      "picksUp": "scraps for quilts"
      },
      "events": [
       {
        "action": "roll",
        "targets": [
-        "coat"
+        "corduroy"
        ],
-       "at": 0.3
+       "at": 0.05
       }
      ]
     },
@@ -295,7 +289,7 @@
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "her mother sewed a coat"
+      "picksUp": "her mother sewed Dolly a coat"
      },
      "events": [
       {
@@ -318,9 +312,9 @@
       {
        "action": "roll",
        "targets": [
-        "proud"
+        "coat"
        ],
-       "at": 0.2
+       "at": 0.05
       }
      ]
     }
@@ -342,23 +336,36 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:p11-school.jpg",
+      "src": "resource:q11-road-sevier-county.jpg",
       "from_animation": 1
      },
      {
-      "src": "resource:p12-classroom.jpg",
+      "src": "resource:q13-laughing-children.jpg",
       "from_animation": 2
      },
      {
-      "src": "resource:p13-coat-alone.jpg",
-      "from_animation": 3
-     },
-     {
       "src": "resource:p14-home-table.jpg",
-      "from_animation": 4
+      "from_animation": 3
      }
     ],
-    "spots": []
+    "spots": [
+     {
+      "id": "road",
+      "x": 0.1,
+      "y": 0.6,
+      "w": 0.7,
+      "h": 0.3,
+      "note": "Sevier County, Tennessee"
+     },
+     {
+      "id": "kitchen",
+      "x": 0.2,
+      "y": 0.01,
+      "w": 0.62,
+      "h": 0.3,
+      "named_by": "Her mother"
+     }
+    ]
    },
    "animations": [
     {
@@ -370,9 +377,12 @@
      },
      "events": [
       {
-       "action": "light_up",
-       "targets": [],
-       "at": 0.0
+       "action": "label",
+       "targets": [
+        "road"
+       ],
+       "place": "top_left",
+       "at": 0.05
       }
      ]
     },
@@ -401,7 +411,16 @@
       "kind": "contrast",
       "picksUp": "her mother had called the coat special"
      },
-     "events": []
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "kitchen"
+       ],
+       "at": 0.0,
+       "seconds": 2.6
+      }
+     ]
     }
    ],
    "avatar": {
@@ -420,26 +439,6 @@
    "data": {
     "frames": [
      {
-      "id": "young",
-      "src": "resource:p15-young-singer.jpg",
-      "still": true
-     },
-     {
-      "id": "outfit",
-      "src": "resource:p16-stage-outfit-1969.jpg",
-      "caption": "Her stage outfit, 1969",
-      "keep": {
-       "x": 0.12,
-       "y": 0.0,
-       "w": 0.75,
-       "h": 0.8
-      }
-     },
-     {
-      "id": "pages",
-      "src": "resource:p17-song-pages.jpg"
-     },
-     {
       "id": "stage",
       "src": "resource:p18-on-stage-1973.jpg",
       "year": "1973",
@@ -449,6 +448,15 @@
        "w": 0.55,
        "h": 0.5
       }
+     },
+     {
+      "id": "guitar",
+      "src": "resource:p04-patchwork-guitar.jpg",
+      "caption": "Coat of Many Colors guitar"
+     },
+     {
+      "id": "free",
+      "src": "resource:p28-dolly-1983.jpg"
      }
     ]
    },
@@ -464,7 +472,7 @@
       {
        "action": "roll",
        "targets": [
-        "young"
+        "stage"
        ],
        "at": 0.0
       }
@@ -481,23 +489,16 @@
       {
        "action": "roll",
        "targets": [
-        "outfit"
+        "guitar"
        ],
        "at": 0.0
       },
       {
        "action": "caption",
        "targets": [
-        "outfit"
+        "guitar"
        ],
-       "at": 0.1
-      },
-      {
-       "action": "roll",
-       "targets": [
-        "pages"
-       ],
-       "at": 0.58
+       "at": 0.15
       }
      ]
     },
@@ -512,7 +513,7 @@
       {
        "action": "roll",
        "targets": [
-        "stage"
+        "free"
        ],
        "at": 0.0
       }
@@ -547,7 +548,7 @@
      },
      {
       "id": "burned",
-      "src": "resource:p21-burned-house.jpg",
+      "src": "resource:q21-burned-home.jpg",
       "year": 2016,
       "caption": "Gatlinburg"
      }
@@ -644,12 +645,12 @@
       "y": 0.35
      },
      {
-      "id": "park",
+      "id": "honors",
       "kind": "photo",
-      "src": "resource:p23-dolly-2009.jpg",
+      "src": "resource:q23-honors-2006.jpg",
       "move": "push_in",
-      "x": 0.5,
-      "y": 0.35
+      "x": 0.48,
+      "y": 0.32
      },
      {
       "id": "smile",
@@ -691,7 +692,7 @@
       {
        "action": "show",
        "targets": [
-        "park"
+        "honors"
        ],
        "at": 0.0
       }
@@ -792,7 +793,7 @@
       "from_animation": 1
      },
      {
-      "src": "resource:p28-dolly-1983.jpg",
+      "src": "resource:q24-with-a-baby-1983.jpg",
       "from_animation": 2
      }
     ],
@@ -925,56 +926,44 @@
    "credit": "Coat of Many Colors guitar, Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53930982980/"
   },
   {
-   "file": "p05-smoky-mountains.jpg",
-   "credit": "Ridges near Gatlinburg, Tennessee, 2016 (cut), Staff Sgt. William Jones, Tennessee National Guard, public domain, https://www.dvidshub.net/image/3021307"
+   "file": "q04-on-stage-2004.jpg",
+   "credit": "Dolly Parton receives the Living Legend medal, 14 April 2004 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), John Harrington, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Dolly_Parton_accepts_the_Living_Legend_Award_from_Librarian_of_Congress_James_Billington.jpg"
   },
   {
-   "file": "p06-mountain-home.jpg",
+   "file": "q05-smoky-mountains-1930s.jpg",
+   "credit": "The Great Smoky Mountains, 1930s (cut), George Masa, public domain, https://commons.wikimedia.org/wiki/File:GSMNP_13150_55_04.jpg"
+  },
+  {
+   "file": "q06-papered-wall.jpg",
    "credit": "Inside the copy of her childhood home, Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53931154894/"
   },
   {
-   "file": "p07-scraps.jpg",
-   "credit": "The Coat of Many Colors on show at Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53928980805/"
+   "file": "q07-heap-of-scraps.jpg",
+   "credit": "A heap of cloth scraps, 2008 (cut), Cory Doctorow, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Rags_chor_bazaar.jpg"
   },
   {
-   "file": "p08-the-coat.jpg",
-   "credit": "Copy of the Coat of Many Colors in the Chasing Rainbows museum, Dollywood, 2017 (cut), Benjichilders, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DollyPartonCoatOfManyColors.jpg"
+   "file": "q08-corduroy.jpg",
+   "credit": "Corduroy cloth, 2021 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Rocknrollmancer, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Corduroy_comparison_wider_angle.jpg"
   },
   {
-   "file": "p09-josephs-coat.jpg",
-   "credit": "The Coat of Many Colours, painting, 1866 (cut), Ford Madox Brown, public domain, https://commons.wikimedia.org/wiki/File:Ford_Madox_Brown_-_The_Coat_of_Many_Colours_-_Google_Art_Project.jpg"
+   "file": "q09-joseph-gets-the-coat.jpg",
+   "credit": "Jacob gives Joseph the coat, 1869 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Owen Jones, public domain, https://commons.wikimedia.org/wiki/File:Jacob_blesses_Joseph_and_gives_him_the_coat.JPG"
   },
   {
-   "file": "p10-film-coat.jpg",
-   "credit": "Costume of the television film Dolly Parton's Coat of Many Colors (2015) in a museum, 2016 (cut), Corkythehornetfan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Coat_of_Many_Colors_coat.jpg"
+   "file": "q10-the-coat.jpg",
+   "credit": "The Coat of Many Colors in the Chasing Rainbows museum, Dollywood, 2017 (cut), Benjichilders, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DollyPartonCoatOfManyColors.jpg"
   },
   {
-   "file": "p11-school.jpg",
-   "credit": "Oakdale School near Loyston, Tennessee, 1933 (cut), Lewis Hine, Tennessee Valley Authority, US National Archives, public domain, https://commons.wikimedia.org/wiki/File:%22Exterior_view_of_Oakdale_School_near_Loyston,_Tennessee._This_immediate_region_will_be_flooded_when_the_Norris_Dam..._-_NARA_-_532647.jpg"
+   "file": "q11-road-sevier-county.jpg",
+   "credit": "A farm road in Sevier County, Tennessee, 21 October 1933 (cut), Lewis Hine, Tennessee Valley Authority, US National Archives, public domain, https://catalog.archives.gov/id/532632"
   },
   {
-   "file": "p12-classroom.jpg",
-   "credit": "Classroom of Oakdale School near Loyston, Tennessee, 1933 (cut), Lewis Hine, Tennessee Valley Authority, US National Archives, public domain, https://commons.wikimedia.org/wiki/File:%22Interior_view_of_Oakdale_School_near_Loyston,_Tennessee._From_30_to_40_pupils_usually_attend.%22_-_NARA_-_532648.jpg"
-  },
-  {
-   "file": "p13-coat-alone.jpg",
-   "credit": "The Coat of Many Colors on show at Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53928776068/"
+   "file": "q13-laughing-children.jpg",
+   "credit": "The museum's picture of laughing children behind the Coat of Many Colors, Chasing Rainbows museum, Dollywood, 2017 (cut, made brighter), Benjichilders, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DollyPartonCoatOfManyColors.jpg"
   },
   {
    "file": "p14-home-table.jpg",
    "credit": "Inside the copy of her childhood home, Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53931154894/"
-  },
-  {
-   "file": "p15-young-singer.jpg",
-   "credit": "Dolly Parton in her teens (cut from a photo with Larry Mathis and Bud Brewster, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Princess Theater: Raising the Curtain, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_with_Larry_Mathis_and_Bud_Brewster.jpg"
-  },
-  {
-   "file": "p16-stage-outfit-1969.jpg",
-   "credit": "Dolly Parton's stage outfit of 1969, Country Music Hall of Fame, 2018 (cut), e Kat, CC0, https://commons.wikimedia.org/wiki/File:Dolly_Parton%27s_stage_wear_when_joined_as_the_cast_the_Grand_Ole_Opry_in_1969-01-04_-_brocade_overwear_and_dress_with_brocade_collar_(by_Lney_Adams),_Renetti_pumps_-_Country_Music_Hall_of_Fame_and_Museum_(2018-08-21_13.49.31_by_e_Kat).jpg"
-  },
-  {
-   "file": "p17-song-pages.jpg",
-   "credit": "Handwritten pages of the song in the Chasing Rainbows museum, Dollywood, 2017 (cut), Benjichilders, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DollyPartonCoatOfManyColors.jpg"
   },
   {
    "file": "p18-on-stage-1973.jpg",
@@ -989,16 +978,20 @@
    "credit": "The Chimney Tops 2 fire, 27 November 2016 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Warren Bielenberg, National Park Service, public domain, https://commons.wikimedia.org/wiki/File:Chimney_Tops_2_Fire.jpg"
   },
   {
-   "file": "p21-burned-house.jpg",
-   "credit": "A burned building in Gatlinburg, 2016 (cut), Maj. Randy Harris, Tennessee National Guard, public domain, https://www.dvidshub.net/image/3021419"
+   "file": "q21-burned-home.jpg",
+   "credit": "A building burned down in Gatlinburg, Tennessee, 28 November 2016 (cut), The National Guard, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Building_burned_down_by_wildfires,_Gatlinburg,_Tennessee,_November_2016.jpg"
   },
   {
    "file": "p22-dolly-2016.jpg",
    "credit": "Dolly Parton at the Movieguide Awards, 5 February 2016 (cut), Movieguide, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:24S_HR_DollyParton%26Crew_10.jpg"
   },
   {
-   "file": "p23-dolly-2009.jpg",
-   "credit": "Dolly Parton in Great Smoky Mountains National Park, 2 September 2009 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), United States Congress, public domain, https://commons.wikimedia.org/wiki/File:Dolly_Parton_Great_Smoky_Mountains_Park.jpg"
+   "file": "q23-honors-2006.jpg",
+   "credit": "Dolly Parton with the Kennedy Center Honors ribbon, 3 December 2006 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Eric Draper, White House, public domain, https://commons.wikimedia.org/wiki/File:2006_Kennedy_Center_Honors_%C2%B7_Dolly_Parton.jpg"
+  },
+  {
+   "file": "q24-with-a-baby-1983.jpg",
+   "credit": "Dolly Parton with a baby, 1983 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_in_1983.jpg"
   },
   {
    "file": "p24-smile-2003.jpg",
