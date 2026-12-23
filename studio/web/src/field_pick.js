@@ -5,7 +5,7 @@
 import {splitLink} from "./joined_links.js";
 import {placeOnFreeFace} from "./photo_place.js";
 import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
-import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
+import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readNumberOrText} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
 import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayNumberedItem} from "./project_model.js";
@@ -749,13 +749,22 @@ export function writePicture(schema, data, path, value) {
 
 // Give me the name of a box of an action ("animations.1.events.0.targets.0"), in the action's own words: "Needle value in animation 2"; else "".
 export function sayActionNumber(scene, textField, actionDict = {}) {
-  const found = /^(animations\.(\d+)\.events\.\d+)\.targets\.(\d+)$/.exec(textField || "");
-  if (!found) {
-    return "";
-  }
+  const slot = findActionBox(scene, textField, actionDict);
+  return slot ? `${slot.title} in animation ${Number(textField.split(".")[1]) + 1}` : "";
+}
+
+// Give me the contract's place (`target_slots`) of a box of an action, undefined for any other box.
+function findActionBox(scene, textField, actionDict) {
+  const found = /^(animations\.\d+\.events\.\d+)\.targets\.(\d+)$/.exec(textField || "");
   const isOffered = (slot) => Object.entries(slot.shown_for || {}).every(([key, kindList]) => kindList.includes(scene.data?.[key]));
-  const slot = (actionDict[readScenePath(scene, found[1])?.action]?.target_slots || []).filter(isOffered)[Number(found[3])];
-  return slot ? `${slot.title} in animation ${Number(found[2]) + 1}` : "";
+  return found ? (actionDict[readScenePath(scene, found[1])?.action]?.target_slots || []).filter(isOffered)[Number(found[2])] : undefined;
+}
+
+// Give me what a text typed into the box at the path means where the box takes a number or a word (a cell, the value an action brings in): 12 or
+// "Frankfurt"; undefined for a box that does not take both.
+export function readNumberOrWord(schema, scene, textField, actionDict, text) {
+  const boxSchema = findActionBox(scene, textField, actionDict)?.value === true ? {type: ["string", "number"]} : readFieldSchema(schema, textField);
+  return isNumberOrTextSchema(boxSchema) ? readNumberOrText(text, boxSchema.type.includes("number")) : undefined;
 }
 
 // Give me whose number the box at the path holds, or "" for any other box: "Reading, 3 pages" for a number that stands under the name of another

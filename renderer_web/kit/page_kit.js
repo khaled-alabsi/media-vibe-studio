@@ -201,11 +201,21 @@
     }
     document.getElementById("stage").appendChild(header);
     if (header.classList.contains("is-tall-title") && !isPixelTitle) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge; a pixel title wraps instead, its letters stay readable
-      let size = TALL_HEADER_SIZE_PX;
-      header.style.whiteSpace = "nowrap";
-      while (size > TALL_HEADER_MIN_PX && header.scrollWidth + TALL_TITLE_BAR_PX > frameWidth - 2 * TALL_CONTENT_SIDE_PX) {
-        size -= 2;
+      const right = scenePresenterFace ? scenePresenterFace.titleRight : frameWidth - TALL_CONTENT_SIDE_PX;      // it ends before the presenter's face too
+      const isTooWide = () => header.scrollWidth + TALL_TITLE_BAR_PX > right - TALL_CONTENT_SIDE_PX;
+      const shrinkWhile = (isTooLarge) => {
+        let size = TALL_HEADER_SIZE_PX;
         header.style.fontSize = `${size}px`;
+        while (size > TALL_HEADER_MIN_PX && isTooLarge()) {
+          size -= 2;
+          header.style.fontSize = `${size}px`;
+        }
+      };
+      header.style.whiteSpace = "nowrap";
+      shrinkWhile(isTooWide);
+      if (isTooWide()) {      // too long for one line: it wraps, as large as the room above the drawing lets it be
+        header.style.whiteSpace = "normal";
+        shrinkWhile(() => header.offsetTop + header.offsetHeight > contentArea().top);
       }
     }
     if (title !== "") {            // a scene with no title (the studio's untouched default) has no text to register or to check
@@ -395,6 +405,29 @@
     const point = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
 
     return {x: point.x, y: point.y};
+  }
+  const ARROW_REACH_PX = 220;      // an arrow stands above or beside the thing it points at, never on it
+  // Which of the elements lies nearest to a point of the page, or null when each is further than `reachPx` from it: an arrow let go above a node points at it.
+  function findNearestPart(elementList, {x, y}, reachPx) {
+    const awayOf = (element) => {
+      const rect = element.getBoundingClientRect();
+      return Math.hypot(Math.max(rect.left - x, x - rect.right, 0), Math.max(rect.top - y, y - rect.bottom, 0));
+    };
+    const nearest = elementList.reduce((best, element) => (best === null || awayOf(element) < awayOf(best) ? element : best), null);
+
+    return nearest !== null && awayOf(nearest) <= reachPx ? nearest : null;
+  }
+  // What a pull of a named arrow writes (its action's targets are [name, place]): the place of the nearest of the things as they stand in their order then,
+  // with the note that says so; null when none is near. `sayPart` gives a thing's own words.
+  function readArrowPull(timeline, field, move, orderList, sayPart) {
+    const place = orderList.indexOf(findNearestPart(orderList, move, ARROW_REACH_PX));
+    if (place < 0) {
+      return null;
+    }
+    const [name, oldPlace] = timeline.events.find((event) => findEventPath(timeline, event) === field).targets;
+    const words = sayPart(orderList[place]);
+
+    return place === oldPlace ? {note: `“${name}” still points at ${words}`} : {[`${field}.targets.1`]: place, note: `“${name}” points at ${words}`};
   }
   // How far round `centre` a point of a drawing lies, in degrees clockwise from the top, from 0 to under 360.
   function findTurn(centre, point) {
@@ -1578,6 +1611,7 @@
     findLastEvent,
     canDrag() { return dragHandler !== null; },
     setDragFilter,
+    readArrowPull,
     canDragField,
     setNewPlaceField,
     makesNewPlace,

@@ -28,6 +28,14 @@ PULL_SCRIPT = READ_SCRIPT + """
 """
 
 
+SIDEWAYS_SCRIPT = READ_SCRIPT + """
+  const pointer = document.querySelector(".pointer"); const field = pointer.getAttribute("data-field");
+  const from = middle(rectOf(pointer)); const goal = middle(rectOf(document.querySelector('[data-field="GOAL"]')));
+  const pull = (point) => window.D2V.readDrag(field, {dx: point.x - from.x, dy: point.y - from.y, ...point});
+  return {above: pull({x: goal.x, y: from.y}), away: pull({x: goal.x, y: 5}), back: pull({x: from.x + 8, y: from.y})};
+"""
+
+
 def _load_example(template: str) -> tuple[dict, list[tuple[int, dict]]]:
     """Give me the example's content of the tool, and its events as (animation, event) pairs."""
 
@@ -90,7 +98,35 @@ def test_an_inserted_node_and_the_head_are_things_of_their_own_defect():
         harness.check("the inserted node belongs to its action", mark_dict["9"] == ("animations.1.events.0", "animations.1.events.0.targets.1"), str(mark_dict))
         head = shown["pointers"][0]
         harness.check("the arrow belongs to its action, and says where its name is chosen", head["field"] == "animations.0.events.1" and "form" in head["note"], str(head))
-        harness.check("pulled onto 12 it points there", pulled == {"canPull": True, "values": {"animations.0.events.1.targets.1": 2}}, str(pulled))
+        harness.check("pulled onto 12 it points there", pulled["canPull"] and pulled["values"]["animations.0.events.1.targets.1"] == 2, str(pulled))
+
+
+def test_an_arrow_pulled_sideways_points_at_the_thing_under_it_defect():
+    # Defect: "head" pulled along its own row until it stood over 12 went back with "it cannot stand there": only a drop on the node itself counted.
+    # Fix: the nearest node or cell takes the arrow; let go far from all of them it stays.
+    array = {"kind": "array", "values": [5, 8, 12, 16], "show_indexes": True}
+    case_list = [("linked_list", *_load_example(template="linked_list")), ("data_structure", array, [(1, {"action": "show"}), (1, {"action": "point", "targets": ["mid", 0]})])]
+    script = SIDEWAYS_SCRIPT.replace("GOAL", "values.2")
+    found_list = probe([make_case(template, data, event_list, script, time=2.9) for template, data, event_list in case_list])
+    for (template, _, _), found, name, first in zip(case_list, found_list, ("head", "mid"), (3, 5)):
+        if found:
+            harness.check(f"{template}: over 12 it points there, and the note says so",
+                          found["above"] == {"animations.0.events.1.targets.1": 2, "note": f"“{name}” points at 12"}, str(found))
+            harness.check(f"{template}: let go where it stood nothing changes", found["back"] == {"note": f"“{name}” still points at {first}"}, str(found))
+            harness.check(f"{template}: at the top edge it points at nothing new", found["away"] is None, str(found))
+
+
+def test_a_row_with_a_counter_stands_in_the_middle_of_a_wide_frame_defect():
+    # Defect: the counter stood at the frame's right edge, and the picture was centred with it, so the row of cells stood 158 px left of the middle.
+    # Fix: the counter ends where the row ends.
+    counter_list = [{"id": "looks", "label": "Looks", "value": 0}]
+    for place in ("top_right", "top_left"):
+        for value_list in ([2, 5, 8, 12, 16, 23], [2, 5, 8]):
+            data = {"kind": "array", "values": value_list, "show_indexes": True, "counters": counter_list, "counter_place": place}
+            (found,) = probe([make_case("data_structure", data, [(1, {"action": "show"})], CELL_SCRIPT)])
+            if found:
+                middle = (min(cell["left"] for cell in found["cells"]) + max(cell["right"] for cell in found["cells"])) / 2
+                harness.check(f"{len(value_list)} cells, counter {place}: the row is centred", abs(middle - WIDE[0] / 2) <= 3, f"{middle} {found['counters']}")
 
 
 def test_a_stack_uses_the_height_and_its_cells_hold_their_words_defect():
@@ -128,6 +164,11 @@ def test_a_tall_array_is_one_column_and_its_counter_stays_off_the_edge_defect():
     harness.check("the arrow stands at the right of its cell, at its height",
                   pointer["left"] >= fifth["right"] and abs((pointer["top"] + pointer["bottom"]) / 2 - (fifth["top"] + fifth["bottom"]) / 2) < 6, f"{pointer} beside {fifth}")
     harness.check("the counter stands 20 px or more off the band a phone cuts", found["counters"][0]["words"]["right"] <= TALL[0] - SAFE_SIDE_PX - 20, str(found["counters"]))
+    harness.check("a cell is wide, as a row of a list, and the row with its number and arrow is centred on the cell", cell_list[0]["width"] >= 1.7 * cell_list[0]["height"], str(cell_list[0]))
+    (worded,) = probe([make_case("data_structure", {"kind": "array", "values": [5, "Frankfurt", 12, 16, 23]}, [(1, {"action": "show"})], CELL_SCRIPT, resolution=TALL)])
+    if worded:
+        word = next(cell for cell in worded["cells"] if cell["text"] == "Frankfurt")
+        harness.check("a long word is at least 44 px high in its cell", word["fontSize"] >= 44 and _holds_words(part=word), str(word))
     harness.check("twenty cells still wrap into several columns", len({round(cell["left"]) for cell in long_found["cells"]}) > 1, str(long_found["cells"][:3]))
 
 
@@ -145,4 +186,4 @@ def test_a_pushed_cell_a_changed_one_and_an_arrow_are_things_of_their_own_defect
     harness.check("the pushed cell belongs to its action", marks["8"] == ("animations.1.events.0", "animations.1.events.0.targets.0"), str(marks))
     harness.check("the changed cell too", marks["9"] == ("animations.1.events.0", "animations.1.events.0.targets.1"), str(marks))
     harness.check("the arrow is marked with its action", changed["pointers"][0]["field"] == "animations.0.events.1", str(changed["pointers"]))
-    harness.check("pulled onto the third cell it points there", pulled == {"canPull": True, "values": {"animations.0.events.1.targets.1": 2}}, str(pulled))
+    harness.check("pulled onto the third cell it points there", pulled["canPull"] and pulled["values"]["animations.0.events.1.targets.1"] == 2, str(pulled))

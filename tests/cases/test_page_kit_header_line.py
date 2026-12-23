@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from support import harness
+from support.page_probe import TALL, make_case, probe
 
 import config
 from schemas.visual_spec import VisualSpec
@@ -91,6 +92,25 @@ def test_a_scene_with_no_line_draws_none_and_keeps_its_content_where_it_was() ->
     page = _probe_header(header_line="")
     harness.check("no line is drawn", page["line"] is None, str(page))
     harness.check("the content starts where it always did", page["contentTop"] == WIDE_CONTENT_TOP_PX, str(page))
+
+
+def test_a_tall_title_ends_before_the_frame_edge_and_before_the_presenter_defect() -> None:
+    # Defect: a tall title was kept on one line up to the frame's edge, so it ran under the presenter's round face, and a very long one left the frame.
+    # Fix: it shrinks to the room it has, before her face too, and wraps when its smallest letters are still too wide.
+    script = ("const header = document.querySelector('.d2v-header'); const {left, right, bottom} = header.getBoundingClientRect(); "
+              "return {left, right, bottom, size: parseFloat(getComputedStyle(header).fontSize), contentTop: window.D2V.contentArea().top};")
+    face = {"left": 784, "top": 220, "right": 984, "bottom": 420, "contentTop": 444, "titleRight": 760}
+    medium, long_title = "How many cups sold on the busy street", "How many cups of coffee the four stands sold on the busy market street in June"
+    case_list = []
+    for title, presenter_face in (("Coffee", None), (medium, None), (long_title, None), ("Coffee", face), (medium, face), (long_title, face)):
+        case = make_case("versus", DATA, [(1, {"action": "show"})], script, resolution=TALL)
+        case["timeline"].update({"title": title} if presenter_face is None else {"title": title, "presenterFace": presenter_face})
+        case_list.append((title, presenter_face, case))
+    for (title, presenter_face, _), found in zip(case_list, probe([case for _, _, case in case_list])):
+        if found:
+            name = f"“{title[:24]}”{' beside her face' if presenter_face else ''}"
+            harness.check(f"{name} ends in its room", found["right"] <= (face["titleRight"] if presenter_face else TALL[0] - 120) + 1, str(found))
+            harness.check(f"{name} is readable and above the content", found["size"] >= 40 and found["bottom"] <= found["contentTop"] + 1, str(found))
 
 
 def test_a_line_longer_than_60_characters_is_refused() -> None:

@@ -771,24 +771,25 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     || fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions);
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
-    const isTypedCurrent = typedNumber?.field === fieldItem.textField
-      && [null, String(fieldWords)].includes(readTypedNumber(typedNumber.text));
-    return isTypedCurrent ? typedNumber.text : String(fieldWords);
+    const typed = typedNumber?.field === fieldItem.textField ? readTypedNumber(typedNumber.text) : undefined;
+    return typed === null || (typed !== undefined && Number(typed) === fieldWords) ? typedNumber.text : String(fieldWords);      // "1.0" on the way to "1.05" is 1
   };
+  const readNumberOrWord = (text) => fieldPicking.readNumberOrWord(sceneEntry.dataSchema, scene, fieldItem.textField, sceneEntry.actions, text);      // for a box that takes both
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     && !fieldPicking.isChoiceField(sceneEntry.dataSchema, fieldItem.textField)      // one of a list: the bar offers the list
-    ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked,
+    ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked && readNumberOrWord("") === undefined,
        title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        sizeDict: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).word_sizes,   // words the tool draws large or small
        onChange: (text) => {
-         if (isNumberPicked) {
+         const numberOrWord = readNumberOrWord(text);
+         if (isNumberPicked || typeof numberOrWord === "number") {
            setTypedNumber({field: fieldItem.textField, text});
          }
          // words in a number's place go to the box the tool has for them (a time: "5 h 30 min"), else the number stays
          const wordsPath = isNumberPicked ? fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) : "";
          const isSetByWords = wordsPath !== "" && fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).sets_number !== undefined && holdsUnit(text);
-         const typed = isNumberPicked ? readTypedNumber(text) : text;
+         const typed = numberOrWord === undefined && isNumberPicked ? readTypedNumber(text) : text;
          if (typed === null && (wordsPath === "" || text.trim() === "")) {
            return;
          }
@@ -797,7 +798,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            markUndo(fieldPicking.sayTyped(sceneEntry.dataSchema, fieldItem, fieldName, isNumberPicked));
          }
          const wordsLimit = wordsPath ? fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).maxLength : undefined;
-         const written = isSetByWords ? fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, wordsPath, text.slice(0, wordsLimit))      // "4 pounds" on a duel's bar: kept whole
+         const written = numberOrWord !== undefined ? {[fieldItem.textField]: numberOrWord}
+           : isSetByWords ? fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, wordsPath, text.slice(0, wordsLimit))      // "4 pounds" on a duel's bar: kept whole
            : isNumberPicked ? {...(typed === null ? {} : {[fieldItem.textField]: Number(typed)}),
                                            ...(wordsPath ? {[wordsPath]: typed === null ? text.slice(0, wordsLimit) : undefined} : {})}
            : fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, typed);
