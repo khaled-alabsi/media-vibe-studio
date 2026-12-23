@@ -43,6 +43,9 @@ import jsonschema
 import repo_paths
 from studio_errors import StudioHostError, StudioRequestError
 
+sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+from services import model_endpoint_client  # noqa: E402  (found through the program's `src/` folder added just above)
+
 LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish", "ar": "Arabic"}   # the languages d2v has voices for
 DEFAULT_VOICE = "bf_emma"                                 # d2v's English narrator, a British woman
 PRESENTER_CREDITS = repo_paths.PRESENTERS_DIR / "credits.json"   # each face's own Kokoro voice (`voice_id`)
@@ -172,7 +175,7 @@ def _post_json(url: str,
     header_dict = {"Content-Type": "application/json", **({"Authorization": f"Bearer {api_key}"} if api_key else {})}
     request = urllib.request.Request(url=url, data=json.dumps(body).encode("utf-8"), headers=header_dict, method="POST")
     try:
-        with urllib.request.urlopen(request, timeout=timeout_s) as response:
+        with urllib.request.urlopen(request, timeout=timeout_s, context=model_endpoint_client.build_certificate_context()) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")[:300]
@@ -505,7 +508,8 @@ def _request_picture(settings: MakerSettings,
         if first.get("b64_json"):
             picture_bytes = base64.b64decode(first["b64_json"])
         else:
-            with urllib.request.urlopen(first["url"], timeout=settings.timeout_s) as response:
+            with urllib.request.urlopen(first["url"], timeout=settings.timeout_s,
+                                        context=model_endpoint_client.build_certificate_context()) as response:
                 picture_bytes = response.read()
     except (KeyError, IndexError, TypeError, ValueError, urllib.error.URLError, OSError) as error:
         raise StudioHostError("The picture host answered with no picture. Try again.") from error

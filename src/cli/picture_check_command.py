@@ -17,6 +17,7 @@ from pathlib import Path
 
 import config
 from models.picture_check_errors import PictureCheckAnswerError, PictureCheckInputError
+from services import model_endpoint_client
 from services import picture_still_service
 from steps import picture_check_service
 
@@ -44,7 +45,7 @@ def _fetch_answer(url: str,
 
     request = urllib.request.Request(f"{url}/chat/completions", data=json.dumps(body).encode("utf-8"),
                                      headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+    with urllib.request.urlopen(request, timeout=TIMEOUT_S, context=model_endpoint_client.build_certificate_context()) as response:
         answer = json.loads(response.read())
     if answer["choices"][0].get("finish_reason") == "length":
         raise PictureCheckAnswerError(f"The answer of {body['model']} was cut off at its length limit of "
