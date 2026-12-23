@@ -1,0 +1,1066 @@
+{
+ "name": "Who is place, horror: Centralia (Arabic)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "centralia-dark-pennsylvania",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "pictures": [
+  {
+   "file": "road-crack-1999.jpg",
+   "prompt": "",
+   "credit": "Cracked Route 61 with steam, Centralia, November 1999, uploader \"Centralia\" on the Internet Archive, Public Domain Mark 1.0"
+  },
+  {
+   "file": "steam-snow-2010.png",
+   "prompt": "",
+   "credit": "Smoke rising from the former Pennsylvania Route 61, 2010, LaesaMajestas, CC BY-SA 4.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "road-steam-2006.png",
+   "prompt": "",
+   "credit": "Route 61 near Centralia, 4 October 2006, JohnDS, public domain (Wikimedia Commons, PDR 1647.jpg); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-24km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0"
+  },
+  {
+   "file": "origin-map-1983-x4.png",
+   "prompt": "",
+   "credit": "Approximate location of origin of Centralia mine fire, figure 9 of Robert F. Chaiken and others, US Bureau of Mines Report of Investigations 8799, 1983, public domain (US federal government work); cut and inverted; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "mine-fire-1969.png",
+   "prompt": "",
+   "credit": "Old mine fire, Centralia, 1969, US Bureau of Mines, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "steaming-hole-1999.jpg",
+   "prompt": "",
+   "credit": "Steaming hole in the ground, Centralia, November 1999, uploader \"Centralia\" on the Internet Archive, Public Domain Mark 1.0"
+  },
+  {
+   "file": "dump-2007-x4.png",
+   "prompt": "",
+   "credit": "Steam on a waste bank beside a state marker post, Centralia, 21 March 2007, Mredden, CC BY-SA 3.0 (Wikimedia Commons, Dump0307.png)"
+  },
+  {
+   "file": "smoke-hole-2007-x4.png",
+   "prompt": "",
+   "credit": "Smoke from a state monitoring hole, Centralia, 21 March 2007, Mredden, CC BY-SA 3.0 (Wikimedia Commons, Smoke hole.png)"
+  },
+  {
+   "file": "aerial-1971.png",
+   "prompt": "",
+   "credit": "Centralia from the air, 12 August 1971, US Department of Agriculture, public domain (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "empty-road-2012.png",
+   "prompt": "",
+   "credit": "Centralia ghost town, James St. John, CC BY 2.0 (Flickr, Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "church-2013.png",
+   "prompt": "",
+   "credit": "Assumption of the Blessed Virgin Mary Ukrainian Catholic Church, Centralia, Craven570, CC BY-SA 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "municipal-2019.png",
+   "prompt": "",
+   "credit": "Centralia Municipal Building, 21 September 2019, Mr. Matté, CC BY-SA 3.0 (Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "row-house-2014.jpg",
+   "prompt": "",
+   "credit": "Standalone row house in Centralia, Pennsylvania, 14 August 2014, Z22, CC BY-SA 4.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "painted-road-2019.jpg",
+   "prompt": "",
+   "credit": "Abandoned PA 61, Centralia, 21 September 2019, Mr. Matté, CC BY-SA 3.0 (Wikimedia Commons)"
+  },
+  {
+   "file": "abandoned-city-2016.png",
+   "prompt": "",
+   "credit": "Centralia, the abandoned city, 10 June 2016, formulanone, CC BY-SA 2.0 (Flickr, Wikimedia Commons); enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "hole-1981-f.png",
+   "drawn": true,
+   "prompt": "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. Seen from a few steps away, a small round black hole, no wider than a doorway, has opened in the snowy backyard of a coal-town row house, and a tall billowing column of grey-white steam rises out of it high into the cold air, soft and cloudy like smoke, clearly floating above the ground. A bare tree stands right at the hole's edge, and one of its thick roots, as thick as a man's wrist, leaves the foot of the tree, bends over the rim and plunges straight down into the black hole, its end lost in the darkness inside. The hole sits in the lower middle of the picture, small in the yard, its rim of frozen mud and dead grass, black inside. Close behind it stands the back of a narrow two-storey wooden row house joined to its neighbours, with plain bare clapboard walls, a small back porch with wooden steps, a clothesline with nothing on it, curtained windows, under a grey overcast February sky. Patches of old snow, frozen mud, dead grass. No person, no letters, no signs, no numbers.",
+   "credit": "Illustration drawn for this video by FLUX.2 klein 4B (Black Forest Labs) through the model server; no photo of the 1981 hole is free to use",
+   "review": {
+    "critic_saw": "A hole in a snowy yard between wooden houses, with a bare tree growing out of it and a tall column of white smoke or steam rising from the hole into the sky: smoke coming out of a sinkhole in a snowy neighborhood; 1980s United States, a small northeastern or Appalachian town in winter; no religion or culture by mistake.",
+    "accepted": true,
+    "best_of_tries": 6,
+    "prompt_passes": [
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. A fresh round hole in a backyard breathes thick white steam. The hole is about as wide as a front door, its edges broken soil and torn grass, and inside it drops away into black darkness. Thick white steam rises out of it and drifts across the yard. At its near edge, the bare roots of a small leafless tree hang down into the hole. Behind the hole stand a low wooden fence and the back of a house with a small back porch, its windows dark. Late winter: bare trees, flat brown grass, a grey overcast sky. Seen from standing height, a few steps from the hole.",
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. A fresh round hole in a backyard of a small Pennsylvania coal town in 1981 breathes thick white steam. The hole is about as wide as a front door, its edges broken soil and torn grass, and inside it drops away into black darkness. Thick white steam rises out of it and drifts across the yard. At its near edge, the bare roots of a small leafless tree hang down into the hole. Behind the hole stand a low wooden picket fence and the back of a narrow two-storey wooden row house of the early twentieth century, with clapboard siding, a small back porch with wooden steps and a tin roof, its windows dark. Late winter: bare trees, flat brown grass, a grey overcast sky. No cars, no people, no signs. Seen from standing height, a few steps from the hole.",
+     "A tall drawing in dark ink with muted blue-grey washes, clearly a drawing and not a photo. Seen from a few steps away, a small round black hole, no wider than a doorway, has opened in the snowy backyard of a coal-town row house, and a tall billowing column of grey-white steam rises out of it high into the cold air, soft and cloudy like smoke, clearly floating above the ground. A bare tree stands right at the hole's edge, and one of its thick roots, as thick as a man's wrist, leaves the foot of the tree, bends over the rim and plunges straight down into the black hole, its end lost in the darkness inside. The hole sits in the lower middle of the picture, small in the yard, its rim of frozen mud and dead grass, black inside. Close behind it stands the back of a narrow two-storey wooden row house joined to its neighbours, with plain bare clapboard walls, a small back porch with wooden steps, a clothesline with nothing on it, curtained windows, under a grey overcast February sky. Patches of old snow, frozen mud, dead grass. No person, no letters, no signs, no numbers."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a black hole in a snowy yard between clapboard row houses, a bare tree at its rim with its trunk and roots running down into it, a tall column of steam rising from it",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the hole, the steam, the tree, the roots in the hole, the row houses with a porch and steps, the empty wire and the winter ground are there; the hole is wider than a doorway and the tree stands in its rim instead of beside it",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "dark ink with blue-grey washes, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no head, face, hand or body anywhere; no person to count; no clear letters on the houses, the porch or the ground",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "The hole is a large irregular oval about half the picture's width, far wider than a doorway; the tree stands inside the hole and its trunk goes down into the dark, with only thin roots hanging in it and no single thick root bending over the rim; the steam column starts at the trunk with a gap above the hole; two more houses were added on the left and right; the clothesline, curtained windows, snow, mud, grey sky and the absence of people, letters and signs are there.",
+      "passed": false,
+      "score": 5
+     },
+     {
+      "pass": "real",
+      "critic_saw": "Sky, steam, tree, houses, wires, ground, hole and roots are right; a post by the right basement window has a crossbar and ring that read as a floating T; tiny squiggles above the right basement window and a faint mark on the porch door could be read as a glyph at a glance; no clear letters or numbers.",
+      "passed": false,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "A snowy backyard between clapboard houses, a bare tree at the edge of a dark round hole with its trunk and roots running down into it, a tall column of white steam rising out of the hole; the viewer sees the hole, the root and the gas; it reads as a small Pennsylvania coal town in winter with nothing wrong for 1981; the hole looks wider than four feet and the street a little empty, and neither changes what it shows.",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "No person anywhere: the curtained windows of all three houses, the porch doorways and stairs, the steam, the tree, the hole and the snowy ground were checked; the stakes and posts are wooden posts.",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: steam from the burning ground under the town's closed road, said with the fire's year and the town's name.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "crack",
+      "kind": "photo",
+      "src": "resource:road-crack-1999.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "snow",
+      "kind": "photo",
+      "src": "resource:steam-snow-2010.png",
+      "move": "push_in",
+      "x": 0.62,
+      "y": 0.4
+     },
+     {
+      "id": "road",
+      "kind": "photo",
+      "src": "resource:road-steam-2006.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "سنتراليا",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "مُنْذُ عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَاثْنَيْنِ وَسِتِّينَ، تَشْتَعِلُ نَارٌ فِي الْفَحْمِ تَحْتَ بَلْدَةِ سِنْتْرَالْيَا فِي بِنْسِلْفَانِيَا.",
+     "mood": "neutral",
+     "hold": 1.5,
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crack"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.4,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.56
+      },
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.75,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "منذ عام ألف وتسعمئة واثنين وستين، تشتعل نار في الفحم تحت بلدة سنتراليا في بنسلفانيا."
+    }
+   ],
+   "turn": "من لا شيء نعرفه إلى نار تشتعل تحت بلدة منذ ستين عاما"
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name and its fire: now where it lies, and how far it is from a city a viewer knows.",
+   "template": "place_dive",
+   "data": {
+    "name": "سنتراليا",
+    "country": "الولايات المتحدة",
+    "lat": 40.8034,
+    "lon": -76.3417,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَقَعُ فِي مُقَاطَعَةِ كُولُومْبِيَا، فِي الْوِلَايَاتِ الْمُتَّحِدَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.7,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "تقع في مقاطعة كولومبيا، في الولايات المتحدة.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بلدة سنتراليا"
+     }
+    },
+    {
+     "words": "وَتَبْلُغُ مِسَاحَةُ الْبَلْدَةِ كُلِّهَا أَقَلَّ مِنْ رُبْعِ مِيلٍ مُرَبَّعْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w24"
+       ],
+       "at": 0.15
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.4
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.9
+      }
+     ],
+     "subtitle": "وتبلغ مساحة البلدة كلها أقل من ربع ميل مربع.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "مقاطعة كولومبيا"
+     }
+    }
+   ],
+   "turn": "من نار تحت بلدة إلى مكانها وصغر مساحتها"
+  },
+  {
+   "id": "s03-fire",
+   "title": "The fire",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows where the town lies: now how the fire began at its dump, how it got into the mines, what its gas did, a father's warning, and the day it came true for his son.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:origin-map-1983-x4.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:mine-fire-1969.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:steaming-hole-1999.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:hole-1981-f.png",
+      "from_animation": 7
+     }
+    ],
+    "spots": [
+     {
+      "id": "origin",
+      "x": 0.55,
+      "y": 0.45,
+      "w": 0.4,
+      "h": 0.2
+     },
+     {
+      "id": "glow",
+      "x": 0.05,
+      "y": 0.35,
+      "w": 0.45,
+      "h": 0.3
+     },
+     {
+      "id": "steam",
+      "x": 0.3,
+      "y": 0.15,
+      "w": 0.4,
+      "h": 0.3
+     },
+     {
+      "id": "hole",
+      "x": 0.35,
+      "y": 0.45,
+      "w": 0.3,
+      "h": 0.3
+     },
+     {
+      "id": "mouth",
+      "x": 0.1,
+      "y": 0.55,
+      "w": 0.8,
+      "h": 0.4,
+      "note": "1981"
+     },
+     {
+      "id": "root",
+      "x": 0.25,
+      "y": 0.6,
+      "w": 0.5,
+      "h": 0.2
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "بَدَأَ الْحَرِيقُ فِي مَكَبِّ نِفَايَاتِ الْبَلْدَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "origin"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "بدأ الحريق في مكب نفايات البلدة.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "مساحة البلدة"
+     }
+    },
+    {
+     "words": "وَتَقُولُ الْوِلَايَةُ إِنَّ عُمَّالَ الْبَلْدَةِ أَنْفُسَهُمْ أَشْعَلُوا النَّارَ فِي الْقُمَامَةْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وتقول الولاية إن عمال البلدة أنفسهم أشعلوا النار في القمامة.",
+     "link": {
+      "kind": "question",
+      "picksUp": "بدأ الحريق"
+     }
+    },
+    {
+     "words": "وَتَعْتَقِدُ الْوِلَايَةُ أَنَّ النَّارَ دَخَلَتْ مِنْ ثُقْبٍ فِي جِدَارِ الْمَكَبِّ إِلَى مَنَاجِمِ الْفَحْمِ الْقَدِيمَةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "glow"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وتعتقد الولاية أن النار دخلت من ثقب في جدار المكب إلى مناجم الفحم القديمة.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "أشعلوا النار"
+     }
+    },
+    {
+     "words": "وَذَكَرَتْ وَكَالَةُ أَسُوشِيتِدْ بْرِسْ أَنَّ غَازَ أَوَّلِ أُكْسِيدِ الْكَرْبُونِ بَدَأَ يَدْخُلُ الْبُيُوتَ وَيُمْرِضُ النَّاسْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وذكرت وكالة أسوشيتد برس أن غاز أول أكسيد الكربون بدأ يدخل البيوت ويمرض الناس.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "مناجم الفحم القديمة"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَسَبْعَةٍ وَسَبْعِينَ، تَحَدَّثَ أَبٌ إِلَى صَحَفِيٍّ عَمَّا يُمْكِنُ أَنْ يَفْعَلَهُ الْغَازُ، بِهَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "steam"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وفي عام ألف وتسعمئة وسبعة وسبعين، تحدث أب إلى صحفي عما يمكن أن يفعله الغاز، بهذه الكلمات.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "ويمرض الناس"
+     }
+    },
+    {
+     "words": "\"أَظُنُّ أَنَّ طِفْلًا مَا سَيَمُوتُ بِسَبَبِ الْغَازِ، أَوْ بِالسُّقُوطِ فِي إِحْدَى هَذِهِ الْحُفَرِ الْبُخَارِيَّةِ، قَبْلَ أَنْ يَصِفَ أَحَدٌ الْأَمْرَ بِأَنَّهُ حَالَةُ طَوَارِئْ.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.35,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "\"أظن أن طفلا ما سيموت بسبب الغاز، أو بالسقوط في إحدى هذه الحفر البخارية، قبل أن يصف أحد الأمر بأنه حالة طوارئ.\"",
+     "link": {
+      "kind": "question",
+      "picksUp": "بهذه الكلمات"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَوَاحِدٍ وَثَمَانِينَ، انْفَتَحَتِ الْأَرْضُ تَحْتَ ابْنِهِ هُوَ، تُودْ دُومْبُوسْكِي.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "mouth"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "mouth"
+       ],
+       "at": 0.1,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وفي عام ألف وتسعمئة وواحد وثمانين، انفتحت الأرض تحت ابنه هو، تود دومبوسكي.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "طفلا ما سيموت"
+     }
+    },
+    {
+     "words": "فَتَمَسَّكَ تُودْ بِجَذْرِ شَجَرَةٍ حَتَّى سَحَبَهُ ابْنُ عَمِّهِ، إِيرِكْ وُولْفْغَانْغْ، إِلَى الْخَارِجْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "root"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "فتمسك تود بجذر شجرة حتى سحبه ابن عمه، إيرك وولفغانغ، إلى الخارج.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "انفتحت الأرض"
+     }
+    }
+   ],
+   "turn": "من مكب نفايات يشتعل إلى غاز يمرض الناس وأرض تنفتح تحت طفل"
+  },
+  {
+   "id": "s05-leaving",
+   "title": "The town empties",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard a boy nearly die in a hole of the fire: now what putting the fire out would have cost, the cheaper choice of buying the town, how its owners voted and left, how the church was spared, the governor's order and the mayor's answer.",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "dump",
+      "kind": "photo",
+      "src": "resource:dump-2007-x4.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     },
+     {
+      "id": "vent",
+      "kind": "photo",
+      "src": "resource:smoke-hole-2007-x4.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.55
+     },
+     {
+      "id": "aerial",
+      "kind": "photo",
+      "src": "resource:aerial-1971.png",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.5,
+      "boxes": [
+       {
+        "id": "houses",
+        "x": 0.3,
+        "y": 0.35,
+        "w": 0.35,
+        "h": 0.3
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "kind": "photo",
+      "src": "resource:empty-road-2012.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.6
+     },
+     {
+      "id": "church",
+      "kind": "photo",
+      "src": "resource:church-2013.png",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.4,
+      "boxes": [
+       {
+        "id": "domes",
+        "x": 0.2,
+        "y": 0.05,
+        "w": 0.6,
+        "h": 0.3
+       },
+       {
+        "id": "steps",
+        "x": 0.15,
+        "y": 0.6,
+        "w": 0.6,
+        "h": 0.35
+       }
+      ]
+     },
+     {
+      "id": "hall",
+      "kind": "photo",
+      "src": "resource:municipal-2019.png",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.5,
+      "boxes": [
+       {
+        "id": "front",
+        "x": 0.0,
+        "y": 0.3,
+        "w": 0.55,
+        "h": 0.35
+       },
+       {
+        "id": "end",
+        "x": 0.5,
+        "y": 0.35,
+        "w": 0.45,
+        "h": 0.3
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1983",
+      "text": "1983",
+      "place": "top_left"
+     },
+     {
+      "id": "cure",
+      "text": "663 مليون دولار",
+      "place": "top"
+     },
+     {
+      "id": "buyout",
+      "text": "42 مليون دولار",
+      "place": "top"
+     },
+     {
+      "id": "y1986",
+      "text": "1986",
+      "place": "top_left"
+     },
+     {
+      "id": "y1992",
+      "text": "1992",
+      "place": "top"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَثَلَاثَةٍ وَثَمَانِينَ، قَدَّرَتْ دِرَاسَةٌ فِيدِرَالِيَّةٌ تَكْلِفَةَ إِطْفَائِهَا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "y1983"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "وفي عام ألف وتسعمئة وثلاثة وثمانين، قدرت دراسة فيدرالية تكلفة إطفائها.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "إلى الخارج"
+     }
+    },
+    {
+     "words": "وَبَلَغَتْ سِتَّمِئَةٍ وَثَلَاثَةً وَسِتِّينَ مِلْيُونَ دُولَارْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "vent"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "cure"
+       ],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "وبلغت ستمئة وثلاثة وستين مليون دولار.",
+     "link": {
+      "kind": "question",
+      "picksUp": "تكلفة إطفائها"
+     }
+    },
+    {
+     "words": "وَكَانَ شِرَاءُ الْبَلْدَةِ أَرْخَصَ، فَخَصَّصَ الْكُونْغْرِسُ لَهُ اثْنَيْنِ وَأَرْبَعِينَ مِلْيُونَ دُولَارْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "buyout"
+       ],
+       "at": 0.55
+      }
+     ],
+     "subtitle": "وكان شراء البلدة أرخص، فخصص الكونغرس له اثنين وأربعين مليون دولار.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وثلاثة وستين مليون دولار"
+     }
+    },
+    {
+     "words": "وَوَافَقَ مُعْظَمُ الْمُلَّاكِ، إِذْ صَوَّتَ ثَلَاثُمِئَةٍ وَخَمْسَةٌ وَأَرْبَعُونَ عَلَى بَيْعِ بُيُوتِهِمْ وَالرَّحِيلْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "houses"
+       ],
+       "at": 0.2,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ووافق معظم الملاك، إذ صوت ثلاثمئة وخمسة وأربعون على بيع بيوتهم والرحيل.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "اثنين وأربعين مليون دولار"
+     }
+    },
+    {
+     "words": "وَرَحَلَ أَكْثَرُ مِنْ أَلْفِ شَخْصْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "empty"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ورحل أكثر من ألف شخص.",
+     "link": {
+      "kind": "cause",
+      "picksUp": "بيع بيوتهم والرحيل"
+     }
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَاثْنَيْنِ وَتِسْعِينَ، أَعْلَنَ الْحَاكِمُ أَنَّ كُلَّ مَبْنًى بَقِيَ فِي الْبَلْدَةِ غَيْرُ صَالِحٍ لِلسُّكْنَى.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hall"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1992"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "وفي عام ألف وتسعمئة واثنين وتسعين، أعلن الحاكم أن كل مبنى بقي في البلدة غير صالح للسكنى.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أكثر من ألف شخص"
+     }
+    },
+    {
+     "words": "وَرَدَّتْ عُمْدَةُ الْبَلْدَةِ، آنْ مَارِي دِيفِينْ، عَلَى الْأَمْرِ بِهَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وردت عمدة البلدة، آن ماري ديفين، على الأمر بهذه الكلمات.",
+     "link": {
+      "kind": "question",
+      "picksUp": "غير صالح للسكنى"
+     }
+    },
+    {
+     "words": "\"لَطَالَمَا أَرَادُوا الْفَحْمَ الَّذِي تَحْتَ الْبَلْدَةْ.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "end"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "\"لطالما أرادوا الفحم الذي تحت البلدة.\"",
+     "link": {
+      "kind": "question",
+      "picksUp": "بهذه الكلمات"
+     }
+    }
+   ],
+   "turn": "من نار لا تنطفئ إلى بلدة يشتريها الكونغرس ويرحل أهلها"
+  },
+  {
+   "id": "s06-today",
+   "title": "Today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the mayor answer the order: now what came of those who stayed, whether anyone may go there, and how many people live there today.",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:row-house-2014.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:painted-road-2019.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:abandoned-city-2016.png",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "words",
+      "x": 0.05,
+      "y": 0.45,
+      "w": 0.3,
+      "h": 0.25,
+      "note": "2013"
+     },
+     {
+      "id": "warning",
+      "x": 0.35,
+      "y": 0.2,
+      "w": 0.3,
+      "h": 0.25
+     },
+     {
+      "id": "walking",
+      "x": 0.1,
+      "y": 0.55,
+      "w": 0.45,
+      "h": 0.3
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَفِي عَامِ أَلْفَيْنِ وَثَلَاثَةَ عَشَرَ، وَافَقَتِ الْوِلَايَةُ عَلَى أَنْ يَبْقَى آخِرُ السُّكَّانِ حَتَّى يَمُوتُوا.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "words"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "words"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وفي عام ألفين وثلاثة عشر، وافقت الولاية على أن يبقى آخر السكان حتى يموتوا.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أرادوا الفحم"
+     }
+    },
+    {
+     "words": "وَتُحَذِّرُ مِنْ أَنَّ الْمَشْيَ هُنَاكَ قَدْ يَنْتَهِي بِإِصَابَةٍ خَطِيرَةٍ أَوْ بِالْمَوْتْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "walking"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وتحذر من أن المشي هناك قد ينتهي بإصابة خطيرة أو بالموت.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "يبقى آخر السكان"
+     }
+    },
+    {
+     "words": "وَأَحْصَى آخِرُ تَعْدَادٍ خَمْسَةَ أَشْخَاصْ.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "وأحصى آخر تعداد خمسة أشخاص.",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أو بالموت"
+     }
+    }
+   ],
+   "turn": "من بلدة محكوم عليها إلى آخر سكان يبقون فيها بإذن الولاية"
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that five people are left: the camera rises from the town back up to the earth, while one sentence goes back to the fire of the opening and says where it stands now.",
+   "template": "place_dive",
+   "data": {
+    "name": "سنتراليا",
+    "country": "الولايات المتحدة",
+    "lat": 40.8034,
+    "lon": -76.3417,
+    "pictures": [
+     {
+      "id": "w24",
+      "src": "resource:dive-24km.jpg",
+      "width_km": 24
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "بَعْدَ أَرْبَعَةٍ وَسِتِّينَ عَامًا عَلَى بِدَايَتِهِ، لَا يَزَالُ الْحَرِيقُ تَحْتَ سِنْتْرَالْيَا مُشْتَعِلًا.",
+     "mood": "neutral",
+     "events": [],
+     "subtitle": "بعد أربعة وستين عاما على بدايته، لا يزال الحريق تحت سنتراليا مشتعلا.",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "خمسة أشخاص"
+     }
+    }
+   ],
+   "turn": "من خمسة سكان إلى نار ما زالت مشتعلة تحت بلدتهم"
+  }
+ ],
+ "thread": "بدأ حريق في مكب نفايات بلدة صغيرة وامتد إلى مناجم الفحم تحتها، فمرض الناس وانفتحت الأرض تحت طفل، ورحل أهلها لأن شراء البلدة أرخص من إطفاء النار، ولا يزال الحريق مشتعلا بعد أربعة وستين عاما."
+}
