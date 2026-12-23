@@ -15,7 +15,46 @@
         "type": "array",
         "minItems": 1,
         "maxItems": 12,
-        "shown_text": "text",
+        "item_name": {
+          "word": "Effect",
+          "word_by": {
+            "effect": {
+              "countdown": "Countdown",
+              "level_up": "Level up",
+              "combo": "Combo",
+              "achievement": "Toast",
+              "coin_collect": "Coins",
+              "confetti": "Confetti",
+              "crt_off": "Old TV",
+              "glitch_wipe": "Glitch wipe"
+            }
+          },
+          "counts_alike": true
+        },
+        "picked_choice": "effect",
+        "order_unseen": "The animations decide when an effect plays, so the order of the list changes nothing.",
+        "pull_hint": "Pull it to another place.",
+        "distinct": {
+          "keys": [
+            "y",
+            "x"
+          ],
+          "step": [
+            0.3,
+            0.35
+          ],
+          "unset": [
+            0.5,
+            0.5
+          ],
+          "within": [
+            0.1,
+            0.9
+          ]
+        },
+        "starts_with": {
+          "text": null
+        },
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -75,7 +114,15 @@
                   "achievement"
                 ]
               },
-              "hint": "Capitals; countdown: the word after 1 (GO!), combo: the label"
+              "hint": "Drawn in capitals, at most 12 letters",
+              "words_for": {
+                "effect": {
+                  "countdown": ["The word after 1", "Drawn in capitals; left empty: GO!"],
+                  "combo": ["The word beside the count", "Drawn in capitals; left empty: COMBO"],
+                  "level_up": ["The big words", "Drawn in capitals; left empty: LEVEL UP!"],
+                  "achievement": ["The title of the toast", "Drawn in capitals; left empty: ACHIEVEMENT"]
+                }
+              }
             },
             "detail": {
               "title": "The small words",
@@ -88,7 +135,7 @@
                   "achievement"
                 ]
               },
-              "hint": "The line under the toast's title"
+              "hint": "The line under the toast's title; left empty: UNLOCKED"
             },
             "number": {
               "title": "The number",
@@ -102,7 +149,14 @@
                   "coin_collect"
                 ]
               },
-              "hint": "Countdown: where it starts (1 to 3); combo: the count; coins: 1 to 12"
+              "hint": "What the effect counts",
+              "words_for": {
+                "effect": {
+                  "countdown": ["The number it starts at", "Left empty: 3", {"maximum": 3}],
+                  "combo": ["The count", "Left empty: 5"],
+                  "coin_collect": ["How many coins", "Left empty: 10", {"maximum": 12}]
+                }
+              }
             },
             "ramp": {
               "title": "Colours",

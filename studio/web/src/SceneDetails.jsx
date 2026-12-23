@@ -39,7 +39,7 @@ import {
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
   findNextAction, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, saySceneTool, splitShortText,
-  MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
+  MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds, startWithOwn,
 } from "./project_model.js";
 
 const AVATAR_SHAPES = [["none", "None"], ["circle", "Circle"]];
@@ -218,7 +218,7 @@ function SlotPicker({slotList, choiceList, positionLists, placeLabelLists = [], 
           }
           if (kind === "number") {
             const emptied = slot.optional !== undefined ? "" : null;      // a place that may be left out is left out; any other is empty (red), not a number made up
-            return boxOf(slot, place, {type: "number", minimum: slot.number.minimum, maximum: slot.number.maximum, ...(slot.default === undefined ? {} : {default: slot.default})},
+            return boxOf(slot, place, {type: "number", minimum: slot.number.minimum, maximum: slot.number.maximum, shown_as: slot.shown_as, ...(slot.default === undefined ? {} : {default: slot.default})},
                          held[place], (next) => changeAt(place, next === undefined ? emptied : next));
           }
           const isPosition = kind === "positions";
@@ -431,6 +431,9 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     }
     return listActionTargetIds(entry, action, data, playedBefore(eventIndex));
   };
+  // the same with the one a new action starts with in front (the outermost shell with an electron, the lowest bit)
+  const startIdsFor = (action, eventIndex = events.length) => (entry.name === "chalkboard" ? idsFor(action, eventIndex)
+    : startWithOwn(entry, action, idsFor(action, eventIndex), data, playedBefore(eventIndex)));
   const targetsTextOf = (action) => (entry.actions[action] || {}).targets;
   const isNumberedAction = (action) => findTargetNumberRule(entry, action, data) !== null;
   const choiceList = entry.name === "chalkboard" ? listBoardTargetChoices(data) : collectTargetChoices(entry, data);   // "Word: Haus", not its id
@@ -469,7 +472,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                           onChange={(change) => {
                             const next = change.currentTarget.value;
                             markUndo(`Action of ${where} changed`);
-                            changeEvent(eventIndex, switchEventAction(entry, data, event, next, idsFor(next, eventIndex), playedBefore(eventIndex)));
+                            changeEvent(eventIndex, switchEventAction(entry, data, event, next, startIdsFor(next, eventIndex), playedBefore(eventIndex)));
                           }} />
             {eventIndex > 0 && (
               <ItemIconButton icon="up" label={`Move action ${eventIndex + 1} of animation ${animationIndex + 1} up`}
@@ -513,7 +516,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
               onClick={() => {
                 const {action, target} = nextAction;
                 markUndo(`Action added to ${where}`);
-                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(action, targetsTextOf(action), target === undefined ? idsFor(action) : [target], isNumberedAction(action)),
+                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(action, targetsTextOf(action), target === undefined ? startIdsFor(action) : [target], isNumberedAction(action)),
                                                                         undefined, playedBefore(events.length))]});
               }}>+ Action</Button>}
     </div>
@@ -788,10 +791,10 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
   );
 }
 
-function PictureSettings({project, scene, hasDrawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
+function PictureSettings({project, scene, drawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
   return (
     <Section title="Make a picture">
-      <PictureMaker project={project} scene={scene} hasDrawingTool={hasDrawingTool} onChange={onChange} onProjectChange={onProjectChange}
+      <PictureMaker project={project} scene={scene} drawingTool={drawingTool} onChange={onChange} onProjectChange={onProjectChange}
                     onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />
     </Section>
   );
@@ -925,7 +928,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
                               exampleLook={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
-    picture: () => <PictureSettings project={project} scene={scene} hasDrawingTool={catalogue.templates.some((item) => item.name === "svg_drawing")}
+    picture: () => <PictureSettings project={project} scene={scene} drawingTool={catalogue.templates.find((item) => item.name === "svg_drawing")}
                                     onChange={onChange} onProjectChange={onProjectChange} onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />,
     avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}
                                   onProjectChange={onProjectChange} />,

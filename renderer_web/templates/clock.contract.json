@@ -8,23 +8,26 @@
     "required": ["mode", "start"],
     "properties": {
       "mode": {"title": "Kind of clock", "enum": ["clock", "countdown", "stopwatch"]},
-      "start": {"title": "Time it starts at", "type": ["string", "number"], "hint": "A time such as 09:00 for a clock, seconds for a countdown or a stopwatch"},
+      "start": {"title": "Time it starts at", "type": ["string", "number"], "hint": "A time such as 09:00 for a clock, seconds for a countdown or a stopwatch", "pull_hint": "Pull it to set the time."},
       "caption": {"title": "Caption under the clock", "type": "string", "maxLength": 44}
     },
     "allOf": [
       {"if": {"properties": {"mode": {"const": "clock"}}},
        "then": {"properties": {"start": {"type": "string", "pattern": "^\\d{1,2}:\\d{2}$", "hint": "A time of day such as 09:00"}}}},
       {"if": {"properties": {"mode": {"const": "countdown"}}},
-       "then": {"properties": {"start": {"type": "number", "hint": "Seconds to count down from, such as 30"}}}},
+       "then": {"properties": {"start": {"type": "number", "shown_as": "minutes_seconds", "hint": "Minutes and seconds to count down from, such as 5:00"}}}},
       {"if": {"properties": {"mode": {"const": "stopwatch"}}},
-       "then": {"properties": {"start": {"type": "number", "hint": "Seconds to count up from, such as 0"}}}}
+       "then": {"properties": {"start": {"type": "number", "shown_as": "minutes_seconds", "hint": "Minutes and seconds to count up from, such as 0:00"}}}}
     ]
   },
   "ids": {},
   "actions": {
     "show": {"targets": "none", "does": "the clock or the ring appears at its start time",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}},
-    "run": {"targets": "[to]: \"17:30\" for a clock, seconds for a countdown or stopwatch", "target_hint": "A time such as 17:30 for a clock, seconds for a countdown or a stopwatch", "target_slots": [{"title": "Run to", "value": true}], "does": "the time runs to that value over the animation"},
+    "run": {"targets": "[to]: \"17:30\" for a clock, seconds for a countdown or stopwatch", "target_hint": "A time such as 17:30 for a clock, minutes and seconds (1:30) for the others", "pull_hint": "Pull it to set the time.",
+            "target_slots": [{"title": "Run to", "value": true, "shown_for": {"mode": ["clock"]}, "goes_on": {"from": "start", "by": 60}},
+                             {"title": "Run to", "number": {"minimum": 0}, "shown_as": "minutes_seconds", "shown_for": {"mode": ["countdown"]}, "goes_on": {"from": "start", "to": 0}},
+                             {"title": "Run to", "number": {"minimum": 0}, "shown_as": "minutes_seconds", "shown_for": {"mode": ["stopwatch"]}, "goes_on": {"from": "start", "by": 30}}], "does": "the time runs to that value over the animation"},
     "mark": {"targets": "[label, at most 24 characters]", "target_slots": [{"title": "Label", "text": 24}], "does": "a label pops up beside the face and stays",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
     "highlight": {"targets": "none", "does": "the face's rim lights",

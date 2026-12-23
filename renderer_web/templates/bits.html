@@ -50,8 +50,8 @@
   //         shift      targets: ["left" or "right", count]; every bit slides, zeros come in at the open end
   //         highlight  targets: bit positions lit; the ones lit before go back
   // The number below always shows what the bits hold at that moment.
-  // A wide frame draws every bit in one row. A tall frame (width under 1.3 x height) cuts the row into rows of four
-  // bits, the lowest bits in the bottom row, as far as the frame's height allows (rows of eight when four does not
+  // A wide frame draws every bit in one row. A tall frame (width under 1.3 x height) cuts the row into equal rows of four
+  // bits at most, the lowest bits in the bottom row, as far as the frame's height allows (longer rows when they do not
   // fit), and puts the label above the cells. A row too wide for any frame has its cells made smaller.
   const CELL = 130;
   const TALL_CELL = 200;                   // a tall frame has room for larger cells, in rows of four
@@ -76,7 +76,10 @@
   const TALL_CELL_HEIGHT_RATIO = 1.75;
   const LABEL_HEIGHT = 36;                 // the label's line, and the space under it before the cells
   const LABEL_GAP = 24;
-  const LABEL_BESIDE_WIDTH = 240;          // the label beside the row takes this much left of the first cell
+  const DIGIT_WIDTH_EM = 0.61;             // a digit of the place values' letter, as a share of its size
+  const MOST_BITS = 12;                    // as many as the box of the bits takes
+  const CELL_STEP_SECONDS = 0.12;          // from one cell coming in to the next
+  const LABEL_BESIDE_WIDTH = 240;         // the label beside the row takes this much left of the first cell
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     kit.growInWideFrame();
@@ -143,10 +146,13 @@
       const blockHeight = labelHeight + (rowCount - 1) * rowPitch + cellHeight + spacing.valueDrop + spacing.valueHeight;
       return {perRow, rowCount, cellSize, cellHeight, rowWidth, rowPitch, isLabelAbove, labelHeight, blockHeight, spacing};
     };
-    // a tall frame tries rows of four bits, then eight, then one row, each with the roomy spacing and then the compact
-    // one; a wide frame draws one row
+    // a tall frame tries rows of four bits at most, then longer ones, then one row, each with the roomy spacing and then the compact one, and only rows
+    // that are equally long or one bit apart (10 bits as 5 and 5, never as 2 and 8); bits grouped by four keep rows of four and eight. A wide frame
+    // draws one row
+    const equalRowList = Array.from({length: Math.ceil(width / NIBBLE)}, (_, place) => Math.ceil(width / NIBBLE) - place)
+      .filter((count) => width - (count - 1) * Math.ceil(width / count) >= Math.ceil(width / count) - 1).map((count) => Math.ceil(width / count));
     const candidateList = Number.isInteger(requestedPerRow) && requestedPerRow > 0 ? [Math.min(requestedPerRow, width)]
-      : (isTall ? [NIBBLE, 2 * NIBBLE, width] : [width]).filter((perRow) => perRow <= width);
+      : !isTall ? [width] : isGrouped ? [NIBBLE, 2 * NIBBLE, width].filter((perRow) => perRow <= width) : equalRowList;
     const spacingList = isTall ? [TALL_ROOMY_SPACING, COMPACT_SPACING] : [COMPACT_SPACING];
     const plans = candidateList.flatMap((perRow) => spacingList.map((spacing) => planRows(perRow, spacing)));
     const plan = plans.find((candidate) => candidate.blockHeight <= regionHeight) || plans[plans.length - 1];
@@ -174,6 +180,7 @@
 
     // 1. Cells, place values, the number, an optional label.
     const cells = [];
+    const longestPlace = (data.place_values_as ?? "numbers") === "powers" ? `2^${width - 1}`.length : String(2 ** (width - 1)).length;
     for (let position = 0; position < width; position += 1) {
       const cell = document.createElement("div");
       const home = placeOf(position);
@@ -195,6 +202,9 @@
         place.textContent = (data.place_values_as ?? "numbers") === "powers" ? `2^${position}` : String(2 ** position);
         gsap.set(place, {opacity: 0});
         stage.appendChild(place);
+        // no wider than its cell: "2048" and "1024" ran into each other under small cells
+        const drawnSize = parseFloat(getComputedStyle(place).fontSize);
+        place.style.fontSize = `${Math.min(drawnSize, cellSize / (longestPlace * DIGIT_WIDTH_EM))}px`;
         kit.registerText(`place:${position}`, place);
         cell.place = place;
       }
@@ -255,19 +265,22 @@
       const targets = event.targets || [];
       if (event.action === "show") {
         shownAt = start;
+        // the number comes last and stands whole before the animation ends: many bits come in faster in a short one
+        const roomForCells = kit.findEventSpan(timeline, event) - 0.4 - 0.4 - 0.1;
+        const cellStep = Math.min(CELL_STEP_SECONDS, Math.max(0, roomForCells) / width);
         for (let position = 0; position < width; position += 1) {
           masterTimeline.fromTo(cells[position], {opacity: 0, y: cells[position].homeY + 40},
                                 {opacity: 1, y: cells[position].homeY, duration: 0.3},
-                                start + position * 0.12);
+                                start + position * cellStep);
           if (cells[position].place) {
-            masterTimeline.to(cells[position].place, {opacity: 1, duration: 0.3}, start + 0.3 + position * 0.12);
+            masterTimeline.to(cells[position].place, {opacity: 1, duration: 0.3}, start + 0.3 + position * cellStep);
           }
         }
         if (cells.label) {
           masterTimeline.to(cells.label, {opacity: 1, duration: 0.3}, start);
         }
         if (data.show_value !== false) {
-          masterTimeline.to(value, {opacity: 1, duration: 0.4}, start + 0.4 + width * 0.12);
+          masterTimeline.to(value, {opacity: 1, duration: 0.4}, start + 0.4 + width * cellStep);
         }
       } else if (event.action === "flip" || event.action === "set") {
         const changes = event.action === "flip" ? targets.map((position) => [position, 1 - bitsNow[position]])
@@ -333,8 +346,27 @@
       return numberAs === "decimal_and_hexadecimal" ? `= ${number} = ${hexadecimal}` : `= ${number}`;
     };
 
-    // A click on a bit in the studio turns it over: the scene's own bit that stands in that cell at this moment.
+    // A click on a bit in the studio turns it over. In the animation that brings the bits in it is the scene's own bit that stands in that cell at this
+    // moment; in a later one it is an action of that animation, which a second click takes back.
     let shown = history[0];
+    let shownTime = 0;
+    const turnInAnimation = (number, position) => {
+      const eventList = timeline.events.filter((event) => event.animation === number);
+      const lastChange = eventList.findLastIndex((event) => ["flip", "set", "shift"].includes(event.action));
+      const place = `The bit of ${2 ** position}`;
+      const turned = {label: `${place} turns over in animation ${number}`};
+      if (eventList[lastChange]?.action !== "flip") {      // none yet, or the bits moved after it
+        return {...turned, values: {[`animations.${number - 1}.events.${eventList.length}`]: {action: "flip", targets: [position]}}};
+      }
+      const path = `animations.${number - 1}.events.${lastChange}`;
+      const held = eventList[lastChange].targets;
+      if (!held.includes(position)) {
+        return {...turned, values: {[`${path}.targets`]: [...held, position]}};
+      }
+      const kept = held.filter((each) => each !== position);
+      return {label: `${place} stays as it was in animation ${number}`, values: kept.length > 0 ? {[`${path}.targets`]: kept} : {[path]: undefined}};
+    };
+    const showNumber = timeline.events.find((event) => event.action === "show").animation;
     kit.onTap((field, {x, y}) => {
       const position = cells.findIndex((cell) => {
         const box = cell.getBoundingClientRect();
@@ -342,6 +374,10 @@
       });
       if (field !== "bits" || position < 0) {
         return null;
+      }
+      const number = timeline.animations.findLast((animation) => animation.start <= shownTime + 0.001)?.index ?? showNumber;
+      if (number > showNumber) {
+        return turnInAnimation(number, position);
       }
       const source = shown.sources[position];
       if (source < 0) {
@@ -352,11 +388,27 @@
       digitList[place] = digitList[place] === "1" ? "0" : "1";
 
       return {values: {bits: digitList.join("")}, label: `Bit turned to ${1 - shown.bits[position]}`};
-    });
+    }, "Click a cell to turn its bit over, double-click the number to type another.");
+    // the number is typed on the picture while it is the one the scene's own bits make
+    const markNumber = () => {
+      const isOwn = shown === history[0];
+      kit.markField(value, "bits", "bits");
+      const wanted = isOwn ? {numberOf: "bits", numberBase: (data.number_as ?? "decimal") === "signed" ? "signed" : "decimal", numberMost: String(MOST_BITS)}
+        : {typingNote: `The actions made this number. Type the first one in animation ${showNumber}, or click a cell.`};
+      ["numberOf", "numberBase", "numberMost", "typingNote"].forEach((key) => {
+        if (wanted[key] === undefined) {
+          delete value.dataset[key];
+        } else {
+          value.dataset[key] = wanted[key];
+        }
+      });
+    };
 
     // 3. Every frame: each digit and the number from the bits of that moment.
     kit.onSeek((time) => {
+      shownTime = time;
       shown = history.filter((entry) => entry.at <= time).pop() || history[0];
+      markNumber();
       const current = shown.bits;
       current.forEach((bit, position) => {
         cells[position].textContent = String(bit);

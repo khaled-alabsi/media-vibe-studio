@@ -155,13 +155,15 @@
     const facts = document.createElement("div");
     facts.className = "element-facts";
     facts.style.cssText += `left:${textPlace.facts.x}px;top:${textPlace.facts.y}px;`;
-    // the counts a person gives stand in parts of their own, each marked with its box; the electrons and the charge follow from the scene
-    const protonFact = document.createElement("span");
-    const neutronFact = document.createElement("span");
-    const workedOutFacts = document.createElement("span");
-    facts.append(protonFact, "\n", neutronFact, "\n", workedOutFacts);
+    // the counts a person gives stand in parts of their own, each marked with its box; the electrons and the charge follow from the scene, and
+    // say what they follow from when a person tries to type them
+    const [protonFact, neutronFact, electronFact, chargeFact] = Array.from({length: 4}, () => document.createElement("span"));
+    facts.append(protonFact, "\n", neutronFact, "\n", electronFact, "\n", chargeFact);
     kit.markField(protonFact, "protons", "protons");
     kit.markField(neutronFact, "neutrons", "neutrons");
+    kit.markField(electronFact, "shells");
+    electronFact.dataset.typingNote = "This is the sum of the shells. Type it shell by shell in “Electrons on each shell”.";
+    chargeFact.dataset.typingNote = "The charge follows from the protons and the electrons.";
     stage.append(symbol, name, facts);
     kit.registerText("symbol", symbol);
     kit.registerText("name", name);
@@ -272,8 +274,62 @@
       return beforeAngle + (nowAngle - beforeAngle) * eased;
     };
 
-    // 5. Every frame: each electron's place from the time alone; the charge from the electrons gained or lost.
-    kit.onSeek((time) => {
+    // 5. In the studio one electron is pulled to another shell, or off the atom; the shells themselves never move.
+    let shownTime = 0;
+    let pulled = null;                       // {start, dot, point}: the electron under the pointer, and where the pointer is
+    const mostOnShell = 18;                  // as many as the box of a shell takes
+    const findPulledDot = (shell, start) => {
+      const dotList = electronDots.filter((dot, index) => electrons[index].shell === shell && Number(dot.getAttribute("opacity")) > 0);
+      const awayOf = (dot) => Math.hypot(Number(dot.getAttribute("cx")) - start.x, Number(dot.getAttribute("cy")) - start.y);
+      return dotList.reduce((best, dot) => (best === null || awayOf(dot) < awayOf(best) ? dot : best), null);
+    };
+    // the animation that takes an electron from the shell when it has none left, once the scene starts with these shells; undefined when none does
+    const findEmptyTake = (shellList) => {
+      const countList = [...shellList];
+      return timeline.events.find((event) => {
+        const place = (event.targets || [])[0] - 1;
+        countList[place] += event.action === "add" ? 1 : event.action === "remove" ? -1 : 0;
+        return event.action === "remove" && countList[place] < 0;
+      })?.animation;
+    };
+    kit.setDragFilter(/^shells\.\d+$/);
+    kit.onDrag((field, {dx, dy, x, y}) => {
+      const from = Number(field.split(".")[1]) + 1;
+      const point = kit.findDrawingPoint(svg, {x, y});
+      const startKey = `${field} ${Math.round(x - dx)} ${Math.round(y - dy)}`;
+      if (pulled?.startKey !== startKey) {
+        pulled = {startKey, dot: findPulledDot(from, kit.findDrawingPoint(svg, {x: x - dx, y: y - dy}))};
+      }
+      pulled.point = point;
+      if (data.shells[from - 1] < 1) {
+        return {note: `Shell ${from} has no electron of its own to pull`};
+      }
+      const reach = Math.hypot(point.x - centreX, point.y - centreY);
+      const isOff = reach > radiusOf(shellCount) + 0.8 * SHELL_STEP * scale;
+      const to = 1 + data.shells.map((_, index) => Math.abs(radiusOf(index + 1) - reach)).reduce((best, away, index, list) => (away < list[best] ? index : best), 0);
+      if (!isOff && to === from) {
+        return {note: `The electron stays on shell ${from}`};
+      }
+      if (!isOff && data.shells[to - 1] >= mostOnShell) {
+        return {note: `Shell ${to} is full: it holds ${mostOnShell} at most`};
+      }
+      const values = {[`shells.${from - 1}`]: data.shells[from - 1] - 1, ...(isOff ? {} : {[`shells.${to - 1}`]: data.shells[to - 1] + 1})};
+      const taker = findEmptyTake(data.shells.map((count, index) => values[`shells.${index}`] ?? count));
+      if (taker !== undefined) {
+        return {note: `Animation ${taker} takes an electron from shell ${from}: it needs one there`};
+      }
+      return {...values, note: isOff ? `One electron left shell ${from} and the atom` : `One electron moved from shell ${from} to shell ${to}`};
+    }, (field, values, isLetGo) => {
+      if (isLetGo) {
+        pulled = null;
+      }
+      drawElectrons(shownTime);
+      return true;
+    });
+
+    // 6. Every frame: each electron's place from the time alone; the charge from the electrons gained or lost.
+    const drawElectrons = (time) => {
+      shownTime = time;
       const isShown = time >= showStart + showTiming.nucleusSeconds;
       electrons.forEach((electron, index) => {
         const dot = electronDots[index];
@@ -303,6 +359,10 @@
         dot.setAttribute("cy", String(centreY + distance * Math.sin(angle)));
         dot.setAttribute("opacity", String(isShown ? opacity : 0));
       });
+      if (pulled?.dot) {
+        pulled.dot.setAttribute("cx", String(pulled.point.x));
+        pulled.dot.setAttribute("cy", String(pulled.point.y));
+      }
       // the protons the shells do not balance (11 electrons around 17 protons) are a charge from the start
       const startCharge = data.protons - data.shells.reduce((sum, count) => sum + count, 0);
       const charge = startCharge + chargeChanges.filter((change) => change.at <= time).reduce((sum, change) => sum + change.change, 0);
@@ -312,8 +372,10 @@
       const say = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
       protonFact.textContent = say(data.protons, "proton");
       neutronFact.textContent = say(data.neutrons, "neutron");
-      workedOutFacts.textContent = `${say(electronCount, "electron")}\n${chargeText}`;
-    });
+      electronFact.textContent = say(electronCount, "electron");
+      chargeFact.textContent = chargeText;
+    };
+    kit.onSeek(drawElectrons);
   });
 </script>
 </body>

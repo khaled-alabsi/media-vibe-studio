@@ -207,6 +207,21 @@ export function listThingActions(entry, scene, place, field) {
   return [...nameActions, ...listStepActions(entry, scene, place, field)];
 }
 
+// Give me the choices the bar offers for what the thing does in the animation at `place`: the setting its action names (`picked_field: "motion"`: how a part
+// moves), as `listPickedChoices` gives them, each with the path of the setting in the scene.
+export function listActionChoices(entry, scene, place, field) {
+  return listThingActions(entry, scene, place, field).flatMap(({action, target}) => {
+    const key = entry.actions[action].picked_field;
+    const at = key === undefined ? -1 : (scene.animations[place].events || []).findIndex((event) => event.action === action && (event.targets || []).includes(target));
+    if (at < 0) {
+      return [];
+    }
+    const box = entry.actions[action].event_fields[key];
+    return [{path: `animations.${place}.events.${at}.${key}`, title: box.title, value: scene.animations[place].events[at][key] ?? box.default,
+             optionList: box.enum.map((value) => ({value, label: box.enum_titles?.[value] ?? value}))}];
+  });
+}
+
 // Does an action of the animation name the thing at `field` itself (one that stands for all things does not)?
 const isNamedIn = (entry, scene, place, field, action) => {
   const target = listThingActions(entry, scene, place, field).find((each) => each.action === action)?.target;

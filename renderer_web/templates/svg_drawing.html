@@ -22,6 +22,8 @@
   //         move   targets: part ids; `motion` wiggle, bounce, pulse or open, `times` how often
   //         hide   targets: part ids; they fade out
   const DRAW_LINE_WIDTH = 3;
+  const MOST_PARTS = 8;                    // the contract's most parts, and the longest id of one
+  const LONGEST_ID = 24;
   const MOTION_DICT = {
     wiggle: {from: {rotation: 0}, to: {rotation: 8}},
     bounce: {from: {y: 0}, to: {y: -40}},
@@ -40,7 +42,7 @@
     // the drawing is the model server's text, made by the program: paths and named groups
     holder.innerHTML = data.svg;
     stage.appendChild(holder);
-    kit.markField(holder, "src");
+    kit.markGround(holder, "src");
     const drawing = holder.querySelector("svg");
     drawing.removeAttribute("width");
     drawing.removeAttribute("height");
@@ -53,6 +55,26 @@
     const groupByName = new Map(data.part_order.map((name) => [name, drawing.querySelector(`:scope > g[id="${CSS.escape(name)}"]`)]));
     const groupById = new Map((data.parts || []).map((part) => [part.id, groupByName.get(part.group)]));
     (data.parts || []).forEach((part, index) => kit.markField(groupByName.get(part.group), `parts.${index}`, `parts.${index}.name`));
+    // a piece the content does not name yet: a double-click on it, or the button over the picture, names it and gives it a move
+    const nameByGroup = new Map([...groupByName].map(([name, group]) => [group, name]));
+    let shownTime = 0;
+    kit.onSeek((time) => { shownTime = time; });
+    kit.setEmptyPlace(({x, y}) => {
+      const partList = data.parts || [];
+      const group = document.elementFromPoint(x, y)?.closest(".sd-drawing > svg > g");
+      const name = nameByGroup.get(group);
+      if (name === undefined || partList.length >= MOST_PARTS || partList.some((part) => part.group === name)) {
+        return null;
+      }
+      const words = name.replace(/[-_]+/g, " ");
+      const id = [name, ...partList.map((_, index) => `${name}-${index + 2}`)].map((each) => each.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, LONGEST_ID))
+        .find((each) => partList.every((part) => part.id !== each));
+      const {index: number} = timeline.animations.find(({end}) => shownTime <= end) ?? timeline.animations.at(-1);
+      const eventCount = timeline.events.filter((event) => event.animation === number).length;
+      return {words: `Make the ${words} move`, label: `The ${words} moves in animation ${number}`, picks: `parts.${partList.length}`,
+              values: {[`parts.${partList.length}`]: {id, name: words},
+                       [`animations.${number - 1}.events.${eventCount}`]: {action: "move", targets: [id], motion: "wiggle"}}};
+    }, "Double-click a piece to make it move.");
     const findGroup = (target) => {
       const group = groupById.get(target);
       if (!group) {

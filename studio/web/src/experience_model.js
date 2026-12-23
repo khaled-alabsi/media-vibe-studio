@@ -4,7 +4,7 @@
 // was given, like project_model.js.
 import {
   EMPTY_ANIMATION_SECONDS, MAX_TITLE_CHARS, buildSceneFromTemplate, carryAvatar, completeEvent, copyExampleData, groupExampleEvents,
-  hasOwnSeconds, listOfferedActions, makeDefaultSceneTitle, makeSceneId,
+  hasOwnSeconds, listOfferedActions, listTargetSlots, makeDefaultSceneTitle, makeSceneId, readSlotKind,
 } from "./project_model.js";
 import {listExampleThingsLeft} from "./chalkboard_model.js";
 import {dropStars} from "./word_sizes.js";
@@ -34,13 +34,27 @@ function listWrittenTexts(schema, node, key = "") {
   return Object.entries(node || {}).flatMap(([name, value]) => listWrittenTexts(schema?.properties?.[name], value, name));
 }
 
-// Give me the words of the tool's example that still stand in the scene's content as they were, each once. The chalkboard has a list of its own.
+// Give me the texts a person writes into the actions (a clock's label, a packet's words), as [the action and its box, the text].
+function listActionTexts(entry, eventList, data) {
+  return eventList.flatMap((event) => {
+    const slotTexts = listTargetSlots(entry, event.action, data).flatMap((slot, place) => (readSlotKind(slot) === "text" && typeof event.targets?.[place] === "string" ? [[`${event.action} ${slot.title}`, event.targets[place]]] : []));
+    const fieldTexts = listWrittenTexts({properties: entry.actions?.[event.action]?.event_fields}, Object.fromEntries(Object.keys(entry.actions?.[event.action]?.event_fields || {}).map((key) => [key, event[key]])));
+    return [...slotTexts, ...fieldTexts.map(([key, text]) => [`${event.action} ${key}`, text])];
+  });
+}
+
+const holdsLetters = (text) => /[\p{L}\d]/u.test(text);      // a terminal's `$` is a sign, no example content
+
+// Give me the words of the tool's example that still stand in the scene's content or in its actions as they were, each once. The chalkboard has a list
+// of its own.
 export function listExampleWordsLeft(scene, entry, resolution) {
   if (entry.name === "chalkboard") {
     return [];
   }
-  const held = new Set(listWrittenTexts(entry.dataSchema, scene.data).map((each) => each.join("\n")));
-  return [...new Set(listWrittenTexts(entry.dataSchema, copyExampleData(entry, resolution)).filter((each) => held.has(each.join("\n"))).map(([, text]) => dropStars(text)))];
+  const exampleData = copyExampleData(entry, resolution);
+  const listAll = (data, eventList) => [...listWrittenTexts(entry.dataSchema, data), ...listActionTexts(entry, eventList, data)];
+  const held = new Set(listAll(scene.data, (scene.animations || []).flatMap((animation) => animation.events || [])).map((each) => each.join("\n")));
+  return [...new Set(listAll(exampleData, entry.example?.events || []).filter((each) => held.has(each.join("\n"))).map(([, text]) => dropStars(text)).filter(holdsLetters))];
 }
 
 // Give me the names of the content fields of the scene that still hold exactly the tool's example value, in the example's order. A

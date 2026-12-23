@@ -15,14 +15,14 @@ from services import web_template_contract_service
 ACTION_KEYS_OF_THE_MODELS = ("targets", "does")                  # what the catalogue writes for each action
 ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "max_targets", "for_kinds",
                            "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data", "needs_box",
-                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds", "speaks", "plays_once", "writes", "comes_last", "takes_last", "picked_as", "on_picked", "pull_hint")   # read by the studio's page only
+                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds", "speaks", "plays_once", "writes", "comes_last", "takes_last", "picked_as", "on_picked", "pull_hint", "picked_field")   # read by the studio's page only
 FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range", "tall_frame_maximum",
                           "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of", "joined_by", "order_unseen", "words_into",
                           "stands_open", "there_from_start", "copies_beside", "comes_with", "first_comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind",
                           "kept_for_old", "finds_place", "made_from", "said_by", "look_of_place", "picked_choice", "runs_across", "are_speakers", "steps_of", "word_sizes", "add_title",
                           "adds_inside", "adds_between", "rejoins", "order_among", "passes_on", "marks_item", "pull_hint", "picked_name", "takes_free", "named_in", "marks_most", "adds_line",
-                          "item_name", "goes_with", "on_face", "linked_like_beside", "colours_in", "schedule", "starts_as", "free_in", "matrix_by", "typed_beside", "on_line", "on_plot", "like_beside", "on_plane", "joins", "kind_names", "starts_with", "sized_by", "data_steps")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "item_name", "goes_with", "on_face", "linked_like_beside", "colours_in", "schedule", "starts_as", "free_in", "matrix_by", "typed_beside", "on_line", "on_plot", "like_beside", "on_plane", "joins", "kind_names", "starts_with", "sized_by", "data_steps", "words_for", "choices_drawn", "counts", "digits", "shown_as", "follows")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -317,7 +317,7 @@ def test_target_slots_name_each_place_of_a_pair_of_ids_and_the_example_keeps_the
         is_whole = (isinstance(slot_list, list) and len(slot_list) >= 1
                     and all(_is_slot_whole(slot=slot, is_last=place == len(slot_list) - 1, is_optional_tail=all("optional" in later for later in slot_list[place + 1:]),
                                            contract=contract) for place, slot in enumerate(slot_list))
-                    and len({slot["title"] for slot in slot_list}) == len(slot_list))
+                    and len({(slot["title"], str(slot.get("shown_for"))) for slot in slot_list}) == len(slot_list))      # one place may be written for each kind (a clock's time, a countdown's)
         if not is_whole:
             wrong_list.append((template, action_name, slot_list))
             continue
@@ -344,9 +344,13 @@ def _is_slot_whole(slot: object, is_last: bool, is_optional_tail: bool, contract
     if not (isinstance(slot, dict) and isinstance(slot.get("title"), str) and 0 < len(slot["title"]) <= 24):
         return False
     kind_list = [key for key in SLOT_KIND_KEYS if key in slot]
-    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for", "word_sizes", "same_words", "goes_beside"}:
+    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for", "word_sizes", "same_words", "goes_beside", "shown_as", "goes_on"}:
         return False
     kind, value = kind_list[0], slot[kind_list[0]]
+    if slot.get("shown_as", "minutes_seconds") != "minutes_seconds" or ("shown_as" in slot and kind != "number"):
+        return False                 # seconds the picture writes as minutes and seconds
+    if "goes_on" in slot and (slot["goes_on"].get("from") not in contract.data_schema["properties"] or len({"by", "to"} & set(slot["goes_on"])) != 1 or len(slot["goes_on"]) != 2):
+        return False                 # a new action goes on from the value shown: by so much more, or to its end
     # new words that the later actions with the old ones take over; a thing whose place the one beside it takes when it goes
     if slot.get("same_words", kind == "text") is not (kind == "text") or slot.get("goes_beside", kind == "ids") is not (kind == "ids"):
         return False
@@ -385,7 +389,7 @@ def _is_positions_whole(rule: object, contract: object) -> bool:
     the last item is allowed?"""
 
     source_list = [key for key in ("list", "chars_of", "count_of") if isinstance(rule, dict) and key in rule]
-    if not (isinstance(rule, dict) and set(rule) <= {"list", "chars_of", "count_of", "from", "changed_by", "past_end"} and "from" in rule
+    if not (isinstance(rule, dict) and set(rule) <= {"list", "chars_of", "count_of", "from", "changed_by", "past_end", "place_values"} and "from" in rule
             and len(source_list) == 1):
         return False
     if source_list[0] == "count_of":      # the places up to a number the content holds (a table's buckets): one path, or the largest of several
@@ -814,7 +818,11 @@ def test_distinct_names_the_keys_of_a_place_and_the_example_shares_none():
         item_properties = field["items"]["properties"]
         # a key that is a pair of numbers (a pendulum's pivot, with a title and a range for each of its two places) counts as two places
         key_count = sum(len(item_properties.get(key, {}).get("prefixItems", [None])) for key in distinct["keys"])
-        if "unset" in distinct:      # whole-number places with the value that stands for no place (a grid's column and row)
+        if "within" in distinct:      # large things that come and go: a step apart inside these shares of the frame, and the place of one with no numbers
+            is_whole = (set(distinct) == {"keys", "step", "unset", "within"} and len(distinct["step"]) == len(distinct["unset"]) == key_count >= 2
+                        and 0 <= distinct["within"][0] < distinct["within"][1] <= 1
+                        and all(item_properties.get(key, {}).get("type") == "number" for key in distinct["keys"]))
+        elif "unset" in distinct:      # whole-number places with the value that stands for no place (a grid's column and row)
             # `clear_of`: the list whose links run over the grid, so a new item stands on none of them
             is_whole = (set(distinct) - {"clear_of"} == {"keys", "unset"} and len(distinct["unset"]) == key_count >= 2
                         and all(item_properties.get(key, {}).get("type") == "integer" for key in distinct["keys"]))

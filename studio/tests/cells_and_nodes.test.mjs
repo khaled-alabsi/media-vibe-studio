@@ -86,7 +86,7 @@ test("a cell or a node that holds a number is called by that number defect", () 
   assert.equal(sayTyped(list.dataSchema, {field: "values.2", textField: "values.2"}, "12", true), "12 changed");
   const atom = readEntry("atom");      // the electrons of a ring are a count, no name
   const rings = Object.entries(atom.example.data).find(([, value]) => Array.isArray(value) && value.every(Number.isInteger));
-  assert.match(sayPickedName(atom.dataSchema, makeScene(atom, atom.example.data, [["show"]]), `${rings[0]}.0`, `${rings[0]}.0`, atom.actions), /, number 1$/);
+  assert.match(sayPickedName(atom.dataSchema, makeScene(atom, atom.example.data, [["show"]]), `${rings[0]}.0`, `${rings[0]}.0`, atom.actions), /^Shell 1: /);
 });
 
 test("a word typed over a number cell is taken under the phone's picture defect", () => {

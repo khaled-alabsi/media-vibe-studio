@@ -9,6 +9,7 @@ const ICON_PATHS = {
   share: "M12 4v11 M8 8l4-4 4 4 M5 13v6h14v-6",
   video: "M3 5h18v11H3z M9 20h6 M12 16v4 M10 8.5l5 2.5-5 2.5z",
   plus: "M12 5v14 M5 12h14",
+  minus: "M5 12h14",
   copy: "M8 8h11v11H8z M5 16V5h11",
   left: "M15 5l-7 7 7 7",
   right: "M9 5l7 7-7 7",

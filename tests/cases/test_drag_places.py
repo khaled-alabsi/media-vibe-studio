@@ -190,7 +190,7 @@ def test_the_thing_a_tool_is_about_is_pulled_where_it_stands_defect():
 
 def test_a_click_turns_the_bit_that_is_seen_in_the_cell_defect():
     # Defect: a click on a bit only picked the whole row, and a bit was turned by typing all of them in the form.
-    # Fix: the page turns the bit of the scene's start that stands in the clicked cell now, also after a shift moved it, and says so.
+    # Fix: the bit in the clicked cell turns over in the animation on the screen, also after a shift moved it, and the page says so.
     example = json.loads((TEMPLATES / "bits.contract.json").read_text(encoding="utf-8"))["example"]
     flip, shift = {"action": "flip", "targets": [1]}, {"action": "shift", "targets": ["left", 1]}
     script = ('return [0, 2].map((position) => { const box = [...document.querySelectorAll(".bit")][position].getBoundingClientRect();'
@@ -201,13 +201,14 @@ def test_a_click_turns_the_bit_that_is_seen_in_the_cell_defect():
     still, shifted = probe([still_case, shifted_case])
     if still is None or shifted is None:
         return
-    harness.check("the lowest bit turns to 0", still[0] == {"values": {"bits": "00101100"}, "label": "Bit turned to 0"}, str(still))
-    harness.check("the third bit turns to 0", still[1] == {"values": {"bits": "00101001"}, "label": "Bit turned to 0"}, str(still))
+    def make_turn(place, worth, position):
+        return {"values": {f"animations.2.events.{place}": {"action": "flip", "targets": [position]}}, "label": f"The bit of {worth} turns over in animation 3"}
+
+    harness.check("the lowest bit turns over in the animation on the screen", still[0] == make_turn(0, 1, 0), str(still))
+    harness.check("the third bit turns over in the animation on the screen", still[1] == make_turn(0, 4, 2), str(still))
     harness.check("a click beside the bits turns none", still[2] is None, str(still))
-    harness.check("a zero that slid in is no bit of the start, and the note says so",
-                  shifted[0] == {"note": "An action puts this 0 here. Change that action in the form."}, str(shifted))
-    harness.check("after the shift the third cell holds the second bit, turned to 1 by the flip",
-                  shifted[1] == {"values": {"bits": "00101111"}, "label": "Bit turned to 0"}, str(shifted))
+    harness.check("a zero that slid in turns over after the shift", shifted[0] == make_turn(1, 1, 0), str(shifted))
+    harness.check("after the shift the third cell turns over after it", shifted[1] == make_turn(1, 4, 2), str(shifted))
 
 
 def test_a_pulled_device_follows_the_pointer_and_goes_back_when_the_pull_changes_nothing_defect():

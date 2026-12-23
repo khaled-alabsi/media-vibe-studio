@@ -17,7 +17,7 @@ WIDE_PICTURE_PLACE = f"{picture_source_service.SAMPLE_PREFIX}choose-picture-wide
 TALL_PICTURE_PLACE = f"{picture_source_service.SAMPLE_PREFIX}choose-picture-tall.jpg"
 RECORDING_PLACE = f"{picture_source_service.SAMPLE_PREFIX}choose-recording.mp4"
 # tools that draw a thing with no picture in their own way, or need words in the box and no picture
-TOOLS_WITHOUT_PLACE = frozenset({"motion", "unit_chart", "svg_drawing"})
+TOOLS_WITHOUT_PLACE = frozenset({"motion", "unit_chart"})
 UNCHOSEN_CODE = "PICTURE_NOT_CHOSEN"
 UNKNOWN_CODE = "THING_NOT_IN_LIBRARY"
 

@@ -39,7 +39,11 @@ def _say_one(finding: dict) -> dict:
     if "no server is set for drawings" in detail:
         return {**finding,
                 "detail": "This picture cannot be redrawn here: no drawing server is set up on this computer.",
-                "fix": "Use the example's drawing, or show the picture with another tool."}
+                "fix": "Use the example's drawing (t-rex, from the library), or show the picture with another tool."}
+    if finding.get("code") == "DRAWING_PICTURE_UNKNOWN":
+        return {**finding,
+                "detail": "The picture to redraw is not chosen yet.",
+                "fix": "Choose one from the library, or upload one of your own."}
     if "no image model server is named" in detail:
         asked = WORDS_ASKED_FOR.search(detail)
         words = f' "{asked.group(1)}"' if asked else ""

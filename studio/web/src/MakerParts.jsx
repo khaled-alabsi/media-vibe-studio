@@ -148,7 +148,8 @@ export function VoiceMaker({project, scene, animation, animationIndex}) {
 // The three things a kept picture can be asked: "Cut out" keeps its subject on a clear background as a new picture; "Point at" asks
 // the pointing model where the words are, shows numbered dots on the stage, and lets each place be kept as a mark of the scene's
 // picture; "Turn into a drawing" makes a drawing scene from it, which is drawn when the video is built.
-function PictureTools({project, scene, picture, hasDrawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
+// `drawingTool` is the tool list's entry of the drawing that moves; its `notice` says that no drawing server is set up here.
+function PictureTools({project, scene, picture, drawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
   const {isWorking, problem, run} = useMaker();
   const [waitText, setWaitText] = useState("");
   const [words, setWords] = useState("");
@@ -187,9 +188,10 @@ function PictureTools({project, scene, picture, hasDrawingTool, onChange, onProj
     <div className="picture-tools" role="group" aria-label={`Tools for ${picture.prompt}`}>
       <div className="chips">
         <Button size="compact-sm" variant="default" disabled={isWorking} onClick={cutOut}>Cut out</Button>
-        {hasDrawingTool && <Button size="compact-sm" variant="default" disabled={isWorking} onClick={() => onAddDrawing(picture.file)}>Turn into a drawing</Button>}
+        {drawingTool && !drawingTool.notice && <Button size="compact-sm" variant="default" disabled={isWorking} onClick={() => onAddDrawing(picture.file)}>Turn into a drawing</Button>}
       </div>
-      {hasDrawingTool && <Text size="xs" c="dimmed">A drawing is made when the video is built. The first time it takes about 2 minutes.</Text>}
+      {drawingTool && <Text size="xs" c="dimmed">{drawingTool.notice ? "It cannot be turned into a drawing whose parts move: no drawing server is set up on this computer."
+        : "A drawing is made when the video is built. The first time it takes about 2 minutes."}</Text>}
       <TextInput size="xs" aria-label={`What to point at in ${picture.prompt}`} name="point-words" value={words} placeholder="each engine"
                  onChange={(event) => setWords(event.currentTarget.value)} />
       <Button size="compact-sm" variant="default" disabled={isWorking || !words.trim()} onClick={pointAt}>Point at</Button>
@@ -218,7 +220,7 @@ function PictureTools({project, scene, picture, hasDrawingTool, onChange, onProj
 }
 
 // "Make a picture": what it shows is typed, the picture model draws it; keep it, draw again, or change the words.
-export function PictureMaker({project, scene, hasDrawingTool = false, onChange, onProjectChange, onShowOnStage = () => {}, onAddDrawing = () => {}}) {
+export function PictureMaker({project, scene, drawingTool, onChange, onProjectChange, onShowOnStage = () => {}, onAddDrawing = () => {}}) {
   const {isWorking, problem, run} = useMaker();
   const [prompt, setPrompt] = useState("");
   const [draft, setDraft] = useState(null);
@@ -334,7 +336,7 @@ export function PictureMaker({project, scene, hasDrawingTool = false, onChange, 
                     In this scene
                   </Button>
                   {!isRecordingFile(picture.file) && (
-                    <PictureTools project={project} scene={scene} picture={picture} hasDrawingTool={hasDrawingTool} onChange={onChange}
+                    <PictureTools project={project} scene={scene} picture={picture} drawingTool={drawingTool} onChange={onChange}
                                   onProjectChange={onProjectChange} onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />
                   )}
                 </div>

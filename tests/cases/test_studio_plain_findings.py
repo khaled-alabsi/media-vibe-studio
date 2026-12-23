@@ -8,7 +8,9 @@ from support import harness
 STUDIO_SERVER_DIR = Path(__file__).resolve().parents[2] / "studio" / "server"
 sys.path.insert(0, str(STUDIO_SERVER_DIR))
 
+import known_names_service
 import plain_findings
+import scene_preview_service
 from services import model_endpoint_client
 
 NO_DRAWING_SERVER = {"code": "DRAWING_NOT_MADE",
@@ -38,6 +40,31 @@ def test_a_missing_model_server_and_a_file_path_are_said_in_plain_words_defect()
     harness.check("the picture's sentence keeps the words asked for", "weekly flight" in said[1]["detail"], said[1]["detail"])
     harness.check("a file keeps its name", said[2]["detail"] == "the picture wheel.png is too small", said[2]["detail"])
     harness.check("a web address stays whole", said[3]["detail"] == WITH_AN_ADDRESS["detail"], said[3]["detail"])
+
+
+def test_plain_words_for_the_picture_to_redraw_get_a_sentence_defect():
+    # Defect: "a rocket" as the picture to redraw said "The studio hit a fault it did not expect" and showed nothing.
+    # Fix: the scene says that no picture is chosen yet, and so does a box that is still empty.
+    for source in ("a rocket", ""):
+        scene = {"id": "scene-1", "title": "T", "template": "svg_drawing", "data": {"src": source, "parts": []},
+                 "animations": [{"words": "Hello there", "mood": "calm", "events": [{"action": "build"}]}]}
+        preview = scene_preview_service.build_scene_preview(scene=scene, resolution=(1920, 1080), style_name="dark", project_dir=None)
+        said = [f"{finding['detail']} {finding.get('fix', '')}" for finding in preview["findings"]]
+        harness.check(f"the picture is asked for: {source!r}", len(said) == 1 and ("hosen" in said[0] or "hoose" in said[0]), str(said))
+        harness.check(f"no program word is shown: {source!r}", not any(word in text for word in WORDS_OF_THE_PROGRAM for text in said), str(said))
+
+
+def test_the_pictures_that_can_be_redrawn_here_are_the_ones_offered():
+    original = model_endpoint_client.find_endpoints
+    try:
+        model_endpoint_client.find_endpoints = lambda kind: []
+        ready_list = known_names_service.read_drawing_names()
+        model_endpoint_client.find_endpoints = lambda kind: ["a server"]
+        all_list = known_names_service.read_drawing_names()
+    finally:
+        model_endpoint_client.find_endpoints = original
+    harness.check("without a server only the pictures whose drawing is kept", "t rex" in ready_list and "ship" not in ready_list, str(ready_list)[:200])
+    harness.check("with a server every picture of the library", "ship" in all_list and len(all_list) > len(ready_list), str(len(all_list)))
 
 
 def test_the_tool_list_says_before_a_choice_that_a_tool_needs_a_server_that_is_not_there_defect():

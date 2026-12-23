@@ -18,7 +18,8 @@ from models.model_endpoint_errors import ModelEndpointError
 from models.validation_report import ValidationReport
 from services import model_endpoint_client
 
-__all__ = ["DRAWINGS_DIR", "SVG_DRAWING_KIND", "build_drawing_data", "find_part_id", "list_part_ids"]
+__all__ = ["DRAWINGS_DIR", "SVG_DRAWING_KIND", "build_drawing_data", "find_part_id", "list_part_ids",
+           "list_ready_pictures"]
 
 TEMPLATE = "svg_drawing"                                      # the web template whose picture becomes a drawing
 SVG_DRAWING_KIND = "svg_drawing"                              # the kind of `providers.svg_drawing`
@@ -71,12 +72,26 @@ def _ask_server_for_drawing(endpoint: ModelEndpointSpec,
     return svg_text
 
 
+def _find_drawing_path(picture_bytes: bytes) -> Path:
+
+    return DRAWINGS_DIR / f"{hashlib.sha256(picture_bytes).hexdigest()[:HASH_LENGTH]}.svg"
+
+
+def list_ready_pictures(picture_path_list: list[Path]) -> list[Path]:
+    """Give me the pictures of the list whose drawing is kept, so they need no server."""
+
+    if not DRAWINGS_DIR.is_dir():
+        return []
+
+    return [picture_path for picture_path in picture_path_list if _find_drawing_path(picture_bytes=picture_path.read_bytes()).is_file()]
+
+
 def _load_drawing(picture_path: Path) -> str | None:
     """Give me the drawing of the picture at `picture_path`: the kept one, else a new one from the server, kept; None
     when it is not kept and no server is set for drawings."""
 
     picture_bytes = picture_path.read_bytes()
-    drawing_path = DRAWINGS_DIR / f"{hashlib.sha256(picture_bytes).hexdigest()[:HASH_LENGTH]}.svg"
+    drawing_path = _find_drawing_path(picture_bytes=picture_bytes)
     if drawing_path.is_file():
         return drawing_path.read_text(encoding="utf-8")
     endpoint_list = model_endpoint_client.find_endpoints(kind=SVG_DRAWING_KIND)
@@ -97,6 +112,10 @@ def build_drawing_data(template_data: dict,
     as the picture sources were resolved. `used_id_set` holds the parts the actions name: a part none names (one just added, its
     word not typed yet) is left out when the drawing lacks it, since it changes nothing on the picture."""
 
+    if not Path(template_data["src"]).is_file():      # words that name no kind of picture ("a rocket")
+        report.add("DRAWING_PICTURE_UNKNOWN", f"the words {template_data['src']!r} name no picture",
+                   fix="name the picture by its kind: `object:t-rex`, `make:salt shaker` or `resource:<file name>`")
+        return None
     try:
         svg_text = _load_drawing(picture_path=Path(template_data["src"]))
         reason = "no server is set for drawings: `providers.svg_drawing.url` is empty" if svg_text is None else ""

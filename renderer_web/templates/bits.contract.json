@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["bits"],
     "properties": {
-      "bits": {"title": "The bits", "hint": "Only 0 and 1, up to 12 of them", "type": "string", "pattern": "^[01]{1,12}$"},
+      "bits": {"title": "The bits", "hint": "Only 0 and 1, up to 12 of them", "type": "string", "pattern": "^[01]{1,12}$", "digits": {"unit": "bit", "add": "0"}},
       "label": {"title": "Name above the bits", "type": "string", "maxLength": 14},
       "show_places": {"title": "Show place values", "type": "boolean", "default": true},
       "show_value": {"title": "Show the number", "type": "boolean", "default": true},
@@ -45,10 +45,10 @@
   "ids": {"position": "bit positions counted from the right, 0 is the lowest bit"},
   "actions": {
     "show": {"targets": "none", "does": "the cells appear right to left, then the place values and the number"},
-    "flip": {"targets": "bit positions", "target_numbers": {"chars_of": "bits", "from": 0}, "does": "each named bit turns over to the other value"},
-    "set": {"targets": "[position, 0 or 1]", "target_slots": [{"title": "Bit", "positions": {"chars_of": "bits", "from": 0}}, {"title": "Becomes", "number": {"minimum": 0, "maximum": 1}, "default": 0}], "does": "the bit becomes that value, turning over only if it changes"},
+    "flip": {"targets": "bit positions", "target_numbers": {"chars_of": "bits", "from": 0, "place_values": 2}, "does": "each named bit turns over to the other value"},
+    "set": {"targets": "[position, 0 or 1]", "target_slots": [{"title": "Bit", "positions": {"chars_of": "bits", "from": 0, "place_values": 2}}, {"title": "Becomes", "number": {"minimum": 0, "maximum": 1}, "default": 0}], "does": "the bit becomes that value, turning over only if it changes"},
     "shift": {"targets": "[\"left\" or \"right\", count]", "target_slots": [{"title": "Direction", "names": ["left", "right"]}, {"title": "Places to slide", "number": {"minimum": 1}, "default": 1}], "does": "every bit slides that many places; zeros come in at the open end"},
-    "highlight": {"targets": "bit positions", "target_numbers": {"chars_of": "bits", "from": 0}, "does": "lights the named bits; the ones lit before go back"}
+    "highlight": {"targets": "bit positions", "target_numbers": {"chars_of": "bits", "from": 0, "place_values": 2}, "does": "lights the named bits; the ones lit before go back"}
   },
   "example": {
     "starts_with": ["show"],

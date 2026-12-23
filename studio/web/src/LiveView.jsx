@@ -501,10 +501,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     const isMarkedPage = !isPiecePage && pageDocument.querySelector("[data-field]") !== null;
     const textList = listTextsAt(pageDocument, point.left, point.top).filter((text) => !isMarkedPage || !isNumberText(text));
     const fieldPick = isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale);
-    onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage, fieldPick);
+    const emptyPlace = fieldPick && !fieldPick.isGround ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    // what the page makes there under words of its own ("Make the curled tail move") is a button of the bar, on a phone too
+    onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage, fieldPick, emptyPlace?.words ? emptyPlace : null);
     // a thing that changes by a click alone (a bit turns over) changes once no second click has made it a double-click, which types
-    const emptyPlace = (fieldPick && !fieldPick.isGround) || isPhone ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
-    if (emptyPlace) {
+    if (emptyPlace && !isPhone) {
       setTypeNote(emptyPlace.hint);
     }
     const tapped = fieldPick ? pageDocument.defaultView?.D2V?.readTap?.(fieldPick.field, {x: point.left, y: point.top}) : null;
@@ -530,8 +531,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   const [cutNote, setCutNote] = useState("");        // that the words just typed on the picture were longer than fits, once their box is closed
   useEffect(() => { setTyping(null); setTypeNote(""); setCutNote(""); }, [scene.id, scene.template, animationIndex]);
   useEffect(() => { setCutNote(""); }, [fieldPick?.field]);
+  useEffect(() => { setTypeNote(""); }, [scene.data]);      // it was about a picture that is another one now (a clock where a countdown stood)
   // what a pull of the picked thing does: the page says whether it moves the thing itself
   const pullHint = fieldPick?.sayPull?.(Boolean(frameRef.current?.contentDocument?.defaultView?.D2V?.canDragField?.(fieldPick.field))) || "";
+  // what a click alone does on a page whose things change by it ("Click a cell to turn its bit over"), in place of the line for every page
+  const tapHint = frameRef.current?.contentDocument?.defaultView?.D2V?.readTapHint?.() || "";
   const onToolLayerDoubleClick = (event) => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     const panel = document.querySelector(".panel-details");
@@ -539,13 +543,13 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       return;
     }
     const point = readFramePoint(event);
-    // a photo is changed by a double-click as words are; the words drawn over it are typed
-    if (fieldPick?.picture && (fieldPick.picture.path === fieldPick.textField || !findShownElementAt(pageDocument, point.left, point.top)?.textContent.trim())) {
+    const under = findFieldAt(pageDocument, point.left, point.top, scale);
+    const made = under && !under.isGround ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    // a photo is changed by a double-click as words are; the words drawn over it are typed, and a piece of a drawing starts to move
+    if (!made?.words && fieldPick?.picture && (fieldPick.picture.path === fieldPick.textField || !findShownElementAt(pageDocument, point.left, point.top)?.textContent.trim())) {
       fieldPick.picture.onChoose();
       return;
     }
-    const under = findFieldAt(pageDocument, point.left, point.top, scale);
-    const made = under && !under.isGround ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
     if (made && onFieldDragged) {      // an empty spot of a plot or of a corner: a new thing stands there
       setTypeNote("");
       onFieldDragged({field: made.picks, textField: ""}, made.values, made.label, made.picks);
@@ -1326,7 +1330,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                                                                                         hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
           : (scene.template === "chalkboard" ? (isPhone ? "Tap a word, formula or sentence to change it." : "Tap a word, formula, arrow or sentence on the board to change it.")
-                                              : typeNote || cutNote || pullHint || (isPhone ? "Tap the drawing to change it."
+                                              : typeNote || cutNote || pullHint || (isPhone ? tapHint.replace(/^Click/, "Tap").replace(/, double-click.*$/, ".") : tapHint) || (isPhone ? "Tap the drawing to change it."
                                                          : "Click the drawing to pick a thing, double-click its words to type on them."))}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its

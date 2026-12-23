@@ -107,24 +107,71 @@
   const TOAST_PANEL_HALF_HEIGHT = 17;
   const toastTitle = (entry) => (entry.text || "ACHIEVEMENT").toUpperCase();
   const toastLine = (entry) => (entry.detail || "UNLOCKED").toUpperCase();
+  const goWord = (entry) => (entry.text || "GO!").toUpperCase();
+  const levelTitle = (entry) => (entry.text || "LEVEL UP!").toUpperCase();
+  const comboLabel = (entry) => (entry.text || "COMBO").toUpperCase();
+  const comboCount = (entry) => entry.number ?? 5;
+  const coinCount = (entry) => entry.number ?? 10;
+
+  // Where an effect draws its words, in its own drawn pixels from its middle point (vendor/pixelfx/fx/ui): the countdown's numbers and its last
+  // word are 5 x the font round the middle, the combo's count is 4 x and its label 2 x the font on one line, and the coins' counter is a plate.
+  const COUNTDOWN_WORD_SCALE = 5;
+  const COMBO_COUNT_SCALE = 4;
+  const COMBO_LABEL_SCALE = 2;
+  const COMBO_GAP = 4;
+  const COMBO_BASE = 12;
+  const COUNTER_BOX = [50, -88, 110, -66];
+  const COUNTER_UNFOLDED_SECONDS = 0.26;
+  const COUNTER_FULL_SECONDS = 1.6;       // every coin has landed
+  const COUNTER_FOLDS_SECONDS = 2.0;
+
+  // The words an effect shows `seconds` after its start: [{key: the box of the form that holds them, words, box: [left, top, right, bottom]}].
+  const boxRoundMiddle = (word, scale) => [-word.w * scale / 2, -word.h * scale / 2, word.w * scale / 2, word.h * scale / 2];
+  const LIST_WORDS = {
+    countdown: (entry, seconds) => {
+      const first = Math.min(Math.max(Math.round(entry.number ?? COUNTDOWN_LONGEST), 1), COUNTDOWN_LONGEST);
+      if (seconds >= first * COUNTDOWN_STEP) {
+        return [{key: "text", words: goWord(entry), box: boxRoundMiddle(spell(goWord(entry)), COUNTDOWN_WORD_SCALE)}];
+      }
+      return seconds < COUNTDOWN_STEP ? [{key: "number", words: String(first), box: boxRoundMiddle(spell(String(first)), COUNTDOWN_WORD_SCALE)}] : [];
+    },
+    level_up: (entry) => [{key: "text", words: levelTitle(entry), box: EFFECTS.level_up.coreBox(entry)}],
+    combo: (entry) => {
+      const countWidth = spell(`x${Math.round(comboCount(entry))}`).w * COMBO_COUNT_SCALE;
+      const label = spell(comboLabel(entry));
+      const labelWidth = label.w * COMBO_LABEL_SCALE;
+      const left = -(countWidth + COMBO_GAP + labelWidth) / 2;
+      const labelLeft = left + countWidth + COMBO_GAP;
+      return [{key: "number", words: String(comboCount(entry)), box: [left, COMBO_BASE - label.h * COMBO_COUNT_SCALE, left + countWidth, COMBO_BASE]},
+              {key: "text", words: comboLabel(entry), box: [labelLeft, COMBO_BASE - label.h * COMBO_LABEL_SCALE, labelLeft + labelWidth, COMBO_BASE]}];
+    },
+    achievement: (entry) => {
+      const [left, top, right, bottom] = EFFECTS.achievement.coreBox(entry);
+      return [{key: "text", words: toastTitle(entry), box: [left, top, right, (top + bottom) / 2]},
+              {key: "detail", words: toastLine(entry), box: [left, (top + bottom) / 2, right, bottom]}];
+    },
+    coin_collect: (entry, seconds) => (seconds < COUNTER_UNFOLDED_SECONDS || seconds >= COUNTER_FOLDS_SECONDS ? []
+      : [{key: "number", words: seconds >= COUNTER_FULL_SECONDS ? String(coinCount(entry)) : "", box: COUNTER_BOX}]),
+  };
 
   // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry),
+  //            fullAt?: the second after its start when an effect that leaves again shows most of itself,
   //            hasHeldFireworks?: new bursts go on firing round the words while the effect is held,
   //            coreBox?(entry): the part the layout check measures (null: none, the effect is all decoration); with none, the
   //            effect's drawn pixels}
   const EFFECTS = {
     countdown: {module: countdown, kind: "world", centre: [0.5, 0.5],
                 holdAt: (entry) => Math.min(Math.max(Math.round(entry.number ?? 3), 1), COUNTDOWN_LONGEST) * COUNTDOWN_STEP + COUNTDOWN_GO_HOLD,
-                options: (entry, colours) => ({from: entry.number ?? 3, word: (entry.text || "GO!").toUpperCase(),
+                options: (entry, colours) => ({from: entry.number ?? 3, word: goWord(entry),
                                                ...(colours ? {palette: colours, go: colours} : {})})},
     level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5], holdAt: () => 2.0, hasHeldFireworks: true,
                coreBox: (entry) => {
-                 const half = spell((entry.text || "LEVEL UP!").toUpperCase()).w;
+                 const half = spell(levelTitle(entry)).w;
                  return [-half, LEVEL_UP_TITLE_TOP, half, LEVEL_UP_TITLE_BOTTOM];
                },
-               options: (entry, colours) => ({text: (entry.text || "LEVEL UP!").toUpperCase(), ...(colours ? {palette: colours} : {})})},
+               options: (entry, colours) => ({text: levelTitle(entry), ...(colours ? {palette: colours} : {})})},
     combo: {module: comboCounter, kind: "world", centre: [0.5, 0.5], holdAt: () => 0.9,
-            options: (entry, colours) => ({count: entry.number ?? 5, label: (entry.text || "COMBO").toUpperCase(),
+            options: (entry, colours) => ({count: comboCount(entry), label: comboLabel(entry),
                                            ...(colours ? {palette: colours} : {})})},
     achievement: {module: achievement, kind: "world", centre: [0.5, 0.2], holdAt: () => 1.6,
                   coreBox: (entry) => {
@@ -133,16 +180,16 @@
                   },
                   options: (entry, colours) => ({title: toastTitle(entry), text: toastLine(entry),
                                                  ...(colours ? {palette: colours, ribbon: colours} : {})})},
-    coin_collect: {module: coinCollect, kind: "world", centre: [0.5, 0.5],
-                   options: (entry, colours) => ({count: entry.number ?? 10, from: 0, ...(colours ? {palette: colours} : {})})},
-    confetti: {module: confetti, kind: "world", centre: [0.5, 0.6], coreBox: () => null,
+    coin_collect: {module: coinCollect, kind: "world", centre: [0.5, 0.5], fullAt: 0.95,
+                   options: (entry, colours) => ({count: coinCount(entry), from: 0, ...(colours ? {palette: colours} : {})})},
+    confetti: {module: confetti, kind: "world", centre: [0.5, 0.6], fullAt: 0.75, coreBox: () => null,
                options: (entry, colours) => (colours ? {palette: colours} : {})},
     crt_off: {module: crtOff, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
     glitch_wipe: {module: glitchWipe, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
   };
 
-  // effect -> the box of the form that holds the word or the number it draws (an achievement has two, `listEffectAreas`)
-  const TYPED_KEYS = {countdown: "text", level_up: "text", combo: "text", coin_collect: "number"};
+  const EFFECT_FIELD = /^effects\.(\d+)$/;
+  const FULL_SECONDS = 0.2;               // an effect that leaves again is at its fullest this long
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     const data = timeline.data;
@@ -196,6 +243,17 @@
     const screenImage = new ImageData(width, height);
 
     // 2. One cue for each time an event plays an effect: which effect, from when, and its own simulation to step.
+    const readShare = (entry) => {
+      const {centre} = EFFECTS[entry.effect];
+      return [entry.x ?? centre[0], entry.y ?? centre[1]];
+    };
+    const placeCue = (cue, share) => {      // the effect's middle at these shares of the free area
+      const {size, origin} = cue.effect.module.meta;
+      const centreX = (free.left + share[0] * (free.right - free.left)) / pixelPx;
+      const centreY = (free.top + share[1] * (free.bottom - free.top)) / pixelPx;
+      cue.options.x = Math.round(centreX - (size[0] / 2 - origin[0]));
+      cue.options.y = Math.round(centreY - (size[1] / 2 - origin[1]));
+    };
     const cueList = [];
     // the first animation's effects start with the scene, never after the voice's opening silence: an opening card waited
     // there on an empty starry sky for about 3 s and showed its title only at 6 s
@@ -220,13 +278,7 @@
         const cue = {entry, effect, animation: event.animation, start: start + index * gap, options, instance: null, ticks: 0,
                      holdSeconds, clearAt: Infinity};
         if (effect.kind === "world") {
-          const [halfWidth, halfHeight] = effect.module.meta.size.map((side) => side / 2);
-          const [originX, originY] = effect.module.meta.origin;
-          const share = [entry.x ?? effect.centre[0], entry.y ?? effect.centre[1]];
-          const centreX = (free.left + share[0] * (free.right - free.left)) / pixelPx;
-          const centreY = (free.top + share[1] * (free.bottom - free.top)) / pixelPx;
-          options.x = Math.round(centreX - (halfWidth - originX));
-          options.y = Math.round(centreY - (halfHeight - originY));
+          placeCue(cue, readShare(entry));
         } else {
           cue.screenOptions = resolveOptions(effect.module.meta, options);
         }
@@ -376,7 +428,9 @@
     };
     let shownCueList = [];                  // the world effects the last paint drew, for the layout check
     let shownScreenCueList = [];            // and the changes of the whole screen it drew
+    let shownTime = 0;
     const paint = (time) => {
+      shownTime = time;
       clearFrame(worldFrame);
       clearFrame(screenFrame);
       drawBackdrop(time);
@@ -412,25 +466,46 @@
         glowContext.drawImage(screenCanvas, 0, 0);
       }
       const measureArea = ({box}) => box.width * box.height;
-      showMarks([...shownScreenCueList, ...shownCueList].flatMap(listEffectAreas).sort((one, other) => measureArea(other) - measureArea(one)));
+      const wholeAreaList = [...shownScreenCueList, ...shownCueList].map(findWholeArea).sort((one, other) => measureArea(other) - measureArea(one));
+      showMarks([...wholeAreaList, ...shownCueList.flatMap((cue) => listWordAreas(cue, time))]);      // words above every whole effect, the ones drawn last on top
     };
-    // The part of the frame a click on an effect picks, with the box of the form its words are typed into: its words where it has them,
-    // else its whole drawing; a change of the whole screen is picked everywhere, under all the others.
-    const listEffectAreas = (cue) => {
-      const at = `effects.${data.effects.indexOf(cue.entry)}`;
+    const findField = (cue) => `effects.${data.effects.indexOf(cue.entry)}`;
+    const findFrameBox = (cue, [left, top, right, bottom]) => ({left: (cue.options.x + left) * pixelPx, top: (cue.options.y + top) * pixelPx,
+                                                                width: (right - left) * pixelPx, height: (bottom - top) * pixelPx});
+    // The part of the frame a click on an effect picks: its whole drawing (a toast is its panel); a change of the whole screen is picked everywhere.
+    const findWholeArea = (cue) => {
       if (cue.effect.kind === "screen") {
-        return [{field: at, textField: null, box: {left: 0, top: 0, width: frameSize.width, height: frameSize.height}}];
+        return {field: findField(cue), textField: null, box: {left: 0, top: 0, width: frameSize.width, height: frameSize.height}};
       }
       const {size, origin} = cue.effect.module.meta;
-      const [left, top, right, bottom] = cue.effect.coreBox?.(cue.entry) ?? [-origin[0], -origin[1], size[0] - origin[0], size[1] - origin[1]];
-      const makeArea = (key, from, to) => ({field: at, textField: key && `${at}.${key}`,
-                                            box: {left: (cue.options.x + left) * pixelPx, top: (cue.options.y + from) * pixelPx,
-                                                  width: (right - left) * pixelPx, height: (to - from) * pixelPx}});
-      const middle = (top + bottom) / 2;
-
-      return cue.entry.effect === "achievement" ? [makeArea("text", top, middle), makeArea("detail", middle, bottom)]
-        : [makeArea(TYPED_KEYS[cue.entry.effect] ?? null, top, bottom)];
+      const box = cue.entry.effect === "achievement" ? cue.effect.coreBox(cue.entry) : [-origin[0], -origin[1], size[0] - origin[0], size[1] - origin[1]];
+      return {field: findField(cue), textField: null, box: findFrameBox(cue, box)};
     };
+    // The words an effect draws at this moment, each in a box as large as they are drawn, with the box of the form they are typed into.
+    const listWordAreas = (cue, time) => {
+      const seconds = Math.min(time - cue.start, cue.holdSeconds ?? Infinity);
+      return (LIST_WORDS[cue.entry.effect]?.(cue.entry, seconds) ?? [])
+        .map(({key, words, box}) => ({field: findField(cue), textField: `${findField(cue)}.${key}`, words, box: findFrameBox(cue, box)}));
+    };
+
+    // A pull moves an effect: its place is two shares of the free area.
+    const findEntry = (field) => data.effects[Number(EFFECT_FIELD.exec(field)?.[1])];
+    kit.setDragFilter((field) => EFFECTS[findEntry(field)?.effect]?.kind === "world");
+    const keepShare = (share) => Number(Math.min(1, Math.max(0, share)).toFixed(2));
+    kit.onDrag((field, move) => {
+      const zoom = kit.readLastFit()?.zoom || 1;
+      const [across, down] = readShare(findEntry(field));
+      return {[`${field}.x`]: keepShare(across + move.dx / zoom / (free.right - free.left)), [`${field}.y`]: keepShare(down + move.dy / zoom / (free.bottom - free.top))};
+    }, (field, values) => {
+      const entry = findEntry(field);
+      const [across, down] = readShare(entry);
+      for (const cue of cueList.filter((one) => one.entry === entry)) {
+        placeCue(cue, values === null ? [across, down] : [values[`${field}.x`], values[`${field}.y`]]);
+        cue.instance = null;      // it is made again at its new place
+      }
+      paint(shownTime);
+      return true;
+    });
 
     // 5. The layout check: the box each shown world effect fills (its core, else its own pixels drawn alone on an empty frame), so two
     //    effects whose boxes cover each other are reported. Each effect is looked at once it has reached its end state, when its
@@ -476,8 +551,10 @@
       if (cue.effect.kind === "world") {
         const settledSeconds = cue.holdSeconds ?? cue.effect.module.meta.duration / 2;
         kit.addLayoutMoment(cue.animation, Math.min(cue.start + settledSeconds, timeline.duration - LAYOUT_END_MARGIN_SECONDS));
-        wholeList.push({animation: cue.animation, from: cue.start + settledSeconds,
-                        until: cue.holdSeconds === null ? cue.start + cue.effect.module.meta.duration : cue.clearAt});
+        const fullSeconds = cue.effect.holdAt?.(cue.entry) ?? cue.effect.fullAt;
+        wholeList.push({animation: cue.animation, from: cue.start + fullSeconds,
+                        until: cue.holdSeconds === null ? cue.start + fullSeconds + FULL_SECONDS : cue.clearAt});
+        kit.addFieldMoment(findField(cue), cue.animation, cue.start + fullSeconds);      // the studio shows this moment while the effect is edited
       } else if (cue.entry.part !== "in") {
         // a screen change is seen while the picture goes, half way to its dark moment
         const darkSeconds = DARK_MOMENT[cue.entry.effect];

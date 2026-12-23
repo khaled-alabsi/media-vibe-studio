@@ -246,14 +246,12 @@ describe("the round 7 tool fixes", () => {
         assert.deepEqual((await optionList(branchSelect)).map(([value]) => value), ["main", "search", "tidy-up"]);
         assert.equal(await waitForNewPicture(), "drawn", "the history draws with the new commit");
         await showPart("Tool");
-        const parentSaved = waitForSave(page, (scene) => (scene.data.commits[3].parents || []).length === 1);
-        await details.getByRole("button", {name: "Add Commits it follows", exact: true}).nth(3).click();
-        assert.deepEqual((await parentSaved).data.commits[3].parents, ["c1"], "a new parent is a commit that exists");
-        const parentSelect = details.getByLabel("Commits it follows 1", {exact: true}).nth(2);       // the parents of c2 and c3 come first, then the new one of c4
+        const parentSaved = waitForSave(page, (scene) => (scene.data.commits[3].parents || []).length === 2);
+        await details.locator('[data-field-path="commits.3.parents"]').getByRole("button", {name: "Add Follows", exact: true}).click();
+        assert.deepEqual((await parentSaved).data.commits[3].parents, ["c2", "c3"], "the line that was drawn stays, the new one goes to the commit made last before it");
+        const parentSelect = details.locator('[data-field-path="commits.3.parents"]').getByLabel("Follows 1", {exact: true});
         assert.equal(await parentSelect.evaluate((element) => element.tagName), "SELECT", "a parent is a choice of the commits");
-        assert.deepEqual((await optionList(parentSelect)).map(([, text]) => text),
-                         ["first page", "add search box", "rename menu", "rename menu again", "keep both names", "keep both names 2"],
-                         "the new commit's message differs from the one it copied (round 8: a new item never shows a text another item shows)");
+        assert.deepEqual((await optionList(parentSelect)).map(([, text]) => text), ["first page", "add search box"], "only commits before it, each once");
         await shot("choices-from-the-scene");
         await expectNoSidewaysOverflow(page, "the history's commits");
       });

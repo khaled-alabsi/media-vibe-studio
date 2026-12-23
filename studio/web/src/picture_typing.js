@@ -1,7 +1,9 @@
 // Typing on the picture: which text box of the form holds the text under a double-click, where that text stands on the
 // picture, and how a typed value is put into the box, so the form's own rules, limits and Undo work as when it is typed there.
 
-import {findFieldAt, findFormBox, findShownElementAt, isNumberText, listBoxesOfText, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
+import {writeNumberAsDigits} from "./counted_things.js";
+import {readTime, sayNotTime} from "./clock_times.js";
+import {findFieldAt,findFormBox, findShownElementAt, isNumberText, listBoxesOfText, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
 
 const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])";
 const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, the rest the room above and below it
@@ -113,12 +115,33 @@ export function findArrowWordPlace({line, word}) {
   return {left: toPage.a * middle.x + toPage.c * middle.y + toPage.e, top: toPage.b * middle.x + toPage.d * middle.y + toPage.f, width: 0, height: 0};
 }
 
+// Give me what to type into where the page writes the number a row of digits makes ("= 45"; `data-number-of` names the digits' box, `data-number-base` how
+// it is written): the box typed in starts with that number, and what is typed is written into `digits.box` as the digits it makes.
+function findNumberTarget(panel, element, scale) {
+  const digitBox = findFormBox(panel, {field: element.dataset.numberOf, textField: element.dataset.numberOf});
+  if (!digitBox) {
+    return null;
+  }
+  const [, number = ""] = /^=\s*(\S+)/.exec(element.textContent.trim()) ?? [];
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  const drawn = range.getBoundingClientRect();
+  const {fontSize, width, height} = findTypingSize({drawnWidth: drawn.width, drawnHeight: drawn.height, isNumber: true, scale});
+  return {box: {type: "text", value: number}, wordsBox: null, clickedWord: number, ownWords: "", isNumberSetByWords: false,
+          digits: {box: digitBox, held: digitBox.value, base: element.dataset.numberBase, most: Number(element.dataset.numberMost)},
+          rect: {left: drawn.left + (drawn.width - width) / 2, top: drawn.top + (drawn.height - height) / 2, width, height}, fontSize};
+}
+
 // Give me what to type into at the point (`x`, `y`, in the page's own pixels): {box, wordsBox, rect, fontSize, clickedWord, ownWords}, `ownWords` as `findToolsOwnWords` gives them, `wordsBox` the box that
 // takes words typed in place of a number (`words_into` of the number's box) or null, `clickedWord` the words of the very part pressed; {note} where a text stands that
 // no box of the form under `panel` can be named for, saying so; or null where nothing is written.
 export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const textList = listTextsAt(pageDocument, x, y);
   const pressed = findShownElementAt(pageDocument, x, y);
+  const numberElement = pressed?.closest("[data-number-of]") ?? null;
+  if (numberElement) {
+    return findNumberTarget(panel, numberElement, scale);
+  }
   const fieldPick = findFieldAt(pageDocument, x, y, scale);
   const {text: matchText, boxList: matchList} = listBoxesOfText(panel, textList);
   const itemSlot = fieldPick ? panel.querySelector(`[data-field-path="${CSS.escape(fieldPick.field)}"]`) : null;
@@ -212,7 +235,20 @@ export function writeIntoBox(box, value) {
 // tool has for them; a number typed after them empties that box again. Give back why nothing was taken, or "".
 // The second box is written `later`, once the form has drawn the first change: two changes at once would each start from the old content.
 // Words that set the number themselves (`isNumberSetByWords`: "4 pounds" on a duel's bar) are kept whole.
-export function writeTyped({box, wordsBox = null, isNumberSetByWords = false}, typed, {write = writeIntoBox, later = (run) => setTimeout(run, 0)} = {}) {
+export function writeTyped({box, wordsBox = null, isNumberSetByWords = false, digits = null}, typed, {write = writeIntoBox, later = (run) => setTimeout(run, 0)} = {}) {
+  if (digits !== null) {      // the number a row of bits makes: the bits are written for it
+    const made = writeNumberAsDigits(typed, digits.held, digits);
+    if (made.digits !== undefined) {
+      write(digits.box, made.digits);
+    }
+    return made.note ?? "";
+  }
+  if (box.dataset?.takesTime === "yes") {      // minutes and seconds: "5:" waits for the rest, "five" is said to be none
+    if (readTime(typed) !== null) {
+      write(box, typed);
+    }
+    return sayNotTime(typed, readTime(box.value));
+  }
   if (box.type !== "number") {
     write(box, typed);
     return "";

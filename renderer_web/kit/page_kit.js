@@ -288,13 +288,14 @@
   // pixels, a later one above an earlier one. A page calls it at each moment it draws; a thing left out of the list is not marked.
   // A slanted thing gives `pointList` in place of `box`, the points its corners are drawn at ([{x, y}]): only what lies inside
   // their outline is clicked, so two things standing close are told apart.
+  // `words` are the words the canvas draws in that box: they stand see-through in it, so typing on the picture starts with them.
   function makeMarkLayer(canvas) {
     const layer = document.createElement("div");
     Object.assign(layer.style, {position: "absolute", inset: "0", pointerEvents: "none"});
     canvas.after(layer);
 
     return (areaList) => {
-      layer.replaceChildren(...areaList.map(({field, textField, box: givenBox, pointList}) => {
+      layer.replaceChildren(...areaList.map(({field, textField, box: givenBox, pointList, words}) => {
         const area = document.createElement("div");
         const outline = pointList ? findOutline(pointList) : null;
         const box = givenBox ?? measurePoints(outline);
@@ -302,6 +303,11 @@
                                    width: `${box.width}px`, height: `${box.height}px`});
         if (outline) {
           area.style.clipPath = `polygon(${outline.map(({x, y}) => `${x - box.left}px ${y - box.top}px`).join(", ")})`;
+        }
+        if (words) {
+          area.textContent = words;
+          Object.assign(area.style, {color: "transparent", overflow: "hidden", whiteSpace: "nowrap", textAlign: "center", textShadow: "none",
+                                     userSelect: "none", fontSize: `${box.height}px`, lineHeight: `${box.height}px`});
         }
         markField(area, field, textField);
 
@@ -500,9 +506,15 @@
   // A page whose marked thing changes by a click alone (a bit turns over) gives the handler of that click: handler(field, {x, y}),
   // the point in the page's own pixels, returns {values, label}, the values to write as `onDrag` gives them and what the note
   // says ("Bit 3 turned to 1"); or {note} where the click cannot change it, with the reason; or null for any other thing.
+  // `hint` is the line under the picture that says what the click does ("Click a cell to turn its bit over.").
   let tapHandler = null;
-  function onTap(handler) {
+  let tapHint = "";
+  function onTap(handler, hint = "") {
     tapHandler = typeof handler === "function" ? handler : null;
+    tapHint = hint;
+  }
+  function readTapHint() {
+    return tapHint;
   }
   // A ground with no mark of its own, or one marked by `markGround`, where a double-click puts a new thing (a dot on a plot): make({x, y}), the point in the page's own
   // pixels, returns {values, label, picks} as a pull that makes a thing does, or null where nothing can stand; `hint` is what one click there says.
@@ -1634,6 +1646,7 @@
     readHeldView,
     onTap,
     readTap,
+    readTapHint,
     setEmptyPlace,
     readEmptyPlace,
     movePhotoPlace,

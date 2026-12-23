@@ -160,6 +160,7 @@ def _is_word_of_the_studios_form(
                "on_line",                    # `on_line`: what the things of a list are on a line of numbers (a point, a jump, a span), so a new one finds a free place there
                "on_plane",                   # `on_plane`: "point" for a figure's points, so a new one has a letter and a free place of its own
                "on_plot",                    # `on_plot`: "curve" for a plot's curves, so a new one is moved off the one it is made like
+               "choices_drawn",             # `choices_drawn`: the key of the drawn scene's data that lists the names the box chooses from (a drawing's own pieces)
                "typed_beside"):             # `typed_beside`: the number of an item that a phone lets a person type beside its name
         return isinstance(child, str)
     if key == "adds_inside":                # the bar's button that puts a new thing inside the picked one: its words, the list it goes to and the box that names its owner
@@ -224,9 +225,19 @@ def _is_word_of_the_studios_form(
     if key == "grid_of":
         return isinstance(child, dict) and set(child) == {"rows", "columns"} and all(isinstance(name, str) for name in child.values())
     if key == "distinct":
-        return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes", "clear_of", "in_frame"} and isinstance(child["keys"], list)
+        return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes", "clear_of", "in_frame", "within"} and isinstance(child["keys"], list)
                 and bool({"unset", "step", "in_frame"} & set(child)))      # `in_frame`: the keys are the middle of a picture in the frame's pixels
-    if key == "sized_by":                   # the boxes that hold a picture's size, changed by a pull of its corner
+    if key == "counts":                     # a list whose items are a count at a place (the electrons of a shell): what the place, the unit and the box are called, and what a new one holds
+        return isinstance(child, dict) and set(child) == {"place", "unit", "box", "start"}
+    if key == "shown_as":                   # seconds the picture writes as minutes and seconds: the box takes them so
+        return child == "minutes_seconds"
+    if key == "follows":                    # a list whose items follow one another (the commits of a git history): the box that names them, else the last one before with the same value
+        return isinstance(child, dict) and set(child) == {"box", "else_last_of"} and all(isinstance(name, str) for name in child.values())
+    if key == "digits":                     # a text that is a row of digits: what one is called, and the digit that is added at its left end
+        return isinstance(child, dict) and set(child) == {"unit", "add"}
+    if key == "words_for":                # a box's title and hint for each choice of another box: {"effect": {"countdown": ["The number it starts at", "1 to 3"]}}
+        return isinstance(child, dict) and bool(child) and all(isinstance(words, dict) for words in child.values())
+    if key == "sized_by":                 # the boxes that hold a picture's size, changed by a pull of its corner
         return isinstance(child, dict) and set(child) == {"width", "height"} and all(isinstance(name, str) for name in child.values())
     if key == "data_steps":                 # the steps a list of the content holds: the boxes that name the thing and what it does, and what the bar offers for the things of each list
         return isinstance(child, dict) and {"thing", "kind", "kinds"} <= set(child) <= {"thing", "kind", "kinds", "only_if", "goes", "words", "one_at_a_time"} and isinstance(child["kinds"], dict)

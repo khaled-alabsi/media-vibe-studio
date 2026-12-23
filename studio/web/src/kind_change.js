@@ -19,8 +19,23 @@ function writeTime(share) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
+const listRuns = (scene) => scene.animations.flatMap((animation) => animation.events || []).filter((event) => event.action === "run");
+
+// the times each kind of clock had in a scene, kept beside its content and never saved with it: {kind: {start, runList}}
+const heldTimesDict = new WeakMap();
+
+// Keep the times the scene had as a clock of its old kind beside its changed content, so that kind gets them back.
+export function keepHeldTimes(entry, oldScene, scene) {
+  if (entry.name !== "clock" || !oldScene.data || !scene.data || oldScene.data === scene.data) {
+    return;
+  }
+  const own = {start: oldScene.data.start, runList: listRuns(oldScene).map((event) => event.targets?.[0])};
+  heldTimesDict.set(scene.data, {...heldTimesDict.get(oldScene.data), ...(oldScene.data.mode === scene.data.mode ? {} : {[oldScene.data.mode]: own})});
+}
+
 function carryClock(scene, data, oldKind, newKind) {
-  const runList = scene.animations.flatMap((animation) => animation.events || []).filter((event) => event.action === "run");
+  const runList = listRuns(scene);
+  const held = heldTimesDict.get(scene.data)?.[newKind];
   const hasOwnStart = data.start !== scene.data.start;        // a start given in the same change is the person's
   let start;
   let readRun;                                                // the value of a run in the new kind, from the run and its place among the runs
@@ -40,8 +55,9 @@ function carryClock(scene, data, oldKind, newKind) {
     start = turn(scene.data.start);
     readRun = (event) => turn(event.targets?.[0]);
   }
-  const animations = changeEvents(scene.animations, (event) => (event.action === "run" ? {...event, targets: [readRun(event, runList.indexOf(event))]} : event));
-  return {data: {...data, start: hasOwnStart ? data.start : start}, animations};
+  const giveRun = (event, place) => held?.runList[place] ?? readRun(event, place);
+  const animations = changeEvents(scene.animations, (event) => (event.action === "run" ? {...event, targets: [giveRun(event, runList.indexOf(event))]} : event));
+  return {data: {...data, start: hasOwnStart ? data.start : held?.start ?? start}, animations};
 }
 
 // ---- the gauge: one dial, or bars with a name each ----

@@ -5,13 +5,16 @@
 import {splitLink} from "./joined_links.js";
 import {placeOnFreeFace} from "./photo_place.js";
 import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
-import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readNumberOrText} from "./schema_rules.js";
+import {applyMatchingRules, continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readNumberOrText} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
 import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayKindName, sayNumberedItem} from "./project_model.js";
 import {listWaitingIds} from "./schedule_follow.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followFileKind, sayBoxKind} from "./picture_choice.js";
+import {sayCountedBox, sayCountedName} from "./counted_things.js";
+import {isTimeBox, sayTime} from "./clock_times.js";
+import {findOrderBreak, listFollowedIds} from "./followed_items.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -35,6 +38,18 @@ export function readFieldSchema(schema, path) {
   const resolve = (node) => (node?.$ref ? schema.$defs?.[String(node.$ref).replace("#/$defs/", "")] : node);
   return splitPath(path).reduce((node, part) => resolve(typeof part === "number" ? node?.items : node?.properties?.[part]) || {},
                                 schema || {});
+}
+
+// Give me the schema of the box at the path as the thing that holds it makes it: a coin's number is "How many coins" (`words_for`), a shell's
+// "Electrons on shell 2" (`counts`).
+export function readBoxSchema(schema, data, path) {
+  const countedTitle = sayCountedBox(schema, path);
+  if (countedTitle) {
+    return {...readFieldSchema(schema, path), title: countedTitle};
+  }
+  const [, holder, key] = /^(.*)\.([^.]+)$/.exec(String(path)) ?? [];
+  const held = holder === undefined ? undefined : readFieldValue(data, holder);
+  return (isRecord(held) ? applyMatchingRules(readFieldSchema(schema, holder), held).properties?.[key] : undefined) ?? readFieldSchema(schema, path);
 }
 
 // Give me the place of the box that takes words typed where the number at the path stands (`words_into`: a stat's "Words instead of a
@@ -66,13 +81,16 @@ function changeAt(node, partList, change) {
   return holder;
 }
 
-// Give me the data with the value at the path set to `value`; undefined empties that box: its thing no longer holds it.
+// Give me the data with the value at the path set to `value`; undefined empties that box: its thing no longer holds it, and a list goes on without that item.
 export function writeFieldValue(data, path, value) {
   if (value !== undefined) {
     return changeAt(data, splitPath(path), () => value);
   }
   const partList = splitPath(path);
   const key = partList.pop();
+  if (typeof key === "number") {
+    return changeAt(data, partList, (list) => list.filter((_, place) => place !== key));
+  }
   return changeAt(data, partList, ({[key]: dropped, ...rest}) => rest);
 }
 
@@ -283,6 +301,10 @@ export function addBeside(data, path, textKey, schema, faceList = [], frame = un
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path) || isCopiedList(schema, listPartList.join("."))) {
     return null;
   }
+  const {counts} = schema ? readFieldSchema(schema, listPartList.join(".")) : {};
+  if (counts) {      // a counted thing is known by its place, so a new one comes after the last (a shell outside the others)
+    return {data: changeAt(data, listPartList, (held) => [...held, counts.start]), field: [...listPartList, list.length].join("."), textKey: null, textField: [...listPartList, list.length].join(".")};
+  }
   const between = schema && listPartList.length === 1 ? readFieldSchema(schema, listPartList[0]).adds_between : undefined;
   if (typeof between === "string") {      // an arrow: a new box stands in its middle, for no two boxes were chosen for another arrow
     return addBetween(data, listPartList[0], between, place, schema);
@@ -430,6 +452,7 @@ export function removeFieldItem(data, path, schema) {
 // Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, whyFull, fewest, isPair},
 // `whyFull` why the list takes no more ("" while it does), `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
 // `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `isUpwards`: the first stands at the bottom; `isDownwards`: rows, the first at the top; `orderUnseen`: why a move would change nothing seen (`order_unseen`).
+// `whyNotBack` and `whyNotOn`: why it may not change places with the one before or after it (a commit follows the other), "" where it may.
 // `backPlace` and `onPlace`: the places it changes with; in a list where only the items with the same `order_among` box have an order that is seen (the
 // arrows out of one box), those of such items. `frame` ([width, height]) is the project's: some lists stand side by side in a wide one only.
 export function findListLimits(schema, data, path, frame) {
@@ -437,7 +460,7 @@ export function findListLimits(schema, data, path, frame) {
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, isUpwards: false, isDownwards: false, orderUnseen: ""};
+    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, isUpwards: false, isDownwards: false, orderUnseen: "", whyNotBack: "", whyNotOn: ""};
   }
   const listSchema = readFieldSchema(schema, partList.join("."));
   const {maxItems, minItems = 0, runs_across: run, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
@@ -448,9 +471,26 @@ export function findListLimits(schema, data, path, frame) {
   const [backPlace, onPlace] = [placeList.filter((at) => at < place).pop(), placeList.find((at) => at > place)];
   const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : list.length < 2 ? "It is the only one" : unseen;
   const whyFull = isBetweenFull ? "list full" : sayWhyFull(listSchema, list, schema, data);
-  return {isAcross, isUpwards: across === "up", isDownwards: across === "down" || (across === "wide" && !isAcross), orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
+  const [whyNotBack, whyNotOn] = [backPlace, onPlace].map((goal) => (goal === undefined ? "" : sayWhyStuck(schema, data, path, [...partList, goal].join("."))));
+  return {whyNotBack, whyNotOn, isAcross, isUpwards: across === "up", isDownwards: across === "down" || (across === "wide" && !isAcross), orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
           isFull: whyFull !== "", whyFull,
           fewest: list.length <= minItems ? minItems : 0};
+}
+
+// Give me the list with its item at `from` moved to the place `to`.
+function moveInList(list, from, to) {
+  const others = list.filter((_, at) => at !== from);
+  return [...others.slice(0, to), list[from], ...others.slice(to)];
+}
+
+// Give me why the thing at the path may not take the place of the one at `targetPath`: one of the two, or one between them, follows the other
+// ("“add search box” follows “first page”, so it stays after it"). "" where nothing keeps it.
+export function sayWhyStuck(schema, data, path, targetPath) {
+  const [listKey, from, ...inside] = splitPath(path);
+  const to = splitPath(targetPath).at(-1);
+  const list = data?.[listKey];
+  const found = Array.isArray(list) && inside.length === 0 && typeof from === "number" && typeof to === "number" ? findOrderBreak(schema, listKey, list, moveInList(list, from, to)) : null;
+  return found ? `“${sayItemName(schema, data, `${listKey}.${found.place}`)}” follows “${sayItemName(schema, data, `${listKey}.${found.followedPlace}`)}”, so it stays after it` : "";
 }
 
 // Is the box at the path one whose value is chosen from a list and never typed (a host of the cast)?
@@ -495,6 +535,11 @@ export function listPickedChoices(schema, data, path) {
       if (box.type === "boolean") {      // a tick (a row's red mark): left out while it is off
         return {path: `${path}.${key}`, title: box.title, value: thing?.[key] === true ? true : "", optionList: ["", true].map((value) => ({value, label: box.enum_titles?.[value === true] ?? (value === true ? "Yes" : "No")}))};
       }
+      const followRule = readFieldSchema(schema, listPath).follows;
+      if (followRule?.box === key) {      // what a commit follows, the line drawn without a choice included: only those before it
+        return {path: `${path}.${key}`, title: box.title, value: listFollowedIds(followRule, itemList).get(thing.id), isMany: true, keepsNone: true, most: box.maxItems,
+                optionList: itemList.slice(0, place).map((item, at) => ({value: item.id, label: sayItemName(schema, data, `${listPath}.${at}`)}))};
+      }
       if (box.type === "array" && box.items?.choose_from) {      // several of the other items (the tasks a task waits for), without those that hold this one already
         const holdingIds = listWaitingIds(Array.isArray(itemList) ? itemList : [], key, thing?.id);
         return {path: `${path}.${key}`, title: box.title, value: thing?.[key] ?? [], isMany: true,
@@ -524,11 +569,12 @@ export function listPickedChoices(schema, data, path) {
 
 // Give me the content with one choice of `listPickedChoices` changed to `value`, "" for none. A list of colours beside a list of values is filled up
 // to the picked one, and goes when no colour is left in it.
-// One of several (`isMany`) is put in, or taken out when it is there.
+// One of several (`isMany`) is put in, or taken out when it is there; with `most` of them in already it takes the last one's place. `keepsNone`: none at all
+// is written as such, since a left out box means the one before.
 export function writePickedChoice(data, choice, value) {
   if (choice.isMany) {
-    const chosen = choice.value.includes(value) ? choice.value.filter((held) => held !== value) : [...choice.value, value];
-    return writeFieldValue(data, choice.path, chosen.length === 0 ? undefined : chosen);
+    const chosen = choice.value.includes(value) ? choice.value.filter((held) => held !== value) : [...choice.value.slice(0, (choice.most ?? Infinity) - 1), value];
+    return writeFieldValue(data, choice.path, chosen.length === 0 && !choice.keepsNone ? undefined : chosen);
   }
   const found = /^(\w+)\.(\d+)$/.exec(choice.path);
   if (!choice.isColour || !found) {
@@ -644,7 +690,7 @@ export function sayOrderUnseen(schema, path) {
 
 // Give me what a library picture shows, from the words that name it ("photo:barista" is "barista"), or "" for a file of the person's own.
 function sayPictureName(source) {
-  const found = /^(?:object|photo):(.+)$/.exec(String(source ?? ""));
+  const found = /^(?:object|photo|make):(.+)$/.exec(String(source ?? ""));
   return found ? found[1] : "";
 }
 
@@ -671,12 +717,15 @@ export function showTypedPair(schema, path, held, typed) {
 export function sayItemName(schema, data, path) {
   const item = readFieldValue(data, path);
   const listSchema = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
-  const kindName = isRecord(item) ? sayKindName(listSchema.kind_names, item) : "";
+  const kindName = isRecord(item) ? sayKindName(listSchema.kind_names, item) : sayCountedName(schema, data, path);
   if (kindName) {
     return kindName;
   }
   if (listSchema.item_name && isRecord(item)) {
     return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()), readFieldValue(data, String(path).slice(0, String(path).lastIndexOf("."))));
+  }
+  if (typeof item === "string" && isPictureField(schema, path)) {      // a picture that is the thing itself: "t-rex", never its code
+    return sayPictureName(item);
   }
   if (isNumberPair(item)) {                          // a dot is known by where it stands
     return item.join(", ");
@@ -821,9 +870,18 @@ function findActionBox(scene, textField, actionDict) {
   return found ? (actionDict[readScenePath(scene, found[1])?.action]?.target_slots || []).filter(isOffered)[Number(found[2])] : undefined;
 }
 
+// Does the box at the path, of the content or of an action, take minutes and seconds? What it takes may follow the content's kind (a countdown's start).
+export function isTimeAt(schema, scene, path, actionDict = {}) {
+  const slot = findActionBox(scene, path, actionDict);
+  return isTimeBox(slot) || (!slot && !ANIMATION_PATH.test(path || "") && isTimeBox(readFieldSchema(applyMatchingRules(schema || {}, scene.data), path || "")));
+}
+
 // Give me what a text typed into the box at the path means where the box takes a number or a word (a cell, the value an action brings in): 12 or
 // "Frankfurt"; undefined for a box that does not take both.
 export function readNumberOrWord(schema, scene, textField, actionDict, text) {
+  if (isTimeAt(schema, scene, textField, actionDict)) {      // a countdown's start takes a time only, whatever another kind of clock takes
+    return undefined;
+  }
   const boxSchema = findActionBox(scene, textField, actionDict)?.value === true ? {type: ["string", "number"]} : readFieldSchema(schema, textField);
   return isNumberOrTextSchema(boxSchema) ? readNumberOrText(text, boxSchema.type.includes("number")) : undefined;
 }
@@ -852,8 +910,13 @@ function sayNumberOwner(schema, data, path) {
 export function sayPickedName(schema, scene, field, textField, actionDict = {}) {
   const value = textField ? readScenePath(scene, textField) : undefined;
   const numberTitle = sayActionNumber(scene, textField, actionDict);
+  const shownNumber = typeof value === "number" && isTimeAt(schema, scene, textField, actionDict) ? sayTime(value) : value;
   if (numberTitle && typeof value === "number") {
-    return `${numberTitle}: ${value}`;
+    return `${numberTitle}: ${shownNumber}`;
+  }
+  const countedName = sayCountedName(schema, scene.data, field);
+  if (countedName) {
+    return countedName;
   }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
@@ -880,7 +943,7 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   const itemName = isOwnBox && !isNumbered && !isNumberPair(item) ? "" :sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
   const isInOneThing = isPicture && !isOwnBox && isRecord(item) && !/\.\d+$/.test(field) && !ANIMATION_PATH.test(field);      // the phone's recording, beside the cabinet's
   const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
-  const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
+  const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${shownNumber}` : isPicture || boxSchema.pattern ? boxTitle : "";
   const writtenBy = ANIMATION_PATH.test(field) && item?.action ? actionDict[item.action]?.event_fields?.[String(textField).split(".").pop()]?.title : "";      // words the tool writes while their box is empty
   return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayOwnNumber(schema, value, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : value === null ? NO_NUMBER_YET : "This item");
 }
@@ -902,7 +965,7 @@ function sayPlaceName(schema, field) {
 // Give me what typing under a phone's picture changed, for the note and for Undo: a box that stands alone by its own title ("The person's words changed"),
 // a thing of a list by its name ("Words of Clay changed").
 export function sayTyped(schema, {field, textField}, thingName, isNumber) {
-  const {title} = field === textField && !ANIMATION_PATH.test(field) ? readFieldSchema(schema, field) : {};
+  const {title} = field === textField && !ANIMATION_PATH.test(field) ? readBoxSchema(schema, undefined, field) : {};
   const isOwnNumber = isNumber && /^(Number )?-?\d+(\.\d+)?$/.test(thingName);      // a cell called by its number
   return `${title || (isOwnNumber ? thingName : thingName === NO_NUMBER_YET ? "Number" :`${isNumber ? "Number" : "Words"} of ${thingName}`)} changed`;
 }
@@ -930,7 +993,9 @@ export function sayDrop(schema, oldData, newData, path) {
 const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.((?:\w+_)?value|(?:\w+_)?gb|to|values\.\d+(\.\d+)?))$/;
 
 // Give me what a pull on the picture did, for the note and for Undo: "Set to 62", "Search set to 60, Social set to 13", else as `sayDrop`.
-export function sayPull(schema, oldData, newData, path, values) {
+// `scene` and `actionDict` tell which numbers are times ("Set to 03:05").
+export function sayPull(schema, oldData, newData, path, values, actionDict = {}, scene = {data: oldData}) {
+  const sayValue = (box, value) => (typeof value === "number" && isTimeAt(schema, scene, box, actionDict) ? sayTime(value) : value);
   const valueList = Object.entries(values).filter(([box]) => !(box.endsWith("_text") && box.replace(/_text$/, "_value") in values));     // words that follow their number
   const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
   if (!valueList.every(([box, value]) => (PULLED_NUMBER.test(box) || sayNumberOwner(schema, oldData, box) !== "") && isNumber(value))) {
@@ -938,7 +1003,8 @@ export function sayPull(schema, oldData, newData, path, values) {
     const [place] = animationSet;
     return `${sayDrop(schema, oldData, newData, path)}${animationSet.size === 1 && place !== undefined ? ` in animation ${Number(place) + 1}` : ""}`;
   }
-  const setList = valueList.map(([box, value]) => {
+  const setList = valueList.map(([box, number]) => {
+    const value = sayValue(box, number);
     const sharePath = /^(.+\.\d+)\.gb$/.exec(box)?.[1];
     const itemPath = sharePath ?? /^[^.]+\.\d+/.exec(box)?.[0] ?? "";
     const boxTitle = /_gb$/.test(box) ? readFieldSchema(schema, box).title : undefined;      // one of several sizes of a thing: the note says which
@@ -960,7 +1026,7 @@ export function moveFieldItem(data, path, targetPath, schema) {
   const to = targetList.pop();
   const listPath = partList.join(".");
   if (typeof from !== "number" || typeof to !== "number" || from === to || listPath !== targetList.join(".")
-      || !Array.isArray(readFieldValue(data, listPath))) {
+      || !Array.isArray(readFieldValue(data, listPath)) || sayWhyStuck(schema, data, path, targetPath) !== "") {
     return null;
   }
   const direction = Math.sign(to - from);
