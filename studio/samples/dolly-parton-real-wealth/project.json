@@ -1,0 +1,1024 @@
+{
+ "name": "Dolly Parton: The real wealth (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "dolly-parton-warmth-mountain-guitar",
+ "thread": "A girl with no money for a coat was told to be proud of one made of scraps, the children at school laughed at it, and she kept what her mother had taught her: first in a song, then in what she did for families who had lost everything.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Dolly Parton's words over her portrait, before anything is said about them.",
+   "turn": "from money, to another kind of wealth",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-dolly-2022.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.13,
+     "w": 0.34,
+     "h": 0.28
+    },
+    "words": "Money don't make you rich... It's how you feel about life and how you treat people and what you try to contribute to life that really is the real wealth."
+   },
+   "animations": [
+    {
+     "words": "\"Money don't make you rich... It's how you feel about life and how you treat people and what you try to contribute to life that really is the real wealth.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and about what",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, where and when, and which song she was speaking of.",
+   "turn": "from words with no owner, to a singer and a coat",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "dolly",
+      "kind": "photo",
+      "src": "resource:p02-dolly-1977.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "speaks",
+      "kind": "photo",
+      "src": "resource:p03-microphone-2011.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "guitar",
+      "kind": "photo",
+      "src": "resource:p04-patchwork-guitar.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "dolly-name",
+      "text": "Dolly Parton",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The country singer Dolly Parton said these words near Washington in nineteen seventy-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the real wealth"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dolly"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "dolly-name"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "She was telling a reporter about her song \"Coat of Many Colors\".",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It is the true story of what her mother taught her with a coat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Coat of Many Colors"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guitar"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-coat",
+   "title": "The coat",
+   "titleIsDefault": true,
+   "context": "The song is the true story of a coat; now how a girl with no money got it, and what her mother told her.",
+   "turn": "from a girl with no coat, to a girl proud of hers",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "mountains",
+      "src": "resource:p05-smoky-mountains.jpg",
+      "caption": "The mountains of Tennessee"
+     },
+     {
+      "id": "home",
+      "src": "resource:p06-mountain-home.jpg"
+     },
+     {
+      "id": "scraps",
+      "src": "resource:p07-scraps.jpg"
+     },
+     {
+      "id": "coat",
+      "src": "resource:p08-the-coat.jpg",
+      "keep": {
+       "x": 0.17,
+       "y": 0.14,
+       "w": 0.74,
+       "h": 0.7
+      }
+     },
+     {
+      "id": "joseph",
+      "src": "resource:p09-josephs-coat.jpg",
+      "keep": {
+       "x": 0.17,
+       "y": 0.08,
+       "w": 0.75,
+       "h": 0.78
+      }
+     },
+     {
+      "id": "proud",
+      "src": "resource:p10-film-coat.jpg",
+      "keep": {
+       "x": 0.09,
+       "y": 0.06,
+       "w": 0.75,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her mother had twelve children in the mountains of Tennessee.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her mother"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "mountains"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "mountains"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "In the nineteen fifties, Dolly had no coat, and they had no money for one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "twelve children"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But somebody sent the family a box of scraps for quilts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "no money for one"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "scraps"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "From corduroy scraps, her mother sewed a coat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a box of scraps"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "coat"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "While sewing, she told Dolly of Joseph in the Bible and his colorful coat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her mother sewed a coat"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "joseph"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "She said Dolly should be proud of hers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "his colorful coat"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "proud"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-school",
+   "title": "The school",
+   "titleIsDefault": true,
+   "context": "Dolly is proud of the coat her mother sewed; now the day she wears it to school, and what the other children see.",
+   "turn": "from a proud girl, to a girl who is laughed at and gets an answer",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p11-school.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p12-classroom.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p13-coat-alone.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:p14-home-table.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "Dolly wore it to school, and she thought she looked like Joseph.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "proud of hers"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But the other children saw rags, and they laughed at her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she looked like Joseph"
+     },
+     "events": []
+    },
+    {
+     "words": "At home, she was a little angry that her mother had called the coat special.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "they laughed at her"
+     },
+     "events": []
+    },
+    {
+     "words": "Her mother answered that wealth is not measured in dollars.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "her mother had called the coat special"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-song",
+   "title": "The song",
+   "titleIsDefault": true,
+   "context": "Her mother has answered her; now whether the answer took the hurt away, and what did.",
+   "turn": "from an old hurt, to a song",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "young",
+      "src": "resource:p15-young-singer.jpg",
+      "still": true
+     },
+     {
+      "id": "outfit",
+      "src": "resource:p16-stage-outfit-1969.jpg",
+      "caption": "Her stage outfit, 1969",
+      "keep": {
+       "x": 0.12,
+       "y": 0.0,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "pages",
+      "src": "resource:p17-song-pages.jpg"
+     },
+     {
+      "id": "stage",
+      "src": "resource:p18-on-stage-1973.jpg",
+      "year": "1973",
+      "keep": {
+       "x": 0.2,
+       "y": 0.08,
+       "w": 0.55,
+       "h": 0.5
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But Dolly carried the hurt of that day for years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Her mother answered"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-nine, on a bus, she began to write her song about it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the hurt of that day"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "outfit"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "outfit"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "pages"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "With the song written, she felt free of the hurt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "began to write her song"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-fire",
+   "title": "The fire",
+   "titleIsDefault": true,
+   "context": "The song is written; now what her songs brought her, and who needed her help.",
+   "turn": "from a rich singer, to neighbors with nothing",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "rich",
+      "src": "resource:p19-award-1988.jpg",
+      "year": 1988
+     },
+     {
+      "id": "fire",
+      "src": "resource:p20-fire.jpg",
+      "year": 2016,
+      "caption": "Great Smoky Mountains"
+     },
+     {
+      "id": "burned",
+      "src": "resource:p21-burned-house.jpg",
+      "year": 2016,
+      "caption": "Gatlinburg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her songs made her rich, and she felt she should help others.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the song written"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rich"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then, in twenty sixteen, a fire burned through the mountains of her childhood.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "help others"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "Fourteen people died, and hundreds of families lost their homes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a fire burned"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burned"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "burned"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-gave",
+   "title": "What she gave",
+   "titleIsDefault": true,
+   "context": "Hundreds of families have lost their homes; now what Dolly does for them.",
+   "turn": "from families with nothing, to families who can start again",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "promise",
+      "kind": "photo",
+      "src": "resource:p22-dolly-2016.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.35
+     },
+     {
+      "id": "park",
+      "kind": "photo",
+      "src": "resource:p23-dolly-2009.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "smile",
+      "kind": "photo",
+      "src": "resource:p24-smile-2003.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Within days, Dolly promised each family a thousand dollars a month.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "lost their homes"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "promise"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So many people gave to her fund that the last payment was five thousand.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a thousand dollars a month"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "park"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She said the money could not solve everything, but it might help families dream again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the last payment was five thousand"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-own-voice",
+   "title": "In her own voice",
+   "titleIsDefault": true,
+   "context": "She has given families money to start again; now what her own family had when it had no money, in her own voice.",
+   "turn": "from money that is given, to things money cannot buy",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2009-dolly-wildhorse-clear-tall.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 1.7,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "In two thousand nine, she told a Nashville audience what her family had without money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the money could not solve everything"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "We didn't have anything money could buy, but we had a lot of good things, things money don't buy you anyway. Things like goodness and kindness and understanding.",
+     "mood": "neutral",
+     "recording": "resource:2009-dolly-wildhorse-clear-tall.mp4@1.7-13.4",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "what her family had"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "She has just named goodness, kindness and understanding; now what the coat meant to her, and why she told the reporter of it.",
+   "turn": "from a laughed-at coat, to a lesson for a whole life",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p27-dolly-1984.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p28-dolly-1983.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "Dolly had learned that lesson from the coat, and she always treasured it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "goodness and kindness and understanding"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why Dolly told the reporter what her mother had taught her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she always treasured it"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why the words were said; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-dolly-2022.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.13,
+     "w": 0.34,
+     "h": 0.28
+    },
+    "words": "Money don't make you rich... It's how you feel about life and how you treat people and what you try to contribute to life that really is the real wealth.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The coat cost no money and she treasured it; a last new photo of her, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p29-dolly-1989.jpg",
+    "face": {
+     "x": 0.36,
+     "y": 0.19,
+     "w": 0.46,
+     "h": 0.32
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which gift that cost no money has meant the most to you?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "p01-dolly-2022.jpg",
+   "credit": "Dolly Parton, 31 May 2022 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Peabody Awards, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_in_2022.jpg"
+  },
+  {
+   "file": "p02-dolly-1977.jpg",
+   "credit": "Dolly Parton, 22 March 1977 (cut), David Gahr, RCA publicity photo, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Young-Dolly-Parton_(higher_quality_scan).jpg"
+  },
+  {
+   "file": "p03-microphone-2011.jpg",
+   "credit": "Dolly Parton in Bournemouth, 6 September 2011 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), pipilongstockings, CC BY 2.0, https://www.flickr.com/photos/68732830@N06/6378587595/"
+  },
+  {
+   "file": "p04-patchwork-guitar.jpg",
+   "credit": "Coat of Many Colors guitar, Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53930982980/"
+  },
+  {
+   "file": "p05-smoky-mountains.jpg",
+   "credit": "Ridges near Gatlinburg, Tennessee, 2016 (cut), Staff Sgt. William Jones, Tennessee National Guard, public domain, https://www.dvidshub.net/image/3021307"
+  },
+  {
+   "file": "p06-mountain-home.jpg",
+   "credit": "Inside the copy of her childhood home, Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53931154894/"
+  },
+  {
+   "file": "p07-scraps.jpg",
+   "credit": "The Coat of Many Colors on show at Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53928980805/"
+  },
+  {
+   "file": "p08-the-coat.jpg",
+   "credit": "Copy of the Coat of Many Colors in the Chasing Rainbows museum, Dollywood, 2017 (cut), Benjichilders, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DollyPartonCoatOfManyColors.jpg"
+  },
+  {
+   "file": "p09-josephs-coat.jpg",
+   "credit": "The Coat of Many Colours, painting, 1866 (cut), Ford Madox Brown, public domain, https://commons.wikimedia.org/wiki/File:Ford_Madox_Brown_-_The_Coat_of_Many_Colours_-_Google_Art_Project.jpg"
+  },
+  {
+   "file": "p10-film-coat.jpg",
+   "credit": "Costume of the television film Dolly Parton's Coat of Many Colors (2015) in a museum, 2016 (cut), Corkythehornetfan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Coat_of_Many_Colors_coat.jpg"
+  },
+  {
+   "file": "p11-school.jpg",
+   "credit": "Oakdale School near Loyston, Tennessee, 1933 (cut), Lewis Hine, Tennessee Valley Authority, US National Archives, public domain, https://commons.wikimedia.org/wiki/File:%22Exterior_view_of_Oakdale_School_near_Loyston,_Tennessee._This_immediate_region_will_be_flooded_when_the_Norris_Dam..._-_NARA_-_532647.jpg"
+  },
+  {
+   "file": "p12-classroom.jpg",
+   "credit": "Classroom of Oakdale School near Loyston, Tennessee, 1933 (cut), Lewis Hine, Tennessee Valley Authority, US National Archives, public domain, https://commons.wikimedia.org/wiki/File:%22Interior_view_of_Oakdale_School_near_Loyston,_Tennessee._From_30_to_40_pupils_usually_attend.%22_-_NARA_-_532648.jpg"
+  },
+  {
+   "file": "p13-coat-alone.jpg",
+   "credit": "The Coat of Many Colors on show at Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53928776068/"
+  },
+  {
+   "file": "p14-home-table.jpg",
+   "credit": "Inside the copy of her childhood home, Dollywood, 14 August 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lorie Shaull, CC BY 2.0, https://www.flickr.com/photos/number7cloud/53931154894/"
+  },
+  {
+   "file": "p15-young-singer.jpg",
+   "credit": "Dolly Parton in her teens (cut from a photo with Larry Mathis and Bud Brewster, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Princess Theater: Raising the Curtain, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_with_Larry_Mathis_and_Bud_Brewster.jpg"
+  },
+  {
+   "file": "p16-stage-outfit-1969.jpg",
+   "credit": "Dolly Parton's stage outfit of 1969, Country Music Hall of Fame, 2018 (cut), e Kat, CC0, https://commons.wikimedia.org/wiki/File:Dolly_Parton%27s_stage_wear_when_joined_as_the_cast_the_Grand_Ole_Opry_in_1969-01-04_-_brocade_overwear_and_dress_with_brocade_collar_(by_Lney_Adams),_Renetti_pumps_-_Country_Music_Hall_of_Fame_and_Museum_(2018-08-21_13.49.31_by_e_Kat).jpg"
+  },
+  {
+   "file": "p17-song-pages.jpg",
+   "credit": "Handwritten pages of the song in the Chasing Rainbows museum, Dollywood, 2017 (cut), Benjichilders, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:DollyPartonCoatOfManyColors.jpg"
+  },
+  {
+   "file": "p18-on-stage-1973.jpg",
+   "credit": "Dolly Parton on stage at Cordell Hull Dam, 13 October 1973 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), U.S. Army Corps of Engineers, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_performing_at_Cordell_Hull_Dam_dedication,_1973.jpg"
+  },
+  {
+   "file": "p19-award-1988.jpg",
+   "credit": "Dolly Parton at the People's Choice Awards, 13 March 1988 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Alejo Castillo, CC BY-SA 2.0, https://www.flickr.com/photos/38765215@N03/3563864650/"
+  },
+  {
+   "file": "p20-fire.jpg",
+   "credit": "The Chimney Tops 2 fire, 27 November 2016 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Warren Bielenberg, National Park Service, public domain, https://commons.wikimedia.org/wiki/File:Chimney_Tops_2_Fire.jpg"
+  },
+  {
+   "file": "p21-burned-house.jpg",
+   "credit": "A burned building in Gatlinburg, 2016 (cut), Maj. Randy Harris, Tennessee National Guard, public domain, https://www.dvidshub.net/image/3021419"
+  },
+  {
+   "file": "p22-dolly-2016.jpg",
+   "credit": "Dolly Parton at the Movieguide Awards, 5 February 2016 (cut), Movieguide, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:24S_HR_DollyParton%26Crew_10.jpg"
+  },
+  {
+   "file": "p23-dolly-2009.jpg",
+   "credit": "Dolly Parton in Great Smoky Mountains National Park, 2 September 2009 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), United States Congress, public domain, https://commons.wikimedia.org/wiki/File:Dolly_Parton_Great_Smoky_Mountains_Park.jpg"
+  },
+  {
+   "file": "p24-smile-2003.jpg",
+   "credit": "Dolly Parton, 26 October 2003 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), John Mathew Smith and www.celebrity-photos.com, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_2003.jpg"
+  },
+  {
+   "file": "p27-dolly-1984.jpg",
+   "credit": "Dolly Parton, 13 June 1984 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Mel Melcon, Los Angeles Times, UCLA Library, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_1984.jpg"
+  },
+  {
+   "file": "p28-dolly-1983.jpg",
+   "credit": "Dolly Parton, 1983 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_2.jpg"
+  },
+  {
+   "file": "p29-dolly-1989.jpg",
+   "credit": "Dolly Parton in square red earrings, about 1989 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Eagledj, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_with_square_red_earrings.jpg"
+  },
+  {
+   "file": "2009-dolly-wildhorse-clear-tall.mp4",
+   "credit": "Dolly Parton at the Wildhorse Saloon, Nashville, 2 February 2009 (cut, room noise reduced), film: nrppp, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Dolly_Parton_Wildhorse_Saloon_Nashville_2-2-09.webm"
+  }
+ ]
+}
