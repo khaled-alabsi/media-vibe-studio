@@ -1,5 +1,5 @@
 """Make a video shot from words, and a reference picture of a person when the model takes one: the host side of
-`POST /v1/videos` with a video model's name, run by `mvs serve-models`. The request's `model` picks one of two:
+`POST /v1/videos` with a video model's name, run by `mvs-sp serve-models`. The request's `model` picks one of two:
 
 - Wan 2.1 VACE 1.3B (`wan2.1-vace-1.3b`): a shot from a text prompt and, when given, a picture of the person who stays the
   same person in the shot. Wan2GP cuts the person out of the picture first.
@@ -8,7 +8,7 @@
 Both run through Wan2GP, a program of its own with its own Python environment: `wgp.py --process <settings> --output-dir
 <folder>`, started by `model_server/wan2gp_video_entry.py` for each shot, so the model's memory is freed when the shot is
 done. Wan2GP's folder and Python are the settings `videoModels.wan2gpDir` and `videoModels.wan2gpPython` of the computer
-that runs the server. The weights come from the models folder, which `mvs setup-model-server` fills, or from the file or
+that runs the server. The weights come from the models folder, which `mvs-sp setup-model-server` fills, or from the file or
 folder a request names as its `model_path`; the program may not reach the network.
 
 Measured on the owner's PC (an RTX 5060 Ti 16 GB): a 5 s VACE shot of 480 x 832 with 30 steps took 13 minutes. The licences
@@ -150,7 +150,7 @@ def _list_checkpoint_dirs(shot: VideoShotRequest) -> list[str]:
     except not_found_error as missing:
         if shot.model_path is None:
             raise VideoNotMadeError(f"the weights of {model.repository} are not in the models folder: install them with "
-                                    f"`mvs setup-model-server`") from missing
+                                    f"`mvs-sp setup-model-server`") from missing
 
     return folder_list
 

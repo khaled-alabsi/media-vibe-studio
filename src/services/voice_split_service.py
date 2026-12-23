@@ -1,5 +1,5 @@
 """Split a song into its singing voice and the rest with Demucs: the host side of `POST /v1/audio/separations`, run by
-`mvs serve-models`. A talking-face model hears the voice alone: fed the whole song, it barely opened the singer's mouth.
+`mvs-sp serve-models`. A talking-face model hears the voice alone: fed the whole song, it barely opened the singer's mouth.
 
 The model is Demucs `htdemucs` (Meta, MIT), whose one checkpoint file (84 MB) the setup downloads from Meta's file server
 into the models folder. Demucs runs as a program of its own, `model_server/demucs_entry.py`, in the Python the setting
@@ -59,7 +59,7 @@ def split_voice(song_bytes: bytes,
         raise VoiceNotSplitError(unavailable_reason)
     if not (find_checkpoint_dir() / CHECKPOINT_FILE).is_file():
         raise VoiceNotSplitError(f"the weights of {DEMUCS_MODEL.name} are not in the models folder: install them with "
-                                 f"`mvs setup-model-server`")
+                                 f"`mvs-sp setup-model-server`")
     with tempfile.TemporaryDirectory(prefix="mvs-split-") as work_name:
         song_path, part_path = Path(work_name) / "song", Path(work_name) / f"{stem}.wav"
         song_path.write_bytes(song_bytes)

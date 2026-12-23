@@ -1,7 +1,7 @@
 """Vidu S3 Avatar, the model server's second talking presenter beside FlashHead: it makes a face speak a narration with
 lip sync, expressions and small head moves. It runs inside Wan2GP, in Wan2GP's own Python environment, through the entry
 script `presenter/vidu_avatar_entry.py`, with the 4-bit build of Vidu S3 Avatar Mini that fits an 8 GB NVIDIA card (part
-of its layers stream from main memory). Its weights come from the models folder: `mvs setup-model-server` installs them.
+of its layers stream from main memory). Its weights come from the models folder: `mvs-sp setup-model-server` installs them.
 
 Its licence allows commercial and free use only outside the European Union, the United Kingdom, the United States and
 South Korea; the owner chose to add it with that condition written in its record."""
@@ -65,7 +65,7 @@ def _find_snapshot_dir(repository: str,
         return models_folder_service.find_snapshot_dir(repository=repository, file_patterns=file_patterns)
     except not_found_error as missing:
         raise PresenterNotMade(f"the weights of {repository} are not in the models folder: install them with "
-                               f"`mvs setup-model-server`") from missing
+                               f"`mvs-sp setup-model-server`") from missing
 
 
 def find_unavailable_reason() -> str | None:

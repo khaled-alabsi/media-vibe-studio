@@ -3,7 +3,7 @@ it in its credits): an English voice that runs on the processor, in one of its 2
 and that makes a new voice from a sentence describing it ("a calm older man, slow, warm").
 
 Its files, and the three helper models a described voice loads, are installed into the models folder by
-`mvs setup-model-server`, like the model server's other models; nothing is downloaded when a line is spoken or a voice
+`mvs-sp setup-model-server`, like the model server's other models; nothing is downloaded when a line is spoken or a voice
 is made.
 
 Host side: torch and velvet_tts are imported when the first line is spoken, so the program starts without them."""
@@ -67,7 +67,7 @@ def _find_file(file_name: str) -> str:
         return models_folder_service.find_file_path(repository=VELVETVOICE_MODEL.repository, file_name=file_name)
     except huggingface_hub.errors.LocalEntryNotFoundError as missing:
         raise VelvetUnavailable(f"VelvetVoice is not installed on this machine ({file_name} is missing): "
-                                f"`mvs setup-model-server` installs it") from missing
+                                f"`mvs-sp setup-model-server` installs it") from missing
 
 
 def _load_speaker():

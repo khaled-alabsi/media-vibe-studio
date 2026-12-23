@@ -1,4 +1,4 @@
-"""Speak an animation with Higgs TTS 3 in the Arabic reference voice, through the Higgs voice server (`mvs serve-higgs`,
+"""Speak an animation with Higgs TTS 3 in the Arabic reference voice, through the Higgs voice server (`mvs-sp serve-higgs`,
 port 8794): the server holds the model on an NVIDIA card, this module sends the line and brings the answer to the mono
 24 kHz the other voices speak at."""
 
@@ -40,7 +40,7 @@ def find_unavailable_reason() -> str | None:
     try:
         socket.create_connection(address=(address.hostname, address.port or 80), timeout=ANSWER_TIMEOUT_S).close()
     except OSError:                                           # nothing listens there, or the machine does not answer in time
-        return f"the Higgs voice server does not answer at {server_url}: start it with `python main.py serve-higgs` (port 8794)"
+        return f"the Higgs voice server does not answer at {server_url}: start it with `mvs-sp serve-higgs` (port 8794)"
 
     return None
 
@@ -60,7 +60,7 @@ def speak_higgs(text: str,
         samples, rate = soundfile.read(io.BytesIO(wav), dtype="float32")
     except (ModelEndpointError, soundfile.LibsndfileError) as failed:
         raise HiggsUnavailable(f"the Higgs voice server did not speak the line: {failed}; start it with "
-                               f"`python main.py serve-higgs` (port 8794)") from failed
+                               f"`mvs-sp serve-higgs` (port 8794)") from failed
     samples = nano_speech_service.bring_to_target_rate(samples=samples, sample_rate=int(rate))
     if speed != 1.0:
         samples = chatterbox_speech_service.apply_speech_speed(samples=samples, sample_rate=nano_speech_service.TARGET_RATE,

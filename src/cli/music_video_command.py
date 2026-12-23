@@ -163,7 +163,7 @@ def _run_mask(args: argparse.Namespace) -> int:
     # so a singer's mask is cut by BEN3 only
     if not image_cutout_service.is_server_named():
         args.logger.error("music-video mask: a singer's mask needs the background remover BEN3: name its model server in "
-                          "`providers.background_removal.url` (`mvs serve-models` serves it); silueta cuts dark clothes away")
+                          "`providers.background_removal.url` (`mvs-sp serve-models` serves it); silueta cuts dark clothes away")
 
         return 1
     if args.clip:

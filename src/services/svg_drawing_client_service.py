@@ -104,7 +104,7 @@ def build_drawing_data(template_data: dict,
         svg_text, reason = None, str(failed)
     if svg_text is None:
         report.add("DRAWING_NOT_MADE", f"the picture {template_data['src']} could not be redrawn: {reason}",
-                   fix="set `providers.svg_drawing.url` to a model server with unlimited-svg (`mvs serve-models` on a "
+                   fix="set `providers.svg_drawing.url` to a model server with unlimited-svg (`mvs-sp serve-models` on a "
                        "Mac), or show the picture with another tool")
         return None
     part_id_list = list_part_ids(svg_text=svg_text)

@@ -10,7 +10,7 @@ listed model that draws what the picture needs is asked (a picture with no serve
 names the setting).
 
 `synthesize_picture` and what it calls (the diffusers pipelines, mflux and Ideogram's package) are the host side: the
-code `mvs serve-models` answers `POST /v1/images/generations` with, on the machine that holds the models. Their packages
+code `mvs-sp serve-models` answers `POST /v1/images/generations` with, on the machine that holds the models. Their packages
 (torch, diffusers, huggingface_hub) are imported there, when the first picture comes, so the program starts without them.
 """
 
@@ -136,7 +136,7 @@ def _find_weights_dir(spec: ImageModelSpec) -> str:
 
 
 def list_installed_model_names() -> frozenset[str]:
-    """Give me the names of the allowed image models this machine holds on disk: what `mvs serve-models` lists at
+    """Give me the names of the allowed image models this machine holds on disk: what `mvs-sp serve-models` lists at
     `GET /models`."""
 
     return frozenset(spec.name for spec in MODEL_LIST if _is_model_installed(spec))
@@ -544,7 +544,7 @@ def _choose_server_model(endpoint: ModelEndpointSpec,
         listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
     except ModelEndpointError as failed:
         raise PictureNotMadeError(detail=f"the image server did not list its models: {failed}",
-                                  fix="start `mvs serve-models` on the host, or set `providers.image.url` to a server "
+                                  fix="start `mvs-sp serve-models` on the host, or set `providers.image.url` to a server "
                                       "that answers") from failed
     served_name_set = {item.get("id") for item in listed.get("data", []) if isinstance(item, dict)}
     for spec in MODEL_LIST:

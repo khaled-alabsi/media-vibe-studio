@@ -407,7 +407,7 @@ def _speak_nano(text: str,
                 language: str,
                 mood: str) -> tuple[np.ndarray, int]:
     # Nano copies the owner's voice from a clip and has no mood control: `mood` is taken only so every engine is called the
-    # same way; the line goes to the Nano voice server (`mvs serve-nano`), which holds the model
+    # same way; the line goes to the Nano voice server (`mvs-sp serve-nano`), which holds the model
     try:
         return nano_speech_service.speak_nano(text=text, voice=voice, speed=speed)
     except nano_speech_service.NanoUnavailable as unavailable:
@@ -420,7 +420,7 @@ def _speak_higgs(text: str,
                  language: str,
                  mood: str) -> tuple[np.ndarray, int]:
     # Higgs copies a reference recording's voice and has no mood control: `mood` is taken only so every engine is called the
-    # same way; the line goes to the Higgs voice server (`mvs serve-higgs`), which holds the model
+    # same way; the line goes to the Higgs voice server (`mvs-sp serve-higgs`), which holds the model
     try:
         return higgs_speech_service.speak_higgs(text=text, voice=voice, speed=speed)
     except higgs_speech_service.HiggsUnavailable as unavailable:
