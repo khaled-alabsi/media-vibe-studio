@@ -659,6 +659,8 @@ you found: the scene, the old words, what was wrong, the new words.
   Under it stand its facts, one per line, and each line ends with the full address of the page the fact stands on, from
   `https://` on. Never "same page", a site's name alone or a number: a reader who opens one section finds its sources
   there. What is only reported is said to be reported. Never an invented fact, quote, date or number about a real person.
+  In a line that names two people, write the name again in place of "he", "she", "his" or "her", since the later steps know
+  only your words. ❌ "He starred in a film written by Tom Hill from his own life." ✅ "... from Hill's own life."
 - Close each event's section with a line `**Media**` and under it every photo, film and sound that shows the event, each as a
   link to its file in `media/` (a photo as a picture, `![name](media/name.jpg)`), with one sentence on what it shows, a link to
   its description and the address it was found at. An item that is not free stands there as a link, marked so. When nothing
