@@ -771,6 +771,13 @@ function sayPlaceName(schema, field) {
   return title ? `${title}${found ? `, number ${Number(found[2]) + 1}` : ""}` : "";
 }
 
+// Give me what typing under a phone's picture changed, for the note and for Undo: a box that stands alone by its own title ("The person's words changed"),
+// a thing of a list by its name ("Words of Clay changed").
+export function sayTyped(schema, {field, textField}, thingName, isNumber) {
+  const {title} = field === textField && !ANIMATION_PATH.test(field) ? readFieldSchema(schema, field) : {};
+  return `${title || `${isNumber ? "Number" : "Words"} of ${thingName}`} changed`;
+}
+
 // Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links
 // grew by one, else "Moved Clay".
 export function sayDrop(schema, oldData, newData, path) {

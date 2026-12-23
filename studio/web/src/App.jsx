@@ -793,7 +793,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          }
          if (typedFieldRef.current !== fieldItem.textField) {
            typedFieldRef.current = fieldItem.textField;
-           markUndo(`${isNumberPicked ? "Number" : "Words"} of ${fieldName} changed`);
+           markUndo(fieldPicking.sayTyped(sceneEntry.dataSchema, fieldItem, fieldName, isNumberPicked));
          }
          const wordsLimit = wordsPath ? fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).maxLength : undefined;
          const written = isSetByWords ? fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, wordsPath, text.slice(0, wordsLimit))      // "4 pounds" on a duel's bar: kept whole

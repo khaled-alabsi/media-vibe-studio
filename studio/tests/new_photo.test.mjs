@@ -3,7 +3,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {addBeside, sayDrop} from "../web/src/field_pick.js";
+import {addBeside, sayDrop, sayTyped} from "../web/src/field_pick.js";
 import {buildListItem} from "../web/src/new_item.js";
 import {movePlacesToNewPhoto} from "../web/src/new_photo.js";
 import {buildSceneFromTemplate, changeSceneContent, sayLostActions} from "../web/src/project_model.js";
@@ -165,6 +165,13 @@ test("a photo pulled on the picture is named by its box, never by its file defec
   // Defect: the note after a pull said "Moved sample:example-photo.jpg". Fix: a picture is named by the title of its box.
   const {dataSchema, example} = readEntry("depth_photo");
   assert.equal(sayDrop(dataSchema, example.data, {...example.data, face: FACE}, "src"), "Moved the photo");
+});
+
+test("words typed under a phone's picture are named by their box, not by the old words defect", () => {
+  // Defect: the note read "Words of I never wanted to be famous. I wanted to be great. changed". Fix: a box that stands alone is named by its title.
+  const {dataSchema} = readEntry("transcript_quote");
+  assert.equal(sayTyped(dataSchema, {field: "words", textField: "words"}, "I never wanted to be famous.", false), "The person's words changed");
+  assert.equal(sayTyped(readEntry("face_tour").dataSchema, {field: "faces.0", textField: "faces.0.name"}, "Ada", false), "Words of Ada changed");
 });
 
 test("an item with a photo of its own loses the example's point when its photo changes, and the items beside it keep theirs", () => {
