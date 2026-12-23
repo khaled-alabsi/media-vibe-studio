@@ -106,7 +106,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .scene-card.selected { border-left-color: var(--mantine-primary-color-filled); background: var(--mvs-card-selected); }
 .scene-number { width: 1.25rem; flex: none; text-align: center; }
 .scene-thumb { flex: none; }
-.scene-thumb[data-thumb-shape=wide] { width: 80px; }
+.scene-thumb[data-thumb-shape=wide] { width: clamp(60px, 5.5vw, 80px); }     /* on a small laptop the title beside it keeps room for a whole word */
 .scene-thumb[data-thumb-shape=tall] { height: 64px; }
 .scene-text { display: grid; min-width: 0; }
 /* a long scene name wraps onto more lines: cut to one line, its end was lost */
