@@ -46,9 +46,24 @@ export function isPlaceLeftWithOldPhoto(schema, before, after) {
     && oldList.some(({place}) => place !== undefined && countPlace(newList, place) < countPlace(oldList, place));
 }
 
+// Give me the content before the change with every list in the order the changed one has: an item stands where the changed list holds the item of its
+// name, or the one equal to it, so a thing that only moved is compared with itself. A new item has nothing to be compared with.
+function orderAs(before, after) {
+  if (Array.isArray(before) && Array.isArray(after)) {
+    const textList = before.map((item) => JSON.stringify(item));
+    const isNamed = [...before, ...after].every((item) => isRecord(item) && item.id !== undefined);
+    return after.map((item, index) => {
+      const same = isNamed ? before.findIndex((old) => old.id === item.id) : textList.indexOf(JSON.stringify(item));
+      return orderAs((same >= 0 ? before[same] : isNamed ? undefined : before[index]) ?? (isRecord(item) ? {} : undefined), item);
+    });
+  }
+  return isRecord(before) && isRecord(after) ? Object.fromEntries(Object.entries(before).map(([key, value]) => [key, orderAs(value, after[key])])) : before;
+}
+
 // Give me the content with the example's places moved to the new photo. `before` and `after` are the content before and after the change, `animationList`
 // the scene's animations (they say which photo a spot stands on), and `findFaces(photo)` gives the faces known of a photo, the largest first.
-export function movePlacesToNewPhoto({schema, exampleData, before, after, animationList = [], findFaces = () => []}) {
+export function movePlacesToNewPhoto({schema, exampleData, before: contentBefore, after, animationList = [], findFaces = () => []}) {
+  const before = orderAs(contentBefore, after);
   // 1. Is this place still the example's, on a photo that was changed? Where the face stands belongs to its photo, whoever set it.
   const isFacePlace = (path) => path.split(".").at(-1) === "face";
   const isLeftBehind = (placeSchema, record, path) => {

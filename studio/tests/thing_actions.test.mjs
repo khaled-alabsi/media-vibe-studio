@@ -6,9 +6,10 @@ import {readFileSync, readdirSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {placeBar} from "../web/src/bar_place.js";
-import {findListLimits} from "../web/src/field_pick.js";
+import {addBeside, findListLimits} from "../web/src/field_pick.js";
 import {isOnlyActionTaken} from "../web/src/project_model.js";
-import {findExchangedName, listThingActions, sayToggled, toggleThingAction} from "../web/src/thing_actions.js";
+import {findExchangedName, isThereFromStart, listThingActions, sayMoment, sayToggled, toggleThingAction} from "../web/src/thing_actions.js";
+import {followRules} from "../web/src/tool_rules.js";
 import {findMissingTargets} from "../web/src/target_check.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
@@ -97,6 +98,50 @@ test("a thing no action names has no choice, and neither has an action of typed 
   assert.deepEqual(wordsOf(stack, makeScene(stack, [[]]), 0, "parts.0"), ["Fill with a part"], "only a block is shown, ringed or given a note");
   assert.deepEqual(listThingActions(board, makeScene(board, [[]]), 0, "title"), []);
   assert.deepEqual(listThingActions(board, makeScene(board, [[]]), 0, "animations.0.events.0"), []);
+});
+
+test("a thing that stands on its shelf from the start has its turn in an animation, or none yet defect", () => {
+  // Defect: a box no animation tips out read "In animation 1", and a can seen from the start "Here since animation 2".
+  // Fix: the button says in which animation the thing has its turn, and that it has none.
+  const shelf = readEntry("video_shelf");
+  assert.equal(isThereFromStart(shelf, "boxes.1"), true);
+  assert.equal(isThereFromStart(readEntry("flowchart"), "nodes.1"), false);
+  const say = (here) => sayMoment({number: 2, comesIn: null, doesSomething: false, isThereFromStart: true, ...here});
+  assert.equal(say({}), "No turn yet");
+  assert.equal(say({comesIn: 1}), "Its turn: animation 1");
+  assert.equal(say({comesIn: 2, doesSomething: true}), "In animation 2");
+  const sayOther = (here) => say({isThereFromStart: false, ...here});
+  assert.deepEqual([sayOther({}), sayOther({comesIn: 1}), sayOther({comesIn: 3})], ["In animation 2", "Here since animation 1", "Comes in animation 3"]);
+});
+
+test("a thing added beside one with a photo has a name of its own and no photo or year of its neighbour defect", () => {
+  // Defect: Add beside a film can copied its photo and its year, and Add after the year was typed copied the name too.
+  // Fix: the new thing is "New", its photo and its year are chosen next.
+  for (const [tool, listKey, nameKey, photoKey] of [["film_cans", "cans", "role", "src"], ["video_shelf", "boxes", "title", "src"], ["lobby_wall", "frames", "role", "src"],
+                                                    ["film_archive", "cans", "name", "photo"], ["record_crate", "records", "title", ""], ["gold_disc_wall", "records", "title", ""]]) {
+    const {dataSchema, example} = readEntry(tool);
+    for (const textKey of [nameKey, "year"]) {
+      const made = addBeside(example.data, `${listKey}.0`, textKey, dataSchema);
+      const item = made.data[listKey][1];
+      assert.deepEqual([item[nameKey], item.year, made.textKey], ["New", undefined, nameKey], `${tool} after ${textKey}`);
+      assert.ok(!item[photoKey], tool);
+    }
+  }
+});
+
+test("the numbers of a lobby wall follow the frames' places until a person types one defect", () => {
+  // Defect: after a move the frames read 2, 3, 1, 4, and an added one had no number. Fix: frames numbered in order stay numbered in order.
+  const wall = readEntry("lobby_wall");
+  const scene = {template: "lobby_wall", data: wall.example.data, animations: [{events: []}]};
+  const numbersAfter = (frames, before = scene) => followRules(wall, before, {...before, data: {...before.data, frames}}).data.frames.map((frame) => frame.number);
+  const [first, second, third, fourth] = scene.data.frames;
+  assert.deepEqual(numbersAfter([second, third, first, fourth]), [1, 2, 3, 4]);
+  assert.deepEqual(numbersAfter([first, third, fourth]), [1, 2, 3]);
+  const three = {...scene, data: {frames: [first, second, third]}};
+  assert.deepEqual(numbersAfter([first, second, third, {id: "new", role: "New", src: ""}], three), [1, 2, 3, 4]);
+  assert.deepEqual(numbersAfter([{...first, number: 7}, second, third, fourth]), [7, 2, 3, 4], "a typed number stays");
+  const own = {...scene, data: {frames: [{...first, number: 7}, second, third]}};
+  assert.deepEqual(numbersAfter([second, {...first, number: 7}, third], own), [2, 7, 3], "and moves with its frame");
 });
 
 test("a tool whose only action names nothing offers no second one defect", () => {

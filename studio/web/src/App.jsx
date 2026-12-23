@@ -48,7 +48,7 @@ import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
 import {findSpeakerOfThing, listThingSteps, writeThingStep} from "./thing_steps.js";
-import {findComingIn, findExchangedName, listOtherAnimations, listThingActions, moveThingAction, sayToggled, toggleThingAction} from "./thing_actions.js";
+import {findComingIn, findExchangedName, isThereFromStart, listOtherAnimations, listThingActions, moveThingAction, sayToggled, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -830,7 +830,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        ...listLimits,
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
-         number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, movedFrom: otherAnimations && otherAnimations.from + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
+         number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, isThereFromStart: isThereFromStart(sceneEntry, fieldItem.field), movedFrom: otherAnimations && otherAnimations.from + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
          onToggle: (action) => {
            markUndo(sayToggled(sceneEntry, scene, shownPlace, fieldItem.field, action, fieldName));
            changeScene(toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action));

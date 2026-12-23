@@ -33,18 +33,24 @@
 <script src="../kit/record_photo_kit.js"></script>
 <script src="../kit/music_look_kit.js"></script>
 <script>
-  // data: {genre, records: [{id, title, year}]}, the records in the order they stand in the crate, the first at the front. `genre` is
+  // data: {genre, records: [{id, title, year?, colour?}]}, the records in the order they stand in the crate, the first at the front. `genre` is
   // the singer's kind of music (music_look_kit.js): the sleeves' words are set in its font.
   // events: pull (one record: its sleeve is pulled up out of the crate, and the one pulled before sinks back).
-  const COLOUR_LIST = ["#d6252f", "#1f4fd8", "#0f8a5f", "#f26a1b", "#7a3fd1", "#14808f"];   // the sleeves' colours in turn; none of them gold (design-brief.md)
-  const SLEEVE_PX = 760;                   // a sleeve's side: inside a Short's safe frame from left to right (120 px each side would allow 840)
-  const PULLED_TOP_PX = 250;               // a pulled sleeve's top row: just inside the safe frame's top (240)
-  const CRATE = {left: 90, top: 1190, right: 990, bottom: 1940};   // the crate's front, down past the frame's lower edge: a shorter front let the sleeves show under it
+  const COLOUR_DICT = {red: "#d6252f", blue: "#1f4fd8", green: "#0f8a5f", orange: "#f26a1b", violet: "#7a3fd1", teal: "#14808f"};   // the sleeves' colours, taken in turn; none of them gold (design-brief.md)
+  const COLOUR_LIST = Object.values(COLOUR_DICT);
+  // the crate's front goes down past the frame's lower edge: a shorter front let the sleeves show under it
+  const TALL = {
+    sleeve: 760,                           // a sleeve's side: inside a Short's safe frame from left to right (120 px each side would allow 840)
+    pulledTop: 250,                        // a pulled sleeve's top row: just inside the safe frame's top (240)
+    crate: {left: 90, top: 1190, right: 990, bottom: 1940}};
+  const WIDE = {sleeve: 640, pulledTop: 48, crate: {left: 560, top: 850, right: 1360, bottom: 1400}};
+  const DRAWN_SLEEVE_PX = 760;             // the side the words and the ring of a sleeve are measured for
   const EDGE_STEP_PX = 26;                 // each sleeve further back shows this much of its top edge over the one before it
   const BACK_SHRINK = 0.022;               // and is this much narrower, as things further away are
   const PULL_SECONDS = 0.55;               // a sleeve comes up in this long
   const SINK_SECONDS = 0.4;                // and sinks back in this long
-  const TITLE_PX = 88;                     // a sleeve's title in the rock look's measure; a look scales it to how large its font reads
+  const TITLE_MIN_PX = 40;                 // a word too long for its sleeve gets smaller type, never under this
+  const TITLE_PX = 88;                    // a sleeve's title in the rock look's measure; a look scales it to how large its font reads
   const YEAR_PX = 116;                     // and its year
   const SLIDE_PX = 180;                  // how far the record slides out of a pulled sleeve: its rim stays inside the frame's right edge
   const HOLD_GROW = 0.07;                  // while a pulled sleeve stands, it comes this much closer, slowly, so a long line never sits over a still picture
@@ -76,6 +82,8 @@
                        textTransform: look.capitals ? "uppercase" : "none"};
 
     // 1. The crate and the sleeves standing in it: the first record at the front, each one behind it a step higher and a little narrower.
+    const {sleeve: SLEEVE_PX, pulledTop: PULLED_TOP_PX, crate: CRATE} = kit.contentArea().isTall ? TALL : WIDE;
+    const drawnShare = SLEEVE_PX / DRAWN_SLEEVE_PX;
     const crate = document.getElementById("crate");
     Object.assign(crate.style, {left: `${CRATE.left}px`, top: `${CRATE.top}px`, width: `${CRATE.right - CRATE.left}px`, height: `${CRATE.bottom - CRATE.top}px`});
     const shadow = document.getElementById("shadow");
@@ -90,12 +98,12 @@
       Object.assign(disc.style, {left: "20px", top: "20px", width: `${SLEEVE_PX - 40}px`, height: `${SLEEVE_PX - 40}px`});
       RecordPhotoKit.showRecord(disc, SLEEVE_PX - 40);
       const sleeve = Object.assign(document.createElement("div"), {className: "sleeve"});
-      sleeve.style.background = COLOUR_LIST[number % COLOUR_LIST.length];
+      sleeve.style.background = COLOUR_DICT[record.colour] ?? COLOUR_LIST[number % COLOUR_LIST.length];
       // each sleeve's one drawn shape: a ring, its size and corner changing from sleeve to sleeve
       const ring = Object.assign(document.createElement("div"), {className: "ring"});
-      const ringSize = [620, 460, 540][number % 3];
-      Object.assign(ring.style, {width: `${ringSize}px`, height: `${ringSize}px`, borderWidth: `${[54, 90, 36][number % 3]}px`,
-                                 right: `${[-150, -90, -200][number % 3]}px`, bottom: `${[-170, 120, -60][number % 3]}px`});
+      const ringPx = (valueList) => `${Math.round(valueList[number % valueList.length] * drawnShare)}px`;
+      Object.assign(ring.style, {width: ringPx([620, 460, 540]), height: ringPx([620, 460, 540]), borderWidth: ringPx([54, 90, 36]),
+                                 right: ringPx([-150, -90, -200]), bottom: ringPx([-170, 120, -60])});
       // a record the words never name stands in the crate with a bare sleeve, so the crate is full
       const title = Object.assign(document.createElement("div"), {className: "title", textContent: record.title || ""});
       Object.assign(title.style, {left: "56px", top: "60px", width: `${SLEEVE_PX - 140}px`, ...wordStyle, fontSize: `${Math.round(TITLE_PX * look.sizeShare)}px`});
@@ -107,6 +115,9 @@
       sleeve.append(ring, words);
       box.append(disc, sleeve);
       holder.append(box);
+      for (let size = parseFloat(title.style.fontSize); size > TITLE_MIN_PX && (title.scrollWidth > title.clientWidth || title.offsetHeight > SLEEVE_PX * 0.62); size -= 2) {
+        title.style.fontSize = `${size - 2}px`;
+      }
       kit.registerText(`sleeve:${record.id}`, words);
       const at = `records.${number}`;
       [[box, "title"], [title, "title"], [year, "year"]].forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));

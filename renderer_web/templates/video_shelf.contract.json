@@ -11,7 +11,7 @@
     "properties": {
       "boxes": {
         "title": "The boxes on the shelf, in the order they stand",
-        "comes_with": "tip", "adds_line": {"words": "Add a year", "box": "year"},
+        "there_from_start": true, "comes_with": "tip", "adds_line": {"words": "Add a year", "box": "year"},
         "type": "array",
         "minItems": 2,
         "maxItems": 12,

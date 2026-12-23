@@ -8,6 +8,7 @@ import {ActionIcon, Button, Menu, NativeSelect} from "@mantine/core";
 import {placeBar} from "./bar_place.js";
 import {Icon} from "./icons.jsx";
 import {MOTION_MS} from "./theme.js";
+import {sayMoment} from "./thing_actions.js";
 
 // An item of a list ("slices.2") has its list ("slices") and its place in it.
 function findPlace(field) {
@@ -31,8 +32,7 @@ function findAddButton(list) {
 // `level`: how little room the bar has (see MOST_TIGHT); its label always says the whole sentence.
 function HereMenu({name, here, level}) {
   const doesSomething = here.actionList.some((each) => each.isOn) || here.speaker?.isOn || here.stepList.some((each) => each.value !== "");
-  const isElsewhere = !doesSomething && here.comesIn && here.comesIn !== here.number;
-  const words = !isElsewhere ? `In animation ${here.number}` : here.comesIn < here.number ? `Here since animation ${here.comesIn}` : `Comes in animation ${here.comesIn}`;
+  const words = sayMoment({...here, doesSomething});
   const shortWords = level < 2 ? words : words.replace("Here since", "Since").replace(" animation", level < MOST_TIGHT ? " animation" : "");
   return (
     <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>

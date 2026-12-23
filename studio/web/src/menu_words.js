@@ -40,7 +40,7 @@ const TOOL_ACTION_WORDS = {
   gauge: {show: "Show it empty", set: "Move to a value"},
   git_history: {show: "Show commits", head: "Move HEAD", branch: "Start a branch", fast_forward: "Fast-forward a branch", conflict: "Show a conflict"},
   globe: {turn: "Turn to a place", mark: "Set pins", arc: "Fly from place to place"},
-  gold_disc_wall: {award: "Light a gold record"},
+  gold_disc_wall: {award: "Light a record"},
   graph_walk: {show: "Draw the graph", visit: "Visit a node", explore: "Follow a line", frontier: "Change the waiting list"},
   hardware_stack: {fill: "Fill with a part", highlight: "Put a ring round", callout: "Write a note with a line"},
   heat_map: {show: "Colour in row by row", sweep: "Colour in column by column", highlight: "Put a frame round"},

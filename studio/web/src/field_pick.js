@@ -161,6 +161,9 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     if (made[key] === undefined && picked && isRecord(picked[key])) {      // a part with parts of its own (a request's method and path): a copy the person changes
       made[key] = structuredClone(picked[key]);
     }
+    if (made[key] === undefined && picked && schema && isPictureField(schema, `${path}.${key}`)) {      // its own photo is chosen next: never a second copy of its neighbour's
+      made[key] = "";
+    }
     if (made[key] === undefined && picked && ["string", "boolean"].includes(typeof picked[key])) {      // a kind, a file, a side the tool needs: the picked one's, which the person changes
       made[key] = picked[key];
     }
@@ -277,7 +280,9 @@ export function addBeside(data, path, textKey, schema) {
   const shownKey = schema ? readFieldSchema(schema, listPartList.join(".")).shown_text : undefined;
   const ownKey = String(textKey).split(".")[0];
   const itemProps = schema ? readFieldSchema(schema, path).properties : undefined;
-  let key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && !(ownKey in list[place]) && shownKey in list[place]
+  // or when the words picked last were another line of it (a record's year): the new thing gets a name first, as the picked one has
+  const isOtherLine = isRecord(list[place]) && ["string", "number"].includes(typeof list[place][ownKey]) && ownKey === textKey;
+  let key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && (!(ownKey in list[place]) || isOtherLine) && shownKey in list[place]
     ? shownKey : textKey;
   const wordField = isRecord(itemProps) ? itemProps[String(key).split(".")[0]] : undefined;
   if (isRecord(itemProps) && isRecord(list[place]) && (wordField === undefined || !isShownForRecord(wordField, {properties: itemProps}, list[place]))) {      // the item has no box for words (a map's route), or its kind shows none (a glitch wipe): the new one takes none

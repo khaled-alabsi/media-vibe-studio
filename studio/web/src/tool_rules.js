@@ -280,10 +280,22 @@ function followNumberScreen(before, scene) {
           ...(Array.isArray(dials) ? {dials: dials.map((dial) => ({...dial, positions: dropSpeed(dial.positions || [])}))} : {})}};
 }
 
-export const PLACE_TOOLS =["globe", "map", "place_dive"];      // the tools whose names find a place on earth
+// ---- the lobby wall: the viewer answers with a frame's number ----
+
+// Give me the scene whose frames, numbered 1, 2, 3 in their order before the change, are so after a frame was moved, added or taken out. A wall
+// with a number a person typed, or with none, keeps what it has.
+function numberFrames(before, scene) {
+  const [oldList, newList] = [before.data?.frames, scene.data.frames];
+  if (!Array.isArray(oldList) || !Array.isArray(newList) || isSame(oldList.map(({id}) => id), newList.map(({id}) => id)) || oldList.some(({number}, at) => number !== at + 1)) {
+    return scene;
+  }
+  return {...scene, data: {...scene.data, frames: newList.map((frame, at) => ({...frame, number: at + 1}))}};
+}
+
+export const PLACE_TOOLS = ["globe", "map", "place_dive"];      // the tools whose names find a place on earth
 
 const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive,
-               laptop_xray: followNumberScreen};
+               laptop_xray: followNumberScreen, lobby_wall: numberFrames};
 
 const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange};
 

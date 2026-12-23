@@ -10,7 +10,7 @@
     ],
     "properties": {
       "cans": {
-        "title": "The film cans on the shelf",
+        "title": "The film cans on the shelf", "there_from_start": true,
         "type": "array",
         "minItems": 1,
         "maxItems": 9,
@@ -21,8 +21,7 @@
           "additionalProperties": false,
           "required": [
             "id",
-            "name",
-            "year"
+            "name"
           ],
           "properties": {
             "id": {
@@ -41,14 +40,15 @@
             },
             "year": {
               "title": "Year on the label",
+              "stands_open": true,
               "type": "string",
-              "minLength": 1,
               "maxLength": 12,
               "hint": "For example 1987",
               "description": "the year of the work, written in red under its name"
             },
             "photo": {
               "title": "Photo the can opens to show",
+              "stands_open": true,
               "type": "string",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "hint": "Without a photo the can stays shut",

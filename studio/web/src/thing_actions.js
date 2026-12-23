@@ -139,6 +139,28 @@ export function findComingIn(entry, scene, field) {
   return null;
 }
 
+// Give me the words of the bar's button for what a thing does: in the animation on the screen (`number`), or that it is there since an earlier one or
+// comes in with a later one (`comesIn`, null when no action names it). A thing that stands on the picture from the start (`isThereFromStart`: a box on a
+// shelf) comes in with no animation: it has its turn in one, or none yet.
+export function sayMoment({number, comesIn, doesSomething, isThereFromStart}) {
+  if (doesSomething) {
+    return `In animation ${number}`;
+  }
+  if (isThereFromStart) {
+    return comesIn ? `Its turn: animation ${comesIn}` : "No turn yet";
+  }
+  if (!comesIn || comesIn === number) {
+    return `In animation ${number}`;
+  }
+  return comesIn < number ? `Here since animation ${comesIn}` : `Comes in animation ${comesIn}`;
+}
+
+// Do the things of the list the path belongs to stand on the picture from the start (`there_from_start` on the list)?
+export function isThereFromStart(entry, field) {
+  const listKey = LIST_ITEM_PATH.exec(field)?.[1];
+  return entry.dataSchema?.properties?.[listKey]?.there_from_start === true;
+}
+
 // Give me the event of the animation at `to` whose one thing is given back in exchange when another is moved there; undefined when nothing is.
 function findExchangedEvent(entry, scene, action, to) {
   const goal = (scene.animations[to].events || []).findLast((event) => event.action === action);
@@ -151,7 +173,8 @@ export function findExchangedName(entry, scene, action, to) {
   const rule = findTargetNumberRule(entry, action, scene.data);
   const counted = id !== undefined && rule?.list ? scene.data[rule.list]?.[id - (rule.from ?? 0)] : undefined;      // a stop named by its number
   const countedName = typeof counted === "object" ? counted?.[entry.dataSchema.properties[rule.list].shown_text] : counted;
-  return id === undefined ? "" : countedName !== undefined ? dropStars(String(countedName)) : dropStars(collectTargetChoices(entry, scene.data).find((choice) => String(choice.id) === String(id))?.label ?? id);
+  const partTitle = entry.dataSchema?.properties?.[id]?.title;      // a part of the content named by its key ("photo") is said by its box
+  return id === undefined ? "" : partTitle ? partTitle : countedName !== undefined ? dropStars(String(countedName)) : dropStars(collectTargetChoices(entry, scene.data).find((choice) => String(choice.id) === String(id))?.label ?? id);
 }
 
 // Give me the scene with the thing at `field` named by the action in the animation at `to` and no longer in the one at `from`. An action that holds

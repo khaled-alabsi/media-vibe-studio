@@ -51,6 +51,15 @@ test("a place the person moved stays, and nothing goes when the photo stays", ()
   assert.deepEqual(same.moved, same.after);
 });
 
+test("a frame that changes its place in the list keeps the place on its photo defect", () => {
+  // Defect: a frame of the lobby wall moved to another place lost its crop, since another photo now stood at its number in the list.
+  // Fix: a thing is known by its name, or by all it holds, before it is known by its number.
+  const wall = move("lobby_wall", (data) => { data.frames.push(data.frames.shift()); });
+  assert.deepEqual(wall.moved, wall.after);
+  const swapped = move("lobby_wall", (data) => { data.frames[0].src = "resource:own.jpg"; data.frames.reverse(); }).moved.frames;
+  assert.deepEqual(swapped.map((frame) => frame.focus_x), [45, 45, 45, undefined], "only the frame with the new photo starts whole");
+});
+
 test("a face the tool needs moves to the largest face found on the new photo, else to the middle of the photo", () => {
   const found = move("set_take", (data) => { data.src = "resource:own.jpg"; }, {findFaces: () => [FACE, OTHER_FACE]}).moved;
   assert.deepEqual(found.face, FACE);

@@ -29,7 +29,8 @@ export function findPlaceKeys(schema) {
   if (isPercent(fields.focus_x) && isPercent(fields.focus_y)) {
     return {x: "focus_x", y: "focus_y", scale: PERCENT};
   }
-  return isPercent(fields.focus) ? {y: "focus", scale: PERCENT} : null;
+  const heightKey = ["focus", "photo_focus"].find((key) => isPercent(fields[key]));      // a can's photo, the portrait over the shelf
+  return heightKey ? {y: heightKey, scale: PERCENT} : null;
 }
 
 // Give me the content's records on the way down to `path` ("marks.0"), the place's own record last.

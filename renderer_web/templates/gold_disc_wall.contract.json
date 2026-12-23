@@ -8,7 +8,7 @@
     "required": ["genre", "artist", "records"],
     "properties": {
       "genre": {
-        "title": "Kind of music",
+        "title": "Lettering on the plates",
         "type": "string",
         "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
         "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
@@ -23,20 +23,21 @@
       },
       "records": {
         "title": "The works",
-        "comes_with": "award",
+        "there_from_start": true, "comes_with": "award",
         "type": "array",
         "minItems": 2,
         "maxItems": 12,
         "shown_text": "title",
-        "description": "the works in the order the voice names them; three hang on each part of the wall, from the top down",
+        "picked_choice": "certified",
+        "description": "the works in the order the voice names them; three hang on each part of the wall, from the top down, and more than six in two parts",
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "title", "year"],
+          "required": ["id", "title"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "For example Summer Rain", "description": "the song's or the album's name, as the voice says it"},
-            "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"},
+            "year": {"title": "Its year", "stands_open": true, "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"},
             "certified": {"title": "Its record award", "type": "string", "enum": ["none", "gold", "platinum"], "default": "none",
                           "enum_titles": {"none": "No record award", "gold": "A gold record", "platinum": "A platinum record"},
                           "description": "the record award the work really earned, from the research note: a gold or platinum record hangs as that award; a work with none, or none the note holds, hangs as a plain black record"}
@@ -48,7 +49,7 @@
   "ids": {"record": "records[].id"},
   "actions": {
     "award": {
-      "hint": "A work's gold record is lit",
+      "hint": "A work's record is lit and named on its plate",
       "targets": "one record id",
       "target_ids": "record",
       "silent_seconds": {"rest": 5},

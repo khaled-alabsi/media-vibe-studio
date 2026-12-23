@@ -8,7 +8,7 @@
     "required": ["genre", "records"],
     "properties": {
       "genre": {
-        "title": "Kind of music",
+        "title": "Lettering on the sleeves",
         "type": "string",
         "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
         "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
@@ -16,7 +16,8 @@
       },
       "records": {
         "title": "The works",
-        "comes_with": "pull",
+        "there_from_start": true, "comes_with": "pull",
+        "picked_choice": "colour", "look_of_place": {"colour": ["red", "blue", "green", "orange", "violet", "teal"]},
         "type": "array",
         "minItems": 2,
         "maxItems": 6,
@@ -25,11 +26,14 @@
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "title", "year"],
+          "required": ["id", "title"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "title": {"title": "The work's name", "type": "string", "maxLength": 32, "hint": "For example Summer Rain", "description": "the song's or the album's name, as the voice says it"},
-            "year": {"title": "Its year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"}
+            "year": {"title": "Its year", "stands_open": true, "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the work came out, from the research note"},
+            "colour": {"title": "Colour of the sleeve", "type": "string", "enum": ["red", "blue", "green", "orange", "violet", "teal"],
+                       "enum_titles": {"red": "Red", "blue": "Blue", "green": "Green", "orange": "Orange", "violet": "Violet", "teal": "Teal"},
+                       "hint": "Left empty, each sleeve gets its own", "description": "the sleeve's one colour; left out, the sleeves take the colours in turn"}
           }
         }
       }
