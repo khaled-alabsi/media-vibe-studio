@@ -7,6 +7,7 @@ import {useMediaQuery} from "@mantine/hooks";
 import * as api from "./api_client.js";
 import * as model from "./project_model.js";
 import * as pictureTools from "./picture_tools.js";
+import {offerDrawnNames} from "./drawn_names.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
 import {ComponentBar} from "./ComponentBar.jsx";
 import {PickSheet, PickedItemContext} from "./ChalkboardForm.jsx";
@@ -54,7 +55,7 @@ import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
 import {findSpeakerOfThing, listThingSteps, writeThingStep} from "./thing_steps.js";
-import {findComingIn, findExchangedName, findMovedTurn, isThereFromStart, listOtherAnimations, listThingActions, moveThingAction, sayToggled, toggleThingAction} from "./thing_actions.js";
+import {findComingIn, findExchangedName, findMovedTurn, isThereFromStart, listActionChoices, listOtherAnimations, listThingActions, moveThingAction, sayToggled, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -105,6 +106,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [showRequest, setShowRequest] = useState(null);            // the thing the picture is asked to show: {field, isAdded, count}
   const [movedThing, setMovedThing] = useState(null);              // a thing just moved in its list, for the picture to follow it: {before (the scene), field, newField}
   const showCountRef = useRef(0);
+  const drawnDataRef = useRef({});                                  // the data of the last drawn picture, by its scene, tool and source
   const [typedNumber, setTypedNumber] = useState(null);            // what is typed under the picture into a picked number: {field, text}
   const typedFieldRef = useRef("");                                 // the picked item whose words are being typed under the drawing: one Undo step
   const [placingKey, setPlacingKey] = useState("");                 // the thing just added, which a tap on an empty spot of the board puts there
@@ -446,8 +448,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     chooseComponent("tool");
     requestFocus(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`});   // the title is the scene's own Title box
   };
-  const editStageText = (textList, pick, isPiecePage, fieldPick = null) => {
+  const editStageText = (textList, pick, isPiecePage, landedPick = null, offer = null) => {
     setPlacingKey("");
+    const fieldPick = landedPick && offer ? {...landedPick, offer: {...offer, scene}} : landedPick;
     const item = pick && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pick.piece) : null;
     if (fieldPick && isPhoneLayout()) {     // on a phone the drawing stays in sight: the item's words, card and removal go under it
       setPickedField({...fieldPick, sceneId: scene.id});
@@ -647,7 +650,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   }
 
   const preview = previewDict[scene.id];
-  const sceneEntry = catalogue.templates.find((item) => item.name === scene.template);
+  const givenEntry = catalogue.templates.find((item) => item.name === scene.template);
+  // the names a drawing gives its own pieces are the choices of the box that names one; they stay known while a changed scene is not drawn
+  const drawnKey = `${scene.id} ${scene.template} ${scene.data?.src}`;
+  if (preview?.timeline?.data) {
+    drawnDataRef.current[drawnKey] = preview.timeline.data;
+  }
+  const sceneEntry = offerDrawnNames(givenEntry, scene.data, drawnDataRef.current[drawnKey]);
+  const sceneCatalogue = sceneEntry === givenEntry ? catalogue : {...catalogue, templates: catalogue.templates.map((item) => (item === givenEntry ? sceneEntry : item))};
   if (PLACE_TOOLS.includes(scene.template)) {
     loadPlaces();                    // asked for once: a name typed on the picture then finds its place, also before the form is opened
   }
@@ -772,6 +782,22 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const keepPulledPicked = (pick, field) => {
     pulledPickRef.current = {field: pick.field, textField: pick.textField || "", sceneId: scene.id};
     setPickedField({field, textField: fieldPicking.followTextField(pick.textField, pick.field, field), sceneId: scene.id});
+  };
+  // a thing of another tool dragged or clicked on its drawing: the page gave the new values, and what the pull made (`madeField`)
+  const writePulled = (pick, values, label = "", madeField = "") => {
+    const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
+    const {scene: changed, label: settledLabel} = settleSchedule(sceneEntry, scene, writePicked(written, madeField !== ""), pick.field);
+    if (JSON.stringify(changed) === JSON.stringify(scene)) {      // a task pulled before the one it waits for goes back
+      setNotice({label: settledLabel || label || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, true), isUndone: true});
+      return false;
+    }
+    markUndo(settledLabel || label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
+    if (madeField) {
+      setPickedField({field: madeField, textField: fieldPicking.findNamePath(sceneEntry.dataSchema, madeField), sceneId: scene.id});
+    } else {
+      keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
+    }
+    changeScene(changed);
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number" || fieldWords === null;
@@ -961,14 +987,19 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            setAnimationIndex(place);
          },
        },
-       choiceList: itemChoiceList.map((choice) => ({...choice, onChoose: (value, label) => {
+       choiceList: [...(hasThingActions ? listActionChoices(sceneEntry, scene, shownPlace, fieldItem.field) : []).map((choice) => ({...choice, onChoose: (value, label) => {
+         if (value !== choice.value) {      // how the thing does what it does in this animation (a part rocks, lifts, grows)
+           markUndo(`${choice.title}: ${label}`);
+           changeScene(writePicked({[choice.path]: value}));
+         }
+       }})), ...itemChoiceList.map((choice) => ({...choice, onChoose: (value, label) => {
          if (value !== choice.value) {
            const settled = settleSchedule(sceneEntry, scene, model.changeSceneContent(sceneEntry, scene, fieldPicking.writePickedChoice(scene.data, choice, value)), fieldItem.field);
            const isTakenOff = choice.isMany && choice.value.includes(value);
            markUndo([`${choice.title}: ${label}${isTakenOff ? " taken off" : ""}`, settled.label].filter(Boolean).join(". "));
            changeScene(settled.scene);
          }
-       }})),
+       }}))],
        // the corner of a picked picture pulled: `factor` times as large
        onResize: canResize(sceneEntry.dataSchema, scene.data, fieldItem.field) ? (factor) => {
          const resized = resizePicture(sceneEntry.dataSchema, scene.data, fieldItem.field, factor, project.resolution);
@@ -1001,7 +1032,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          setPickedField({field: drawn.field, textField: "", sceneId: scene.id});
          requestShow(drawn.field, true);
        }} : null,
-       under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
+       // what the page can make at the clicked spot (a piece of a drawing that has no name in the content yet), while the scene is the one it was offered for
+       under: fieldItem.offer?.scene === scene ? {words: fieldItem.offer.words, isFull: false, onAdd: () => writePulled(fieldItem, fieldItem.offer.values, fieldItem.offer.label, fieldItem.offer.picks)}
+         : underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
        onRemove: removedFieldData || sceneWithoutStep ? () => {
          markUndo(`Removed ${fieldName.replace(/^Arrow from /, "the arrow from ")}`);
@@ -1117,21 +1150,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
                       }
                     } : null}
-                    onFieldDragged={sceneEntry ? (pick, values, label = "", madeField = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values, and what the pull made
-                      const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
-                      const {scene: changed, label: settledLabel} = settleSchedule(sceneEntry, scene, writePicked(written, madeField !== ""), pick.field);
-                      if (JSON.stringify(changed) === JSON.stringify(scene)) {      // a task pulled before the one it waits for goes back
-                        setNotice({label: settledLabel || label || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, true), isUndone: true});
-                        return false;
-                      }
-                      markUndo(settledLabel || label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
-                      if (madeField) {
-                        setPickedField({field: madeField, textField: fieldPicking.findNamePath(sceneEntry.dataSchema, madeField), sceneId: scene.id});
-                      } else {
-                        keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
-                      }
-                      changeScene(changed);
-                    } : null}
+                    onFieldDragged={sceneEntry ? writePulled : null}
                     onRemedy={sceneEntry ? ({label, values}) => {      // the one press beside a red line: "Raise the highest value to 140"
                       markUndo(label);
                       changeScene(writePicked(values));
@@ -1194,7 +1213,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
              onBlurCapture={() => { typedBoxRef.current = null; }}>
           <PartBoundary name="The details" change={scene}>
           <PickedItemContext.Provider value={picked ? picked.key : ""}>
-          <SceneDetails key={scene.id} project={project} scene={scene} catalogue={catalogue}
+          <SceneDetails key={scene.id} project={project} scene={scene} catalogue={sceneCatalogue}
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}

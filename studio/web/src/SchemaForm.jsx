@@ -188,6 +188,7 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     return (
       <>
         <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={value ?? (hasStart ? schema.default : "")}
+                      error={schema.without_piece?.includes(value) ? "The drawing has no such piece. Choose one of its pieces." : undefined}
                       onChange={(event) => onChange(event.currentTarget.value)}
                       data={isRequired || hasStart ? optionList : [{value: "", label: NO_CHOICE_WORDS}, ...optionList]} />
         {hint}

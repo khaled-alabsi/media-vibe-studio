@@ -63,13 +63,29 @@ def read_object_names(object_dir_list: list[Path] = OBJECT_DIR_LIST) -> list[str
     return sorted(name_set)
 
 
+def read_drawing_names(object_dir_list: list[Path] = OBJECT_DIR_LIST) -> list[str]:
+    """Give me the name of every library picture that can become a drawing whose parts move here: all of them with a drawing server, else
+    those whose drawing is kept already."""
+
+    from services import model_endpoint_client, svg_drawing_client_service  # noqa: PLC0415  the program's source is on the path by the time this runs
+
+    if model_endpoint_client.find_endpoints(kind=svg_drawing_client_service.SVG_DRAWING_KIND):
+        return read_object_names(object_dir_list=object_dir_list)
+    picture_path_list = [picture for folder in object_dir_list if folder.is_dir() for picture in folder.glob("*.png")]
+    ready_list = svg_drawing_client_service.list_ready_pictures(picture_path_list=picture_path_list)
+
+    return sorted({picture.stem.replace("-", " ") for picture in ready_list})
+
+
 def load_known_names() -> dict:
     """Give me the lists the scene's boxes suggest or check against, each as {names, isCaseSensitive}: the map's countries (the page
-    matches them by case), its rivers (matched without case) and the things that travel a route. A list with no names is left out."""
+    matches them by case), its rivers (matched without case), the things that travel a route and the pictures that can become a drawing. A list
+    with no names is left out."""
 
     list_dict = {"countries": {"names": read_country_names(), "isCaseSensitive": True},
                  "rivers": {"names": read_river_names(), "isCaseSensitive": False},
                  "objects": {"names": read_object_names(), "isCaseSensitive": False},
+                 "drawings": {"names": read_drawing_names(), "isCaseSensitive": False},
                  "time_units": {"names": list(TIME_UNIT_NAMES), "isCaseSensitive": False}}
 
     return {name: known for name, known in list_dict.items() if known["names"]}

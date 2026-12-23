@@ -788,10 +788,10 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
   );
 }
 
-function PictureSettings({project, scene, hasDrawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
+function PictureSettings({project, scene, drawingTool, onChange, onProjectChange, onShowOnStage, onAddDrawing}) {
   return (
     <Section title="Make a picture">
-      <PictureMaker project={project} scene={scene} hasDrawingTool={hasDrawingTool} onChange={onChange} onProjectChange={onProjectChange}
+      <PictureMaker project={project} scene={scene} drawingTool={drawingTool} onChange={onChange} onProjectChange={onProjectChange}
                     onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />
     </Section>
   );
@@ -925,7 +925,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
                               exampleLook={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
-    picture: () => <PictureSettings project={project} scene={scene} hasDrawingTool={catalogue.templates.some((item) => item.name === "svg_drawing")}
+    picture: () => <PictureSettings project={project} scene={scene} drawingTool={catalogue.templates.find((item) => item.name === "svg_drawing")}
                                     onChange={onChange} onProjectChange={onProjectChange} onShowOnStage={onShowOnStage} onAddDrawing={onAddDrawing} />,
     avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}
                                   onProjectChange={onProjectChange} />,

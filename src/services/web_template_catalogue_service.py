@@ -160,6 +160,7 @@ def _is_word_of_the_studios_form(
                "on_line",                    # `on_line`: what the things of a list are on a line of numbers (a point, a jump, a span), so a new one finds a free place there
                "on_plane",                   # `on_plane`: "point" for a figure's points, so a new one has a letter and a free place of its own
                "on_plot",                    # `on_plot`: "curve" for a plot's curves, so a new one is moved off the one it is made like
+               "choices_drawn",             # `choices_drawn`: the key of the drawn scene's data that lists the names the box chooses from (a drawing's own pieces)
                "typed_beside"):             # `typed_beside`: the number of an item that a phone lets a person type beside its name
         return isinstance(child, str)
     if key == "adds_inside":                # the bar's button that puts a new thing inside the picked one: its words, the list it goes to and the box that names its owner

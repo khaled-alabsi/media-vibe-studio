@@ -5,7 +5,9 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {addBeside, listPickedChoices, readBoxSchema, sayItemName, sayPullHint} from "../web/src/field_pick.js";
+import {offerDrawnNames} from "../web/src/drawn_names.js";
 import {buildListItem} from "../web/src/new_item.js";
+import {listActionChoices} from "../web/src/thing_actions.js";
 import {applyMatchingRules, findSharedPlaces} from "../web/src/schema_rules.js";
 
 function readEntry(name) {
@@ -65,6 +67,60 @@ test("each kind of effect has its own words beside its boxes defect", () => {
   }
   assert.equal(readBoxSchema(effects.dataSchema, makeData({effect: "coin_collect"}), "effects.0.number").title, readBox("coin_collect", "number").title, "the box over the picture says the same");
   assert.equal(readBox("achievement", "text").maxLength, 12, "the box keeps its limits");
+});
+
+const drawing = readEntry("svg_drawing");
+const PIECES = {part_order: ["far-foreleg", "curled-tail", "near-foreleg", "eye"]};
+const offerPieces = (...nameList) => {
+  const data = {src: "object:t-rex", parts: nameList.map((name, place) => ({id: `p${place}`, name}))};
+  return {data, entry: offerDrawnNames(drawing, data, PIECES)};
+};
+const readNameBox = (entry) => entry.dataSchema.properties.parts.items.properties.name;
+
+test("the pieces of the drawing are the choices of a part's box defect", () => {
+  // Defect: the name of a part was typed without a word on what the drawing calls it, and one that matches nothing was taken.
+  const {entry} = offerPieces("tail");
+  assert.deepEqual(readNameBox(entry).enum, ["far foreleg", "tail", "near foreleg", "eye"], "a piece named by one of its words keeps that word");
+  assert.equal(readNameBox(entry).enum_titles.tail, "Curled tail");
+  assert.deepEqual(readNameBox(entry).without_piece, []);
+  const lost = readNameBox(offerPieces("zzz", "leg").entry);
+  assert.deepEqual(lost.without_piece, ["zzz", "leg"], "a word no piece holds, and one two pieces hold");
+  assert.match(lost.enum_titles.zzz, /no such piece/);
+  assert.equal(offerDrawnNames(drawing, {parts: []}, undefined), drawing, "not drawn yet");
+  assert.equal(offerDrawnNames(effects, {effects: []}, PIECES), effects, "a tool that draws no names");
+});
+
+test("a new part is a piece that is not in the list yet defect", () => {
+  // Defect: Add made a part called "New", which points at nothing.
+  const {data, entry} = offerPieces("far foreleg", "tail");
+  const listSchema = entry.dataSchema.properties.parts;
+  const made = buildListItem({listSchema, itemList: data.parts, exampleList: drawing.example.data.parts, idWord: "part", record: data, dataSchema: entry.dataSchema, data});
+  assert.equal(made.name, "near foreleg");
+  assert.match(made.id, /^[a-z0-9_-]+$/);
+  assert.equal(addBeside(data, "parts.1", "name", entry.dataSchema).data.parts[2].name, "near foreleg");
+});
+
+test("the bar changes how a part moves defect", () => {
+  // Defect: rocking, lifting, growing and opening were chosen in the form of the animation only.
+  const scene = {template: "svg_drawing", data: {src: "object:t-rex", parts: [{id: "tail", name: "tail"}, {id: "eye", name: "eye"}]},
+                 animations: [{events: [{action: "build"}]}, {events: [{action: "hide", targets: ["eye"]}, {action: "move", targets: ["tail"], motion: "bounce"}]}]};
+  const [choice, ...others] = listActionChoices(drawing, scene, 1, "parts.0");
+  assert.deepEqual(others, []);
+  assert.equal(choice.path, "animations.1.events.1.motion");
+  assert.equal(choice.value, "bounce");
+  assert.deepEqual(choice.optionList.map(({label}) => label), ["Rocks", "Lifts", "Grows", "Opens like a mouth"]);
+  assert.deepEqual(listActionChoices(drawing, scene, 1, "parts.1"), [], "a part that does not move there");
+  assert.deepEqual(listActionChoices(drawing, scene, 0, "parts.0"), []);
+});
+
+test("the picture to redraw is chosen as a picture, never typed as a code defect", () => {
+  // Defect: the box took plain words, which stopped the scene, and had no button to choose a picture.
+  const box = drawing.dataSchema.properties.src;
+  assert.deepEqual(box.prefix_choices.map(({value}) => value), ["object:", "make:", "resource:"]);
+  assert.equal(box.prefix_choices[0].names_from.list, "drawings");
+  assert.equal(sayItemName(drawing.dataSchema, {src: "object:t-rex"}, "src"), "t-rex", "the bar never shows the code of the picture");
+  assert.equal(sayItemName(drawing.dataSchema, {src: "resource:a-1.png"}, "src"), "");
+  assert.ok(drawing.dataSchema.properties.parts.order_unseen);
 });
 
 test("the line under the picture says that an effect is pulled", () => {

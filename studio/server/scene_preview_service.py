@@ -195,10 +195,12 @@ def compile_scene_timeline(scene: dict,
     timeline, report = timeline_compile_service.compile_timeline(spec=spec, scene=timing, resolution=resolution,
                                                                  fps=fps, plan=plan)
     finding_list = plain_findings.say_for_the_studio(report.as_dict()["findings"])
-    if timeline is None:
-        return None, finding_list
-    finding_list += [{"code": unchosen_picture_service.UNCHOSEN_CODE, "detail": unchosen.detail, "fix": unchosen.fix}
-                     for unchosen in unchosen_list]
+    unchosen_finding_list = [{"code": unchosen_picture_service.UNCHOSEN_CODE, "detail": unchosen.detail, "fix": unchosen.fix}
+                             for unchosen in unchosen_list]
+    if timeline is None:      # a grey place has no drawing: that the picture is still to be chosen says it all
+        other_list = [finding for finding in finding_list if not (unchosen_list and finding["code"] == "DRAWING_NOT_MADE")]
+        return None, unchosen_finding_list + other_list
+    finding_list += unchosen_finding_list
     finding_list += [{"code": unchosen_picture_service.UNKNOWN_CODE, "detail": unknown.detail, "fix": unknown.fix}
                      for unknown in unknown_list]
     placed_timeline = event_timing.place_event_starts(timeline=timeline)

@@ -501,10 +501,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     const isMarkedPage = !isPiecePage && pageDocument.querySelector("[data-field]") !== null;
     const textList = listTextsAt(pageDocument, point.left, point.top).filter((text) => !isMarkedPage || !isNumberText(text));
     const fieldPick = isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale);
-    onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage, fieldPick);
+    const emptyPlace = fieldPick && !fieldPick.isGround ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    // what the page makes there under words of its own ("Make the curled tail move") is a button of the bar, on a phone too
+    onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage, fieldPick, emptyPlace?.words ? emptyPlace : null);
     // a thing that changes by a click alone (a bit turns over) changes once no second click has made it a double-click, which types
-    const emptyPlace = (fieldPick && !fieldPick.isGround) || isPhone ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
-    if (emptyPlace) {
+    if (emptyPlace && !isPhone) {
       setTypeNote(emptyPlace.hint);
     }
     const tapped = fieldPick ? pageDocument.defaultView?.D2V?.readTap?.(fieldPick.field, {x: point.left, y: point.top}) : null;
@@ -539,13 +540,13 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       return;
     }
     const point = readFramePoint(event);
-    // a photo is changed by a double-click as words are; the words drawn over it are typed
-    if (fieldPick?.picture && (fieldPick.picture.path === fieldPick.textField || !findShownElementAt(pageDocument, point.left, point.top)?.textContent.trim())) {
+    const under = findFieldAt(pageDocument, point.left, point.top, scale);
+    const made = under && !under.isGround ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    // a photo is changed by a double-click as words are; the words drawn over it are typed, and a piece of a drawing starts to move
+    if (!made?.words && fieldPick?.picture && (fieldPick.picture.path === fieldPick.textField || !findShownElementAt(pageDocument, point.left, point.top)?.textContent.trim())) {
       fieldPick.picture.onChoose();
       return;
     }
-    const under = findFieldAt(pageDocument, point.left, point.top, scale);
-    const made = under && !under.isGround ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
     if (made && onFieldDragged) {      // an empty spot of a plot or of a corner: a new thing stands there
       setTypeNote("");
       onFieldDragged({field: made.picks, textField: ""}, made.values, made.label, made.picks);

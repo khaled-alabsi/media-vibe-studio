@@ -651,7 +651,7 @@ export function sayOrderUnseen(schema, path) {
 
 // Give me what a library picture shows, from the words that name it ("photo:barista" is "barista"), or "" for a file of the person's own.
 function sayPictureName(source) {
-  const found = /^(?:object|photo):(.+)$/.exec(String(source ?? ""));
+  const found = /^(?:object|photo|make):(.+)$/.exec(String(source ?? ""));
   return found ? found[1] : "";
 }
 
@@ -684,6 +684,9 @@ export function sayItemName(schema, data, path) {
   }
   if (listSchema.item_name && isRecord(item)) {
     return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()), readFieldValue(data, String(path).slice(0, String(path).lastIndexOf("."))));
+  }
+  if (typeof item === "string" && isPictureField(schema, path)) {      // a picture that is the thing itself: "t-rex", never its code
+    return sayPictureName(item);
   }
   if (isNumberPair(item)) {                          // a dot is known by where it stands
     return item.join(", ");

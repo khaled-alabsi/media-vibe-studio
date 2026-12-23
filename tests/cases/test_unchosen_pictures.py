@@ -34,7 +34,7 @@ def test_a_box_with_no_picture_is_named_by_its_title_and_its_place_in_the_list()
     harness.check("a scene whose pictures are all chosen names none", _list_details("role_run", role_data) == [])
     role_data["frames"][1]["src"] = ""
     harness.check("the second picture of the list is named", _list_details("role_run", role_data)
-                  == ["No picture is chosen yet in “The picture” of number 2 in “The pictures”."], str(_list_details("role_run", role_data)))
+                  == ["No picture is chosen yet in “The picture” of number 2 in “The pictures, in the order they pass”."], str(_list_details("role_run", role_data)))
     footage_data = _read_example("footage_mix")
     footage_data["footage"][0]["src"] = "resource:"
     footage_data["footage"][1]["src"] = ""
@@ -133,8 +133,9 @@ def test_a_scene_with_a_picture_not_chosen_yet_is_drawn_with_a_grey_place_defect
         name = f"{item['tool']} {resolution[0]} wide"
         preview = scene_preview_service.build_scene_preview(scene=scene, resolution=resolution, style_name="dark")
         code_list = [finding["code"] for finding in preview["findings"]]
+        is_undrawable = item["tool"] == "svg_drawing"      # a grey place has no pieces to draw: only the sentence is shown
         harness.check(f"{name}: the scene is made, and its problems name the boxes that wait",
-                      preview["timeline"] is not None and unchosen_picture_service.UNCHOSEN_CODE in code_list, str(preview["findings"])[:400])
+                      (preview["timeline"] is None) == is_undrawable and unchosen_picture_service.UNCHOSEN_CODE in code_list, str(preview["findings"])[:400])
         if preview["timeline"] is None:
             continue
         timeline, _ = scene_preview_service.compile_scene_timeline(scene=scene, timing=preview["timing"], resolution=resolution, style_name="dark", fps=15)

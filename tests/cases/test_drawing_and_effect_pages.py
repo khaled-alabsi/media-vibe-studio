@@ -94,3 +94,37 @@ def test_an_animation_rests_where_its_effect_is_fullest_defect():
     harness.check("confetti while the paper is in the air", 0.5 <= found[0] <= 1.1, str(found))
     harness.check("a countdown on its GO!", 2.2 <= found[1] <= 2.6, str(found))
     harness.check("coins while the counter is there", 0.7 <= found[2] <= 2.0, str(found))
+
+
+PIECE_SCRIPT = """
+  const readPlace = (name) => {      // a point the piece itself paints on top
+    const group = document.querySelector(`.sd-drawing > svg > g[id="${name}"]`);
+    const box = group.getBoundingClientRect();
+    for (let row = 1; row < 20; row += 1) {
+      for (let column = 1; column < 20; column += 1) {
+        const [x, y] = [box.left + (box.width * column) / 20, box.top + (box.height * row) / 20];
+        if (group.contains(document.elementFromPoint(x, y))) { return {x, y}; }
+      }
+    }
+    return null;
+  };
+  const read = (name) => { const place = readPlace(name); return place && window.D2V.readEmptyPlace(place); };
+  return {body: read("torso"), leg: read("near-foreleg"), tail: read("curled-tail"), corner: window.D2V.readEmptyPlace({x: 2, y: 2}),
+          isGround: document.querySelector('[data-field="src"]').dataset.fieldGround};
+"""
+
+
+def test_every_piece_of_a_drawing_takes_the_click_defect():
+    # Defect: a click on a piece that was not in the list picked the whole picture, and nothing said that the piece could move.
+    # Fix: the page names the piece under the pointer and gives what makes it move: its place in the list and a move in the animation shown.
+    data = {"src": "object:t-rex", "parts": [{"id": "tail", "name": "tail"}]}
+    for name, frame in FRAMES:
+        [found] = probe([make_case("svg_drawing", data, [(1, {"action": "build"}), (2, {"action": "move", "targets": ["tail"]})], PIECE_SCRIPT, time=5.5, resolution=frame)])
+        harness.check(f"a leg is named, {name}", found["leg"] is not None and found["leg"]["words"] == "Make the near foreleg move", str(found))
+        harness.check(f"it is written into the list with a move in the animation shown, {name}",
+                      found["leg"]["values"] == {"parts.1": {"id": "near-foreleg", "name": "near foreleg"},
+                                                 "animations.1.events.1": {"action": "move", "targets": ["near-foreleg"], "motion": "wiggle"}}
+                      and found["leg"]["picks"] == "parts.1", str(found))
+        harness.check(f"the body is another piece, {name}", found["body"] is not None and "torso" in found["body"]["words"], str(found))
+        harness.check(f"a piece in the list and the bare ground make nothing, {name}", found["tail"] is None and found["corner"] is None, str(found))
+        harness.check(f"the rest of the drawing is a ground, {name}", found["isGround"] == "yes", str(found))
