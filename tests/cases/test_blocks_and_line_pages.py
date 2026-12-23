@@ -63,6 +63,22 @@ NAMES_SCRIPT = """
 
 VALUES_SCRIPT = """return [...document.querySelectorAll(".sb-value")].map((one) => one.textContent);"""
 
+# laid out by offsets: the named block grows a little, the others do not
+TAG_SCRIPT = """
+  const block = document.querySelectorAll(".sb-block")[1];
+  const [tag, label] = [block.querySelector(".sb-star"), block.querySelector(".sb-label")].map((one) => {
+    const range = document.createRange();
+    range.selectNodeContents(one);
+    return one.className === "sb-star" ? one.getBoundingClientRect() : range.getBoundingClientRect();
+  });
+  const isInside = [...document.querySelectorAll(".sb-block")].every((one) => {
+    const row = one.querySelector(".sb-numbers");
+    return row.offsetTop + row.offsetHeight <= one.clientHeight && one.querySelector(".sb-label").offsetTop >= 0;
+  });
+  return {isCovered: tag.left < label.right && label.left < tag.right && tag.top < label.bottom && label.top < tag.bottom, isInside,
+          labelTops: [...document.querySelectorAll(".sb-label")].map((one) => one.offsetTop)};
+"""
+
 COLUMNS_SCRIPT = """
   return [...document.querySelectorAll(".sb-block")].map((block) => {
     const frame = block.getBoundingClientRect();
@@ -147,6 +163,20 @@ def test_a_number_with_its_sign_counts_up_defect():
     if middle:
         is_counting = middle[0].endswith("%") and 0 <= int(middle[0][:-1]) < 45 and middle[1].startswith("€") and middle[1].endswith("M") and middle[1] != "€1.5M"
         harness.check("on the way the sign stands and the number is smaller", is_counting and middle[2] == "5 h 35 min", str(middle))
+
+
+def test_the_best_tag_never_stands_on_a_label_defect():
+    # Defect: in a wide video with four blocks the "BEST" tag covered the end of its block's label ("37,000 tokens in the prompt").
+    # Fix: where the tag would stand on a label, the words of every block start under the tag's line and still end inside the block.
+    numbers = [{"value": 1286, "unit": "tokens a second reading"}, {"value": 17.7, "unit": "tokens a second writing"}]
+    case_list = []
+    for count in (2, 3, 4, 5):
+        data = {"blocks": [{"id": f"b{place}", "label": "37,000 tokens in the prompt", "numbers": numbers} for place in range(count)]}
+        case_list.append(make_case("stat_blocks", data, [SHOW, (2, {"action": "highlight", "targets": ["b1"]})], TAG_SCRIPT))
+    for count, found in zip((2, 3, 4, 5), probe(case_list)):
+        harness.check(f"{count} blocks: the tag is clear of the label", bool(found) and not found["isCovered"], str(found))
+        harness.check(f"{count} blocks: the words stay inside", bool(found) and found["isInside"], str(found))
+        harness.check(f"{count} blocks: the labels start on one line", bool(found) and len(set(found["labelTops"])) == 1, str(found))
 
 
 def test_the_numbers_of_a_narrow_column_stand_under_each_other_defect():

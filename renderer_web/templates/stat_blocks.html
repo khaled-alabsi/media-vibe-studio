@@ -270,6 +270,24 @@
       }
     }
 
+    // a wide frame's BEST tag stands in the top right corner of its block: where it would stand on the label of a block an event names, the words of every
+    // block start under the tag's line, so the labels keep one line (a tall frame's labels stay left of the tag, below)
+    const TAG_GAP_PX = 14;
+    const bestIds = timeline.events.filter((event) => event.action === "highlight").flatMap((event) => event.targets || []);
+    const isUnderTag = (place) => {
+      const label = place.element.querySelector(".sb-label");
+      if (!label) {
+        return false;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const [words, tag] = [range.getBoundingClientRect(), place.star.getBoundingClientRect()];
+      return words.right > tag.left && words.top < tag.bottom;
+    };
+    if (!isTall && blocks.some((place) => bestIds.includes(place.block.id) && isUnderTag(place))) {
+      blocks.forEach((place) => { place.element.style.paddingTop = `${place.star.offsetTop + place.star.offsetHeight + TAG_GAP_PX}px`; });
+    }
+
     // a tall block's label, numbers and units must fit its height, and so must numbers under each other in a narrow column: a unit that wraps to two
     // lines would otherwise run into the next block's label, so the big numbers shrink (never under the least size a phone reads) until the block holds its words
     const VALUE_LEAST_TALL_PX = 72;
