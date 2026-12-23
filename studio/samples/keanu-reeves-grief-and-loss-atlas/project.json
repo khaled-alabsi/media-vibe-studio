@@ -1,0 +1,1158 @@
+{
+ "name": "Keanu Reeves: Grief and loss (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "keanu-reeves-warm-cello-piano",
+ "thread": "He carried a grief that would not leave, a story about a man with the same grief reached him, he put his own into it, and he found that the grief that stays can keep you warm.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from a loss, to a grief that stays",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2024-lana-primavera-10-cropped.jpg",
+    "face": {
+     "x": 0.3161,
+     "y": 0.1493,
+     "w": 0.3109,
+     "h": 0.307
+    },
+    "words": "Grief and loss, those are things that don't ever go away. They stay with you."
+   },
+   "animations": [
+    {
+     "words": "\"Grief and loss, those are things that don't ever go away. They stay with you.\"",
+     "subtitle": "„Trauer und Verlust, das sind Dinge, die nie vergehen. Sie bleiben bei dir.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, and the film role he was speaking of.",
+   "turn": "from words about grief, to a story about a killer",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-warm-light.mp4",
+      "clip_start": 0,
+      "clip_end": 2.9,
+      "speed": 0.45
+     },
+     {
+      "id": "premiere",
+      "kind": "photo",
+      "src": "resource:2014-portrait.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "eyes",
+        "x": 0.2,
+        "y": 0.23,
+        "w": 0.67,
+        "h": 0.5
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves"
+     },
+     {
+      "id": "said",
+      "text": "The Guardian, 2019",
+      "place": "bottom"
+     },
+     {
+      "id": "role",
+      "text": "John Wick"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "These words are from Keanu Reeves, in the Guardian newspaper, in two thousand nineteen.",
+     "subtitle": "Diese Worte sind von Keanu Reeves, 2019 in der Zeitung The Guardian.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "They stay with you"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.25
+      },
+      {
+       "action": "text",
+       "targets": [
+        "said"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "The star of The Matrix was speaking of John Wick, a retired killer he plays on film.",
+     "subtitle": "Der Star aus Matrix sprach über John Wick, einen Killer im Ruhestand, den er im Film spielt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "These words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "premiere"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "role"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "To understand them, we go back to the year he first read John's story.",
+     "subtitle": "Um sie zu verstehen, gehen wir in das Jahr zurück, in dem er Johns Geschichte zum ersten Mal las.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a retired killer he plays on film"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "eyes"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-john",
+   "title": "John's story",
+   "titleIsDefault": true,
+   "context": "The video goes back to the year he first read John's story; now what that story is, and what in it held him.",
+   "turn": "from a story of revenge, to a man who misses his wife",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2014-john-wick-hanks-reading-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2026-dogstar-tons-of-rock-3.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2007-beagle-puppy-portrait-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2014-john-wick-benavides-stare-tall.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "papers",
+      "x": 0.2,
+      "y": 0.62,
+      "w": 0.7,
+      "h": 0.36
+     },
+     {
+      "id": "grieving",
+      "x": 0.24,
+      "y": 0.16,
+      "w": 0.34,
+      "h": 0.36,
+      "person": true
+     },
+     {
+      "id": "eyes",
+      "x": 0.08,
+      "y": 0.28,
+      "w": 0.8,
+      "h": 0.28
+     },
+     {
+      "id": "seated",
+      "x": 0.3,
+      "y": 0.1,
+      "w": 0.4,
+      "h": 0.4,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The story came to him in two thousand thirteen, and it was a story of revenge.",
+     "subtitle": "Die Geschichte kam 2013 zu ihm, und sie handelte von Rache.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "first read John's story"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "papers"
+       ],
+       "at": 0.12,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "But John, the killer, is in grief, because his wife has died.",
+     "subtitle": "Aber John, der Killer, trauert, denn seine Frau ist gestorben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a story of revenge"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "grieving"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The last gift she gives him is a puppy, so he is not alone.",
+     "subtitle": "Ihr letztes Geschenk an ihn ist ein Welpe, damit er nicht allein ist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his wife has died"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "eyes"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Then some men kill the puppy, and John hunts them.",
+     "subtitle": "Dann töten Männer den Welpen, und John jagt sie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a puppy"
+     },
+     "events": []
+    },
+    {
+     "words": "But it was John's bond with his wife that drew Keanu to the story.",
+     "subtitle": "Doch was Keanu an der Geschichte anzog, war Johns Bindung zu seiner Frau.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "John hunts them"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "seated"
+       ],
+       "at": 0.4,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-losses",
+   "title": "His own losses",
+   "titleIsDefault": true,
+   "context": "John's bond with his wife drew him to the story; now the losses of his own that he put into the role.",
+   "turn": "from reading of a loss, to putting his own into it",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "knew",
+      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "year": 1999
+     },
+     {
+      "id": "ava",
+      "src": "resource:2008-westwood-cemetery-flowers-tall.jpg",
+      "year": 1999
+     },
+     {
+      "id": "city",
+      "src": "resource:2007-downtown-los-angeles-dusk-tall.jpg",
+      "year": 2001,
+      "caption": "Los Angeles"
+     },
+     {
+      "id": "told",
+      "src": "resource:2025-tiff-01.jpg",
+      "year": 2019,
+      "focus": {
+       "x": 0.34,
+       "y": 0.06,
+       "w": 0.37,
+       "h": 0.33
+      }
+     },
+     {
+      "id": "writes",
+      "src": "resource:2019-sao-paulo-left-handed-tall.jpg",
+      "year": 2013
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu had lived through such a loss himself, more than ten years before.",
+     "subtitle": "Keanu hatte mehr als zehn Jahre zuvor selbst einen solchen Verlust erlebt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "John's bond with his wife"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "knew"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "His daughter Ava had died in her mother's womb.",
+     "subtitle": "Seine Tochter Ava war im Mutterleib gestorben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "such a loss himself"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ava"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "In two thousand one, Ava's mother, Jennifer, died in a car crash.",
+     "subtitle": "2001 starb Avas Mutter Jennifer bei einem Autounfall.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her mother's womb"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "city"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "city"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "He told the Guardian that his losses were one of the foundations of the role.",
+     "subtitle": "Dem Guardian sagte er, seine Verluste seien eines der Fundamente der Rolle gewesen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "died in a car crash"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "told"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "told"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "For that role, he and the writer had given their weekends to rewrite the script six times.",
+     "subtitle": "Für diese Rolle hatten er und der Autor an ihren Wochenenden das Drehbuch sechsmal umgeschrieben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "foundations of the role"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-film",
+   "title": "What came of it",
+   "titleIsDefault": true,
+   "context": "The script is rewritten; now what people thought of the film, and what happened when it opened.",
+   "turn": "from a film nobody waited for, to a hit",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "doubt",
+      "kind": "photo",
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "finger",
+        "x": 0.26,
+        "y": 0.28,
+        "w": 0.5,
+        "h": 0.36
+       }
+      ]
+     },
+     {
+      "id": "puppy",
+      "kind": "photo",
+      "src": "resource:2007-beagle-puppy-portrait-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "screening",
+      "kind": "photo",
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "smile",
+        "x": 0.28,
+        "y": 0.13,
+        "w": 0.56,
+        "h": 0.42
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "opened",
+      "text": "John Wick, 2014"
+     },
+     {
+      "id": "money",
+      "text": "86 Mio. Dollar",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the companies that bring films to cinemas did not think much of this one.",
+     "subtitle": "Aber die Firmen, die Filme in die Kinos bringen, hielten nicht viel von diesem Film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "rewrite the script"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doubt"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "finger"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "The Guardian wrote later that few had expected much of a film about a killed puppy.",
+     "subtitle": "Der Guardian schrieb später, kaum jemand habe von einem Film über einen getöteten Welpen viel erwartet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "did not think much of this one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "puppy"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "Yet it opened in two thousand fourteen, and it was a surprise hit.",
+     "subtitle": "Doch 2014 kam er ins Kino und wurde ein Überraschungserfolg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "expected much"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "screening"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "opened"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "Around the world, it earned eighty-six million dollars.",
+     "subtitle": "Weltweit spielte er 86 Millionen Dollar ein.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a surprise hit"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "text",
+       "targets": [
+        "money"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-fire",
+   "title": "A fire",
+   "titleIsDefault": true,
+   "context": "The film made millions; now what he spoke of when he was asked about John, five years later.",
+   "turn": "from grief as a wound, to grief as company",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2019-sao-paulo-portrait-2.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "speaks",
+      "x": 0.3,
+      "y": 0.1,
+      "w": 0.46,
+      "h": 0.5,
+      "person": true,
+      "note": "The Guardian, 2019"
+     },
+     {
+      "id": "glow",
+      "x": 0.2,
+      "y": 0.02,
+      "w": 0.55,
+      "h": 0.36,
+      "person": true
+     },
+     {
+      "id": "looks",
+      "x": 0.3,
+      "y": 0.06,
+      "w": 0.44,
+      "h": 0.34,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But five years later, in the Guardian, Keanu spoke of John's grief. \"I love his grief.\"",
+     "subtitle": "Aber fünf Jahre später sprach Keanu im Guardian über Johns Trauer. „Ich liebe seine Trauer.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "eighty-six million dollars"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.15
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "For him, grief is about love, and he called that love a fire.",
+     "subtitle": "Für ihn geht es bei Trauer um Liebe, und diese Liebe nannte er ein Feuer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I love his grief"
+     },
+     "events": []
+    },
+    {
+     "words": "\"... any time you can keep company with that fire, it is warm.\"",
+     "subtitle": "„... immer wenn du bei diesem Feuer sein kannst, ist es warm.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "called that love a fire"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "glow"
+       ],
+       "at": 0.05,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "But he did not think that you ever work through grief.",
+     "subtitle": "Aber er glaubte nicht, dass man Trauer je ganz verarbeitet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "it is warm"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.35,
+       "seconds": 2.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "He does not think you ever work through grief; now what he had hoped for instead, the grief that stayed all the same, and that this is why he said the words.",
+   "turn": "from the comfort he hoped for, to the words his grief left him with",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "told",
+      "src": "resource:2009-berlin-portrait.jpg",
+      "year": 2006,
+      "caption": "Parade magazine"
+     },
+     {
+      "id": "transformed",
+      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "year": 2006
+     },
+     {
+      "id": "together",
+      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "year": 2006
+     },
+     {
+      "id": "hope",
+      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "year": 2006
+     },
+     {
+      "id": "stones",
+      "src": "resource:2012-westwood-cemetery-path-tall.jpg",
+      "year": 2019
+     },
+     {
+      "id": "walks",
+      "src": "resource:2019-e3-xbox-1.jpg",
+      "year": 2019,
+      "focus": {
+       "x": 0.32,
+       "y": 0.06,
+       "w": 0.32,
+       "h": 0.32
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "What you can do instead, he had told Parade magazine back in two thousand six.",
+     "subtitle": "Was man stattdessen tun kann, hatte er schon 2006 dem Magazin Parade gesagt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "work through grief"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "told"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "told"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "\"All you can do is hope that grief will be transformed ...\"",
+     "subtitle": "„Du kannst nur hoffen, dass sich die Trauer verwandelt ...“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "What you can do instead"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "transformed"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His hope was that in memory, you would be together again with the people you lost.",
+     "subtitle": "Er hoffte, dass man in der Erinnerung wieder mit den Menschen zusammen ist, die man verloren hat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "grief will be transformed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "together"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "There, he hoped to find comfort and pleasure, and not only loss.",
+     "subtitle": "Dort hoffte er Trost und Freude zu finden, und nicht nur Verlust.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in memory"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hope"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But thirteen years later, he still carried the grief for Ava and Jennifer.",
+     "subtitle": "Doch dreizehn Jahre später trug er die Trauer um Ava und Jennifer noch immer in sich.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "not only loss"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stones"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words at the start of this video.",
+     "subtitle": "Darum sagte er die Worte am Anfang dieses Videos.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he still carried the grief"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "walks"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "walks"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2024-lana-primavera-10-cropped.jpg",
+    "face": {
+     "x": 0.3161,
+     "y": 0.1493,
+     "w": 0.3109,
+     "h": 0.307
+    },
+    "words": "Grief and loss, those are things that don't ever go away. They stay with you.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The grief for the people he lost stayed with him; a last new photo of him, a pause, then one question about the viewer's own lost person.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2025-tiff-02.jpg",
+    "cutout": {
+     "src": "resource:2025-tiff-02-cutout.png"
+    },
+    "face": {
+     "x": 0.3261,
+     "y": 0.1918,
+     "w": 0.3442,
+     "h": 0.3909
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What has stayed with you from someone you lost?",
+     "subtitle": "Was ist dir von jemandem geblieben, den du verloren hast?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2014-john-wick-hanks-bw-tall.jpg",
+   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+  },
+  {
+   "file": "2013-tiff-man-of-tai-chi-04.jpg",
+   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+  },
+  {
+   "file": "2024-lana-primavera-10-cropped.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:LanaDRPrimavera310524_(10_of_155)_(53765300307)_(cropped).jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-warm-light.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "2014-portrait.jpg",
+   "credit": "Keanu Reeves 2014, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2014.jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-reading-tall.jpg",
+   "credit": "Keanu Reeves, John Wick red carpet, Fantastic Fest 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves,_John_Wick_Red_Carpet,_Fantastic_Fest_2014_Austin,_Texas_2014--11_(21131325711).jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-3.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026, Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg"
+  },
+  {
+   "file": "2007-beagle-puppy-portrait-tall.jpg",
+   "credit": "Beagle puppy portrait, 2007 (cut), Tim Lloyd, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Beagle_puppy_portrait.jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-stare-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu!_@_Fantastic_Fest_(15106964219).jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+  },
+  {
+   "file": "2016-festival-of-speed-tall.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+  },
+  {
+   "file": "2008-westwood-cemetery-flowers-tall.jpg",
+   "credit": "Westwood Village Memorial Park, October 2008 (cut), Commons user Los Angeles, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park.jpg"
+  },
+  {
+   "file": "2007-downtown-los-angeles-dusk-tall.jpg",
+   "credit": "Downtown Los Angeles, 2007 (cut), Francisco Anzola, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Downtown_LA_(1426484816).jpg"
+  },
+  {
+   "file": "2025-tiff-01.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-left-handed-tall.jpg",
+   "credit": "Keanu Reeves is left-handed, April 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_is_left-handed_--_April_2019_(cropped_image).jpg"
+  },
+  {
+   "file": "2009-tiff-bucajack-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-fists-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15290511881).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-portrait-2.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves-2019.jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-2-tall.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-2.jpg"
+  },
+  {
+   "file": "2009-berlin-portrait.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2012-westwood-cemetery-path-tall.jpg",
+   "credit": "Westwood Village Memorial Park Cemetery 2012 (cut), Carol M. Highsmith, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Pierce_Brothers_Westwood_Village_Memorial_Park_Cemetery,_1218_Glendon_Avenue,_Los_Angeles,_California_LCCN2013632123.tif"
+  },
+  {
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+  },
+  {
+   "file": "2025-tiff-02.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+  },
+  {
+   "file": "2025-tiff-02-cutout.png",
+   "credit": "Keanu Reeves at TIFF 2025 (cut out), Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+  }
+ ]
+}
