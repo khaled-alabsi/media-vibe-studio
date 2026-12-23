@@ -176,6 +176,30 @@ def test_a_clip_over_the_file_size_limit_is_kept_as_a_smaller_copy_of_the_same_n
     assert not list(samples_dir.rglob("*shrinking*")), "no half-made copy is left"
 
 
+def test_a_short_clip_over_the_limit_gets_a_small_copy_that_two_samples_share_defect(made, monkeypatch):
+    # Defect: the smaller copy was given every bit the limit allows, so a 13-second film of 95 MB became a 720p copy of 80 MB, and
+    # the encoder's threads made another file each time, so two samples of one video put 160 MB of the same film into git. Now
+    # the copy spends at most `SHRUNK_PICTURE_BITS_PER_SECOND`, and the same clip always gives the same copy.
+    projects_dir, samples_dir = made
+    _make_finished_project(projects_dir=projects_dir, name="Another talk", kind="short")
+    monkeypatch.setattr(sample_store, "SAMPLE_FILE_BYTES_LIMIT", 6_000_000)
+    first_clip = projects_dir / "visits-by-city" / "media" / "2012-film.mp4"
+    _make_clip(clip=first_clip, size="1080x1920", seconds=4, video_bits="24M")
+    assert first_clip.stat().st_size > sample_store.SAMPLE_FILE_BYTES_LIMIT, "the test's clip must be over the limit"
+    shutil.copyfile(src=first_clip, dst=projects_dir / "another-talk" / "media" / "2012-film.mp4")
+    for folder_name in ("visits-by-city", "another-talk"):
+        project_file = projects_dir / folder_name / "project.json"
+        project = json.loads(project_file.read_text(encoding="utf-8"))
+        project["scenes"][0]["animations"][0]["recording"] = "resource:2012-film.mp4@0.5-2.5"
+        project_file.write_text(json.dumps(project), encoding="utf-8")
+        sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name=folder_name, user_name=OWNER)
+
+    first_copy = _kept_media(samples_dir=samples_dir)["2012-film.mp4"]
+    second_copy = _kept_media(samples_dir=samples_dir, folder_name="another-talk")["2012-film.mp4"]
+    assert first_copy == second_copy, "the film both samples use is kept one time"
+    assert first_copy.stat().st_size < 4 * 1.2 * sample_store.SHRUNK_PICTURE_BITS_PER_SECOND / 8, "a short clip's copy is small"
+
+
 def test_the_still_is_a_picture_640_pixels_wide_taken_from_the_finished_video(made):
     projects_dir, samples_dir = made
 

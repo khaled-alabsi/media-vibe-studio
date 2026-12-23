@@ -28,6 +28,7 @@ FFMPEG_SECONDS_LIMIT = 120                                # a still of a long vi
 SAMPLE_FILE_BYTES_LIMIT = 95_000_000                      # the samples are pushed to GitHub, which refuses every file over 100 MB
 SHRINKABLE_CLIP_SUFFIXES = (".mp4", ".mov", ".m4v")       # clips a smaller H.264 copy can be written into under the same name
 SHRUNK_CLIP_SHORT_SIDE_PX = 720                           # a smaller copy is at most 720p: its shorter side is at most this
+SHRUNK_PICTURE_BITS_PER_SECOND = 8_000_000                # the most a smaller copy spends on its picture: sharp at 720p, 13 MB for 13 seconds
 SHRUNK_SOUND_BITS_PER_SECOND = 96_000                     # the smaller copy's sound
 SHRINK_SIZE_SHARE = 0.85                                  # the copy aims this far under the limit, since the encoder's size wanders a little
 SHRINK_SECONDS_LIMIT = 1800                               # a long interview takes minutes to encode again; half an hour means it is stuck
@@ -83,20 +84,22 @@ def _shrink_clip(clip: Path) -> None:
     """Make the clip a smaller copy of itself, at most 720p, with the same name and length, so a scene's `@from-to` cut
     still finds its words."""
 
-    # 1. The bits the copy may spend each second, so its size lands under the limit.
+    # 1. The bits the copy may spend each second: no more than 720p needs, and so few that its size lands under the limit.
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(clip)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=FFMPEG_SECONDS_LIMIT)
     if probe.returncode != 0 or not probe.stdout.strip():
         raise StudioRequestError(f"The clip {clip.name} could not be read, so it cannot be made small enough for a sample. The video program said: {probe.stderr.strip()[-300:]}")
     seconds = float(probe.stdout.strip())
-    picture_bits_per_second = int(SAMPLE_FILE_BYTES_LIMIT * 8 * SHRINK_SIZE_SHARE / seconds) - SHRUNK_SOUND_BITS_PER_SECOND
+    picture_bits_per_second = min(int(SAMPLE_FILE_BYTES_LIMIT * 8 * SHRINK_SIZE_SHARE / seconds) - SHRUNK_SOUND_BITS_PER_SECOND,
+                                  SHRUNK_PICTURE_BITS_PER_SECOND)
 
-    # 2. The copy is written beside the clip and takes its place only when it is whole and small enough.
+    # 2. The copy is written beside the clip and takes its place only when it is whole and small enough. One encoder thread: with
+    #    several, the same clip gives another file each time, and the shared folder keeps each of them.
     short_side = SHRUNK_CLIP_SHORT_SIDE_PX
     scale = f"scale='if(gt(iw,ih),-2,min({short_side},iw))':'if(gt(iw,ih),min({short_side},ih),-2)'"
     shrunk = clip.with_name(f"{clip.stem}.shrinking{clip.suffix}")
     encode = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(clip), "-vf", scale,
-                             "-c:v", "libx264", "-preset", "veryfast", "-b:v", str(picture_bits_per_second),
+                             "-c:v", "libx264", "-threads", "1", "-preset", "veryfast", "-b:v", str(picture_bits_per_second),
                              "-maxrate", str(picture_bits_per_second), "-bufsize", str(picture_bits_per_second), "-pix_fmt", "yuv420p",
                              "-c:a", "aac", "-b:a", str(SHRUNK_SOUND_BITS_PER_SECOND), "-movflags", "+faststart", str(shrunk)],
                             capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=SHRINK_SECONDS_LIMIT)
@@ -269,11 +272,12 @@ def start_from_sample(projects_dir: Path,
         content = language_version_service.build_language_content(content=content, **language_version)
     media_dict = find_sample_media(samples_dir=samples_dir, folder_name=folder_name)
 
-    # the project's copy reads a media folder: one of links, each under its scene's name, to the file that holds it
+    # the project's copy reads a media folder: a passing one, each file under its scene's name. Copies, not links: Windows refuses a
+    # link to a user who is no administrator
     with tempfile.TemporaryDirectory() as content_dir:
         (Path(content_dir) / OWN_MEDIA_DIR).mkdir()
         for name, held_file in media_dict.items():
-            (Path(content_dir) / OWN_MEDIA_DIR / name).symlink_to(held_file.resolve())
+            shutil.copyfile(src=held_file, dst=Path(content_dir) / OWN_MEDIA_DIR / name)
         started = project_store.create_project_from_content(projects_dir=projects_dir, content=content, content_dir=Path(content_dir),
                                                             owner=user_name)
 

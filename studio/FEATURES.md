@@ -69,7 +69,7 @@ same change that builds it, and each one names the test that covers it. The page
 - **What it does:** the Make menu's "Keep as a sample" (under "Make a Short from this video") saves the project and keeps
   it as a sample: its scenes and settings with no owner or sharing, the pictures its scenes show, and one picture of its
   newest finished full video. The built videos are never kept. A clip over 95 MB (GitHub refuses a file over 100 MB) is
-  kept as a smaller copy, at most 720p, with the same name and length, so a scene's cut still plays the same words; any
+  kept as a smaller copy, at most 720p and 8 megabits a second, with the same name and length, so a scene's cut still plays the same words; any
   other file that large is refused with a line naming it. A picture or clip several samples use (the same film in three
   versions of one video) is kept one time, in a folder the samples share, and a file no sample uses any more is
   removed. A project with no finished full video is refused with a
