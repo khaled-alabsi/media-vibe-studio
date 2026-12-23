@@ -4,7 +4,12 @@ REST, one without keeps the program's own way, and a failed request names the UR
 from __future__ import annotations
 
 import base64
+import io
 import os
+import ssl
+import urllib.request
+
+import certifi
 
 from support import harness
 from support import model_server_fakes
@@ -149,6 +154,36 @@ def test_a_picture_goes_out_as_a_data_url_and_comes_back_from_a_base64_field():
     except ModelEndpointError as refused:
         harness.check("an answer with no such field is refused with the URL called",
                       "http://x/v1/images/generations" in str(refused) and "b64_json" in str(refused), str(refused))
+
+
+class _AnswerStub(io.BytesIO):
+    """An open connection that answers an empty JSON object."""
+
+
+def test_a_model_server_behind_https_is_checked_against_certifi_defect():
+    # Defect: a build whose speech server had an https address stopped with "certificate verify failed" on a Mac, though the certificate was good.
+    # Fix: the client checks a server against certifi's certificates beside the machine's own.
+    opened_list = []
+
+    def open_url(**given) -> _AnswerStub:
+        opened_list.append(given)
+        return _AnswerStub(b"{}")
+
+    real_urlopen = urllib.request.urlopen
+    urllib.request.urlopen = open_url
+    try:
+        model_endpoint_client.get_json(endpoint=_build_endpoint(url="https://models.example/v1"), path="models")
+    finally:
+        urllib.request.urlopen = real_urlopen
+    context = opened_list[0].get("context")
+    certifi_context = ssl.SSLContext(protocol=ssl.PROTOCOL_TLS_CLIENT)
+    certifi_context.load_verify_locations(cafile=certifi.where())
+    held_set = {certificate["serialNumber"] for certificate in context.get_ca_certs()} if context else set()
+    wanted_set = {certificate["serialNumber"] for certificate in certifi_context.get_ca_certs()}
+    harness.check("the request goes out with a context that still refuses a bad certificate",
+                  context is not None and context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname, str(context))
+    harness.check("the context holds every certificate of certifi", bool(wanted_set) and wanted_set <= held_set,
+                  f"{len(held_set)} held, {len(wanted_set)} wanted")
 
 
 def test_a_refusal_names_the_url_and_the_status_and_an_absent_server_names_the_url():

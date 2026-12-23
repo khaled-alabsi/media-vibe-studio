@@ -1,0 +1,1329 @@
+{
+ "name": "Who was Diane Keaton (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "diane-keaton-independence",
+ "thread": "She did not want to be a wife, after what her mother gave up, and kept her independence; her dying father's wish for more risks led her to become a mother at fifty.",
+ "drawingLook": "pencil",
+ "pictures": [
+  {
+   "file": "role-1-wedding-table-for-two.png",
+   "drawn": true,
+   "prompt": "The garden of a big house with a dark roof, dark hills beside it. Two strings of round white lanterns hang across the sky. A long table with a white cloth holds a cake of three tiers with flowers on top and four dark bottles. In front, alone on the lawn, a small round table with a white cloth, two glasses of dark wine and a burning candle, and two white garden chairs facing each other. Nobody is there.",
+   "credit": "Illustration made by code, drawn in pencil by the program",
+   "review": {
+    "critic_saw": "a garden wedding party",
+    "accepted": true,
+    "prompt_passes": [
+     "A small table for two at a big garden wedding.",
+     "A big house with a garden wedding: strings of round lanterns, a long white table with a tall cake and bottles, and in front, apart from it, a small round table with two chairs, two glasses of wine and a candle.",
+     "The garden of a big house with a dark roof, dark hills beside it. Two strings of round white lanterns hang across the sky. A long table with a white cloth holds a cake of three tiers with flowers on top and four dark bottles. In front, alone on the lawn, a small round table with a white cloth, two glasses of dark wine and a burning candle, and two white garden chairs facing each other. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a garden wedding with a small table for two apart from it",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil strokes in black and grey on white paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand and hang as they should",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a wedding and a table for two apart from it",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-manager-with-a-baby.png",
+   "drawn": true,
+   "prompt": "A wide window with a frame shows eight city towers with lit and dark windows, the tallest with a point. Before it stands a desk with two drawers. On the desk a dial telephone, a baby's bottle with milk and a dark briefcase with two locks. In front of the desk on the right a pram with a dark body, a folded light hood, a white cover and two spoked wheels. Nobody is there.",
+   "credit": "Illustration made by code, drawn in pencil by the program",
+   "review": {
+    "critic_saw": "a working mother in the city",
+    "accepted": true,
+    "prompt_passes": [
+     "A pram beside a manager's desk high over a city.",
+     "An office desk before a wide window with the towers of New York, on it a telephone, a baby's bottle and a briefcase, a pram beside the desk.",
+     "A wide window with a frame shows eight city towers with lit and dark windows, the tallest with a point. Before it stands a desk with two drawers. On the desk a dial telephone, a baby's bottle with milk and a dark briefcase with two locks. In front of the desk on the right a pram with a dark body, a folded light hood, a white cover and two spoked wheels. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an office desk high over a city with a pram beside it",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil strokes in black and grey on white paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the desk and the pram read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a manager's office and a baby",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-reporter-in-russia.png",
+   "drawn": true,
+   "prompt": "A dark steam engine seen from the front, with a round lamp, a chimney with one long plume of white smoke and a slatted cowcatcher, stands in snow. Behind it three white towers with dark onion domes under a grey sky with snowflakes. In front on the snowy platform stand a suitcase with two straps and a black typewriter with an empty sheet of paper. Nobody is there.",
+   "credit": "Illustration made by code, drawn in pencil by the program",
+   "review": {
+    "critic_saw": "a reporter's journey to Russia",
+    "accepted": true,
+    "prompt_passes": [
+     "A steam train in the Russian winter and a reporter's typewriter.",
+     "A steam engine at a snowy platform, towers with onion domes behind it, a suitcase and a typewriter on the platform.",
+     "A dark steam engine seen from the front, with a round lamp, a chimney with one long plume of white smoke and a slatted cowcatcher, stands in snow. Behind it three white towers with dark onion domes under a grey sky with snowflakes. In front on the snowy platform stand a suitcase with two straps and a black typewriter with an empty sheet of paper. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a steam train in the Russian winter with a suitcase and a typewriter",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil strokes in black and grey on white paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters, no cross on the towers",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the engine is simple and reads as one",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a reporter's things on the way to Russia",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-three-pearl-necklaces.png",
+   "drawn": true,
+   "prompt": "On a light table before a dark curtain stand three tall glasses of champagne with bubbles. In front of them lie three open cases with dark cushions, each with the same necklace of white pearls. Three plain wedding rings lie apart from each other on the table. Nobody is there.",
+   "credit": "Illustration made by code, drawn in pencil by the program",
+   "review": {
+    "critic_saw": "champagne and pearls",
+    "accepted": true,
+    "prompt_passes": [
+     "Three equal pearl necklaces and three wedding rings taken off.",
+     "Three open cases with the same pearl necklace, three wedding rings lying apart on the table, three glasses of champagne behind them.",
+     "On a light table before a dark curtain stand three tall glasses of champagne with bubbles. In front of them lie three open cases with dark cushions, each with the same necklace of white pearls. Three plain wedding rings lie apart from each other on the table. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "three equal pearl necklaces, three glasses and three rings taken off",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil strokes in black and grey on white paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the necklaces and glasses read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "three friends with the same pearls and rings taken off",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-playwright-by-the-sea.png",
+   "drawn": true,
+   "prompt": "A white window with two panes and light curtains shows the sun, the sea with a small sailing boat, and a beach with grass. Under it a wooden table with a typewriter with an empty sheet of paper, a box with a tissue coming out of it, and five crumpled tissues. Nobody is there.",
+   "credit": "Illustration made by code, drawn in pencil by the program",
+   "review": {
+    "critic_saw": "a writer by the sea, crying over her work",
+    "accepted": true,
+    "prompt_passes": [
+     "A writer's table in a beach house, with a typewriter and tissues.",
+     "A typewriter on a wooden table before a window with the sea, a box of tissues and crumpled tissues beside it.",
+     "A white window with two panes and light curtains shows the sun, the sea with a small sailing boat, and a beach with grass. Under it a wooden table with a typewriter with an empty sheet of paper, a box with a tissue coming out of it, and five crumpled tissues. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a typewriter and crumpled tissues before a window on the sea",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there; the tissue box was redrawn after the critic",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil strokes in black and grey on white paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the tissue box is the weakest part; it was redrawn after this check",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a writer in a house by the sea who cries",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-lobster-kitchen.png",
+   "drawn": true,
+   "prompt": "A kitchen with tiled walls and a small window. On a white cooker with a dark oven door steams a big pot with two handles. On the floor of light and dark tiles crawl two lobsters with raised claws. On the right stands a wooden chair, over its back a folded dark waistcoat with buttons, beside it a wide white tie with dark dots, and on top, tilted, a round black hat with a light band. Nobody is there.",
+   "credit": "Illustration made by code, drawn in pencil by the program",
+   "review": {
+    "critic_saw": "the lobsters escaped",
+    "accepted": true,
+    "prompt_passes": [
+     "Live lobsters loose on a kitchen floor.",
+     "A kitchen with a steaming pot on the cooker, two live lobsters on the tiled floor, and a chair with a waistcoat, a tie with dots and a round black hat.",
+     "A kitchen with tiled walls and a small window. On a white cooker with a dark oven door steams a big pot with two handles. On the floor of light and dark tiles crawl two lobsters with raised claws. On the right stands a wooden chair, over its back a folded dark waistcoat with buttons, beside it a wide white tie with dark dots, and on top, tilted, a round black hat with a light band. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two lobsters loose in a kitchen, a hat, a waistcoat and a tie on a chair",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "pencil strokes in black and grey on white paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the lobsters and the cooker read at once",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the lobster scene with Annie's hat, waistcoat and tie",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody; the clothes hang on a chair",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "her-1977.jpg",
+   "credit": "Diane Keaton, 1977, press photo (cut), Paramount/ABC, public domain, https://commons.wikimedia.org/wiki/File:Diane_Keaton_press_photo_(1977).jpg"
+  },
+  {
+   "file": "her-2007.jpg",
+   "credit": "Diane Keaton, 2007 (cut, enlarged), Kim Snellink, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Diane_Keaton_in_2007.jpg"
+  },
+  {
+   "file": "la-1946.jpg",
+   "credit": "A house on Flower Street, Los Angeles, 1946 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:FlowerSt1946.jpg"
+  },
+  {
+   "file": "school-1956.jpg",
+   "credit": "John Marshall High School, Los Angeles, 1956 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Know_Your_City_No.150_Front_of_main_building_of_John_Marshall_High_School.jpg"
+  },
+  {
+   "file": "new-york-1960s.jpg",
+   "credit": "Times Square, New York, 1960s (cut), SAS Scandinavian Airlines, public domain, https://commons.wikimedia.org/wiki/File:USA,_New_York._1960th._Times_Square_and_Broadway.jpg"
+  },
+  {
+   "file": "her-1969.jpg",
+   "credit": "Diane Keaton with the cast of Play It Again, Sam, 1969 (cut, enlarged), Rabinson, public domain, https://commons.wikimedia.org/wiki/File:Woody_Allen_-_Sam.JPG"
+  },
+  {
+   "file": "pacino-1972.jpg",
+   "credit": "Al Pacino with James Caan, about 1972 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Al_Pacino_with_James_Caan.jpg"
+  },
+  {
+   "file": "her-allen-1969.jpg",
+   "credit": "Diane Keaton and Woody Allen in Play It Again, Sam, 1969 (cut, enlarged), Leo Stern, public domain, https://commons.wikimedia.org/wiki/File:Diane_Keaton,_Woody_Allen,_Jerry_Lacy_Play_it_Again,_Sam_Broadway.JPG"
+  },
+  {
+   "file": "allen-1978.jpg",
+   "credit": "Woody Allen in New York, 1978 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Woody_Allen_at_Michael%27s_pub,_New_York,_1978_gtfy.00072.jpg"
+  },
+  {
+   "file": "allen-home-1978.jpg",
+   "credit": "Woody Allen at home, New York, 1978 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Woody_Allen_at_home,_NYC,_1978_gtfy.07884.jpg"
+  },
+  {
+   "file": "oscar.jpg",
+   "credit": "Two Oscar statuettes, 2016 (cut, enlarged), Government of Chile, CC BY 3.0 CL, https://commons.wikimedia.org/wiki/File:Bachelet_recibe_creadores_Historia_de_un_oso_3.jpg"
+  },
+  {
+   "file": "crowned-1956.jpg",
+   "credit": "Mrs. America 1956, Ramona Deitemeyer, at Ellinor Village, Florida, 1955 (cut, enlarged), Florida News & Photo Service, public domain, https://commons.wikimedia.org/wiki/File:Mrs._America_1956,_Ramona_Deitemeyer.jpg"
+  },
+  {
+   "file": "couple-1956.jpg",
+   "credit": "Mrs. America 1956 with her husband at Ellinor Village, Florida, 1955 (cut, enlarged), Florida Bureau of Historic Preservation, public domain, https://commons.wikimedia.org/wiki/File:Mrs._America_1956.jpg"
+  },
+  {
+   "file": "her-2012.jpg",
+   "credit": "Diane Keaton in Santa Barbara, 2012 (cut, enlarged), sbclick, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Diane_Keaton_2012.jpg"
+  },
+  {
+   "file": "her-2011b.jpg",
+   "credit": "Diane Keaton (cut, enlarged), Firooz Zahedi, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Diane_Keaton_by_Firooz_Zahedi_2.jpg"
+  },
+  {
+   "file": "street-1989.jpg",
+   "credit": "Sunset Boulevard, Los Angeles, 1989 (cut, enlarged), LBM1948, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Los_%C3%81ngeles_1989_06.jpg"
+  },
+  {
+   "file": "her-1981.jpg",
+   "credit": "Diane Keaton at the White House, 1981 (cut, enlarged), White House photo, public domain, https://commons.wikimedia.org/wiki/File:Nancy_Reagan_with_Warren_Beatty_and_Diane_Keaton_Attending_Movie_Screening_for_%22Reds%22_in_Family_Theater_of_The_White_House_-_DPLA_-_fcfc1f4c9495cf60a00a7750e63df93b.jpg"
+  },
+  {
+   "file": "her-2002.jpg",
+   "credit": "Diane Keaton in Washington, 2002 (cut, enlarged), John Mathew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Diane_Keaton_2002.jpg"
+  },
+  {
+   "file": "beach-house.jpg",
+   "credit": "Bonnie Dune, a house in Southampton, New York, 2010 (cut, enlarged), Buckyboot, CC0, https://commons.wikimedia.org/wiki/File:Bonnie_Dune_-_06-28-2010.JPG"
+  },
+  {
+   "file": "her-2012b.jpg",
+   "credit": "Diane Keaton with Kevin Kline in Santa Barbara, 2012 (cut), sbclick, CC BY 2.0, https://commons.wikimedia.org/wiki/File:SBIFF_2012_SBCLICK_Kevin_Kline_Diane_Keaton_(6772842781).jpg"
+  },
+  {
+   "file": "2006-cdc-i-love-life-30s.webm",
+   "credit": "Diane Keaton in \"I Love Life\", about 2006, Centers for Disease Control and Prevention, public domain, https://commons.wikimedia.org/wiki/File:Diane_Keaton-_I_Love_Life_(-30).webm"
+  },
+  {
+   "file": "her-2011.jpg",
+   "credit": "Diane Keaton (cut, enlarged), Firooz Zahedi, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Diane_Keaton_by_Firooz_Zahedi.jpg"
+  },
+  {
+   "file": "her-2012-dog.jpg",
+   "credit": "Diane Keaton, 2012 (cut), Ruven Afanador, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Diane_Keaton_2012-1.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of her roles pass before her face, Annie Hall's kitchen last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "kay",
+      "src": "resource:role-1-wedding-table-for-two.png"
+     },
+     {
+      "id": "manager",
+      "src": "resource:role-2-manager-with-a-baby.png"
+     },
+     {
+      "id": "reporter",
+      "src": "resource:role-3-reporter-in-russia.png"
+     },
+     {
+      "id": "first_wife",
+      "src": "resource:role-4-three-pearl-necklaces.png"
+     },
+     {
+      "id": "playwright",
+      "src": "resource:role-5-playwright-by-the-sea.png"
+     },
+     {
+      "id": "annie_hall",
+      "src": "resource:role-6-lobster-kitchen.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Annie Hall's face",
+   "context": "After the roles: her face in the year of the last drawing's role, then what the role and the actress have in common, and her name.",
+   "turn": "from a woman in a love story to one who never married",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "annie",
+      "kind": "photo",
+      "src": "resource:her-1977.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "person",
+      "kind": "photo",
+      "src": "resource:her-2012.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Diane Keaton",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know her as Annie Hall. In it, Annie rejects a marriage proposal.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "annie"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The actress behind her never married either. Her name was Diane Keaton.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a marriage proposal"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "person"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.82
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening said that she never married; the life now starts where a boy tells her that she will be a good wife, and she chooses the stage.",
+   "turn": "from a schoolgirl who is told to become a wife to an actress with an Oscar",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:la-1946.jpg",
+      "year": 1946
+     },
+     {
+      "id": "school",
+      "src": "resource:school-1956.jpg",
+      "year": 1960
+     },
+     {
+      "id": "new_york",
+      "src": "resource:new-york-1960s.jpg",
+      "year": 1965
+     },
+     {
+      "id": "audition",
+      "src": "resource:her-1969.jpg",
+      "year": 1972
+     },
+     {
+      "id": "husband",
+      "src": "resource:pacino-1972.jpg",
+      "year": 1972
+     },
+     {
+      "id": "together",
+      "src": "resource:her-allen-1969.jpg",
+      "year": 1977
+     },
+     {
+      "id": "allen",
+      "src": "resource:allen-1978.jpg",
+      "year": 1977,
+      "caption": "Woody Allen"
+     },
+     {
+      "id": "comedian",
+      "src": "resource:allen-home-1978.jpg",
+      "year": 1977
+     },
+     {
+      "id": "oscar",
+      "src": "resource:oscar.jpg",
+      "year": 1978
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keaton was born in Los Angeles in nineteen forty-six. At school, a boy wrote her this. \"You'll make a good wife someday.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Diane Keaton"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "birth"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.43
+      }
+     ]
+    },
+    {
+     "words": "She did not want to be one. She went to New York to act.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a good wife"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "new_york"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "She needed work, and landed a role in The Godfather without reading the book.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to act"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "audition"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "It is about a Mafia family. She is Kay, who marries the boss's son and learns that he lies to her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The Godfather"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "husband"
+       ],
+       "at": 0.38
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-seven, she played a woman more like herself. Woody Allen, once her partner, wrote Annie Hall for her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "She is Kay"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "together"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "allen"
+       ],
+       "at": 0.52
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "allen"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "It is about why a comedian and Annie, a shy singer, parted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Annie Hall"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "comedian"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "To her shock, it won her the Oscar for best actress.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Annie"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-mother",
+   "title": "The crown of her mother",
+   "context": "She has won the Oscar for best actress; the video now goes back to where her wish to perform came from, and what it cost her mother to stay at home.",
+   "turn": "from a girl who envies her mother to one who sees what she gave up",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:crowned-1956.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:couple-1956.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "crown",
+      "x": 0.28,
+      "y": 0.2,
+      "w": 0.32,
+      "h": 0.2,
+      "named_by": "her mother crowned",
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her wish to perform began early. At nine, she had seen her mother crowned the neighborhood's best homemaker onstage.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "best actress"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "crown"
+       ],
+       "at": 0.6,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "Diane wished to stand there herself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "onstage"
+     },
+     "events": []
+    },
+    {
+     "words": "Later, Diane felt that her mother chose family over her dreams.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wished to stand there"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-quote",
+   "title": "Why she never married",
+   "context": "She has just seen that her mother chose family over her dreams; now she says in her own words what that did to her.",
+   "turn": "from what her mother chose to what she chose herself",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "She was just the best mother, but I think that she is the reason why I didn't get married. I didn't want to give up my independence.",
+    "author": "Diane Keaton, 2021",
+    "face": {
+     "src": "resource:her-2007.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "At seventy-five, she told a magazine this. \"She was just the best mother, but I think that she is the reason why I didn't get married. I didn't want to give up my independence.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Diane felt"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.2
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.82
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-risk",
+   "title": "The risk she takes",
+   "context": "She said that her mother is the reason why she stayed free; now her mother dies, and her father's last wish asks her for the opposite.",
+   "turn": "from a daughter in a car to a mother",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "her_mother",
+      "kind": "photo",
+      "src": "resource:crowned-1956.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "writer",
+      "kind": "photo",
+      "src": "resource:her-2011b.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "drive",
+      "kind": "photo",
+      "src": "resource:street-1989.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "alone",
+      "kind": "photo",
+      "src": "resource:her-1981.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "mother",
+      "kind": "photo",
+      "src": "resource:her-2002.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her mother died of Alzheimer's in two thousand eight. Keaton wrote a book about her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the best mother"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "her_mother"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "writer"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Diane was still single in nineteen ninety, when her father was dying of brain cancer. As she drove him home, he told her this.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Keaton"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "drive"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "\"I wish I'd taken more risks.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "told her this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "She had long avoided real closeness.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "risks"
+     },
+     "events": []
+    },
+    {
+     "words": "So at fifty, she adopted a baby girl, Dexter. Five years later came her second child, Duke.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "avoided real closeness"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-late-love",
+   "title": "Love comes late on screen",
+   "context": "She has become a mother of two past fifty; the video now says which film came to her then, and why she loved it.",
+   "turn": "from a mother past fifty to a woman whom love finds late",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:beach-house.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:her-2012b.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "house",
+      "x": 0.07,
+      "y": 0.4,
+      "w": 0.85,
+      "h": 0.25,
+      "note": "Something's Gotta Give"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "As a mother of two, she starred in a romance, Something's Gotta Give.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her second child"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "house"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "She played a playwright. Her daughter's boyfriend falls for her instead.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Something's Gotta Give"
+     },
+     "events": []
+    },
+    {
+     "words": "Later, Keaton called it, in a way, her favorite film, because it came so late.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "She played"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-her-voice",
+   "title": "Her own voice at sixty",
+   "context": "She loved a film because it came so late in her life; now she says in her own voice how that life felt at sixty.",
+   "turn": "from what she thought of a film to what she thought of her life",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2006-cdc-i-love-life-30s.webm",
+    "recording_width": 854,
+    "recording_height": 480,
+    "layout": "tv",
+    "clip_start": 0,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "At sixty, in a film against cancer, she said this.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "so late"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "You know, I love life. Every minute is astonishing. It's a huge gift to be here.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she said this"
+     },
+     "recording": "resource:2006-cdc-i-love-life-30s.webm@0-6.7",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08-death",
+   "title": "Her death",
+   "context": "She has called it a huge gift to be here; nineteen years later her life ends, and an old friend says what stays of her.",
+   "turn": "from her death to the laugh that stays",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:her-2011.jpg",
+    "face": {
+     "x": 0.28,
+     "y": 0.08,
+     "w": 0.5,
+     "h": 0.36
+    },
+    "name": "Diane Keaton",
+    "born": 1946,
+    "died": 2025
+   },
+   "animations": [
+    {
+     "words": "Diane Keaton died of pneumonia in twenty twenty-five. Woody Allen ended his farewell with these words. \"Her great laugh still echoes in my head.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to be here"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.08
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s09-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After her death: a photo of her laughing under her hat, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:her-2012-dog.jpg",
+    "face": {
+     "x": 0.42,
+     "y": 0.1,
+     "w": 0.24,
+     "h": 0.14
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Diane Keaton film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}

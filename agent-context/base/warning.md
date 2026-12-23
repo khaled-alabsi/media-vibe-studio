@@ -224,7 +224,9 @@ when it is relevant to your work. The constitution's opening says what this file
   enlarged to 2,068 px: "Ok it work". A page of a document (a hearing's cover, a letter) taken from a PDF's small
   preview is drawn again from the PDF itself instead (`pdftoppm -f <page> -l <page> -r 300 -jpeg <file.pdf> <name>`): a
   time line refused a 960 px hearing cover as too small for its focus, after the voice, and the same page from the
-  government's PDF came out 2550 px wide and sharp. A photo scanned from a printed page or taken off a screen carries a
+  government's PDF came out 2550 px wide and sharp. Never send small print to the enlarger: it invents letter shapes, so a
+  newspaper column came back with words nobody printed. Fetch the page's full scan instead (the Internet Archive gives it
+  through its picture address, `.../full/max/0/default.jpg`), and cut the column from that. A photo scanned from a printed page or taken off a screen carries a
   pattern of dots or a mesh, and the enlarger draws it sharper: smooth the small photo first (`ffmpeg -i <photo> -vf
   "gblur=sigma=1.2" <smoothed>`), enlarge that one, and look at it at full size.
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of
