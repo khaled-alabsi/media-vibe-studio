@@ -77,6 +77,39 @@ def test_a_focus_on_a_part_no_spoken_word_names_is_refused_defect():
     harness.check("a comma between the words does not matter", comma_list == [], str(comma_list))
 
 
+def _list_unnamed_on_photo(words: str,
+                           named_by: str | None,
+                           template: str) -> list[str]:
+    """Give me the check's refusals of a photo scene made with `template` whose camera goes to a rock while `words` are spoken."""
+
+    box = {"id": "ledge", "x": 0.32, "y": 0.24, "w": 0.2, "h": 0.2, **({} if named_by is None else {"named_by": named_by})}
+    if template == "footage_mix":
+        data = {"footage": [{"id": "gorge", "kind": "photo", "src": "resource:gorge.png", "boxes": [box]}]}
+    else:
+        data = {"src": "resource:gorge.png", "spots": [box]}
+    scene = {"id": "s03-families", "title": "The families", "template": template, "data": data,
+             "animations": [{"words": words, "events": [{"action": "focus", "targets": ["ledge"], "at": 0.3}]}]}
+
+    return studio_project_service.list_unnamed_focus_refusals(project={"kind": "short", "scenes": [scene]})
+
+
+def test_a_camera_move_to_a_rock_while_the_voice_names_a_person_is_refused_defect():
+    # Defect: a place Short showed a gorge and zoomed in on a rock ledge while the voice said a woman's name, so the camera
+    # seemed to move at random; the check asked only the time ruler for the words that name the part. Fix: every photo tool
+    # whose camera goes to a box asks for them.
+    words = "In nineteen fifty, Olga Soter arrived with her husband and children."
+    for template in ("spotlight_photo", "footage_mix"):
+        no_reason_list = _list_unnamed_on_photo(words=words, named_by=None, template=template)
+        harness.check(f"{template}: a move to a part with no words that name it is refused, naming the scene and the part",
+                      len(no_reason_list) == 1 and "The families" in no_reason_list[0] and "ledge" in no_reason_list[0],
+                      str(no_reason_list))
+        unspoken_list = _list_unnamed_on_photo(words=words, named_by="the ledge", template=template)
+        harness.check(f"{template}: words the sentence does not hold are refused by name",
+                      len(unspoken_list) == 1 and "the ledge" in unspoken_list[0], str(unspoken_list))
+        spoken_list = _list_unnamed_on_photo(words="The miners slept under the ledge.", named_by="the ledge", template=template)
+        harness.check(f"{template}: a move to the part the sentence names passes", spoken_list == [], str(spoken_list))
+
+
 def test_a_ruler_photo_too_small_for_a_focus_is_refused_before_the_voice():
     small_list = _list_refusals(focus_height=0.2, photo_size=(700, 1244))
     harness.check("a photo the camera would show the pixels of is refused, naming its size",

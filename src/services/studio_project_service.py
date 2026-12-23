@@ -36,6 +36,7 @@ from services import award_wall_service
 from services import clip_band_service
 from services import drawing_look_service
 from services import music_bed_service
+from services import named_people_service
 from services import photo_cutout_service
 from services import photo_repeat_service
 from services import picture_share_service
@@ -113,7 +114,8 @@ RULER_FOCUS_BOXES = ("focus", "focus_next")                    # the boxes a fra
 MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 SCRIPT_VALIDATED_SETTING = "script_validated"                 # a concept's design setting: the script says its thread, each scene's turn and each line's link
-LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
+NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
+LONGEST_VIDEO_SETTING = "longest_video_seconds"              # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
 LEAD_IN_SETTING = "lead_in_seconds"                           # a style's design setting: the silence before its video's first word, instead of `narration.lead_in_s`
 NO_TITLES_SETTING = "no_scene_titles"                        # a concept's design setting: no scene of it prints its title
@@ -1187,6 +1189,19 @@ def list_script_validation_refusals(project: dict) -> list[str]:
     return script_validation_service.list_refusals(project)
 
 
+def list_unseen_people_refusals(project: dict) -> list[str]:
+    """Give me every sentence that names a person while no picture of them is on screen, when the video's concept, style or taste
+    asks for it (`named_people_shown` in its workflow's design settings), one sentence each."""
+
+    if not project.get("concept"):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(NAMED_PEOPLE_SETTING):   # a workflow that cannot be built: the style check says why
+        return []
+
+    return named_people_service.list_refusals(project)
+
+
 def list_step_file_refusals(project: dict,
                             project_dir: Path,
                             is_voice_only: bool) -> list[str]:
@@ -1699,11 +1714,50 @@ def _normalize_spoken_words(text: str) -> str:
     return f" {' '.join(re.findall(pattern=r'\w+', string=text.lower()))} "
 
 
+def _find_unnamed_part_fault(box: dict,
+                             words: str) -> str:
+    """Give me why the camera has no reason to go to the part `box` while the voice says `words`; empty when the words name it."""
+
+    named_by = str(box.get("named_by") or "").strip()
+    if not named_by:
+        return "no `named_by` says which words name it"
+    if _normalize_spoken_words(named_by) not in _normalize_spoken_words(words):
+        return f"its `named_by` words {named_by!r} are not spoken there"
+
+    return ""
+
+
+def _list_unnamed_box_refusals(scene: dict,
+                               position: int) -> list[str]:
+    """Give me one line for each camera move of a `spotlight_photo` or `footage_mix` scene to a part its sentence does not name."""
+
+    data = scene.get("data") or {}
+    box_list = list(data.get("spots") or []) + [box for item in data.get("footage") or [] for box in item.get("boxes") or []]
+    box_dict = {str(box.get("id")): box for box in box_list}
+    refusal_list = []
+    for animation in scene.get("animations") or []:
+        words = str(animation.get("words") or "")
+        for event in animation.get("events") or []:
+            box_id = str((event.get("targets") or [""])[0])
+            if event.get("action") != "focus" or box_id not in box_dict:   # the tool names a box that is missing
+                continue
+            fault = _find_unnamed_part_fault(box=box_dict[box_id], words=words)
+            if fault:
+                refusal_list.append(f"scene {position} ({scene['title']}): the camera goes to the part {box_id!r} of the photo while "
+                                    f"the voice says {words!r}, and {fault}: write into the part's `named_by` the spoken words that "
+                                    f"name what is seen there, or take the move out (the photo still moves a very little by itself) "
+                                    f"or give the sentence a photo of what it names")
+
+    return refusal_list
+
+
 def list_unnamed_focus_refusals(project: dict) -> list[str]:
-    """Give me one line for each focus of a time ruler that goes to a part its sentence does not name (constitution rule 32)."""
+    """Give me one line for each camera move that goes to a part of a photo its sentence does not name (constitution rule 32)."""
 
     refusal_list = []
     for position, scene in enumerate(project["scenes"], start=1):
+        if scene["template"] in CAMERA_BOX_TOOLS:
+            refusal_list += _list_unnamed_box_refusals(scene=scene, position=position)
         if scene["template"] != RULER_TEMPLATE:
             continue
         frame_dict = {frame["id"]: frame for frame in scene["data"]["frames"]}
@@ -1718,11 +1772,10 @@ def list_unnamed_focus_refusals(project: dict) -> list[str]:
                 box = frame_dict[frame_id].get(RULER_FOCUS_BOXES[focus_number]) if focus_number < len(RULER_FOCUS_BOXES) else None
                 if not box:
                     continue                          # the page names a box that is missing
-                named_by = str(box.get("named_by") or "")
                 words = str(animation.get("words") or "")
-                if named_by.strip() and _normalize_spoken_words(named_by) in _normalize_spoken_words(words):
+                fault = _find_unnamed_part_fault(box=box, words=words)
+                if not fault:
                     continue
-                fault = f"its `named_by` words {named_by!r} are not spoken there" if named_by.strip() else "no `named_by` says which words name it"
                 refusal_list.append(f"scene {position} ({scene['title']}): the camera moves in on a part of the photo {frame_id} "
                                     f"while the voice says {words!r}, and {fault}: write into the {RULER_FOCUS_BOXES[focus_number]} box "
                                     f"the spoken words that name this part, or take the focus out and give the sentence another photo")

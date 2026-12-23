@@ -580,8 +580,10 @@ you found: the scene, the old words, what was wrong, the new words.
   view held 8 or 9 seconds passes it and is found only by your own look. **Why:** a fountain photo had a move at every
   sentence and still looked the same for 23 seconds, found only on the built video; later a volcano photo 1,290 px tall
   and a close portrait each looked the same for 8 to 9 seconds under their moves.
-- Before you give a photo a move, write beside it the words of the sentence that name the part the camera goes to. When you
-  can write none, the sentence gets a second picture, or the photo stays with no move: a move is never there to fill the
+- Before you give a photo a move, write beside it the words of the sentence that name the part the camera goes to, and copy
+  them into the part's `named_by` (the build refuses a move without them). The words name the very thing a viewer sees
+  there: a rock is not named by the year or by a person's name. When you can write none, the sentence gets a second picture,
+  or the photo stays with no move but the tool's own very small push: a move is never there to fill the
   seconds of a long sentence (constitution rule 32). ❌ "Her mother had been a soap opera actress": the camera goes to a
   fence of the house on screen. ✅ The same words over a photo of the mother, or over the house at rest.
 - Before you give a photo its moves, list its boxes in the order the camera visits them, with each box's left-right
@@ -803,7 +805,9 @@ you found: the scene, the old words, what was wrong, the new words.
   scene. Read the scene's sentences with their start seconds, the scene plan, the usable media lines and the gap list.
 - **Part 1, find the issue.** Go through the sentences in order. For each one write what it names (a person, place,
   year, thing, number or action), what is on screen while it is spoken, and what changes. Mark every one of these:
-  a thing the words name that is not shown, an award above all (an Oscar said over a record or a portrait); people or
+  a thing the words name that is not shown, an award above all (an Oscar said over a record or a portrait); a person named
+  over a landscape, a building or a thing; a camera move to a thing no word of the sentence names (write the move and the
+  word side by side); people or
   things the words count of which only some are shown (two daughters, one photo); a picture that shows another person, place or year than the words (a
   stand-in presented as the real thing); a picture that could stand for any such place or thing of anyone (a hospital, a
   centre's building, a street with nobody in it); a photo in which the person does or wears something the words do not speak of
@@ -813,7 +817,8 @@ you found: the scene, the old words, what was wrong, the new words.
   says at the same time; a title; a caption that names something the picture does not show or the sentence does not
   say: read every caption beside its picture and its sentence.
 - **Part 2, enhance it.** For each marked sentence take the smallest fix that works, in this order: another usable
-  picture; a real picture searched and fetched now ("Fetch a missing picture the moment a step finds it missing"); a
+  picture; a real picture searched and fetched now ("Fetch a missing picture the moment a step finds it missing"); for a
+  camera move no spoken word names, the move taken out; a
   sketch ordered for the moment (add it to the sketch list, with the searches that found nothing); another motion from the scene designer's
   recipe "One photo that stays while the voice keeps talking"; a long sentence split into two changes; another tool;
   and only last another word. A changed word goes back to the voice for that animation alone. Write the new plan for
