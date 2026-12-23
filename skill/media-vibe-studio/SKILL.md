@@ -280,6 +280,11 @@ show <id>`), and draw at the frame's size. A real person of the video still goes
 The drawing gets the same review in the project as a model's drawing, with a credit that starts "Illustration made by
 code with Code2Image Master, style <id>".
 
+A style or a taste can give its videos several looks for their drawings. Run `mvs pick-drawing-look <project.json>` before
+the first drawing: it draws one at random, keeps it in the project and prints the sentence that opens every prompt. In
+the looks `pencil` and `watercolour`, draw each picture flat by code (natural colours, thin outlines, hard edges), then
+paint them with `mvs paint-drawings <pictures> --look <name> --out <folder>`, which needs no model and no other skill.
+
 #### Cut out the background, then redraw the picture as SVG
 
 When a picture needs a see-through background (a logo to lay on any colour, a thing to place in a scene), send it to

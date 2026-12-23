@@ -61,21 +61,27 @@ else the style says of that scene still holds (what it tells, when things come i
 
 ## Draw sketches
 
-- Draw each role tall, 864 x 1536, since each fills the tall frame, and cut off the white margin the model leaves
-  round the print.
-- This taste's look (the picture protocol's part 2): put it first in each description, in place of the style's
-  film negative: "A flat screen print in
-  exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the
-  sky or the ground as a single large field, and solid black is used only for the people and the things, never for the
-  sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with
-  no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper
-  grain."
-- A description that needs night or dusk gets a red sky in place of a black one, so no picture comes out dark.
-- A sign held in a hand (a rifle, a stick) comes out as another thing in this look: give the person empty hands and
+- Before the first drawing, let the program choose the look: `mvs pick-drawing-look <project.json>` draws one of this
+  taste's looks at random (`screen-print`, `pencil` or `watercolour`), writes it into the project as `drawingLook` and
+  prints its look sentence. Run it once for each video, make every role drawing of the video in that look, and choose
+  another only when the user names one (`--look <name>`). The owner: "I want all three styles ... to be random. So each
+  video should call a random tool that tell it which one to use. In the future we may add more styles". A new look is
+  an entry in `agent-context/base/drawing-looks.json` and its name in this taste's `drawing_looks`.
+- That sentence is the picture protocol's part 2: put it first in each description, in place of the style's film
+  negative.
+- Draw each role tall, 864 x 1536, since each fills the tall frame, and cut off the white margin a picture model leaves
+  round it.
+- A role drawn by code in the look `pencil` or `watercolour` is first drawn flat: natural colours, one colour to a
+  shape, thin dark outlines, hard edges (`shape-rendering="crispEdges"`), no shading. Then `mvs paint-drawings
+  <pictures> --look <name> --out <folder>` paints it by hand, about 10 seconds a picture with no model. For `pencil`, give two
+  shapes that touch colours of a different brightness: a dark tower on a dark night sky is lost in grey.
+- In the look `screen-print`, a description that needs night or dusk gets a red sky in place of a black one, so no picture
+  comes out dark.
+- A sign held in a hand (a rifle, a stick) comes out as another thing in `screen-print`: give the person empty hands and
   put the sign in the scene (a holster on the hip, a truck, an aeroplane).
 
 ## Scene review
 
 - Refuse as `major` a scene on a dark background, a first scene that is not a `role_run` of at least six drawings
-  resting on the best known role, a clapperboard or a camera viewfinder in any scene, a band or paper beside a photo that is plain white, and a moving pattern laid over
+  resting on the best known role, a role drawing that is not in the look the project's `drawingLook` names, a clapperboard or a camera viewfinder in any scene, a band or paper beside a photo that is plain white, and a moving pattern laid over
   a photo.

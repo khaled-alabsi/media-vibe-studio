@@ -10,8 +10,8 @@ the same size that names what goes there, every spoken line a sentence that says
 name and quote a placeholder, and the clip a grey placeholder clip. A new video of this taste starts as a copy of
 `template/` in `output/<name>/`: put the person's photos into `media/` and write the words. The roles,
 the opening on the actor's photo and the life under the ruler of years are kept in every video; every other scene is
-guidance and can be redesigned, enhanced and extended. The role pictures are drawn for each video, as the taste's "Draw
-sketches" part says.
+guidance and can be redesigned, enhanced and extended. The role pictures are drawn for each video, in the look `mvs
+pick-drawing-look` draws at random for it, as the taste's "Draw sketches" part says.
 
 The whole video is in the look `whiteboard` (white page, black ink, one red).
 
