@@ -1247,7 +1247,7 @@ Actions:
 - `highlight` (targets: place ids): their pins pulse Event settings, optional: `seconds` (how long one swell takes, 0.3 s without it).
 
 ```json
-{"template":"map","header":"Map","web_data":{"places":[{"id":"fra","label":"Frankfurt","lon":8.68,"lat":50.11},{"id":"nyc","label":"New York","lon":-74.0,"lat":40.71}],"routes":[{"id":"atlantic","from":"fra","to":"nyc"}],"shades":[{"country":"Germany","style":"primary"}]},"animations":[{"animation":1,"events":[{"action":"mark","targets":["fra","nyc"]}]},{"animation":2,"events":[{"action":"route","targets":["atlantic"]}]}]}
+{"template":"map","header":"Map","web_data":{"places":[{"id":"fra","label":"Frankfurt","lon":8.68,"lat":50.11},{"id":"nyc","label":"New York","lon":-74.0,"lat":40.71}],"routes":[{"id":"atlantic","from":"fra","to":"nyc"}],"shades":[{"country":"Germany","style":"primary"}]},"animations":[{"animation":1,"events":[{"action":"mark","targets":["fra","nyc"]},{"action":"shade","targets":["Germany"]}]},{"animation":2,"events":[{"action":"route","targets":["atlantic"]}]}]}
 ```
 
 ## `matrix`

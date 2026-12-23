@@ -145,6 +145,27 @@ def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
     _check_scenes_draw(_make_new_scenes())
 
 
+SEEN_WITHOUT_ACTION = {("video_shelf", "boxes")}       # a box with no turn stands on the shelf, and the bar says "No turn yet"
+
+
+def test_no_example_lists_a_thing_that_its_scene_never_shows_defect():
+    # Defect: the map's example listed Germany among the countries to colour, and no animation coloured it. Fix: its first animation does.
+    unseen_list = []
+    for entry in template_catalogue_service.load_template_catalogue():
+        named_set = {str(target) for event in entry["example"]["events"] for target in event.get("targets") or []}
+        used_set = {event["action"] for event in entry["example"]["events"] if not event.get("targets")}
+        for list_key, schema in entry["dataSchema"].get("properties", {}).items():
+            id_path = next((path for path in entry["ids"].values() if isinstance(path, str) and path.startswith(f"{list_key}[].")), None)
+            if not schema.get("comes_with") or id_path is None or (entry["name"], list_key) in SEEN_WITHOUT_ACTION:
+                continue
+            action_list = [action.strip() for action in schema["comes_with"].replace(";", ",").split(",")]
+            if used_set.intersection(action_list):      # an action that names nothing shows them all
+                continue
+            unseen_list += [f"{entry['name']}: {item[id_path.split('.')[-1]]}" for item in entry["example"]["data"].get(list_key, [])
+                            if isinstance(item, dict) and str(item.get(id_path.split(".")[-1])) not in named_set]
+    harness.check("each thing an example lists is shown by one of its animations", unseen_list == [], str(unseen_list))
+
+
 def test_a_scene_whose_kind_changed_or_lost_a_part_still_draws_defect():
     # Defect: a countdown made a clock, a dial made bars, a plane made space, a client and server made several parties, and a cabinet without its
     # phone were refused until boxes were filled in by hand. Fix: the change carries the values and the actions into the new kind.
