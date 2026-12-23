@@ -197,7 +197,7 @@
       "from_animation": 6
      },
      {
-      "src": "resource:2019-sao-paulo-table-hands-tall.jpg",
+      "src": "resource:2019-sao-paulo-table-hands-close-tall.jpg",
       "from_animation": 8
      }
     ],
@@ -350,14 +350,8 @@
      },
      {
       "id": "hit",
-      "src": "resource:2009-mexico-tall.jpg",
+      "src": "resource:2013-festival-024-smiles-tall.jpg",
       "year": 1994
-     },
-     {
-      "id": "director",
-      "src": "resource:1975-jan-de-bont-tippel-tall.jpg",
-      "year": 1996,
-      "caption": "Jan de Bont"
      },
      {
       "id": "sandra",
@@ -448,30 +442,16 @@
       {
        "action": "show",
        "targets": [
-        "director"
-       ],
-       "at": 0.0
-      },
-      {
-       "action": "caption",
-       "targets": [
-        "director"
-       ],
-       "at": 0.08
-      },
-      {
-       "action": "show",
-       "targets": [
         "sandra"
        ],
-       "at": 0.48
+       "at": 0.3
       },
       {
        "action": "caption",
        "targets": [
         "sandra"
        ],
-       "at": 0.56
+       "at": 0.5
       }
      ]
     },
@@ -741,7 +721,7 @@
       "from_animation": 1
      },
      {
-      "src": "resource:2024-sdcc-12-microphone-tall.jpg",
+      "src": "resource:2024-sdcc-12-microphone-close-tall.jpg",
       "from_animation": 2
      },
      {
@@ -986,7 +966,7 @@
    "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%26_Tim_League_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615141104).jpg"
   },
   {
-   "file": "2019-sao-paulo-table-hands-tall.jpg",
+   "file": "2019-sao-paulo-table-hands-close-tall.jpg",
    "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47530289901).jpg"
   },
   {
@@ -994,12 +974,8 @@
    "credit": "A city bus of Los Angeles (cut), Pi.1415926535, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:SCRTD_7103_at_the_Pacific_Bus_Museum,_April_2018.JPG"
   },
   {
-   "file": "2009-mexico-tall.jpg",
-   "credit": "Keanu Reeves in Mexico (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Y! Música, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_in_Mexico.jpg"
-  },
-  {
-   "file": "1975-jan-de-bont-tippel-tall.jpg",
-   "credit": "Jan de Bont with Monique van de Ven, March 1975 (cut), Rob Bogaerts for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Premiere_film_Keetje_Tippel_met_Monique_van_de_Ven_(camara)man_Jan_de_Bont,_Bestanddeelnr_927-7928.jpg"
+   "file": "2013-festival-024-smiles-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%26_Tim_League_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615113585).jpg"
   },
   {
    "file": "2009-sandra-bullock-tall.jpg",
@@ -1050,7 +1026,7 @@
    "credit": "Stars on the Hollywood Walk of Fame, 2008 (cut), BenSherman, public domain, https://commons.wikimedia.org/wiki/File:Stan_Freberg_Walk_of_fame.jpg"
   },
   {
-   "file": "2024-sdcc-12-microphone-tall.jpg",
+   "file": "2024-sdcc-12-microphone-close-tall.jpg",
    "credit": "Keanu Reeves at San Diego Comic-Con 2024 (cut), Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_12.jpg"
   },
   {

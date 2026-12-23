@@ -312,7 +312,7 @@
      },
      {
       "id": "friends",
-      "src": "resource:2019-sao-paulo-table-smiles-tall.jpg",
+      "src": "resource:2019-sao-paulo-table-smiles-close-tall.jpg",
       "year": 2000
      },
      {
@@ -341,13 +341,7 @@
      {
       "id": "graves",
       "src": "resource:2005-westwood-cemetery-stones-tall.jpg",
-      "year": 2001,
-      "focus": {
-       "x": 0.3,
-       "y": 0.68,
-       "w": 0.55,
-       "h": 0.2
-      }
+      "year": 2001
      }
     ]
    },
@@ -479,13 +473,6 @@
         "graves"
        ],
        "at": 0.12
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "graves"
-       ],
-       "at": 0.62
       }
      ]
     }
@@ -907,13 +894,7 @@
      {
       "id": "tree",
       "src": "resource:2024-westwood-cemetery-tree-tall.jpg",
-      "year": 2001,
-      "focus": {
-       "x": 0.0,
-       "y": 0.7,
-       "w": 0.45,
-       "h": 0.28
-      }
+      "year": 2001
      },
      {
       "id": "at-us",
@@ -932,11 +913,11 @@
      },
      "events": [
       {
-       "action": "focus",
+       "action": "show",
        "targets": [
         "tree"
        ],
-       "at": 0.45
+       "at": 0.0
       }
      ]
     },
@@ -1086,7 +1067,7 @@
    "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564289673).jpg"
   },
   {
-   "file": "2019-sao-paulo-table-smiles-tall.jpg",
+   "file": "2019-sao-paulo-table-smiles-close-tall.jpg",
    "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806577384).jpg"
   },
   {
