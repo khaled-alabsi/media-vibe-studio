@@ -159,8 +159,15 @@ export function centrePlace(schema, record, keys, x, y) {
   return movePlace(schema, record, keys, x - start.width / 2 - start.x, y - start.height / 2 - start.y);
 }
 
-// Give me the record with its frame round a face {x, y, w, h} of the photo, or its point in the face's middle.
+// Give me the record with its frame round a face {x, y, w, h} of the photo, or its point in the face's middle; a box that says the place is a face
+// (`on_face`) is ticked then.
 export function putPlaceOnFace(schema, record, keys, face) {
+  const tickKey = Object.keys(schema.properties).find((key) => schema.properties[key].on_face !== undefined);
+  const placed = placeOnFace(schema, record, keys, face);
+  return tickKey === undefined ? placed : {...placed, [tickKey]: true};
+}
+
+function placeOnFace(schema, record, keys, face) {
   if (keys.width === undefined) {
     return centrePlace(schema, record, keys, face.x + face.w / 2, face.y + face.h / 2);
   }

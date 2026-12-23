@@ -193,6 +193,9 @@
       "spots": {
         "title": "The things to mark",
         "comes_with": "underline",
+        "said_by": "circle | underline | scribble_note",
+        "item_name": {"word": "Mark", "boxes": ["note"]},
+        "adds_line": {"words": "Write a word", "box": "note"},
         "distinct": {"keys": ["x", "y"], "step": [0.2, 0.2], "sizes": ["w", "h"]},
         "type": "array",
         "minItems": 0,
@@ -251,6 +254,7 @@
             "person": {
               "title": "The box is a person's face",
               "type": "boolean",
+              "on_face": {"underline": "circle"},
               "hint": "On when the box is round a face",
               "description": "true when the box is a person's face, from the hairline down to the chin and from ear to ear: a `circle` then goes round the whole head, with the hair, the ears, the chin and the neck inside the ring, and never across the face. Leave it out for anything that is not a face"
             },
@@ -302,6 +306,7 @@
     },
     "scribble_note": {
       "hint": "The brush writes the thing's short word beside it",
+      "writes": "note",
       "targets": "one spot id",
       "target_ids": "spot",
       "does": "the brush writes the spot's `note` beside its box, in big hand-writing whose letters are at least 64 px high in the tall frame; a new note takes the one before it away. The note says what the voice leaves out (a year, a place, an age), never a word the voice says at that moment",

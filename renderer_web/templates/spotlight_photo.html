@@ -33,6 +33,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/photo_part_kit.js"></script>
 <script src="../kit/place_tag_kit.js"></script>
 <script>
   // data: {src, spots: [{id, x, y, w, h, person, note}]}, or {photos: [{src, from_animation}], spots} in place of `src`; x, y, w, h are
@@ -54,7 +55,8 @@
   const MIDDLE_STEP_COUNT = 200;           // the places tried for a photo's resting middle, from one end to the other: half a percent apart
   const DIM_LEVEL = 0.55;                 // how dark the rest of the photo goes while the light is on a part
   const LIGHT_REACH = 1.7;                 // the light's radius, as a share of the larger side of the part's box on the screen
-  const CARD_GAP_PX = 28;                  // between a part's box and its card
+  const MOST_PARTS = 6;                    // the contract's most parts to go to
+  const CARD_GAP_PX = 28;                 // between a part's box and its card
   const CARD_SECONDS = 0.45;               // a card slides in or goes in this long
   const QUOTE_IN_SECONDS = 0.5;            // a quote's words fade and rise in this long
   const QUOTE_OUT_SECONDS = 0.3;           // and fade out this long
@@ -267,6 +269,9 @@
         cardList.filter((one) => one.endAt === Infinity && one.place !== "top_left" && (kind === "wide" || one.spot.id !== target.spot.id))
           .forEach((one) => { one.endAt = entry.start; });
       } else if (kind === "label") {
+        if (!String(spotById.get(entry.event.targets[0]).note ?? "").trim() && entry.event.place !== "top_left") {
+          continue;                          // its words are being typed in the studio: a card with none is only a stray line
+        }
         cardList.filter((one) => one.endAt === Infinity).forEach((one) => { one.endAt = entry.start; });
         cardList.push({spot: spotById.get(entry.event.targets[0]), start: entry.start, endAt: Infinity, segmentNumber: number,
                        place: entry.event.place ?? "beside"});
@@ -467,7 +472,7 @@
       const photoPath = data.photos ? `photos.${number}` : "src";
       kit.markField(canvas, photoPath, data.photos ? `${photoPath}.src` : "src");
       const lit = camera.now.dim > 0.001 ? camera.now.spot : null;      // a part is picked while its light is on
-      showMarks(lit ? [{field: pathOfSpot(lit), textField: `${pathOfSpot(lit)}.note`, box: spotBoxList[lit.id]}] : []);
+      showMarks(lit ? [{field: pathOfSpot(lit), textField: pathOfSpot(lit), box: spotBoxList[lit.id]}] : []);      // the part itself; its card has the words
       window.spotlightState = {time, lamp, photoNumber: number + 1, photoCount: segmentList.length, crossShare,
                                photoRect: {left: camera.left, top: camera.top, width: camera.width, height: camera.height},
                                scaleNow: camera.scale, maxPixelSize: MAX_PIXEL_SIZE, litSpot: camera.now.spot ? camera.now.spot.id : null,
@@ -480,21 +485,36 @@
     // In the studio the light is pulled to another place of the photo; the camera stays where it is until the light is let go.
     const spotOfField = (field) => [...spotById.values()].find((spot) => pathOfSpot(spot) === field);
     const ownLitBoxDict = Object.fromEntries([...spotById.values()].map((spot) => [spot.id, spot.litBox]));
-    kit.setDragFilter((field) => Boolean(spotOfField(field)));
+    // A pull over the bare photo makes a part there, and the camera goes to it.
+    const readPhotoPath = () => (data.photos ? `photos.${window.spotlightState.photoNumber - 1}` : "src");
+    const isPhotoField = (field) => field === readPhotoPath();
+    const partPull = PhotoPartKit.makePartPull({kit, timeline, parent: tagLayer, listKey: "spots", itemList: data.spots || [], most: MOST_PARTS, word: "Part",
+                                                action: "focus", closingAction: "wide", readTime: () => window.spotlightState.time,
+                                                readPhoto: () => ({rect: window.spotlightState.photoRect, faceList: segmentList[window.spotlightState.photoNumber - 1].foundFaceList})});
+    kit.setDragFilter((field) => Boolean(spotOfField(field)) || isPhotoField(field));
+    kit.setNewPlaceField(isPhotoField);
     // the spot's own box with its middle in the middle of the light the person sees, which is larger round a face
     const readLitPlace = (spot) => {
       const lit = ownLitBoxDict[spot.id] ?? spot;
       return {lit, x: lit.x + (lit.w - spot.w) / 2, y: lit.y + (lit.h - spot.h) / 2, w: spot.w, h: spot.h};
     };
     kit.onDrag((field, move) => {
+      if (isPhotoField(field)) {
+        return partPull.read(move);
+      }
       const spot = spotOfField(field);
       const values = kit.movePhotoPlace(field, readLitPlace(spot), move, window.spotlightState.photoRect);
       const middleX = values[`${field}.x`] + spot.w / 2, middleY = values[`${field}.y`] + spot.h / 2;
-      const isOnFace = segmentList[window.spotlightState.photoNumber - 1].foundFaceList.some((one) => middleX >= one.x && middleX <= one.x + one.w
+      const {foundFaceList} = segmentList[window.spotlightState.photoNumber - 1];
+      // on a photo where no face was found, only the person knows whether the part is one
+      const isOnFace = foundFaceList.length === 0 || foundFaceList.some((one) => middleX >= one.x && middleX <= one.x + one.w
                                                                                               && middleY >= one.y && middleY <= one.y + one.h);
       // a light taken off a face is a face's light no more: it would go to the largest face of the photo
       return spot.person && !isOnFace ? {...values, [`${field}.person`]: false} : values;
     }, (field, values) => {
+      if (isPhotoField(field)) {
+        return partPull.draw(values !== null);
+      }
       const spot = spotOfField(field);
       const {lit, x, y} = readLitPlace(spot);
       spot.litBox = values ? {x: lit.x + values[`${field}.x`] - x, y: lit.y + values[`${field}.y`] - y, w: lit.w, h: lit.h} : ownLitBoxDict[spot.id];

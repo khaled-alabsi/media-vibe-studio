@@ -515,7 +515,9 @@ export function isSmallLine(schema, data, field, textField) {
   const value = readFieldValue(data, textField);
   const name = sayItemName(schema, data, field);
   const isPlainText = isRecord(box) && box.type === "string" && !Array.isArray(box.enum) && !box.pattern && box.choose_from === undefined && !Array.isArray(box.prefix_choices);
-  return isPlainText && typeof value === "string" && value.trim() !== "" && name !== "" && name !== dropStars(value.trim())
+  // a thing called by what stands in its boxes (`item_name`: a mark by its hand-written word) is still there without those words
+  const isCalledByBoxes = readFieldSchema(schema, field.slice(0, field.lastIndexOf("."))).item_name?.boxes?.includes(key) === true;
+  return isPlainText && typeof value === "string" && value.trim() !== "" && name !== "" && (isCalledByBoxes || name !== dropStars(value.trim()))
     && !(itemSchema.required || []).includes(key) && !isPictureField(schema, textField);
 }
 
@@ -737,12 +739,14 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   }
   if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
     const words = sayPictureName(value) || dropStars(value);
-    return isSmallLine(schema, scene.data, field, textField) ? `${words} (${sayItemName(schema, scene.data, field)})` : words;
+    const lineOf = isSmallLine(schema, scene.data, field, textField) ? sayItemName(schema, scene.data, field) : words;
+    return lineOf === words ? words : `${words} (${lineOf})`;
   }
   const isOwnBox = field === textField;
   const item = readScenePath(scene, field);
   const ownWords = [item?.title, item?.text].find((words) => typeof words === "string" && words.trim() !== "");
-  const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
+  const isNumbered = /\.\d+$/.test(field) && readFieldSchema(schema, field.slice(0, field.lastIndexOf("."))).item_name !== undefined;      // "Mark 2", also picked by its ring
+  const itemName = isOwnBox && !isNumbered ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
   const isInOneThing = isPicture && !isOwnBox && isRecord(item) && !/\.\d+$/.test(field) && !ANIMATION_PATH.test(field);      // the phone's recording, beside the cabinet's
   const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";

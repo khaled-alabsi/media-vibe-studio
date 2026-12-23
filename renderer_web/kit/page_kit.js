@@ -436,12 +436,13 @@
   function setNewPlaceField(field) {
     newPlaceField = field;
   }
+  // `newPlaceField` is the field's path, or a function of a field where the photo on the screen changes.
   function makesNewPlace(field) {
-    return newPlaceField !== null && field === newPlaceField;
+    return typeof newPlaceField === "function" ? Boolean(newPlaceField(field)) : newPlaceField !== null && field === newPlaceField;
   }
   // What the studio calls at a drag's end: the values the page's handler gives, or null when the page lets nothing move.
   function readDrag(field, move) {
-    if (!dragHandler) {
+    if (!dragHandler || (dragFilter !== null && !dragFilter(field))) {      // a thing the page does not move is not its handler's to read
       return null;
     }
     const values = dragHandler(field, move);

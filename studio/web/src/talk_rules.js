@@ -16,7 +16,7 @@ function exchangeTurns(animations, saidIds, inNewOrder, isOwn, leadAction) {
     const lastPlace = Math.max(newHome, (homeList[turn + 1] ?? animations.length) - 1);
     const ownList = animations.flatMap((animation, at) => (animation.events || []).filter((event) => isOwn(event, id)).map((event) => ({event, at})));
     ownList.forEach(({event, at}) => comingList[Math.min(newHome + at - oldHome, lastPlace)].push(event));
-    if (turn > 0 && saidIds[turn] !== id && !ownList.some(({event}) => event.action === leadAction)) {
+    if (leadAction !== undefined && turn > 0 && saidIds[turn] !== id && !ownList.some(({event}) => event.action === leadAction)) {
       comingList[newHome].push({action: leadAction, targets: [id]});
     }
   });
@@ -50,6 +50,7 @@ export function moveCompanions(entry, before, animations) {
 
 // Give me the scene with the actions that say or show a list's items in the list's new order, when they followed its old one (`said_by: "say"`). Where
 // several actions belong to an item (`said_by: "roll, caption"`), it takes all of them to its new turn; the first named is the one that shows it.
+// Of actions that each show it alone (`said_by: "circle | underline"`: the brush's marks) it keeps the ones it has.
 export function followSaidOrder(entry, oldScene, scene) {
   let animations = scene.animations;
   for (const [listKey, {said_by: saidBy}] of listFields(entry)) {
@@ -57,7 +58,8 @@ export function followSaidOrder(entry, oldScene, scene) {
     if (!saidBy || oldIds.length !== newIds.length || oldIds.join() === newIds.join() || oldIds.some((id) => !newIds.includes(id))) {
       continue;
     }
-    const actionList = saidBy.split(",").map((name) => name.trim());
+    const actionList = saidBy.split(/[,|]/).map((name) => name.trim());
+    const leadAction = saidBy.includes("|") ? undefined : actionList[0];
     const isSaying = (event) => actionList.includes(event.action);
     const saidIds = [...new Set(animations.flatMap((animation) => (animation.events || []).filter(isSaying).flatMap((event) => event.targets || [])))];
     if (saidIds.some((id, at) => at > 0 && oldIds.indexOf(id) < oldIds.indexOf(saidIds[at - 1]))) {
@@ -67,7 +69,7 @@ export function followSaidOrder(entry, oldScene, scene) {
     const takeTurn = (id) => inNewOrder[saidIds.indexOf(id)] ?? id;
     const isOwn = (event, id) => isSaying(event) && event.targets?.length === 1 && event.targets[0] === id;
     const before = animations;
-    animations = actionList.length > 1 ? exchangeTurns(animations, saidIds, inNewOrder, isOwn, actionList[0])
+    animations = actionList.length > 1 ? exchangeTurns(animations, saidIds, inNewOrder, isOwn, leadAction)
       : animations.map((animation) => ({...animation, events: (animation.events || []).map((event) => (isSaying(event) ? {...event, targets: event.targets.map(takeTurn)} : event))}));
     animations = moveCompanions(entry, before, animations);
   }

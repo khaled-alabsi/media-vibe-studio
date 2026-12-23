@@ -28,6 +28,7 @@ import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber} from "./picture_typing.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
+import {findWrittenPath} from "./written_words.js";
 import {sayTick} from "./undo_words.js";
 import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
@@ -858,6 +859,12 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
              const eventField = `animations.${shownPlace}.events.${eventPlace}`;
              setPickedField({field: eventField, textField: `${eventField}.${wordsKey}`, sceneId: scene.id});
              requestFocus({field: eventField, textField: `${eventField}.${wordsKey}`, isRevealOnly: isPhoneLayout()});
+           }
+           // so does one that writes the thing's own words (the brush's word beside a mark), when the thing has none yet
+           const writtenPath = isNewAction ? findWrittenPath(sceneEntry, action, fieldItem.field) : undefined;
+           if (writtenPath && !fieldPicking.readFieldValue(scene.data, writtenPath)) {
+             setPickedField({field: fieldItem.field, textField: writtenPath, sceneId: scene.id});
+             requestFocus({field: fieldItem.field, textField: writtenPath, isRevealOnly: isPhoneLayout()});
            }
          },
          speaker: ownSpeaker && {isOn: scene.animations[shownPlace].speaker === ownSpeaker, onToggle: () => {

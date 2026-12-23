@@ -131,7 +131,7 @@ def _is_word_of_the_studios_form(
 ) -> bool:
     """Is this key of a field's schema one only the studio's form reads: the label (`title`), the line under the box
     (`hint`), the choices that show the box (`shown_for`), the box's start state (`default`: true or false, a choice's word or a number), the list a box
-    chooses its id from (`choose_from`), the field that holds a list item's shown text (`shown_text`), the box a number
+    chooses its id from (`choose_from`), whether a tick is set when a place is put on a face (`on_face`), the field that holds a list item's shown text (`shown_text`), the box a number
     must fit inside (`fits_in`), the number a box's number stays below (`less_than`), the box whose number names an animation of the
     scene (`animation_number`), the keys that no two items of a list may share (`distinct`), the rows and columns a list of numbers
     is a grid of (`grid_of`), the field that holds the content's kind (`kind_field`), the titles a field that is one of several
@@ -167,7 +167,9 @@ def _is_word_of_the_studios_form(
                    for line in (child if isinstance(child, list) and child else [child]))
     if key == "item_name":                  # what an item without words of its own is called: a word with its number, or what stands in its boxes
         return isinstance(child, dict) and isinstance(child.get("word"), str) and set(child) <= {"word", "boxes"} and isinstance(child.get("boxes", []), list)
-    if key == "goes_with":                  # the action whose thing these items came in with, and the action that brings them in
+    if key == "on_face":                    # a tick set when the thing's place is put on a face found on the photo, and the actions exchanged then (a line under it for a ring)
+        return isinstance(child, dict) and all(isinstance(name, str) for name in child.values())
+    if key == "goes_with":                # the action whose thing these items came in with, and the action that brings them in
         return isinstance(child, dict) and set(child) == {"action", "by"} and all(isinstance(name, str) for name in child.values())
     if key == "passes_on":                  # the choices of a box that belong to the last thing of the list, so a new one after it takes them over
         return isinstance(child, list) and bool(child) and all(isinstance(name, str) for name in child)

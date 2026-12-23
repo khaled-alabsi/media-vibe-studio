@@ -121,7 +121,7 @@ test("the other places of the list on the same photo are its neighbours", () => 
 test("a frame or a point is put on a face of the photo, and on a place that was clicked", () => {
   const face = {x: 0.4, y: 0.1, w: 0.2, h: 0.3};
   const spot = {id: "face", x: 0, y: 0, w: 0.5, h: 0.5};
-  assert.deepEqual(place.putPlaceOnFace(SPOT, spot, KEYS, face), {...spot, ...face});
+  assert.deepEqual(place.putPlaceOnFace(SPOT, spot, KEYS, face), {...spot, ...face, person: true}, "and the box that says it is a face is ticked");
   const wall = readContract("lobby_wall").data_schema.properties.frames.items;
   assert.deepEqual(place.putPlaceOnFace(wall, {id: "a"}, place.findPlaceKeys(wall), face), {id: "a", focus_x: 50, focus_y: 25}, "a point stands in the face's middle");
   assert.deepEqual(place.centrePlace(SPOT, spot, KEYS, 0.5, 0.5), {...spot, x: 0.25, y: 0.25});

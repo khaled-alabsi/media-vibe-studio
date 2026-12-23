@@ -12,6 +12,7 @@ import {sayAction, sayChoice} from "./menu_words.js";
 import {isPlaceLeftWithOldPhoto, movePlacesToNewPhoto} from "./new_photo.js";
 import {followRemovedPlaces} from "./removed_places.js";
 import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
+import {dropWritingActions} from "./written_words.js";
 import {dropStars} from "./word_sizes.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
@@ -1174,12 +1175,14 @@ function moveAnimationNumbers(schema, value, place, count) {
 }
 
 // Give me the place among the animations where a new item comes in: right after the last animation that names the item beside it (by the
-// action that brings items in, else by any), else after the last one that brings an item in, else at the end.
-function findComingPlace(animationList, actionName, besideTarget) {
+// action that brings items in, else by any), else after the last one that brings an item in, else at the end; before a closing animation (an action with
+// `comes_last`: the camera goes back to the whole photo) that ends the scene.
+function findComingPlace(animationList, actionName, besideTarget, actionDict = {}) {
   const names = (event) => besideTarget !== undefined && (event.targets || []).map(String).includes(String(besideTarget));
   const findLast = (isWanted) => animationList.reduce((found, animation, at) => ((animation.events || []).some(isWanted) ? at : found), -1);
   const place = [(event) => event.action === actionName && names(event), names, (event) => event.action === actionName].map(findLast).find((at) => at >= 0);
-  return place === undefined ? animationList.length : place + 1;
+  const isClosing = (animationList.at(-1)?.events || []).some((event) => actionDict[event.action]?.comes_last === true) && animationList.length > 1;
+  return Math.min(place === undefined ? animationList.length : place + 1, isClosing ? animationList.length - 1 : animationList.length);
 }
 
 // Give me {scene, handledSet}: the scene with an animation of its own for every new item of a list whose items come in one by one (`comes_with`),
@@ -1211,10 +1214,10 @@ function followOneByOne(entry, scene, oldData) {
       if (!idPath) {
         const isCounted = (event) => entry.actions?.[event.action]?.target_numbers?.list === listKey;
         current = changeEventTargets(current, (number) => (typeof number === "number" && number >= target ? number + 1 : number), isCounted);
-      } else if (current.animations.some((animation) => (animation.events || []).some((event) => event.action === actionName && (event.targets || []).map(String).includes(String(target))))) {
-        continue;                       // its action is there already (the same request, now a message between two parties)
+      } else if (current.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).map(String).includes(String(target))))) {
+        continue;                       // an action is there already (the same request, now a message between two parties; the ring of a mark drawn on the photo)
       }
-      const at = findComingPlace(current.animations, actionName, place > 0 ? readTarget(place - 1) : undefined);
+      const at = findComingPlace(current.animations, actionName, place > 0 ? readTarget(place - 1) : undefined, entry.actions);
       const added = comingList.map((nameList) => ({words: "", mood: current.animations[at - 1]?.mood ?? "calm",
                                                    events: nameList.map((action) => completeEvent(entry, current.data, {action, targets: [target]}))}));
       current = {...current, data: moveAnimationNumbers(entry.dataSchema, current.data, at, added.length),
@@ -1507,7 +1510,8 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces, isR
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
   const followed = fitNumbers(entry, oldScene, followScores(entry, oldScene, dropUnfitTargets(entry, oldScene, followSceneContent(entry, oldScene, data))));
-  const changed = followSpeakers(entry, oldScene, followSaidWords(entry, oldScene, followed));
+  const spoken = followSpeakers(entry, oldScene, followSaidWords(entry, oldScene, followed));
+  const changed = isRemoval ? dropWritingActions(entry, oldScene, spoken) : spoken;      // the brush's word goes with the action that writes it
   const isPlaceMoved = JSON.stringify(data) !== JSON.stringify(changedData);
   return isRemoval || isPlaceMoved || hasShorterList(before, changed.data) ? dropEmptiedAnimations(entry, oldScene, changed) : changed;
 }

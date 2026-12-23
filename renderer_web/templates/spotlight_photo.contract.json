@@ -69,6 +69,10 @@
       "spots": {
         "title": "Parts to go to",
         "comes_with": "focus",
+        "said_by": "focus, label",
+        "item_name": {"word": "Part", "boxes": ["note"]},
+        "adds_line": {"words": "Write on a card", "box": "note"},
+        "distinct": {"keys": ["x", "y"], "step": [0.2, 0.2], "sizes": ["w", "h"]},
         "type": "array",
         "maxItems": 6,
         "shown_text": "id",
@@ -94,7 +98,7 @@
             "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
             "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
             "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"},
-            "person": {"title": "It is a face", "type": "boolean", "description": "true when the box is a face: a card never stands on it"},
+            "person": {"title": "It is a face", "type": "boolean", "on_face": {}, "description": "true when the box is a face: a card never stands on it"},
             "note": {"title": "Words on the card", "type": "string", "maxLength": 28, "hint": "For example Hamburg, 1940", "description": "the few words a `label` event shows as a caption: `place, year` sets the place in small spaced capitals over the year in large numerals (\"Los Angeles, 2026\"); words with no comma show as one large line"}
           }
         }
@@ -124,6 +128,7 @@
     },
     "label": {
       "hint": "A caption with a place and a year rises in",
+      "writes": "note",
       "targets": "one spot id",
       "target_ids": "spot",
       "does": "the spot's `note` rises in as a documentary caption, a thin gold line, then the place in small spaced capitals and the year large, over a soft dark gradient, at the frame's left in the low band above the subtitles, or in the high band when the spot's box fills the low band more; it stays while the camera stays close, and a new caption takes the one before it away. With `place` `top_left` the note comes in instead as a tag in the top left corner (a dark plate with an accent bar, the same tag the other place tools draw), on one line as written, and goes the same way. Put it where the voice does not say the card's words",
@@ -146,6 +151,7 @@
     },
     "wide": {
       "hint": "The camera goes back to the whole photo",
+      "comes_last": true,
       "targets": "none",
       "does": "the card goes and the camera pulls back to the whole photo in even light: the words that sum the photo up, or the scene's last words",
       "event_fields": {

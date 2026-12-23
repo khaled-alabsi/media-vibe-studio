@@ -1,6 +1,7 @@
 // A tool that shows a rule at work follows the rule by itself: a hash table puts each key where its rule sends it, a graph search walks the
 // graph from its start. The page calls `followRules` after every change of a scene, since a rule reads the content and the actions.
 import {followDive, followPins, sayDiveChange} from "./place_names.js";
+import {followWrittenWords} from "./written_words.js";
 
 const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
 
@@ -333,12 +334,26 @@ function followSameWords(entry, before, scene) {
   return {...scene, animations: scene.animations.map((animation, at) => (animation.events === undefined ? animation : animations[at]))};
 }
 
+// Give me the scene in which a thing just said to be a face has the action a face takes (`on_face: {"underline": "circle"}`: the brush rings a face, it
+// draws no line across the neck).
+function followFaceTick(entry, before, scene) {
+  const listFaces = (data, listKey, key) => (Array.isArray(data?.[listKey]) ? data[listKey].filter((item) => item[key] === true).map((item) => item.id) : []);
+  return Object.entries(entry.dataSchema?.properties || {}).reduce((followed, [listKey, field]) => {
+    const [key, box] = Object.entries(field.items?.properties || {}).find(([, one]) => one.on_face !== undefined) ?? [];
+    const oldFaceList = key ? listFaces(before.data, listKey, key) : [];
+    const newFaceList = key ? listFaces(followed.data, listKey, key).filter((id) => !oldFaceList.includes(id) && (before.data?.[listKey] || []).some((item) => item.id === id)) : [];
+    const exchange = (event) => (box.on_face[event.action] && event.targets?.length === 1 && newFaceList.includes(event.targets[0]) ? {...event, action: box.on_face[event.action]} : event);
+    return newFaceList.length === 0 || Object.keys(box.on_face).length === 0 ? followed
+      : {...followed, animations: followed.animations.map((animation) => ({...animation, events: (animation.events || []).map(exchange)}))};
+  }, scene);
+}
+
 // Give me the changed scene with what its tool's rule decides worked out again; `before` is the scene before the change.
 export function followRules(entry, before, scene) {
   if (!entry || !scene.data || !before || before.template !== scene.template) {
     return scene;
   }
   const rule = RULES[entry.name] ?? ((_, changed) => changed);
-  const followed = rule(before, followSameWords(entry, before, scene));
+  const followed = followWrittenWords(entry, before, followFaceTick(entry, before, rule(before, followSameWords(entry, before, scene))));
   return isSame(followed, scene) ? scene : followed;
 }
