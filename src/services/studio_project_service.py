@@ -1722,6 +1722,66 @@ def _find_dive_city_refusal(scene: dict) -> str | None:
             f"leave the city and its step out")
 
 
+def _find_dive_step_refusal(max_enlarge: float,
+                            picture: dict,
+                            next_picture: dict,
+                            media_dir: Path,
+                            frame_size: tuple[int, int]) -> str | None:
+    """Give me the fall's refusal of a picture from space that shows too little ground after the one before it, before the voice."""
+
+    # 1. Both pictures' sizes in pixels.
+    size_list = []
+    for one in (picture, next_picture):
+        file_name_list = _list_resource_files(one["src"])
+        if not file_name_list or not (media_dir / file_name_list[0]).is_file():
+            return None  # no file of the project to measure; the build names a missing file itself
+        with Image.open(media_dir / file_name_list[0]) as image:
+            size_list.append(image.size)
+    (picture_width, _), (next_width, next_height) = size_list
+
+    # 2. How wide the next picture is on screen when it first covers the frame round the place, which stands in the frame's middle.
+    middle_x, middle_y = frame_size[0] / 2, frame_size[1] / 2
+    x, y = next_picture.get("x", 0.5), next_picture.get("y", 0.5)
+    aspect = next_height / next_width
+    covering_width = max(middle_x / x, middle_x / (1 - x), middle_y / y / aspect, middle_y / (1 - y) / aspect)
+
+    # 3. How much the picture under it is enlarged at that moment.
+    enlargement = covering_width / next_picture["width_km"] * picture["width_km"] / picture_width
+    if enlargement <= max_enlarge:
+        return None
+    needed_km = math.ceil(next_picture["width_km"] * enlargement / max_enlarge)
+
+    return (f"the picture {picture['id']} ({picture_width} px for {picture['width_km']} km) would be enlarged {enlargement:.1f} times "
+            f"before the next one covers the frame, at most {max_enlarge:g}: the next picture, {next_picture['id']}, must show at least "
+            f"{needed_km} km across (it shows {next_picture['width_km']} km), or give a picture between the two")
+
+
+def list_dive_picture_step_refusals(project: dict,
+                                    media_dir: Path) -> list[str]:
+    """Give me one line for each picture of a fall from space that shows too little ground after the one before it, before the
+    voice; `media_dir` holds the project's pictures."""
+
+    is_short = KINDS_TO_FORMAT[project["kind"]] == video_format.SHORTS
+    frame_size = TALL_FRAME if is_short else web_template_contract_service.WIDE_FRAME
+    page_text = (config.WEB_TEMPLATES_DIR / DIVE_PAGE_NAME).read_text(encoding="utf-8")
+    max_enlarge = _read_page_number(page_text=page_text, name="MAX_ENLARGE")
+    refusal_list = []
+    for position, scene in enumerate(project["scenes"], start=1):
+        if scene["template"] != DIVE_TEMPLATE:
+            continue
+        picture_list = (scene.get("data") or {}).get("pictures") or []
+        for picture, next_picture in zip(picture_list, picture_list[1:]):
+            refusal = _find_dive_step_refusal(max_enlarge=max_enlarge,
+                                              picture=picture,
+                                              next_picture=next_picture,
+                                              media_dir=media_dir,
+                                              frame_size=frame_size)
+            if refusal is not None:
+                refusal_list.append(f"scene {position} ({scene['title']}): {refusal}")
+
+    return refusal_list
+
+
 def _find_ruler_focus_refusal(page_text: str,
                               frame: dict,
                               box_name: str,
