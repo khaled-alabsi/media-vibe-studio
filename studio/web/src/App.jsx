@@ -125,6 +125,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const playRunRef = useRef(0);
   const markedUndo = useRef("");                          // the words a button gave a moment before its change arrives
   const markedNote = useRef("");                          // what its notice says after them, once: Undo's own notice leaves it out
+  const pulledPickRef = useRef(null);                     // the thing being moved, at the place it had before: Undo picks it there again
   const undoRef = useRef(null);
   const typedBoxRef = useRef(null);                         // the box being typed in: its typing is one Undo step until the cursor leaves it
   const isTypingOnRef = useRef(false);                      // a further letter of that box is on its way: it makes no Undo step
@@ -161,12 +162,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     const next = typeof change === "function" ? change(latestProjectRef.current) : change;
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
-      setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
+      setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex, pick: pulledPickRef.current || pickedField}));
       const lost = /action|taken out of/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
       const ruled = next.scenes.map((each) => sayRuleChange(project.scenes.find((old) => old.id === each.id), each)).find(Boolean);
       setNotice({label: model.joinSentences([label, markedNote.current, ruled, lost])});
     }
     markedUndo.current = "";
+    pulledPickRef.current = null;
     setProject(next);
     latestProjectRef.current = next;
     clearTimeout(saveTimer.current);
@@ -231,6 +233,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     changeProject(step.project);
     setSelectedIndex(Math.min(step.selectedIndex, step.project.scenes.length - 1));
     setAnimationIndex(step.animationIndex);
+    if (step.pick) {
+      setPickedField(step.pick);      // the thing that moved back stays the picked one, not the one that took its place
+    }
   };
   undoRef.current = undo;
   const deleteSceneAt = (index) => {
@@ -284,7 +289,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [pickedField?.field]);
+  }, [pickedField?.field, scene?.data]);      // a moved item takes the mark along with its card, so it is set again with every change of the content
   useEffect(() => {      // work moved to another box of the form ends the pick on the picture
     if (!pickedField) {
       return undefined;
@@ -736,6 +741,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const keepPulledPicked = (pick, field) => {
     // a text of another part of the content (a racer's value in the shown period) keeps its own place
     const textField = pick.textField?.startsWith(`${pick.field}.`) ? field + pick.textField.slice(pick.field.length) : pick.textField;
+    pulledPickRef.current = {field: pick.field, textField: pick.textField || "", sceneId: scene.id};
     setPickedField({field, textField: textField || "", sceneId: scene.id});
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;

@@ -86,6 +86,14 @@ async function openToolScene(toolName, projectName = `Item bar ${toolName}`) {
   const findMiddle = async (text) => {
     const label = page.frameLocator("iframe[title='Scene page']").getByText(text, {exact: true}).first();
     await label.waitFor({timeout: SEEN_LIMIT_MS});
+    const element = await label.elementHandle();      // a click picks only what has faded in
+    await (await element.ownerFrame()).waitForFunction((word) => {
+      let shown = 1;
+      for (let part = word; part; part = part.parentElement) {
+        shown *= Number(getComputedStyle(part).opacity);
+      }
+      return shown > 0.3;
+    }, element, {timeout: SEEN_LIMIT_MS});
     const box = await label.boundingBox();
     return [box.x + box.width / 2, box.y + box.height / 2];
   };
@@ -110,6 +118,30 @@ test("a slice clicked on the picture is moved, added to and removed from the bar
   await saveAfter(() => page.keyboard.type("Gym", {delay: 30}));
   await page.waitForTimeout(1500);
   assert.deepEqual(await readNames(), ["Search", "Direct", "Gym"], "typing named the new slice");
+});
+
+test("the form lights the item picked on the picture after a move and after Undo defect", async () => {
+  // Defect: after a frame was moved, or the move taken back, the bar named one frame and the form lit another, so words typed there would
+  // change the wrong one. Fix: the light is set again each time the content changes.
+  const {page, saveAfter, clickText} = await openToolScene("lobby_wall");
+  const findLit = async () => page.locator(".panel-details .list-item.is-picked-item").evaluateAll((list) => list.map((item) => [...item.querySelectorAll("input")].map((box) => box.value).filter(Boolean)[0]));
+  const readPicked = async () => (await page.getByRole("toolbar", {name: / picked$/}).getAttribute("aria-label")).replace(" picked", "");
+  const expectSame = async (moment) => {
+    await page.waitForTimeout(700);
+    const picked = await readPicked();
+    const lit = await findLit();
+    assert.equal(lit.length, 1, `${moment}: one item is lit, not ${lit}`);
+    assert.ok(String(lit[0]).startsWith(picked) || picked.startsWith(String(lit[0])), `${moment}: the bar names ${picked}, the form lights ${lit[0]}`);
+  };
+  await clickText("First role");
+  await expectSame("picked");
+  const bar = page.getByRole("toolbar", {name: / picked$/});
+  await saveAfter(() => bar.getByRole("button", {name: "Move later"}).click({timeout: SEEN_LIMIT_MS}));
+  await expectSame("moved once");
+  await saveAfter(() => bar.getByRole("button", {name: "Move later"}).click({timeout: SEEN_LIMIT_MS}));
+  await expectSame("moved twice");
+  await saveAfter(() => page.getByRole("button", {name: "Undo", exact: true}).first().click());
+  await expectSame("taken back");
 });
 
 // The defect: with many buttons (a step of a process path: a colour, "Add a side path") the bar was wider than a small laptop's stage,
