@@ -3,6 +3,7 @@
 // Run: node --test studio/tests/field_pick.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {findPictureBox, writePicture, readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
         sayActionNumber, sayNothingMoved, sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
@@ -170,6 +171,19 @@ test("a picked photo, or a thing that has one, offers another picture for it def
   // the new file goes into the box, and a photo in place of a clip makes the thing a photo
   assert.equal(writePicture(schema, content, "cans.1.photo", "resource:d.jpg").cans[1].photo, "resource:d.jpg");
   assert.deepEqual(writePicture(schema, content, "footage.0.src", "resource:d.jpg").footage[0], {kind: "photo", src: "resource:d.jpg"});
+});
+
+test("a photo put into a clip's place from the picture leaves no setting of a clip behind defect", () => {
+  // Defect: "Change clip or photo" in the bar kept the clip's start second on the photo, or the photo's camera move on the clip, and the scene stopped being drawn.
+  // Fix: the bar takes the boxes of the other kind away with the kind, as the form does.
+  const contract = JSON.parse(readFileSync(new URL("../../renderer_web/templates/footage_mix.contract.json", import.meta.url), "utf8"));
+  const content = contract.example.data;
+  const toPhoto = writePicture(contract.data_schema, content, "footage.0.src", "resource:d.jpg").footage[0];
+  assert.deepEqual(toPhoto, {id: "first-clip", kind: "photo", src: "resource:d.jpg"});
+  const toClip = writePicture(contract.data_schema, content, "footage.1.src", "resource:e.mp4").footage[1];
+  assert.deepEqual(toClip, {id: "region", kind: "clip", src: "resource:e.mp4"});
+  const sameKind = writePicture(contract.data_schema, content, "footage.2.src", "resource:f.mp4").footage[2];
+  assert.deepEqual(sameKind, {...content.footage[2], src: "resource:f.mp4"}, "another clip keeps the clip's settings");
 });
 
 // A point a step of the animations names ("At x" of a function plot's trace) is marked "animations.1.events.0": it is read

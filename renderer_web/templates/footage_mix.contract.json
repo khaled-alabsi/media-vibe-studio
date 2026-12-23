@@ -9,7 +9,7 @@
     "properties": {
       "footage": {
         "title": "The clips and photos",
-        "comes_with": "show",
+        "comes_with": "show", "said_by": "show", "pull_hint": "",
         "type": "array",
         "minItems": 1,
         "maxItems": 12,
@@ -43,12 +43,14 @@
                        "height": {"title": "Height", "type": "number", "minimum": 0.05, "maximum": 1}}},
             "move": {"title": "Camera move", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "enum": ["push_in", "pull_out", "across"], "default": "push_in",
                      "enum_titles": {"push_in": "Pushes in slowly", "pull_out": "Pulls out slowly", "across": "Moves across it"},
+                     "hint": "Lasts as long as the photo is on the screen",
                      "description": "a photo only: the slow move over its whole time on screen, in even light, never standing still; `across` moves from its left to its right"},
             "x": {"title": "Part to keep across", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,
                   "description": "a photo only: the point the camera keeps in the middle across, as a share of its width"},
             "y": {"title": "Part to keep down", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,
                   "description": "a photo only: the point the camera keeps in the middle down, as a share of its height"},
             "boxes": {"title": "Parts to go to", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "array", "maxItems": 6, "shown_text": "id",
+                      "hint": "The camera goes to a part when an animation has the action for it",
                       "description": "a photo only: the parts a `focus` glides to, each box read off the photo",
                       "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y", "w", "h"],
                                 "properties": {
@@ -73,10 +75,11 @@
       },
       "texts": {
         "title": "Words over the footage",
+        "goes_with": {"action": "show", "by": "text"},
         "type": "array",
         "maxItems": 8,
         "shown_text": "text",
-        "hint": "Hidden until a Words event names them; each goes with the item it came in on",
+        "hint": "They come in with the clip or photo of their animation and leave with it",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -86,6 +89,7 @@
             "text": {"title": "The words", "type": "string", "minLength": 1, "maxLength": 32, "hint": "For example 1956"},
             "place": {"title": "Where", "enum": ["top_left", "bottom", "top"], "default": "top_left",
                       "enum_titles": {"top_left": "Top left corner", "bottom": "Low, above the subtitles", "top": "High, under the top"},
+                      "hint": "Later words at the same place take the place of the earlier ones",
                       "description": "`top_left` (the default) puts the words in the top left corner, where a year, a date or a name blocks no view; `bottom` and `top` put them at the left of a band low or high in the picture"}
           }
         }

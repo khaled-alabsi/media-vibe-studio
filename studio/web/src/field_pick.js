@@ -4,10 +4,10 @@
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {splitLink} from "./joined_links.js";
 import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
-import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
+import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
-import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices} from "./project_model.js";
+import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayNumberedItem} from "./project_model.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followFileKind, sayBoxKind} from "./picture_choice.js";
 
@@ -321,11 +321,12 @@ function findInsideList(schema, path) {
   return {words: rule.words, listPath: isOwn ? `${path}.${rule.list}` : rule.list, by: rule.by};
 }
 
-// The small line the thing at the path can have and does not yet (its list's `adds_line: {"words": "Add a note", "box": "note"}`), or null.
+// The small line the thing at the path can have and does not yet, or null: the first missing one of its list's `adds_line` ({"words": "Add a note", "box":
+// "note"}, or a list of them; `start`: what a box that takes no words, a year, starts with).
 function findMissingLine(schema, data, path) {
   const listPath = String(path).slice(0, Math.max(0, String(path).lastIndexOf(".")));
-  const rule = /\.\d+$/.test(path) ? readFieldSchema(schema, listPath).adds_line : undefined;
-  return rule && !readFieldValue(data, `${path}.${rule.box}`) ? rule : null;
+  const ruleList = /\.\d+$/.test(path) ? [readFieldSchema(schema, listPath).adds_line ?? []].flat() : [];
+  return ruleList.find((rule) => !readFieldValue(data, `${path}.${rule.box}`)) ?? null;
 }
 
 const isListFull = (listField, list) => listField.maxItems !== undefined && Array.isArray(list) && list.length >= listField.maxItems;
@@ -377,7 +378,7 @@ export function addUnder(data, path, textKey, schema) {
   }
   const line = schema ? findMissingLine(schema, data, path) : null;
   if (line) {
-    return {data: writeFieldValue(data, `${path}.${line.box}`, "New"), field: path, textField: `${path}.${line.box}`};
+    return {data: writeFieldValue(data, `${path}.${line.box}`, line.start ?? "New"), field: path, textField: `${path}.${line.box}`};
   }
   const childList = Array.isArray(picked.children) ? picked.children : [];
   const item = buildNeighbour(data, picked, textKey);
@@ -596,7 +597,11 @@ function sayPictureName(source) {
 // Give me the words a person knows the item at the path by: the text its list shows for it, or its own text, or its picture's name, or "".
 export function sayItemName(schema, data, path) {
   const item = readFieldValue(data, path);
-  const shownText = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).shown_text;
+  const listSchema = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
+  if (listSchema.item_name && isRecord(item)) {
+    return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()));
+  }
+  const shownText = listSchema.shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
   const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
   return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayShareName(schema, data, path);
@@ -621,8 +626,8 @@ function sayShareName(schema, data, path) {
 export function isNamedByItsWords(schema, data, path) {
   const listPath = splitPath(path).slice(0, -1).join(".");
   const isOfList = Array.isArray(readFieldValue(data, listPath));
-  const shownText = readFieldSchema(schema, isOfList ? listPath : path).shown_text;
-  return typeof shownText === "string" && shownText !== "id"
+  const {shown_text: shownText, item_name: itemName} = readFieldSchema(schema, isOfList ? listPath : path);
+  return (isOfList && itemName !== undefined) || typeof shownText === "string" && shownText !== "id"
     && String(readFieldValue(readFieldValue(data, path), shownText.replace(/\[(\d+)\]/g, ".$1")) ?? "").trim() !== "";
 }
 
@@ -689,12 +694,17 @@ export function findPictureBox(schema, data, field, textField) {
   return {path, value, schema: boxSchema, words: `${value === "" ? "Add" : "Change"} ${sayBoxKind(boxSchema)}`};
 }
 
-// Give me the data with another picture in the box at the path; a photo in a clip's place makes the thing a photo (`sets_kind`).
+// Give me the data with another picture in the box at the path; a photo in a clip's place makes the thing a photo (`sets_kind`), without a clip's boxes.
 export function writePicture(schema, data, path, value) {
   const written = writeFieldValue(data, path, value);
   const partList = splitPath(path);
   const key = partList.pop();
-  return changeAt(written, partList, (record) => followFileKind(readFieldSchema(schema, partList.join(".")), record, key));
+  const itemSchema = readFieldSchema(schema, partList.join("."));
+  const kindKey = itemSchema.properties?.[key]?.sets_kind?.field;
+  return changeAt(written, partList, (record) => {
+    const withKind = followFileKind(itemSchema, record, key);
+    return kindKey ? followShownBoxes(itemSchema, withKind, kindKey, buildEmptyValue) : withKind;
+  });
 }
 
 // Give me the name of a box of an action ("animations.1.events.0.targets.0"), in the action's own words: "Needle value in animation 2"; else "".

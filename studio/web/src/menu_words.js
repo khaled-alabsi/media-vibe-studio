@@ -72,7 +72,7 @@ const TOOL_ACTION_WORDS = {
   score_screen: {highlight: "Put a ring round"},
   screen_recording: {point: "Point at a place", zoom: "Zoom in on a place", clear: "Take marks or words away", title: "Show the title", text: "Write over the recording", next: "Next recording"},
   set_take: {focus: "Pull the picture sharp", slate: "Bring the board up", write: "Write a row", clap: "Clap"},
-  sketch_strip: {run: "Run to a sketch"},
+  sketch_strip: {run: "Stop the strip here"},
   split_title: {show: "Bring the title in"},
   spotlight_photo: {light_up: "Light the photo", focus: "Light a part", label: "Write place and year", wide: "Show the whole photo"},
   stage_bar: {bar: "Bring the bar in", print: "Print on the bar"},

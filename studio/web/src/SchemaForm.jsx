@@ -18,7 +18,7 @@ import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {SizedWordsBox} from "./SizedWords.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices, sayWhyFull} from "./new_item.js";
-import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices} from "./project_model.js";
+import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices, sayNumberedItem} from "./project_model.js";
 import {
   applyMatchingRules, changePairPlace, describeNumberRange, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTakenOver, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
@@ -467,7 +467,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const {pictureList} = useContext(MadePictureContext);
   const shownSchema = (itemSchema.properties || {})[shownKey];
   const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : dropStars(String(shown)));
-  const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
+  const wordsOfItem = (index) => (schema.item_name && isRecord(itemList[index]) ? sayNumberedItem(schema.item_name, itemList[index], index)
+    : isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
     :sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the
   // measures alone add, move and remove them
@@ -476,7 +477,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const nameOfItem = (index) => wordsOfItem(index) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
   // an item is headed by its words ("Boxes of the chart: Create session", "Flows between boxes: Salary → Rent"), else by its place
   const headingOfItem = (index) => placeNameList?.[index]
-    ?? (wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
+    ?? (schema.item_name ? wordsOfItem(index) : wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
   // a new item takes the cursor in its first text box, its words selected, so typing replaces the example's words
   const fieldsetRef = useRef(null);
   const newItemPlaceRef = useRef(-1);
@@ -715,8 +716,10 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     onChange(updated);
   };
   // an item's hidden name (`id`) comes after its other boxes, so the first box a person reaches is the item's words
+  // the numbers of a place on a photo wait for the photo: before it, nobody can say where on it the place is
+  const waitingKeys = photoPlaces.isWaitingForPhoto(contentContext.data, objectPath, schema) ? Object.values(photoPlaces.findPlaceKeys(schema)) : [];
   const shownEntryList = Object.entries(ruled.properties || {})
-    .filter(([key, child]) => (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
+    .filter(([key, child]) => !waitingKeys.includes(key) && (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
                               && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record) && !isTakenOver(schema, key, record)
                               && !(key === "id" && isNamedByItsWords(contentContext.schema, contentContext.data, objectPath))      // its words name it everywhere: no second name to ask for
                               && !(child.kept_for_old && record?.[key] === undefined))      // a part that moved to another tool: only a scene that has it shows it
@@ -828,7 +831,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   if (isTop) {
     return <div className="field-object">{groupChooser}{chooser}{fieldList}{strayList}</div>;
   }
-  return <fieldset className="field-object"><legend>{label}</legend>{groupChooser}{chooser}{fieldList}{strayList}</fieldset>;
+  const waitingLine = waitingKeys.length > 0 && fieldList.length === 0 && <Text size="sm" c="dimmed">Choose the photo first, then point at the place on it.</Text>;
+  return <fieldset className="field-object"><legend>{label}</legend>{groupChooser}{chooser}{fieldList}{waitingLine}{strayList}</fieldset>;
 }
 
 // Does a value fit one of the kinds a field may hold?

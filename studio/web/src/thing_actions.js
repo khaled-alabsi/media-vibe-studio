@@ -5,7 +5,7 @@ import {readFieldValue} from "./field_pick.js";
 import {sayAction} from "./menu_words.js";
 import {buildNewAction, collectTargetChoices, completeEvent, describeTargetRule, findTargetNumberRule, listActionTargetIds, listFixedTargets,
         listOfferedActions, listTargetSlots} from "./project_model.js";
-import {followSaidWords} from "./talk_rules.js";
+import {followSaidWords, moveCompanions} from "./talk_rules.js";
 import {dropStars} from "./word_sizes.js";
 
 const MARK = "\u0001";                                            // stands round a word of the picked thing, so an id made from it is known again
@@ -139,6 +139,12 @@ export function findComingIn(entry, scene, field) {
   return null;
 }
 
+// Give me the animation in which a thing moved in its list from `field` to `newField` comes in now, or null when the move left its turn where it was.
+export function findMovedTurn(entry, before, after, field, newField) {
+  const place = findComingIn(entry, after, newField)?.place ?? null;
+  return place === (findComingIn(entry, before, field)?.place ?? null) ? null : place;
+}
+
 // Give me the words of the bar's button for what a thing does: in the animation on the screen (`number`), or that it is there since an earlier one or
 // comes in with a later one (`comesIn`, null when no action names it). A thing that stands on the picture from the start (`isThereFromStart`: a box on a
 // shelf) comes in with no animation: it has its turn in one, or none yet.
@@ -196,8 +202,8 @@ export function moveThingAction(entry, scene, field, action, from, to) {
   const isJoined = goal !== undefined && !isExchange && (maxTargets === undefined || goal.targets.length < maxTargets);
   const takenList = isExchange || isJoined
     ? goalList.map((event, at) => (at === goalPlace ? {...event, targets: isExchange ? [target] : [...event.targets, target]} : event)) : [...goalList, {...source, targets: [target]}];
-  return followSaidWords(entry, scene, {...scene, animations: scene.animations.map((animation, at) => (at === from ? {...animation, events: leftList}
-    : at === to ? {...animation, events: takenList} : animation))});
+  const movedList = scene.animations.map((animation, at) => (at === from ? {...animation, events: leftList} : at === to ? {...animation, events: takenList} : animation));
+  return followSaidWords(entry, scene, {...scene, animations: moveCompanions(entry, scene.animations, movedList)});
 }
 
 // Give me the note for `toggleThingAction`: the action came to the thing (`name`), left it, or went over to it from the one thing it held before.

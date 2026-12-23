@@ -42,6 +42,8 @@ def wanted_marks(data: dict, list_paths: list[str]) -> list[str]:
     return [found for list_path in list_paths for found in walk(data, list_path.split("."), [])]
 
 
+# the second a line is read at where it is gone at the scene's end: a photo's pass is pulled up about three seconds after it came
+LINE_MOMENTS = {"tour_photos": 2.0}
 # tool: the lists and the single words its picture shows
 MARKED = {
     "agenda": ["stops"],
@@ -159,19 +161,22 @@ def test_a_line_added_in_the_bar_is_drawn_with_a_place_of_its_own():
         for list_key, list_schema in contract["data_schema"].get("properties", {}).items():
             if "adds_line" not in list_schema or not example["data"].get(list_key):
                 continue
-            box = list_schema["adds_line"]["box"]
-            item_list = [{**item, box: "New"} for item in example["data"][list_key]]
-            events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
-                      for event in example["events"] if event["animation"] <= 3]
-            script = (f"return [...document.querySelectorAll('[data-field-text^=\"{list_key}.\"][data-field-text$=\".{box}\"]')]"
-                      ".filter((element) => element.getBoundingClientRect().width > 0).map((element) => element.textContent.trim());")
-            tool = contract["template"]
-            cases.append(make_case(tool, {**example["data"], list_key: item_list}, events, script, time=8.7, resolution=find_frame(tool)))
-            name_list.append(f"{tool}: {list_schema['adds_line']['words']}")
-    for name, found in zip(name_list, probe(cases)):
+            adds_line = list_schema["adds_line"]
+            for line in (adds_line if isinstance(adds_line, list) else [adds_line]):
+                box, start = line["box"], line.get("start", "New")
+                item_list = [{**item, box: start} for item in example["data"][list_key]]
+                events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
+                          for event in example["events"] if event["animation"] <= 3]
+                script = (f"return [...document.querySelectorAll('[data-field-text^=\"{list_key}.\"][data-field-text$=\".{box}\"]')]"
+                          ".filter((element) => element.getBoundingClientRect().width > 0).map((element) => element.textContent.trim());")
+                tool = contract["template"]
+                moment = LINE_MOMENTS.get(tool, 8.7)
+                cases.append(make_case(tool, {**example["data"], list_key: item_list}, events, script, time=moment, resolution=find_frame(tool)))
+                name_list.append((f"{tool}: {line['words']}", str(start)))
+    for (name, start), found in zip(name_list, probe(cases)):
         if found is None:
             continue
-        is_drawn = any("new" in words.lower() for words in found)
+        is_drawn = any(start.lower() in words.lower() for words in found)
         harness.check(f"{name}: the line is drawn and marked", is_drawn, str(found))
 
 

@@ -13,7 +13,7 @@
   #world img { display: block; width: 100%; height: 100%; }
   #cards { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   /* a film's lower-third name card: a thin accent line, the name, and the role under it in smaller type, on a soft dark plate */
-  .ft-card { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; opacity: 0;
+  .ft-card { pointer-events: auto; position: absolute; left: 0; top: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; opacity: 0;
              padding: 10px 26px 12px 20px; border-left: 6px solid var(--accent, #f6c453); border-radius: 4px 12px 12px 4px;
              background: rgba(8, 6, 4, 0.62); color: #fffaf0; }
   .ft-name { font: 800 calc(44px * var(--text-scale, 1) * var(--fit, 1)) / 1.15 "Inter", sans-serif; }

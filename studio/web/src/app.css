@@ -64,6 +64,9 @@ small { font-size: var(--mantine-font-size-xs); }
                align-items: center; gap: 12px; width: max-content; max-width: max(200px, calc(100% - 350px)); padding: 6px 12px; border-radius: 8px;
                background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
 .undo-notice button { flex: none; }
+@media (min-width: 821px) and (max-width: 1300px) {
+  .undo-notice.is-long { bottom: 58px; max-width: calc(100% - 24px); }     /* no room beside Play for a long one: it stands above that row, over the line of help */
+}
 .undo-notice-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }     /* a taller note would lie on the picked thing's bar; its tooltip says all of it */
 .make-dialog-body { min-width: 0; }
 .make-path { white-space: pre-wrap; word-break: break-all; }
@@ -583,6 +586,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .picture-chosen { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .picture-small { display: block; width: 72px; height: 54px; object-fit: cover; border-radius: 6px; background: var(--mantine-color-default-border); }
 .picture-small.is-empty { background: none; border: 1px dashed var(--mantine-color-dimmed); box-sizing: border-box; }
+.target-photo .picture-small { width: 44px; height: 33px; border-radius: 4px; }      /* the photo on the button of an action that names it */
+.target-photo { padding-inline: 6px 12px; }
 .picture-name { overflow-wrap: anywhere; }
 .picture-dialog-top { display: grid; gap: 6px; justify-items: start; margin-bottom: 12px; }
 .picture-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }

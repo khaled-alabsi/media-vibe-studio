@@ -16,7 +16,7 @@ import {useUndoMark} from "./undo_mark.js";
 export const MadePictureContext = createContext({folder: "", pictureList: []});
 
 // A file as a small picture; a recording shows its first picture.
-function SmallPicture({address, name}) {
+export function SmallPicture({address, name}) {
   return isRecordingFile(address)
     ? <video className="picture-small" src={address} muted preload="metadata" aria-label={name} />
     : <img className="picture-small" src={address} alt={name} loading="lazy" />;

@@ -79,8 +79,20 @@ export function followShownBoxes(schema, record, changedKey, buildEmpty) {
   return followed;
 }
 
+// Give me the part of a description a person can read, or undefined: it is written for the model that fills the box, so from the first code word on
+// ("`resource:<file>`", "leave it out unless the lesson needs it: `corners`") it says nothing to a person.
+function sayPlainDescription(description) {
+  if (typeof description !== "string" || !description.includes("`")) {
+    return description;
+  }
+  const plain = description.slice(0, description.indexOf("`"));
+  const lastBreak = Math.max(...[".", ";", ":", ","].map((sign) => plain.lastIndexOf(sign)));
+  const words = plain.slice(0, Math.max(0, lastBreak)).replace(/[;,:]?\s*leave it out unless the lesson needs it.*$/, "").trim();
+  return words === "" ? undefined : words;
+}
+
 // Give me the help a box shows under it: the sentence of the chosen option when the box has one for each option (`enum_hints`: {"park": "Grass with trees
-// behind"}), else its own `hint`, else its `description`. A choice that may be left empty and is empty has no option chosen: it shows its own help.
+// behind"}), else its own `hint`, else what its `description` says in plain words. A choice that may be left empty and is empty has no option chosen: it shows its own help.
 export function readHintOf(schema, value, isRequired) {
   if (isRecord(schema.enum_hints) && Array.isArray(schema.enum)) {
     const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);
@@ -89,7 +101,7 @@ export function readHintOf(schema, value, isRequired) {
       return schema.enum_hints[String(shown)];
     }
   }
-  return schema.hint ?? schema.description;
+  return schema.hint ?? sayPlainDescription(schema.description);
 }
 
 // Give me the id paths a box chooses from (`choose_from`: one path, or a list of paths for a box that names a person or a thing).

@@ -73,6 +73,19 @@ export function findPlacePhoto(data, path, animationList = [], schema = undefine
   return readPhoto(findPhotoHolder(data, path, animationList, schema));
 }
 
+// Does the place at `path` still wait for its photo? The thing it belongs to has a box for one, and the box is empty: nobody can say yet where on it the
+// place is. A place that needs no photo (a matrix's item on its drawing) waits for none.
+export function isWaitingForPhoto(data, path, schema) {
+  if (findPlaceKeys(schema) === null) {
+    return false;
+  }
+  if (PHOTO_KEYS.some((key) => schema.properties[key]?.type === "string")) {
+    return !hasPhoto(listRecordsOnPath(data, path).at(-1));
+  }
+  const nearest = [...listRecordsOnPath(data, path)].reverse().find((record) => isRecord(record) && PHOTO_KEYS.some((key) => typeof record[key] === "string"));
+  return nearest !== undefined && !hasPhoto(nearest);
+}
+
 // Give me the second of the recording the scene starts at, so the place is pulled on a picture the video shows; 0 for a photo.
 export function findPlaceSecond(data, path, animationList = [], schema = undefined) {
   return findPhotoHolder(data, path, animationList, schema)?.clip_start ?? 0;

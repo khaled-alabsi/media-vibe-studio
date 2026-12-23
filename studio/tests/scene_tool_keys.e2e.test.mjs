@@ -418,7 +418,7 @@ describe("the round 7 tool fixes", () => {
         await turn.getByRole("button", {name: "Frankfurt", exact: true}).click();
         assert.deepEqual((await turnSaved).animations[1].events[0].targets, ["fra"], "the globe turns to one place");
         assert.deepEqual(await buttonTexts(eventOf(1, 1)), ["Frankfurt", "Tokyo"], "mark: places only");
-        assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["flight"], "arc: the arc, by its id");
+        assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["Frankfurt → Tokyo"], "arc: the arc, by the places it joins");
         assert.equal(await typedBox(turn).count(), 0);
         await shot("globe-targets");
         await expectNoSidewaysOverflow(page, "the globe's actions");

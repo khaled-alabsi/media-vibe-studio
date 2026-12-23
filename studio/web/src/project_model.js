@@ -198,7 +198,9 @@ export function groupExampleEvents(entry) {
 // Give me a tool's example data for the project's frame (`resolution`, [width, height]): the places the tool writes for the wide frame
 // are scaled to it (scaleToFrame), so a new scene in a tall project stands inside its frame.
 export function copyExampleData(entry, resolution) {
-  return scaleToFrame(entry.dataSchema, deepCopy(entry.example.data), resolution);
+  const leftOutList = entry.example.starts_with ? entry.example.starts_without || [] : [];      // a part only an action left out of the start shows (a theatre sign): it would stay unseen
+  const startData = Object.fromEntries(Object.entries(entry.example.data).filter(([key]) => !leftOutList.includes(key)));
+  return scaleToFrame(entry.dataSchema, deepCopy(startData), resolution);
 }
 
 // Give me a new scene drawn with one tool, filled with the tool's own example, so it shows something at once.
@@ -1709,13 +1711,21 @@ function listTakenOver(entry, old, scene) {
     if ((animation.events || []).length !== eventList.length) {
       return [];
     }
-    return eventList.flatMap((event, place) => listEventFields(entry, event.action).flatMap(({key, schema}) => {
+    // an action that must hold one thing went over to another one (the sketch a strip stops on)
+    const readNames = (data) => new Map(collectTargetChoices(entry, data).map(({id, label}) => [String(id), label]));
+    const [oldNames, names] = [readNames(old.data), readNames(scene.data)];
+    const heirWords = eventList.flatMap((event, place) => {
+      const [oldId, id] = [animation.events[place].targets, event.targets].map((targets) => (targets?.length === 1 ? String(targets[0]) : ""));
+      return animation.events[place].action === event.action && names.size < oldNames.size && oldNames.has(oldId) && !names.has(oldId) && names.has(id)
+        ? [`"${sayAction(entry.name, event.action, entry.actions?.[event.action])}" is now on ${names.get(id)} in animation ${at + 1}`] : [];
+    });
+    return [...heirWords, ...eventList.flatMap((event, place) => listEventFields(entry, event.action).flatMap(({key, schema}) => {
       const oldValue = animation.events[place][key];
       const isLeft = [...readChoicePaths(schema), schema.held_by].filter(Boolean)
         .some((idPath) => readIds(old.data, idPath).includes(String(oldValue)) && !readIds(scene.data, idPath).includes(String(oldValue)) && readIds(scene.data, idPath).length < readIds(old.data, idPath).length);
       return isLeft && animation.events[place].action === event.action && event[key] !== undefined && event[key] !== oldValue
         ? [`"${schema.title}" is now ${sayChoice(schema, event[key])} in animation ${at + 1}`] : [];
-    }));
+    }))];
   });
 }
 
@@ -2290,7 +2300,7 @@ function startEventField(entry, data, schema) {
   if (schema.choose_from) {
     return listChoicesFrom(entry.dataSchema, data, schema.choose_from)[0]?.id ?? "";
   }
-  return Array.isArray(schema.enum) ? schema.enum[0] : "";
+  return Array.isArray(schema.enum) ? schema.enum[0] : schema.type === "string" ? "New" : "";      // words the action needs: seen at once, and typed over
 }
 
 // Give me the event after a new action or a change of action: its targets in the order of the action's places (arrangeEventTargets),
@@ -2356,6 +2366,12 @@ function describeItemChoice(item, idKey, shownKey) {
     return {id, itemKind, label: isKindSaid ? shortenTargetText(shownText) : `${shortenTargetText(shownText)} (${itemKind})`, title};
   }
   return {id, itemKind, label: id, title: undefined};
+}
+
+// Give me the name of an item that has no words of its own, by its list's `item_name` ({"word": "Event", "boxes": ["year", "caption"]}): what stands in those
+// boxes ("1958, Lisbon"), else the word with its place in the list ("Event 2").
+export function sayNumberedItem({word, boxes = []}, item, place) {
+  return boxes.map((key) => String(item?.[key] ?? "").trim()).filter(Boolean).join(", ") || `${word} ${place + 1}`;
 }
 
 // Give me the words for an item of a list that joins two others and has no words of its own ("Frankfurt → New York" for a route), or "".
@@ -2438,9 +2454,10 @@ export function collectTargetChoices(entry, data) {
     const named = LIST_ID_PATH.exec(idPath);
     const itemList = named ? (data || {})[named[1]] : undefined;
     if (Array.isArray(itemList)) {
-      const shownKey = ((((entry.dataSchema || {}).properties || {})[named[1]]) || {}).shown_text;
-      itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]]))
-        .forEach((item) => choiceList.push({...nameByTwoEnds(describeItemChoice(item, named[2], shownKey), item, entry.dataSchema, data, named[1]), idKind}));
+      const {shown_text: shownKey, item_name: itemName} = (((entry.dataSchema || {}).properties || {})[named[1]]) || {};
+      const describe = (item) => (itemName ? {id: String(item[named[2]]), itemKind: undefined, label: shortenTargetText(sayNumberedItem(itemName, item, itemList.indexOf(item))), title: undefined}
+        : nameByTwoEnds(describeItemChoice(item, named[2], shownKey), item, entry.dataSchema, data, named[1]));
+      itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]])).forEach((item) => choiceList.push({...describe(item), idKind, photo: readPhotoOf(item)}));
     } else if (/\.\w+$/.test(idPath) && !/->|\||:|\{\}/.test(idPath)) {      // ids of the items of lists inside lists, or of every part below one: each by its own text
       const {ownerList, idKey} = collectIdOwners(data, idPath);
       const shownKey = findShownTextKey(entry.dataSchema, idPath);
@@ -2453,6 +2470,9 @@ export function collectTargetChoices(entry, data) {
   }
   return choiceList.map((choice) => (isLabelShared(choiceList, choice) ? {...choice, label: `${choice.label} (${choice.id})`} : choice));
 }
+
+// Give me the photo or recording an item holds ("resource:rome.jpg"), so a button that names the item can show it; undefined for one without.
+const readPhotoOf = (item) => [item.src, item.photo].find((value) => typeof value === "string" && /^(resource|sample):./.test(value));
 
 // Do two parts of one kind show the same words (two balls of "1 kg"), so a button has to say its name too?
 function isLabelShared(choiceList, {id, idKind, label}) {

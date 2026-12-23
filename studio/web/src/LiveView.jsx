@@ -1333,9 +1333,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
           {/* another tool's item tapped on its drawing: its card, its removal, and letting go of it */}
           {fieldPick && <Button size="compact-md" variant="default" onClick={fieldPick.onOpen}>Open its card</Button>}
           {fieldPick && fieldPick.onRemove && !fieldPick.isPair && (
-            <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
-                        onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
+            <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={fieldPick.fewest ? `The list keeps at least ${fieldPick.fewest}` : `Remove ${fieldPick.name}`}
+                        data-disabled={fieldPick.fewest ? "true" : undefined} aria-disabled={fieldPick.fewest ? "true" : undefined}
+                        onClick={fieldPick.fewest ? fieldPick.onKeptRemove : fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
           )}
+          {fieldPick && fieldPick.fewest > 0 && fieldPick.onRemove && !fieldPick.isPair && <span className="picture-item-least">{fieldPick.fewest} at least</span>}
           {fieldPick && <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>}
           {isPickedMoved && <Button size="compact-md" variant="default" onClick={() => onPlacePicked(undefined)}>Put it back</Button>}
           {picked && onRemovePicked && (
@@ -1345,8 +1347,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         </div>
         {/* the picked word, formula or sentence is written here, first under the stepper, so the board stays in sight and the
             box is never under the tab bar while the person types */}
-        {isPhone && fieldPick && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} isUnder />}
         {pickedText && <PickedTextBox key={pickedText.key} pickedText={pickedText} inputRef={pickedTextRef} />}
+        {isPhone && fieldPick && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} isUnder />}
         {/* a formula's maths keys, one row that scrolls sideways, so a fraction is two taps with the board in sight */}
         {pickedText && pickedText.isFormula && (
           <FormulaKeys boxRef={pickedTextRef} ariaLabel="the picked formula" value={pickedText.value} onChange={pickedText.onChange} />

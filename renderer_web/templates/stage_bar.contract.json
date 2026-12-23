@@ -28,7 +28,7 @@
         }
       },
       "genre": {
-        "title": "Kind of music",
+        "title": "Kind of music (sets the colours and the lettering)",
         "type": "string",
         "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
         "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
@@ -51,6 +51,7 @@
             "src": {
               "title": "The stage photo",
               "type": "string",
+              "hint": "The singer on stage, never the portrait again",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures, the singer performing; never the portrait itself"
             },

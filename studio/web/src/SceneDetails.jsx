@@ -4,6 +4,8 @@
 import {Fragment, createContext, useContext, useLayoutEffect, useRef, useState} from "react";
 import {Button, NativeSelect, NumberInput, Tabs, Text, Textarea, TextInput} from "@mantine/core";
 import {ContentContext, ContentForm, SchemaField} from "./SchemaForm.jsx";
+import {MadePictureContext, SmallPicture} from "./PictureField.jsx";
+import {findPictureAddress} from "./picture_choice.js";
 import {makeFieldLabel} from "./form_problem.js";
 import {ChalkboardForm} from "./ChalkboardForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
@@ -122,8 +124,11 @@ const sayTarget = (id, choice) => (choice ? choice.label : /^[a-z]/.test(id) ? s
 // before the text ("1 Your laptop").
 function TargetButton({id, choice, isChosen, place = 0, onToggle}) {
   const text = sayTarget(id, choice);
+  const {folder} = useContext(MadePictureContext);
+  const address = findPictureAddress(choice?.photo, folder);      // a photo with no words of its own is known by its small picture
   return (
-    <Button size="compact-sm" variant={isChosen ? "filled" : "default"} aria-pressed={isChosen}
+    <Button size={address ? "md" : "compact-sm"} variant={isChosen ? "filled" : "default"} aria-pressed={isChosen} className={address ? "target-photo" : undefined}
+            leftSection={address ? <SmallPicture address={address} name="" /> : undefined}
             title={choice ? choice.title : undefined} onClick={() => onToggle(id)}>{place > 0 ? `${place} ${text}` : text}</Button>
   );
 }
@@ -683,12 +688,14 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
         </div>
       </Section>
       <Section title="Actions on each animation">
-        {scene.animations.map((animation, index) => (
-          <AnimationActions key={`${scene.id}-${index}`} animation={animation} animationIndex={index} animationCount={scene.animations.length} entry={entry} data={scene.data}
-                       earlierEvents={scene.animations.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
-                       animationList={scene.animations} onAnimationsChange={(animations) => onChange({...scene, animations})}
-                       onChange={(next) => onChange(replaceAnimation(scene, index, next))} />
-        ))}
+        <MadePictureContext.Provider value={madePictures}>
+          {scene.animations.map((animation, index) => (
+            <AnimationActions key={`${scene.id}-${index}`} animation={animation} animationIndex={index} animationCount={scene.animations.length} entry={entry} data={scene.data}
+                         earlierEvents={scene.animations.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
+                         animationList={scene.animations} onAnimationsChange={(animations) => onChange({...scene, animations})}
+                         onChange={(next) => onChange(replaceAnimation(scene, index, next))} />
+          ))}
+        </MadePictureContext.Provider>
       </Section>
     </>
   );
