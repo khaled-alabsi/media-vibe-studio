@@ -116,6 +116,7 @@
   // a template that draws its effects on a canvas (pixel_fx) has no text or picture element to measure: it gives the layout a
   // function that says, for the current moment, the pixel box each shown effect fills
   let effectBoxProvider = null;
+  let faceBoxProvider = null;             // a photo tool's own: where its photo's faces stand on the screen now
   // film id -> {element, isCropped}: each recording a template plays (its video element), for the layout check that reports a
   // recording shown cut
   const filmRegistry = new Map();
@@ -602,7 +603,8 @@
     const frame = contentArea().isTall ? {width: frameWidth, height: frameHeight, phoneSideBandPx: TALL_CONTENT_SIDE_PX}
                                        : {width: frameWidth, height: frameHeight};
     return {frame, texts: textList, pictures: measurePictures(),
-            effectBoxes: effectBoxProvider ? effectBoxProvider() : [], films: measureFilms()};
+            effectBoxes: effectBoxProvider ? effectBoxProvider() : [], films: measureFilms(),
+            faces: faceBoxProvider ? faceBoxProvider().map(({box}) => ({box: box.map(round1)})) : []};
   }
 
   // Whether a film's shape (width over height) differs from a frame's by more than FILM_SHAPE_MATCH_SHARE, so covering the frame
@@ -706,6 +708,18 @@
   // effect shown now: the layout check reports two effects whose boxes cover each other.
   function setEffectBoxProvider(provider) {
     effectBoxProvider = provider;
+  }
+
+  // `provider()` gives, for the moment the page is at, one {box: [left, top, right, bottom]} in frame pixels for each face of
+  // the photo on the screen: the layout check refuses words that lie on a face (constitution rule 37).
+  function setFaceBoxProvider(provider) {
+    faceBoxProvider = provider;
+  }
+
+  // The faces of a photo (`photo_faces`, shares of the photo) where they stand in the frame, the photo drawn at `rect`.
+  function placeFaceBoxes(faceList, rect) {
+    return faceList.map((face) => ({box: [rect.left + face.x * rect.width, rect.top + face.y * rect.height,
+                                          rect.left + (face.x + face.w) * rect.width, rect.top + (face.y + face.h) * rect.height]}));
   }
 
   // What the viewer can read at the current moment: the id and the words of every text on the screen that has words.
@@ -1618,6 +1632,8 @@
     registerMover,
     setShownShares,
     setEffectBoxProvider,
+    setFaceBoxProvider,
+    placeFaceBoxes,
     registerFilm,
     checkRecordingStart,
     isFilmShapeOff,

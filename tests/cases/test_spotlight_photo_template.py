@@ -331,6 +331,26 @@ def test_several_photos_come_up_one_after_another_each_filling_the_frame_and_mov
     harness.check("the camera moves on the second photo (focus, then wide)", second["scaleNow"] != closing["scaleNow"], f"{second['scaleNow']} {closing['scaleNow']}")
 
 
+def test_a_label_on_the_photos_face_is_refused_and_one_clear_of_it_is_not_defect():
+    # Defect: a person's name was written across their face, by the label in the top left corner and by the caption card in a
+    # band of the frame, and the build's check knew nothing of faces. Fix: the page gives the check the faces on the screen, and
+    # the caption card is one of the texts the check reads.
+    high_face, low_face = {"x": 0.1, "y": 0.02, "w": 0.8, "h": 0.5}, {"x": 0.1, "y": 0.5, "w": 0.8, "h": 0.45}
+    spot = {"id": "face", "x": 0.1, "y": 0.05, "w": 0.3, "h": 0.2, "note": "John Woo"}
+    page_probe.theme.apply_style(page_probe.STYLE_NAME)
+    look = {**page_probe.theme.STYLES[page_probe.STYLE_NAME], "NAME": page_probe.STYLE_NAME, "HEADER": page_probe.theme.find_header_colour()}
+    for name, place_dict, face, is_refused in (("the corner label on the face", {"place": "top_left"}, high_face, True),
+                                               ("the caption card on the face", {}, low_face, True),
+                                               ("the caption card under the face", {}, high_face, False)):
+        timeline, report = _compile(photo_size=(2160, 3840), event_list=[{"action": "label", "targets": ["face"], **place_dict}],
+                                    extra_data={"spots": [spot]})
+        harness.check(f"{name}: the scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+        timeline["data"]["photo_faces"] = [{"src": timeline["data"]["src"], "faces": [face]}]
+        placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+        codes = [finding.code for finding in page_probe.find_scene_check_findings(timeline=placed, style=look)]
+        harness.check(f"{name}: {'refused' if is_refused else 'passes'}", ("TEXT_ON_FACE" in codes) is is_refused, str(codes))
+
+
 def test_photos_that_do_not_start_at_rising_animations_are_refused():
     _, report = _compile_photo_list(start_list=[1, 1])
     harness.check("two photos at one animation are refused", any(finding.code == "BRUSH_PHOTO_START" for finding in report.findings),

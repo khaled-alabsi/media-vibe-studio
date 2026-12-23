@@ -472,6 +472,11 @@
       return seekList.length ? Promise.all(seekList) : undefined;
     };
     kit.onSeek(drawMoment);
+    // the faces of the photo on the screen, for the check that no words lie on one; a photo still fading in counts from its half
+    kit.setFaceBoxProvider(() => window.footageMixState.layers.filter((one) => one.kind === "photo" && one.opacity >= 0.5).flatMap((one) => {
+      const found = (data.photo_faces || []).find((entry) => entry.src === itemById.get(one.id).item.src);
+      return kit.placeFaceBoxes(found ? found.faces : [], {...one.rect, left: one.rect.left + one.offsetX});
+    }));
     await drawMoment(0);
     console.log(`footage_mix: ${shotList.map((shot) => `${shot.entry.item.id} at ${shot.start.toFixed(2)} s (${shot.how})`).join(", ")}`);
 

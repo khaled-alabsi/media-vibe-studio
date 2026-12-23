@@ -531,6 +531,23 @@ def test_the_words_stay_where_a_short_shows_them_at_34_px_or_more():
     harness.check(f"every word is at least {MIN_WORD_PX} px", small == [], str(small))
 
 
+def test_a_name_on_the_photos_face_is_refused_and_one_at_the_bottom_is_not_defect():
+    # Defect: a name with no `place` stands at the top left, and on a close portrait it was written across the face; the
+    # build's check knew nothing of faces and passed it. Fix: the page gives the check the faces of the photo on the screen.
+    footage = [{"id": "photo-c", "kind": "photo", "src": WIDE_PHOTO, "move": "push_in"}]
+    face = {"x": 0.1, "y": 0.02, "w": 0.8, "h": 0.5}              # a close portrait whose face reaches into the top left corner
+    for place, is_refused in (("top_left", True), ("bottom", False)):
+        spec = _build_spec(footage=footage,
+                           animation_list=[[{"action": "show", "targets": ["photo-c"]}, {"action": "text", "targets": ["name"], "at": 0.3}]],
+                           texts=[{"id": "name", "text": "Tiger Chen", "place": place}])
+        timeline, report = _compile(spec=spec, seconds_list=[5.0])
+        harness.check(f"{place}: the scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+        timeline["data"]["photo_faces"] = [{"src": timeline["data"]["footage"][0]["src"], "faces": [face]}]
+        placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+        codes = [finding.code for finding in page_probe.find_scene_check_findings(timeline=placed, style=_build_look())]
+        harness.check(f"{place}: refused only when the name lies on the face", ("TEXT_ON_FACE" in codes) is is_refused, str(codes))
+
+
 def test_the_builds_scene_check_finds_nothing_tall_and_wide():
     for frame_name, frame, photo in (("tall", page_probe.TALL, TALL_PHOTO), ("wide", page_probe.WIDE, WIDE_PHOTO)):
         timeline, report = _compile(spec=_build_spec(footage=_with_item(1, src=photo), animation_list=MIX_ANIMATIONS, texts=MIX_TEXTS),

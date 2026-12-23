@@ -62,6 +62,10 @@ TEXT_ON_PICTURE_SHARE = 0.10
 TEXT_ON_PICTURE_FIX = ("place the objects so every name stands clear of every other picture at each moment: start or "
                        "end a moving object further from the others, shorten its name, or leave the name out (`label` is optional) when "
                        "its picture shows what it is: a thing that lands inside another picture needs no name under it")
+# words with this share of their box on a face lie on it, the same share as for any other picture; less is an edge that touches
+TEXT_ON_FACE_SHARE = TEXT_ON_PICTURE_SHARE
+TEXT_ON_FACE_FIX = ("never write on a face (constitution rule 37): give the words another `place` (`bottom` under the chin, or "
+                    "`top_left` when the face stands low), move them to another photo, or leave them out when the voice says them")
 # inside an animation the usual cause is a text drawn anew on top of the one it replaces
 OVERLAP_INSIDE_ANIMATION_FIX = ("a text that changes inside an animation takes the old one's place: hide the old one first, or "
                            "change the one text, never draw a new one on top of it; else shorten labels or show "
@@ -256,6 +260,28 @@ def _add_texts_on_pictures(report: ValidationReport,
                            fix=TEXT_ON_PICTURE_FIX)
 
 
+def _add_texts_on_faces(report: ValidationReport,
+                        snapshot: dict,
+                        seen: set,
+                        where: str) -> None:
+    """Add a finding for each text that lies on a face of the photo on the screen at one moment, each text once."""
+
+    for text in snapshot["texts"]:
+        tx0, ty0, tx1, ty1 = text["box"]
+        text_area = (tx1 - tx0) * (ty1 - ty0)
+        if text_area <= 0 or not text["text"].strip():
+            continue
+        for face in snapshot.get("faces", []):
+            fx0, fy0, fx1, fy1 = face["box"]
+            shared = max(0.0, min(tx1, fx1) - max(tx0, fx0)) * max(0.0, min(ty1, fy1) - max(ty0, fy0))
+            if shared / text_area >= TEXT_ON_FACE_SHARE and ("on face", text["id"]) not in seen:
+                seen.add(("on face", text["id"]))
+                report.add("TEXT_ON_FACE", f"{where}: {text['text'][:40]!r} lies on a face ({shared / text_area:.0%} of the words' box; "
+                                           f"the words stand at x {round(tx0)} to {round(tx1)}, y {round(ty0)} to {round(ty1)}, the face at x "
+                                           f"{round(fx0)} to {round(fx1)}, y {round(fy0)} to {round(fy1)})",
+                           fix=TEXT_ON_FACE_FIX)
+
+
 def _add_cut_films(report: ValidationReport,
                    film_list: list[dict],
                    seen: set,
@@ -395,8 +421,8 @@ def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
                   template: str) -> None:
-    for code in ("TEXT_OFF_FRAME", "TEXT_IN_PHONE_CUT", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP", "FILM_CUT",
-                 "FILM_TOO_SMALL"):
+    for code in ("TEXT_OFF_FRAME", "TEXT_IN_PHONE_CUT", "TEXT_OVERLAP", "TEXT_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_ON_FACE", "EFFECTS_OVERLAP",
+                 "FILM_CUT", "FILM_TOO_SMALL"):
         report.mark_ran(code)
     seen = set()
     last_boxes = {}                                           # text id -> its box in the previous animation's snapshot
@@ -436,6 +462,7 @@ def _check_layout(report: ValidationReport,
                       fix=OVERLAP_FIX)
         _add_text_overflows(report=report, texts=texts, seen=seen, where=f"animation {snapshot['animation']}")
         _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen, where=f"animation {snapshot['animation']}")
+        _add_texts_on_faces(report=report, snapshot=snapshot, seen=seen, where=f"animation {snapshot['animation']}")
         _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
                               where=f"animation {snapshot['animation']}")
         _add_cut_films(report=report, film_list=snapshot.get("films", []), seen=seen, where=f"animation {snapshot['animation']}")
@@ -453,6 +480,8 @@ def _check_layout(report: ValidationReport,
                       fix=OVERLAP_INSIDE_ANIMATION_FIX)
         _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen,
                                where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
+        _add_texts_on_faces(report=report, snapshot=snapshot, seen=seen,
+                            where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
         _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
                               where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
         _add_cut_films(report=report, film_list=snapshot.get("films", []), seen=seen,
