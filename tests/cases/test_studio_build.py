@@ -1117,6 +1117,38 @@ def test_a_closing_question_asked_right_after_the_death_is_refused_defect():
     harness.check("the build's project check refuses the question in the death's scene", "own" in refused_text, refused_text)
 
 
+def test_a_closing_question_over_a_flat_photo_is_refused_defect():
+    # Defect: an actor's video asked its closing question over a plain photo, though the owner had asked for the last photo's person to
+    # come forward out of a blurred background, always; only the quotation style's text said so.
+    # Fix: the concept names the tool of the closing question for every style, and the build refuses another one there.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    flat_scene = {**project["scenes"][-1], "id": "question", "template": "spotlight_photo"}
+    flat_project = {**project, "concept": "who-is", "videoStyle": "who-is-actor", "taste": "film-set",
+                    "scenes": [project["scenes"][0], flat_scene]}
+    project_dir = Path(tempfile.mkdtemp())
+    refusal_list = studio_project_service.list_closing_tool_refusals(project=flat_project,
+                                                                     project_dir=project_dir)
+    harness.check("a flat closing photo is refused, with the tool to use and the level that asks for it",
+                  len(refusal_list) == 1 and "`depth_photo`" in refusal_list[0] and "the concept who-is" in refusal_list[0],
+                  str(refusal_list))
+    deep_project = {**flat_project, "scenes": [project["scenes"][0], {**flat_scene, "template": "depth_photo"}]}
+    deep_refusal_list = studio_project_service.list_closing_tool_refusals(project=deep_project,
+                                                                          project_dir=project_dir)
+    harness.check("the person coming forward passes", deep_refusal_list == [], str(deep_refusal_list))
+    place_project = {**flat_project, "videoStyle": "who-is-place", "taste": "horror"}
+    place_refusal_list = studio_project_service.list_closing_tool_refusals(project=place_project,
+                                                                           project_dir=project_dir)
+    harness.check("a place video, which has no closing question, is free", place_refusal_list == [], str(place_refusal_list))
+    finished_video = project_dir / "finished.mp4"
+    finished_video.write_bytes(b"video")
+    (project_dir / "flow").mkdir()
+    (project_dir / "flow" / "version-of.md").write_text(f"{finished_video}\n", encoding="utf-8")
+    version_refusal_list = studio_project_service.list_closing_tool_refusals(project=flat_project,
+                                                                             project_dir=project_dir)
+    harness.check("a new version of a finished video keeps the ending it has", version_refusal_list == [], str(version_refusal_list))
+
+
 def test_a_photo_with_no_credit_is_refused_defect():
     # Defect: a new last scene showed a photo the project's credits never named, so the video nearly went up without naming
     # its photographer; it was found only by comparing the description with every file by hand.

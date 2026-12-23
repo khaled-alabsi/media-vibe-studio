@@ -23,7 +23,7 @@ The whole video is in the look `whiteboard` (white page, black ink, one red).
 | 4 In their own words | `screen_recording` (`layout` tv) | the person's own clip on a TV before a light wall on a light wood cabinet, introduced while it stands paused |
 | 5 A quote | `text_card` (kind `quote`) | the person's words right after the story they belong to: a tall photo of them, then the words on a white card with red quote marks |
 | 6 The death | `memorial_fade` | only when the person died: the photo's colour drains, its lower part pales into paper, and the name, a red line, the years and the place rise there |
-| 7 The question | `spotlight_photo` (light `none`) | the person's last good photo in even light, then the closing question alone |
+| 7 The question | `depth_photo` | a pause of 1.5 s with no words in which the person comes forward out of their last good photo while the background blurs, then the closing question alone (kept in every video; the example still shows a flat photo there, which the build now refuses) |
 
 The template is made by a script of the owner's private repository from the example, with `--taste film-set`. When
 the taste changes, or a new video of it becomes the owner's approved example, make the template again from that example

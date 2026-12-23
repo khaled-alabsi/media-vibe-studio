@@ -18,7 +18,7 @@ else the style says of that scene still holds (what it tells, when things come i
 ## For every worker
 
 - The whole video is in the look `whiteboard` (the project's `style`), the light look: a white page, black ink and
-  the red accent `#e11d2a`. No scene is dark, and nothing is gold.
+  the red accent `#e11d2a`. No scene is dark but the closing question's, and nothing is gold.
 - Every photo fills the frame. Nothing moves over a photo as a pattern (no slats, no blinds): a photo is there from
   its first frame.
 - A band, a paper or a background beside a photo is never plain white: it takes its colour from the photo on screen,
@@ -54,8 +54,9 @@ else the style says of that scene still holds (what it tells, when things come i
 - The death: `memorial_fade`, which takes the place of `memorial_photo`. The photo fills the frame, its colour drains
   while the camera draws back, its lower part pales into paper of the photo's own tone, and the name, a red line, the
   years and the place rise on the paper. Choose a late photo with the face in its upper third.
-- The closing question: a new photo of the actor that fills the frame, as the style says, in `spotlight_photo` with
-  `light` set to `none`, which keeps the photo light.
+- The closing question: `depth_photo`, as the concept and the style say: a new photo of the actor fills the frame, `pop` in the
+  pause brings the actor forward while the background blurs and darkens, then the question alone. It is the one scene of this
+  taste whose background goes dark.
 - Set `light` to `none` in every `spotlight_photo` scene, since the tool darkens the photo without it. The style's rule
   that every video has a scene with the dark photo and the light on the face does not hold in this taste.
 
@@ -82,6 +83,6 @@ else the style says of that scene still holds (what it tells, when things come i
 
 ## Scene review
 
-- Refuse as `major` a scene on a dark background, a first scene that is not a `role_run` of at least six drawings
+- Refuse as `major` a scene on a dark background other than the closing question's, a first scene that is not a `role_run` of at least six drawings
   resting on the best known role, a role drawing that is not in the look the project's `drawingLook` names, a clapperboard or a camera viewfinder in any scene, a band or paper beside a photo that is plain white, and a moving pattern laid over
   a photo.

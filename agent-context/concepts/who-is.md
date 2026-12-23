@@ -151,6 +151,11 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
      or asks at once. The owner: "The last question should have some time before it ... you say the main character is
      dead and then you ask directly ... that doesn't look right at least show a new photo from him last known good
      photo from him ... just make a new scene and ask what you your favorite for him".
+     That photo is a `depth_photo` scene in every style and taste: the background blurs, darkens and drifts back while the
+     person, cut out of the same photo, comes forward (`pop` in the pause). Take a photo whose clothes stand out from the
+     background. The build refuses another tool there (`closing_question_tool`); a new version of a finished video keeps the
+     ending it has. The owner: "I like this effect on the last image. Somehow the background is blurred", "I want the depth
+     photo to be always used at the last scene", and, of an actor's video that ended on a plain photo, "make it the default".
 
 ## Event ranking
 
@@ -249,6 +254,8 @@ Then, one evening, he did not catch her. The facts are the same, and each one no
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
 - Plan the eight parts above as scenes, in that order; part 6 is two or three scenes, part 8 two (what the person left
   behind, then the question's own scene), every other part one.
+- Plan the three best-known works into these parts, each with two or three sentences of its own (the "Scriptwriter" part says what
+  they tell), and write beside each which event of the life it belongs to.
 - Give the most time to parts 3, 4 and 5, the life story: about 30 seconds each. The hook stays under 5 seconds, the
   ending about 15 seconds.
 - Name the year and the place of every scene from part 3 on, so the life is told in time order.
@@ -392,6 +399,16 @@ you found: the scene, the old words, what was wrong, the new words.
   a disc jockey in a series of his own." A style that opens on a film strip of roles keeps the strip silent: the works
   are said after it. The owner, of a video that told the life and said nothing of the work: "Nothing
   mentioned his work", then "Long term fixes".
+  A name is not enough. For each of the three, tell in two or three sentences what the work is about, who the person is
+  in it or what they did for it, and one detail of it: how they got it, how it was made, or what came of it. Choose the
+  works the thread runs through, so they carry the story, and make room by leaving out the event with the lowest score that is
+  no `must`. The owner: "there is less talking about the role that the character played and the film or the series or
+  whatever contribution like some detail about it. That would be nice."
+  So the script file holds one line for each, right under `THREAD:`: `WORK: <title> · about: "<spoken words>" · did:
+  "<spoken words>" · detail: "<spoken words>"`, each part copied word for word from the script. A part you cannot fill is a
+  sentence you still have to write. ❌ `about: ""`: "That scene got her the pilot in Letters over Snow. It made her a star." ✅
+  "Letters over Snow is about a crew that flies letters over the Andes. She is the pilot who lands without lights. She learned
+  to fly for it, and did the landing herself."
 - Write only the words. Never a tool, an action word or a picture file in a cue: where the program asks for a cue,
   write what the viewer sees in plain words ("the paratrooper photo"). The scene plan decides every picture and move
   after the voice exists.
@@ -702,7 +719,9 @@ you found: the scene, the old words, what was wrong, the new words.
 - For each event that may be told, write down what the video needs to tell it whole: the names of whoever changed the
   story (who discovered, hired, taught or saved the person), how it happened, and for each work or role a few words on
   what it is about and what the person does in it. **Why:** the owner: "give more detail ... when you say someone take a
-  role, you need to describe ... a role a bit".
+  role, you need to describe ... a role a bit". For the person's five best-known works, write a section `## Works` in the note:
+  what the work is about in one or two sentences, who the person is in it and what that person is like, and two details of how
+  they got it, how it was made or what came of it, each with its source.
 - For each best-known work, write the awards it really won, each by its kind and with its source: a gold or platinum
   record (by whom and when it was certified), an Emmy, an Oscar, a Grammy, or "no award found". The scene plan shows a
   work as an award only from this line.
@@ -933,6 +952,10 @@ you found: the scene, the old words, what was wrong, the new words.
   scene's first and last sentence. It refuses as `major` a story of someone saving or helping others that does not say
   who was in danger, from whom, what the person did and what came of it, and a death the script leaves after one sentence:
   it looks in the note for what the death did to the subject and for the subject's own words on it, and names them in the fix.
+  Where the "Scriptwriter" part asks for `WORK:` lines (not in the style `quotation`, which tells the story of one saying), it
+  refuses as `major` a script with fewer than three of them, or with a part of one that is empty, is not
+  in the spoken words, or does not do its job: it reads only the spoken words and says in its own words what each work is
+  about, what the person did in it and one detail of it. A work it cannot tell this of is only named.
   It refuses as `major` a death told in a word a listener may not know, or in a softer word, or with a circumstance in the place
   of the reason: it says in its own words what a listener who hears the line once believes happened, and why.
 - It tests the script validation's answers, never trusts them: it covers each line's `link`, reads the line and the one before
@@ -1002,6 +1025,8 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
   stills of the whole video.
 - Refuse as `major` a photo at a death that a family would not put on the funeral card (a party, a laugh, revealing clothes).
+- Refuse as `major` a video whose closing question is not a `depth_photo` scene: look at its stills for the background
+  blurring and darkening while the person comes forward. A new version of a finished video keeps the ending it has.
 - Refuse as `major` a line spoken with a feeling the lines round it do not have. Read the build's "sounds acted" notes, and listen
   to each line named, to every quoted outburst and to the line before and after it.
 - Refuse as `major` a face cut by the edge of any picture's frame, a small window inside a scene too (constitution rule

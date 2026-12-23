@@ -102,9 +102,7 @@ Anti-patterns, never in any video of this style:
      7 seconds to read and the build's `TEXT_READ_TOO_SHORT` note names a card read in 3; the viewer has read the words
      once, so five is the shortest that still lets them be read again. Then the question to the viewer in its own last scene, as the
      concept's ending says: a pause of about 1.5 seconds with no words over a new photo of the person, then the question
-     alone. That last photo is a `depth_photo` scene: the background blurs, darkens and drifts back while the person,
-     cut out of the same photo, comes forward (`pop` in the pause). Every video of this style keeps it. The owner, of
-     the effect on the last image: "I like this effect on the last image. Somehow the background is blurred."
+     alone, in the tool the concept names there (`depth_photo`).
 - Each scene says its year and place when the story moves in time.
 
 ## Quote hunt
@@ -346,6 +344,3 @@ outside the card; when the sentence is only what happened, take the sentence the
 - Refuse as `major` a photo or film of an actor who plays in a band at words on his films: the guitar and the stage headphone
   belong to the words on his music, and nowhere else.
 - Refuse as `major` a blurred sweep to the next photo that is seen more than once, and a quoted outburst the narrator acts.
-- Refuse as `major` a video whose last scene, the one that asks the question, is not a `depth_photo` scene: read the
-  last scene's tool in the project, and look at its stills for the background blurring and darkening while the person
-  comes forward. The owner: "I want the depth photo to be always used at the last scene."

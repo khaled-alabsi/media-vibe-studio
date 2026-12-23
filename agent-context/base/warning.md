@@ -32,6 +32,13 @@ when it is relevant to your work. The constitution's opening says what this file
 - The good example of a rule is copied word for word into every video: the quotation style's example sentence said "the star of The
   Matrix", and seven of nine videos of that actor said it. Each script passed its own checks, since nobody laid it beside the
   others. Read the finished videos' words of the same person before you write, and take from an example its shape only.
+- A look the owner asks for "always" is written into the style he saw it in, and the next style goes on without it: the closing
+  photo whose person comes forward stood in the quotation style, a taste of the actor style named a flat photo there, and he had
+  to ask again. When he says "always", write it at the concept, search every style, taste, template and example for what
+  contradicts it, and let the build check it.
+- A script cut to fit a Short names the person's famous works and tells nothing of them ("the army surgeon in MASH. It made
+  him a star"): every check of names and links passes. The owner had asked for the role to be described before, and asked again.
+  Write the three `WORK:` lines before the other events get their words, and cut an event, never a work's description.
 - "Most pictures show the person" fills an actor's video with photos from his other life (his band, a motor race). Count a photo
   only when what he does in it fits the words.
 

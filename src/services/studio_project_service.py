@@ -123,7 +123,8 @@ LINE_PAUSE_SECONDS = 0.9                                       # the pause after
 # a word, its mark and the next word with no space between: a full stop counts only before a capital letter, so a web address passes
 MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
-SCRIPT_VALIDATED_SETTING = "script_validated"                 # a concept's design setting: the script says its thread, each scene's turn and each line's link
+CLOSING_TOOL_SETTING = "closing_question_tool"                # a concept's design setting: the tool that shows the photo of the closing question's scene
+SCRIPT_VALIDATED_SETTING = "script_validated"                # a concept's design setting: the script says its thread, each scene's turn and each line's link
 NAMED_PEOPLE_SETTING = "named_people_shown"                   # a style's design setting: each person the words name is on screen while they are named
 LONGEST_VIDEO_SETTING = "longest_video_seconds"              # a style's design setting: the longest its video may last, which the build refuses past
 SHORTEST_VIDEO_SETTING = "shortest_video_seconds"             # a style's design setting: the least its video must last, which the build refuses under
@@ -1221,6 +1222,25 @@ def list_closing_question_refusals(project: dict) -> list[str]:
                 f"pause over the new photo before the question ({source} asks for this scene)"]
 
     return []
+
+
+def list_closing_tool_refusals(project: dict,
+                               project_dir: Path) -> list[str]:
+    """Give me why the closing question's photo is not shown with the tool its concept, style or taste asks for (`closing_question_tool` in
+    its workflow's design settings), in one sentence; nothing for a new version of a finished video, which keeps its ending."""
+
+    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+        return []
+    workflow, setting_source_dict, _ = _compile_project_workflow(project)
+    if workflow is None or not workflow.design.get(CLOSING_QUESTION_SETTING):   # a workflow that cannot be built: the style check says why
+        return []
+    closing_tool = workflow.design.get(CLOSING_TOOL_SETTING)
+    last_scene = project["scenes"][-1]
+    if not closing_tool or last_scene.get("template") == closing_tool:
+        return []
+
+    return [f"the last scene {last_scene.get('id')!r} asks the closing question with `{last_scene.get('template')}`: show the person's photo "
+            f"with `{closing_tool}` ({setting_source_dict[CLOSING_TOOL_SETTING]} asks for this tool)"]
 
 
 def list_script_validation_refusals(project: dict) -> list[str]:
