@@ -24,12 +24,12 @@
    "turn": "from what others say you must do, to not doing it",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2025-tiff-02.jpg",
+    "src": "resource:2013-festival-036-arms-folded-tall.jpg",
     "face": {
-     "x": 0.3261,
-     "y": 0.1918,
-     "w": 0.3442,
-     "h": 0.3909
+     "x": 0.3472,
+     "y": 0.153,
+     "w": 0.3106,
+     "h": 0.2314
     },
     "words": "Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't."
    },
@@ -62,17 +62,15 @@
    "data": {
     "footage": [
      {
-      "id": "stage",
-      "kind": "clip",
-      "src": "resource:2026-11-dogstar-mexico-city-red-light.mp4",
-      "clip_start": 0.3,
-      "clip_end": 5.1,
-      "speed": 0.65
+      "id": "walks",
+      "kind": "photo",
+      "src": "resource:2019-sao-paulo-walks-tall.jpg",
+      "move": "push_in"
      },
      {
-      "id": "seated",
+      "id": "palms",
       "kind": "photo",
-      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "src": "resource:2011-windsor-palms-hollywood-sign-tall.jpg",
       "move": "push_in"
      },
      {
@@ -107,7 +105,7 @@
       {
        "action": "show",
        "targets": [
-        "stage"
+        "walks"
        ],
        "at": 0.0
       },
@@ -131,7 +129,7 @@
       {
        "action": "show",
        "targets": [
-        "seated"
+        "palms"
        ],
        "at": 0.0
       }
@@ -179,33 +177,37 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:1986-press-photo-tall.jpg",
+      "src": "resource:2014-john-wick-fantastic-fest-9-tall.jpg",
       "from_animation": 1
+     },
+     {
+      "src": "resource:rotary-telephone-tall.jpg",
+      "from_animation": 2
      },
      {
       "src": "resource:2003-fox-theater-visalia-marquee-tall.jpg",
       "from_animation": 3
      },
      {
-      "src": "resource:1986-press-photo-tall.jpg",
+      "src": "resource:2019-sao-paulo-flag-107-tall.jpg",
       "from_animation": 5
      },
      {
-      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "src": "resource:2013-festival-026-laughs-tall.jpg",
       "from_animation": 6
      },
      {
-      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "src": "resource:2019-sao-paulo-table-hands-tall.jpg",
       "from_animation": 8
      }
     ],
     "spots": [
      {
       "id": "keanu",
-      "x": 0.05,
-      "y": 0.15,
-      "w": 0.6,
-      "h": 0.4,
+      "x": 0.1,
+      "y": 0.08,
+      "w": 0.7,
+      "h": 0.42,
       "person": true,
       "note": "Keanu"
      },
@@ -218,10 +220,10 @@
      },
      {
       "id": "casey",
-      "x": 0.05,
-      "y": 0.15,
-      "w": 0.6,
-      "h": 0.4,
+      "x": 0.35,
+      "y": 0.14,
+      "w": 0.55,
+      "h": 0.36,
       "person": true,
       "note": "Casey Reeves"
      }
@@ -343,59 +345,59 @@
     "frames": [
      {
       "id": "bus",
-      "src": "resource:2026-gm-new-look-bus-marysville-tall.jpg",
+      "src": "resource:los-angeles-city-bus-tall.jpg",
       "year": 1994
      },
      {
       "id": "hit",
-      "src": "resource:2009-berlin-portrait.jpg",
+      "src": "resource:2009-mexico-tall.jpg",
       "year": 1994
      },
      {
       "id": "director",
-      "src": "resource:1975-jan-de-bont-premiere-tall.jpg",
+      "src": "resource:1975-jan-de-bont-tippel-tall.jpg",
       "year": 1996,
       "caption": "Jan de Bont"
      },
      {
       "id": "sandra",
-      "src": "resource:2013-sandra-bullock-comic-con-tall.jpg",
+      "src": "resource:2009-sandra-bullock-tall.jpg",
       "year": 1996,
       "caption": "Sandra Bullock"
      },
      {
       "id": "repeats",
-      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "src": "resource:2013-festival-076-speaks-tall.jpg",
       "year": 1996
      },
      {
       "id": "reads",
-      "src": "resource:2014-john-wick-hanks-reading-tall.jpg",
+      "src": "resource:2013-festival-038-bw-tall.jpg",
       "year": 1996
      },
      {
       "id": "ship",
-      "src": "resource:2013-seabourn-legend-stern-tall.jpg",
+      "src": "resource:2013-seabourn-legend-bow-tall.jpg",
       "year": 1996
      },
      {
       "id": "offered",
-      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "src": "resource:2013-festival-125-arm-out-bw-tall.jpg",
       "year": 1996
      },
      {
       "id": "refuses",
-      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "src": "resource:2019-sao-paulo-raises-hand-tall.jpg",
       "year": 1996
      },
      {
       "id": "answers",
-      "src": "resource:2024-lana-primavera-tall.jpg",
+      "src": "resource:2014-seabourn-legend-lifeboats-tall.jpg",
       "year": 1996
      },
      {
       "id": "closed",
-      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "src": "resource:2019-sao-paulo-table-side-tall.jpg",
       "year": 1996
      }
     ]
@@ -626,17 +628,15 @@
       "speed": 0.8
      },
      {
-      "id": "fog",
+      "id": "computer",
       "kind": "photo",
-      "src": "resource:2019-e3-xbox-1.jpg",
-      "move": "push_in",
-      "x": 0.47,
-      "y": 0.4
+      "src": "resource:old-computer-tall.jpg",
+      "move": "push_in"
      },
      {
-      "id": "laughs",
+      "id": "turns",
       "kind": "photo",
-      "src": "resource:2019-e3-xbox-4-laughing-tall.jpg",
+      "src": "resource:2013-festival-042-turns-tall.jpg",
       "move": "push_in"
      }
     ],
@@ -689,7 +689,7 @@
       {
        "action": "show",
        "targets": [
-        "fog"
+        "computer"
        ],
        "at": 0.0
       }
@@ -706,7 +706,7 @@
       {
        "action": "show",
        "targets": [
-        "laughs"
+        "turns"
        ],
        "at": 0.0
       },
@@ -737,31 +737,23 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:2005-walk-of-fame-star-tall.jpg",
+      "src": "resource:2008-walk-of-fame-stars-tall.jpg",
       "from_animation": 1
      },
      {
-      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
+      "src": "resource:2024-sdcc-12-microphone-tall.jpg",
       "from_animation": 2
      },
      {
-      "src": "resource:2014-john-wick-fantastic-fest-3-tall.jpg",
+      "src": "resource:toronto-streetcar-street-tall.jpg",
       "from_animation": 3
      },
      {
-      "src": "resource:2014-john-wick-fantastic-fest-10-tall.jpg",
+      "src": "resource:2014-festival-wall-tall.jpg",
       "from_animation": 4
      }
     ],
-    "spots": [
-     {
-      "id": "his-name",
-      "x": 0.254,
-      "y": 0.398,
-      "w": 0.492,
-      "h": 0.045
-     }
-    ]
+    "spots": []
    },
    "animations": [
     {
@@ -773,12 +765,9 @@
      },
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "his-name"
-       ],
-       "at": 0.2,
-       "seconds": 3
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
       }
      ]
     },
@@ -826,13 +815,13 @@
    "data": {
     "frames": [
      {
-      "id": "steady",
-      "src": "resource:2019-sao-paulo-portrait.jpg",
+      "id": "turns-away",
+      "src": "resource:2013-festival-017-turns-away-tall.jpg",
       "year": 2000
      },
      {
       "id": "speaks",
-      "src": "resource:2013-fantastic-fest-stage-bw-tall.jpg",
+      "src": "resource:2013-festival-028-speaks-bw-tall.jpg",
       "year": 2000
      }
     ]
@@ -849,7 +838,7 @@
       {
        "action": "show",
        "targets": [
-        "steady"
+        "turns-away"
        ],
        "at": 0.48
       }
@@ -887,12 +876,12 @@
    "turn": "from the words as a riddle, to the words understood",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2025-tiff-02.jpg",
+    "src": "resource:2013-festival-036-arms-folded-tall.jpg",
     "face": {
-     "x": 0.3261,
-     "y": 0.1918,
-     "w": 0.3442,
-     "h": 0.3909
+     "x": 0.3472,
+     "y": 0.153,
+     "w": 0.3106,
+     "h": 0.2314
     },
     "words": "Other people say, 'If you want to do what you want to do, you have to do this.' And the lesson being, You know what? You don't.",
     "still": true
@@ -923,15 +912,15 @@
    "context": "He refused what they said he had to do; a last new photo of him, a pause, then one question about the viewer's own life.",
    "template": "depth_photo",
    "data": {
-    "src": "resource:2026-dogstar-tons-of-rock-3.jpg",
+    "src": "resource:2014-john-wick-benavides-smile-tall.jpg",
     "cutout": {
-     "src": "resource:2026-dogstar-tons-of-rock-3-cutout.png"
+     "src": "resource:2014-john-wick-benavides-smile-tall-cutout.png"
     },
     "face": {
-     "x": 0.2801,
-     "y": 0.2,
-     "w": 0.2592,
-     "h": 0.2838
+     "x": 0.4677,
+     "y": 0.1585,
+     "w": 0.4826,
+     "h": 0.3741
     }
    },
    "animations": [
@@ -961,124 +950,132 @@
  ],
  "pictures": [
   {
-   "file": "2025-tiff-02.jpg",
-   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+   "file": "2013-festival-036-arms-folded-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615228206).jpg"
   },
   {
-   "file": "2026-11-dogstar-mexico-city-red-light.mp4",
-   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+   "file": "2019-sao-paulo-walks-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806575974).jpg"
   },
   {
-   "file": "2026-11-dogstar-mexico-city-bass.mp4",
-   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
-  },
-  {
-   "file": "2013-fantastic-fest-portrait.jpg",
-   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+   "file": "2011-windsor-palms-hollywood-sign-tall.jpg",
+   "credit": "Palms and the Hollywood sign, Los Angeles (cut), Downtowngal, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:6th_and_Windsor_view_of_Hollywood_sign.jpg"
   },
   {
    "file": "1985-los-angeles-venice-beach-shops-tall.jpg",
    "credit": "Shops, Venice, Los Angeles, 1985 (cut), John Margolies, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Shops,_Venice,_California_LCCN2017712587.tif"
   },
   {
-   "file": "1986-press-photo-tall.jpg",
-   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+   "file": "2014-john-wick-fantastic-fest-9-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21113470432/"
+  },
+  {
+   "file": "rotary-telephone-tall.jpg",
+   "credit": "A telephone with a dial (cut), Maksym Kozlenko, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2018-09-22_Yellow_rotary_dial_telephone.jpg"
   },
   {
    "file": "2003-fox-theater-visalia-marquee-tall.jpg",
    "credit": "Fox Theater, Visalia, California, 2003 (cut), John Margolies, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Fox_Theater,_Visalia,_California_LCCN2017707838.tif"
   },
   {
-   "file": "2013-tiff-man-of-tai-chi-04.jpg",
-   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+   "file": "2019-sao-paulo-flag-107-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806574894).jpg"
   },
   {
-   "file": "2024-dogstar-kentish-cropped.jpg",
-   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+   "file": "2013-festival-026-laughs-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%26_Tim_League_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615141104).jpg"
   },
   {
-   "file": "2026-gm-new-look-bus-marysville-tall.jpg",
-   "credit": "GM New Look bus in Marysville, 2026 (cut), SounderBruce, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Community_Transit_historic_GM_New_Look_bus_at_Marysville_Opera_House.jpg"
+   "file": "2019-sao-paulo-table-hands-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47530289901).jpg"
   },
   {
-   "file": "2009-berlin-portrait.jpg",
-   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+   "file": "los-angeles-city-bus-tall.jpg",
+   "credit": "A city bus of Los Angeles (cut), Pi.1415926535, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:SCRTD_7103_at_the_Pacific_Bus_Museum,_April_2018.JPG"
   },
   {
-   "file": "1975-jan-de-bont-premiere-tall.jpg",
-   "credit": "Jan de Bont, 1975 (cut), Rob Bogaerts for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Jan_de_Bont_Katie_Tippel_Premiere_1975.jpg"
+   "file": "2009-mexico-tall.jpg",
+   "credit": "Keanu Reeves in Mexico (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Y! Música, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_in_Mexico.jpg"
   },
   {
-   "file": "2013-sandra-bullock-comic-con-tall.jpg",
-   "credit": "Sandra Bullock at San Diego Comic-Con 2013 (cut), Gage Skidmore, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Sandra_Bullock_by_Gage_Skidmore.jpg"
+   "file": "1975-jan-de-bont-tippel-tall.jpg",
+   "credit": "Jan de Bont with Monique van de Ven, March 1975 (cut), Rob Bogaerts for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Premiere_film_Keetje_Tippel_met_Monique_van_de_Ven_(camara)man_Jan_de_Bont,_Bestanddeelnr_927-7928.jpg"
   },
   {
-   "file": "2013-tiff-gabbot-portrait.jpg",
-   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+   "file": "2009-sandra-bullock-tall.jpg",
+   "credit": "Sandra Bullock, May 2009 (cut), Angela George, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:SandraBullockMay09.jpg"
   },
   {
-   "file": "2014-john-wick-hanks-reading-tall.jpg",
-   "credit": "Keanu Reeves, John Wick red carpet, Fantastic Fest 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves,_John_Wick_Red_Carpet,_Fantastic_Fest_2014_Austin,_Texas_2014--11_(21131325711).jpg"
+   "file": "2013-festival-076-speaks-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615799633).jpg"
   },
   {
-   "file": "2013-seabourn-legend-stern-tall.jpg",
-   "credit": "The cruise ship Seabourn Legend, 2013 (cut), Piergiuliano Chesi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Seabourn_Legend_02.JPG"
+   "file": "2013-festival-038-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615228905).jpg"
   },
   {
-   "file": "2009-tiff-bucajack-tall.jpg",
-   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+   "file": "2013-seabourn-legend-bow-tall.jpg",
+   "credit": "The cruise ship Seabourn Legend, 2013 (cut), Piergiuliano Chesi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Seabourn_Legend_03.JPG"
   },
   {
-   "file": "2016-festival-of-speed-tall.jpg",
-   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+   "file": "2013-festival-125-arm-out-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615426904).jpg"
   },
   {
-   "file": "2024-lana-primavera-tall.jpg",
-   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+   "file": "2019-sao-paulo-raises-hand-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564283773).jpg"
   },
   {
-   "file": "2014-john-wick-hanks-bw-tall.jpg",
-   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+   "file": "2014-seabourn-legend-lifeboats-tall.jpg",
+   "credit": "Lifeboats of the Seabourn Legend, 2014 (cut), Piergiuliano Chesi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Seabourn_Legend_10_IMO_9008598_@chesi.JPG"
   },
   {
-   "file": "2019-e3-xbox-1.jpg",
-   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+   "file": "2019-sao-paulo-table-side-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47530289671).jpg"
   },
   {
-   "file": "2019-e3-xbox-4-laughing-tall.jpg",
-   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(4).jpg"
+   "file": "2026-11-dogstar-mexico-city-bass.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
   },
   {
-   "file": "2005-walk-of-fame-star-tall.jpg",
-   "credit": "Keanu Reeves's star on the Hollywood Walk of Fame, 2005 (cut out), Michael Labowicz, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_Star.jpg"
+   "file": "old-computer-tall.jpg",
+   "credit": "An old computer (cut), Karsten Reichert, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:CM1910.jpg"
   },
   {
-   "file": "2009-tiff-josh-jensen-tall.jpg",
-   "credit": "Keanu Reeves at TIFF 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+   "file": "2013-festival-042-turns-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615271466).jpg"
   },
   {
-   "file": "2014-john-wick-fantastic-fest-3-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20502502883/"
+   "file": "2008-walk-of-fame-stars-tall.jpg",
+   "credit": "Stars on the Hollywood Walk of Fame, 2008 (cut), BenSherman, public domain, https://commons.wikimedia.org/wiki/File:Stan_Freberg_Walk_of_fame.jpg"
   },
   {
-   "file": "2014-john-wick-fantastic-fest-10-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21123618845/"
+   "file": "2024-sdcc-12-microphone-tall.jpg",
+   "credit": "Keanu Reeves at San Diego Comic-Con 2024 (cut), Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_12.jpg"
   },
   {
-   "file": "2019-sao-paulo-portrait.jpg",
-   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+   "file": "toronto-streetcar-street-tall.jpg",
+   "credit": "A street in Toronto, 1968 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), David Wilson, CC BY 2.0, https://commons.wikimedia.org/wiki/File:19680707_30_TTC_9142_4442_Oakwood_%26_St._Clair.jpg"
   },
   {
-   "file": "2013-fantastic-fest-stage-bw-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615415265).jpg"
+   "file": "2014-festival-wall-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20501080184/"
   },
   {
-   "file": "2026-dogstar-tons-of-rock-3.jpg",
-   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026, Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg"
+   "file": "2013-festival-017-turns-away-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Tiger_Chen,_red_carpet_for_Man_of_Tai_Chi_(10614905013).jpg"
   },
   {
-   "file": "2026-dogstar-tons-of-rock-3-cutout.png",
-   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut out), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-3.jpg"
+   "file": "2013-festival-028-speaks-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615125895).jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-smile-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15107060898).jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-smile-tall-cutout.png",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut out), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15107060898).jpg"
   }
  ]
 }

@@ -24,12 +24,12 @@
    "turn": "from fun, to magic",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+    "src": "resource:2019-e3-xbox-3-smiles-tall.jpg",
     "face": {
-     "x": 0.3819,
-     "y": 0.1176,
-     "w": 0.2626,
-     "h": 0.208
+     "x": 0.3589,
+     "y": 0.1241,
+     "w": 0.267,
+     "h": 0.212
     },
     "words": "... kung fu movies every Sunday afternoon. ... The fights were fun, and they looked cool, but there was magic in them, too."
    },
@@ -62,12 +62,10 @@
    "data": {
     "footage": [
      {
-      "id": "stage",
-      "kind": "clip",
-      "src": "resource:2026-11-dogstar-mexico-city-red-light.mp4",
-      "clip_start": 0.3,
-      "clip_end": 5.1,
-      "speed": 0.62
+      "id": "speaks",
+      "kind": "photo",
+      "src": "resource:2013-festival-052-arm-up-tall.jpg",
+      "move": "push_in"
      },
      {
       "id": "toronto",
@@ -76,9 +74,9 @@
       "move": "push_in"
      },
      {
-      "id": "street",
+      "id": "television",
       "kind": "photo",
-      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
+      "src": "resource:old-television-2-tall.jpg",
       "move": "push_in"
      }
     ],
@@ -107,7 +105,7 @@
       {
        "action": "show",
        "targets": [
-        "stage"
+        "speaks"
        ],
        "at": 0.0
       },
@@ -155,7 +153,7 @@
       {
        "action": "show",
        "targets": [
-        "street"
+        "television"
        ],
        "at": 0.0
       }
@@ -183,11 +181,11 @@
       "from_animation": 1
      },
      {
-      "src": "resource:2019-e3-xbox-4-laughing-tall.jpg",
+      "src": "resource:wushu-fighter-low-tall.jpg",
       "from_animation": 2
      },
      {
-      "src": "resource:2013-fantastic-fest-stage-bw-tall.jpg",
+      "src": "resource:2013-festival-035-hands-together-tall.jpg",
       "from_animation": 3
      },
      {
@@ -195,7 +193,7 @@
       "from_animation": 4
      },
      {
-      "src": "resource:1986-press-photo-tall.jpg",
+      "src": "resource:2013-festival-027-bows-head-tall.jpg",
       "from_animation": 6
      }
     ],
@@ -307,14 +305,15 @@
     "frames": [
      {
       "id": "matrix",
-      "src": "resource:2019-e3-xbox-1.jpg",
+      "src": "resource:2013-festival-065-bw-tall.jpg",
       "year": 1997,
       "caption": "The Matrix"
      },
      {
-      "id": "trains",
-      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
-      "year": 1997
+      "id": "hong-kong",
+      "src": "resource:1978-hong-kong-tall.jpg",
+      "year": 1997,
+      "caption": "Hong Kong"
      },
      {
       "id": "tiger",
@@ -324,7 +323,7 @@
      },
      {
       "id": "friends",
-      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "src": "resource:2013-festival-013-with-tiger-chen-tall.jpg",
       "year": 1997
      }
     ]
@@ -365,9 +364,16 @@
       {
        "action": "show",
        "targets": [
-        "trains"
+        "hong-kong"
        ],
        "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "hong-kong"
+       ],
+       "at": 0.55
       }
      ]
     },
@@ -431,13 +437,13 @@
      {
       "id": "prepares",
       "kind": "photo",
-      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "src": "resource:2013-festival-045-laughs-tall.jpg",
       "move": "push_in"
      },
      {
       "id": "script",
       "kind": "photo",
-      "src": "resource:2014-john-wick-hanks-reading-tall.jpg",
+      "src": "resource:typewriter-continental-tall.jpg",
       "move": "push_in"
      },
      {
@@ -447,17 +453,15 @@
       "move": "push_in"
      },
      {
-      "id": "pose",
+      "id": "fighter",
       "kind": "photo",
-      "src": "resource:2013-tiger-chen-tiff-pose-tall.jpg",
-      "move": "push_in",
-      "x": 0.45,
-      "y": 0.3
+      "src": "resource:2013-tiger-chen-tiff-side-tall.jpg",
+      "move": "push_in"
      },
      {
       "id": "bad",
       "kind": "photo",
-      "src": "resource:2024-lana-primavera-tall.jpg",
+      "src": "resource:2019-sao-paulo-flag-109-tall.jpg",
       "move": "push_in"
      }
     ],
@@ -539,7 +543,7 @@
       {
        "action": "show",
        "targets": [
-        "pose"
+        "fighter"
        ],
        "at": 0.0
       }
@@ -580,7 +584,7 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "src": "resource:2013-festival-014-hand-on-face-tall.jpg",
       "from_animation": 1
      },
      {
@@ -588,16 +592,16 @@
       "from_animation": 2
      },
      {
-      "src": "resource:2014-john-wick-fantastic-fest-3-tall.jpg",
+      "src": "resource:red-cinema-seats-tall.jpg",
       "from_animation": 3
      }
     ],
     "spots": [
      {
       "id": "premiere",
-      "x": 0.2,
-      "y": 0.1,
-      "w": 0.6,
+      "x": 0.05,
+      "y": 0.08,
+      "w": 0.7,
       "h": 0.5,
       "person": true,
       "note": "Man of Tai Chi, 2013"
@@ -674,39 +678,39 @@
    "data": {
     "frames": [
      {
-      "id": "goes-on",
-      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "id": "fights",
+      "src": "resource:2009-kung-fu-championship-tall.jpg",
       "year": 2013
      },
      {
       "id": "wick",
-      "src": "resource:2014-john-wick-fantastic-fest-10-tall.jpg",
+      "src": "resource:2014-john-wick-hanks-portrait.jpg",
       "year": 2013,
       "caption": "John Wick"
      },
      {
       "id": "tired",
-      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "src": "resource:2013-festival-064-tired-bw-tall.jpg",
       "year": 2013
      },
      {
       "id": "asked",
-      "src": "resource:2025-tiff-01.jpg",
+      "src": "resource:2015-austin-garage-tall.jpg",
       "year": 2015
      },
      {
       "id": "there",
-      "src": "resource:2019-sao-paulo-portrait.jpg",
+      "src": "resource:kung-fu-stance-tall.jpg",
       "year": 2015
      },
      {
       "id": "in-them",
-      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "src": "resource:2013-festival-015-with-tiger-chen-close-tall.jpg",
       "year": 2015
      },
      {
       "id": "why",
-      "src": "resource:2009-berlin-portrait.jpg",
+      "src": "resource:2013-festival-074-calm-tall.jpg",
       "year": 2015
      }
     ]
@@ -723,7 +727,7 @@
       {
        "action": "show",
        "targets": [
-        "goes-on"
+        "fights"
        ],
        "at": 0.0
       }
@@ -853,12 +857,12 @@
    "turn": "from the words as a memory, to the words understood",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+    "src": "resource:2019-e3-xbox-3-smiles-tall.jpg",
     "face": {
-     "x": 0.3819,
-     "y": 0.1176,
-     "w": 0.2626,
-     "h": 0.208
+     "x": 0.3589,
+     "y": 0.1241,
+     "w": 0.267,
+     "h": 0.212
     },
     "words": "... kung fu movies every Sunday afternoon. ... The fights were fun, and they looked cool, but there was magic in them, too.",
     "still": true
@@ -889,15 +893,15 @@
    "context": "He stands in the fights he loved as a boy; a last new photo of him, a pause, then one question about the viewer's own childhood.",
    "template": "depth_photo",
    "data": {
-    "src": "resource:2013-tiff-gabbot-portrait.jpg",
+    "src": "resource:2013-festival-016-grins-tall.jpg",
     "cutout": {
-     "src": "resource:2013-tiff-gabbot-portrait-cutout.png"
+     "src": "resource:2013-festival-016-grins-tall-cutout.png"
     },
     "face": {
-     "x": 0.3568,
-     "y": 0.1123,
-     "w": 0.3038,
-     "h": 0.3067
+     "x": 0.3054,
+     "y": 0.1631,
+     "w": 0.3904,
+     "h": 0.3436
     }
    },
    "animations": [
@@ -927,120 +931,124 @@
  ],
  "pictures": [
   {
-   "file": "2026-dogstar-tons-of-rock-2-tall.jpg",
-   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-2.jpg"
+   "file": "2019-e3-xbox-3-smiles-tall.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(3).jpg"
   },
   {
-   "file": "2026-11-dogstar-mexico-city-red-light.mp4",
-   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+   "file": "2013-festival-052-arm-up-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615421354).jpg"
   },
   {
    "file": "1975-toronto-skyline-tall.jpg",
    "credit": "Toronto from the islands, about 1975 (cut), Robert Taylor, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Toronto_skyline_1973_(fixed).jpg"
   },
   {
-   "file": "2009-tiff-josh-jensen-tall.jpg",
-   "credit": "Keanu Reeves at TIFF 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+   "file": "old-television-2-tall.jpg",
+   "credit": "An old television set in the Finnish Architecture Museum (cut), JIP, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Old_television_set_at_the_Finnish_Architecture_Museum.jpg"
   },
   {
    "file": "1973-toronto-yonge-street-tall.jpg",
    "credit": "Yonge Street, Toronto, about 1973 (cut), Harvey Naylor, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Yonge_Street_at_Yorkville_Avenue.jpg"
   },
   {
-   "file": "2019-e3-xbox-4-laughing-tall.jpg",
-   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(4).jpg"
+   "file": "wushu-fighter-low-tall.jpg",
+   "credit": "A wushu fighter (cut), Mostafameraji, CC0, https://commons.wikimedia.org/wiki/File:Wushu_(sport).jpg"
   },
   {
-   "file": "2013-fantastic-fest-stage-bw-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615415265).jpg"
+   "file": "2013-festival-035-hands-together-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10615448723).jpg"
   },
   {
    "file": "2017-pond-hockey-tall.jpg",
    "credit": "Hockey on a frozen pond, 2017 (cut), Braden Barwich, CC0, https://commons.wikimedia.org/wiki/File:The_Game_(Unsplash).jpg"
   },
   {
-   "file": "1986-press-photo-tall.jpg",
-   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+   "file": "2013-festival-027-bows-head-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10615367073).jpg"
   },
   {
-   "file": "2019-e3-xbox-1.jpg",
-   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+   "file": "2013-festival-065-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_Keanu_Reeves_%26_Tiger_Chen_(10615716713).jpg"
   },
   {
-   "file": "2014-john-wick-benavides-fists-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15290511881).jpg"
+   "file": "1978-hong-kong-tall.jpg",
+   "credit": "Hong Kong, 1978 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Ian Rees's father, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hong_Kong_1978.jpg"
   },
   {
    "file": "2013-tiger-chen-fantastic-fest-tall.jpg",
    "credit": "Tiger Chen at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Tiger_Chen_Fantastic_Fest_2013_(10614702344).jpg"
   },
   {
-   "file": "2009-tiff-bucajack-tall.jpg",
-   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+   "file": "2013-festival-013-with-tiger-chen-tall.jpg",
+   "credit": "Keanu Reeves and Tiger Chen at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Tiger_Chen,_red_carpet_for_Man_of_Tai_Chi_(10614655306).jpg"
   },
   {
-   "file": "2013-fantastic-fest-portrait.jpg",
-   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+   "file": "2013-festival-045-laughs-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615538043).jpg"
   },
   {
-   "file": "2014-john-wick-hanks-reading-tall.jpg",
-   "credit": "Keanu Reeves, John Wick red carpet, Fantastic Fest 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves,_John_Wick_Red_Carpet,_Fantastic_Fest_2014_Austin,_Texas_2014--11_(21131325711).jpg"
+   "file": "typewriter-continental-tall.jpg",
+   "credit": "Typewriter, Germanisches Nationalmuseum (cut), Daderot, CC0, https://commons.wikimedia.org/wiki/File:Typewriter,_Model_21_15_05,_Continental-Wanderer-Werke_AG,_Chemnitz,_c._1920,_sheet_iron,_steel,_rubber_-_Germanisches_Nationalmuseum_-_Nuremberg,_Germany_-_DSC02402.jpg"
   },
   {
    "file": "2013-tiger-chen-tiff-tall.jpg",
    "credit": "Tiger Chen at the premiere of Man of Tai Chi, TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_03_(9780252222).jpg"
   },
   {
-   "file": "2013-tiger-chen-tiff-pose-tall.jpg",
-   "credit": "Tiger Chen at the premiere of Man of Tai Chi, TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_02_(9780497483)_(2).jpg"
+   "file": "2013-tiger-chen-tiff-side-tall.jpg",
+   "credit": "Tiger Chen at the premiere of Man of Tai Chi, TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_01_(9780424284).jpg"
   },
   {
-   "file": "2024-lana-primavera-tall.jpg",
-   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+   "file": "2019-sao-paulo-flag-109-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806575814).jpg"
   },
   {
-   "file": "2013-tiff-man-of-tai-chi-04.jpg",
-   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+   "file": "2013-festival-014-hand-on-face-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10614677134).jpg"
   },
   {
    "file": "2005-john-woo-cannes-tall.jpg",
    "credit": "John Woo at Cannes, 2005 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), yakobusan, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:John_Woo_(Cannes_2005).jpg"
   },
   {
-   "file": "2014-john-wick-fantastic-fest-3-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20502502883/"
+   "file": "red-cinema-seats-tall.jpg",
+   "credit": "Seats of a cinema (cut), Benoît Prieur, CC0, https://commons.wikimedia.org/wiki/File:Warner_Bros._Studio_Tour_Hollywood_-_first_auditorium_(July_2023).JPG"
   },
   {
-   "file": "2014-john-wick-hanks-bw-tall.jpg",
-   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+   "file": "2009-kung-fu-championship-tall.jpg",
+   "credit": "A kung fu championship, June 2009 (cut), KungFu Lyon, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Championnat_national_du_13_%26_14_juin_2009.jpg"
   },
   {
-   "file": "2014-john-wick-fantastic-fest-10-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21123618845/"
+   "file": "2014-john-wick-hanks-portrait.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_Fantastic_Fest_2014.jpg"
   },
   {
-   "file": "2016-festival-of-speed-tall.jpg",
-   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+   "file": "2013-festival-064-tired-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Keanu_Reeves_%26_Tiger_Chen_Fantastic_Fest_(10615700053).jpg"
   },
   {
-   "file": "2025-tiff-01.jpg",
-   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+   "file": "2015-austin-garage-tall.jpg",
+   "credit": "Keanu Reeves in Austin, 2015 (cut), Box Repsol, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Marc_M%C3%A1rquez_2015_Austin.jpeg"
   },
   {
-   "file": "2019-sao-paulo-portrait.jpg",
-   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+   "file": "kung-fu-stance-tall.jpg",
+   "credit": "A kung fu fighter (cut), Antoniotanglang, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Antonio_Rodr%C3%ADguezforms.jpg"
   },
   {
-   "file": "2009-berlin-portrait.jpg",
-   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+   "file": "2013-festival-015-with-tiger-chen-close-tall.jpg",
+   "credit": "Keanu Reeves and Tiger Chen at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Tiger_Chen,_red_carpet_for_Man_of_Tai_Chi_(10614658966).jpg"
   },
   {
-   "file": "2013-tiff-gabbot-portrait.jpg",
-   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+   "file": "2013-festival-074-calm-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10615525996).jpg"
   },
   {
-   "file": "2013-tiff-gabbot-portrait-cutout.png",
-   "credit": "Keanu Reeves 2013 TIFF (cut out), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+   "file": "2013-festival-016-grins-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Tiger_Chen,_red_carpet_for_Man_of_Tai_Chi_(10614673104).jpg"
+  },
+  {
+   "file": "2013-festival-016-grins-tall-cutout.png",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut out), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_and_Tiger_Chen,_red_carpet_for_Man_of_Tai_Chi_(10614673104).jpg"
   }
  ]
 }

@@ -24,12 +24,12 @@
    "turn": "from people loved, to being alone without them",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2019-sao-paulo-portrait.jpg",
+    "src": "resource:2013-festival-066-listens-bw-tall.jpg",
     "face": {
-     "x": 0.3883,
-     "y": 0.1512,
-     "w": 0.306,
-     "h": 0.3106
+     "x": 0.3645,
+     "y": 0.1992,
+     "w": 0.2722,
+     "h": 0.2155
     },
     "words": "When the people you love are gone, you're alone. ... I miss all the great things that will never be."
    },
@@ -64,22 +64,22 @@
      {
       "id": "berlin",
       "kind": "photo",
-      "src": "resource:2009-berlin-portrait.jpg",
+      "src": "resource:2006-lake-house-laughs-tall.jpg",
       "move": "push_in",
       "boxes": [
        {
         "id": "face",
-        "x": 0.3389,
-        "y": 0.0947,
-        "w": 0.2714,
-        "h": 0.2243
+        "x": 0.4642,
+        "y": 0.1649,
+        "w": 0.3879,
+        "h": 0.3278
        }
       ]
      },
      {
       "id": "today",
       "kind": "photo",
-      "src": "resource:2025-tiff-01.jpg",
+      "src": "resource:2012-china-tall.jpg",
       "move": "push_in"
      }
     ],
@@ -184,15 +184,15 @@
       "from_animation": 1
      },
      {
-      "src": "resource:2008-westwood-cemetery-flowers-tall.jpg",
+      "src": "resource:2024-westwood-sanctuary-tree-tall.jpg",
       "from_animation": 2
      },
      {
-      "src": "resource:2012-westwood-cemetery-path-tall.jpg",
+      "src": "resource:2024-westwood-cemetery-sign-tall.jpg",
       "from_animation": 3
      },
      {
-      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "src": "resource:2013-festival-060-looks-down-tall.jpg",
       "from_animation": 4
      }
     ],
@@ -207,18 +207,11 @@
       "note": "Jennifer Syme"
      },
      {
-      "id": "flowers",
-      "x": 0.2,
-      "y": 0.62,
-      "w": 0.62,
-      "h": 0.3
-     },
-     {
       "id": "thinking",
-      "x": 0.26,
-      "y": 0.05,
-      "w": 0.6,
-      "h": 0.5,
+      "x": 0.25,
+      "y": 0.1,
+      "w": 0.5,
+      "h": 0.4,
       "person": true
      }
     ]
@@ -249,16 +242,7 @@
       "kind": "contrast",
       "picksUp": "waiting for their daughter"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "flowers"
-       ],
-       "at": 0.35,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "Her parents buried her in January.",
@@ -323,12 +307,12 @@
     "frames": [
      {
       "id": "apart",
-      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "src": "resource:2009-tiff-looks-down-tall.jpg",
       "year": 2000
      },
      {
       "id": "friends",
-      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "src": "resource:2019-sao-paulo-table-smiles-tall.jpg",
       "year": 2000
      },
      {
@@ -356,13 +340,13 @@
      },
      {
       "id": "graves",
-      "src": "resource:2005-westwood-cemetery-northeast.jpg",
+      "src": "resource:2005-westwood-cemetery-stones-tall.jpg",
       "year": 2001,
       "focus": {
        "x": 0.3,
-       "y": 0.58,
-       "w": 0.4,
-       "h": 0.3
+       "y": 0.68,
+       "w": 0.55,
+       "h": 0.2
       }
      }
     ]
@@ -524,51 +508,50 @@
      {
       "id": "told",
       "kind": "photo",
-      "src": "resource:2024-lana-primavera-tall.jpg",
+      "src": "resource:2019-sao-paulo-explains-tall.jpg",
       "move": "push_in"
      },
      {
       "id": "shape",
       "kind": "photo",
-      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "src": "resource:2013-festival-044-hand-on-mouth-tall.jpg",
       "move": "push_in"
      },
      {
       "id": "angry",
       "kind": "photo",
-      "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+      "src": "resource:2013-festival-037-hands-on-face-tall.jpg",
       "move": "push_in",
       "boxes": [
        {
         "id": "stare",
-        "x": 0.28,
-        "y": 0.05,
-        "w": 0.44,
-        "h": 0.32
+        "x": 0.25,
+        "y": 0.2,
+        "w": 0.56,
+        "h": 0.38
        }
       ]
      },
      {
       "id": "festival",
       "kind": "photo",
-      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "src": "resource:2015-portrait-bw-tall.jpg",
       "move": "push_in",
       "boxes": [
        {
         "id": "calm",
-        "x": 0.28,
-        "y": 0.04,
-        "w": 0.44,
-        "h": 0.42
+        "x": 0.15,
+        "y": 0.14,
+        "w": 0.72,
+        "h": 0.66
        }
       ]
      },
      {
       "id": "bass",
-      "kind": "clip",
-      "src": "resource:2026-11-dogstar-mexico-city-bass.mp4",
-      "clip_start": 0,
-      "clip_end": 4.6
+      "kind": "photo",
+      "src": "resource:2016-with-game-makers-tall.jpg",
+      "move": "push_in"
      }
     ],
     "texts": [
@@ -728,7 +711,7 @@
       "from_animation": 1
      },
      {
-      "src": "resource:1989-river-phoenix-hires-scan.jpg",
+      "src": "resource:1989-river-phoenix-interview-tall.jpg",
       "from_animation": 2
      },
      {
@@ -740,17 +723,17 @@
       "from_animation": 4
      },
      {
-      "src": "resource:2019-e3-xbox-1.jpg",
+      "src": "resource:2019-sao-paulo-dark-room-tall.jpg",
       "from_animation": 6
      }
     ],
     "spots": [
      {
       "id": "river",
-      "x": 0.4,
-      "y": 0.07,
-      "w": 0.54,
-      "h": 0.4,
+      "x": 0.2,
+      "y": 0.06,
+      "w": 0.42,
+      "h": 0.36,
       "person": true,
       "note": "River Phoenix"
      },
@@ -772,10 +755,10 @@
      },
      {
       "id": "him",
-      "x": 0.34,
-      "y": 0.09,
-      "w": 0.32,
-      "h": 0.22,
+      "x": 0.4,
+      "y": 0.13,
+      "w": 0.52,
+      "h": 0.34,
       "person": true
      }
     ]
@@ -934,7 +917,7 @@
      },
      {
       "id": "at-us",
-      "src": "resource:2025-tiff-02.jpg",
+      "src": "resource:2014-john-wick-fantastic-fest-7-tall.jpg",
       "year": 2006
      }
     ]
@@ -989,12 +972,12 @@
    "turn": "from the words as a riddle, to the words understood",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2019-sao-paulo-portrait.jpg",
+    "src": "resource:2013-festival-066-listens-bw-tall.jpg",
     "face": {
-     "x": 0.3883,
-     "y": 0.1512,
-     "w": 0.306,
-     "h": 0.3106
+     "x": 0.3645,
+     "y": 0.1992,
+     "w": 0.2722,
+     "h": 0.2155
     },
     "words": "When the people you love are gone, you're alone. ... I miss all the great things that will never be.",
     "still": true
@@ -1025,15 +1008,15 @@
    "context": "He missed the life they never had together; a last new photo of him, a pause, then one question about the viewer's own lost person.",
    "template": "depth_photo",
    "data": {
-    "src": "resource:2024-lana-primavera-10-cropped.jpg",
+    "src": "resource:2019-sao-paulo-face-tall.jpg",
     "cutout": {
-     "src": "resource:2024-lana-primavera-10-cropped-cutout.png"
+     "src": "resource:2019-sao-paulo-face-tall-cutout.png"
     },
     "face": {
-     "x": 0.31,
-     "y": 0.1,
-     "w": 0.33,
-     "h": 0.39
+     "x": 0.1638,
+     "y": 0.2037,
+     "w": 0.6727,
+     "h": 0.5607
     }
    },
    "animations": [
@@ -1063,44 +1046,80 @@
  ],
  "pictures": [
   {
-   "file": "2014-john-wick-hanks-bw-tall.jpg",
-   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+   "file": "2013-festival-066-listens-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_Keanu_Reeves_%26_Tiger_Chen_(10615721873).jpg"
   },
   {
-   "file": "2026-dogstar-tons-of-rock-2-tall.jpg",
-   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-2.jpg"
+   "file": "2013-festival-060-looks-down-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615433676).jpg"
+  },
+  {
+   "file": "2013-festival-044-hand-on-mouth-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615531503).jpg"
+  },
+  {
+   "file": "2013-festival-037-hands-on-face-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10615206225).jpg"
+  },
+  {
+   "file": "2006-lake-house-laughs-tall.jpg",
+   "credit": "Keanu Reeves, 2006 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Caroline Bonarde Ucci, CC BY 3.0, https://commons.wikimedia.org/wiki/File:KeanuReevesLakehouse.jpg"
+  },
+  {
+   "file": "2012-china-tall.jpg",
+   "credit": "Keanu Reeves in China, 2012 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Kittynegri, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Keanu68.jpg"
+  },
+  {
+   "file": "2009-tiff-looks-down-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09_(1).jpg"
+  },
+  {
+   "file": "2015-portrait-bw-tall.jpg",
+   "credit": "Keanu Reeves in 2015 (cut), Marybel Le Pape, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(crop_and_levels).jpg"
+  },
+  {
+   "file": "2016-with-game-makers-tall.jpg",
+   "credit": "Keanu Reeves with the makers of a game (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Krzysztof Dubiel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Adam_Badowski,_Micha%C5%82_Nowakowski,_Keanu_Reeves.png"
+  },
+  {
+   "file": "2019-sao-paulo-explains-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564289673).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-table-smiles-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806577384).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-face-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564290483)_(cropped_2).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-face-tall-cutout.png",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut out), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564290483)_(cropped_2).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-dark-room-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806577114).jpg"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-7-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21097408796/"
+  },
+  {
+   "file": "2005-westwood-cemetery-stones-tall.jpg",
+   "credit": "Westwood Village Memorial Park Cemetery view to southeast (cut), Oleg Alexandrov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_view_to_southeast.jpg"
+  },
+  {
+   "file": "2024-westwood-sanctuary-tree-tall.jpg",
+   "credit": "Tree in the Devotion Sanctuary, Westwood Village Memorial Park Cemetery (cut), Alexis Doine, CC0, https://commons.wikimedia.org/wiki/File:Tree_in_the_Devotion_Sanctuary,_Westwood_Village_Memorial_Park_Cemetery.JPG"
+  },
+  {
+   "file": "1989-river-phoenix-interview-tall.jpg",
+   "credit": "River Phoenix, 29 March 1989 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:River_Phoenix_at_the_Governor%27s_Ball.jpg"
   },
   {
    "file": "1988-jennifer-syme-yearbook-tall.jpg",
    "credit": "Jennifer Syme in the yearbook of El Rancho High School, 1988 (cut), Roberts Photography, public domain in the United States, https://commons.wikimedia.org/wiki/File:Jennifer_Syme_1988.jpg"
-  },
-  {
-   "file": "2019-sao-paulo-portrait.jpg",
-   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
-  },
-  {
-   "file": "2009-berlin-portrait.jpg",
-   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
-  },
-  {
-   "file": "2025-tiff-01.jpg",
-   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
-  },
-  {
-   "file": "2026-11-dogstar-mexico-city-bass.mp4",
-   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
-  },
-  {
-   "file": "2012-westwood-cemetery-path-tall.jpg",
-   "credit": "Westwood Village Memorial Park Cemetery 2012 (cut), Carol M. Highsmith, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Pierce_Brothers_Westwood_Village_Memorial_Park_Cemetery,_1218_Glendon_Avenue,_Los_Angeles,_California_LCCN2013632123.tif"
-  },
-  {
-   "file": "2013-fantastic-fest-portrait.jpg",
-   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
-  },
-  {
-   "file": "2016-festival-of-speed-tall.jpg",
-   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
   },
   {
    "file": "2001-san-francisco-cable-car-tall.jpg",
@@ -1115,28 +1134,8 @@
    "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20502502883/"
   },
   {
-   "file": "2008-westwood-cemetery-flowers-tall.jpg",
-   "credit": "Westwood Village Memorial Park, October 2008 (cut), Commons user Los Angeles, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park.jpg"
-  },
-  {
-   "file": "2005-westwood-cemetery-northeast.jpg",
-   "credit": "Westwood Village Memorial Park Cemetery view to northeast, Oleg Alexandrov, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_view_to_northeast.jpg"
-  },
-  {
-   "file": "2024-lana-primavera-tall.jpg",
-   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
-  },
-  {
-   "file": "2013-tiff-gabbot-portrait.jpg",
-   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
-  },
-  {
-   "file": "2013-tiff-man-of-tai-chi-04.jpg",
-   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
-  },
-  {
-   "file": "1989-river-phoenix-hires-scan.jpg",
-   "credit": "River Phoenix, 29 March 1989, Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:River_Phoenix_-_hi_res_scan.jpg"
+   "file": "2024-westwood-cemetery-sign-tall.jpg",
+   "credit": "Westwood Village Memorial Park Cemetery (sign) (cut), Alexis Doine, CC0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_(sign).JPG"
   },
   {
    "file": "1989-river-phoenix-facing-us.jpg",
@@ -1151,24 +1150,8 @@
    "credit": "Messages for River Phoenix outside the Viper Room, September 1994 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ken_outside_Viper_Room_(2077219982).jpg"
   },
   {
-   "file": "2019-e3-xbox-1.jpg",
-   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
-  },
-  {
    "file": "2024-westwood-cemetery-tree-tall.jpg",
    "credit": "Westwood Village Memorial Park Cemetery, August 2024 (cut),Alexis Doine, CC0 1.0, https://commons.wikimedia.org/wiki/File:Westwood_Village_Memorial_Park_Cemetery_(Aug._2024).JPG"
-  },
-  {
-   "file": "2025-tiff-02.jpg",
-   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
-  },
-  {
-   "file": "2024-lana-primavera-10-cropped.jpg",
-   "credit": "Keanu Reeves at Primavera Sound 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:LanaDRPrimavera310524_(10_of_155)_(53765300307)_(cropped).jpg"
-  },
-  {
-   "file": "2024-lana-primavera-10-cropped-cutout.png",
-   "credit": "Keanu Reeves at Primavera Sound 2024 (cut out), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:LanaDRPrimavera310524_(10_of_155)_(53765300307)_(cropped).jpg"
   }
  ]
 }

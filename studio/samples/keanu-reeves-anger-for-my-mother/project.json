@@ -24,12 +24,12 @@
    "turn": "from not knowing, to seeing an anger",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2013-fantastic-fest-portrait.jpg",
+    "src": "resource:2013-festival-012-stands-tall.jpg",
     "face": {
-     "x": 0.3268,
-     "y": 0.1204,
-     "w": 0.3531,
-     "h": 0.3616
+     "x": 0.3672,
+     "y": 0.2386,
+     "w": 0.2636,
+     "h": 0.2088
     },
     "words": "... all the anger that was inside me for my mother. I mean, it surprised me, just what was there, and I hadn't seen that before."
    },
@@ -63,23 +63,23 @@
     "frames": [
      {
       "id": "star",
-      "src": "resource:2019-e3-xbox-1.jpg",
+      "src": "resource:2019-sao-paulo-flag-114-tall.jpg",
       "year": 2000,
       "caption": "Rolling Stone magazine"
      },
      {
       "id": "asked",
-      "src": "resource:2009-berlin-portrait.jpg",
+      "src": "resource:2013-festival-049-points-bw-tall.jpg",
       "year": 2000
      },
      {
       "id": "stage",
-      "src": "resource:2024-sdcc-12.jpg",
+      "src": "resource:2013-festival-023-on-stage-tall.jpg",
       "year": 1995
      },
      {
       "id": "before",
-      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "src": "resource:2019-sao-paulo-table-speaks-tall.jpg",
       "year": 1995
      }
     ]
@@ -179,7 +179,7 @@
      {
       "id": "him",
       "kind": "photo",
-      "src": "resource:2019-sao-paulo-left-handed-tall.jpg",
+      "src": "resource:2013-festival-033-listens-bw-tall.jpg",
       "move": "push_in"
      },
      {
@@ -197,7 +197,7 @@
      {
       "id": "toronto",
       "kind": "photo",
-      "src": "resource:1973-toronto-yonge-street-tall.jpg",
+      "src": "resource:1974-toronto-yorkville-tall.jpg",
       "move": "push_in"
      }
     ],
@@ -317,43 +317,23 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:1904-abbey-death-of-mercutio.jpg",
+      "src": "resource:1850s-wallack-as-mercutio-tall.jpg",
       "from_animation": 1
      },
      {
-      "src": "resource:1986-press-photo-tall.jpg",
+      "src": "resource:2013-festival-069-leans-tall.jpg",
       "from_animation": 2
      },
      {
-      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "src": "resource:2019-sao-paulo-gift-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:los-angeles-freeway-night-tall.jpg",
       "from_animation": 4
      }
     ],
-    "spots": [
-     {
-      "id": "play",
-      "x": 0.05,
-      "y": 0.44,
-      "w": 0.75,
-      "h": 0.5
-     },
-     {
-      "id": "young",
-      "x": 0.08,
-      "y": 0.18,
-      "w": 0.5,
-      "h": 0.4,
-      "person": true
-     },
-     {
-      "id": "speed",
-      "x": 0.05,
-      "y": 0.2,
-      "w": 0.75,
-      "h": 0.6,
-      "person": true
-     }
-    ]
+    "spots": []
    },
    "animations": [
     {
@@ -365,12 +345,9 @@
      },
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "play"
-       ],
-       "at": 0.6,
-       "seconds": 3
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
       }
      ]
     },
@@ -381,16 +358,7 @@
       "kind": "cause",
       "picksUp": "acted in a play"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "young"
-       ],
-       "at": 0.5,
-       "seconds": 4
-      }
-     ]
+     "events": []
     },
     {
      "words": "She left the choice to him.",
@@ -408,16 +376,7 @@
       "kind": "cause",
       "picksUp": "left the choice to him"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "speed"
-       ],
-       "at": 0.6,
-       "seconds": 3
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -438,7 +397,7 @@
      {
       "id": "theatre",
       "kind": "photo",
-      "src": "resource:2011-manitoba-theatre-centre-tall.jpg",
+      "src": "resource:winnipeg-city-winter-tall.jpg",
       "move": "push_in"
      },
      {
@@ -472,24 +431,22 @@
       ]
      },
      {
-      "id": "door",
+      "id": "street",
       "kind": "photo",
-      "src": "resource:2011-manitoba-theatre-centre-door-tall.jpg",
+      "src": "resource:2020-winnipeg-bannatyne-winter-tall.jpg",
       "move": "push_in"
      },
      {
       "id": "plays",
       "kind": "photo",
-      "src": "resource:2024-lana-primavera-tall.jpg",
+      "src": "resource:2013-festival-041-open-hand-tall.jpg",
       "move": "push_in"
      },
      {
-      "id": "film",
-      "kind": "clip",
-      "src": "resource:2026-11-dogstar-mexico-city-closer.mp4",
-      "clip_start": 0.55,
-      "clip_end": 2.6,
-      "speed": 0.4
+      "id": "bends",
+      "kind": "photo",
+      "src": "resource:2013-festival-063-bends-tall.jpg",
+      "move": "push_in"
      }
     ],
     "texts": [
@@ -606,7 +563,7 @@
       {
        "action": "show",
        "targets": [
-        "door"
+        "street"
        ],
        "at": 0.0
       },
@@ -630,7 +587,7 @@
       {
        "action": "show",
        "targets": [
-        "film"
+        "bends"
        ],
        "at": 0.0
       }
@@ -665,22 +622,22 @@
      },
      {
       "id": "tells",
-      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "src": "resource:2024-sdcc-1-laughs-tall.jpg",
       "year": 2005
      },
      {
       "id": "thanks",
-      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "src": "resource:2019-sao-paulo-handshake-tall.jpg",
       "year": 2005
      },
      {
       "id": "oscars",
-      "src": "resource:2025-tiff-01.jpg",
+      "src": "resource:2022-dolby-theatre-tall.jpg",
       "year": 2020
      },
      {
       "id": "carpet",
-      "src": "resource:2025-tiff-02.jpg",
+      "src": "resource:2013-tiff-signs-tall.jpg",
       "year": 2020
      }
     ]
@@ -813,43 +770,19 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "src": "resource:2013-festival-050-bw-tall.jpg",
       "from_animation": 1
      },
      {
-      "src": "resource:1834-delacroix-hamlet-and-the-queen-tall.jpg",
+      "src": "resource:1834-delacroix-hamlet-reproaches-his-mother-drawing-tall.jpg",
       "from_animation": 2
      },
      {
-      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "src": "resource:2019-sao-paulo-flag-113-tall.jpg",
       "from_animation": 3
      }
     ],
-    "spots": [
-     {
-      "id": "eyes",
-      "x": 0.06,
-      "y": 0.26,
-      "w": 0.88,
-      "h": 0.5,
-      "person": true
-     },
-     {
-      "id": "hamlet",
-      "x": 0.3,
-      "y": 0.27,
-      "w": 0.42,
-      "h": 0.32
-     },
-     {
-      "id": "looks",
-      "x": 0.22,
-      "y": 0.1,
-      "w": 0.46,
-      "h": 0.36,
-      "person": true
-     }
-    ]
+    "spots": []
    },
    "animations": [
     {
@@ -861,12 +794,9 @@
      },
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "eyes"
-       ],
-       "at": 0.5,
-       "seconds": 3
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
       }
      ]
     },
@@ -877,16 +807,7 @@
       "kind": "goes_on",
       "picksUp": "his anger"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "hamlet"
-       ],
-       "at": 0.4,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "That is why he said the words that opened this video.",
@@ -895,16 +816,7 @@
       "kind": "cause",
       "picksUp": "he had not seen that anger"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "looks"
-       ],
-       "at": 0.4,
-       "seconds": 3
-      }
-     ]
+     "events": []
     }
    ],
    "avatar": {
@@ -921,12 +833,12 @@
    "turn": "from the words as a riddle, to the words understood",
    "template": "transcript_quote",
    "data": {
-    "src": "resource:2013-fantastic-fest-portrait.jpg",
+    "src": "resource:2013-festival-012-stands-tall.jpg",
     "face": {
-     "x": 0.3268,
-     "y": 0.1204,
-     "w": 0.3531,
-     "h": 0.3616
+     "x": 0.3672,
+     "y": 0.2386,
+     "w": 0.2636,
+     "h": 0.2088
     },
     "words": "... all the anger that was inside me for my mother. I mean, it surprised me, just what was there, and I hadn't seen that before.",
     "still": true
@@ -957,15 +869,15 @@
    "context": "A part on a stage showed him a feeling he had not seen; a last new photo of him, a pause, then one question about the viewer's own.",
    "template": "depth_photo",
    "data": {
-    "src": "resource:2019-sao-paulo-portrait.jpg",
+    "src": "resource:2013-festival-019-eyes-down-tall.jpg",
     "cutout": {
-     "src": "resource:2019-sao-paulo-portrait-cutout.png"
+     "src": "resource:2013-festival-019-eyes-down-tall-cutout.png"
     },
     "face": {
-     "x": 0.3883,
-     "y": 0.1512,
-     "w": 0.306,
-     "h": 0.3106
+     "x": 0.1825,
+     "y": 0.3543,
+     "w": 0.6201,
+     "h": 0.5395
     }
    },
    "animations": [
@@ -995,28 +907,28 @@
  ],
  "pictures": [
   {
-   "file": "2024-lana-primavera-tall.jpg",
-   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+   "file": "2013-festival-012-stands-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10614620175).jpg"
   },
   {
-   "file": "2019-e3-xbox-1.jpg",
-   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+   "file": "2019-sao-paulo-flag-114-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806574774).jpg"
   },
   {
-   "file": "2009-berlin-portrait.jpg",
-   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+   "file": "2013-festival-049-points-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615543993).jpg"
   },
   {
-   "file": "2024-sdcc-12.jpg",
-   "credit": "Keanu Reeves at San Diego Comic-Con 2024, Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_12.jpg"
+   "file": "2013-festival-023-on-stage-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10615051925).jpg"
   },
   {
-   "file": "2009-tiff-bucajack-tall.jpg",
-   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+   "file": "2019-sao-paulo-table-speaks-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47530289371).jpg"
   },
   {
-   "file": "2019-sao-paulo-left-handed-tall.jpg",
-   "credit": "Keanu Reeves is left-handed, April 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_is_left-handed_--_April_2019_(cropped_image).jpg"
+   "file": "2013-festival-033-listens-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%26_Tim_League_(10615433563).jpg"
   },
   {
    "file": "1967-sydney-opera-house-construction-tall.jpg",
@@ -1027,28 +939,40 @@
    "credit": "Broadway and 12th Street, New York, 1970 (cut), Phillip Capper, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Broadway_and_12th._St.,_New_York,_1970_(141212431).jpg"
   },
   {
-   "file": "1973-toronto-yonge-street-tall.jpg",
-   "credit": "Yonge Street at Yorkville Avenue, Toronto, about 1973 (cut), Harvey Naylor, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Yonge_Street_at_Yorkville_Avenue.jpg"
+   "file": "1974-toronto-yorkville-tall.jpg",
+   "credit": "Yorkville, Toronto, 1974 (cut), Robert Taylor, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Yorkville_in_1974.jpg"
   },
   {
-   "file": "1904-abbey-death-of-mercutio.jpg",
-   "credit": "The Death of Mercutio, Edwin Austin Abbey, public domain, https://commons.wikimedia.org/wiki/File:Edwin_Austin_Abbey,_The_Death_of_Mercutio_-_Act_III,_Scene_I,_Romeo_and_Juliet.jpg"
+   "file": "1850s-wallack-as-mercutio-tall.jpg",
+   "credit": "James William Wallack as Mercutio (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Nicholas Joseph Crowley, Royal Shakespeare Theatre, public domain, https://commons.wikimedia.org/wiki/File:Nicholas_Joseph_Crowley_(1819-1857)_-_James_William_Wallack_(c.1794%E2%80%931864),_as_Mercutio_(from_%27Romeo_and_Juliet%27,_Act_III,_Scene_1)_-_STRPG-A,_1993.42_-_Royal_Shakespeare_Theatre.jpg"
   },
   {
-   "file": "1986-press-photo-tall.jpg",
-   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+   "file": "2013-festival-069-leans-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Keanu_Reeves_%26_Tiger_Chen_Fantastic_Fest_(10615510104).jpg"
   },
   {
-   "file": "2016-festival-of-speed-tall.jpg",
-   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+   "file": "2019-sao-paulo-gift-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806576654).jpg"
   },
   {
-   "file": "2011-manitoba-theatre-centre-tall.jpg",
-   "credit": "Manitoba Theatre Centre, Winnipeg, 2011 (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408538681).jpg"
+   "file": "los-angeles-freeway-night-tall.jpg",
+   "credit": "Los Angeles at night (cut), Eino Mustonen, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Los_Angeles_skyline.JPG"
   },
   {
-   "file": "2011-manitoba-theatre-centre-door-tall.jpg",
-   "credit": "Manitoba Theatre Centre, Winnipeg, 2011 (cut), Herb Neufeld, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Winnipeg_(6408538681).jpg"
+   "file": "winnipeg-city-winter-tall.jpg",
+   "credit": "Old Market Square, Winnipeg, in winter (cut), Krazytea, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Old_Market_Square_winter.jpg"
+  },
+  {
+   "file": "2020-winnipeg-bannatyne-winter-tall.jpg",
+   "credit": "Bannatyne Avenue, Winnipeg (cut), Krazytea, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bannatyne_Ave.jpg"
+  },
+  {
+   "file": "2013-festival-041-open-hand-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615235045).jpg"
+  },
+  {
+   "file": "2013-festival-063-bends-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615711583).jpg"
   },
   {
    "file": "1849-delacroix-hamlet-and-his-mother-tall.jpg",
@@ -1059,12 +983,8 @@
    "credit": "Hamlet and the Queen, Eugène Delacroix, 1834 (cut), The Metropolitan Museum of Art, public domain, https://commons.wikimedia.org/wiki/File:Hamlet_and_the_Queen_MET_DP852088.jpg"
   },
   {
-   "file": "2013-fantastic-fest-portrait.jpg",
-   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
-  },
-  {
-   "file": "2026-11-dogstar-mexico-city-closer.mp4",
-   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+   "file": "1834-delacroix-hamlet-reproaches-his-mother-drawing-tall.jpg",
+   "credit": "Hamlet Reproaches His Mother, Eugène Delacroix (cut), The Metropolitan Museum of Art, public domain, https://commons.wikimedia.org/wiki/File:Hamlet_Reproaches_His_Mother_MET_DP836036.jpg"
   },
   {
    "file": "2009-tiff-josh-jensen-tall.jpg",
@@ -1075,36 +995,36 @@
    "credit": "Keanu Reeves's star on the Hollywood Walk of Fame, 2005 (cut out), Michael Labowicz, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_Star.jpg"
   },
   {
-   "file": "2013-tiff-man-of-tai-chi-04.jpg",
-   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+   "file": "2024-sdcc-1-laughs-tall.jpg",
+   "credit": "Keanu Reeves at San Diego Comic-Con 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_1.jpg"
   },
   {
-   "file": "2013-tiff-gabbot-portrait.jpg",
-   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+   "file": "2019-sao-paulo-handshake-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564290773).jpg"
   },
   {
-   "file": "2025-tiff-01.jpg",
-   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+   "file": "2022-dolby-theatre-tall.jpg",
+   "credit": "The Dolby Theatre, Los Angeles (cut), Morten Haan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dolby_Theater.jpg"
   },
   {
-   "file": "2025-tiff-02.jpg",
-   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+   "file": "2013-tiff-signs-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_06_(9780415895).jpg"
   },
   {
-   "file": "2014-john-wick-hanks-bw-tall.jpg",
-   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+   "file": "2013-festival-050-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615559333).jpg"
   },
   {
-   "file": "2024-dogstar-kentish-cropped.jpg",
-   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+   "file": "2019-sao-paulo-flag-113-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806574494).jpg"
   },
   {
-   "file": "2019-sao-paulo-portrait.jpg",
-   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+   "file": "2013-festival-019-eyes-down-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_on_red_carpet_for_Man_of_Tai_Chi_(10614729564).jpg"
   },
   {
-   "file": "2019-sao-paulo-portrait-cutout.png",
-   "credit": "Keanu Reeves 2019 (cut out), Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+   "file": "2013-festival-019-eyes-down-tall-cutout.png",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut out), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_on_red_carpet_for_Man_of_Tai_Chi_(10614729564).jpg"
   }
  ]
 }
