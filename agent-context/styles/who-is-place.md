@@ -425,7 +425,10 @@ Anti-patterns, never in any video of this style:
     place on a border: an Aral Sea draft showed two beige tones and a dashed line). A satellite
     scene lies tilted in its file with empty corners round it: cut each picture inside the scene, in the tall
     frame's shape, with the place and a margin round it, before you give it its width. A whole Landsat scene of
-    Bikini Atoll showed grey triangles for 2 seconds of the fall.
+    Bikini Atoll showed grey triangles for 2 seconds of the fall. A ready-made cloudless map of the whole earth has
+    holes over open sea and fills them with one flat blue: for a place at a coast or on an island, cut the pictures from
+    one clear day of a satellite (Sentinel-2) that covers the whole area. The build refuses a picture with
+    such a hole over more than 10% of its area.
   - **What you see there**: `footage_mix`: clips of the place, one to a sentence, in the order a visitor sees it,
     with a photo mixed in (its `move` set) where a sentence has no clip. Never a photo beside a list of points.
   - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos` and `light`

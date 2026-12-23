@@ -46,6 +46,7 @@ from services import narration_service
 from services import recording_trim_service
 from services import run_input_service
 from services import script_validation_service
+from services import space_picture_service
 from services import step_file_service
 from services import subtitle_image_service
 from services import unchosen_picture_service
@@ -828,6 +829,16 @@ def list_repeated_photo_refusals(project: dict,
                                               picture_list=project.get("pictures") or [],
                                               space_set=space_set,
                                               media_dir=media_dir)
+
+
+def list_flat_space_picture_refusals(project: dict,
+                                     media_dir: Path) -> list[str]:
+    """Give me every picture from space of a fall onto a place that holds a large area of one single colour, one sentence each;
+    `media_dir` holds the project's pictures."""
+
+    dive_scene_list = [scene for scene in project["scenes"] if scene.get("template") == DIVE_TEMPLATE]
+
+    return space_picture_service.list_refusals(used_file_list=_list_resource_files(dive_scene_list), media_dir=media_dir)
 
 
 def list_banded_clip_refusals(project: dict,

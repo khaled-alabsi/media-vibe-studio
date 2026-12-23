@@ -43,6 +43,23 @@ def test_a_new_language_project_names_the_finished_video_it_is_a_version_of_defe
                   file_text)
 
 
+def test_a_new_language_project_names_the_build_and_not_its_watermarked_copy_defect():
+    # The defect: two Arabic projects named the copy with a watermark (`video-1-text-watermark.mp4`), the newest file of the
+    # folder. The fix: the script looks only at the builds themselves, `video-N.mp4`.
+    script_module = _load_script_module()
+    with tempfile.TemporaryDirectory() as folder_name:
+        projects_dir = Path(folder_name)
+        (projects_dir / "the-sample" / "full").mkdir(parents=True)
+        (projects_dir / "the-new-project").mkdir()
+        for file_name in ("video-9.mp4", "video-10.mp4", "video-10-watermark.mp4", "video-10-text-watermark.mp4"):
+            (projects_dir / "the-sample" / "full" / file_name).write_bytes(b"film")
+
+        written_text = script_module.write_version_of_file(projects_dir=projects_dir, sample_folder="the-sample",
+                                                           project_folder="the-new-project")
+
+    harness.check("the file names the newest build and no copy of it", written_text == "../the-sample/full/video-10.mp4", written_text)
+
+
 def test_a_sample_with_no_finished_video_writes_no_version_file():
     script_module = _load_script_module()
     with tempfile.TemporaryDirectory() as folder_name:

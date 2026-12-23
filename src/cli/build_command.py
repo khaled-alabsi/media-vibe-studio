@@ -231,6 +231,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             + studio_project_service.list_unknown_action_refusals(project) \
             + studio_project_service.list_missing_space_refusals(project) \
             + studio_project_service.list_repeated_photo_refusals(project=project, media_dir=media_dir) \
+            + studio_project_service.list_flat_space_picture_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_banded_clip_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_quote_face_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_covered_chin_refusals(project=project, media_dir=media_dir) \

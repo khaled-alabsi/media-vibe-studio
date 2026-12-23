@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +24,7 @@ import repo_paths  # noqa: E402  (the studio server's folder is on the path firs
 import sample_store  # noqa: E402
 
 OWNER_NAME = "admin"                                          # the owner's projects in the Studio are made under this name
+BUILD_NAME_PATTERN = re.compile(r"video-(\d+)\.mp4")          # a build itself, never a copy made from it (`video-1-watermark.mp4`)
 
 
 def write_version_of_file(projects_dir: Path,
@@ -31,7 +33,8 @@ def write_version_of_file(projects_dir: Path,
     """Give me what I wrote into the new project's `flow/version-of.md`: the newest finished video of the sample's own folder, seen
     from the new project, so the build knows this project is a new version of a finished video; empty when there is none."""
 
-    finished_list = sorted((projects_dir / sample_folder / "full").glob("video-*.mp4"), key=lambda video: video.stat().st_mtime)
+    build_list = [video for video in (projects_dir / sample_folder / "full").glob("video-*.mp4") if BUILD_NAME_PATTERN.fullmatch(video.name)]
+    finished_list = sorted(build_list, key=lambda video: int(BUILD_NAME_PATTERN.fullmatch(video.name).group(1)))
     if not finished_list:
         return ""
     version_text = f"../{sample_folder}/full/{finished_list[-1].name}"
