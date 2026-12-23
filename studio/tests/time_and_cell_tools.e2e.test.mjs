@@ -290,13 +290,13 @@ describe("the round 5 tool fixes", () => {
       test("a clock's start takes the kind of value its kind needs, shows what that is, and turns red with it defect", async () => {
         // Defect: changing "Kind of clock" from countdown to clock left the start at 30; the clock drew NaN:NaN and neither the
         // form nor the live view said what a clock needs.
-        // Fix: the contract ties the start to the kind (a time such as 09:00 for a clock, seconds for the others); the box takes
+        // Fix: the contract ties the start to the kind (a time such as 09:00 for a clock, minutes and seconds for the others); the box takes
         // that kind, turns red with its hint, and the live view says it in the form's words.
         const folder = await makeToolProject(page, `Clock ${size.name}`, "clock");
         await openTool(folder);
         const start = () => details.getByLabel("Time it starts at", {exact: true});
-        assert.equal(await start().getAttribute("type"), "number", "a countdown starts at seconds");
-        await details.getByText("Seconds to count down from, such as 30", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+        assert.equal(await start().inputValue(), "00:30", "a countdown shows its 30 seconds as the picture writes them");
+        await details.getByText("Minutes and seconds to count down from, such as 5:00", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
         assert.notEqual(await start().getAttribute("aria-invalid"), "true");
         let saved = waitForSave(page, (scene) => scene.data.mode === "clock");
         let previewed = waitForPreview(page, (scene) => scene.data.mode === "clock");
@@ -326,11 +326,11 @@ describe("the round 5 tool fixes", () => {
         saved = waitForSave(page, (scene) => scene.data.mode === "stopwatch");
         await details.getByLabel("Kind of clock", {exact: true}).selectOption("stopwatch");
         assert.equal((await saved).data.start, 0, "a stopwatch starts at no seconds");
-        assert.equal(await start().getAttribute("type"), "number");
+        assert.equal(await start().inputValue(), "00:00");
         assert.notEqual(await start().getAttribute("aria-invalid"), "true");
-        saved = waitForSave(page, (scene) => scene.data.start === 5);
-        await start().fill("5");
-        assert.equal((await saved).data.start, 5, "a number of seconds is saved as a number");
+        saved = waitForSave(page, (scene) => scene.data.start === 65);
+        await start().fill("1:05");
+        assert.equal((await saved).data.start, 65, "minutes and seconds are saved as a number of seconds");
         await expectNoSidewaysOverflow(page, "the clock's form");
       });
 
@@ -412,7 +412,7 @@ describe("the round 5 tool fixes", () => {
         await expectNoSidewaysOverflow(page, "the cells' form");
       });
 
-      test("a new station or stage starts from the example's name and time, and an emptied name turns red defect", async () => {
+      test("a new station or stage starts with a name and the example's time, and an emptied name turns red defect", async () => {
         // Defect: "+ Add" under the stations and the stages added an item with no name (an empty box in the line and in the ring)
         // and a station with the least time the box takes, 0.1 s; nothing turned red.
         // Fix: a name is needed (minLength 1) and a new item starts from the example's name and time.
@@ -420,7 +420,7 @@ describe("the round 5 tool fixes", () => {
         await openTool(conveyor);
         let saved = waitForSave(page, (scene) => scene.data.stations.length === 3);
         await details.getByRole("button", {name: "Add Stations of the line", exact: true}).click();
-        assert.deepEqual((await saved).data.stations[2], {id: "station", label: "Test 2", seconds: 1.8});     // no two stations show one name
+        assert.deepEqual((await saved).data.stations[2], {id: "station", label: "New", seconds: 1.8});
         const station = details.getByLabel("Name of the station", {exact: true}).nth(2);
         assert.notEqual(await station.getAttribute("aria-invalid"), "true");
         await station.fill("");
@@ -430,7 +430,7 @@ describe("the round 5 tool fixes", () => {
         await openTool(cycle);
         saved = waitForSave(page, (scene) => scene.data.stages.length === 5);
         await details.getByRole("button", {name: "Add Stages of the cycle", exact: true}).click();
-        assert.deepEqual((await saved).data.stages[4], {id: "stage", name: "Act 2"});     // no two stages show one name
+        assert.deepEqual((await saved).data.stages[4], {id: "stage", name: "New"});
         const stage = details.getByLabel("Name of the stage", {exact: true}).nth(4);
         await stage.fill("");
         assert.equal(await stage.getAttribute("aria-invalid"), "true");
