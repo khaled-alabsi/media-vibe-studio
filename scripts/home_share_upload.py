@@ -16,6 +16,7 @@ LOGIN_PATH = Path.home() / ".agents/skills/_secrets/pingvin-agents.env"   # the 
 URL_KEY = "PINGVIN_HOME_URL"                                  # the server inside the house
 CHUNK_KEY = "share.chunkSize"                                 # the server's own piece size, read from `/api/configs`
 CONNECT_SECONDS = 30                                          # a server that is off answers nothing: give up after this
+PIECE_SECONDS = 600                                           # our choice: a piece of 10 MB on a slow or shared line
 CERTIFICATE_FILE = "/etc/ssl/cert.pem"                        # the python.org Python on a Mac has no certificates
 SHARE_ID_PATTERN = re.compile(r"[^A-Za-z0-9_-]")              # the characters a share's id may not hold
 SHARE_ID_MAX = 50                                             # the longest id the server takes
@@ -50,14 +51,15 @@ def _call(url: str,
           body: bytes | None,
           token: str | None,
           content_type: str = "application/json",
-          method: str = "POST") -> dict | list:
+          method: str = "POST",
+          wait_seconds: int = CONNECT_SECONDS) -> dict | list:
     """Give me the server's answer to one call, read as JSON."""
 
     header_dict = {"Content-Type": content_type}
     if token:
         header_dict["Cookie"] = f"access_token={token}"
     request = urllib.request.Request(url, data=body, headers=header_dict, method=method)
-    with open_url(request, context=build_certificate_context(), timeout=CONNECT_SECONDS) as response:
+    with open_url(request, context=build_certificate_context(), timeout=wait_seconds) as response:
         return json.loads(response.read() or b"{}")
 
 
@@ -110,7 +112,8 @@ def _send_file(server_url: str,
         answer = _call(url=f"{server_url}/api/shares/{share_id}/files?{urlencode(query_dict)}",
                        body=piece,
                        token=token,
-                       content_type="application/octet-stream")
+                       content_type="application/octet-stream",
+                       wait_seconds=PIECE_SECONDS)
         file_id = answer["id"]
 
 

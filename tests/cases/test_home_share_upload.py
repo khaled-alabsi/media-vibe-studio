@@ -35,10 +35,12 @@ class FakeServer:
         self.share_set = set()                                        # every share's id, finished or not
         self.finished_dict = {}                                       # a finished share's id and its size
         self.chunk_bytes = 8                                          # the server's own piece size, `share.chunkSize`
+        self.timeout_dict = {}                                        # each called path and the seconds it was given
 
     def open_url(self, request, **options):
         self.request_list.append(request)
         url = urlparse(request.full_url)
+        self.timeout_dict[url.path] = options["timeout"]
         if url.path == "/api/configs":
             return FakeResponse(json.dumps([{"key": "share.chunkSize", "value": str(self.chunk_bytes)}]).encode())
         if url.path == "/api/auth/signIn":
@@ -123,6 +125,21 @@ def test_a_machine_without_the_macs_certificate_file_stores_files_defect():
         video_path.write_bytes(b"film")
         share_module.store_files(share_id="windows", file_dict={"windows.mp4": video_path}, description="a test")
     harness.check("the file is stored", server.file_dict == {"windows.mp4": b"film"}, str(server.file_dict))
+
+
+def test_a_piece_on_a_slow_line_gets_time_to_arrive_defect():
+    # Defect: on a slow line no video was stored: each piece of 10 MB had 30 seconds to arrive ("The write operation timed out").
+    # Fix: a piece gets ten minutes; only the short calls give up after 30 seconds, since a server that is off answers none.
+    server = FakeServer()
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        share_module = _load_share_module(server=server, folder=folder)
+        video_path = folder / "video.mp4"
+        video_path.write_bytes(b"film")
+        share_module.store_files(share_id="slow", file_dict={"slow.mp4": video_path}, description="a test")
+    harness.check("a piece gets ten minutes", server.timeout_dict["/api/shares/slow/files"] == 600, str(server.timeout_dict))
+    harness.check("the sign-in gives up after 30 seconds", server.timeout_dict["/api/auth/signIn"] == 30,
+                  str(server.timeout_dict))
 
 
 def test_pieces_follow_the_server_size_defect():
