@@ -1,0 +1,1223 @@
+{
+ "name": "Who was Hayden Panettiere (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "hayden-panettiere-sad-strings-piano",
+ "thread": "She was put to work as a baby and grew up unable to say no; she told others that they had a right to be heard long before she told her own story.",
+ "pictures": [
+  {
+   "file": "role-1-zebra.png",
+   "drawn": true,
+   "prompt": "The head and neck of a zebra with black and white stripes, a striped mane and a red bridle, seen from the side and facing left, in the dark window of a stable. Below it a white half door with crossed boards, on which a red jockey's helmet with a black peak and a chin strap hangs from a peg. The stable's wall is red boards. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "a family film about a racing zebra",
+    "accepted": true,
+    "prompt_passes": [
+     "A zebra with a racing bridle in a stable, a jockey's helmet beside it.",
+     "A zebra with a racehorse's bridle looks out over the half door of a wooden stable. A jockey's helmet with a peak and a chin strap hangs on the door.",
+     "The head and neck of a zebra with black and white stripes, a striped mane and a red bridle, seen from the side and facing left, in the dark window of a stable. Below it a white half door with crossed boards, on which a red jockey's helmet with a black peak and a chin strap hangs from a peg. The stable's wall is red boards. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a bridled zebra in a stable window with a jockey's helmet on the door",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "zebra, bridle and helmet read at once",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a zebra that races like a horse",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-football.png",
+   "drawn": true,
+   "prompt": "A red American football with white laces and a black player's helmet with a red stripe and a red face guard lie on a white field with red lines. A black coach's whistle on a red cord lies in front on the right. Behind them big black goalposts and the black stands of a stadium under a flat red sky. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "American football drama, a coach role",
+    "accepted": true,
+    "prompt_passes": [
+     "A football, a helmet and a coach's whistle on a football field.",
+     "An American football and a player's helmet lie on the field of a school stadium, a coach's whistle on its cord in front of them, the goalposts behind.",
+     "A red American football with white laces and a black player's helmet with a red stripe and a red face guard lie on a white field with red lines. A black coach's whistle on a red cord lies in front on the right. Behind them big black goalposts and the black stands of a stadium under a flat red sky. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a football, a helmet and a coach's whistle on a stadium's field",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts there and placed as asked",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "ball, helmet and whistle read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a football coach's story",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-skates.png",
+   "drawn": true,
+   "prompt": "Two white figure skates with black laces, red cuffs and black blades stand on the white ice of a rink, one behind the other. Red loops are cut into the ice around them. Behind them the black boards of the rink and two black spotlights with white beams on a flat red wall. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "a figure skater",
+    "accepted": true,
+    "prompt_passes": [
+     "A pair of figure skates on the ice of a rink.",
+     "A pair of white figure skates stands on the ice of a rink under two spotlights, with the loops they cut in the ice.",
+     "Two white figure skates with black laces, red cuffs and black blades stand on the white ice of a rink, one behind the other. Red loops are cut into the ice around them. Behind them the black boards of the rink and two black spotlights with white beams on a flat red wall. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a pair of figure skates on the ice under two spotlights",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "skates and rink read at once",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a figure skater's competition",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-scream.png",
+   "drawn": true,
+   "prompt": "On a flat red wall a black wall telephone with plain white keys, its receiver swinging below it on a curly cord. Beside it a front door with red panels stands open to a black night with a white moon and a bare tree. In front, on a white table, a big kitchen knife with a black handle. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "slasher, phone call and knife",
+    "accepted": true,
+    "prompt_passes": [
+     "A telephone receiver hangs from its cord beside an open front door, a knife on the table.",
+     "The receiver of a wall telephone swings on its curly cord in a house at night. The front door stands open to the dark, and a big kitchen knife lies on the table.",
+     "On a flat red wall a black wall telephone with plain white keys, its receiver swinging below it on a curly cord. Beside it a front door with red panels stands open to a black night with a white moon and a bare tree. In front, on a white table, a big kitchen knife with a black handle. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a hanging telephone receiver, an open front door at night and a knife",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts there",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "telephone, door and knife read",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a horror film with a killer who telephones",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-country.png",
+   "drawn": true,
+   "prompt": "On a stage of white boards a red acoustic guitar with a black neck leans on a black stool. Beside it an old-fashioned black microphone on a stand, and in front a pair of black cowboy boots on a round red carpet. One white cone of light falls between red curtains. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "a country music series, a singer",
+    "accepted": true,
+    "prompt_passes": [
+     "A guitar, a microphone and cowboy boots on a stage.",
+     "An acoustic guitar leans on a stool beside a microphone on a stand, and a pair of cowboy boots stands in front, on a stage with curtains.",
+     "On a stage of white boards a red acoustic guitar with a black neck leans on a black stool. Beside it an old-fashioned black microphone on a stand, and in front a pair of black cowboy boots on a round red carpet. One white cone of light falls between red curtains. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a guitar, a microphone and cowboy boots on a lit stage",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "guitar, microphone and boots read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a country singer's stage",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-cheerleader.png",
+   "drawn": true,
+   "prompt": "One red and one white cheerleader's pom-pom lie at the front of a white sports field with red lines, a big white megaphone with a red band behind them. Behind it the empty black and white stands with a stairway in the middle, and two black towers of floodlights under a flat red sky. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "a cheerleader",
+    "accepted": true,
+    "prompt_passes": [
+     "Pom-poms and a megaphone on a school's sports field.",
+     "Two cheerleader's pom-poms and a megaphone lie on a sports field before the empty stands of a school.",
+     "One red and one white cheerleader's pom-pom lie at the front of a white sports field with red lines, a big white megaphone with a red band behind them. Behind it the empty black and white stands with a stairway in the middle, and two black towers of floodlights under a flat red sky. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two pom-poms and a megaphone on a school's sports field",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts there and placed as asked",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "pom-poms and megaphone read at once",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a cheerleader at a school",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "2011-toronto-tall.jpg",
+   "credit": "Hayden Panettiere at Fan Expo Toronto, 2011, Tabercil, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere_in_2011_03.jpg"
+  },
+  {
+   "file": "2016-palisades-tall.jpg",
+   "credit": "A house in Palisades, New York (cut), Jerrye and Roy Klotz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:CLOSTER_ROAD-OAK_TREE_ROAD_HISTORIC_DISTRICT,_PALISADES,_ROCKLAND_COUNTY,_NY.jpg"
+  },
+  {
+   "file": "1976-one-life-to-live.jpg",
+   "credit": "George Reinholt and Jacqueline Courtney in One Life to Live, 1976, ABC Television, public domain, https://commons.wikimedia.org/wiki/File:George_Reinholt_Jacqueline_Courtney_One_Life_to_Live_1976.jpg"
+  },
+  {
+   "file": "2007-interviews-4x.png",
+   "credit": "Hayden Panettiere at the New York Comic Con, 2007, pinguino k, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Claire_the_cheerleader.jpg"
+  },
+  {
+   "file": "2007-london-eye-signing.jpg",
+   "credit": "Hayden Panettiere at the London Eye, 2007, chaubaby, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere_chaubaby.jpg"
+  },
+  {
+   "file": "2010-taiji-tall.jpg",
+   "credit": "Taiji, Japan (cut), BD Padgett, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Taiji.JPG"
+  },
+  {
+   "file": "2013-paleyfest-close-4x.png",
+   "credit": "Hayden Panettiere at PaleyFest, 2013 (cut), Dominick D, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Charles_Esten,_Connie_Britton_and_Hayden_Panettiere_at_PaleyFest_2013.jpg"
+  },
+  {
+   "file": "2013-kyiv-both-4x.png",
+   "credit": "Hayden Panettiere and Wladimir Klitschko in Kyiv, 2013 (cut), Sergento, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Євромайдан,_Київ_(89).JPG"
+  },
+  {
+   "file": "2011-fan-expo-toronto-15.jpg",
+   "credit": "Hayden Panettiere at Fan Expo Toronto, 2011, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere_6_(7559607608).jpg"
+  },
+  {
+   "file": "2018-klitschko-tall.jpg",
+   "credit": "Wladimir Klitschko, 2018 (cut), Fuzheado, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Klitschko-gesf-2018-7931.jpg"
+  },
+  {
+   "file": "2011-fan-expo-toronto-11.jpg",
+   "credit": "Hayden Panettiere at Fan Expo Toronto, 2011, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere_2_(7559605366).jpg"
+  },
+  {
+   "file": "2010-july-tall-4x.png",
+   "credit": "Hayden Panettiere, July 2010 (cut), kellyanne1970, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere_2010.jpg"
+  },
+  {
+   "file": "2011-jansen-tall.jpg",
+   "credit": "Jansen Panettiere, 2011 (cut), Gordon Vasquez / Carole Lowe Photography, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Jansen_Panettiere.jpg"
+  },
+  {
+   "file": "2007-london-tall.jpg",
+   "credit": "Hayden Panettiere in London, 2007 (cut), chaubaby, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere.jpg"
+  },
+  {
+   "file": "2013-kyiv-speech.mp4",
+   "credit": "Hayden Panettiere speaks in Kyiv, 2013 (cut), Sergento, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Євромайдан,_Київ_(214).ogv"
+  },
+  {
+   "file": "2009-awards-4x.png",
+   "credit": "Hayden Panettiere at the Hollywood Style Awards, 2009, Toglenn (Glenn Francis), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere_2009.jpg"
+  },
+  {
+   "file": "2015-cosmo-tall-4x.png",
+   "credit": "Hayden Panettiere, 2015 (cut), Looking Glass Films, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Hayden_Panettiere_Cosmo_2015.png"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of her roles pass before her face, the cheerleader last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "zebra",
+      "src": "resource:role-1-zebra.png"
+     },
+     {
+      "id": "football",
+      "src": "resource:role-2-football.png"
+     },
+     {
+      "id": "skates",
+      "src": "resource:role-3-skates.png"
+     },
+     {
+      "id": "scream",
+      "src": "resource:role-4-scream.png"
+     },
+     {
+      "id": "country",
+      "src": "resource:role-5-country.png"
+     },
+     {
+      "id": "cheerleader",
+      "src": "resource:role-6-cheerleader.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Claire's face",
+   "context": "After the roles: her face in the year of Claire, how early she had begun to work, and her name.",
+   "turn": "from a girl whom nothing can hurt, to an actress who was put to work as a baby",
+   "template": "set_take",
+   "data": {
+    "src": "resource:2009-awards-4x.png",
+    "face": {
+     "x": 0.34,
+     "y": 0.15,
+     "w": 0.4,
+     "h": 0.39
+    },
+    "rows": [
+     {
+      "id": "work",
+      "label": "At work",
+      "text": "since eight months old"
+     },
+     {
+      "id": "name",
+      "label": "Name",
+      "text": "Hayden Panettiere",
+      "big": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know her as Claire Bennet of Heroes. Claire is a cheerleader who heals from every injury. The actress behind Claire had worked since she was eight months old. Her name was Hayden Panettiere.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "slate",
+       "targets": [],
+       "at": 0.49
+      },
+      {
+       "action": "write",
+       "targets": [
+        "work"
+       ],
+       "at": 0.65
+      },
+      {
+       "action": "write",
+       "targets": [
+        "name"
+       ],
+       "at": 0.89
+      }
+     ],
+     "hold": 0.4
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening ended on her name and on a baby who was put to work; the life now says who put her to work, and where.",
+   "turn": "from a child who does what she is told, to a star who speaks up for others, to a mother who lets her daughter go",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "home",
+      "src": "resource:2016-palisades-tall.jpg",
+      "year": 1989,
+      "caption": "Palisades, New York",
+      "focus": {
+       "x": 0.3,
+       "y": 0.55,
+       "w": 0.4,
+       "h": 0.25
+      }
+     },
+     {
+      "id": "soap",
+      "src": "resource:1976-one-life-to-live.jpg",
+      "year": 1994,
+      "caption": "One Life to Live"
+     },
+     {
+      "id": "interviews",
+      "src": "resource:2007-interviews-4x.png",
+      "year": 2005,
+      "focus": {
+       "x": 0.2,
+       "y": 0.33,
+       "w": 0.4,
+       "h": 0.28
+      }
+     },
+     {
+      "id": "famous",
+      "src": "resource:2007-london-eye-signing.jpg",
+      "year": 2006,
+      "focus": {
+       "x": 0.4,
+       "y": 0.2,
+       "w": 0.35,
+       "h": 0.28
+      }
+     },
+     {
+      "id": "taiji",
+      "src": "resource:2010-taiji-tall.jpg",
+      "year": 2007,
+      "caption": "Taiji, Japan",
+      "focus": {
+       "x": 0.25,
+       "y": 0.36,
+       "w": 0.45,
+       "h": 0.2
+      }
+     },
+     {
+      "id": "nashville",
+      "src": "resource:2013-paleyfest-close-4x.png",
+      "year": 2012,
+      "focus": {
+       "x": 0.25,
+       "y": 0.06,
+       "w": 0.4,
+       "h": 0.26
+      }
+     },
+     {
+      "id": "both",
+      "src": "resource:2013-kyiv-both-4x.png",
+      "year": 2013,
+      "caption": "Hayden and Wladimir"
+     },
+     {
+      "id": "mother",
+      "src": "resource:2011-fan-expo-toronto-15.jpg",
+      "year": 2014,
+      "focus": {
+       "x": 0.35,
+       "y": 0.18,
+       "w": 0.35,
+       "h": 0.28
+      }
+     },
+     {
+      "id": "wladimir",
+      "src": "resource:2018-klitschko-tall.jpg",
+      "year": 2018,
+      "caption": "Wladimir Klitschko"
+     },
+     {
+      "id": "alone",
+      "src": "resource:2011-fan-expo-toronto-11.jpg",
+      "year": 2018
+     },
+     {
+      "id": "scream",
+      "src": "resource:2010-july-tall-4x.png",
+      "year": 2023
+     },
+     {
+      "id": "jansen",
+      "src": "resource:2011-jansen-tall.jpg",
+      "year": 2023,
+      "caption": "Jansen Panettiere"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her parents started her in modeling. Hayden was born in New York in nineteen eighty-nine. Her mother, Lesley, had been a soap opera actress.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Hayden Panettiere"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "home"
+       ],
+       "at": 0.25
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "home"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "home"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "Lesley managed her, and put her in a soap opera at four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a soap opera actress"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "soap"
+       ],
+       "at": 0.25
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "soap"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "With the acting came interviews. She was about fifteen when someone on her team gave her happy pills for them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "put her in a soap opera"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "interviews"
+       ],
+       "at": 0.15
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "interviews"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "At seventeen, she became famous as Claire. The role won her a Saturn Award.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "She was about fifteen"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "famous"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "famous"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "She used that fame to speak up for others. In two thousand seven, she paddled into a Japanese cove to disrupt a dolphin hunt. Japan reportedly ordered her arrest.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she became famous"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "taiji"
+       ],
+       "at": 0.35
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "taiji"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "taiji"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "But her career went on, with another big part in twenty twelve. In Nashville, a series about country music, she played the pop star Juliette Barnes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ordered her arrest"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "nashville"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "nashville"
+       ],
+       "at": 0.74
+      }
+     ]
+    },
+    {
+     "words": "While Nashville ran, she went back to her former boyfriend, the Ukrainian boxer Wladimir Klitschko. They got engaged, and their only child, Kaya, was born in twenty fourteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "In Nashville"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "both"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "both"
+       ],
+       "at": 0.35
+      },
+      {
+       "action": "show",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "After the birth, Hayden became depressed. For years, she hid an addiction to alcohol and opioids.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Kaya, was born"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.28
+      }
+     ]
+    },
+    {
+     "words": "By twenty eighteen, the engagement was over. To get well, Hayden sent Kaya to live with Wladimir in Ukraine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "an addiction to alcohol and opioids"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wladimir"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wladimir"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "She told People magazine it was the hardest thing she ever had to do.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hayden sent Kaya to live with Wladimir"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "Hayden took four years off and returned in twenty twenty-three, in the film Scream Six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the hardest thing she ever had to do"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "scream"
+       ],
+       "at": 0.38
+      }
+     ]
+    },
+    {
+     "words": "But weeks before it opened, her brother Jansen died of an enlarged heart, at twenty-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the film Scream Six"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jansen"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "jansen"
+       ],
+       "at": 0.42
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-quote",
+   "title": "What she told the reporter",
+   "context": "Her brother has just died; still grieving, she brings out her memoir and says how she had been raised.",
+   "turn": "from a woman who hid what hurt her, to a woman who says it herself",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I was like a little soldier and I always have been. No was never an option.",
+    "author": "Hayden Panettiere, 2026",
+    "face": {
+     "src": "resource:2011-toronto-tall.jpg",
+     "focus": 24
+    }
+   },
+   "animations": [
+    {
+     "words": "She was still grieving when her memoir came out in twenty twenty-six. She told a reporter how she had been raised. \"I was like a little soldier and I always have been. No was never an option.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "her brother Jansen died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.57
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.88
+      }
+     ],
+     "hold": 0.2
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-own-words",
+   "title": "In her own voice: a right to be heard",
+   "context": "The narrator has just quoted that no was never an option for her; years before, she had told others that they may speak.",
+   "turn": "from a child who could not say no, to a woman who tells a crowd that it may speak",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2013-kyiv-speech.mp4",
+    "recording_width": 640,
+    "recording_height": 480,
+    "layout": "tv",
+    "clip_start": 11.3,
+    "speed": 1,
+    "film_sound": false,
+    "crop": {
+     "x": 0.08,
+     "y": 0.16,
+     "width": 0.8,
+     "height": 0.6
+    }
+   },
+   "animations": [
+    {
+     "words": "But in twenty thirteen, she had spoken to protesters in Ukraine about their rights.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "No was never an option"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "You have a right to an opinion and to speak and be heard.",
+     "mood": "neutral",
+     "recording": "resource:2013-kyiv-speech.mp4@11.3-21.2",
+     "link": {
+      "kind": "question",
+      "picksUp": "about their rights"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-death",
+   "title": "Her death",
+   "context": "She has just been heard speaking in Ukraine, where her daughter lives; the visit she plans there never comes, the last event of the time line.",
+   "turn": "from a visit she looks forward to, to a visit that never comes",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2007-london-tall.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.02,
+     "w": 0.4,
+     "h": 0.426
+    },
+    "name": "Hayden Panettiere",
+    "born": 1989,
+    "died": 2026,
+    "place": "Greenville"
+   },
+   "animations": [
+    {
+     "words": "In twenty twenty-six, she planned to visit Kaya in Ukraine. But she died that August, at thirty-six. It was an accidental overdose of fentanyl and other drugs. Announcing her death, her father called her an incredible light.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to speak and be heard"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.33
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After her death: a photo of her not shown before, a pause, then the closing question alone.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2015-cosmo-tall-4x.png",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.14,
+      "y": 0.1,
+      "w": 0.74,
+      "h": 0.62,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Hayden Panettiere role?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
