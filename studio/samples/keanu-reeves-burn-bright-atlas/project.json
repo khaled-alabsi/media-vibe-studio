@@ -1,0 +1,1166 @@
+{
+ "name": "Keanu Reeves: cool to burn bright (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "keanu-reeves-open-road-guitar",
+ "thread": "He burned bright in big films, went a long way for a small one, and was glad of both.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from slowing down, to burning bright",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2019-e3-xbox-4-laughing-tall.jpg",
+    "face": {
+     "x": 0.4286,
+     "y": 0.1605,
+     "w": 0.2725,
+     "h": 0.2287
+    },
+    "words": "... sometimes you have to slow down. But it's also cool to burn bright, man."
+   },
+   "animations": [
+    {
+     "words": "\"... sometimes you have to slow down. But it's also cool to burn bright, man.\"",
+     "subtitle": "„... manchmal musst du langsamer werden. Aber es ist auch cool, hell zu brennen, Mann.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and what he meant",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, and that slowing down had meant a small film.",
+   "turn": "from a star of fifty, to an actor in his twenties",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "film",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-neon.mp4",
+      "clip_start": 0.0,
+      "clip_end": 1.13,
+      "speed": 0.4
+     },
+     {
+      "id": "said",
+      "kind": "photo",
+      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "dusk",
+      "kind": "photo",
+      "src": "resource:2007-portland-old-town-night-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "smiles",
+      "kind": "photo",
+      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "paper",
+      "text": "The Telegraph, 2015",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves, the star of The Matrix, said this to the Telegraph in two thousand fifteen.",
+     "subtitle": "Keanu Reeves, der Star aus Matrix, sagte das 2015 der Zeitung The Telegraph.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "sometimes you have to slow down"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "said"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "text",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "To him, slowing down had meant a small film that he made in his twenties.",
+     "subtitle": "Langsamer werden, das war für ihn ein kleiner Film, den er in seinen Zwanzigern drehte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dusk"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "To see why he needed it, we go back to a comedy he had made before.",
+     "subtitle": "Um zu sehen, warum er ihn brauchte, gehen wir zu einer Komödie zurück, die er davor gedreht hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a small film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smiles"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-bill-and-ted",
+   "title": "Bill and Ted",
+   "titleIsDefault": true,
+   "context": "The video goes back to the comedy before the small film; now how it made him known, up to a breakfast cereal.",
+   "turn": "from an actor, to a name on a cereal box",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1986-press-photo-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2009-phone-booth-columbia-gorge-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1979-graumans-chinese-theater-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2016-bowl-of-cereal-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "young",
+      "x": 0.08,
+      "y": 0.18,
+      "w": 0.5,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "booth",
+      "x": 0.22,
+      "y": 0.12,
+      "w": 0.6,
+      "h": 0.62
+     },
+     {
+      "id": "bowl",
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.6
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That comedy was Bill and Ted's Excellent Adventure, and he played Ted.",
+     "subtitle": "Die Komödie hieß Bill & Teds verrückte Reise durch die Zeit, und er spielte Ted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a comedy he had made before"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "young"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "It is about two friends who travel through time in a phone booth.",
+     "subtitle": "Darin reisen zwei Freunde in einer Telefonzelle durch die Zeit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he played Ted"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "booth"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-nine, the film brought in about four times what it had cost.",
+     "subtitle": "1989 spielte der Film etwa das Vierfache seiner Kosten ein.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "travel through time"
+     },
+     "events": []
+    },
+    {
+     "words": "A cartoon series came out of it, and even a breakfast cereal.",
+     "subtitle": "Daraus wurden eine Zeichentrickserie und sogar Frühstücksflocken.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the film brought in"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "bowl"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-ride",
+   "title": "The ride",
+   "titleIsDefault": true,
+   "context": "He is known from a comedy and its cereal; now a very different story comes, and he carries it to his friend River.",
+   "turn": "from a closed door, to a yes",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "gus",
+      "kind": "photo",
+      "src": "resource:2018-gus-van-sant-berlin-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "portland",
+      "kind": "photo",
+      "src": "resource:2015-portland-skidmore-fountain-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "river",
+      "kind": "photo",
+      "src": "resource:1989-river-phoenix-hires-scan-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "face",
+        "x": 0.4,
+        "y": 0.12,
+        "w": 0.55,
+        "h": 0.46
+       }
+      ]
+     },
+     {
+      "id": "bike",
+      "kind": "photo",
+      "src": "resource:1970-norton-commando-motorcycle-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "road",
+      "kind": "photo",
+      "src": "resource:2015-micanopy-florida-road-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "again",
+      "kind": "photo",
+      "src": "resource:1989-river-phoenix-hires-scan-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "director",
+      "text": "Gus Van Sant",
+      "place": "top_left"
+     },
+     {
+      "id": "city",
+      "text": "Portland, Oregon",
+      "place": "bottom"
+     },
+     {
+      "id": "friend",
+      "text": "River Phoenix",
+      "place": "bottom"
+     },
+     {
+      "id": "south",
+      "text": "Florida",
+      "place": "top"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Then the director Gus Van Sant sent him a story of a very different kind.",
+     "subtitle": "Dann schickte ihm der Regisseur Gus Van Sant eine ganz andere Geschichte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a breakfast cereal"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gus"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "director"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "My Own Private Idaho tells of two young men on the streets of Portland, Oregon.",
+     "subtitle": "My Own Private Idaho erzählt von zwei jungen Männern auf den Straßen von Portland in Oregon.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a story of a very different kind"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "portland"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "text",
+       "targets": [
+        "city"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "Keanu took one of the parts, and the other was meant for his friend, River Phoenix.",
+     "subtitle": "Keanu nahm eine der Rollen an, die andere war für seinen Freund River Phoenix gedacht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "two young men"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "river"
+       ],
+       "at": 0.35
+      },
+      {
+       "action": "text",
+       "targets": [
+        "friend"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "But River's agent refused even to show him the script.",
+     "subtitle": "Aber Rivers Agentin wollte ihm das Drehbuch nicht einmal zeigen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "River Phoenix"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "So that winter, Keanu brought River the story by motorcycle, from Canada to Florida.",
+     "subtitle": "Also brachte Keanu ihm die Geschichte in jenem Winter mit dem Motorrad, von Kanada nach Florida.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "refused even to show him the script"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bike"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.68
+      },
+      {
+       "action": "text",
+       "targets": [
+        "south"
+       ],
+       "at": 0.82
+      }
+     ]
+    },
+    {
+     "words": "River read it, and he said yes to the film.",
+     "subtitle": "River las sie und sagte für den Film zu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the story"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "again"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-point-break",
+   "title": "The big film first",
+   "titleIsDefault": true,
+   "context": "River agreed to make the small film; now the big one that comes first, and the landing in Portland.",
+   "turn": "from the waves, to the streets",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "wave",
+      "src": "resource:2007-santa-cruz-surfer-wave-tall.jpg",
+      "year": 1990,
+      "caption": "Point Break"
+     },
+     {
+      "id": "beach",
+      "src": "resource:2007-hanalei-bay-waioli-beach-park-tall.jpg",
+      "year": 1990
+     },
+     {
+      "id": "airport",
+      "src": "resource:pdx-escalator-portland-airport-tall.jpg",
+      "year": 1990,
+      "caption": "Portland airport"
+     },
+     {
+      "id": "dusk",
+      "src": "resource:2007-portland-old-town-night-tall.jpg",
+      "year": 1990
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But before that, Keanu made a big film, Point Break.",
+     "subtitle": "Aber vorher drehte Keanu einen großen Film, Point Break.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "said yes to the film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wave"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wave"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "He played an FBI agent among surfers, and for that he learned to surf.",
+     "subtitle": "Er spielte einen FBI-Agenten unter Surfern und lernte dafür surfen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Point Break"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "beach"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Fifteen days after he had filmed in the waves, he landed in Portland.",
+     "subtitle": "Fünfzehn Tage nach seinen Szenen in den Wellen landete er in Portland.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "learned to surf"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "airport"
+       ],
+       "at": 0.45
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "airport"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "River was waiting for him there, and the small film began in late nineteen ninety.",
+     "subtitle": "River wartete dort auf ihn, und Ende 1990 begann der kleine Film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "landed in Portland"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dusk"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-campfire",
+   "title": "The campfire",
+   "titleIsDefault": true,
+   "context": "The small film began in Portland; now how the two friends lived there and made its best scene together.",
+   "turn": "from a few pages, to the best thing he did",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2019-sao-paulo-left-handed-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2011-campfire-glacier-park-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2025-tiff-02.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "plays",
+      "x": 0.25,
+      "y": 0.06,
+      "w": 0.55,
+      "h": 0.5,
+      "person": true
+     },
+     {
+      "id": "writes",
+      "x": 0.12,
+      "y": 0.5,
+      "w": 0.7,
+      "h": 0.4
+     },
+     {
+      "id": "fire",
+      "x": 0.2,
+      "y": 0.36,
+      "w": 0.55,
+      "h": 0.4
+     },
+     {
+      "id": "looks",
+      "x": 0.25,
+      "y": 0.12,
+      "w": 0.5,
+      "h": 0.52,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The two friends lived in one house with others from the film, and they played music.",
+     "subtitle": "Die beiden Freunde wohnten mit anderen vom Film in einem Haus und machten Musik.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the small film"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "plays"
+       ],
+       "at": 0.6,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "River made one scene much longer, and after that he and Keanu worked on it together.",
+     "subtitle": "River machte eine Szene viel länger, und danach arbeiteten er und Keanu gemeinsam daran.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The two friends"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "It is the scene by a campfire, where River's character tells his friend that he loves him.",
+     "subtitle": "Es ist die Szene am Lagerfeuer, in der der junge Mann, den River spielt, seinem Freund sagt, dass er ihn liebt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "one scene much longer"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.3,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "For the Telegraph's writer, that scene was the single best thing Keanu had ever done.",
+     "subtitle": "Im Telegraph stand, diese Szene sei das Beste, was Keanu je gemacht habe.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the scene by a campfire"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-two-films",
+   "title": "The two films",
+   "titleIsDefault": true,
+   "context": "The campfire scene was the best thing he had done; now both films come out, the big one earns far more, he says why he made the small one, and why he said the words.",
+   "turn": "from one or the other, to both",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "shack",
+      "src": "resource:2013-oregon-route-216-shack-1-tall.jpg",
+      "year": 1991,
+      "caption": "Route 216, Oregon"
+     },
+     {
+      "id": "wave",
+      "src": "resource:2007-santa-cruz-surfer-wave-tall.jpg",
+      "year": 1991
+     },
+     {
+      "id": "needed",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "year": 2015,
+      "caption": "The Telegraph"
+     },
+     {
+      "id": "big",
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "year": 2015
+     },
+     {
+      "id": "why",
+      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "year": 2015
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The film with that scene opened in nineteen ninety-one, soon after Point Break.",
+     "subtitle": "Der Film mit dieser Szene kam 1991 heraus, kurz nach Point Break.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that scene"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shack"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "shack"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Point Break brought in about ten times as much as the small one.",
+     "subtitle": "Point Break spielte etwa zehnmal so viel ein wie der kleine Film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Point Break"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wave"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But to the Telegraph, he said why he had made the small one.",
+     "subtitle": "Aber dem Telegraph sagte er, warum er den kleinen gedreht hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the small one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "needed"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "needed"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "\"I needed a real experience ...\"",
+     "subtitle": "„Ich brauchte eine echte Erfahrung ...“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "why he had made the small one"
+     },
+     "events": []
+    },
+    {
+     "words": "Still, he went on making big films, and he called that very fun.",
+     "subtitle": "Trotzdem drehte er weiter große Filme, und das machte ihm, wie er sagte, viel Spaß.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a real experience"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "big"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words at the start of this video.",
+     "subtitle": "Darum sagte er die Worte am Anfang dieses Videos.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he called that very fun"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "why"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2019-e3-xbox-4-laughing-tall.jpg",
+    "face": {
+     "x": 0.4286,
+     "y": 0.1605,
+     "w": 0.2725,
+     "h": 0.2287
+    },
+    "words": "... sometimes you have to slow down. But it's also cool to burn bright, man.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "He had both, the small film and the big ones; a last new photo of him, a pause, then one question about the viewer's own time.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2026-dogstar-tons-of-rock-1.jpg",
+    "cutout": {
+     "src": "resource:2026-dogstar-tons-of-rock-1-cutout.png"
+    },
+    "face": {
+     "x": 0.512,
+     "y": 0.0976,
+     "w": 0.1551,
+     "h": 0.1761
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Is this your time to slow down, or to burn bright?",
+     "subtitle": "Ist jetzt deine Zeit, langsamer zu werden, oder hell zu brennen?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2019-e3-xbox-4-laughing-tall.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(4).jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-neon.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2007-portland-old-town-night-tall.jpg",
+   "credit": "Old Town, Portland, at night, 2007 (cut), Andrew Parodi, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Old_Town_Portland_at_night.jpg"
+  },
+  {
+   "file": "2013-tiff-man-of-tai-chi-04.jpg",
+   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+  },
+  {
+   "file": "1986-press-photo-tall.jpg",
+   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+  },
+  {
+   "file": "2009-phone-booth-columbia-gorge-tall.jpg",
+   "credit": "Phone booth, Columbia Gorge, Oregon, 2009 (cut), Acroterion, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Phone_booth_Columbia_Gorge_OR1.jpg"
+  },
+  {
+   "file": "1979-graumans-chinese-theater-tall.jpg",
+   "credit": "Grauman's Chinese Theater, Los Angeles (cut), John Margolies, Library of Congress, no known restrictions, see the media index of the research"
+  },
+  {
+   "file": "2016-bowl-of-cereal-tall.jpg",
+   "credit": "Bowl of cereal, 2016 (cut), Yvens Banatte, CC0, https://commons.wikimedia.org/wiki/File:Bowl_of_Cereal_(Unsplash).jpg"
+  },
+  {
+   "file": "2018-gus-van-sant-berlin-tall.jpg",
+   "credit": "Gus Van Sant in Berlin, 2018 (cut), Harald Krichel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Gus_Van_Sant_2018.jpg"
+  },
+  {
+   "file": "2015-portland-skidmore-fountain-tall.jpg",
+   "credit": "Skidmore Fountain, Portland, 2015 (cut), Steve Morgan, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Skidmore_Fountain_in_2015.jpg"
+  },
+  {
+   "file": "1989-river-phoenix-hires-scan-tall.jpg",
+   "credit": "River Phoenix, 1989 (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:River_Phoenix_-_hi_res_scan.jpg"
+  },
+  {
+   "file": "1970-norton-commando-motorcycle-tall.jpg",
+   "credit": "Norton Commando of 1970 (cut), Aeve987, CC0, https://commons.wikimedia.org/wiki/File:1970_Norton_Commando_S.jpg"
+  },
+  {
+   "file": "2015-micanopy-florida-road-tall.jpg",
+   "credit": "US 441 at Micanopy, Florida (cut), Mjrmtg, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Florida_US441nb_Micanopy_city_limit.jpg"
+  },
+  {
+   "file": "2007-santa-cruz-surfer-wave-tall.jpg",
+   "credit": "A surfer at the wave, California, 2007 (cut), Brocken Inaglory, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_surfer_at_the_wave.jpg"
+  },
+  {
+   "file": "2007-hanalei-bay-waioli-beach-park-tall.jpg",
+   "credit": "Hanalei Bay, Kauai, 2007 (cut), Greg O'Shea, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Hanalei_Bay_from_Wai%27oli_Beach_Park.JPG"
+  },
+  {
+   "file": "pdx-escalator-portland-airport-tall.jpg",
+   "credit": "Escalator at Portland airport (cut), Kingofthedead, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:PDX_escalator.jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-2-tall.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-2.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-left-handed-tall.jpg",
+   "credit": "Keanu Reeves is left-handed, April 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_is_left-handed_--_April_2019_(cropped_image).jpg"
+  },
+  {
+   "file": "2011-campfire-glacier-park-tall.jpg",
+   "credit": "Backcountry campfire at Janet Lake, Glacier National Park, 2011 (cut), GlacierNPS, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Backcountry_Campfire_at_Janet_Lake_(5634578471).jpg"
+  },
+  {
+   "file": "2025-tiff-02.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_02.jpg"
+  },
+  {
+   "file": "2013-oregon-route-216-shack-1-tall.jpg",
+   "credit": "Along Highway 216, Oregon, 2013 (cut), Gary Halvorson, Oregon State Archives, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Along_Highway_216,_east_of_White_River_Falls_-_DPLA_-_5a562ee247708a61b0ed0e3904b3f8d0.jpg"
+  },
+  {
+   "file": "2024-lana-primavera-tall.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-fists-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15290511881).jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-1.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026, Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-1.jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-1-cutout.png",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut out), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-1.jpg"
+  }
+ ]
+}
