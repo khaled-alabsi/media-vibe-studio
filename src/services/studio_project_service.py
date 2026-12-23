@@ -108,6 +108,8 @@ RULER_TEMPLATE = "year_ruler"                                  # a life's events
 RULER_PAGE_NAME = "year_ruler.html"                            # its page, which holds the numbers its focus refusal uses
 RULER_FOCUS_ACTION = "focus"                                   # the ruler's step that moves the camera in on a part of the photo
 RULER_FOCUS_BOXES = ("focus", "focus_next")                    # the boxes a frame's first and second focus go to
+# a word, its mark and the next word with no space between: a full stop counts only before a capital letter, so a web address passes
+MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
 SCRIPT_VALIDATED_SETTING = "script_validated"                 # a concept's design setting: the script says its thread, each scene's turn and each line's link
 LONGEST_VIDEO_SETTING = "longest_video_seconds"               # a style's design setting: the longest its video may last, which the build refuses past
@@ -1699,6 +1701,21 @@ def list_unnamed_focus_refusals(project: dict) -> list[str]:
                 refusal_list.append(f"scene {position} ({scene['title']}): the camera moves in on a part of the photo {frame_id} "
                                     f"while the voice says {words!r}, and {fault}: write into the {RULER_FOCUS_BOXES[focus_number]} box "
                                     f"the spoken words that name this part, or take the focus out and give the sentence another photo")
+
+    return refusal_list
+
+
+def list_missing_space_refusals(project: dict) -> list[str]:
+    """Give me one line for each place in the spoken words or a subtitle where no space follows a comma, a colon or a full stop."""
+
+    refusal_list = []
+    for position, scene in enumerate(project["scenes"], start=1):
+        for animation in scene.get("animations") or []:
+            for field_name in ("words", "subtitle"):
+                text = str(animation.get(field_name) or "")
+                for match in MISSING_SPACE_PATTERN.finditer(text):
+                    refusal_list.append(f"scene {position} ({scene['title']}): the {field_name} miss a space in {match.group()!r}, "
+                                        f"in {text!r}: write the space, since a subtitle is drawn as it is written")
 
     return refusal_list
 
