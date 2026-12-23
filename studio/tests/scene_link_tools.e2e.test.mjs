@@ -233,9 +233,9 @@ describe("the round 6 tool fixes", () => {
         const gantt = await makeToolProject(page, `Waits ${size.name}`, "gantt");
         await openTool(gantt);
         const waitSaved = waitForSave(page, (scene) => scene.data.tasks[2].after.length === 2);
-        await details.getByRole("button", {name: "Add Tasks it waits for", exact: true}).nth(2).click();
+        await details.getByRole("button", {name: "Add Waits for", exact: true}).nth(2).click();
         assert.deepEqual((await waitSaved).data.tasks[2].after, ["build", "plan"], "a new wait starts with a task the others do not name");
-        const waitFor = details.getByLabel("Tasks it waits for 2", {exact: true}).last();
+        const waitFor = details.getByLabel("Waits for 2", {exact: true}).last();
         assert.equal(await waitFor.evaluate((element) => element.tagName), "SELECT");
         assert.deepEqual((await optionList(waitFor)).map(([, text]) => text), ["Plan", "Build", "Ship"]);
       });
@@ -414,7 +414,7 @@ describe("the round 6 tool fixes", () => {
         await showPart("Tool");
         const saved = waitForSave(page, (scene) => scene.data.levels.length === 4);
         await details.getByRole("button", {name: "Add Levels from top to bottom", exact: true}).click();
-        assert.deepEqual((await saved).data.levels[3], {id: "level", name: "Paid 2", value: 27});     // round 8: the example's name with a number, as no two levels show one name; round 14: its number goes on from the narrowing (1000, 300, 90, 27)
+        assert.deepEqual((await saved).data.levels[3], {id: "level", name: "New", value: 27});     // round 14: its number goes on from the narrowing (1000, 300, 90, 27)
         assert.equal(await waitForNewPicture(), "drawn", "pour works with the new level");
         await showPart("Tool");
         const number = details.getByLabel("Number of the level", {exact: true}).nth(3);
@@ -425,12 +425,12 @@ describe("the round 6 tool fixes", () => {
         await openTool(gantt);
         const taskSaved = waitForSave(page, (scene) => scene.data.tasks.length === 4);
         await details.getByRole("button", {name: "Add Tasks of the plan", exact: true}).click();
-        assert.deepEqual((await taskSaved).data.tasks[3], {id: "task", name: "Ship 2", start: 7, length: 1});
+        assert.deepEqual((await taskSaved).data.tasks[3], {id: "task", name: "New", start: 7, length: 1}, "a new task fits into the plan's 8 days");
         const flowchart = await makeToolProject(page, `Add box ${size.name}`, "flowchart");
         await openTool(flowchart);
         const boxSaved = waitForSave(page, (scene) => scene.data.nodes.length === 5);
         await details.getByRole("button", {name: "Add Boxes of the chart", exact: true}).click();
-        assert.deepEqual((await boxSaved).data.nodes[4], {id: "node", label: "Show error 2"});
+        assert.deepEqual((await boxSaved).data.nodes[4], {id: "node", label: "New"});
         const text = details.getByLabel("Text in the box", {exact: true}).nth(4);
         await text.fill("");
         assert.equal(await text.getAttribute("aria-invalid"), "true", "an emptied text is red");

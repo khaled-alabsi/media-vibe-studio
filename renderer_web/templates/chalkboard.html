@@ -2181,7 +2181,8 @@
     });
     // The shortest way from the edge of one cell to the edge of another over one point of the board, clear of every cell on their part, as {from, to,
     // points}; null when there is none (the arrow then runs straight).
-    const ROW_ARROW_SLOPE = 0.85, SHORTEST_ARROW_PX = 20,LARGEST_ARROW_GAP_PX = 60,BEND_COLUMNS = 32, BEND_ROWS = 20;
+    const ROW_ARROW_SLOPE = 0.85, SHORTEST_ARROW_PX = 20, LARGEST_ARROW_GAP_PX = 60, BEND_COLUMNS = 32, BEND_ROWS = 20;
+    const TALL_LETTER_RISE = 0.2;                          // of a word's size: how far its tall letters may reach over its box (measured: 0.13 for a "d")
     const findShortBend = (fromCell, toCell, boardLeft) => {
       const gap = 14, clear = 24, margin = 40;
       const edgeToward = (box, [x, y]) => {
@@ -2344,17 +2345,21 @@
           // the arrow leaves the first word over its top, runs flat above the words in its way and comes down into the last
           // word's top, as a teacher draws it: bent through the gap beside the middle word, it dipped through that word's
           // meaning written under it. Below the row only when above would leave the board.
-          const unit = [(end[0] - start[0]) / length, (end[1] - start[1]) / length];
+          // (the row runs from one word's middle to the other's: a straight arrow's end is moved off the middle, which would tilt the arch)
+          const rowLength = Math.hypot(toX - fromX, toY - fromY), unit = [(toX - fromX) / rowLength, (toY - fromY) / rowLength];
           const up = unit[0] >= 0 ? [unit[1], -unit[0]] : [-unit[1], unit[0]];   // the side across the arrow with the smaller y
           const cornersOf = (box) => [[box.left, box.top], [box.right, box.top], [box.left, box.bottom], [box.right, box.bottom]];
           const along = (point) => (point[0] - start[0]) * unit[0] + (point[1] - start[1]) * unit[1];
           const blockerCorners = blockers.flatMap((cell) => cornersOf(cell.box));
+          // the tall letters of a bare word ("d", "h") reach over its box; a frame or a formula's own box holds them
+          const rowCells = [from.cell, to.cell, ...blockers];
+          const letterRiseOf = (cell) => (["box", "circle"].includes(cell.frame) || formulas.has(cell) ? 0 : TALL_LETTER_RISE * shapes.get(cell).wordSize);
           const routeOn = (side) => {
             const away = [up[0] * side, up[1] * side];
             const across = (point) => (point[0] - start[0]) * away[0] + (point[1] - start[1]) * away[1];
             // both ends stand a margin off the row's furthest edge on that side (a short word such as "wir" has a lower top
             // than the "d" of "du"), and the flat stretch a clear step further out, so the head comes down into the word
-            const rowEdge = Math.max(...[from.cell, to.cell, ...blockers].flatMap((cell) => cornersOf(cell.box)).map(across)) + pad;
+            const rowEdge = Math.max(...rowCells.flatMap((cell) => cornersOf(cell.box).map((corner) => across(corner) + letterRiseOf(cell)))) + pad;
             const reach = rowEdge + Math.max(3 * pad, SIZE.word * parts[from.cell.part].scale * 0.45);
             const edgeOf = (cell) => {                     // above the middle of the word, at the row's edge
               const centre = [(cell.box.left + cell.box.right) / 2, (cell.box.top + cell.box.bottom) / 2], step = rowEdge - across(centre);
@@ -2373,8 +2378,9 @@
           const boardLeft = parts[from.cell.part].offset;
           const isOnBoard = ([x, y]) => x >= boardLeft + pad && x <= boardLeft + W - pad && y >= pad && y <= H - pad;
           const gapTo = (box, [x, y]) => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
+          const largestGap = LARGEST_ARROW_GAP_PX + Math.max(...rowCells.map(letterRiseOf));
           const isArchGood = [bend.from, ...bend.points, bend.to].every(isOnBoard)
-            && gapTo(from.cell.box, bend.from) <= LARGEST_ARROW_GAP_PX && gapTo(to.cell.box, bend.to) <= LARGEST_ARROW_GAP_PX;
+            && gapTo(from.cell.box, bend.from) <= largestGap && gapTo(to.cell.box, bend.to) <= largestGap;
           // (beside a column the arch's head points past the word below, so only a row of words takes it first)
           if (!isArchGood || Math.abs(unit[0]) < ROW_ARROW_SLOPE) bend = findShortBend(from.cell, to.cell, boardLeft) ?? (isArchGood ? bend : null);
           if (bend) {

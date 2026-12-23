@@ -205,10 +205,11 @@ describe("the round 4 tool fixes", () => {
         await openTool(atom);
         const highlight = eventOf(2, 1);
         await targetButtons(highlight).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(highlight).allInnerTexts(), ["2 (1)", "8 (2)", "1 (3)"], "one button for each shell, by its electrons and its place");
+        assert.deepEqual(await targetButtons(highlight).allInnerTexts(), ["Shell 1: 2 electrons", "Shell 2: 8 electrons", "Shell 3: 1 electron"],
+                         "one button for each shell, by its place and its electrons");
         const add = eventOf(3, 1);
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 2);
-        await highlight.getByRole("button", {name: "2 (1)", exact: true}).click();
+        await highlight.getByRole("button", {name: "Shell 1: 2 electrons", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, [3, 1], "highlight takes any number of shells");
         await targetButtons(add).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await add.getByText("[shell]", {exact: true}).count(), 0, "the buttons say it: no note in the program's own words");
@@ -216,7 +217,8 @@ describe("the round 4 tool fixes", () => {
         await openTool(bits);
         const flip = eventOf(2, 1);
         await targetButtons(flip).first().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.deepEqual(await targetButtons(flip).allInnerTexts(), ["0", "1", "2", "3", "4", "5", "6", "7"], "bits counted from 0");
+        assert.deepEqual(await targetButtons(flip).allInnerTexts(), ["128", "64", "32", "16", "8", "4", "2", "1"],
+                         "a button for each bit in the order of the picture, called by what the bit is worth");
         const shift = eventOf(3, 1);
         await shift.getByText("Direction", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await shift.getByText(/^Places to slide/).count() > 0, true, "a direction and a count have a box of their own kind each");
@@ -287,16 +289,16 @@ describe("the round 4 tool fixes", () => {
         await shot("range");
       });
 
-      test("a new stop starts with the example's name and is not empty", async () => {
+      test("a new stop starts with a name and is not empty", async () => {
         // Defect: "+ Add" on an agenda's stops added a stop with an empty name, which the contract forbids, and the picture
         // went blank until a name was typed.
-        // Fix: a new item starts with the name the contract's example gives, in the place it would stand.
+        // Fix: a new item starts with a name of its own, "New", which says it is still to be named.
         const folder = await makeToolProject(page, `Stop ${size.name}`, "agenda");
         await openTool(folder);
         const saved = waitForSave(page, (scene) => scene.data.stops.length === 4);
         await details.getByRole("button", {name: "Add Stops of the route", exact: true}).click();
         const stopList = (await saved).data.stops;
-        assert.deepEqual(stopList[3], {label: "Where it fails 2"});     // numbered since two stops of one name cannot be told apart
+        assert.deepEqual(stopList[3], {label: "New"});
         await shot("new-stop");
       });
 

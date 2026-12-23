@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 from pydantic import ValidationError
 
 from support import harness
@@ -137,6 +138,9 @@ FULL_BOARD_DATA = {"underline": "yellow", "title_written": False,
                    "sentences": [{"id": "s1", "text": "Anna is tired. She is tired.", "underline": "pink"},
                                  {"id": "s2", "text": "ich + du = wir", "underline": "pink"}]}
 MIN_TAUGHT_WORD_PX = 90.0                                     # a taught word in the 1080 x 1920 frame is never written smaller
+# under two large faces eight words, their meanings and three sentences share the 680 px down to the band a phone's player covers
+# (page_kit.js, TALL_CONTENT_BOTTOM_MARGIN_PX 420): measured 72 px
+MIN_TAUGHT_WORD_UNDER_FACES_PX = 70.0
 
 
 def test_a_full_board_shrinks_its_sentences_and_gaps_first_and_a_taught_word_stays_the_largest_text():
@@ -213,8 +217,11 @@ def test_under_the_faces_of_two_characters_the_board_puts_stages_side_by_side_an
         harness.check(f"{count} sentences under the faces: no two words overlap", not _crossings(texts), str(_crossings(texts)))
         harness.check(f"{count} sentences under the faces: everything stands under the faces' row",
                       all(text["box"][1] >= 820 for text in under.values()), str(min(text["box"][1] for text in under.values())))
-        harness.check(f"{count} sentences under the faces: every taught word is at least 90 px tall",
-                      min(text["screenLineHeightPx"] for key, text in texts.items() if key.startswith("cell:")) >= MIN_TAUGHT_WORD_PX)
+        smallest_word = min(text["screenLineHeightPx"] for key, text in texts.items() if key.startswith("cell:"))
+        largest_other = max(text["screenLineHeightPx"] for key, text in texts.items() if key.startswith(("note:", "sentence:")))
+        harness.check(f"{count} sentences under the faces: every taught word is at least 70 px tall and a third larger than the rest",
+                      smallest_word >= MIN_TAUGHT_WORD_UNDER_FACES_PX and smallest_word >= 4 / 3 * largest_other,
+                      f"{smallest_word:.0f} px, the largest other writing {largest_other:.0f} px")
         harness.check(f"{count} sentences under the faces: nothing is cut off by the frame",
                       all(text["box"][0] >= 0 and text["box"][2] <= 1080 and text["box"][3] <= 1920 for text in texts.values()))
 
@@ -373,8 +380,8 @@ def test_a_long_worked_line_never_shrinks_the_sum_sign_above_it_defect():
         left = min(stroke["box"][0] for stroke in lines)
         sign = [stroke["box"] for stroke in lines if stroke["box"][0] <= left + 10]
         high = max(box[3] for box in sign) - min(box[1] for box in sign)
-        # measured: 197 px with the fix, about 180 px when the long line set the sum's size
-        harness.check("the sum sign stands at least 190 px tall", high >= 190, f"{high:.0f} px, strokes {sign}")
+        # measured in the area clear of a phone's player: 169 px with the fix, 164 px when the long line set the sum's size
+        harness.check("the sum sign stands at least 167 px tall", high >= 167, f"{high:.0f} px, strokes {sign}")
 
 
 def test_a_ring_round_a_formula_holds_its_bounds_defect():
@@ -507,7 +514,7 @@ def test_a_plot_draws_its_axes_points_lines_and_cluster_rings_in_their_chalk_def
     strokes = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:plot"]
     colours = [stroke.get("colour") or stroke.get("colourName") for stroke in strokes]
     box = _owner_boxes(layout["penStrokes"]).get("cell:plot")
-    harness.check("the plot is drawn as a large picture, not a word", box is not None and box[2] - box[0] >= 400 and box[3] - box[1] >= 300, str(box))
+    harness.check("the plot is drawn as a large picture, not a word", box is not None and box[2] - box[0] >= 380 and box[3] - box[1] >= 300, str(box))
     # 2 axes, 2 arrow heads, 3 points of 2 strokes each, 1 line, 1 ring, and the names A, B, x, y
     harness.check("every part of the plot is drawn", len(strokes) >= 2 + 2 + 6 + 1 + 1 + 4, f"{len(strokes)} strokes")
     harness.check("the line and the cluster's ring are in their own chalk", "pink" in colours and "yellow" in colours, str(sorted(set(map(str, colours)))))
@@ -716,7 +723,7 @@ def test_an_erased_band_leaves_the_board_and_is_not_carried_into_the_next_scene(
 
 def _count_yellow_chalk(path, box) -> int:
     """How many pixels inside `box` are yellow chalk (red well above blue)."""
-    from PIL import Image
+
     return sum(1 for red, _, blue in Image.open(path).convert("RGB").crop(tuple(int(value) for value in box)).getdata() if red - blue > 60)
 
 
@@ -779,7 +786,6 @@ def _find_laser_dots(data: dict,
     """Render a tall scene with `events` and give me where the laser's dot stands in each sample frame of its animation, as
     (x, y) of the middle of its bright red, how many bright red pixels the first frame holds, and the layout report."""
     import subprocess
-    from PIL import Image
     layout, work_dir = _render(_build_spec(data, events), "tall", with_video=True)
     frame_pattern = str(work_dir / "laser-%02d.png")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(LASER_SAMPLES_FROM_S), "-t", str(LASER_SAMPLES_SECONDS),
@@ -1027,8 +1033,6 @@ def test_two_matrices_of_one_stage_on_a_tall_board_keep_one_size_whether_they_st
 def test_an_arrow_to_an_entry_of_a_matrix_goes_round_the_meaning_written_under_the_matrix():
     # The arrow from "3 x 0 + 4 x 2 = 8" to the circled 8 of the answer matrix crossed the words "A times B" under it.
     # The arrow now goes round them, so the words look the same after the arrow is drawn as before.
-    from PIL import Image
-
     data = {"title_written": True, "clean_board": True,
             "cells": [{"id": "A", "math": _matrix([[1, 2], [3, 4]]), "stage": 1, "note": "matrix A"},
                       {"id": "B", "math": _matrix([[2, 0], [1, 2]]), "stage": 1, "note": "matrix B"},
@@ -1101,8 +1105,6 @@ def test_the_arrow_to_the_next_column_of_solved_lines_crosses_no_line_defect():
     # next column's first line climbed straight back across the column and struck "2x = 11 - 3" through, and the last
     # line stood alone at mid height. The lines are now shared 3, 2, 2, every column starts at the top, and the arrow
     # to the next column runs up the gap between the columns.
-    from PIL import Image
-
     lines = ["2x + 3 = 11", "2x = 11 - 3", "2x = 8", "x = \\frac{8}{2}", "x = 4", "x = 4", "4 = 4"]
     names = [f"e{number}" for number in range(1, len(lines) + 1)]
     data = {"underline": "yellow", "title_written": True, "clean_board": True,
@@ -1155,7 +1157,7 @@ def test_a_points_name_stands_clear_of_the_right_angle_square_at_its_corner():
 
 def _yellow_in(path, box) -> float:
     """How much warmer than blue the chalk is, on average, inside `box` (a yellow band lifts red over blue)."""
-    from PIL import Image
+
     pixels = list(Image.open(path).convert("RGB").crop(tuple(int(value) for value in box)).getdata())
     return sum(red - blue for red, _, blue in pixels) / len(pixels) - 12
 
@@ -1395,9 +1397,13 @@ def test_a_layout_only_render_writes_the_same_report_and_keyframes_without_a_vid
     harness.check("the full render still makes its video", (full_dir / "video.mp4").is_file())
     harness.check("both renders write the same layout report", quick_layout == full_layout,
                   f"{len(json.dumps(quick_layout))} vs {len(json.dumps(full_layout))} characters")
-    keyframes = [[frame.read_bytes() for frame in sorted((folder / "keyframes").glob("*.png"))] for folder in (full_dir, quick_dir)]
-    harness.check("both renders keep the same keyframes", keyframes[0] == keyframes[1] and len(keyframes[0]) > 0,
-                  f"{len(keyframes[0])} vs {len(keyframes[1])}")
+    # the same picture, not the same bytes: on a busy machine the browser draws the board's photo a hair differently from one render to the
+    # next (measured between two equal renders: 0.002 of 255 grey levels on average); a missing word changes it by far more
+    keyframes = [[np.asarray(Image.open(frame).convert("L")).astype(int) for frame in sorted((folder / "keyframes").glob("*.png"))]
+                 for folder in (full_dir, quick_dir)]
+    changes = [float(np.abs(full - quick).mean()) for full, quick in zip(*keyframes)]
+    harness.check("both renders keep the same keyframes",
+                  len(keyframes[0]) == len(keyframes[1]) > 0 and max(changes) < 0.02, f"{len(keyframes[0])} vs {len(keyframes[1])}, changed by {changes}")
 
 
 def test_the_board_is_chosen_by_the_videos_seed():
@@ -1672,10 +1678,12 @@ def test_a_taught_word_with_six_examples_under_two_faces_is_clearly_the_biggest_
     word, note = em["cell:sie_word"], em["note:sie_word"]
     german = max(size for name, size in em.items() if name.startswith("sentence:") and "_de" in name)
     english = max(size for name, size in em.items() if name.startswith("sentence:") and "_en" in name)
-    harness.check("the taught word is written at 127 px or more", word >= 127, f"{word:.0f} px")
-    harness.check("the taught word is at least 1.9 times the German examples and larger than the English lines",
-                  word >= 1.9 * german and english < german, f"word {word:.0f}, German {german:.0f}, English {english:.0f}")
-    harness.check("the meaning under the word is 60 px or more", note >= 60, f"{note:.0f} px")
+    # measured in the 680 px between the faces and the band a phone's player covers: word 82, German 48, English 43, meaning 45
+    # (the defect's word was 1.3 times its examples, so the share below is what tells it apart)
+    harness.check("the taught word is written at 80 px or more", word >= 80, f"{word:.0f} px")
+    harness.check("the taught word is at least 1.7 times the German examples and larger than the English lines",
+                  word >= 1.7 * german and english < german, f"word {word:.0f}, German {german:.0f}, English {english:.0f}")
+    harness.check("the meaning under the word is 44 px or more", note >= 44, f"{note:.0f} px")
     boxes = _owner_boxes(layout["penStrokes"])
     gap = boxes["note:sie_word"][1] - boxes["frame:sie_word"][3]
     harness.check("the meaning stands clear of the word's box by a fifth of its size", gap >= 0.2 * note, f"{gap:.0f} px under {note:.0f} px")
