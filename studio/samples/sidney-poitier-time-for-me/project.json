@@ -1,0 +1,1150 @@
+{
+ "name": "Sidney Poitier: No one will have time for me (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "sidney-poitier-gratitude-piano",
+ "thread": "A young dishwasher who read poorly wanted people to have time for him, one man threw him out for wasting time, a waiter gave him every night, and he became an actor who could never find that waiter to thank him.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from not understanding the words, to being a man nobody has time for",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-portrait-2009.jpg",
+    "face": {
+     "x": 0.281,
+     "y": 0.1235,
+     "w": 0.4391,
+     "h": 0.3558
+    },
+    "words": "I knew if I didn't understand the words, I wouldn't know the message. And if I don't know the message, no one will have time for me."
+   },
+   "animations": [
+    {
+     "words": "\"I knew if I didn't understand the words, I wouldn't know the message. And if I don't know the message, no one will have time for me.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, where and when, and what he was explaining with them.",
+   "turn": "from an old man's words, to a young man who had to learn to read",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "table",
+      "kind": "photo",
+      "src": "resource:p02-at-a-table.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "laughs",
+      "kind": "photo",
+      "src": "resource:p02b-laughs-2000.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Sidney Poitier",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The actor Sidney Poitier said these words in Los Angeles, in two thousand nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "table"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "He was telling a journalist why he had to learn to read.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughs"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-dishwasher",
+   "title": "The dishwasher",
+   "titleIsDefault": true,
+   "context": "He had to learn to read; now why he could not read well, and what he was looking for in the newspaper.",
+   "turn": "from a man who looks for dishes to wash, to a man with another idea",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "bahamas",
+      "src": "resource:p05-nassau.jpg",
+      "year": 1939,
+      "caption": "Nassau"
+     },
+     {
+      "id": "newyork",
+      "src": "resource:p04-times-square-1943.jpg",
+      "year": 1943,
+      "caption": "Times Square"
+     },
+     {
+      "id": "harlem",
+      "src": "resource:p06-newsboy-1943.jpg",
+      "year": 1945
+     },
+     {
+      "id": "papers",
+      "src": "resource:p13-papers.jpg",
+      "year": 1945
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had left school in the Bahamas at twelve, to help his family.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he had to learn to read"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bahamas"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "bahamas"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "So he read poorly when he washed dishes in New York in nineteen forty-three.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "left school"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "newyork"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "newyork"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "One day in Harlem, he looked in the newspaper for another dishwashing job.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he washed dishes"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "harlem"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "There was none, but one line said, \"Actors wanted.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "another dishwashing job"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "papers"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-no-time",
+   "title": "The man with no time",
+   "titleIsDefault": true,
+   "context": "He has read that actors are wanted; now what happens when he goes there and has to read aloud.",
+   "turn": "from a man who tries his luck, to a man who has something to prove",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "library",
+      "kind": "photo",
+      "src": "resource:p08-library-front.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "reads",
+      "kind": "photo",
+      "src": "resource:p03-young-looks-ahead.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.27
+     },
+     {
+      "id": "oneal",
+      "kind": "photo",
+      "src": "resource:p10-oneal.jpg",
+      "move": "push_in",
+      "x": 0.49,
+      "y": 0.33
+     },
+     {
+      "id": "firm",
+      "kind": "photo",
+      "src": "resource:p12-firm-look.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.38
+     },
+     {
+      "id": "decides",
+      "kind": "photo",
+      "src": "resource:p30-looks-at-us.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "harlem",
+      "text": "Harlem, New York",
+      "place": "bottom"
+     },
+     {
+      "id": "oneal-name",
+      "text": "Frederick O'Neal",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At the American Negro Theatre, a man gave him a script to read aloud.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Actors wanted"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "library"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "harlem"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "Poitier read it syllable by syllable.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a script to read aloud"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reads"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The man, Frederick O'Neal, marched him by the collar to the door.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "syllable by syllable"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "oneal"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "oneal-name"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "Poitier remembered O'Neal's words: \"Get out of here and stop wasting people's time.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to the door"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "firm"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On the street, he decided to become an actor, to prove O'Neal wrong.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "stop wasting people's time"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "decides"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-waiter",
+   "title": "The man who had time",
+   "titleIsDefault": true,
+   "context": "He has decided to become an actor but reads poorly; now who taught him, night after night.",
+   "turn": "from a man who cannot say what the newspaper says, to a man who can",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "stage",
+      "src": "resource:p21-open-book.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.0,
+       "w": 0.86,
+       "h": 0.75
+      }
+     },
+     {
+      "id": "restaurant",
+      "src": "resource:p14-table.jpg",
+      "caption": "A New York restaurant, 1943",
+      "keep": {
+       "x": 0.2,
+       "y": 0.45,
+       "w": 0.64,
+       "h": 0.35
+      }
+     },
+     {
+      "id": "hands",
+      "src": "resource:p28-hands-1964.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.08,
+       "w": 0.73,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "aside",
+      "src": "resource:p09-on-a-stage.jpg",
+      "caption": "On stage, 1959",
+      "keep": {
+       "x": 0.135,
+       "y": 0.0,
+       "w": 0.755,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "smiles",
+      "src": "resource:p19-smiles.jpg",
+      "keep": {
+       "x": 0.13,
+       "y": 0.02,
+       "w": 0.7,
+       "h": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But an actor has to read well.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to become an actor"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "One night, he sat with a newspaper in the Queens restaurant where he worked.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "has to read well"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "restaurant"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "restaurant"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "An elderly Jewish waiter came over and asked him what was new.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "with a newspaper"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "hands"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Poitier could not tell him, because he did not read very well.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked him what was new"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "aside"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The waiter asked, \"Would you like me to read with you?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he did not read very well"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "aside"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Every night after that, he sat with Poitier and taught him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "read with you"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "smiles"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Poitier learned commas, periods and syllables.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "taught him"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-back",
+   "title": "Back to the theatre",
+   "titleIsDefault": true,
+   "context": "The waiter has taught him to read; now he goes back to the theatre, and his words carry him to Broadway and to Washington.",
+   "turn": "from the man who was thrown out, to a man whose words are heard",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p08b-library-stage.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p20-stage-1959.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p27-serious-1963.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "washington",
+      "x": 0.2,
+      "y": 0.18,
+      "w": 0.76,
+      "h": 0.62,
+      "note": "Washington, 1963"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He went back to the theatre and offered to clean it in exchange for lessons.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Poitier learned"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They took him, and in nineteen forty-six he spoke on a Broadway stage.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "in exchange for lessons"
+     },
+     "events": []
+    },
+    {
+     "words": "By nineteen sixty-three, he weighed his words in a filmed talk on civil rights.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he spoke on a Broadway stage"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "washington"
+       ],
+       "at": 0.2,
+       "place": "top_left"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-own-voice",
+   "title": "In his own voice",
+   "titleIsDefault": true,
+   "context": "He weighs his words in a talk on civil rights in 1963; now the word he changed, and why, in his own voice.",
+   "turn": "from a man who spells out words, to a man who refuses one",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1963-roundtable-tall.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0.4,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "He changed \"Negro problem\" to \"Negro question\", and explained why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "weighed his words"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "I do not represent a problem.",
+     "mood": "neutral",
+     "recording": "resource:1963-roundtable-tall.mp4@0.4-1.8",
+     "link": {
+      "kind": "question",
+      "picksUp": "explained why"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-too-late",
+   "title": "The thanks that came too late",
+   "titleIsDefault": true,
+   "context": "He has just refused a word on film; now how far he came, and the man he could no longer thank.",
+   "turn": "from a man who has won everything, to a man who still owes a thank you",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "oscar",
+      "src": "resource:p24-oscar-night.jpg",
+      "year": "1964",
+      "keep": {
+       "x": 0.2,
+       "y": 0.04,
+       "w": 0.56,
+       "h": 0.75
+      }
+     },
+     {
+      "id": "home",
+      "src": "resource:p25-with-his-oscar.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.08,
+       "w": 0.6,
+       "h": 0.9
+      }
+     },
+     {
+      "id": "speaks",
+      "src": "resource:p29-speaks.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.02,
+       "w": 0.6,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "shoulder",
+      "src": "resource:p11-heat-shoulder.jpg",
+      "keep": {
+       "x": 0.045,
+       "y": 0.02,
+       "w": 0.76,
+       "h": 0.65
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The next year, he became the first Black winner of the best actor Oscar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I do not represent a problem"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "As a successful actor, he tried to find the waiter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the best actor Oscar"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But it was too late, he told the same journalist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "tried to find the waiter"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I regret that I never had the opportunity to really thank him.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "it was too late"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "shoulder"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "He could never thank the waiter; now why he spoke of the words and the message, and who had time for him.",
+   "turn": "from a man nobody had time for, to a man who knows what somebody's time is worth",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "looks",
+      "src": "resource:p26-looks-away.jpg",
+      "year": 2009
+     },
+     {
+      "id": "medal",
+      "src": "resource:p32-white-house-2009.jpg",
+      "year": 2009,
+      "caption": "The White House"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Poitier spoke of the words and the message because he had to read to survive.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "really thank him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The waiter had time for him, while O'Neal had none.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had to read to survive"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "medal"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "medal"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he spoke of the words and the message; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-portrait-2009.jpg",
+    "face": {
+     "x": 0.281,
+     "y": 0.1235,
+     "w": 0.4391,
+     "h": 0.3558
+    },
+    "words": "I knew if I didn't understand the words, I wouldn't know the message. And if I don't know the message, no one will have time for me.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The waiter had time for him; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p17-smiles-aside.jpg",
+    "face": {
+     "x": 0.281,
+     "y": 0.141,
+     "w": 0.432,
+     "h": 0.308
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did somebody once take the time to teach you?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "p01-portrait-2009.jpg",
+   "credit": "Sidney Poitier at the White House, 12 August 2009 (cut), The White House, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier_2009.jpg"
+  },
+  {
+   "file": "p02-at-a-table.jpg",
+   "credit": "Sidney Poitier at a dinner in his honour, 21 August 2012 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), redsky enterprise, CC BY 2.0, https://www.flickr.com/photos/redskyenterprise/7837982262/"
+  },
+  {
+   "file": "p02b-laughs-2000.jpg",
+   "credit": "Sidney Poitier in Washington, 23 May 2000 (cut), John Mathew Smith & www.celebrity-photos.com, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Sidney_Poitier.jpg"
+  },
+  {
+   "file": "p05-nassau.jpg",
+   "credit": "Nassau, the Bahamas, from the Space Station, 2010 (cut), NASA, public domain, https://commons.wikimedia.org/wiki/File:Nassau,_The_Bahamas.jpg"
+  },
+  {
+   "file": "p04-times-square-1943.jpg",
+   "credit": "Times Square on a rainy day, March 1943 (cut), John Vachon, US Office of War Information, public domain, https://commons.wikimedia.org/wiki/File:Times_Square_on_a_Rainy_Day_1943_John_Vachon.jpg"
+  },
+  {
+   "file": "p06-newsboy-1943.jpg",
+   "credit": "Harlem newsboy, 1943 (cut), Gordon Parks, US Office of War Information, Library of Congress, public domain, https://www.flickr.com/photos/39735679@N00/492507904/"
+  },
+  {
+   "file": "p13-papers.jpg",
+   "credit": "Newsstand at Forty-second Street and Sixth Avenue, December 1942 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Marjory Collins, US Office of War Information, public domain, https://commons.wikimedia.org/wiki/File:Newsstand_at_Forty-second_Street_and_Sixth_Avenue_with_newspapers_from_all_nations8d11663v.jpg"
+  },
+  {
+   "file": "p08-library-front.jpg",
+   "credit": "The 135th Street library in Harlem (cut), New York Public Library, public domain, https://commons.wikimedia.org/wiki/File:135th_Street,_Exterior_(NYPL_b11524053-1252985).tiff"
+  },
+  {
+   "file": "p03-young-looks-ahead.jpg",
+   "credit": "Sidney Poitier in A Raisin in the Sun on stage, 1959 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Friedman-Abeles, public domain, https://commons.wikimedia.org/wiki/File:A_Raisin_in_the_Sun_1959_4.JPG"
+  },
+  {
+   "file": "p10-oneal.jpg",
+   "credit": "Frederick O'Neal, about 1960 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Frederick_O'Neal_(1905-1992)_portrait.jpg"
+  },
+  {
+   "file": "p12-firm-look.jpg",
+   "credit": "Sidney Poitier, publicity photo, 1967 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), United Artists, public domain, https://commons.wikimedia.org/wiki/File:Virgil_Tibbs.jpg"
+  },
+  {
+   "file": "p21-open-book.jpg",
+   "credit": "Sidney Poitier in A Raisin in the Sun on Broadway, 1959 (cut), Friedman-Abeles, public domain, https://commons.wikimedia.org/wiki/File:A_Raisin_in_the_Sun_1959.JPG"
+  },
+  {
+   "file": "p14-table.jpg",
+   "credit": "John's Restaurant on Twelfth Street, New York, January 1943 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Marjory Collins, US Office of War Information, public domain, https://commons.wikimedia.org/wiki/File:John's_Restaurant_on_Twelfth_Street_near_Second_Avenue_8d12371v.jpg"
+  },
+  {
+   "file": "p28-hands-1964.jpg",
+   "credit": "Sidney Poitier at the Friars Club, 19 May 1964 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Irv Steinberg, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier_at_the_Friars_Club_in_May_1964.png"
+  },
+  {
+   "file": "p09-on-a-stage.jpg",
+   "credit": "Sidney Poitier and Ruby Dee in A Raisin in the Sun on stage, 1959 (cut), Friedman-Abeles, public domain, https://commons.wikimedia.org/wiki/File:A_Raisin_in_the_Sun_1959_2.JPG"
+  },
+  {
+   "file": "p17-smiles-aside.jpg",
+   "credit": "Sidney Poitier, press photo, 1966 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier_in_%22A_Patch_of_Blue%22.jpg"
+  },
+  {
+   "file": "p19-smiles.jpg",
+   "credit": "Sidney Poitier, studio portrait, 1960s (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier_1968.jpg"
+  },
+  {
+   "file": "p08b-library-stage.jpg",
+   "credit": "A play in the 135th Street library, Harlem, 1926 (cut), New York Public Library, public domain, https://commons.wikimedia.org/wiki/File:135th_Street_Branch,_All_Negro_Drama_(NYPL_b11524053-1252991).tiff"
+  },
+  {
+   "file": "p20-stage-1959.jpg",
+   "credit": "Sidney Poitier in A Raisin in the Sun on Broadway, 1959 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Friedman-Abeles, public domain, https://commons.wikimedia.org/wiki/File:A_Raisin_in_the_Sun_1959.JPG"
+  },
+  {
+   "file": "p27-serious-1963.jpg",
+   "credit": "Sidney Poitier at the March on Washington, 28 August 1963 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Information Agency, public domain, https://commons.wikimedia.org/wiki/File:Poitier_cropped.jpg"
+  },
+  {
+   "file": "1963-roundtable-tall.mp4",
+   "credit": "Hollywood Roundtable, 28 August 1963 (cut), US Information Agency, US National Archives (identifier 48331), https://www.youtube.com/watch?v=1u27coFlGXg"
+  },
+  {
+   "file": "p24-oscar-night.jpg",
+   "credit": "Sidney Poitier backstage at the Oscars, 1964 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Los Angeles Times, UCLA Library, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Gregory_Peck,_Annabella,_Sidney_Poitier,_and_Anne_Bancroft.jpg"
+  },
+  {
+   "file": "p25-with-his-oscar.jpg",
+   "credit": "Sidney Poitier at home with his Oscar, 11 April 1964 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Globe Photos, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier_at_home_with_his_Oscar_in_1964.png"
+  },
+  {
+   "file": "p29-speaks.jpg",
+   "credit": "Sidney Poitier speaking at St. Sabina, Chicago, 26 July 2014 (cut), The Archivists, pflegerarchives.org, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Photograph_Sidney_Portier_speaking_at_St._Sabina_(14563113787).jpg"
+  },
+  {
+   "file": "p11-heat-shoulder.jpg",
+   "credit": "Sidney Poitier, publicity photo, 1967 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier_in_%22In_the_Heat_of_the_Night%22.jpg"
+  },
+  {
+   "file": "p26-looks-away.jpg",
+   "credit": "Sidney Poitier, official portrait (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US National Park Service, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier-NPS.jpg"
+  },
+  {
+   "file": "p32-white-house-2009.jpg",
+   "credit": "President Obama embraces Sidney Poitier at the White House, 12 August 2009 (cut), The White House, public domain, https://commons.wikimedia.org/wiki/File:Barack_Obama_hugs_Sidney_Poitier.jpg"
+  },
+  {
+   "file": "p30-looks-at-us.jpg",
+   "credit": "Sidney Poitier, 16 December 1966 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Sidney_Poitier_in_1966.jpg"
+  }
+ ]
+}
