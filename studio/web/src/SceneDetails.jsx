@@ -30,7 +30,7 @@ import {NO_ANNOUNCER, changeLineKind, changeLineName, changeLineSpelling, findAn
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {TextCount} from "./TextCount.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
-import {sayTargetChange} from "./undo_words.js";
+import {nameTypedBox, sayTargetChange} from "./undo_words.js";
 import {listImpossible} from "./impossible_values.js";
 import * as api from "./api_client.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, buildPictureSource, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
@@ -448,7 +448,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     const oldTargets = events[eventIndex].targets || [];
     const changedSlot = entry.name === "chalkboard" ? undefined
       : listTargetSlots(entry, events[eventIndex].action, data).find((_, place) => String(targets[place] ?? "") !== String(oldTargets[place] ?? ""));
-    markUndo(sayTargetChange({typedBox: changedSlot && readSlotKind(changedSlot) === "text" ? changedSlot.title : undefined,
+    markUndo(sayTargetChange({typedBox: nameTypedBox(changedSlot),
                               addedName: addedId === undefined ? undefined : nameOf(addedId),
                               takenName: takenId === undefined ? undefined : nameOf(takenId), actionWords, where}));
     if (entry.name === "chalkboard") {

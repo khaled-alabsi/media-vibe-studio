@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {findListLimits, listPickedChoices, moveFieldItem, removeFieldItem, writePickedChoice} from "../web/src/field_pick.js";
+import {findListLimits, listPickedChoices, moveFieldItem, removeFieldItem, sayDrop, sayPickedName, sayTyped, writePickedChoice} from "../web/src/field_pick.js";
 import {removeStep, sayStep} from "../web/src/picked_step.js";
 import {findPlaceAtMoment, playList} from "../web/src/played_list.js";
 import {changeSceneContent, completeEvent, findNextAction} from "../web/src/project_model.js";
@@ -54,7 +54,7 @@ test("the bar offers what the tool can do with the picked cell or node defect", 
 test("a node's action names its place at that moment defect", () => {
   // Defect: after an insert before it, "Light it" for 12 lit the node beside it. Fix: the place is read from the list as it stands then.
   const scene = makeScene(list, {values: [3, 7, 12]}, [["show"], ["point", "head", 0]], [["insert", 1, 9]], []);
-  assert.deepEqual(say(list, scene, 2, "values.2"), ["Light some nodes", "Mark nodes as done", "Point “current” at it", "Put a new node after it", "Take it out of the list"]);
+  assert.deepEqual(say(list, scene, 2, "values.2"), ["Light it up", "Mark it as done", "Point “current” at it", "Put a new node after it", "Take it out of the list"]);
   assert.deepEqual(listSteps(toggleThingAction(list, scene, 2, "values.2", "highlight"))[2], ["highlight 3"]);
   assert.deepEqual(listSteps(toggleThingAction(list, scene, 2, "values.2", "insert"))[2], ["insert 4 new"]);
   assert.deepEqual(listSteps(toggleThingAction(list, scene, 2, "values.2", "point"))[2], ["point current 3"]);
@@ -75,6 +75,18 @@ test("a cell keeps its colour and its light when it moves or another one goes de
   assert.deepEqual([gone.data.values, gone.data.cell_colours, listSteps(gone)], [[5, 12], undefined, [["show"], []]]);
   const longer = change(structure, scene, {...scene.data, values: [5, "", 8, 12]});
   assert.deepEqual([longer.data.cell_colours, listSteps(longer)], [["", "", "success"], [["show", "highlight 2"], ["swap 2 3"]]]);
+});
+
+test("a cell or a node that holds a number is called by that number defect", () => {
+  // Defect: the node 12 was called "Values in the nodes, number 3" by the bar and the notes. Fix: a number in a list that takes words too is its own name.
+  const scene = makeScene(list, {values: [3, 7, 12, "end"]}, [["show"]]);
+  const nameOf = (field) => sayPickedName(list.dataSchema, scene, field, field, list.actions);
+  assert.deepEqual(["values.2", "values.3"].map(nameOf), ["12", "end"]);
+  assert.equal(sayDrop(list.dataSchema, scene.data, {...scene.data, values: [12, 3, 7, "end"]}, "values.2"), "Moved 12");
+  assert.equal(sayTyped(list.dataSchema, {field: "values.2", textField: "values.2"}, "12", true), "12 changed");
+  const atom = readEntry("atom");      // the electrons of a ring are a count, no name
+  const rings = Object.entries(atom.example.data).find(([, value]) => Array.isArray(value) && value.every(Number.isInteger));
+  assert.match(sayPickedName(atom.dataSchema, makeScene(atom, atom.example.data, [["show"]]), `${rings[0]}.0`, `${rings[0]}.0`, atom.actions), /, number 1$/);
 });
 
 test("a stack that loses all its cells has nothing left to pop", () => {

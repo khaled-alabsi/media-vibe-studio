@@ -122,6 +122,28 @@ export function sayAction(toolName, actionName, action) {
   return action?.menu_title || TOOL_ACTION_WORDS[toolName]?.[actionName] || ACTION_WORDS[actionName] || sayWord(actionName);
 }
 
+// an action whose menu words speak of several things ("Light some nodes"), said of the one thing picked on the picture
+const WORDS_FOR_ONE = {
+  arcade_machine: {judge: "Mark it good or bad"},
+  function_plot: {draw: "Draw it", formula: "Write its formula", roots: "Ring its roots", maxima: "Ring its tops", minima: "Ring its bottoms"},
+  gantt: {grow: "Grow its bar", highlight: "Light it up"},
+  geometry: {place: "Show it", draw: "Draw it", label: "Write its name", measure: "Write how large it is"},
+  globe: {mark: "Set a pin on it"},
+  hash_table: {highlight: "Light it up"},
+  lineup: {result: "Show its result"},
+  linked_list: {highlight: "Light it up", done: "Mark it as done"},
+  map: {mark: "Set a pin on it"},
+  number_line: {mark: "Set a point on it"},
+  svg_drawing: {hide: "Hide it"},
+  terminal: {highlight: "Mark it"},
+  tree: {highlight: "Light it up"},
+};
+
+// Give me the words of an action for the one thing picked on the picture: the menu's own, or their form for one thing.
+export function sayActionOnOne(toolName, actionName, action) {
+  return actionName === "show" ? "Show it" : WORDS_FOR_ONE[toolName]?.[actionName] ?? sayAction(toolName, actionName, action);
+}
+
 // Give me the words of one choice of a box; a number or a word with a space in it is shown as it is.
 export function sayChoice(schema, choice) {
   const own = schema.enum_titles?.[choice];

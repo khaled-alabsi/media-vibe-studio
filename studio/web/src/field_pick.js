@@ -637,7 +637,13 @@ export function sayItemName(schema, data, path) {
   const shownText = listSchema.shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
   const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : Array.isArray(item) ? item.find((part) => typeof part === "string") : item;      // a pair by its word (a key and its bucket)
-  return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayShareName(schema, data, path);
+  return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayOwnNumber(schema, item, path) || sayShareName(schema, data, path);
+}
+
+// Give me the number that is the thing itself ("12", a node's value), or "" for any other: it stands in a list whose things may be words too. A number in
+// a list of numbers alone is a count or a place (the electrons of a ring).
+function sayOwnNumber(schema, value, path) {
+  return typeof value === "number" && /^\w+\.\d+$/.test(path) && [readFieldSchema(schema, path).type].flat().includes("string") ? String(value) : "";
 }
 
 // Give me the name of a share of a thing, by the thing and the place it sits in ("Model in Graphics card"): its list says which box holds the
@@ -806,7 +812,7 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
   const writtenBy = ANIMATION_PATH.test(field) && item?.action ? actionDict[item.action]?.event_fields?.[String(textField).split(".").pop()]?.title : "";      // words the tool writes while their box is empty
-  return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
+  return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayOwnNumber(schema, value, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
 }
 
 // Give me the name of an arrow or a line by the two things it joins ("Order → Pay"), or "" for a thing that joins none.
@@ -827,7 +833,8 @@ function sayPlaceName(schema, field) {
 // a thing of a list by its name ("Words of Clay changed").
 export function sayTyped(schema, {field, textField}, thingName, isNumber) {
   const {title} = field === textField && !ANIMATION_PATH.test(field) ? readFieldSchema(schema, field) : {};
-  return `${title || `${isNumber ? "Number" : "Words"} of ${thingName}`} changed`;
+  const isOwnNumber = isNumber && /^-?\d+(\.\d+)?$/.test(thingName);      // a cell called by its number
+  return `${title || (isOwnNumber ? thingName : `${isNumber ? "Number" : "Words"} of ${thingName}`)} changed`;
 }
 
 // Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links

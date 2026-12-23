@@ -2,7 +2,7 @@
 // there, and the scene after one is switched on or off. The bar over the picture offers them; the form's buttons do the same.
 
 import {readFieldValue} from "./field_pick.js";
-import {sayAction} from "./menu_words.js";
+import {sayActionOnOne} from "./menu_words.js";
 import {buildNewAction, collectTargetChoices, completeEvent, describeTargetRule, findTargetNumberRule, listActionTargetIds, listFixedTargets,
         listOfferedActions, listTargetSlots} from "./project_model.js";
 import {findPlaceAtMoment, followStepChange, playList} from "./played_list.js";
@@ -169,7 +169,7 @@ export function listThingActions(entry, scene, place, field) {
   const holdsNeededBox = (action) => entry.actions[action].needs_box === undefined || readFieldValue(scene.data, `${field}.${entry.actions[action].needs_box}`) !== undefined;
   const nameActions = listOfferedActions(entry, scene.data).filter((action) => takesOneThing(entry, action, scene.data) && holdsNeededBox(action)).flatMap((action) => {
     const target = findThingTarget(entry, scene, action, field, thingIdList, readPrior(action));
-    const label = action === "show" ? "Show it" : sayAction(entry.name, action, entry.actions[action]);      // the menu's own words say several ("Show boxes and arrows")
+    const label = sayActionOnOne(entry.name, action, entry.actions[action]);
     return target === undefined ? [] : [{action, label, target,
                                          isOn: (events || []).some((event) => event.action === action && isNamed(entry, scene.data, event, target))}];
   });
