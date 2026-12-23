@@ -777,17 +777,18 @@ def _make_place_project(video_style: str) -> dict:
     return {**project, "concept": "who-is", "videoStyle": video_style, "music": "x", "scenes": scene_list}
 
 
-def test_a_quotation_video_with_a_clapperboard_is_refused_defect():
-    # Defect: a quotation video wrote the name on a film clapperboard inside a camera viewfinder; the owner: "Also replace
-    # this movie scene tag. Or remove it."
-    # Fix: the quotation style's workflow names `set_take` in `tools_left_out`, and the build refuses a scene made with it.
-    quotation_project = _make_place_project("quotation")
-    clapperboard_scene = {**quotation_project["scenes"][1], "template": "set_take"}
-    refusal_list = studio_project_service.list_concept_design_refusals(
-        {**quotation_project, "scenes": [quotation_project["scenes"][0], clapperboard_scene]})
-    harness.check("a quotation video with a clapperboard scene is refused, naming the scene and the tool",
-                  any("`set_take`" in refusal and clapperboard_scene["id"] in refusal for refusal in refusal_list),
-                  str(refusal_list))
+def test_a_quotation_or_actor_video_with_a_clapperboard_is_refused_defect():
+    # Defect: a quotation video, and later an actor video, wrote the name on a film clapperboard inside a camera viewfinder; the
+    # owner: "Also replace this movie scene tag. Or remove it.", then, of the actor video, "We don't use that shape anymore".
+    # Fix: both styles' workflows name `set_take` in `tools_left_out`, and the build refuses a scene made with it.
+    for video_style in ("quotation", "who-is-actor"):
+        project = _make_place_project(video_style)
+        clapperboard_scene = {**project["scenes"][1], "template": "set_take"}
+        refusal_list = studio_project_service.list_concept_design_refusals(
+            {**project, "scenes": [project["scenes"][0], clapperboard_scene]})
+        harness.check(f"a {video_style} video with a clapperboard scene is refused, naming the scene and the tool",
+                      any("`set_take`" in refusal and clapperboard_scene["id"] in refusal for refusal in refusal_list),
+                      str(refusal_list))
 
 
 def test_a_place_video_with_a_brush_scene_is_refused_defect():

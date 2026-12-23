@@ -161,58 +161,50 @@
     },
     {
       "id": "s01-opening",
-      "title": "Opening: the clapperboard on the person's photo",
+      "title": "Opening: the person's photo and name",
       "context": "After the roles: the person's face, with the best known role or the surprising fact, then the name.",
-      "template": "set_take",
+      "template": "footage_mix",
       "data": {
-        "src": "resource:template-s01-opening-1.jpg",
-        "face": {
-          "x": 0.45,
-          "y": 0.08,
-          "w": 0.36,
-          "h": 0.35
-        },
-        "rows": [
+        "footage": [
           {
-            "id": "row-1",
-            "label": "Label",
-            "text": "what the board writes",
-            "big": true
+            "id": "person",
+            "kind": "photo",
+            "src": "resource:template-s01-opening-1.jpg",
+            "move": "push_in"
+          }
+        ],
+        "texts": [
+          {
+            "id": "name",
+            "text": "The name",
+            "place": "bottom"
           }
         ]
       },
       "animations": [
         {
-          "words": "Hook. The best known role, or the most surprising true fact, with the person's full name.",
+          "words": "Hook. The best known role, then the most surprising true fact.",
           "mood": "neutral",
           "events": [
             {
-              "action": "focus",
-              "targets": [],
+              "action": "show",
+              "targets": [
+                "person"
+              ],
               "at": 0.0
             }
           ]
         },
         {
-          "words": "One more line the clapperboard writes, such as how the person began.",
+          "words": "The person's full name.",
           "mood": "neutral",
           "events": [
             {
-              "action": "slate",
-              "targets": [],
-              "at": 0.0
-            },
-            {
-              "action": "write",
+              "action": "text",
               "targets": [
-                "row-1"
+                "name"
               ],
-              "at": 0.45
-            },
-            {
-              "action": "clap",
-              "targets": [],
-              "at": 0.92
+              "at": 0.3
             }
           ]
         }

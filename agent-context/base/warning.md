@@ -297,6 +297,10 @@ when it is relevant to your work. The constitution's opening says what this file
   the owner: "Dont ever use the fucking bruch". An allowance does not carry a "no": when he sends a tool back a second
   time, take it out of the styles, their templates and the build. A project copied from an older video still holds its
   brush scenes, and the build now refuses them.
+- A tool the owner sent back in one style came back in another: the clapperboard was taken out of the quotation style, and an
+  actor Short, whose taste still named it for its opening, brought it to him again. When he sends a tool or a shape back,
+  search every style, taste, template and example for it (`grep -rl <tool> agent-context`), and set `tools_left_out` in
+  every style his words fit.
 - A line's last soft sound (the "m" of "home") was cut off when the voice's take was quiet, and it sounded like a hard
   cut at a scene's end. The line is now brought to its loudness before its ends are cut. After a change to how a line
   is cut or levelled, listen to the last word of three lines that end on a soft sound in the built video.
