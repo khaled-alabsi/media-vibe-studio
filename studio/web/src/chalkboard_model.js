@@ -1158,10 +1158,9 @@ export function listExampleThingsLeft(data, exampleData) {
   ];
 }
 
-// Can the board page draw this board? It draws only a board with at least one word, formula or diagram; an emptied board
-// shows the "add the first word" line on the stage in its place.
+// Does this board hold anything to see: a word, formula, diagram, sentence or a line drawn by hand? An emptied board shows the "add a word" line on the stage.
 export function canDrawBoard(data) {
-  return (data.cells || []).length > 0;
+  return ["cells", "sentences", "drawings"].some((key) => (data[key] || []).length > 0);
 }
 
 // Give me the scene without the example's things left on its board (listExampleThingsLeft): the actions naming them lose those targets.

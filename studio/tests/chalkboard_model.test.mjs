@@ -579,7 +579,7 @@ test("a board emptied of its example is one the stage shows as empty, not as a f
   assert.equal(board.canDrawBoard(scene.data), true);
   const cleared = board.removeExampleThings(scene, exampleData);
   assert.equal(board.canDrawBoard(cleared.data), false, "the emptied example board");
-  assert.equal(board.canDrawBoard({sentences: [{id: "s", text: "Hallo"}]}), false, "a sentence alone is no word, formula or diagram");
+  assert.equal(board.canDrawBoard({sentences: [{id: "s", text: "Hallo"}]}), true, "a sentence alone is something to see");
   assert.equal(board.canDrawBoard({}), false);
 });
 

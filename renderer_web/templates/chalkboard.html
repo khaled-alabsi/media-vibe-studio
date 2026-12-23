@@ -1309,11 +1309,13 @@
     // what this scene shows: its own words and sentences, and every one an earlier scene wrote (`timeline.carried`,
     // written by the program), so a word an earlier scene added after this one was designed is not wiped at the cut
     const carried = (timeline.carried || []).map(String);
-    const ownCellIds = new Set([...data.cells.map((cell) => String(cell.id)), ...carried]);
+    const ownCellIds = new Set([...(data.cells || []).map((cell) => String(cell.id)), ...carried]);
     const ownSentenceIds = new Set([...(data.sentences || []).map((sentence) => String(sentence.id)), ...carried]);
-    const cells = layoutBoard.cells.map((cell) => ({...cell, frame: cell.frame || "none", colour: cell.colour || "white",
-                                             part: partIndexOf(cell.part)}));
-    const sentences = (layoutBoard.sentences || []).map((sentence) => ({...sentence, part: partIndexOf(sentence.part)}));
+    // `givenSize`: how large a thing put somewhere by hand was written there, against the usual word; undefined where the board chooses
+    const givenSizeOf = (thing) => (thing.at ? thing.size : undefined);
+    const cells = (layoutBoard.cells || []).map((cell) => ({...cell, frame: cell.frame || "none", colour: cell.colour || "white",
+                                             part: partIndexOf(cell.part), givenSize: givenSizeOf(cell)}));
+    const sentences = (layoutBoard.sentences || []).map((sentence) => ({...sentence, part: partIndexOf(sentence.part), givenSize: givenSizeOf(sentence)}));
     // each part is one screen with its own cells, stages and sentences; the title stands in the part the scene starts on
     const parts = partNames.map((name, index) => {
       // a cell with its own place (`at`, put there by a person in the studio) stands there and takes no room in the rows
@@ -1577,10 +1579,20 @@
         members.forEach((cell) => rowShare.set(cell, share));
       }
     }
-    const shapes = new Map(cells.map((cell) => [cell, shape(cell, parts[cell.part].scale * (rowShare.get(cell) ?? 1))]));
+    // a thing put somewhere by hand is written as large as it was there, never larger than the board holds (a chart pulled out of its row grew past the
+    // board); a new thing beside such things is written no larger than they are
+    const scaleOf = (cell) => {
+      const own = parts[cell.part].scale * (rowShare.get(cell) ?? 1);
+      if (cell.at) return Math.min(cell.givenSize ?? own, areaWidth / Math.max(base.get(cell).width, 1), (area.bottom - area.top) / base.get(cell).height);
+      const sizeList = parts[cell.part].placed.map((other) => other.givenSize).filter((size) => size !== undefined);
+      return sizeList.length ? Math.min(own, sizeList.reduce((sum, size) => sum + size, 0) / sizeList.length) : own;
+    };
+    const shapes = new Map(cells.map((cell) => [cell, shape(cell, scaleOf(cell))]));
     // a sentence is never larger than a word: it is the board's support, the words are what it teaches
     for (const part of parts) {
-      part.sentences.forEach((sentence) => { sentence.size = Math.min(sentence.size, SENTENCE_OF_WORD * SIZE.word * part.scale); });
+      part.sentences.forEach((sentence) => {
+        sentence.size = sentence.givenSize !== undefined ? sentence.givenSize * SIZE.word : Math.min(sentence.size, SENTENCE_OF_WORD * SIZE.word * part.scale);
+      });
       part.footerHeight = footerOf(part);
     }
 
@@ -1595,6 +1607,65 @@
       cell.wordBox = {left: cell.cx - box.frameWidth / 2, right: cell.cx + box.frameWidth / 2,
                       top: cell.cy - box.frameHeight / 2, bottom: cell.cy + box.frameHeight / 2};
     };
+    const sentenceBox = (sentence) => {
+      const half = textWidth(sentence.text, sentence.size) / 2;
+      return {left: sentence.cx - half, right: sentence.cx + half, top: sentence.baseline - 0.8 * sentence.size, bottom: sentence.baseline + 0.5 * sentence.size};
+    };
+    // How far a thing of this box moves to stand clear of `takenList` inside `room`: [0, 0] where it stands clear already, the nearest free place
+    // else, null when no place is large enough.
+    const FREE_GAP_PX = 16, FREE_STEPS = 40;
+    const findFreeShift = (box, takenList, room) => {
+      const isFree = (dx, dy) => box.left + dx >= room.left - 1 && box.right + dx <= room.right + 1 && box.top + dy >= room.top - 1 && box.bottom + dy <= room.bottom + 1
+        && takenList.every((taken) => box.right + dx + FREE_GAP_PX <= taken.left || box.left + dx - FREE_GAP_PX >= taken.right
+                                      || box.bottom + dy + FREE_GAP_PX <= taken.top || box.top + dy - FREE_GAP_PX >= taken.bottom);
+      if (isFree(0, 0)) return [0, 0];
+      const spareX = room.right - room.left - (box.right - box.left), spareY = room.bottom - room.top - (box.bottom - box.top);
+      if (spareX < 0 || spareY < 0) return null;
+      let best = null;
+      for (let row = 0; row <= FREE_STEPS; row++) {
+        for (let column = 0; column <= FREE_STEPS; column++) {
+          const dx = room.left + spareX * column / FREE_STEPS - box.left, dy = room.top + spareY * row / FREE_STEPS - box.top;
+          if ((!best || Math.hypot(dx, dy) < Math.hypot(...best)) && isFree(dx, dy)) best = [dx, dy];
+        }
+      }
+      return best;
+    };
+    // On a part where a person put things by hand, a thing with no place of its own goes to the nearest free place, written smaller step by step
+    // where none is large enough; what was put by hand stays.
+    const settleNewThings = (part) => {
+      const placedSentences = part.sentences.filter((sentence) => sentence.at);
+      if (part.placed.length + placedSentences.length === 0) return;
+      const takenList = [...part.placed.map((cell) => cell.box), ...placedSentences.map(sentenceBox)];
+      const hasHeading = Boolean(part === titlePart ? titleText : part.headingText);
+      const room = {left: area.left + part.offset, right: area.right + part.offset, top: hasHeading ? part.contentTop : area.top, bottom: area.bottom};
+      const settle = (readBox, shiftBy, shrink) => {
+        let shift = findFreeShift(readBox(), takenList, room);
+        while (!shift && shrink()) shift = findFreeShift(readBox(), takenList, room);
+        if (shift) shiftBy(...shift);
+        takenList.push(readBox());
+      };
+      for (const cell of part.cells.filter((each) => !each.at)) {
+        settle(() => cell.box, (dx, dy) => {
+          placeCell(cell, (cell.box.left + cell.box.right) / 2 + dx, (cell.box.top + cell.box.bottom) / 2 + dy);
+          if (cell.equalsX !== undefined) cell.equalsX += dx;
+        }, () => {
+          const scale = shapes.get(cell).wordSize / SIZE.word * 0.9;
+          if (scale < MIN_NEW_SCALE) return false;
+          shapes.set(cell, shape(cell, scale));
+          placeCell(cell, (cell.box.left + cell.box.right) / 2, (cell.box.top + cell.box.bottom) / 2);
+          return true;
+        });
+      }
+      for (const sentence of part.sentences.filter((each) => !each.at)) {
+        settle(() => sentenceBox(sentence), (dx, dy) => { sentence.cx += dx; sentence.baseline += dy; }, () => {
+          if (sentence.size * 0.9 < MIN_NEW_SENTENCE_PX) return false;
+          sentence.size *= 0.9;
+          return true;
+        });
+      }
+    };
+    const MIN_NEW_SCALE = 0.3, MIN_NEW_SENTENCE_PX = 36;
+    const EDGE_PX = 8;
     // positions: in each part, stages spread along the main axis, the words of a stage along the cross axis; a part's
     // pieces stand one screen further right than the part before it
     for (const part of parts) {
@@ -1657,7 +1728,12 @@
       });
       // a cell with its own place: the middle of its word or formula stands at `at` (fractions of the part's screen, across
       // then down), its meaning under it
-      part.placed.forEach((cell) => placeCell(cell, part.offset + cell.at[0] * W, cell.at[1] * H + shapes.get(cell).noteBlock / 2));
+      // (words typed longer at the board's edge go on inwards, never off the board)
+      part.placed.forEach((cell) => {
+        const {width, height, noteBlock} = shapes.get(cell);
+        const inside = (centre, size, whole) => (size + 2 * EDGE_PX > whole ? centre : Math.min(whole - EDGE_PX - size / 2, Math.max(EDGE_PX + size / 2, centre)));
+        placeCell(cell, part.offset + inside(cell.at[0] * W, width, W), inside(cell.at[1] * H + noteBlock / 2, height, H));
+      });
       let sentenceCursor = area.bottom - part.footerHeight;
       part.sentences.forEach((sentence) => {
         if (sentence.at) {          // its own place: the middle of its first line stands at `at`, and it takes no row
@@ -1670,7 +1746,16 @@
         sentence.cx = (area.left + area.right) / 2 + part.offset + moveX * W;
         sentenceCursor += rowOf(sentence, part) * sentence.size + sentenceGap(part);
       });
+      settleNewThings(part);
     }
+    // For the studio, which keeps them with a thing a person moves and with the things that stand beside it: where each word, formula, diagram and
+    // sentence stands on its part and how large it is written, as the contract's `at` and `size`, by the piece's name ("cell:ich").
+    const toDigits = (value) => Math.round(value * 1000) / 1000, toShare = (value) => toDigits(Math.min(1, Math.max(0, value)));
+    window.D2V.readBoardPlaces = () => Object.fromEntries([
+      ...cells.map((cell) => [`cell:${cell.id}`, {at: [toShare((cell.cx - parts[cell.part].offset) / W), toShare(cell.cy / H)],
+                                                  size: toDigits(shapes.get(cell).wordSize / SIZE.word)}]),
+      ...sentences.map((sentence) => [`sentence:${sentence.id}`, {at: [toShare((sentence.cx - parts[sentence.part].offset) / W), toShare((sentence.baseline - sentence.size * 0.35) / H)],
+                                                                  size: toDigits(sentence.size / SIZE.word)}])]);
 
     // ---- the pieces: every one a list of strokes, each stroke a path drawn by its dash offset ----
     // a stroke: {path, d, length, colour, width, kind: "word" | "line", speed, lift, hold}; `speed` is the hand's
@@ -2094,6 +2179,39 @@
       }
       return false;
     });
+    // The shortest way from the edge of one cell to the edge of another over one point of the board, clear of every cell on their part, as {from, to,
+    // points}; null when there is none (the arrow then runs straight).
+    const LARGEST_ARROW_GAP_PX = 60, BEND_COLUMNS = 32, BEND_ROWS = 20;
+    const findShortBend = (fromCell, toCell, boardLeft) => {
+      const gap = 14, clear = 24, margin = 40;
+      const edgeToward = (box, [x, y]) => {
+        const centre = [(box.left + box.right) / 2, (box.top + box.bottom) / 2], dx = x - centre[0], dy = y - centre[1];
+        const share = Math.min(((box.right - box.left) / 2 + gap) / Math.max(Math.abs(dx), 1e-6), ((box.bottom - box.top) / 2 + gap) / Math.max(Math.abs(dy), 1e-6));
+        return share >= 1 ? null : [centre[0] + dx * share, centre[1] + dy * share];
+      };
+      const grow = (box, by) => ({left: box.left - by, right: box.right + by, top: box.top - by, bottom: box.bottom + by});
+      const wallList = cells.filter((cell) => cell.part === fromCell.part && cell.box)
+        .map((cell) => grow(cell.box, cell === fromCell || cell === toCell ? gap / 2 : clear));
+      const isClear = (a, b) => {
+        const count = Math.max(2, Math.hypot(b[0] - a[0], b[1] - a[1]) / 12);
+        for (let step = 0; step <= count; step++) {
+          const x = a[0] + (b[0] - a[0]) * step / count, y = a[1] + (b[1] - a[1]) * step / count;
+          if (wallList.some((wall) => x > wall.left && x < wall.right && y > wall.top && y < wall.bottom)) return false;
+        }
+        return true;
+      };
+      let best = null;
+      for (let row = 0; row <= BEND_ROWS; row++) {
+        for (let column = 0; column <= BEND_COLUMNS; column++) {
+          const over = [boardLeft + margin + (W - 2 * margin) * column / BEND_COLUMNS, margin + (H - 2 * margin) * row / BEND_ROWS];
+          const from = edgeToward(fromCell.box, over), to = edgeToward(toCell.box, over);
+          if (!from || !to) continue;
+          const length = Math.hypot(over[0] - from[0], over[1] - from[1]) + Math.hypot(to[0] - over[0], to[1] - over[1]);
+          if ((!best || length < best.length) && isClear(from, over) && isClear(over, to)) best = {from, to, points: [over], length};
+        }
+      }
+      return best;
+    };
     // an earlier scene's arrows stay on the board, drawn from the first frame, like its words
     const ownArrowNames = new Set((data.arrows || []).map((arrow) => `${arrow.from}->${arrow.to}`));
     const boardArrows = [...(data.arrows || []), ...(timeline.earlierArrows || []).filter((arrow) => !ownArrowNames.has(`${arrow.from}->${arrow.to}`))];
@@ -2239,9 +2357,19 @@
           };
           let bend = routeOn(1);
           if (bend.points.some((point) => point[1] < pad)) bend = routeOn(-1);
-          start = bend.from;
-          end = bend.to;
-          route = [start, ...bend.points];                 // the curve runs through these points
+          // the arch is for a row of words: where it leaves the board, or its ends stand off their words (words put slantwise by hand), the arrow
+          // takes the shortest bend that stays on the board and clear of the others, from one word's edge to the other's
+          const boardLeft = parts[from.cell.part].offset;
+          const isOnBoard = ([x, y]) => x >= boardLeft + pad && x <= boardLeft + W - pad && y >= pad && y <= H - pad;
+          const gapTo = (box, [x, y]) => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
+          const isArchGood = [bend.from, ...bend.points, bend.to].every(isOnBoard)
+            && gapTo(from.cell.box, bend.from) <= LARGEST_ARROW_GAP_PX && gapTo(to.cell.box, bend.to) <= LARGEST_ARROW_GAP_PX;
+          if (!isArchGood) bend = findShortBend(from.cell, to.cell, boardLeft);
+          if (bend) {
+            start = bend.from;
+            end = bend.to;
+            route = [start, ...bend.points];               // the curve runs through these points
+          }
         }
       }
       const item = makeItem(`arrow:${arrow.from}->${arrow.to}`, null, 0, from.cell.part);

@@ -2,24 +2,8 @@
 // Run: node --test studio/tests/board_move.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {addMove, findCoverShare, isMovableKind, keepRowMatesInPlace, limitShift, listRowMates, placeArrowHandle, placeAtTap, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine,
+import {addMove, findCoverShare, isMovableKind, limitShift, placeArrowHandle, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine,
         setItemMove, setItemPlace, shiftPlace, snapShift, stepMove, stepPlace} from "../web/src/board_move.js";
-
-test("the first drag of a word out of its row keeps the row's other words where they stood defect", () => {
-  const data = {cells: [
-    {id: "ich", text: "ich", stage: 1}, {id: "du", text: "du", stage: 1}, {id: "er", text: "er", stage: 1, at: [0.9, 0.9]},
-    {id: "wir", text: "wir", stage: 2}, {id: "sie", text: "sie", stage: 1, part: "Part 2"}]};
-  // "er" has its own place and "wir" stands in another row; "sie" is in row 1 of another part
-  assert.deepEqual(listRowMates(data, {kind: "cell", id: "ich"}), ["du"]);
-  const moved = keepRowMatesInPlace(setItemPlace(data, {kind: "cell", id: "ich"}, [0.2, 0.7]), {kind: "cell", id: "ich"},
-    {du: [0.6, 0.3]});
-  assert.deepEqual(moved.cells.map((cell) => cell.at), [[0.2, 0.7], [0.6, 0.3], [0.9, 0.9], undefined, undefined]);
-  // a word that already had its own place, or a sentence, has no row to keep
-  assert.deepEqual(listRowMates(data, {kind: "cell", id: "er"}), []);
-  assert.deepEqual(listRowMates(data, {kind: "sentence", id: "s1"}), []);
-  // a row-mate the page did not measure keeps its row
-  assert.equal(keepRowMatesInPlace(data, {kind: "cell", id: "ich"}, {}).cells[1].at, undefined);
-});
 
 test("a dragged box near another thing's edge or the board's middle snaps onto it, and shows a guide there", () => {
   const box = {left: 100, top: 100, width: 50, height: 20};
@@ -139,17 +123,6 @@ test("the arrow handle stands where it covers no other word defect", () => {
   const below = {left: 0, top: 230, width: 1080, height: 40};
   assert.deepEqual(placeArrowHandle(corner, 240, 1080, 1920, [beside, below]), {left: 0, top: 272},
                    "below, which covers less of the others than the word beside it");
-});
-
-test("a word placed by a tap near the board's edge stands whole on the board defect", () => {
-  // Defect: the tap's point became the word's middle with no regard to its size, so a word tapped near the edge stood half
-  // off the board. Fix: the word's own box is centred on the tap and pushed back inside the frame.
-  const box = {width: 216, height: 100};
-  assert.deepEqual(placeAtTap({left: 20, top: 960}, box, 1080, 1920), [0.1, 0.5], "pushed in from the left edge: its middle at 108 of 1080");
-  assert.deepEqual(placeAtTap({left: 540, top: 1900}, box, 1080, 1920), [0.5, 1870 / 1920].map((value) => Math.round(value * 1000) / 1000),
-                   "pushed up from the bottom edge");
-  assert.deepEqual(placeAtTap({left: 540, top: 960}, box, 1080, 1920), [0.5, 0.5], "a tap in the middle stays");
-  assert.deepEqual(placeAtTap({left: 540, top: 960}, null, 1080, 1920), [0.5, 0.5], "no box yet: the tap's point");
 });
 
 test("a dragged thing that lands on another says how much of the smaller one it covers defect", () => {

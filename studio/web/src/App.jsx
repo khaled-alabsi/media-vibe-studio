@@ -41,7 +41,7 @@ import {sayTick} from "./undo_words.js";
 import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
-import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
+import {isArrangedByHand, isMovableKind, keepOthersInPlace, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
 import {makeToolMemory, switchTool} from "./look_switch.js";
 import {findNewAnimation} from "./shown_animation.js";
@@ -111,7 +111,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const drawnDataRef = useRef({});                                  // the data of the last drawn picture, by its scene, tool and source
   const [typedNumber, setTypedNumber] = useState(null);            // what is typed under the picture into a picked number: {field, text}
   const typedFieldRef = useRef("");                                 // the picked item whose words are being typed under the drawing: one Undo step
-  const [placingKey, setPlacingKey] = useState("");                 // the thing just added, which a tap on an empty spot of the board puts there
+  const [justAddedKey, setJustAddedKey] = useState("");             // the thing just added to the board, until another press: the line under the board says so
+  const boardPlacesRef = useRef(null);                              // reads where the board's page drew each of its things and how large
   const [addedKey, setAddedKey] = useState("");                     // the thing the row under the board added last ("cell:word"): its box gets the cursor
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [animationIndex, setAnimationIndex] = useState(0);
@@ -446,12 +447,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // picked, marked on the stage and in its card, and its card gets the cursor; a tap on empty board clears the pick and stays on the board.
   // On a phone the pick stays on the board, so the finger can drag it at once; "Open its card" under the board shows the card.
   // On a page that names no pieces, the box holding a text under the tap gets the cursor.
-  const openPickedCard = (item, textList) => {
+  // `isRevealOnly`: its card is shown and the keyboard stays on the board, whose Delete key takes the picked thing away
+  const openPickedCard = (item, textList, isRevealOnly = false) => {
     chooseComponent("tool");
-    requestFocus(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`});   // the title is the scene's own Title box
+    requestFocus({...(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`}), isRevealOnly});   // the title is the scene's own Title box
   };
   const editStageText = (textList, pick, isPiecePage, landedPick = null, offer = null) => {
-    setPlacingKey("");
+    setJustAddedKey("");
     const fieldPick = landedPick && offer ? {...landedPick, offer: {...offer, scene}} : landedPick;
     const item = pick && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pick.piece) : null;
     if (fieldPick && isPhoneLayout()) {     // on a phone the drawing stays in sight: the item's words, card and removal go under it
@@ -466,7 +468,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     } else if (item) {
       setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn, textList});
       if (!isPhoneLayout()) {
-        openPickedCard(item, textList);
+        openPickedCard(item, textList, item.kind !== "board");
       }
     } else if (isPiecePage) {
       setPickedItem(null);
@@ -680,12 +682,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     const addedCell = added.item.kind === "cell" ? (added.data.cells || []).find((cell) => cell.id === added.item.id) : null;
     const animationList = chalkboard.writeAddedThing(scene.animations || [], added.item,
                                                      addedCell ? chalkboard.listStepIds(addedCell) : []);
-    changeScene({...scene, data: added.data, animations: animationList});
+    // on a board arranged by hand what stands there stays, and the board gives the new thing free room
+    const isByHand = isMovableKind(added.item.kind) && isArrangedByHand(added.data, chalkboard.findBoardItemPart(added.data, added.item));
+    changeScene({...scene, data: isByHand ? keepOthersInPlace(added.data, added.item, boardPlacesRef.current?.() ?? {}) : added.data, animations: animationList});
     showAddedThing(animationList, added.item);
     setPickedItem({...added.item, sceneId: scene.id, isDrawn: true});
     setAddedKey(`${added.item.kind}:${added.item.id}`);
-    setPlacingKey(isMovableKind(added.item.kind) ? `${added.item.kind}:${added.item.id}` : "");   // the next tap on an empty spot puts it there
-    if (!isPhoneLayout()) {
+    setJustAddedKey(isMovableKind(added.item.kind) ? `${added.item.kind}:${added.item.id}` : "");    if (!isPhoneLayout()) {
       openPickedCard(added.item, []);
     }
   };
@@ -718,7 +721,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     const animationList = chalkboard.writeAddedDrawing(scene.animations || [], drawn.item, nearId);   // a line under a sentence comes with it
     changeScene({...scene, data: drawn.data, animations: animationList});
     showAddedThing(animationList, drawn.item);
-    setPlacingKey("");
+    setJustAddedKey("");
     setPickedItem({...drawn.item, sceneId: scene.id, isDrawn: false});
     return "";
   };
@@ -726,7 +729,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const removePicked = () => {
     markUndo(`Removed ${picked.name}`);
     changeScene(chalkboard.removeBoardItem(scene, picked));
-    setPlacingKey("");
+    setJustAddedKey("");
     setPickedItem(null);
   };
   // The example note on the stage takes off what is left of a chalkboard's example, as the form's button does, so a phone
@@ -734,7 +737,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const removeExample = () => {
     markUndo("Example removed");
     changeScene(chalkboard.removeExampleThings(scene, model.copyExampleData(sceneEntry, project.resolution)));
-    setPlacingKey("");
+    setJustAddedKey("");
     setPickedItem(null);
   };
   // A tap inside the axes of a picked drawn diagram adds a point there, as one Undo step; a full diagram stays as it is.
@@ -1162,7 +1165,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     stagePicture={stagePicture} onCloseStagePicture={() => setStagePicture(null)}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
-                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText || pairText || dataText : null)}
+                    picked={picked} onClearPick={() => { setJustAddedKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText || pairText || dataText : null)}
                     notice={isPhone ? null : noticeLine}
                     fieldPick={!picked ? fieldPick : null}
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
@@ -1211,19 +1214,20 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       ? <PickSheet scene={scene} item={picked} animationIndex={Math.min(animationIndex, scene.animations.length - 1)} onScene={changeScene}
                                    limits={chalkboard.readBoardLimits(sceneEntry.dataSchema)} />
                       : null}
-                    onPickItem={(item) => { setPlacingKey(""); setPickedItem({...item, sceneId: scene.id, isDrawn: true}); }}
-                    isPlacing={Boolean(picked) && placingKey === picked.key}
+                    onPickItem={(item) => { setJustAddedKey(""); setPickedItem({...item, sceneId: scene.id, isDrawn: true}); }}
+                    isJustAdded={Boolean(picked) && justAddedKey === picked.key} boardPlacesRef={boardPlacesRef}
                     onJoinPicked={boardAdd ? joinPickedTo : null} onJoinCells={joinCellsOnBoard}
                     onRemovePicked={picked && scene.template === "chalkboard" && chalkboard.canRemoveBoardItem(picked) ? removePicked : null}
                     onMoveDrawing={(dx, dy) => {
                       markUndo("Moved on the board");
                       changeScene({...scene, data: chalkboard.moveDrawing(scene.data, picked.id, dx, dy)});
                     }}
-                    onPlacePicked={(at, rowMatePlaceDict) => {
-                      setPlacingKey("");
+                    onPlacePicked={(at) => {
+                      setJustAddedKey("");
                       markUndo(at ? "Moved on the board" : "Put back on the board");
-                      const placed = setItemPlace(scene.data, picked, at);
-                      changeScene({...scene, data: rowMatePlaceDict ? keepRowMatesInPlace(placed, picked, rowMatePlaceDict) : placed});
+                      const placeDict = boardPlacesRef.current?.() ?? {};
+                      const placed = setItemPlace(scene.data, picked, at, placeDict[picked.key]?.size);
+                      changeScene({...scene, data: keepOthersInPlace(placed, picked, placeDict)});
                     }} />
           </PartBoundary>
         </div>

@@ -157,16 +157,6 @@ export function placeArrowHandle(box, size, width, height, otherBoxList) {
   return insideList.reduce((best, spot) => (coveredArea(spot) < coveredArea(best) ? spot : best));
 }
 
-// Give me the place a tap at `point` ({left, top}, frame pixels) gives a thing whose box is `box` ({width, height}, or null
-// before it is measured): its middle on the tap, pushed back inside the `width` x `height` frame where its box would cross
-// an edge.
-export function placeAtTap(point, box, width, height) {
-  const size = box || {width: 0, height: 0};
-  const centred = {left: point.left - size.width / 2, top: point.top - size.height / 2, width: size.width, height: size.height};
-  const [dx, dy] = limitShift(centred, 0, 0, width, height);
-  return placeOf(centred, dx, dy, width, height);
-}
-
 // Give me how much the box `box` shifted by `dx`, `dy` covers another thing's box of `otherBoxList`: the largest share,
 // 0 to 1, of the smaller box of each pair that lies under the other one. A drag that lands a thing on another is shown,
 // never stopped (round 21's B16).
@@ -210,9 +200,9 @@ export function readItemPlace(data, item) {
 }
 
 // Give me the scene's data with the picked thing `item` ({kind, id}) standing at `at`, where nothing else on the board can
-// push it; its `move` goes, since the place replaces it. `at` undefined puts it back where the board puts it (no `at`, no
-// `move`).
-export function setItemPlace(data, item, at) {
+// push it, written as large as `size` says (left out: as large as it was); its `move` goes, since the place replaces it. `at` undefined puts it back
+// where the board puts it (no `at`, no `size`, no `move`).
+export function setItemPlace(data, item, at, size) {
   const key = LIST_OF_KIND[item.kind];
   const list = (data[key] || []).map((entry) => {
     if (entry.id !== item.id) {
@@ -222,35 +212,39 @@ export function setItemPlace(data, item, at) {
     delete next.move;
     if (at === undefined) {
       delete next.at;
+      delete next.size;
     } else {
       next.at = at;
+      if (size !== undefined) {
+        next.size = size;
+      }
     }
     return next;
   });
   return {...data, [key]: list};
 }
 
-// Give me the ids of the words, formulas and diagrams the board lays out in the same row as the cell `item` ({kind, id})
-// (the same `stage` on the same part, with no place of their own): the board lays that row out again once `item` leaves it.
-// A thing with its own place, or anything but a cell, has none.
-export function listRowMates(data, item) {
-  const cellList = data.cells || [];
-  const own = item.kind === "cell" ? cellList.find((cell) => cell.id === item.id) : undefined;
-  if (!own || own.at) {
-    return [];
-  }
-  return cellList.filter((cell) => cell.id !== own.id && !cell.at && cell.stage === own.stage && cell.part === own.part)
-    .map((cell) => cell.id);
+const partOf = (data, partName) => partName ?? data.parts?.[0];      // a thing with no part stands on the first one
+
+// Does the part of the board named `partName` (none: the first) hold a thing a person put somewhere?
+export function isArrangedByHand(data, partName) {
+  return Object.values(LIST_OF_KIND).some((key) => (data[key] || []).some((entry) => entry.at && partOf(data, entry.part) === partOf(data, partName)));
 }
 
-// Give me the scene's data with each row-mate of `item` (`listRowMates` of the data as it was before the drag) given the
-// place it stood on the board, from `placeDict` ({id: [across, down]}, measured on the page before the drop), so the
-// first word dragged out of a row leaves the others where the person saw them. A row-mate not in `placeDict` keeps its row.
-export function keepRowMatesInPlace(data, item, placeDict) {
-  const mateSet = new Set(listRowMates({...data, cells: (data.cells || []).map((cell) => (cell.id === item.id ? {...cell, at: undefined} : cell))}, item));
-  const cellList = (data.cells || []).map((cell) => (mateSet.has(cell.id) && placeDict[cell.id]
-    ? (({move, ...rest}) => ({...rest, at: placeDict[cell.id]}))(cell) : cell));
-  return {...data, cells: cellList};
+// Give me the scene's data with every word, formula, diagram and sentence on the part of `item` ({kind, id}) but itself standing where the page drew
+// it and as large, from `placeDict` ({"cell:ich": {at, size}}, what the board's page says): the board lays out and sizes again what is left in its
+// rows, so without it a pull of one thing would move the others. A thing not in `placeDict` stays as it is.
+export function keepOthersInPlace(data, item, placeDict) {
+  const own = (data[LIST_OF_KIND[item.kind]] || []).find((entry) => entry.id === item.id);
+  const kept = Object.entries(LIST_OF_KIND).map(([kind, key]) => [key, (data[key] || []).map((entry) => {
+    const place = placeDict[`${kind}:${entry.id}`];
+    if (!place || entry === own || partOf(data, entry.part) !== partOf(data, own?.part)) {
+      return entry;
+    }
+    const {move, ...rest} = entry;
+    return {...rest, at: entry.at ?? place.at, size: entry.size ?? place.size};
+  })]).filter(([key]) => data[key] !== undefined);
+  return {...data, ...Object.fromEntries(kept)};
 }
 
 // Give me the move the scene's data holds for the picked thing `item` ({kind, id}), or undefined.

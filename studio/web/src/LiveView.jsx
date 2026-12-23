@@ -15,8 +15,8 @@ import {listDrawnBeside, measureItem} from "./bar_place.js";
 import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, findShownElementAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
 import {findFieldMoment, findMarksOfPath, findShowingAnimation, isPickHidden} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
-import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
-        shiftPlace, snapShift, stepPlace, placeAtTap} from "./board_move.js";
+import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
+        shiftPlace, snapShift, stepPlace} from "./board_move.js";
 import {ArrowHandle, PickBox} from "./PickBox.jsx";
 import {BoardTextBox} from "./BoardTextBox.jsx";
 import {PictureTyping} from "./PictureTyping.jsx";
@@ -117,7 +117,7 @@ function PlayTime({timeline, sceneIndex}) {
 export function LiveView({project, scene, videoKind, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo, stagePicture = null, onCloseStagePicture,
-                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
+                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, boardPlacesRef = null, isJustAdded = false, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
                           fieldPick = null, onFieldDragged = null, onFieldMoved = null, onFieldReordered = null, onDroppedNowhere = null, onRemedy = null, onOpenBox = null,
                           showRequest = null, onShown = () => {}, notice = null}) {
@@ -481,19 +481,13 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       boardAdd.onAddPoint(picked.id, axesPoint.x, axesPoint.y, axesPoint.axes);
       return;
     }
-    // the thing just added goes where the first tap on an empty spot of the board lands
     const isOnPicked = pickBox && point.left >= pickBox.left && point.left <= pickBox.left + pickBox.width
       && point.top >= pickBox.top && point.top <= pickBox.top + pickBox.height;
     // a second press on the picked word, formula or sentence opens a box over it that writes its words (round 21's B11)
-    // (a word just added is still waiting for a tap that places it, but a press on the word itself writes it)
     const tappedPiece = isPiecePage && isOnPicked && pickedText ? findPieceAt(pageDocument, point.left, point.top, scale) : null;
     const tappedItem = tappedPiece ? findBoardItemOfPiece(scene.data, tappedPiece.piece) : null;
     if (tappedItem && tappedItem.kind === picked.kind && tappedItem.id === picked.id) {
       setTypingKey(picked.key);
-      return;
-    }
-    if (isPlacing && isPiecePage && !isOnPicked && !findPieceAt(pageDocument, point.left, point.top, scale)) {
-      onPlacePicked(placeAtTap(point, mainBoxRef.current || pickBox, frameWidth, frameHeight));
       return;
     }
     // a page that marks its items (`data-field`: a flowchart's boxes) says which item of the data the tap landed on
@@ -574,6 +568,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   const [isCovering, setIsCovering] = useState(false);   // the dragged thing lies over another one
   const pickKey = picked ? picked.key : "";
   const [typingKey, setTypingKey] = useState("");   // the pick whose words are being written on the board itself
+  const firstLetterRef = useRef("");                // the letter that opened that box, "" when a press did
   const isTyping = pickKey !== "" && typingKey === pickKey && Boolean(pickedText);
   const pickSecond = isPlaying ? -1 : findShownSecond(drawnKit);
   useEffect(() => {
@@ -760,6 +755,14 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       fieldPick.onClear();
       return;
     }
+    // a letter typed with a thing of the board picked writes its words over it, as a press on it does
+    if (picked && pickedText && !isPhone && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      firstLetterRef.current = event.key;
+      setTypingKey(picked.key);
+      return;
+    }
     // a letter typed with an item picked goes into its words: the cursor moves to its box, which takes this key
     if (!picked && fieldPick && event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.stopPropagation();          // the page's own letter keys wait
@@ -825,22 +828,14 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       onMoveDrawing(dx / frameWidth, dy / frameHeight);
       return;
     }
-    const oldAt = readItemPlace(scene.data, item);
-    if (oldAt) {
-      onPlacePicked(shiftPlace(oldAt, dx, dy, frameWidth, frameHeight));
-      return;
-    }
-    // the first drag out of a row: the board would lay the row's other words out again, so each keeps the place it stands
-    const pageDocument = frameRef.current && frameRef.current.contentDocument;
-    const rowMatePlaceDict = {};
-    for (const id of pageDocument ? listRowMates(scene.data, item) : []) {
-      const box = measurePlaceBox(pageDocument, "cell", id);
-      if (box) {
-        rowMatePlaceDict[id] = placeOf(box, 0, 0, frameWidth, frameHeight);
-      }
-    }
-    onPlacePicked(placeOf(mainBox, dx, dy, frameWidth, frameHeight), rowMatePlaceDict);
+    const oldAt = readItemPlace(scene.data, item) ?? readBoardPlaces()[`${item.kind}:${item.id}`]?.at;
+    onPlacePicked(oldAt ? shiftPlace(oldAt, dx, dy, frameWidth, frameHeight) : placeOf(mainBox, dx, dy, frameWidth, frameHeight));
   };
+  // where the board's page drew each of its things and how large ({"cell:ich": {at, size}}): the editor keeps them when a person arranges by hand
+  const readBoardPlaces = () => frameRef.current?.contentDocument?.defaultView?.D2V?.readBoardPlaces?.() ?? {};
+  if (boardPlacesRef) {
+    boardPlacesRef.current = readBoardPlaces;
+  }
   // 6d'. A drag with a mouse or a finger on a word, formula, diagram or sentence that is not picked picks it and moves it in
   // the same gesture; a press that does not move is a click or a tap, which picks it as before. The drawing's layer takes
   // the finger (`touch-action: none`), so the board itself does not scroll; the view still scrolls from under the board.
@@ -1052,8 +1047,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     || pickBox.top + pickBox.height <= 0 || pickBox.top >= frameHeight));
   const offBoardPart = isPickOffBoard && picked ? findPartOfItem(scene, picked) : null;
   const stepPicked = (key, isLarge) => {
-    const oldAt = readItemPlace(scene.data, picked);
-    const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[key];
+    const oldAt = readItemPlace(scene.data, picked) ?? readBoardPlaces()[picked.key]?.at;
+    const step ={ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[key];
     const size = isLarge ? MOVE_LARGE_STEP : MOVE_STEP;
     if (picked.kind === "drawing") {
       if (step) {
@@ -1207,10 +1202,10 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
           {pickBox && picked && !isPickOffBoard && isTyping && (
             <BoardTextBox box={pickBox} scale={scale} frameWidth={frameWidth} value={pickedText.value} name={picked.name}
                           isFormula={pickedText.isFormula} maxLength={pickedText.maxLength} onStart={pickedText.onStart || (() => {})}
-                          onChange={pickedText.onChange}
-                          onClose={() => setTypingKey("")} />
+                          onChange={pickedText.onChange} firstLetter={firstLetterRef.current}
+                          onClose={() => { firstLetterRef.current = ""; setTypingKey(""); }} />
           )}
-          {pickBox && picked && !isPickOffBoard && picked.kind === "cell" && onJoinPicked && !isPlacing && !isTyping && (
+          {pickBox && picked && !isPickOffBoard && picked.kind === "cell" && onJoinPicked && !isJustAdded && !isTyping && (
             <ArrowHandle box={pickBox} scale={scale} frameWidth={frameWidth} frameHeight={frameHeight} otherBoxList={otherBoxesRef.current}
                          name={picked.name} onAim={aimArrow} onLetGo={letGoArrow} />
           )}
@@ -1324,8 +1319,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
           : picked && isCovering
           ? `${picked.name} lies over another thing. Let go here to keep it there, or drag it on to an empty spot.`
           : picked
-          ? (drawNote || (isPlacing ? (isPhone ? `${picked.name} added. Tap the board to place it.`
-                                                : `${picked.name} added. Tap an empty spot of the board to put it there, or drag it.`)
+          ? (drawNote || (isJustAdded ? (isPhone ? `${picked.name} added. Drag it to move it.`
+                                                : `${picked.name} added. Drag it to move it. Tap an empty spot to let go.`)
                                     : (isPhone ? sayPickedLineOnPhone : sayPickedLine)({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn,
                                                                                         hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
