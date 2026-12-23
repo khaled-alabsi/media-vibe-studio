@@ -13,6 +13,7 @@ temp/
 tasks/youtube-upload-from-telegram/**/*.mp4
 # the container's settings for this machine (its PC address, its users file)
 .env
+*.tmp
 .draft-run/
 media/
 # the pictures a sample's scenes show are part of the sample
