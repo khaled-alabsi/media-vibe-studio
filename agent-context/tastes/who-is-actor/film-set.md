@@ -42,7 +42,10 @@ else the style says of that scene still holds (what it tells, when things come i
   to an event in time order, each cut tall around its subject, the year the voice says in the band at the top, a
   white tab with the red bar for a place or a name. It takes the place of the style's reel: no film strip, no
   theatre sign, and the style's rule that the reel takes only portrait photos does not apply, since each photo is cut
-  to fill the frame under the band.
+  to fill the frame under the band. A photo of a place (a house, a bay) rests with no `focus`, since the words speak of the
+  person: a `focus` goes to the actor's face at the words about the actor, or to the one thing a sentence names. ❌ The camera
+  goes to the door of a house while the voice speaks of the actor's mother. ✅ The house rests under its name, and the next
+  sentence brings the next photo.
 - The actor's own voice: `screen_recording` with `layout` tv, as the style says; in this look the TV stands before a
   light wall on a cabinet of light wood, and the scene closes on the page's colour.
 - The quote: `text_card` of kind `quote` with the large photo, as the style says; in this look the card is white with

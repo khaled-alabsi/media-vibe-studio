@@ -46,6 +46,37 @@ def test_a_ruler_focus_box_too_tall_is_refused_before_the_voice_defect():
     harness.check("a tall box no focus uses is not refused, as the page does not refuse it", unused_list == [], str(unused_list))
 
 
+def _list_unnamed(words: str,
+                  named_by: str | None) -> list[str]:
+    """Give me the check's refusals of a ruler scene whose camera goes to a part named by `named_by` while `words` are spoken."""
+
+    box = {"x": 0.3, "y": 0.55, "w": 0.4, "h": 0.25, **({} if named_by is None else {"named_by": named_by})}
+    scene = {"id": "s02-life", "title": "The life", "template": "year_ruler",
+             "data": {"frames": [{"id": "home", "src": "resource:house.jpg", "year": 1989, "focus": box}]},
+             "animations": [{"words": words, "events": [{"action": "focus", "targets": ["home"], "at": 0.6}]}]}
+
+    return studio_project_service.list_unnamed_focus_refusals(project={"kind": "short", "scenes": [scene]})
+
+
+def test_a_focus_on_a_part_no_spoken_word_names_is_refused_defect():
+    # Defect: the camera dropped to the door of a house while the voice spoke of somebody's mother: the move was there only to
+    # fill a long sentence, and nothing asked its maker for a reason. Fix: a focus box carries the spoken words that name its
+    # part, and the project check refuses one with none, or with words its sentence does not hold.
+    words = "Her mother, Lesley, had been a soap opera actress."
+    no_reason_list = _list_unnamed(words=words, named_by=None)
+    harness.check("a focus with no words that name its part is refused, naming the scene and the frame",
+                  len(no_reason_list) == 1 and "The life" in no_reason_list[0] and "home" in no_reason_list[0], str(no_reason_list))
+    unspoken_list = _list_unnamed(words=words, named_by="the door")
+    harness.check("words the sentence does not hold are refused by name", len(unspoken_list) == 1 and "the door" in unspoken_list[0],
+                  str(unspoken_list))
+    part_list = _list_unnamed(words=words, named_by="act")
+    harness.check("a piece of a spoken word names nothing", len(part_list) == 1, str(part_list))
+    spoken_list = _list_unnamed(words="They painted the door red.", named_by="The door")
+    harness.check("a focus on the part the sentence names passes", spoken_list == [], str(spoken_list))
+    comma_list = _list_unnamed(words=words, named_by="mother Lesley")
+    harness.check("a comma between the words does not matter", comma_list == [], str(comma_list))
+
+
 def test_a_ruler_photo_too_small_for_a_focus_is_refused_before_the_voice():
     small_list = _list_refusals(focus_height=0.2, photo_size=(700, 1244))
     harness.check("a photo the camera would show the pixels of is refused, naming its size",

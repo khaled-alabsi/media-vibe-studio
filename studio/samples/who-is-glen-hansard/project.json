@@ -92,6 +92,11 @@
    "credit": "Robin Dua | CC BY-SA 2.0 | https://www.flickr.com/photos/7836560@N03/4389966855/"
   },
   {
+   "file": "1989-oscar-statuette.jpg",
+   "prompt": "An Oscar statuette held in two hands, 1989",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Me_holding_a_borrowed_Oscar_(252944251).jpg"
+  },
+  {
    "file": "2009-hansard-dallas-4x.jpg",
    "prompt": "Glen Hansard alone on a dark stage in Dallas, 2009",
    "credit": "gisele13 | CC BY 2.0 | https://www.flickr.com/photos/37191714@N00/4126481622/"
@@ -544,7 +549,7 @@
    "id": "s04-film",
    "title": "The film",
    "context": "The band had nothing left, and the viewer wonders whether it ended; it played on, and its first bass player now makes the film that changes his life.",
-   "turn": "from the man who only writes the songs, to the man in front of the camera, who finds a love and loses it",
+   "turn": "from the man who only writes the songs, to the man in front of the camera, who finds a love, loses it and wins an Oscar with her",
    "template": "footage_mix",
    "data": {
     "footage": [
@@ -596,6 +601,14 @@
       "move": "push_in",
       "x": 0.55,
       "y": 0.35
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:1989-oscar-statuette.jpg",
+      "move": "push_in",
+      "x": 0.48,
+      "y": 0.42
      }
     ],
     "texts": [
@@ -727,6 +740,24 @@
        "at": 0.5
       }
      ]
+    },
+    {
+     "words": "Their song Falling Slowly won an Oscar in two thousand eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "parted as friends"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.45
+      }
+     ],
+     "hold": 0.8
     }
    ],
    "avatar": {
@@ -739,7 +770,7 @@
   {
    "id": "s05-songs",
    "title": "The songs",
-   "context": "The two had parted, and the viewer wonders what stayed; their song did, and then a death brings another one.",
+   "context": "Their song had just won an Oscar, and the viewer wonders what came after it; a death did, and it brings another song.",
    "turn": "from an Oscar winner, to a son who writes a song about his dead father",
    "template": "gold_disc_wall",
    "data": {
@@ -762,11 +793,11 @@
    },
    "animations": [
     {
-     "words": "Their song Falling Slowly won an Oscar in two thousand eight.",
+     "words": "But the next year, Glen's father died of lung cancer.",
      "mood": "neutral",
      "link": {
-      "kind": "goes_on",
-      "picksUp": "parted as friends"
+      "kind": "contrast",
+      "picksUp": "won an Oscar"
      },
      "events": [
       {
@@ -774,18 +805,9 @@
        "targets": [
         "falling"
        ],
-       "at": 0.2
+       "at": 0.0
       }
      ]
-    },
-    {
-     "words": "But the next year, Glen's father died of lung cancer.",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "won an Oscar"
-     },
-     "events": []
     },
     {
      "words": "Glen wrote the song Didn't He Ramble about him.",

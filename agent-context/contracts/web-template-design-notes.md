@@ -332,4 +332,4 @@
 - Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. The tab never stands on a face: it moves up under the band by itself, and a portrait so close that both places lie on the face is refused, so cut such a photo wider or give it no caption.
 - Cut a wide photo tall around its subject before you give it: each photo fills the frame under the band, so a wide one would lose its sides.
 - The band is low on purpose and takes its colour from the photo; never ask for a white band.
-- A photo the voice stays on for more than about 6 seconds changes once more: a `focus` on the part the words name, or a second photo of the same event (a frame of the same year with its own `show`). A small photo has no room for a `focus`.
+- A photo the voice stays on for more than about 6 seconds changes once more by a second photo of the same event (a frame of the same year with its own `show`), or by a `focus` when the words name a part of it. When the words name no part and there is no second photo, the photo rests. A small photo has no room for a `focus`.

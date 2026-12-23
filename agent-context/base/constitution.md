@@ -350,7 +350,11 @@ How the camera moves.
     part, and zooms out when the words need the bigger picture. The last seconds of every such scene zoom out to the
     whole picture and hold it still for about 2 seconds, so the viewer takes in all of it.
 
-32. **Never zoom in on a part of a picture, go away, and come back to it, and never swing left and right.** A tour of
+32. **Never move the camera on a picture without a word that asks for it, never zoom in on a part, go away and come back, and
+    never swing left and right or up and down.** The camera goes to a part of a photo only at the word that names that very
+    part, slowly, in one straight way. A sentence that names nothing on the photo gets another photo or no move. ❌ "Her
+    mother had been a soap opera actress" while the camera drops to the door of a house. The owner, of that house: "wrong
+    camera moves on object ... It was un needed sudden up and down". A tour of
     faces visits each person once, in the order the voice names them, and a name card says the person's own name, never
     a film or a role. **Why:** a face tour zoomed in on Caine, moved to Christian Bale with the card "The Dark Knight",
     then came back to Caine, and the owner: "Why the fuck you zoom in? You put the name, you change to another

@@ -1666,6 +1666,43 @@ def list_ruler_focus_refusals(project: dict,
     return refusal_list
 
 
+def _normalize_spoken_words(text: str) -> str:
+    """Give me the words of `text` in small letters with one space round each, so whole words can be searched in it."""
+
+    return f" {' '.join(re.findall(pattern=r'\w+', string=text.lower()))} "
+
+
+def list_unnamed_focus_refusals(project: dict) -> list[str]:
+    """Give me one line for each focus of a time ruler that goes to a part its sentence does not name (constitution rule 32)."""
+
+    refusal_list = []
+    for position, scene in enumerate(project["scenes"], start=1):
+        if scene["template"] != RULER_TEMPLATE:
+            continue
+        frame_dict = {frame["id"]: frame for frame in scene["data"]["frames"]}
+        focus_count_dict: dict[str, int] = {}         # how many times the camera went on to a part of each frame so far
+        for animation in scene["animations"]:
+            for event in animation.get("events") or []:
+                frame_id = str((event.get("targets") or [""])[0])
+                if event["action"] != RULER_FOCUS_ACTION or frame_id not in frame_dict:
+                    continue
+                focus_number = focus_count_dict.get(frame_id, 0)
+                focus_count_dict[frame_id] = focus_number + 1
+                box = frame_dict[frame_id].get(RULER_FOCUS_BOXES[focus_number]) if focus_number < len(RULER_FOCUS_BOXES) else None
+                if not box:
+                    continue                          # the page names a box that is missing
+                named_by = str(box.get("named_by") or "")
+                words = str(animation.get("words") or "")
+                if named_by.strip() and _normalize_spoken_words(named_by) in _normalize_spoken_words(words):
+                    continue
+                fault = f"its `named_by` words {named_by!r} are not spoken there" if named_by.strip() else "no `named_by` says which words name it"
+                refusal_list.append(f"scene {position} ({scene['title']}): the camera moves in on a part of the photo {frame_id} "
+                                    f"while the voice says {words!r}, and {fault}: write into the {RULER_FOCUS_BOXES[focus_number]} box "
+                                    f"the spoken words that name this part, or take the focus out and give the sentence another photo")
+
+    return refusal_list
+
+
 def list_scene_data_refusals(project: dict) -> list[str]:
     """Give me one line for each scene whose data breaks its tool's shape (too many spots or photos), before the voice."""
 

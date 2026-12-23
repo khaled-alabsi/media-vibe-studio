@@ -278,9 +278,11 @@ when it is relevant to your work. The constitution's opening says what this file
   roadmap thing." What he kept was one sentence, "This is the story of ...", over a picture of the subject, as the last
   part of the first scene. Before you add a greeting scene, a "Welcome" line or a list of what the video will show to
   any video, read its style for whether it wants one, and build none on your own.
-- A camera move is added to a photo from habit, to keep the picture alive, and the owner has sent it back three ways:
-  a face zoomed until only a mouth was left, two standing men whose heads the frame cut off, and a camera that went
-  onto a sign for a second and left ("zoomed out for no reason"). He likes the zoom where the photo has room for it.
+- A camera move is added to a photo from habit, to keep the picture alive, and the owner has sent it back four ways:
+  a face zoomed until only a mouth was left, two standing men whose heads the frame cut off, a camera that went
+  onto a sign for a second and left ("zoomed out for no reason"), and a camera that dropped to the door of a house and rose
+  again while the voice spoke of somebody's mother ("un needed sudden up and down"): the move was there only because the
+  sentence was long, and stills a second apart did not show it. He likes the zoom where the photo has room for it.
   Before you give a photo a move, look at the photo: no move for one or two people standing, and a move only at the
   word that names its part, resting 3 seconds. The build refuses two moves of a photo scene under 3 seconds apart.
   When you cut or shorten a sentence of a photo scene after the voice, or add or move a camera move in it, run the

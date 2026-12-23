@@ -624,13 +624,7 @@
       "id": "home",
       "src": "resource:2016-palisades-tall.jpg",
       "year": 1989,
-      "caption": "Palisades, New York",
-      "focus": {
-       "x": 0.3,
-       "y": 0.55,
-       "w": 0.4,
-       "h": 0.25
-      }
+      "caption": "Palisades, New York"
      },
      {
       "id": "soap",
@@ -641,13 +635,7 @@
      {
       "id": "interviews",
       "src": "resource:2007-interviews-4x.png",
-      "year": 2005,
-      "focus": {
-       "x": 0.2,
-       "y": 0.33,
-       "w": 0.4,
-       "h": 0.28
-      }
+      "year": 2005
      },
      {
       "id": "famous",
@@ -657,20 +645,15 @@
        "x": 0.4,
        "y": 0.2,
        "w": 0.35,
-       "h": 0.28
+       "h": 0.28,
+       "named_by": "won her a Saturn Award"
       }
      },
      {
       "id": "taiji",
       "src": "resource:2010-taiji-tall.jpg",
       "year": 2007,
-      "caption": "Taiji, Japan",
-      "focus": {
-       "x": 0.25,
-       "y": 0.36,
-       "w": 0.45,
-       "h": 0.2
-      }
+      "caption": "Taiji, Japan"
      },
      {
       "id": "nashville",
@@ -680,7 +663,8 @@
        "x": 0.25,
        "y": 0.06,
        "w": 0.4,
-       "h": 0.26
+       "h": 0.26,
+       "named_by": "she played the pop star Juliette Barnes"
       }
      },
      {
@@ -697,7 +681,8 @@
        "x": 0.35,
        "y": 0.18,
        "w": 0.35,
-       "h": 0.28
+       "h": 0.28,
+       "named_by": "Hayden became depressed"
       }
      },
      {
@@ -745,14 +730,7 @@
        "targets": [
         "home"
        ],
-       "at": 0.4
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "home"
-       ],
-       "at": 0.66
+       "at": 0.44
       }
      ]
     },
@@ -794,13 +772,6 @@
         "interviews"
        ],
        "at": 0.15
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "interviews"
-       ],
-       "at": 0.72
       }
      ]
     },
@@ -848,14 +819,7 @@
        "targets": [
         "taiji"
        ],
-       "at": 0.5
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "taiji"
-       ],
-       "at": 0.8
+       "at": 0.63
       }
      ]
     },

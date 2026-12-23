@@ -316,7 +316,7 @@
         const share = smoothstep((time - move.start) / move.duration);
         now = {x: mix(move.from.x, move.to.x, share), y: mix(move.from.y, move.to.y, share), zoom: mix(move.from.zoom, move.to.zoom, share),
                dim: mix(move.from.dim, move.to.dim, share), spot: share < 0.5 ? move.from.spot : move.to.spot,
-               lightFrom: move.from.spot, lightTo: move.to.spot, lightShare: share};
+               lightFrom: move.from.spot, lightTo: move.to.spot, lightShare: share, viewFrom: move.from, viewTo: move.to};
       }
 
       return now;
@@ -325,11 +325,12 @@
       const now = stateAt(segment, time);
       const timeShare = clamp((time - segment.start) / Math.max(0.1, segment.end + CROSSFADE_SECONDS - segment.start), 0, 1);
       const pushShare = segment.isClose ? 1 - timeShare : timeShare;     // a photo that is already close draws back over its time
-      const scale = segment.baseScale * now.zoom * (1 + PUSH_IN_SHARE * pushShare);
-      const place = PhotoCameraKit.placePhoto({photoWidth: segment.photoW, photoHeight: segment.photoH, scale, middleX: now.x, middleY: now.y,
-                                               areaWidth: FRAME_W, areaHeight: FRAME_H});
+      const placeView = (view) => PhotoCameraKit.placePhoto({photoWidth: segment.photoW, photoHeight: segment.photoH,
+                                                             scale: segment.baseScale * view.zoom * (1 + PUSH_IN_SHARE * pushShare),
+                                                             middleX: view.x, middleY: view.y, areaWidth: FRAME_W, areaHeight: FRAME_H});
+      const place = now.viewTo ? PhotoCameraKit.mixPlaces(placeView(now.viewFrom), placeView(now.viewTo), now.lightShare) : placeView(now);
 
-      return {now, scale, ...place};
+      return {now, scale: place.width / segment.photoW, ...place};
     };
     const toScreenBox = (camera, spot) => ({left: camera.left + spot.x * camera.width, top: camera.top + spot.y * camera.height,
                                             width: spot.w * camera.width, height: spot.h * camera.height});

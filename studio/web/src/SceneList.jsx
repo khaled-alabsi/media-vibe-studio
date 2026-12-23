@@ -91,7 +91,7 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onD
                      item={{scene, resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}, folder: project.folder}} />
               <span className="scene-text">
                 <strong>{scene.title || "(no title)"}</strong>
-                <small>{saySceneTool(scene)} ·{formatSeconds(estimateSceneSeconds(scene))}</small>
+                <small>{saySceneTool(scene)} · {formatSeconds(estimateSceneSeconds(scene))}</small>
                 {isExample(scene) && <small className="scene-example">Example content</small>}
               </span>
             </UnstyledButton>

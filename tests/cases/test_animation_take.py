@@ -82,6 +82,20 @@ def test_a_take_is_the_seed_of_a_zonos3_request_and_no_other_engine_is_asked_wit
     harness.check("a Chatterbox request ignores the take", chatterbox.seed is None, str(chatterbox.seed))
 
 
+def test_a_scenes_first_line_is_asked_of_the_voice_once_defect():
+    # Defect: to read a scene's sample rate, its first line was spoken a second time with no take, mood or speed, so every scene
+    # cost one more line, and a build whose lines were all in the cache stopped when a scene began with another line.
+    # Fix: the rate is read off the line as the video speaks it.
+    script = {"scenes": [{"id": "s01-song", "animations": [
+        {"index": 1, "text": "But the next year, his father died.", "cue": "", "mood": "neutral", "take": 43, "speed": 1.1},
+        {"index": 2, "text": "He wrote a song about him.", "cue": "", "mood": "neutral", "take": 43, "speed": 1.1}]}]}
+    with _SpeechServer() as server:
+        narration_service.narrate_script(script=script, language="en", output_root=Path(tempfile.mkdtemp()),
+                                         face_voice="zonos3:Thaddeus")
+    first_list = [body for body in server.body_list if "his father died" in json.dumps(body)]
+    harness.check("the first line is asked for once, with its take", len(first_list) == 1 and first_list[0].get("seed") == 43, str(first_list))
+
+
 def test_a_voice_with_a_chosen_seed_speaks_every_line_with_it_defect():
     # Defect: the owner picked seed 42 of five samples for the "Who is" narrator, and only a line that carried its own take could
     # be spoken with it; every other line kept the program's seed 7. Fix: `narration.zonos3.voiceSeeds` names a voice's seed,

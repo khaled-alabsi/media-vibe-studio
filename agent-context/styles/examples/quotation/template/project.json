@@ -218,7 +218,8 @@
               "x": 0.15,
               "y": 0.52,
               "w": 0.7,
-              "h": 0.3
+              "h": 0.3,
+              "named_by": "the spoken words that name this part"
             }
           },
           {
@@ -348,7 +349,8 @@
               "x": 0.08,
               "y": 0.58,
               "w": 0.6,
-              "h": 0.36
+              "h": 0.36,
+              "named_by": "the spoken words that name this part"
             }
           }
         ]

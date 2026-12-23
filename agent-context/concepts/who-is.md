@@ -546,6 +546,10 @@ you found: the scene, the old words, what was wrong, the new words.
   view held 8 or 9 seconds passes it and is found only by your own look. **Why:** a fountain photo had a move at every
   sentence and still looked the same for 23 seconds, found only on the built video; later a volcano photo 1,290 px tall
   and a close portrait each looked the same for 8 to 9 seconds under their moves.
+- Before you give a photo a move, write beside it the words of the sentence that name the part the camera goes to. When you
+  can write none, the sentence gets a second picture, or the photo stays with no move: a move is never there to fill the
+  seconds of a long sentence (constitution rule 32). ❌ "Her mother had been a soap opera actress": the camera goes to a
+  fence of the house on screen. ✅ The same words over a photo of the mother, or over the house at rest.
 - Before you give a photo its moves, list its boxes in the order the camera visits them, with each box's left-right
   place. The camera visits each box once and travels one way across the photo (constitution rule 32): when the voice
   names the parts in another order, plan fewer boxes or another photo, never a move back. ❌ water (left), hills
@@ -942,6 +946,10 @@ touches, look at those scenes, and send the video.
   stills beside the note's awards line for its work.
 - Refuse as `major` an award the words name that the screen does not show as itself: search the script for every award
   (Oscar, Emmy, Grammy, a medal), and look at the still of the second each one is said.
+- Look at every camera move of the video in stills a fifth of a second apart (`ffmpeg -ss <start> -t 3 -i <video> -vf
+  "fps=5,scale=270:-1,tile=5x3" -frames:v 1 <sheet>.png`): a still a second hides a move that takes one second. Refuse as
+  `major` a move to a part the words spoken then do not name, and one that goes down and then up, or the other way round
+  (constitution rule 32).
 - Refuse as `major` a video whose first picture is a drawing, and a photo the camera crosses back and forth: write down
   each photo's camera stops in order, left or right, and mark a stop it already made or a turn back (constitution rules
   27 and 32).

@@ -12,6 +12,7 @@ import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
+import * as model from "../web/src/project_model.js";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -219,6 +220,48 @@ describe("the strip under a phone's chalkboard", () => {
       await page.waitForTimeout(600);     // past the double tap's time, which the board reads as one tap
       await page.touchscreen.tap(other.x, other.y);
       await page.getByTestId("stage-line").filter({hasText: /^Word: wir picked/}).waitFor({timeout: SEEN_LIMIT_MS});
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+describe("the smallest phone, 320 x 640", () => {
+  test("the bar above the picture is one row, and a help line of two lines is read whole above the buttons defect", async () => {
+    // Defect: the light and dark button stood on a row of its own under the bar, and the second line of a long help line ("Pull it to another
+    // day, its right end to make it longer.") ran under the picked bar's buttons and was cut.
+    // Fix: the project's name gives up a little room, and the row of the help line is as high as its words.
+    const context = await browser.newContext({viewport: {width: 320, height: 640}, isMobile: true, hasTouch: true});
+    const page = await context.newPage();
+    page.on("pageerror", (error) => { throw error; });
+    try {
+      await page.goto(serverUrl);
+      await page.getByLabel("User name").fill("admin");
+      await page.getByLabel("Password").fill("admin");
+      await page.getByRole("button", {name: "Log in"}).click();
+      await page.getByRole("button", {name: "Create project"}).waitFor();
+      const catalogue = await (await page.request.get(`${serverUrl}/api/templates`)).json();
+      const {folder} = await (await page.request.post(`${serverUrl}/api/projects`, {data: {name: "Smallest phone", kind: "short"}})).json();
+      const project = await (await page.request.get(`${serverUrl}/api/projects/${folder}`)).json();
+      project.scenes = [model.buildSceneFromTemplate(catalogue.templates.find((tool) => tool.name === "gantt"), "scene-1", "Plan")];
+      assert.equal((await page.request.put(`${serverUrl}/api/projects/${folder}`, {data: project})).status(), 200);
+      await page.goto(`${serverUrl}/#/project/${folder}`);
+      await page.reload();
+      await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).tap();
+      await page.waitForFunction(() => document.querySelector("[data-testid=frame]")?.dataset.pageState === "drawn", undefined, {timeout: VIEW_READY_LIMIT_MS});
+
+      const topList = await page.locator(".top-bar button:visible").evaluateAll((list) => list.map((button) => Math.round(button.getBoundingClientRect().top)));
+      assert.ok(Math.max(...topList) - Math.min(...topList) < FINGER_PX / 2, `every button of the bar stands in one row: their tops are ${topList}`);
+
+      await page.frameLocator('iframe[title="Scene page"]:not(.loading)').locator("[data-field='tasks.0']").first().tap();
+      const line = page.getByTestId("stage-line").filter({hasText: "Pull it to another day, its right end to make it longer."});
+      await line.waitFor({timeout: SEEN_LIMIT_MS});
+      const [heights, lineBox, stripBox] = [await line.evaluate((element) => [element.clientHeight, element.scrollHeight]), await line.boundingBox(),
+                                            await page.locator(".phone-strip").boundingBox()];
+      assert.ok(heights[0] >= heights[1], `the words need ${heights[1]} px and the line has ${heights[0]}`);
+      assert.ok(stripBox.y >= lineBox.y + lineBox.height - 1, "the buttons start under the line");
+      await page.screenshot({path: path.join(SHOT_DIR, "smallest-phone.png")});
+      await expectNoSidewaysOverflow(page, "320 px");
     } finally {
       await context.close();
     }

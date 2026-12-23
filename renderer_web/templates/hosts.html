@@ -37,7 +37,8 @@
   }
   .look-synthwave #scene3d { filter: saturate(1.25) contrast(1.08) drop-shadow(2px 0 0 rgba(255, 0, 90, 0.35)) drop-shadow(-2px 0 0 rgba(0, 230, 255, 0.35)); }
   /* the studio is dark whatever the video's look, so the title stands on a dark card in light type */
-  .d2v-header { background: rgba(8, 16, 30, 0.72); color: #e6f3ff; padding: 4px 22px; border-radius: 14px; }
+  .d2v-header, .d2v-header.is-tall-title { background: rgba(8, 16, 30, 0.72); color: #e6f3ff; padding: 4px 22px; border-radius: 14px; }   /* the kit's tall title is written in the look's own ink */
+  .d2v-header .d2v-header-line { color: #b8cbe0; }
   .part-label {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -130%);
     padding: 2px 12px; border-radius: 999px; background: rgba(6, 30, 48, 0.7); color: #e8fbff;
