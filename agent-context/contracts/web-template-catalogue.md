@@ -2131,7 +2131,7 @@ Actions:
 - `camera` (targets: [yaw, elevation]): the camera glides to the new view; the slow turn goes on from there. Use it to show the cube from the side where a squash is seen
 
 ```json
-{"template":"transform_plane","header":"Transform plane","web_data":{"dimension":"2d","range":4,"matrix_name":"A","shapes":[{"id":"fan","kind":"fan","count":15,"radius":1}],"look":{"grid_colour":"muted","show_faint_grid":false}},"animations":[{"animation":1,"events":[{"action":"show","targets":["fan"]}]},{"animation":2,"events":[{"action":"matrix","targets":[1.75,1.25,1.25,1.75],"text":"Apply the matrix A"}]},{"animation":3,"events":[{"action":"eigen"}]},{"animation":4,"events":[{"action":"eigenvalues"}]},{"animation":5,"events":[{"action":"equation"}]},{"animation":6,"events":[{"action":"equation","targets":["numbers"]}]}]}
+{"template":"transform_plane","header":"Transform plane","web_data":{"dimension":"2d","range":4,"matrix_name":"A","start_matrix":[[1,0],[0,1]],"shapes":[{"id":"fan","kind":"fan","count":15,"radius":1}],"look":{"grid_colour":"muted","show_faint_grid":false}},"animations":[{"animation":1,"events":[{"action":"show","targets":["fan"]}]},{"animation":2,"events":[{"action":"matrix","targets":[1.75,1.25,1.25,1.75],"text":"Apply the matrix A"}]},{"animation":3,"events":[{"action":"eigen"}]},{"animation":4,"events":[{"action":"eigenvalues"}]},{"animation":5,"events":[{"action":"equation"}]},{"animation":6,"events":[{"action":"equation","targets":["numbers"]}]}]}
 ```
 
 ## `tree`

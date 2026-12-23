@@ -776,6 +776,23 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     const typed = typedNumber?.field === fieldItem.textField ? readTypedNumber(typedNumber.text) : undefined;
     return typed === null || (typed !== undefined && Number(typed) === fieldWords) ? typedNumber.text : String(fieldWords ?? "");      // "1.0" on the way to "1.05" is 1
   };
+  // a dot's two numbers are typed as a pair: "50, 60" (the box keeps what is typed while it is no pair yet)
+  const pairText = fieldItem && fieldPicking.isNumberPair(readPickedValue(fieldItem.field)) && (fieldItem.textField || fieldItem.field) === fieldItem.field
+    ? {key: fieldItem.field, isNew: false, isFormula: false, isNumber: false,
+       ...fieldPicking.showTypedPair(sceneEntry.dataSchema, fieldItem.field, readPickedValue(fieldItem.field), typedNumber?.field === fieldItem.field ? typedNumber.text : undefined),
+       onChange: (text) => {
+         setTypedNumber({field: fieldItem.field, text});
+         const pair = fieldPicking.readNumberPair(text);
+         if (pair === null) {
+           return;
+         }
+         if (typedFieldRef.current !== fieldItem.field) {
+           typedFieldRef.current = fieldItem.field;
+           markUndo(`Dot ${fieldName} changed`);
+         }
+         changeScene(writePicked({[fieldItem.field]: pair}));
+       }}
+    : null;
   const readNumberOrWord = (text) => fieldPicking.readNumberOrWord(sceneEntry.dataSchema, scene, fieldItem.textField, sceneEntry.actions, text);      // for a box that takes both
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     && !fieldPicking.isChoiceField(sceneEntry.dataSchema, fieldItem.textField)      // one of a list: the bar offers the list
@@ -863,8 +880,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            const eventPlace = toggled.animations[shownPlace].events.length - 1;
            const isNewAction = toggled.animations[shownPlace].events.length > (scene.animations[shownPlace].events || []).length;
            const valueSlot = (sceneEntry.actions[action].target_slots || []).findIndex((slot) => slot.value === true);      // a new node or cell: its value
+           const noteSlot = (sceneEntry.actions[action].target_slots || []).findIndex((slot) => slot.text !== undefined);      // a note at a dot: its words
            const wordsKey = isNewAction && (Object.entries(sceneEntry.actions[action].event_fields || {}).find(([, box]) => box.required === true && box.type === "string" && !box.enum && !box.choose_from)?.[0]
-             ?? (sceneEntry.actions[action].on_picked && valueSlot >= 0 ? `targets.${valueSlot}` : undefined));
+             ?? (sceneEntry.actions[action].on_picked && valueSlot >= 0 ? `targets.${valueSlot}` : undefined)
+             ?? (sceneEntry.actions[action].on_picked?.at_numbers && noteSlot >= 0 ? `targets.${noteSlot}` : undefined));
            if (wordsKey) {
              const eventField = `animations.${shownPlace}.events.${eventPlace}`;
              setPickedField({field: eventField, textField: `${eventField}.${wordsKey}`, sceneId: scene.id});
@@ -1013,7 +1032,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     stagePicture={stagePicture} onCloseStagePicture={() => setStagePicture(null)}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
-                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
+                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText || pairText : null)}
                     notice={isPhone ? null : noticeLine}
                     fieldPick={!picked ? fieldPick : null}
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}

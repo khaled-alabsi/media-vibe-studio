@@ -212,6 +212,10 @@
     let startMatrix = data.start_matrix || eye(dims);      // changed only while an arrow is pulled in the studio
     if (startMatrix.length !== dims || startMatrix.some((row) => row.length !== dims)) { fail(`start_matrix must be ${dims} x ${dims}`); }
 
+    // does the scene begin with a plane that was moved before? The matrix of the whole then holds more than its steps, and its name says so: A·S
+    const isMovedBefore = startMatrix.some((row, r) => row.some((value, c) => value !== (r === c ? 1 : 0)));
+    const START_NAME = "S";
+
     // the numbers a person reads: no -0, the minus sign of print, at most `decimals` decimals
     const fmt = (value, places = decimals) => {
       let rounded = Math.round(value * 10 ** places) / 10 ** places;
@@ -692,13 +696,13 @@
     segmentList.length = 0;
     for (const prepared of preparedList) { if (prepared.segment) { segmentList.push(prepared.segment); } }
 
-    const panelEventList = [{time: -1, title: data.panel_title || "", showStep: false, stepName: "", stepMatrix: null, totalName: "", totalNameGroup: ""}];
+    const panelEventList = [{time: -1, title: data.panel_title || "", showStep: false, stepName: "", stepMatrix: null, totalName: isMovedBefore ? START_NAME : ""}];
     const eqEventList = [{time: -1, lines: []}];
     const eigenSetList = [{time: -1, items: [], note: ""}];
     let eigenLive = false;
     let eigenKeptFor = null;                          // the step an "eigen next" waits for: the lit lines stay while it runs
     let eqLive = false;
-    const nameOf = (list) => (list.length === 0 ? "" : list.length === 1 ? list[0].name : [...list].reverse().map((segment) => segment.name).join("·"));
+    const nameOf = (list) => [...[...list].reverse().map((segment) => segment.name), ...(isMovedBefore ? [START_NAME] : [])].join("·");
     const partKeys = (targets) => targets.map((word) => {
       if (PART_KEYS[word]) { return {key: PART_KEYS[word]}; }
       if (word === "eigen") { return {eigen: true}; }
@@ -733,8 +737,8 @@
         const duration = seconds(clamp(room * 0.85, 0.3, 3.2));
         tweenFrom(segment.state, {p: 0}, {p: 1, duration, ease: "power1.inOut"}, start);
         const depth = prepared.stackAfter.length;
-        panelEventList.push({time: start, title: segment.title, path: kit.findEventPath(timeline, event), showStep: depth >= 2, stepName: segment.name, stepMatrix: segment.S,
-                             isTyped: action === "matrix", isWholeMatrix: depth === 1 && !data.start_matrix,
+        panelEventList.push({time: start, title: segment.title, path: kit.findEventPath(timeline, event), showStep: depth >= 2 || isMovedBefore, stepName: segment.name, stepMatrix: segment.S,
+                             isTyped: action === "matrix", isWholeMatrix: depth === 1 && !isMovedBefore,
                              totalName: nameOf(prepared.stackAfter), stepIsInverse: false});
       } else if (action === "undo") {
         if (eigenKeptFor !== prepared) { fadeEigen(start); }
@@ -914,6 +918,13 @@
         kit.markField(block.name, isOwn ? path : null, `${path}.name`);
         block.cells.flat().forEach((cell, place) => kit.markField(cell, isOwn ? path : null, isTyped ? `${path}.targets.${place}` : null));
       }
+      // before any step the matrix is the one the scene starts with; a scene that has none has no boxes for it yet
+      const isStart = time < 0;
+      totalBlock.cells.forEach((row, r) => row.forEach((cell, c) => {
+        if (isStart && data.start_matrix) { kit.markField(cell, "start_matrix", `start_matrix.${r}.${c}`); }
+        if (isStart && !data.start_matrix) { cell.setAttribute("data-typing-note", "To type these numbers, turn on “Matrix the scene starts with” in the form"); }
+        else { cell.removeAttribute("data-typing-note"); }
+      }));
     };
     function drawScene(time) {
       if (typeof time === "number") {
@@ -1235,6 +1246,13 @@
       };
       const shapeOfField = (field) => shapeList[Number((/^shapes\.(\d+)$/.exec(field) || [])[1])];
       const segmentOfField = (field) => preparedList.find(({event, segment}) => segment && kit.findEventPath(timeline, event) === field)?.segment;
+      // how far, in the page's pixels, a point is from an arrow: from its line between the middle and its tip
+      const measureToArrow = (arrow, point) => {
+        const [start, tip] = [project([0, 0, 0]), project(lastView.rest.tips[arrow.axis])];
+        const [across, down] = [tip[0] - start[0], tip[1] - start[1]];
+        const share = clamp(((point.x - start[0]) * across + (point.y - start[1]) * down) / (across * across + down * down || 1), 0, 1);
+        return Math.hypot(start[0] + across * share - point.x, start[1] + down * share - point.y);
+      };
       kit.setDragFilter((field) => /^(start_matrix|animations\..+)$/.test(field) || Boolean(shapeOfField(field) && shapeOfField(field).kind !== "fan"));
       kit.onDrag((field, move) => {
         const from = worldAt({x: move.x - move.dx, y: move.y - move.dy});
@@ -1250,9 +1268,12 @@
           const [key, place] = shape.kind === "vector" ? ["to", shape.spec.to] : ["at", shape.spec.at || [0, 0]];
           return {[`${field}.${key}`]: [snap(place[0] + across), snap(place[1] + up)]};
         }
-        const awayOf = (arrow) => Math.hypot(tips[arrow.axis][0] - from[0], tips[arrow.axis][1] - from[1]);
-        const {axis} = basisList.reduce((nearest, arrow) => (awayOf(arrow) < awayOf(nearest) ? arrow : nearest));
-        const column = to.map(snap);
+        const held = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});
+        const {axis} = basisList.reduce((nearest, arrow) => (measureToArrow(arrow, held) < measureToArrow(nearest, held) ? arrow : nearest));
+        if (measureToArrow(basisList[axis], held) > ARROW_GRIP_PX) {         // a number or a word of the panel, which carries the same mark
+          return {note: "Double-click a number to type another, or pull the arrow"};
+        }
+        const column = [0, 1].map((place) => snap(tips[axis][place] + to[place] - from[place]));
         return field === "start_matrix"
           ? {start_matrix: (data.start_matrix || eye(dims)).map((row, r) => row.map((value, c) => (c === axis ? column[r] : value)))}
           : {[`${field}.targets.${axis}`]: column[0], [`${field}.targets.${axis + 2}`]: column[1]};

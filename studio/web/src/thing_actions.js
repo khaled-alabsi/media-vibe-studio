@@ -146,6 +146,12 @@ function listStepActions(entry, scene, place, field) {
   return listOfferedActions(entry, scene.data).flatMap((name) => {
     const action = {...entry.actions[name], name};
     const rule = action.on_picked;
+    if (rule?.at_numbers) {      // a step at the place a dot holds itself, [across, up]: its first places are the dot's numbers
+      const spot = String(listKey).replace(/\.\d+(?=\.)/g, "") === rule.list ? readFieldValue(scene.data, field) : undefined;
+      const eventPlace = spot === undefined ? -1 : events.findIndex((event) => event.action === name && spot.every((value, at) => event.targets?.[at] === value));
+      const targets = spot && (action.target_slots || []).map((slot, at) => spot[at] ?? slot.default ?? "New");
+      return spot === undefined ? [] : [{action: name, label: rule.words, isOn: eventPlace >= 0, ...(eventPlace >= 0 ? {eventPlace} : {targets})}];
+    }
     if (listKey === undefined || rule?.list !== listKey) {
       return [];
     }
@@ -211,7 +217,8 @@ export function listOtherAnimations(entry, scene, place, field) {
 // kind), and the animations it can be moved to from there. null for a thing no action names.
 export function findComingIn(entry, scene, field) {
   for (const [place, animation] of scene.animations.entries()) {
-    const found = (animation.events || []).length > 0 && listThingActions(entry, scene, place, field).find((each) => each.isOn);
+    const found = (animation.events || []).length > 0
+      && listThingActions(entry, scene, place, field).find((each) => each.isOn && !entry.actions[each.action].on_picked?.at_numbers);      // a dot is there before its note
     if (found) {
       const other = listOtherAnimations(entry, scene, place, field);
       return {action: found.action, place, placeList: other?.action === found.action ? other.placeList : []};

@@ -88,7 +88,7 @@ def test_a_dot_dragged_on_the_plot_takes_the_values_under_the_drop():
             continue
         harness.check(f"the third dot dropped at about (40, 50) takes (40, 50), {frame_name} frame",
                       found["dotTo40And50"] == {"groups.0.points.2": [40, 50]}, str(found["dotTo40And50"]))
-        harness.check(f"a dot dropped outside the plot writes nothing, {frame_name} frame", found["dotOutside"] is None, str(found["dotOutside"]))
+        harness.check(f"a dot dropped outside the plot writes nothing and says why, {frame_name} frame", list(found["dotOutside"] or {}) == ["note"], str(found["dotOutside"]))
         harness.check(f"a group is not dragged, {frame_name} frame", found["legendDragged"] is None, str(found["legendDragged"]))
 
 

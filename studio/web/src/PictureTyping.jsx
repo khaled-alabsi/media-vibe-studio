@@ -75,7 +75,7 @@ export function PictureTyping({target, onClose, onNote}) {
   const width = value.length <= SHORT_LETTERS ? Math.max(rect.width, (value.length + 1) * DIGIT_WIDTH_EM * fontSize + SIDE_PADDING_PX) : rect.width;
   return (
     <>
-      <textarea ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value} rows={1}
+      <textarea ref={inputRef} className="picture-typing" aria-label="Type on the picture" name="picture-typing" value={value} rows={1} placeholder={box.labels?.[0]?.textContent.trim() || undefined}
              style={{left: rect.left, top: rect.top, width, fontSize: `${fontSize}px`}}
              onChange={(event) => type(event.currentTarget.value)} onKeyDown={onKeyDown} onBlur={close}
              onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />

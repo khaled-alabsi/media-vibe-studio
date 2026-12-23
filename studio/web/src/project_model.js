@@ -2224,7 +2224,9 @@ export function arrangeTargetsInSlots(slotList, choiceList, targets, context = {
   for (const [place, slot] of slotList.entries()) {
     const kind = readSlotKind(slot);
     const positionList = (context.positionLists || [])[place] || [];
-    const isSameKind = Boolean(context.previousSlotList) && readSlotKind(context.previousSlotList[place] || {}) === kind;
+    const previousSlot = context.previousSlotList?.[place];
+    // a number goes along only into a box of the same name: a matrix's first number is no angle
+    const isSameKind = previousSlot !== undefined && readSlotKind(previousSlot) === kind && (kind !== "number" || previousSlot === slot || previousSlot.title === slot.title);
     const carried = isSameKind ? heldList[place] : undefined;
     if (kind === "ids" && slot.optional === undefined) {
       const idList = listIdsOfKind(choiceList, slot.ids);
@@ -2402,6 +2404,37 @@ export function completeEvent(entry, data, event, previousAction = event.action,
     completed.targets = [startId, ...completed.targets];      // a walk down a tree starts at the top node, whatever the action was before
   }
   return completed;
+}
+
+const heldActionDict = new WeakMap();      // what an event held under each action it had before, kept beside the event and never saved with the scene
+
+// Give me the event that was changed (`next`), knowing the actions the old one had before, so a change of action still finds its way back.
+export function keepHeldActions(old, next) {
+  if (next !== old && heldActionDict.has(old)) {
+    heldActionDict.set(next, heldActionDict.get(old));
+  }
+  return next;
+}
+
+// Give me the event changed to another action by the person: with the targets and settings it had when it last was that action, else as a new
+// action starts. `offeredIdList` are the ids the new action offers, `priorEvents` the events played before it.
+export function switchEventAction(entry, data, event, actionName, offeredIdList, priorEvents = []) {
+  const heldDict = heldActionDict.get(event) || {};
+  const held = heldDict[actionName];
+  const targetsText = (entry.actions[actionName] || {}).targets;
+  const back = held && {...held, ...(event.at === undefined ? {} : {at: event.at})};      // the moment it plays at is the event's, whatever it does
+  const switched = back ? completeEvent(entry, data, dropLostTargets(entry, data, back), actionName, priorEvents)
+    : completeEvent(entry, data, changeEventAction(event, actionName, targetsText, offeredIdList), event.action, priorEvents);
+  heldActionDict.set(switched, {...heldDict, [event.action]: event});
+  return switched;
+}
+
+// Give me the event without the targets that name a thing the content no longer holds; an action of typed values keeps them all.
+function dropLostTargets(entry, data, event) {
+  const {need} = describeTargetRule(entry, event.action, data);
+  const isNamed = Array.isArray(event.targets) && need !== "values" && need !== "none" && listTargetSlots(entry, event.action, data).length === 0;
+  const offeredSet = new Set(listActionTargetIds(entry, event.action, data).map(String));
+  return isNamed && offeredSet.size > 0 ? {...event, targets: event.targets.filter((target) => offeredSet.has(String(target)))} : event;
 }
 
 // Give me the id of the top node of the tree an action walks down (`path_through: {tree: "root", ...}`), or undefined for an action that

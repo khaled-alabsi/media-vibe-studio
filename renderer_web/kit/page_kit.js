@@ -496,6 +496,17 @@
   function onTap(handler) {
     tapHandler = typeof handler === "function" ? handler : null;
   }
+  // A ground with no mark of its own where a double-click puts a new thing (a dot on a plot): make({x, y}), the point in the page's own
+  // pixels, returns {values, label, picks} as a pull that makes a thing does, or null where nothing can stand; `hint` is what one click there says.
+  let emptyPlace = null;
+  function setEmptyPlace(make, hint) {
+    emptyPlace = {make, hint};
+  }
+  function readEmptyPlace(point) {
+    const made = emptyPlace === null ? null : emptyPlace.make(point);
+    return made ? {...made, hint: emptyPlace.hint} : null;
+  }
+
   function readTap(field, point) {
     return tapHandler ? tapHandler(field, point) : null;
   }
@@ -1601,6 +1612,8 @@
     readHeldView,
     onTap,
     readTap,
+    setEmptyPlace,
+    readEmptyPlace,
     movePhotoPlace,
     findDrawingPoint,
     findTurn,

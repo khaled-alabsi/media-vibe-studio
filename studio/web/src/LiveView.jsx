@@ -503,6 +503,10 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     const fieldPick = isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale);
     onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage, fieldPick);
     // a thing that changes by a click alone (a bit turns over) changes once no second click has made it a double-click, which types
+    const emptyPlace = fieldPick || isPhone ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    if (emptyPlace) {
+      setTypeNote(emptyPlace.hint);
+    }
     const tapped = fieldPick ? pageDocument.defaultView?.D2V?.readTap?.(fieldPick.field, {x: point.left, y: point.top}) : null;
     if (tapped) {
       tapTimerRef.current = setTimeout(() => {
@@ -538,6 +542,12 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     // a photo is changed by a double-click as words are; the words drawn over it are typed
     if (fieldPick?.picture && (fieldPick.picture.path === fieldPick.textField || !findShownElementAt(pageDocument, point.left, point.top)?.textContent.trim())) {
       fieldPick.picture.onChoose();
+      return;
+    }
+    const made = findFieldAt(pageDocument, point.left, point.top, scale) ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    if (made && onFieldDragged) {      // an empty spot of a plot: a new dot stands there
+      setTypeNote("");
+      onFieldDragged({field: made.picks, textField: ""}, made.values, made.label, made.picks);
       return;
     }
     const target = findTypingTarget(panel, pageDocument, point.left, point.top, scale);

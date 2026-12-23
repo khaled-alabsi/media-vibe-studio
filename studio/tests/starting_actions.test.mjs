@@ -8,7 +8,7 @@ import {readFileSync} from "node:fs";
 
 import * as model from "../web/src/project_model.js";
 
-const STARTS = {bits: ["show"], atom: ["show"], hash_table: ["put"],function_plot: ["draw"], scatter: ["show"], data_structure: ["show"],
+const STARTS = {bits: ["show"], atom: ["show"], hash_table: ["put"],function_plot: ["draw"], scatter: ["show", "trend"], data_structure: ["show"],
                 duel_rows: ["show", "reveal"], hardware_stack: ["show", "fill"], film_reel: ["roll", "caption"]};
 
 function loadEntry(name) {
