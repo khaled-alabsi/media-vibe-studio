@@ -118,6 +118,9 @@ STABLE_AUDIO_ENTRY_PATH = config.PLAYBOOK_ROOT / "model_server" / "stable_audio_
 ACE_MUSIC_ENTRY_PATH = config.PLAYBOOK_ROOT / "model_server" / "acemusic_entry.py"
 ACE_MUSIC_PROGRAM_NAME = "acemusic.exe" if os.name == "nt" else "acemusic"   # the program its one-line install puts in its folder
 STABLE_AUDIO_KEY_DICT = {STABLE_AUDIO_SMALL_MODEL.name: "small-music", STABLE_AUDIO_MEDIUM_MODEL.name: "medium"}
+# the small model ends its piece at the length it is asked for: 120 s asked faded over the last 17 s, 150 s asked gave 120 s with no
+# fade (measured on the Dell, 2026-12-22), so it is asked for this much more and the piece is cut to the length wanted
+STABLE_AUDIO_ENDING_S = 30
 MUSIC_TIMEOUT_S = 1800                        # ACE-Step's first start from a cold disk took 3 minutes
 SOUND_SUFFIX_LIST = (".wav", ".flac", ".mp3")  # what a program that picks its own file name may write
 NVIDIA_BACKEND = "cuda"
@@ -285,10 +288,12 @@ def _build_stable_audio_job(model: str,
     cache of the models folder that holds them."""
 
     program, _ = _find_program_settings(model=model)
-    stable_audio_model = STABLE_AUDIO_SMALL_MODEL if model == STABLE_AUDIO_SMALL_MODEL.name else STABLE_AUDIO_MEDIUM_MODEL
+    is_small = model == STABLE_AUDIO_SMALL_MODEL.name
+    stable_audio_model = STABLE_AUDIO_SMALL_MODEL if is_small else STABLE_AUDIO_MEDIUM_MODEL
+    asked_seconds = seconds + STABLE_AUDIO_ENDING_S if is_small else seconds
     output_path = work_folder / "music.wav"
     command = [str(_find_python(program=program)), str(STABLE_AUDIO_ENTRY_PATH), "--model-key", STABLE_AUDIO_KEY_DICT[model],
-               "--description", description, "--seconds", f"{seconds:g}", "--output", str(output_path)]
+               "--description", description, "--seconds", f"{asked_seconds:g}", "--output", str(output_path)]
 
     return MusicJobSpec(command=command, output_path=output_path,
                         environment=_build_hub_environment(model=stable_audio_model))

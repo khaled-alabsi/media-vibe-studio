@@ -230,6 +230,17 @@ def test_stable_audio_small_and_medium_are_run_by_the_entry_script_with_their_ow
         harness.check(f"{model} gives 30 seconds of sound", len(samples) == 30 * rate, str(len(samples)))
 
 
+def test_stable_audio_small_puts_its_ending_past_the_length_asked_defect():
+    # Defect: the model ends its piece at the length it is asked for, so a track of 120 seconds faded to silence over its
+    # last 17 seconds and had to be cut by hand. Fix: it is asked for a longer piece, and the track is cut to the length asked.
+    program, _, samples, rate = _make(model=STABLE_SMALL, seconds=100)
+    command = program.command_list[0]
+    asked_seconds = float(command[command.index("--seconds") + 1])
+    harness.check("the model is asked for the ending's seconds more",
+                  asked_seconds == 100 + music_generation_service.STABLE_AUDIO_ENDING_S, str(command))
+    harness.check("the track lasts the length asked", len(samples) == 100 * rate, str(len(samples)))
+
+
 def test_ace_music_is_run_by_its_entry_script_on_the_acemusic_program_and_the_weights_of_the_models_folder():
     program, seams, samples, rate = _make(model=ACE_MUSIC, seconds=45)
     command = program.command_list[0]
