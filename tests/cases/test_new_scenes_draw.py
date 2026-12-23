@@ -20,7 +20,7 @@ STYLE_NAME = "dark"
 SEEN_STEP_SECONDS = 0.25                                       # a new thing not seen at an animation's end is looked for this often: a wipe is on for about 2 seconds
 FRAME_NAMES = {page_probe.WIDE: "wide", page_probe.TALL: "tall"}
 
-# At the end of each animation: how many things a person sees. A thing is a text, a picture, a line or a filled box that is on the frame
+# At the second the Studio shows each animation at (its end, or the one the page names): how many things a person sees. A thing is a text, a picture, a line or a filled box that is on the frame
 # and not faded out, the page's own backdrop (as large as the frame, first on the stage) left out.
 SEEN_SCRIPT = """
   const secondList = SECONDS;
@@ -41,8 +41,8 @@ SEEN_SCRIPT = """
     return isText || isShape || style.backgroundImage !== "none" || style.borderTopWidth !== "0px";
   };
   const countList = [];
-  for (const second of secondList) {
-    await window.D2V.seek(second);
+  for (const [index, second] of secondList.entries()) {
+    await window.D2V.seek(window.D2V.findAnimationMoment(index + 1, second));      // the second the Studio shows, which the page may name before the end
     countList.push([...document.querySelectorAll("#stage *")].filter((element) => isDrawing(element) && isSeen(element)).length);
   }
   return countList;
@@ -133,7 +133,7 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
         value = result.get("value", [])
         count_list = value["countList"] if isinstance(value, dict) else value
         empty_list = [number for number, count in enumerate(count_list, start=1) if count == 0]
-        harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen at the end of animation {empty_list}")
+        harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen where the Studio shows animation {empty_list}")
         if isinstance(value, dict):
             harness.check(f"{name}: the new thing is seen", value["seen"] != 0, "it is on the picture at no moment of the scene")
 
@@ -141,6 +141,7 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
 def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
     # Defect: eight tools' examples were refused, or dark, in a scene just added: for photos of the other frame's shape, or for steps longer than an
     # animation with no words. Fix: each example is made for both frames and for animations with no words.
+    # Defect: the film archive was an empty picture when it was added, and no check saw it. Fix: the picture is read at the second the Studio shows.
     _check_scenes_draw(_make_new_scenes())
 
 
