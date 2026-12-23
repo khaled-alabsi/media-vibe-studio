@@ -1,0 +1,1210 @@
+{
+ "name": "Who is place, horror: Vajont Dam (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "vajont-dark-alps",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "The people above the gorge wanted to be heard about the danger; the company took their warning to court and filled the lake, and it cost about nineteen hundred lives.",
+ "people": [
+  {
+   "name": "Tina Merlin",
+   "pictures": [
+    "merlin-4x.png"
+   ]
+  },
+  {
+   "name": "Alberico Biadene",
+   "pictures": [
+    "biadene-1968-4x.png",
+    "defendants-1968-4x.png"
+   ]
+  },
+  {
+   "name": "Giovanni Leone",
+   "pictures": [
+    "leone-4x.png"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Vajont Dam",
+  "May God"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the film camera closes in on the dam that still stands in its gorge, then the ground its water swept and the houses it tore open, said with the dam's name and the number of the dead.",
+   "turn": "from a dam that held to a town its water killed",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "dam",
+      "kind": "clip",
+      "src": "resource:film-dam-gorge.mp4",
+      "clip_start": 4,
+      "clip_end": 9.8
+     },
+     {
+      "id": "path",
+      "kind": "photo",
+      "src": "resource:wave-path-1963-4x.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     },
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:ruins-1963-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Vajont Dam",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "The Vajont Dam held, but its water killed about nineteen hundred people.",
+     "subtitle": "Die Vajont-Staumauer hielt, doch ihr Wasser tötete etwa neunzehnhundert Menschen.",
+     "mood": "neutral",
+     "hold": 1.5,
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dam"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "show",
+       "targets": [
+        "path"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.74,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the dam held and its water killed: now where it stands, which town lies below it, and how far it is from a city a viewer knows.",
+   "turn": "from an unknown name to a wall of water stored above a town",
+   "template": "place_dive",
+   "data": {
+    "name": "Vajont Dam",
+    "country": "Italy",
+    "lat": 46.2673,
+    "lon": 12.3293,
+    "city": {
+     "name": "Milan",
+     "lat": 45.4642,
+     "lon": 9.19
+    },
+    "pictures": [
+     {
+      "id": "w70",
+      "src": "resource:dive-70km.jpg",
+      "width_km": 70
+     },
+     {
+      "id": "w30",
+      "src": "resource:dive-30km.jpg",
+      "width_km": 30
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The dam stands in a narrow gorge in northern Italy, above the town of Longarone.",
+     "subtitle": "Die Staumauer steht in einer engen Schlucht in Norditalien, oberhalb der Stadt Longarone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Vajont Dam"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 2
+      }
+     ]
+    },
+    {
+     "words": "The city of Milan lies about two hundred and sixty kilometres from this gorge.",
+     "subtitle": "Die Stadt Mailand liegt etwa zweihundertsechzig Kilometer von dieser Schlucht entfernt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a narrow gorge in northern Italy"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w70"
+       ],
+       "at": 0.75,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "",
+     "seconds": 3.5,
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w30"
+       ],
+       "at": 0.1,
+       "seconds": 1.3
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.15
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.5,
+       "seconds": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-warning",
+   "title": "The warning",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the gorge and the town below it: now who saw the danger first, what the company did to the journalist who wrote about it, and how the mountain proved her right.",
+   "turn": "from villagers whose fear is called false news to a court that finds nothing false in it",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:erto-1960-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:merlin-4x.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:company-1953-4x.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:slide-1960-4x.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:crack-1960-4x.png",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:merlin-4x.png",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "erto",
+      "x": 0.44,
+      "y": 0.42,
+      "w": 0.3,
+      "h": 0.16,
+      "named_by": "the village of Erto"
+     },
+     {
+      "id": "merlin",
+      "x": 0.35,
+      "y": 0.2,
+      "w": 0.3,
+      "h": 0.3,
+      "note": "1959",
+      "person": true
+     },
+     {
+      "id": "scar",
+      "x": 0.36,
+      "y": 0.28,
+      "w": 0.24,
+      "h": 0.28,
+      "note": "1960",
+      "named_by": "part of a mountain"
+     },
+     {
+      "id": "crack",
+      "x": 0.42,
+      "y": 0.36,
+      "w": 0.28,
+      "h": 0.2,
+      "named_by": "a crack"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "In the village of Erto, above this gorge, families saw danger in a planned lake.",
+     "subtitle": "Im Dorf Erto oberhalb dieser Schlucht sahen Familien in dem geplanten See eine Gefahr.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "this gorge"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "erto"
+       ],
+       "at": 0.15,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-nine, the journalist Tina Merlin reported on their fear in a newspaper.",
+     "subtitle": "Neunzehnhundertneunundfünfzig berichtete die Journalistin Tina Merlin in einer Zeitung über die Angst der Familien.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "families saw danger"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "merlin"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "The power company behind the planned lake complained, and she was put on trial for spreading false news.",
+     "subtitle": "Der Stromkonzern hinter dem geplanten See beschwerte sich, und sie kam wegen Verbreitung falscher Nachrichten vor Gericht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "reported on their fear"
+     },
+     "events": []
+    },
+    {
+     "words": "But in November nineteen sixty, part of a mountain slid into the new lake.",
+     "subtitle": "Doch im November neunzehnhundertsechzig rutschte ein Teil eines Berges in den neuen See.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "false news"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "scar"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "scar"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Above the lake, a crack opened that was more than two and a half kilometres long.",
+     "subtitle": "Oberhalb des Sees öffnete sich ein Riss, der mehr als zweieinhalb Kilometer lang war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the new lake"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "crack"
+       ],
+       "at": 0.25,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "With that crack open, the court cleared Merlin and found nothing false in her article.",
+     "subtitle": "Als dieser Riss offen war, sprach das Gericht Merlin frei und fand nichts Falsches in ihrem Artikel.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a crack"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-last-day",
+   "title": "The last day",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has just heard that the court found nothing false in the warning: now why the company filled the lake all the same, the last day, what the director wrote and said, and what the wave did to the town and the village.",
+   "turn": "from a lake that experts call safe to a town that is gone",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "model",
+      "kind": "photo",
+      "src": "resource:model-1961.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45,
+      "boxes": [
+       {
+        "id": "water",
+        "x": 0.62,
+        "y": 0.3,
+        "w": 0.24,
+        "h": 0.3,
+        "named_by": "a fuller lake"
+       }
+      ]
+     },
+     {
+      "id": "lake",
+      "kind": "photo",
+      "src": "resource:lake-1963-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "director",
+      "kind": "photo",
+      "src": "resource:biadene-1968-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "dam",
+      "kind": "photo",
+      "src": "resource:dam-colour-1963-4x.png",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     },
+     {
+      "id": "town",
+      "kind": "photo",
+      "src": "resource:longarone-before-4x.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.6,
+      "boxes": [
+       {
+        "id": "houses",
+        "x": 0.72,
+        "y": 0.5,
+        "w": 0.24,
+        "h": 0.24,
+        "named_by": "Longarone"
+       }
+      ]
+     },
+     {
+      "id": "slide",
+      "kind": "photo",
+      "src": "resource:landslide-1963-4x.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "swept",
+      "kind": "photo",
+      "src": "resource:longarone-gone-4x.png",
+      "move": "push_in",
+      "x": 0.85,
+      "y": 0.6
+     },
+     {
+      "id": "valley",
+      "kind": "photo",
+      "src": "resource:valley-after-1963-4x.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     },
+     {
+      "id": "tower",
+      "kind": "photo",
+      "src": "resource:tower-1963-4x.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "october",
+      "text": "October 1963",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Even so, experts paid by the company tested slides on a model of the lake.",
+     "subtitle": "Trotzdem testeten vom Konzern bezahlte Experten Erdrutsche an einem Modell des Sees.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "found nothing false in her article"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "model"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They called a fuller lake safe. The real slide would be about eight times as large as their biggest one.",
+     "subtitle": "Einen volleren See nannten sie sicher. Der echte Erdrutsch wurde dann etwa achtmal so groß wie ihr größter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "tested slides on a model of the lake"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "water"
+       ],
+       "at": 0.12,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "By October nineteen sixty-three, the lake stood high and the mountain was moving faster.",
+     "subtitle": "Im Oktober neunzehnhundertdreiundsechzig stand der See hoch, und der Berg bewegte sich schneller.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The real slide"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "october"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "On the ninth, the company's director, Alberico Biadene, wrote these words to a colleague.",
+     "subtitle": "Am Neunten schrieb der Direktor des Konzerns, Alberico Biadene, einem Kollegen diese Worte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the mountain was moving faster"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.12,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "\"May God see us through.\"",
+     "subtitle": "„Möge Gott uns beistehen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dam"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Longarone was not evacuated, and that night the town's telephone operator asked the director about the danger.",
+     "subtitle": "Longarone wurde nicht evakuiert, und in jener Nacht fragte die Telefonistin der Stadt den Direktor nach der Gefahr.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "May God see us through"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "town"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "houses"
+       ],
+       "at": 0.08,
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "words": "He reportedly told her that she should sleep well.",
+     "subtitle": "Er soll ihr gesagt haben, sie solle gut schlafen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked the director about the danger"
+     },
+     "events": []
+    },
+    {
+     "words": "Within an hour, the mountainside crashed into the lake and threw a wave over the dam.",
+     "subtitle": "Binnen einer Stunde stürzte der Berghang in den See und warf eine Welle über die Staumauer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sleep well"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "slide"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "That wave destroyed Longarone in about four minutes.",
+     "subtitle": "Diese Welle zerstörte Longarone in etwa vier Minuten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a wave over the dam"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "swept"
+       ],
+       "at": 0.1,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Above the lake, another wave killed people in the hamlets of Erto.",
+     "subtitle": "Oberhalb des Sees tötete eine weitere Welle Menschen in den Weilern von Erto.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "That wave destroyed Longarone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "valley"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Among all the dead, hundreds were children and teenagers.",
+     "subtitle": "Unter all den Toten waren Hunderte Kinder und Jugendliche.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "killed people"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-after",
+   "title": "What came after",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard how many of the dead were young: now who felt guilt, who promised justice, and what the survivors got.",
+   "turn": "from a promise of justice to a prison sentence that is mostly cancelled",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:rescuers-1963-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:leone-4x.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:courtroom-1968-4x.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:defendants-1968-4x.png",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "biadene",
+      "x": 0.17,
+      "y": 0.34,
+      "w": 0.2,
+      "h": 0.28,
+      "note": "1971",
+      "person": true,
+      "named_by": "Biadene's prison sentence"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The journalist now wrote of her remorse that she had not done more to make people rebel.",
+     "subtitle": "Die Journalistin schrieb nun von ihrer Reue, nicht mehr getan zu haben, damit die Menschen sich auflehnten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the dead"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "After the wave, Prime Minister Giovanni Leone visited the ruins and promised the people justice.",
+     "subtitle": "Nach der Welle besuchte Ministerpräsident Giovanni Leone die Trümmer und versprach den Menschen Gerechtigkeit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "people"
+     },
+     "events": []
+    },
+    {
+     "words": "Months later, no longer in office, he led the company's lawyers, who cut the survivors' compensation.",
+     "subtitle": "Monate später, nicht mehr im Amt, führte er die Anwälte des Konzerns an, die die Entschädigung der Überlebenden kürzten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "promised the people justice"
+     },
+     "events": []
+    },
+    {
+     "words": "The survivors waited until nineteen seventy-one for Biadene's prison sentence, and most of it was cancelled.",
+     "subtitle": "Die Überlebenden warteten bis neunzehnhunderteinundsiebzig auf Biadenes Haftstrafe, und der größte Teil davon wurde erlassen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the survivors"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "biadene"
+       ],
+       "at": 0.18,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "biadene"
+       ],
+       "at": 0.42,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-today",
+   "title": "The place today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has just heard that most of the director's sentence was cancelled: now, over film of the sixtieth anniversary, what the state says of the guilt today, who owns the dam, and that visitors may go there.",
+   "turn": "from a law that says neglect to a state that finds the word too weak",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:film-victims-stone.mp4",
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0,
+    "clip_end": 8.4,
+    "clips": [
+     {
+      "id": "flags",
+      "src": "resource:film-flags.mp4",
+      "clip_start": 0
+     },
+     {
+      "id": "dam",
+      "src": "resource:film-dam-today.mp4",
+      "clip_start": 0
+     },
+     {
+      "id": "walkway",
+      "src": "resource:film-walkway.mp4",
+      "clip_start": 0,
+      "speed": 0.8
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "2024",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The law in memory of the dead spoke of neglect. In twenty twenty-four, senators voted to remove that word as too weak.",
+     "subtitle": "Das Gesetz zum Gedenken an die Toten sprach von Nachlässigkeit. Zweitausendvierundzwanzig stimmten Senatoren dafür, dieses Wort als zu schwach zu streichen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "most of it was cancelled"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "next",
+       "targets": [
+        "flags"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "The dam of that disaster belongs to the power company Enel, and guides lead visitors there.",
+     "subtitle": "Die Staumauer von damals gehört dem Stromkonzern Enel, und Fremdenführer begleiten Besucher dorthin.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the dead"
+     },
+     "events": [
+      {
+       "action": "clear",
+       "targets": [
+        "year"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "next",
+       "targets": [
+        "dam"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "next",
+       "targets": [
+        "walkway"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that guides lead visitors to the dam today: the camera rises from the valley back up to the earth, while one sentence goes back to the dam that held and says what lies behind it now.",
+   "turn": "from a dam that held a lake to a dam that holds a fallen mountain",
+   "template": "place_dive",
+   "data": {
+    "name": "Vajont Dam",
+    "country": "Italy",
+    "lat": 46.2673,
+    "lon": 12.3293,
+    "pictures": [
+     {
+      "id": "w70",
+      "src": "resource:dive-70km.jpg",
+      "width_km": 70
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The dam is still standing, and the fallen mountainside lies where most of its lake was.",
+     "subtitle": "Die Staumauer steht noch, und der herabgestürzte Berghang liegt dort, wo der größte Teil ihres Sees war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The dam of that disaster"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "film-dam-gorge.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "film-victims-stone.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "film-flags.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "film-dam-today.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "film-walkway.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "rescuers-1963-4x.png",
+   "prompt": "",
+   "credit": "Rescuers on the rubble of Longarone, October 1963, Ispettorato Vigili del Fuoco, public domain, https://commons.wikimedia.org/wiki/File:Vajont1963_5.jpg"
+  },
+  {
+   "file": "defendants-1968-4x.png",
+   "prompt": "",
+   "credit": "Alberico Biadene and other defendants, 25 November 1968, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Imputati_al_processo_del_Vajont_(1968).jpg"
+  },
+  {
+   "file": "wave-path-1963-4x.png",
+   "prompt": "",
+   "credit": "The valley at Longarone after the wave, October 1963 (cut), US Army, public domain, https://commons.wikimedia.org/wiki/File:Vajont1963usarmy.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "ruins-1963-4x.png",
+   "prompt": "",
+   "credit": "Ruins in Longarone, October 1963, Ispettorato Vigili del Fuoco, public domain, https://commons.wikimedia.org/wiki/File:DisastroVajont10.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-70km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "dive-30km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "erto-1960-4x.png",
+   "prompt": "",
+   "credit": "The Vajont lake and the dam's road, 1960 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Vajont_Diga_1960.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "merlin-4x.png",
+   "prompt": "",
+   "credit": "Tina Merlin in Venice, about 1960 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Tina_Merlin_(1926-1991).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "company-1953-4x.png",
+   "prompt": "",
+   "credit": "Vittorio Cini and Carlo Semenza, 23 July 1953 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Vittorio_Cini,_Carlo_Semenza,_Mario_Mainardis_e_Antonio_Rossi.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "slide-1960-4x.png",
+   "prompt": "",
+   "credit": "The slide of 4 November 1960, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Frana_4-11-1960.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "crack-1960-4x.png",
+   "prompt": "",
+   "credit": "The crack on Monte Toc, 4 November 1960, public domain, https://commons.wikimedia.org/wiki/File:Frana_Monte_Toc_1960_1.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "model-1961.jpg",
+   "prompt": "",
+   "credit": "The model of the Vajont slide at Nove, between 1961 and 1963 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Simulazione_frana_Vajont.jpg"
+  },
+  {
+   "file": "lake-1963-4x.png",
+   "prompt": "",
+   "credit": "The Vajont lake, summer 1963 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Invaso_Vajont_estate_1963.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "biadene-1968-4x.png",
+   "prompt": "",
+   "credit": "Alberico Biadene and other defendants, 25 November 1968 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Imputati_al_processo_del_Vajont_(1968).jpg"
+  },
+  {
+   "file": "dam-colour-1963-4x.png",
+   "prompt": "",
+   "credit": "Vajont Dam in colour, 1963 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Diga_Vajont_colori_(bromocolor).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "longarone-before-4x.png",
+   "prompt": "",
+   "credit": "Longarone in 1960 (cut from a pair), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Longarone_disastro.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "landslide-1963-4x.png",
+   "prompt": "",
+   "credit": "The landslide at the Vajont Dam, 10 October 1963, unknown author, public domain, https://commons.wikimedia.org/wiki/File:Vajont_Dam_1963.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "longarone-gone-4x.png",
+   "prompt": "",
+   "credit": "Longarone after the wave, 1963 (cut from a pair), US Army, public domain, https://commons.wikimedia.org/wiki/File:Longarone_disastro.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "valley-after-1963-4x.png",
+   "prompt": "",
+   "credit": "The Vajont valley, 1963 (cut), public domain, https://commons.wikimedia.org/wiki/File:Valle_del_Vajont_1963.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "tower-1963-4x.png",
+   "prompt": "",
+   "credit": "The bell tower of Pirago, 10 October 1963 (cut), unknown author, public domain, https://commons.wikimedia.org/wiki/File:Campanile_Pirago.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "leone-4x.png",
+   "prompt": "",
+   "credit": "Giovanni Leone, 16 May 1963, Chamber of Deputies, public domain, https://commons.wikimedia.org/wiki/File:Giovanni_Leone_daticamera_1963.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "courtroom-1968-4x.png",
+   "prompt": "",
+   "credit": "The Vajont trial in L'Aquila, 27 November 1968, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Primo_processo_sul_Vajont_(1968).jpg"
+  }
+ ]
+}
