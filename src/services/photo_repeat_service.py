@@ -12,6 +12,9 @@ MAX_USES_OF_ONE_PHOTO = 2          # the owner: "one photo can be maximal used t
 # output/: at 0.80 every match was one shoot or one photo; a talk's photos scored 0.65 to 0.91.
 LIKE_SHOOT_SHARE = 0.80
 MIN_COLOUR_SATURATION = 25         # mean saturation (of 255) below which a photo is grey: grey photos of different things scored 0.94
+# Brightness (of 255) from which a pixel's colour is measured: four enlarged black-and-white portraits had a mean saturation of
+# 64 to 83 with their black areas counted, and 1.2 to 2.7 without them.
+MIN_COLOUR_BRIGHTNESS = 32
 MEASURE_SIDE_PX = 128              # a photo's side for the colour count
 COLOUR_BINS = (12, 4, 4)           # hue, saturation and brightness steps of the colour count
 PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
@@ -24,7 +27,9 @@ def _measure_colours(path: Path) -> np.ndarray | None:
         return None
     with Image.open(path) as image:
         pixel_array = np.asarray(image.convert("RGB").resize((MEASURE_SIDE_PX, MEASURE_SIDE_PX)).convert("HSV"))
-    if pixel_array[:, :, 1].mean() < MIN_COLOUR_SATURATION:
+    # a black pixel a hair off grey reads as strong colour, though a viewer sees black
+    visible_saturation_array = pixel_array[:, :, 1][pixel_array[:, :, 2] >= MIN_COLOUR_BRIGHTNESS]
+    if visible_saturation_array.size == 0 or visible_saturation_array.mean() < MIN_COLOUR_SATURATION:
         return None
     count_array, _ = np.histogramdd(sample=pixel_array.reshape(-1, 3), bins=COLOUR_BINS, range=((0, 256),) * 3)
 

@@ -101,6 +101,28 @@ def test_pictures_from_space_of_one_fall_are_each_their_own_picture_defect() -> 
     assert len(overused_refusal_list) == 1 and "space-48.png" in overused_refusal_list[0], overused_refusal_list
 
 
+def test_grey_photos_with_large_black_areas_are_no_colour_photos_defect() -> None:
+    # The defect: three black-and-white portraits of two shoots were refused as one photo, since black pixels that are a hair
+    # off grey, as an enlarged photo holds them, read as strong colour. The fix measures the colour on the pixels a viewer sees.
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        for name, head_left in (("street.png", 55), ("studio.png", 75), ("face.png", 95)):
+            _write_photo(path=media_dir / name, background=(3, 0, 2), clothes=(2, 0, 3), head_left=head_left)
+            with Image.open(fp=media_dir / name) as image:
+                grey_head_image = image.copy()
+            ImageDraw.Draw(im=grey_head_image).ellipse(xy=(head_left, 30, head_left + 50, 100), fill=(170, 170, 170))
+            grey_head_image.save(fp=media_dir / name)
+        for name, head_left in (("stage-one.png", 55), ("stage-two.png", 75), ("stage-three.png", 95)):
+            _write_photo(path=media_dir / name, background=(3, 0, 2), clothes=(200, 40, 40), head_left=head_left)
+        grey_project = _build_project(file_list=["street.png", "studio.png", "face.png"], picture_list=[])
+        stage_project = _build_project(file_list=["stage-one.png", "stage-two.png", "stage-three.png"], picture_list=[])
+        grey_refusal_list = studio_project_service.list_repeated_photo_refusals(project=grey_project, media_dir=media_dir)
+        stage_refusal_list = studio_project_service.list_repeated_photo_refusals(project=stage_project, media_dir=media_dir)
+
+    assert grey_refusal_list == [], grey_refusal_list
+    assert len(stage_refusal_list) == 1 and "3 times" in stage_refusal_list[0], stage_refusal_list
+
+
 def test_a_photo_too_large_to_read_is_refused_by_name_defect() -> None:
     # The defect: a satellite photo of 235 million pixels stopped the build's photo check with a traceback from the
     # picture library, naming no photo. The fix refuses that photo by name and asks for it cut to what the video shows.
