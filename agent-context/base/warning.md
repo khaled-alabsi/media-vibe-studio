@@ -375,6 +375,13 @@ when it is relevant to your work. The constitution's opening says what this file
   label was covered half the disc wide, the real label was under a third, and the owner, sent the photo's link as
   proof, answered "It's not the same at all". Measure the covered part on the photo, and look at the photo and a frame
   of the scene side by side before you call the thing real or send it.
+- An award of another kind slips back onto the wall of records: the scene plan already said that a film or television
+  award is shown as that award, never on the wall, after one singer's wall showed gold records nobody had awarded, and a
+  later singer Short still said "won an Oscar" over a record. The owner: "The speaker says oscar for song But the scene
+  shows a disck?" The plan looked up which record award the song held, found none, hung a plain record, and nobody read the
+  sentence for the award it named. Search the script for every award it says, and write beside each the picture of that very
+  award before you give the sentence a tool. No free photo of the award night is no reason to leave it out: a photo of the
+  same kind of award in anyone's hand, cut so that no face shows, is enough.
 - The voice model starts some lines far higher than the narrator's usual pitch, and they sound surprised; how high
   changes with the take and the wording, not with the mood. The owner named the fault without saying which line, one
   line was guessed and rewritten, and the line he meant stayed: "I told you ... to change the text where the speaker

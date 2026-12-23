@@ -32,6 +32,7 @@ from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
 from services import announcer_opening_service
 from services import avatar_look_service
+from services import award_wall_service
 from services import clip_band_service
 from services import music_bed_service
 from services import photo_cutout_service
@@ -481,7 +482,7 @@ def check_project(project: dict) -> None:
     fit the tall frame, an avatar shape, corner or size that does not exist, a drawn picture no fresh critic accepted, a
     workflow's scene with no context, a setting (the music) its concept sets otherwise, an opening its style asks for that
     is missing, a title its concept never shows, a file with no credit, a scene's data its tool cannot take, the opening's
-    quotation shown or said again, a script that does not say how it holds together."""
+    quotation shown or said again, a script that does not say how it holds together, an Oscar said over a wall of records."""
 
     _check_scenes(project)
     refusal_list = unchosen_picture_service.list_unchosen_picture_refusals(project) \
@@ -490,7 +491,8 @@ def check_project(project: dict) -> None:
         + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project) + list_music_refusals(project) + list_scene_data_refusals(project) \
-        + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project)
+        + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project) \
+        + award_wall_service.list_refusals(project["scenes"])
     if refusal_list:
         raise BadTarget("; ".join(refusal_list))
     for scene in project["scenes"]:

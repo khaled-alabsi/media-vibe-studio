@@ -45,8 +45,12 @@ The parts every video of this style keeps, in this order:
 3. **The songs, `gold_disc_wall`.** The best-known songs as records on a red felt wall, the camera close on each at the
    word that names its song, then down to the next, and out to the whole wall at the end. Never a drawn box or crate
    that a record pops out of. A song hangs as a gold or platinum record only when the research note holds that record
-   award for it (`certified`); a song with none hangs as a plain black record, the tool's default. A television or film
-   award the singer won (an Emmy, an Oscar) is shown as that award in a scene of its own, never on this wall. The owner,
+   award for it (`certified`); a song with none hangs as a plain black record, the tool's default. A sentence
+   that says another award (an Oscar, an Emmy, a Grammy) is never spoken over this wall: it goes to the scene before or
+   after, where the award itself fills the frame at its word (`footage_mix`, `spotlight_photo`), and the wall starts with
+   the next sentence. The build refuses such a sentence on the wall. ❌ "Their song Falling Slowly won an Oscar" over the
+   song's record: "The speaker says oscar for song But the scene shows a disck?" ✅ The statuette closes the scene of the
+   film, then the wall opens on the song. The owner,
    of Dolly Parton's wall that showed "I Will Always Love You" and "9 to 5" as gold records with no such award in her
    research: "if it's [an Emmy], you should show an [Emmy]. If it's a film reward, you should show film reward. If it's
    got no reward, you should just show it as a normal, let's say, CD player or a tape."

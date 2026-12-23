@@ -513,12 +513,17 @@ you found: the scene, the old words, what was wrong, the new words.
 - A named product, advert, show or work is shown by a picture of that thing (the brand's own jar, the person who was
   in the advert with them), never by a thing of its kind with no name on it. The owner, of a plain coffee cup for a
   coffee brand's advert: "maybe you show a better image".
-- An award on screen is the award the research note holds for that work, of its own kind: a gold or platinum record
-  only for a record certified so, a television award as that award, a film award as that award. A work the note holds
-  no award for is shown as the work itself (a plain record, the person at work on it), never as an award it did not
-  win. ❌ Two songs on a wall of gold record awards while the note holds no certification for either. ✅ The same two
-  songs as plain records, and the Emmy the person won shown as an Emmy in its own scene. The owner: "if it's got no
-  reward, you should just show it as a normal, let's say, CD player or a tape."
+- When the voice says an award, the screen shows that very award, filling the frame, at the word that names it: the
+  statuette for an Oscar or an Emmy, never the work that won it (a record, a poster). Before you give any sentence a tool,
+  list every award the words name and write its picture beside it. When no free photo shows the person with it, take a
+  photo of the same kind of award, cut so that no stranger's face shows. ❌ "Their song won an Oscar" over a record of the
+  song. ✅ The same words, and the golden statuette comes in at "Oscar". The owner: "The speaker says oscar for song But
+  the scene shows a disck?"
+- An award on screen is one the research note holds for that work, of its own kind: a gold or platinum record only for a
+  record certified so. A work the note holds no award for is shown as the work itself (a plain record, the person at work
+  on it), never as an award it did not win. ❌ Two songs on a wall of gold record awards while the note holds no
+  certification for either. The owner: "if it's got no reward, you should just show it as a normal, let's say, CD player or
+  a tape."
 - When a sentence has no usable picture, search and fetch one first ("Fetch a missing picture the moment a step finds
   it missing"). Only when that finds nothing, order a sketch for an interesting moment of the gap list (the rule under
   "Draw sketches"), with the searches you made beside it. Otherwise hold the nearest true photo with a move, or show the
@@ -734,8 +739,8 @@ you found: the scene, the old words, what was wrong, the new words.
   scene. Read the scene's sentences with their start seconds, the scene plan, the usable media lines and the gap list.
 - **Part 1, find the issue.** Go through the sentences in order. For each one write what it names (a person, place,
   year, thing, number or action), what is on screen while it is spoken, and what changes. Mark every one of these:
-  a thing the words name that is not shown; people or things the words count of which only some are shown (two
-  daughters, one photo); a picture that shows another person, place or year than the words (a
+  a thing the words name that is not shown, an award above all (an Oscar said over a record or a portrait); people or
+  things the words count of which only some are shown (two daughters, one photo); a picture that shows another person, place or year than the words (a
   stand-in presented as the real thing); a picture that could stand for any such place or thing of anyone (a hospital, a
   centre's building, a street with nobody in it); a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
@@ -918,6 +923,8 @@ touches, look at those scenes, and send the video.
 - Refuse as `major` an award on screen (a gold or platinum record, a statuette, a trophy) that the research note's
   awards line does not hold for that work, or that is of another kind than the one it holds: read every award on the
   stills beside the note's awards line for its work.
+- Refuse as `major` an award the words name that the screen does not show as itself: search the script for every award
+  (Oscar, Emmy, Grammy, a medal), and look at the still of the second each one is said.
 - Refuse as `major` a video whose first picture is a drawing, and a photo the camera crosses back and forth: write down
   each photo's camera stops in order, left or right, and mark a stop it already made or a turn back (constitution rules
   27 and 32).

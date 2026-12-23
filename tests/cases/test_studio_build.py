@@ -302,6 +302,33 @@ def test_a_video_that_uses_one_tool_too_much_is_refused_defect():
                   str(studio_project_service.list_tool_use_refusals(json.loads(template_file.read_text()))))
 
 
+def test_an_oscar_said_over_a_wall_of_records_is_refused_defect():
+    # Defect: a singer Short said "won an Oscar" while the screen showed a record, though the style asked for the award itself.
+    # Fix: the build refuses a sentence on the record wall that names another award than a record award.
+    project, _ = _make_project(kind="short", avatar={"shape": "none", "corner": "top-right", "size": "small"})
+    wall = {"id": "songs", "title": "The songs", "template": "gold_disc_wall",
+            "data": {"genre": "rock", "artist": "The Singer", "records": [{"id": "one", "title": "One"}, {"id": "two", "title": "Two"}]},
+            "avatar": {"shape": "none", "corner": "top-right", "size": "small"}}
+    refused_dict = {"Their song won an Oscar in two thousand eight.": "Oscar", "The film took two Academy Awards.": "Academy Awards",
+                    "It brought her an Emmy Award.": "Emmy", "The record won Grammys.": "Grammys"}
+    for words, award in refused_dict.items():
+        project["scenes"][1:] = [{**wall, "animations": [{"words": words, "mood": "neutral", "events": [{"action": "award", "targets": ["one"]}]}]}]
+        message = ""
+        try:
+            studio_project_service.check_project(project)
+        except BadTarget as error:
+            message = str(error)
+        harness.check(f"{words!r} over the wall is refused, with the award named", f"'songs' says '{award}'" in message, message)
+    for words in ("She wrote it with Oscar Hammerstein.", "The album went gold.", "He won over the crowd."):
+        project["scenes"][1:] = [{**wall, "animations": [{"words": words, "mood": "neutral", "events": [{"action": "award", "targets": ["one"]}]}]}]
+        message = ""
+        try:
+            studio_project_service.check_project(project)
+        except BadTarget as error:
+            message = str(error)
+        harness.check(f"{words!r} over the wall is not taken for an award", "wall of records" not in message, message)
+
+
 def test_a_video_that_sweeps_from_photo_to_photo_again_and_again_is_refused_defect():
     # Defect: a quotation video about an actor swept, blurred like wind, to four photos one after the other; rule 37 named the
     # brush only, so nobody read it as a rule about the sweep. The owner: at most once in a video.
