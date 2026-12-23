@@ -43,6 +43,30 @@
     return {...place, top};
   }
 
+  // In the studio the photo of an opening (`src`) is pulled to a side, as far as it still fills the area: another point of it, `face.x`, then
+  // stands in the middle. Up and down it stays where the chin asks. `readPlace()` gives the photo's place on the screen now, `draw(face)`
+  // draws the moment on the screen with another face box.
+  const LEAST_PULL_PX = 2;                 // a pull shorter than this is a click
+  function pullPhotoSideways({kit, face, areaWidth, readPlace, draw}) {
+    kit.setDragFilter(/^src$/);
+    kit.onDrag((field, move) => {
+      const place = readPlace();
+      const left = clamp(place.left + move.dx, areaWidth - place.width, 0);
+      if (Math.abs(move.dx) < LEAST_PULL_PX && Math.abs(move.dy) >= LEAST_PULL_PX) {
+        return {note: "The photo moves to the sides only: its height follows the face"};
+      }
+      if (Math.abs(left - place.left) < LEAST_PULL_PX) {
+        return {note: "The photo cannot move further to that side: it fills the picture"};
+      }
+
+      return {"face.x": Math.round(clamp((areaWidth / 2 - left) / place.width - face.w / 2, 0, 1 - face.w) * 1000) / 1000};
+    }, (field, values) => {
+      draw(values?.["face.x"] === undefined ? face : {...face, x: values["face.x"]});
+
+      return true;
+    });
+  }
+
   // A footage move's share of its way at `share` of its time: half an even pace, half eased, so it starts and ends gently but
   // never stops; a camera that eases to a full stop reads as a still photo.
   function glideEvenly(share) {
@@ -178,5 +202,5 @@
     return {x: face.x + face.w / 2, y: face.y + face.h / 2};
   }
 
-  window.PhotoCameraKit = {placeAxis, placePhoto, findScaleForChin, placeWithChinAbove, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
+  window.PhotoCameraKit = {placeAxis, placePhoto, findScaleForChin, placeWithChinAbove, pullPhotoSideways, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
 })();

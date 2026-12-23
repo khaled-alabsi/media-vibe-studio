@@ -24,13 +24,14 @@
   #kicker { font-family: "Inter", system-ui, sans-serif; font-size: 34px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
   #mark { width: 40px; height: 40px; margin: 8px 0 4px; opacity: 0; transform-origin: 0 50%; }
   #mark svg { width: 100%; height: 100%; }
+  #ground { position: absolute; inset: 0; z-index: -1; }     /* under the bar's things: what a click between them meets */
 </style>
 </head>
 <body>
 <div id="stage"><div id="room">
   <div id="photo"></div>
   <div id="bar"><div id="edge"></div><div id="window"><canvas id="windowCanvas"></canvas></div>
-    <div id="words"><div class="line" id="kicker"></div><div class="line" id="song"></div><div id="mark"></div><div class="line" id="name"></div></div></div>
+    <div id="words"><div class="line" id="kicker"></div><div class="line" id="song"></div><div id="mark"></div><div class="line" id="name"></div></div><div id="ground"></div></div>
 </div></div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
@@ -53,7 +54,9 @@
   const DRIFT_SHARE = 0.15;                // the portrait is this much larger at the scene's end than at its start: a rule check read 5% over 17 s as one picture held (rule 18)
   const WINDOW_ZOOM = 1.25;                // a stage photo is drawn this much larger than the window needs, so the camera has room to travel
   const SHOT_PUSH_IN_SHARE = 0.06;         // the window's camera pushes in this much over one stage photo
-  const WORD_SIZE_PX = {song: {most: 56, least: 36}, name: {most: 46, least: 34}};
+  const WORD_SIZE_PX = {kicker: {most: 34, least: 26}, song: {most: 56, least: 28}, name: {most: 46, least: 28}};
+  const EDGE_PX = 8;                       // the bar's upper line
+  const LINE_ROOM_PX = 16;                 // the words stay this far from it and from the bar's lower edge
   const SECONDS = {bar: BAR_IN_SECONDS, print: PRINT_SECONDS};
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -77,6 +80,21 @@
     while (size > sizes.least && element.scrollWidth > columnWidth) {
       size -= 2;
       element.style.fontSize = `${size}px`;
+    }
+    element.style.overflowWrap = "anywhere";                 // a word still too long goes on in the next line
+  };
+  // The lines of `lineList` ({element, least}) written smaller together until their letters stand between `top` and `bottom`.
+  const fitHeight = (lineList, top, bottom) => {
+    const readSize = (line) => parseFloat(line.element.style.fontSize);
+    const isInside = () => lineList.every(({element}) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const box = range.getBoundingClientRect();
+
+      return element.textContent === "" || (box.top >= top && box.bottom <= bottom);
+    });
+    while (!isInside() && lineList.some((line) => readSize(line) > line.least)) {
+      lineList.forEach((line) => { line.element.style.fontSize = `${Math.max(line.least, readSize(line) - 1)}px`; });
     }
   };
 
@@ -102,7 +120,8 @@
     const barTop = FRAME_H - SAFE.bottom - BAR_HEIGHT_PX;
     const chinPlace = {photoWidth: image.naturalWidth, photoHeight: image.naturalHeight, face, lowestChinY: barTop - CHIN_GAP_PX, areaWidth: FRAME_W, areaHeight: FRAME_H};
     const baseScale = PhotoCameraKit.findScaleForChin({...chinPlace, scale: coverScale, mostScale: kit.MAX_FILL_SCALE / (1 + DRIFT_SHARE)});
-    const placeAt = (scale) => PhotoCameraKit.placeWithChinAbove({...chinPlace, scale});
+    let shownFace = face;                    // another one while the photo is pulled in the studio
+    const placeAt = (scale) => PhotoCameraKit.placeWithChinAbove({...chinPlace, scale, face: shownFace});
     const restPlace = placeAt(baseScale);
     const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
     const endPlace = placeAt(baseScale * (1 + DRIFT_SHARE));
@@ -135,10 +154,14 @@
                                  letterSpacing: look.spacing, color: look.colour});
       fitWordSize(line, {most: Math.round(sizes.most * look.sizeShare), least: sizes.least}, columnWidth);
     }
+    fitWordSize(kicker, WORD_SIZE_PX.kicker, columnWidth);
+    fitHeight([kicker, song, name].map((element) => ({element, least: WORD_SIZE_PX[element.id].least})),
+              barTop + EDGE_PX + LINE_ROOM_PX, barTop + BAR_HEIGHT_PX - LINE_ROOM_PX);
     kit.registerText("bar:song", song);
     kit.registerText("bar:name", name);
-    // the bar's own dark glass counts as its song, so a click on it never reaches the photo behind it
-    [[photo, "src"], [bar, "song"], [kicker, "kicker"], [song, "song"], [name, "name"]].forEach(([element, key]) => kit.markField(element, key, key));
+    [[photo, "src"], [kicker, "kicker"], [song, "song"], [name, "name"]].forEach(([element, key]) => kit.markField(element, key, key));
+    // the bar's own dark glass counts as its song, so a click on it never reaches the photo behind it; it is no text of its own
+    kit.markField(document.getElementById("ground"), "song", null);
 
     // 3. The events in the order of their words, and the stage photos of the window, which share the time from the bar's coming to the end.
     const eventList = timeline.events.filter((event) => event.action in SECONDS)
@@ -164,6 +187,20 @@
     }
     const windowStart = barIn ? barIn.start : 0;
     const shotSeconds = (sceneEnd - windowStart) / shotList.length;
+    shotList.forEach((shot, number) => {
+      if (shot.src === data.src) {
+        kit.sayNote(`Stage photo ${number + 1} is the portrait itself. Choose a photo of the singer on stage for the small window.`);
+      }
+      // the seconds this photo stands whole in the window, in each animation: the studio goes there while the photo's box is edited
+      const shotStart = windowStart + number * shotSeconds;
+      for (const animation of barIn ? timeline.animations : []) {
+        const from = Math.max(animation.start, shotStart + (number === 0 ? BAR_IN_SECONDS : SHOT_CHANGE_SECONDS));
+        const to = Math.min(animation.end, shotStart + shotSeconds);
+        if (from < to) {
+          kit.addFieldMoment(`shots.${number}`, animation.index, (from + to) / 2);
+        }
+      }
+    });
     const drawShot = (shot, share, alpha) => {
       const place = PhotoCameraKit.placePhoto({photoWidth: shot.image.naturalWidth, photoHeight: shot.image.naturalHeight, scale: shot.scale * (1 + SHOT_PUSH_IN_SHARE * share),
                                                middleX: mix(shot.from.x, shot.to.x, share), middleY: mix(shot.from.y, shot.to.y, share),
@@ -205,6 +242,11 @@
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
+    PhotoCameraKit.pullPhotoSideways({kit, face, areaWidth: FRAME_W, readPlace: () => placeAt(window.stageBarState.portraitScale), draw: (pulledFace) => {
+      shownFace = pulledFace;
+      drawMoment(window.stageBarState.time);
+      shownFace = face;
+    }});
     console.log(`stage_bar: chin at row ${Math.round(chinY)}, bar from row ${barTop}, ${shotList.length} stage photos of ${shotSeconds.toFixed(1)} s each, words ${columnWidth} px wide`);
 
     // 5. The layout report looks at the picture once each event's change is done.

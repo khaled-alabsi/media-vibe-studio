@@ -6,16 +6,17 @@
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   .row { position: absolute; left: 0; top: 0; display: flex; align-items: center; height: 64px; }
-  .row-name { width: calc(330px * var(--text-scale, 1)); padding-right: 20px; box-sizing: border-box; text-align: right;
-              font-size: calc(32px * var(--text-scale, 1)); font-weight: 700; color: var(--text); white-space: nowrap; }
-  .row-bar { height: 52px; border-radius: 8px; }
-  .row-value { padding-left: 14px; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  /* --row-grow: how much larger than eight bars' words the words of a few bars are */
+  .row-name { width: var(--name-column, calc(330px * var(--text-scale, 1))); padding-right: 20px; box-sizing: border-box; text-align: right; flex: none;
+              font-size: calc(32px * var(--text-scale, 1) * var(--row-grow, 1)); font-weight: 700; color: var(--text); white-space: nowrap; }
+  .row-bar { height: 52px; border-radius: 8px; flex: none; }
+  .row-value { padding-left: 14px; font-size: calc(30px * var(--text-scale, 1) * var(--row-grow, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
   .period { position: absolute; right: 120px; bottom: 90px; font-size: calc(120px * var(--text-scale, 1) * var(--period-scale, 1));
             font-weight: 800; color: var(--text-muted); opacity: 0.6; }
   /* a tall frame: each row's name stands above its bar, the bar then runs the frame's full width */
   .row.stacked { flex-wrap: wrap; align-items: center; align-content: flex-start; height: auto; }
-  .row.stacked .row-name { width: 100%; padding: 0 0 8px; text-align: left; line-height: 56px; font-size: calc(48px * var(--text-scale, 1)); }
-  .row.stacked .row-value { font-size: calc(48px * var(--text-scale, 1)); }
+  .row.stacked .row-name { width: 100%; padding: 0 0 8px; text-align: left; line-height: calc(56px * var(--row-grow, 1)); font-size: calc(48px * var(--text-scale, 1) * var(--row-grow, 1)); }
+  .row.stacked .row-value { font-size: calc(48px * var(--text-scale, 1) * var(--row-grow, 1)); }
   /* at the content area's bottom, above the captions: 115 px from the frame's bottom put it under them */
   .period.stacked { font-size: calc(80px * var(--text-scale, 1) * var(--period-scale, 1)); right: 99px; bottom: var(--content-bottom, 115px); line-height: 1; }
 </style>
@@ -50,6 +51,11 @@
   const TALL_ROW_MAX_PX = 560;          // a tall frame: a row's pitch at most; two rows need 560 to fill the screen's height
   const TALL_BAR_MAX_PX = 480;          // ... and a bar's height at most
   const TALL_ROWS_TOP_GAP_PX = 40;      // ... the first row's name stands this far under the content area's top
+  const TALL_ROW_OF_NORMAL_WORDS_PX = 300;   // ... rows further apart than this have larger words, in proportion
+  const TALL_MOST_GROW = 1.7;           // ... at most this much: 48 px words become 82 px
+  const WIDE_ROWS_BOTTOM_SHARE = 840 / 1080;   // a wide frame: the rows end here, above the period's line
+  const WIDE_MOST_GROW = 1.8;           // ... a few bars and their words are up to this much larger than eight
+  const LEAST_GROW = 1.1;               // less than this is no difference a person sees: the rows keep their size
   const BAR_COLOURS = ["--stroke-secondary", "--stroke-success", "--stroke-warning", "--stroke-primary", "--cross-out",
                        "--stroke-muted"];
   const DEFAULT_BAR_PX = 52;             // a bar's height in a wide frame; thin and thick are 0.7 and 1.3 of it
@@ -87,6 +93,31 @@
     const free = kit.findLargestFreeArea(timeline.presenterBox);
     const area = isTall ? {left: free.left, top: free.top, width: free.right - free.left, height: free.bottom - free.top}
                         : contentBox;
+    // the width of the widest of `textList` as the words of the class `className` are written now
+    const measureWidest = (textList, className) => {
+      const row = stage.appendChild(Object.assign(document.createElement("div"), {className: isTall ? "row stacked" : "row"}));
+      const line = row.appendChild(Object.assign(document.createElement("div"), {className}));
+      Object.assign(line.style, {width: "auto", visibility: "hidden"});
+      const widest = Math.max(0, ...textList.map((text) => {
+        line.textContent = text;
+        return line.offsetWidth;
+      }));
+      row.remove();
+
+      return widest;
+    };
+    const setGrow = (wanted) => {
+      const grow = wanted < LEAST_GROW ? 1 : wanted;
+      stage.style.setProperty("--row-grow", String(grow));
+
+      return grow;
+    };
+    const allValues = periods.flatMap((entry) => Object.values(entry.values));
+    const decimals = look.value_decimals ?? Math.min(2, Math.max(0, ...allValues.map((value) => (String(value).split(".")[1] || "").length)));
+    const largest = Math.max(...allValues, 1);
+    const format = (value) => `${kit.formatNumber(value, decimals)}${data.unit || ""}`;
+    const nameList = data.items.map((item) => item.name);
+    const valueTextList = look.show_values === false ? [] : [...new Set(allValues.map(format))];
     let rowsLeft;
     let rowsTop;
     let rowPitch;
@@ -100,19 +131,27 @@
       rowsTop = area.top + TALL_ROWS_TOP_GAP_PX;
       // thick bars: with 100 px bars a row left 100 px of gap, and a frame in the middle of an overtake (rows passing
       // each other) split the chart into pieces, 22% of the screen at its largest
-      const fullBarHeight = Math.max(20, Math.min(TALL_BAR_MAX_PX, Math.floor(rowPitch - NAME_LINE_PX - (look.row_gap ?? TALL_BAR_GAP_PX))));
+      // few rows stand far apart: their words grow with them, as far as the widest name fits the width
+      const grow = setGrow(Math.min(TALL_MOST_GROW, rowPitch / TALL_ROW_OF_NORMAL_WORDS_PX, area.width / measureWidest(nameList, "row-name")));
+      const fullBarHeight = Math.max(20, Math.min(TALL_BAR_MAX_PX, Math.floor(rowPitch - NAME_LINE_PX * grow - (look.row_gap ?? TALL_BAR_GAP_PX))));
       barHeight = (look.bar_thickness ?? "normal") === "thin" ? Math.max(20, Math.round(fullBarHeight * TALL_THIN_SHARE)) : fullBarHeight;
-      barMax = area.width - VALUE_ROOM_PX;
+      barMax = area.width - Math.max(VALUE_ROOM_PX, measureWidest(valueTextList, "row-value"));
     } else {
       rowsLeft = WIDE_LEFT_PX;
       rowsTop = Math.round(frame.height * WIDE_TOP_SHARE);
       // a bar of 52 px and 24 px between two bars make the row's pitch of 76 px; thin and thick bars change the bar
-      const wideBarHeight = Math.round(DEFAULT_BAR_PX * (BAR_THICKNESS_SHARES[look.bar_thickness ?? "normal"]));
+      // a few bars are drawn larger, their words with them: two bars of 52 px stood in a corner of an empty frame
+      const plainBarHeight = DEFAULT_BAR_PX * BAR_THICKNESS_SHARES[look.bar_thickness ?? "normal"];
+      const plainPitch = plainBarHeight + (look.row_gap ?? 24);
+      const grow = setGrow(Math.min(WIDE_MOST_GROW, (frame.height * WIDE_ROWS_BOTTOM_SHARE - rowsTop) / shown / plainPitch));
+      const wideBarHeight = Math.round(plainBarHeight * grow);
       if (wideBarHeight !== DEFAULT_BAR_PX) {
         barHeight = wideBarHeight;
       }
-      rowPitch = Math.min(wideBarHeight + (look.row_gap ?? 24), (area.bottom - rowsTop) / shown);
-      barMax = frame.width - WIDE_LEFT_PX - WIDE_NAME_COLUMN_PX * textScale - WIDE_RIGHT_ROOM_PX;
+      rowPitch = Math.min(plainPitch * grow, (area.bottom - rowsTop) / shown);
+      const nameColumn = grow === 1 ? WIDE_NAME_COLUMN_PX * textScale : Math.max(WIDE_NAME_COLUMN_PX * textScale, measureWidest(nameList, "row-name"));
+      stage.style.setProperty("--name-column", `${nameColumn}px`);
+      barMax = frame.width - WIDE_LEFT_PX - nameColumn - Math.max(WIDE_RIGHT_ROOM_PX, measureWidest(valueTextList, "row-value") + WIDE_LEFT_PX);
     }
     const valueOf = (period, itemId) => Number(periods[period].values[itemId] || 0);
     // the rank of each item in each period, 0 the largest
@@ -207,10 +246,6 @@
     //    sized against the largest value of ALL periods, so a value that falls is drawn falling (a scale that follows
     //    the largest bar on screen made a rate falling for every item look unchanged). Values keep as many decimals
     //    as the data gives (7.4 % stayed "7 %" when rounded), at most two.
-    const allValues = periods.flatMap((entry) => Object.values(entry.values));
-    const decimals = look.value_decimals ?? Math.min(2, Math.max(0, ...allValues.map((value) => (String(value).split(".")[1] || "").length)));
-    const largest = Math.max(...allValues, 1);
-    const format = (value) => `${kit.formatNumber(value, decimals)}${data.unit || ""}`;
     let shownPeriod = 0;                                // the period whose label the frame shows, set at each seek
     // in the studio, a bar dragged to the right or left grows or shrinks that racer's value in the period shown now,
     // by the bar's own scale, rounded to the data's decimals and never below 0
@@ -271,7 +306,8 @@
         row.row.style.opacity = String(opacity * Math.max(0, Math.min(1, shown - rank)));
       }
       if (isPeriodShown) {
-        period.textContent = String(periods[share < 0.5 ? low : high].label);
+        period.textContent = String(periods[shownPeriod].label);
+        kit.markField(period, `periods.${shownPeriod}`, `periods.${shownPeriod}.label`);
         period.style.opacity = String(0.6 * opacity);
       }
     });

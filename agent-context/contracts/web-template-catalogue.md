@@ -1935,7 +1935,7 @@ Actions:
 - `print` (targets: one of the names song and name): `song`: the small line and the song slide in beside the window; `name`: the ornament of the kind of music pops up and the name slides in under it. Put each on the word of the voice that says it
 
 ```json
-{"template":"stage_bar","header":"Stage bar","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"genre":"rock","kicker":"Known for","song":"The Long Road Home","name":"Ada Example","shots":[{"src":"sample:example-photo.jpg","from":{"x":0.4,"y":0.3},"to":{"x":0.5,"y":0.25}},{"src":"sample:example-photo.jpg","from":{"x":0.6,"y":0.4},"to":{"x":0.45,"y":0.3}}]},"animations":[{"animation":1,"events":[{"action":"bar","targets":[]},{"action":"print","targets":["song"]}]},{"animation":2,"events":[{"action":"print","targets":["name"]}]}]}
+{"template":"stage_bar","header":"Stage bar","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"genre":"rock","kicker":"Known for","song":"The Long Road Home","name":"Ada Example","shots":[{"src":"sample:example-young.jpg","from":{"x":0.4,"y":0.3},"to":{"x":0.5,"y":0.25}},{"src":"sample:example-later.jpg","from":{"x":0.6,"y":0.4},"to":{"x":0.45,"y":0.3}}]},"animations":[{"animation":1,"events":[{"action":"bar","targets":[]},{"action":"print","targets":["song"]}]},{"animation":2,"events":[{"action":"print","targets":["name"]}]}]}
 ```
 
 ## `stat_blocks`
