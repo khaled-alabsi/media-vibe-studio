@@ -1,0 +1,1126 @@
+{
+ "name": "Who is place, horror: Hashima",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "hashima-dread-japanese",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "A boy was taken to an island where he thought he would die, and long after everybody left it, people still argue over what was done there.",
+ "people": [
+  {
+   "name": "Fumio Kishida",
+   "pictures": [
+    "kishida-2015.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Hashima Island",
+  "Hashima I",
+  "World Heritage",
+  "South Korea"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the dark island alone on the sea, said with its name and with what a boy who was taken there called it, then the ruins of the place where he had to dig.",
+   "turn": "from an island in the sea to a prison",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "island",
+      "kind": "photo",
+      "src": "resource:island-2002.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:ruins-tall-2024.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Hashima Island",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "A Korean boy taken to Hashima Island later called it a prison nobody could escape.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "island"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He was one of hundreds of Koreans forced to dig coal there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "A Korean boy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the island's name and that Koreans had to dig coal there: now where it lies, from where the boy was shipped, and how small it is.",
+   "turn": "from an unknown name to a rock over coal",
+   "template": "place_dive",
+   "data": {
+    "name": "Hashima",
+    "lat": 32.6278,
+    "lon": 129.7383,
+    "city": {
+     "name": "Busan",
+     "lat": 35.1796,
+     "lon": 129.0756
+    },
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:2024-sentinel2-hashima-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w10",
+      "src": "resource:2024-sentinel2-hashima-10km.jpg",
+      "width_km": 10
+     }
+    ],
+    "photo": {
+     "src": "resource:aerial-today.jpg",
+     "x": 0.5,
+     "y": 0.5
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Hashima lies in the sea off Nagasaki, in Japan.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "there"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "His ship to Japan had sailed from Busan, about two hundred and ninety kilometres away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in Japan"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.25,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.86,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "He was sent to this small rock, for the coal beneath the sea.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His ship to Japan"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w10"
+       ],
+       "at": 0.08,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.32
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-the-mine-and-the-boy",
+   "title": "The mine, and the boy",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen how small the rock is: now who bought it for its coal, how it grew into a walled island, who had to dig behind the walls, and what the boy said of his arrival.",
+   "turn": "from a bare rock to a walled mine where a boy loses all hope",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:postcard-1910.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:horizon-2017.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:laborers-1944.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:misty-2005.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:rope-2023.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:apartments-1930.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "rock",
+      "x": 0.25,
+      "y": 0.45,
+      "w": 0.5,
+      "h": 0.25,
+      "note": "1890"
+     },
+     {
+      "id": "warship",
+      "x": 0.33,
+      "y": 0.33,
+      "w": 0.4,
+      "h": 0.2
+     },
+     {
+      "id": "men",
+      "x": 0.2,
+      "y": 0.05,
+      "w": 0.6,
+      "h": 0.4
+     },
+     {
+      "id": "misty",
+      "x": 0.35,
+      "y": 0.42,
+      "w": 0.35,
+      "h": 0.2,
+      "note": "1983"
+     },
+     {
+      "id": "first-sight",
+      "x": 0.42,
+      "y": 0.3,
+      "w": 0.3,
+      "h": 0.25
+     },
+     {
+      "id": "block",
+      "x": 0.3,
+      "y": 0.15,
+      "w": 0.4,
+      "h": 0.5
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The company Mitsubishi had bought the rock for its coal in eighteen ninety.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "this small rock"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "rock"
+       ],
+       "at": 0.76,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Waste rock and high sea walls made it bigger, until it looked like a warship.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Mitsubishi had bought the rock"
+     },
+     "events": []
+    },
+    {
+     "words": "From nineteen thirty-nine, groups of Koreans did most of the heaviest digging there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "high sea walls"
+     },
+     "events": []
+    },
+    {
+     "words": "The boy arrived at fourteen, and in nineteen eighty-three he said these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "groups of Koreans"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "misty"
+       ],
+       "at": 0.45,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "\"As soon as I saw Hashima I lost all hope.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he said these words"
+     },
+     "events": []
+    },
+    {
+     "words": "There, seven or eight men shared his tiny room, and some guards wore swords.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I saw Hashima"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-the-dead-and-the-crowd",
+   "title": "The dead, the crowd, and the empty island",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the boy's own words and how he was housed: now how the work was forced, who died, how he got away, and how the island filled up and emptied after the war.",
+   "turn": "from forced workers to a full island, and from a full island to an empty one",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "memorial",
+      "kind": "photo",
+      "src": "resource:memorial-1992.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.45
+     },
+     {
+      "id": "brick",
+      "kind": "photo",
+      "src": "resource:brick-2010.jpg",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.45
+     },
+     {
+      "id": "dark",
+      "kind": "photo",
+      "src": "resource:ruin-2012.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "bomb",
+      "kind": "photo",
+      "src": "resource:nagasaki-1945.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "sixties",
+      "kind": "photo",
+      "src": "resource:aerial-1961.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.48
+     },
+     {
+      "id": "crowded",
+      "kind": "photo",
+      "src": "resource:block65-2010.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "school",
+      "kind": "photo",
+      "src": "resource:gym-1992.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.55
+     },
+     {
+      "id": "cinema",
+      "kind": "photo",
+      "src": "resource:cinema-2009.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "mine",
+      "kind": "photo",
+      "src": "resource:mine-2011.jpg",
+      "move": "push_in",
+      "x": 0.62,
+      "y": 0.45
+     },
+     {
+      "id": "closed",
+      "kind": "photo",
+      "src": "resource:aerial-1974.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "tricycle",
+      "kind": "photo",
+      "src": "resource:tricycle-2002.jpg",
+      "move": "push_in",
+      "x": 0.48,
+      "y": 0.62
+     },
+     {
+      "id": "empty",
+      "kind": "photo",
+      "src": "resource:school-view-2014.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1974",
+      "text": "1974",
+      "place": "top_left"
+     },
+     {
+      "id": "y2015",
+      "text": "2015",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "However weak he felt, he was beaten until he agreed to work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "some guards wore swords"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dark"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Chinese men were forced to work there too, and fifteen of them died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "until he agreed to work"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brick"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Records list one hundred and twenty-two Koreans dead there from nineteen twenty-five to nineteen forty-five.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "fifteen of them died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "memorial"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The boy had been moved to Nagasaki, where he lived through the atomic bomb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Koreans dead"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bomb"
+       ],
+       "at": 0.36,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "After the war the forced workers went home, but the island filled up again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the atomic bomb"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sixties"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Some say five thousand people made it the most crowded place ever recorded.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the island filled up again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowded"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "They had a school and a cinema, but no natural soil.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "five thousand people"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.05,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cinema"
+       ],
+       "at": 0.48,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Their life depended on coal, and oil was taking its place.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "They had a school"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mine"
+       ],
+       "at": 0.05,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "So the mine closed in January nineteen seventy-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "oil was taking its place"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "closed"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1974"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "By April everybody had left, and years later a child's tricycle still stood there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the mine closed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tricycle"
+       ],
+       "at": 0.38,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The empty island joined the World Heritage list in twenty fifteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "everybody had left"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "empty"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2015"
+       ],
+       "at": 0.72
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-the-argument-and-the-visit",
+   "title": "The argument, and going there",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the empty island joined the World Heritage list: now who objected, what Japan promised, what its foreign minister said, and what a visitor may see while the buildings fall.",
+   "turn": "from a promise about the past to a falling island people may only look at",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:guide-2015.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:kishida-2015.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:seawall-2017.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:building30-2009.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:landing-2010.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:ruins-close-2024.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "guide",
+      "x": 0.15,
+      "y": 0.15,
+      "w": 0.6,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "minister",
+      "x": 0.28,
+      "y": 0.07,
+      "w": 0.5,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "wall",
+      "x": 0.15,
+      "y": 0.25,
+      "w": 0.45,
+      "h": 0.4
+     },
+     {
+      "id": "building",
+      "x": 0.25,
+      "y": 0.2,
+      "w": 0.45,
+      "h": 0.6
+     },
+     {
+      "id": "path",
+      "x": 0.28,
+      "y": 0.36,
+      "w": 0.4,
+      "h": 0.3,
+      "named_by": "one path"
+     },
+     {
+      "id": "stairs",
+      "x": 0.3,
+      "y": 0.2,
+      "w": 0.4,
+      "h": 0.5
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "South Korea had objected, until Japan promised to say many Koreans were forced to work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the World Heritage list"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But Japan's foreign minister, Fumio Kishida, said this did not mean forced labour.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Koreans were forced to work"
+     },
+     "events": []
+    },
+    {
+     "words": "Six years later, the World Heritage committee strongly regretted that Japan had not followed through.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "did not mean forced labour"
+     },
+     "events": []
+    },
+    {
+     "words": "While they argued, Japan's first big concrete apartment building was falling apart on the island.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Japan had not followed through"
+     },
+     "events": []
+    },
+    {
+     "words": "Boats from Nagasaki still land visitors on one path, when the sea is calm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "falling apart on the island"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "path"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The city keeps the rest of the island closed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "one path"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the ruins nobody may enter: the camera rises from the island back up to the earth, while one sentence goes back to the boy of the opening.",
+   "turn": "from an island nobody could leave to one where nobody lives",
+   "template": "place_dive",
+   "data": {
+    "name": "Hashima",
+    "lat": 32.6278,
+    "lon": 129.7383,
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:2024-sentinel2-hashima-22km.jpg",
+      "width_km": 22
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The boy thought he would die on this island, where today nobody lives.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the rest of the island"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "island-2002.jpg",
+   "prompt": "",
+   "credit": "Hashima from the sea, still of the film Hashima, Japan, 2002, by Thomas Nordanstad with CM von Hausswolff (cut, enlarged), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Hashima,_Japan,_2002.webm"
+  },
+  {
+   "file": "ruins-tall-2024.jpg",
+   "prompt": "",
+   "credit": "Ruined buildings of Hashima, Jakub Hałun, 2024, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Hashima,_Nagasaki,_Japan,_20240814_1514_3480.jpg"
+  },
+  {
+   "file": "2024-sentinel2-hashima-22km.jpg",
+   "prompt": "",
+   "credit": "Hashima and the coast of Nagasaki, 29 March 2024 (cut and lightened), contains modified Copernicus Sentinel data 2024, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "2024-sentinel2-hashima-10km.jpg",
+   "prompt": "",
+   "credit": "Hashima, 29 March 2024 (cut and lightened), contains modified Copernicus Sentinel data 2024, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "aerial-today.jpg",
+   "prompt": "",
+   "credit": "Hashima from above, Geospatial Information Authority of Japan (GSI), seamless photo, GSI terms of use, https://maps.gsi.go.jp/development/ichiran.html"
+  },
+  {
+   "file": "postcard-1910.jpg",
+   "prompt": "",
+   "credit": "Hand-tinted postcard of Hashima, about 1910 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Hashima_Gunkan_jima_Nagasaki_(no_text).jpg"
+  },
+  {
+   "file": "horizon-2017.jpg",
+   "prompt": "",
+   "credit": "Hashima on the horizon, NevinThompson, July 2017, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hashima_on_the_horizon_from_a_departing_boat,_Nagasaki,_July_2017.jpg"
+  },
+  {
+   "file": "laborers-1944.jpg",
+   "prompt": "",
+   "credit": "Korean labourers of the Japanese forces on Kwajalein, 2 February 1944 (cut, enlarged), US Army, public domain, https://commons.wikimedia.org/wiki/File:Korean_laborers.jpg"
+  },
+  {
+   "file": "misty-2005.jpg",
+   "prompt": "",
+   "credit": "Hashima under a misty sky, Marufish, 2005, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hashima_island_with_misty_sky.jpg"
+  },
+  {
+   "file": "rope-2023.jpg",
+   "prompt": "",
+   "credit": "Hashima behind a sacred rope, ハポニアラ, 2023 (cut), CC BY 4.0, https://commons.wikimedia.org/wiki/File:%E3%80%86%E7%B8%84%E3%81%AE%E5%90%91%E3%81%93%E3%81%86%E3%81%AB%E8%BB%8D%E8%89%A6%E5%B3%B6.jpg"
+  },
+  {
+   "file": "apartments-1930.jpg",
+   "prompt": "",
+   "credit": "Apartment block on Hashima, about 1930 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Hashima_apartment_building_circa_1930.JPG"
+  },
+  {
+   "file": "memorial-1992.jpg",
+   "prompt": "",
+   "credit": "The memorial to the dead at Hashima's shrine, Gohachiyasu1214, 1992 (cut, enlarged), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hashima_Shrine-01.jpg"
+  },
+  {
+   "file": "brick-2010.jpg",
+   "prompt": "",
+   "credit": "Ruins of the mine's brick building, At by At, 2010, CC0, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_Gunkanjima2.JPG"
+  },
+  {
+   "file": "ruin-2012.jpg",
+   "prompt": "",
+   "credit": "Ruin on Hashima, Jordy Meow, 2012 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Gunkanjima_Island.jpg"
+  },
+  {
+   "file": "nagasaki-1945.jpg",
+   "prompt": "",
+   "credit": "Nagasaki with the ruined cathedral, about 1945 (cut), US National Archives 519385, public domain, https://commons.wikimedia.org/wiki/File:In_the_background,_a_Roman_Catholic_cathedral_on_a_hill_in_Nagasaki,_ca._1945_-_NARA_-_519385.jpg"
+  },
+  {
+   "file": "aerial-1961.jpg",
+   "prompt": "",
+   "credit": "Hashima from above, 1961 to 1969, Geospatial Information Authority of Japan (GSI), GSI terms of use, https://maps.gsi.go.jp/development/ichiran.html"
+  },
+  {
+   "file": "block65-2010.jpg",
+   "prompt": "",
+   "credit": "Block 65 on Hashima, Jordy Meow, 2010, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Gunkanjima_Block_65.jpg"
+  },
+  {
+   "file": "gym-1992.jpg",
+   "prompt": "",
+   "credit": "School and gymnasium of Hashima, Gohachiyasu1214, 1992 (cut, enlarged), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hashima_School_gymnasium-01.jpg"
+  },
+  {
+   "file": "cinema-2009.jpg",
+   "prompt": "",
+   "credit": "Collapsed cinema of Hashima, Hisagi, 2009 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_08.png"
+  },
+  {
+   "file": "mine-2011.jpg",
+   "prompt": "",
+   "credit": "Ruined mine of Hashima, Σ64, 2011, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Hashima_Island_14.jpg"
+  },
+  {
+   "file": "aerial-1974.jpg",
+   "prompt": "",
+   "credit": "Hashima from above, 1974 (cut, enlarged), Geospatial Information Authority of Japan (GSI), https://commons.wikimedia.org/wiki/File:Cku-74-20_c45_6_hashima.jpg"
+  },
+  {
+   "file": "tricycle-2002.jpg",
+   "prompt": "",
+   "credit": "A tricycle on Hashima, still of the film Hashima, Japan, 2002, by Thomas Nordanstad with CM von Hausswolff (cut, enlarged), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Hashima,_Japan,_2002.webm"
+  },
+  {
+   "file": "school-view-2014.jpg",
+   "prompt": "",
+   "credit": "View from the school of Hashima, Jordy Meow, 2014 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:From_The_School_on_Gunkanjima.jpg"
+  },
+  {
+   "file": "guide-2015.jpg",
+   "prompt": "",
+   "credit": "A guide on Hashima with an old photograph, Toomore, 2015 (cut, enlarged), CC BY 2.0, https://www.flickr.com/photos/92438116@N00/20920419483"
+  },
+  {
+   "file": "kishida-2015.jpg",
+   "prompt": "",
+   "credit": "Fumio Kishida at a press announcement in Seoul, 28 December 2015 (cut, enlarged), Ministry of Foreign Affairs of Japan, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Announcement_by_Foreign_Ministers_of_Japan_and_the_Republic_of_Korea_at_the_Joint_Press_Occasion.jpg"
+  },
+  {
+   "file": "seawall-2017.jpg",
+   "prompt": "",
+   "credit": "Sea wall and ruins of Hashima, NevinThompson, July 2017, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Concrete_sea_wall_and_ruins_at_the_end_of_Hashima,_Nagasaki,_July_2017.jpg"
+  },
+  {
+   "file": "building30-2009.jpg",
+   "prompt": "",
+   "credit": "Building 30 on Hashima, Hisagi, 2009 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_0396.png"
+  },
+  {
+   "file": "landing-2010.jpg",
+   "prompt": "",
+   "credit": "Visitors landing on Hashima, At by At, 2010, public domain, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_Gunkanjima1.JPG"
+  },
+  {
+   "file": "ruins-close-2024.jpg",
+   "prompt": "",
+   "credit": "Ruined building of Hashima, Jakub Hałun, 2024, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Hashima,_Nagasaki,_Japan,_20240814_1458_3465.jpg"
+  }
+ ]
+}
