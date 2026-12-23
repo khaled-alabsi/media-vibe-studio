@@ -74,7 +74,7 @@ def _find_recording_refusal(research_text: str,
     return ""
 
 
-def _is_version_of_finished_video(project_dir: Path) -> bool:
+def is_version_of_finished_video(project_dir: Path) -> bool:
     """Tell me whether this project is a new version of a video that was finished before: `flow/version-of.md` names its file."""
 
     version_file = project_dir / STEP_FILES_DIR / VERSION_FILE
@@ -93,7 +93,7 @@ def list_refusals(workflow: CompiledWorkflowSpec,
     voice be made, and why a recording of the person is missing; nothing when the workflow keeps no step files or the project is a
     version of a finished video."""
 
-    if not workflow.design.get(STEP_FILES_SETTING) or _is_version_of_finished_video(project_dir):
+    if not workflow.design.get(STEP_FILES_SETTING) or is_version_of_finished_video(project_dir):
         return []
     text_dict = {}
     for step_id in _list_needed_steps(workflow=workflow, is_voice_only=is_voice_only):

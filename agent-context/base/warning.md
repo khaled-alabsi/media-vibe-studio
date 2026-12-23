@@ -23,6 +23,11 @@ when it is relevant to your work. The constitution's opening says what this file
   Short, 24 were a bed, theatre seats, a street and a laptop desk, and the owner called them "random and useless"
   ("Didn't you look at them yourself?"). Before the build, count the frames that show the person; in a who-is video it
   must be most of them, and look at every photo at the size the video shows it.
+- Several videos of one person planned one after the other all take the best photos, and look like one video: of 96 pictures in
+  nine videos of one actor, 42 stood in more than one. Each video passes its own checks, so nobody sees it. Before the plan of
+  the second video, compare its pictures with the first one's.
+- "Most pictures show the person" fills an actor's video with photos from his other life (his band, a motor race). Count a photo
+  only when what he does in it fits the words.
 
 - A spotlight scene takes at most 6 boxes for all its photos together, and the build refuses a 7th only at the
   drawing, after the voice is spoken: a place Short was refused for it twice in one morning, once after a third photo

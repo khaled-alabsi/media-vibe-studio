@@ -1,0 +1,74 @@
+"""Two finished videos never show the same photo: an agent's build refuses it, and lets a new version of one video keep its own."""
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+from services import studio_project_service
+
+PAGE = "https://commons.wikimedia.org/wiki/File:"
+FIRST_WORDS = "She trained every night beside the river until nobody laughed about the smallest rower anymore"
+OTHER_WORDS = "His grandmother sold bread while three brothers built their wooden theatre behind the station"
+
+
+def _build_project(words: str,
+                   file_dict: dict[str, str]) -> dict:
+    """A project that shows each file of `file_dict`, credited with the page it names."""
+
+    frame_list = [{"id": file, "src": f"resource:{file}"} for file in file_dict]
+
+    return {"name": f"video of {words.split()[0]}", "concept": "who-is",
+            "scenes": [{"id": "s01", "data": {"frames": frame_list}, "animations": [{"words": words}]}],
+            "pictures": [{"file": file, "credit": f"A portrait (cut), A Person, CC BY 2.0, {page}"} for file, page in file_dict.items()]}
+
+
+def _list_refusals(project: dict,
+                   sample: dict,
+                   version_of: str = "") -> list[str]:
+    with tempfile.TemporaryDirectory() as folder:
+        sample_dir = Path(folder) / "samples" / "finished"
+        project_dir = Path(folder) / "projects" / "new"
+        sample_dir.mkdir(parents=True)
+        (project_dir / "flow").mkdir(parents=True)
+        (sample_dir / "project.json").write_text(json.dumps(sample), encoding="utf-8")
+        if version_of:
+            (project_dir / "flow" / "version-of.md").write_text(version_of, encoding="utf-8")
+            (project_dir / version_of).write_bytes(b"film")
+
+        return studio_project_service.list_shared_picture_refusals(project=project, project_dir=project_dir,
+                                                                   sample_folder=sample_dir.parent)
+
+
+def test_a_photo_of_another_finished_video_is_refused_defect() -> None:
+    # Defect: nine videos of one actor showed the same photos, one portrait in all nine, and every check looked at one video alone.
+    # Fix: the build compares the photos with every finished video's, by the page the credit names, so another cut is found too.
+    refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"talk-tall.jpg": f"{PAGE}Talk.jpg", "sea.jpg": f"{PAGE}Sea.jpg"}),
+                                  sample=_build_project(words=FIRST_WORDS, file_dict={"talk.jpg": f"{PAGE}Talk.jpg"}))
+
+    assert len(refusal_list) == 1 and "'video of She'" in refusal_list[0] and "(talk-tall.jpg)" in refusal_list[0], refusal_list
+
+
+def test_photos_of_its_own_and_a_shared_film_pass() -> None:
+    film_dict = {"concert.mp4": "https://www.youtube.com/watch?v=concert"}
+    refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"sea.jpg": f"{PAGE}Sea.jpg"} | film_dict),
+                                  sample=_build_project(words=FIRST_WORDS, file_dict={"talk.jpg": f"{PAGE}Talk.jpg"} | film_dict))
+
+    assert refusal_list == []
+
+
+def test_a_version_of_the_same_video_keeps_its_photos() -> None:
+    photo_dict = {"talk.jpg": f"{PAGE}Talk.jpg"}
+    reworded = FIRST_WORDS.replace("laughed about", "made jokes about")
+
+    assert _list_refusals(project=_build_project(words=reworded, file_dict=photo_dict),
+                          sample=_build_project(words=FIRST_WORDS, file_dict=photo_dict)) == []
+    assert _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict=photo_dict),
+                          sample=_build_project(words=FIRST_WORDS, file_dict=photo_dict),
+                          version_of="finished.mp4") == []
+
+
+if __name__ == "__main__":
+    from support import harness
+
+    harness.run_module(sys.modules[__name__])

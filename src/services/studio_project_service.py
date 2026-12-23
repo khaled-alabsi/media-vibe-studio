@@ -37,6 +37,7 @@ from services import clip_band_service
 from services import music_bed_service
 from services import photo_cutout_service
 from services import photo_repeat_service
+from services import picture_share_service
 from services import quote_face_service
 from services import narration_service
 from services import recording_trim_service
@@ -68,6 +69,7 @@ DEFAULT_MOOD = "calm"
 SPOKEN_ACTION_WORDS = 15                                      # a shot's action line, as the director's is
 OPENING_ROLE, BODY_ROLE, SUMMARY_ROLE = "intro", "body", "summary"
 STUDIO_PROJECT_FILE = "studio-project.json"                   # the whole project, beside request.md in an export
+FINISHED_VIDEO_DIR = config.PLAYBOOK_ROOT / "studio" / "samples"   # every finished video, kept as a sample (constitution rule 39)
 CAPTION_ACTION = "caption"                                    # a caption without `at` starts with its animation
 OPENING_STEP_SHARE = 0.04                                     # the next action starts this share of the sentence after the one before it: 0.1 s in a 2.5 s sentence
 ANNOUNCER_ANIMATION_FIELDS = ("announcerKind", "announcerName", "announcerSpelling")   # what an announcer opening's animation holds beside its words
@@ -1171,6 +1173,18 @@ def list_step_file_refusals(project: dict,
         return []
 
     return step_file_service.list_refusals(workflow=workflow, project_dir=project_dir, project=project, is_voice_only=is_voice_only)
+
+
+def list_shared_picture_refusals(project: dict,
+                                 project_dir: Path,
+                                 sample_folder: Path = FINISHED_VIDEO_DIR) -> list[str]:
+    """Give me every finished video that shows a photo of this project too, when its concept is known, one sentence each
+    (constitution rule 28); nothing for a new version of a finished video."""
+
+    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+        return []
+
+    return picture_share_service.list_refusals(project=project, sample_folder=sample_folder)
 
 
 def list_worker_tool_refusals(project: dict) -> list[str]:

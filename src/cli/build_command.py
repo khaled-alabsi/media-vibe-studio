@@ -244,6 +244,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                                                                            project_dir=media_dir.parent,
                                                                            is_voice_only=args.is_voice_only)
             refusal_list += studio_project_service.list_worker_tool_refusals(project)
+            refusal_list += studio_project_service.list_shared_picture_refusals(project=project, project_dir=media_dir.parent)
         disk_refusal = studio_project_service.find_free_disk_refusal(media_dir.parent)
         refusal_list += [disk_refusal] if disk_refusal else []
         if refusal_list:
