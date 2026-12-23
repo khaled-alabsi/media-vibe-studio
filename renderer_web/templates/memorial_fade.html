@@ -176,10 +176,13 @@
       context.filter = `grayscale(${grey}) contrast(${1 + 0.08 * grey})`;
       context.drawImage(image, rect.x, rect.y, rect.w, rect.h);
       context.filter = "none";
-      for (const [edge, inward] of [[rect.x, 1], [rect.x + rect.w, -1]]) {
-        const gap = inward === 1 ? edge : FRAME_W - edge;
-        if (gap > 0) {                           // a photo narrower than the frame: its side fades into the paper
-          const reach = edge + inward * Math.min(gap, rect.w * SIDE_FADE_SHARE);
+      // A photo narrower than the frame: both its sides fade into the paper, as wide as each other however little paper stands beside
+      // one of them, and the fade widens from nothing as the camera draws back.
+      const freeWidth = FRAME_W - rect.w;
+      if (FRAME_W - endRect.w >= 0.5 && freeWidth > 0) {      // under half a pixel is a rounding error of a photo as wide as the frame
+        const fadeWidth = rect.w * SIDE_FADE_SHARE * clamp(freeWidth / (FRAME_W - endRect.w), 0, 1);
+        for (const [edge, inward] of [[rect.x, 1], [rect.x + rect.w, -1]]) {
+          const reach = edge + inward * fadeWidth;
           const side = context.createLinearGradient(edge, 0, reach, 0);
           side.addColorStop(0, `rgba(${paperColour.join(", ")}, 1)`);
           side.addColorStop(1, `rgba(${paperColour.join(", ")}, 0)`);
