@@ -23,7 +23,7 @@ __all__ = ["NOMOS_MODEL", "SCALE", "is_nomos_loaded", "load_nomos", "release_nom
 
 WEIGHTS_FILE = "4xNomos8kDAT.safetensors"
 NOMOS_MODEL = ServerModelSpec(kind="upscale", name="4x-nomos8k-dat", repository="Phips/4xNomos8kDAT",
-                              file_patterns=(WEIGHTS_FILE,),
+                              file_patterns=(WEIGHTS_FILE,), required_package_list=("spandrel", "torchvision"),
                               does="Makes a small photo four times as wide and as tall, made for real photos, so a camera "
                                    "can move through a photo that was too small for it",
                               full_name="4xNomos8kDAT", maker="Philip Hofmann", licence="CC BY 4.0",

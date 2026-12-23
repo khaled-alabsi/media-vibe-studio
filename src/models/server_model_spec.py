@@ -18,6 +18,7 @@ class ServerModelSpec:
     # Face, where it goes under the models folder)
     helper_repository_list: tuple[tuple[str, tuple[str, ...]], ...] = ()
     helper_file_list: tuple[tuple[str, str], ...] = ()
+    required_package_list: tuple[str, ...] = ()               # the Python packages it is loaded with that a machine can lack
     # what the server's model record shows, read from the model's card: its full name, who made it and its licence
     full_name: str = ""
     maker: str = ""

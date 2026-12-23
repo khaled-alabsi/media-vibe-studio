@@ -115,6 +115,25 @@ def test_a_model_counts_as_missing_only_when_this_machine_does_not_hold_it():
                   str(asked_name_list))
 
 
+def test_a_model_whose_package_is_not_installed_counts_as_missing_defect():
+    # Defect: `mvs setup-model-server` said "Installed: 4x-nomos8k-dat", and the first photo then failed: "No module named
+    # 'spandrel'". The files were on disk and the package that loads them was not installed.
+    # Fix: a model names the packages it loads with, and one of them missing makes the model missing.
+    model_list = [background_removal_service.BEN3_MODEL, photo_upscale_service.NOMOS_MODEL]
+    without_spandrel = server_model_service.list_missing_models(model_list=model_list,
+                                                                is_model_on_disk=lambda model: True,
+                                                                list_installed_image_names=lambda: frozenset(),
+                                                                is_package_installed=lambda name: name != "spandrel")
+    harness.check("the photo enlarger is missing while spandrel is not installed, and BEN3 is not",
+                  [model.name for model in without_spandrel] == ["4x-nomos8k-dat"],
+                  str([model.name for model in without_spandrel]))
+    with_spandrel = server_model_service.list_missing_models(model_list=model_list,
+                                                             is_model_on_disk=lambda model: True,
+                                                             list_installed_image_names=lambda: frozenset(),
+                                                             is_package_installed=lambda name: True)
+    harness.check("with its files and its package it is not missing", with_spandrel == [], str(with_spandrel))
+
+
 def test_the_download_size_is_the_sum_of_the_files_the_model_loads_and_unknown_when_offline():
     sibling_list = [types.SimpleNamespace(rfilename="ben3.py", size=12_000),
                     types.SimpleNamespace(rfilename="ben3.pth", size=486_000_000),

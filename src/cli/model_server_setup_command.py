@@ -139,8 +139,9 @@ def cmd_setup_model_server(args: argparse.Namespace,
     # 4. what the server will now serve
     still_missing_list = handles.list_missing_models(to_install_list)
     for model in still_missing_list:
-        args.logger.warning(f"{model.name}: its files are here, but it still cannot run on this machine: an mflux model "
-                            f"also needs mflux itself, installed as requirements-host.txt says.")
+        needed_text = " and ".join(model.required_package_list) or "mflux itself"
+        args.logger.warning(f"{model.name}: its files are here, but it still cannot run on this machine: it also needs "
+                            f"{needed_text}, installed as requirements-host.txt says.")
     installed_name_list = [model.name for model in to_install_list if model not in still_missing_list]
     if installed_name_list:
         args.logger.info(f"Installed: {', '.join(installed_name_list)}. `mvs serve-models` serves them from its next "
