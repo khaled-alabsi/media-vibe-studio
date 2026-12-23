@@ -261,10 +261,17 @@ outside the card; when the sentence is only what happened, take the sentence the
   (`recording: resource:<file>@<from>-<to>`, at most 20 s), and the program plays it in place of the narrator.
 - The second sentence says who said them, when and where, in plain words, and calls them "these words" ("She said these
   words to a radio reporter in London, in nineteen ninety-nine."). Never "told <somebody> that in <year>": the listener
-  waits for what was told, and the sentence sounds broken off. ❌ "Keanu Reeves, the star of The Matrix, told Parade
-  magazine that in two thousand six. By then, four people had gone from his life." ✅ "Keanu Reeves, the star of The Matrix,
-  said these words to Parade magazine in two thousand six. By then, four people had gone from his life." The owner, of the
+  waits for what was told, and the sentence sounds broken off. ❌ "The actor told Parade magazine that in two thousand six.
+  By then, four people had gone from his life." ✅ "The actor said these words to Parade magazine in two thousand six. By then,
+  four people had gone from his life." The owner, of the
   first: "What is before 'by then'? Something is broken".
+- **The examples in this file show the shape of a sentence, never words to copy.** This style often makes several videos of one
+  person, so three lines come back in each: who said the words, the bridge into the story, and why they were said. Word all three
+  anew for each video, and say who the person is by the fact that fits this story. ❌ "Keanu Reeves, the star of The Matrix" in seven
+  of nine videos, and "That is why he said the words that opened this video." in all nine. ✅ For the film he refused: "The Canadian
+  actor Keanu Reeves said these words ..."; for the kung fu movies: "Keanu Reeves, who grew up in Toronto, said these words ...". The
+  owner: "The sentence is The star of the matrix. He is stars of many things ... Especially for the quotation video where we use
+  the same actor in many videos."
 - Never ask who: the owner's words, "Never ask who, fuck who, don't ask who."
 - **After who said them, write a bridge before the story starts**: one or two sentences that answer what the opening
   words leave open in the listener's head (which door, which room, who "the one with the problem" is) and say where
@@ -306,7 +313,8 @@ outside the card; when the sentence is only what happened, take the sentence the
   ❌ "Long before his wife, his mother had a heart attack." ✅ "His wife was not the first woman he loved who fell ill.
   When he was eight, his mother had a heart attack.", and at its end, "Years later, his wife was the one who was afraid."
 - Part 6 says in one or two sentences that this is why the person said the words, with the reason the story gave ("This
-  is why he said those words. He did it for his wife."), and never says the quotation again.
+  is why he said those words. He did it for his wife."), in words no other video of the person closes with, and never says the
+  quotation again.
 - The ending asks the viewer one question about their own life, from something the story told ("Do you know which
   illnesses run in your family?"); `script.md`, "Ask a closing question the viewer understands alone", says how.
 - Tell where the person came from as plain facts with their year and place (the concept's "Never humiliate the

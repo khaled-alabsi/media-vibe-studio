@@ -292,6 +292,11 @@ how you build a fact into the story.
   letter. It was still in his coat when he moved to Rome in nineteen eighty."
 - Over a jump of years, say what lasted or what had changed meanwhile.
 - Never begin two sentences in a row with a year or a time.
+- When the person already has a finished video, or several are ordered together, read the spoken words of each one first (its
+  sample in `studio/samples/`), and write down how each says who the person is, leads into the story and closes. Then say these
+  three with other words, and describe the person by another fact of the research note, one that fits this story (constitution
+  rule 35). ❌ "the star of The Lighthouse" in every video of one actress. ✅ In the video on her poor years "who had cleaned hotel
+  rooms until then", in the one on her voice "who sang before she acted".
 
 ## Script validation
 
@@ -331,8 +336,8 @@ do you tell me this now?" or could stop watching.
 - For every death: do the words say plainly that the person died, and why ("Script technique")?
 
 Then run `mvs check-script <the script file>`. It counts what a program can count: the thread, turn and open lines, a source for
-every line, link words that do not stand in the line before, sentences over 15 words, two lines in a row that open on a time, and
-the length. Mend until it names nothing. **Why:** 13 rounds of the words rule check on two scripts found 67 broken rules, and 41 were
+every line, link words that do not stand in the line before, sentences over 15 words, two lines in a row that open on a time,
+the length, and each line that another finished video of the same person says too. Mend until it names nothing. **Why:** 13 rounds of the words rule check on two scripts found 67 broken rules, and 41 were
 of four kinds: a claim stronger than its source (17), what a program can count (11), reported words with no word on when they
 were said (7) and a pointing word with nothing to point at (6). Each round cost a fresh checker's whole reading.
 
@@ -907,6 +912,10 @@ you found: the scene, the old words, what was wrong, the new words.
   it, and says for itself how the second follows. It refuses as `major` a link that holds only in the `link` field and not in
   the words a listener hears, a link the research note does not hold, a fact with no job in the story, a thread the spoken words
   do not begin and do not come back to near the end, and a script with no `script-validation.md`.
+- It refuses as `major` a sentence that another finished video of the same person says too, in the same or nearly the same words:
+  it reads the spoken words of each such sample in `studio/samples/`, and lays the line that says who the person is, the line
+  that leads into the story and the closing line of each beside this script's. The person's quoted words are left out. The fix
+  names another fact of the research note, or other words.
 - A line whose words change after the check found 0 broken goes back to the same checker, with the line before and the line
   after it, before its voice is made. The checker reads those three as part of the whole and writes the new count of broken
   rules at the end of its file. A line changed for the voice alone (heard wrongly, sounding acted) is a changed line too.
