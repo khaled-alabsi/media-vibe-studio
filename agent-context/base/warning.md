@@ -381,6 +381,10 @@ when it is relevant to your work. The constitution's opening says what this file
   say out there". When the owner names a fault in the voice, measure every line's opening pitch against the
   narrator's usual pitch (`librosa.pyin` on each `03_audio/<scene>/animation-NN.wav`), rewrite each line that starts
   far above it, and measure the new wording in the video's own take before the build.
+- Spoken lines are kept under the address of the server that spoke them. A build that names another speech address speaks
+  every line again, on another machine: it takes minutes, and lines that sounded plain before can come out acted. Give
+  every later build of the video the address its voice was made with (`PB_PROVIDERS__SPEECH__URL`), also when that
+  server no longer runs, since kept lines need no server, and write the address into the video's notes beside the voice step.
 - A singing avatar's mouth was closed only where the voice split from the song was quiet, and the owner saw it move
   where no words are sung, twice ("when there is no singing, the lips are moving anyway", then "it's bad when the
   character should not sings because there is no lyrics"). The split voice keeps an echo, a hum or a leaking
