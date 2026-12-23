@@ -65,7 +65,7 @@ small { font-size: var(--mantine-font-size-xs); }
                background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
 .undo-notice button { flex: none; }
 @media (min-width: 821px) and (max-width: 1300px) {
-  .undo-notice.is-long { bottom: 58px; max-width: calc(100% - 24px); }     /* no room beside Play for a long one: it stands above that row, over the line of help */
+  .undo-notice.is-long { bottom: 50px; max-width: calc(100% - 24px); }     /* no room beside Play for a long one: it stands right above that row, over the line of help and clear of the picked thing's bar */
 }
 .undo-notice-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }     /* a taller note would lie on the picked thing's bar; its tooltip says all of it */
 .make-dialog-body { min-width: 0; }

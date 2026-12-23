@@ -78,7 +78,8 @@ before(async () => {
   serverUrl = await startProcess(python, ["studio/server/studio_server.py", "--host", "127.0.0.1", "--port", "0", "--projects-dir", projectsDir],
                                  /Media Vibe Studio on (http:\/\/[^/]+)\//,
                                  {MVS_LM_URL: fakeUrl, MVS_LM_MODEL: "fake-language-model", MVS_PICTURE_URL: fakeUrl, PB_PROVIDERS__SPEECH__URL: fakeUrl,
-                                  PB_PROVIDERS__POINTING__URL: fakeUrl, PB_PROVIDERS__BACKGROUND_REMOVAL__URL: fakeUrl});
+                                  PB_PROVIDERS__POINTING__URL: fakeUrl, PB_PROVIDERS__BACKGROUND_REMOVAL__URL: fakeUrl,
+                                  PB_PROVIDERS__SVG_DRAWING__URL: fakeUrl});     // without a drawing server "Turn into a drawing" is not offered
   browser = await chromium.launch();
 });
 
@@ -179,10 +180,12 @@ for (const size of SIZE_LIST) {
       await showPicturePart(page, size);
       const note = page.getByText("A drawing is made when the video is built. The first time it takes about 2 minutes.").first();
       await note.waitFor();
+      const saving = waitForSaveWith(page, "svg_drawing");
       await page.getByRole("group", {name: "Tools for engines.png"}).getByRole("button", {name: "Turn into a drawing"}).click();
 
-      await page.getByLabel("The picture to redraw").waitFor();
-      assert.match(await page.getByLabel("The picture to redraw").inputValue(), /^resource:picture-[0-9a-f]{16}\.png$/);
+      await page.getByRole("group", {name: "The picture to redraw", exact: true}).waitFor();
+      const drawing = JSON.parse((await saving).request().postData()).scenes.find((scene) => scene.template === "svg_drawing");
+      assert.match(drawing.data.src, /^resource:picture-[0-9a-f]{16}\.png$/, "the new scene redraws the kept picture");
       assert.equal(await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Tool", selected: true}).count(), 1);
       await page.screenshot({path: path.join(SHOT_DIR, `drawing-scene-${size.name}.png`)});
       await expectNoSidewaysOverflow(page, `${size.name} with the drawing scene`);

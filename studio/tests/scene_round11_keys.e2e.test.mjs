@@ -17,14 +17,6 @@ import * as model from "../web/src/project_model.js";
 import {endWhenAnswered, expectNoSidewaysOverflow, renameInJson} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-// an item's hidden name stands behind its card's closed "More" (the `place`-th card that has one): open it, then type
-const openMore = (panel, place) => ({fill: async (text) => {
-  const more = panel.locator("details.field-more").nth(place);
-  if (!(await more.evaluate((element) => element.open))) {
-    await more.locator("summary").click();
-  }
-  await more.getByLabel("Name to refer to it", {exact: true}).fill(text);
-}});
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "scene-round11-keys");
 const READY_LIMIT_MS = 180000;
 const SEEN_LIMIT_MS = 15000;
@@ -265,19 +257,19 @@ describe("the round 11 tool fixes", () => {
         // Fix: send and reply take one exchange, a highlight takes cards, and a rename follows into the cards.
         const folder = await makeToolProject(page, `Call ${size.name}`, "request_response");
         await openDrawn(folder);
-        assert.deepEqual(await buttonTexts(eventOf(1, 1)), ["order"], "a send offers the exchanges only");
+        assert.deepEqual(await buttonTexts(eventOf(1, 1)), ["POST /orders"], "a send offers the exchanges only, called by what they ask");
         await details.getByRole("button", {name: "Add action to animation 2", exact: true}).click();
         const added = eventOf(2, 2);
         await added.getByRole("combobox").selectOption("highlight");
-        assert.deepEqual(await buttonTexts(added), ["order.request", "order.response"], "a highlight offers the cards only");
+        assert.deepEqual(await buttonTexts(added), ["POST /orders", "201 Created (POST /orders)"], "a highlight offers the cards only");
         await added.getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
         const saved = waitForSave(page, (scene) => scene.animations[1].events[1]?.targets?.[0] === "order.request");
         await targetButtons(added).first().click();
         assert.deepEqual((await saved).animations[1].events[1].targets, ["order.request"]);
-        const renamed = await changeAndDraw((scene) => scene.data.exchanges[0].id === "buy", () => openMore(details, 0).fill("buy"));
+        const renamed = await changeAndDraw((scene) => scene.data.exchanges[0].id === "buy", () => renameInJson(details, "exchanges.0", "buy"));
         assert.deepEqual(renamed.scene.animations[1].events.map((event) => event.targets), [["buy"], ["buy.request"]], "the send, the reply and the highlight follow");
         assert.equal(renamed.state, "drawn");
-        assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["buy.request", "buy.response"]);
+        assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["POST /orders", "201 Created (POST /orders)"], "the cards keep their names: an id is no name");
         await shot("request-response-cards");
         await expectNoSidewaysOverflow(page, "the request's actions");
       });
@@ -295,7 +287,11 @@ describe("the round 11 tool fixes", () => {
         assert.equal(await details.getByText("not valid JSON yet").count(), 0, "and the box says nothing is wrong");
         await body.fill('{"item": "cup"}');
         await waitForSave(page, (scene) => scene.data.exchanges[0].request.body?.item === "cup");
-        for (const label of ["Name of the client", "Name of the server", "Method of the request", "Path of the request"]) {
+        // the method may stay empty: a drawn arrow between two parties needs one line of words, no web request
+        const methodSaved = waitForSave(page, (scene) => !scene.data.exchanges[0].request.method);
+        await details.getByLabel("Method of the request", {exact: true}).fill("");
+        assert.equal("method" in (await methodSaved).data.exchanges[0].request, false, "an empty method is left out");
+        for (const label of ["Name of the client", "Name of the server", "Path of the request"]) {
           const box = details.getByLabel(label, {exact: true});
           await box.fill("");
           assert.equal(await box.getAttribute("aria-invalid"), "true", `${label} is marked wrong when empty`);
@@ -303,7 +299,7 @@ describe("the round 11 tool fixes", () => {
         }
         const second = await changeAndDraw((scene) => scene.data.exchanges.length === 2, () => details.getByRole("button", {name: "Add Requests and answers", exact: true}).click());
         const exchange = second.scene.data.exchanges[1];
-        assert.deepEqual([exchange.request.method, exchange.request.path, exchange.response.status], ["POST", "/orders", 201], "a new exchange starts with the example's words");
+        assert.deepEqual([exchange.request.method, exchange.request.path, exchange.response.status], ["GET", "/new", 200], "a new exchange is a request of its own, not a copy of the first");
         await shot("request-response-body");
         await expectNoSidewaysOverflow(page, "the request's form");
       });
