@@ -1,0 +1,1073 @@
+{
+ "name": "Who is place, horror: Kalaupapa",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "kalaupapa-mournful-pacific",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "Hawaii shut its sick in a place nobody could leave and took their babies too; the cure came, the law stayed, and four of them are still alive.",
+ "people": [
+  {
+   "name": "King Kamehameha",
+   "pictures": [
+    "king-1865.jpg"
+   ]
+  },
+  {
+   "name": "Father Damien",
+   "pictures": [
+    "damien-1878.jpg",
+    "choir-1878.jpg",
+    "damien-1889.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Los Angeles",
+  "United States",
+  "Palaau State Park"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the lonely peninsula at sunset, then the empty room where families met their sick, said with the place's name and what the law did to its babies.",
+   "turn": "from a birth to a loss",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "peninsula",
+      "kind": "photo",
+      "src": "resource:2016-peninsula-at-sunset-from-pali-trail.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.45
+     },
+     {
+      "id": "room",
+      "kind": "photo",
+      "src": "resource:2022-longhouse-visiting-room-inside.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Kalaupapa",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "At Kalaupapa in Hawaii, the law took newborn babies away from their parents.",
+     "mood": "neutral",
+     "hold": 1.5,
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "peninsula"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "show",
+       "targets": [
+        "room"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the name and what was done to its babies: now where the place lies, how far it is from the mainland, and what shut it in.",
+   "turn": "from an unknown name to a natural prison",
+   "template": "place_dive",
+   "data": {
+    "name": "Kalaupapa",
+    "country": "United States",
+    "lat": 21.1897,
+    "lon": -156.9817,
+    "city": {
+     "name": "Los Angeles",
+     "lat": 34.0522,
+     "lon": -118.2437
+    },
+    "pictures": [
+     {
+      "id": "w60",
+      "src": "resource:2026-sentinel2-molokai-60km.jpg",
+      "width_km": 60
+     },
+     {
+      "id": "w30",
+      "src": "resource:2026-sentinel2-molokai-30km.jpg",
+      "width_km": 30
+     }
+    ],
+    "photo": {
+     "src": "resource:2019-pali-and-rocky-shore.jpg",
+     "x": 0.35,
+     "y": 0.5
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Kalaupapa lies on Molokai, an island of Hawaii in the United States.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Kalaupapa in Hawaii"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "Los Angeles is about four thousand kilometres away, across the ocean.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the United States"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w60"
+       ],
+       "at": 0.78,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "That ocean and cliffs about six hundred metres high shut Kalaupapa in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the ocean"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w30"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.3
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-law-and-priest",
+   "title": "The law and the priest",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen how the ocean and the cliffs shut the place in: now who was sent there and why, who signed the law, and the priest who went to live with them.",
+   "turn": "from people arrested for being sick to a man who joined them and died like them",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:landing-1907.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:king-1865.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:boats-1907.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:damien-1878.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:choir-1878.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:damien-1889.jpg",
+      "from_animation": 7
+     }
+    ],
+    "spots": [
+     {
+      "id": "king",
+      "x": 0.55,
+      "y": 0.13,
+      "w": 0.3,
+      "h": 0.2,
+      "note": "1865"
+     },
+     {
+      "id": "boats",
+      "x": 0.36,
+      "y": 0.22,
+      "w": 0.22,
+      "h": 0.18,
+      "named_by": "put ashore"
+     },
+     {
+      "id": "young",
+      "x": 0.28,
+      "y": 0.04,
+      "w": 0.45,
+      "h": 0.4,
+      "note": "1873"
+     },
+     {
+      "id": "old",
+      "x": 0.24,
+      "y": 0.06,
+      "w": 0.5,
+      "h": 0.34,
+      "note": "1889"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The sick were sent there, because leprosy was spreading and nobody knew a cure.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "shut Kalaupapa in"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In eighteen sixty-five, King Kamehameha the Fifth signed the law that had them arrested.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "leprosy was spreading"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "king"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "The first twelve were put ashore a year later with very little to live on.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had them arrested"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "boats"
+       ],
+       "at": 0.25,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Four of them died within the first year.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "very little to live on"
+     },
+     "events": []
+    },
+    {
+     "words": "More were sent, and in eighteen seventy-three Father Damien, a Belgian priest, joined them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Four of them"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "young"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "He built homes for the many children there with nobody to care for them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "joined them"
+     },
+     "events": []
+    },
+    {
+     "words": "He caught leprosy himself, and it killed him in eighteen eighty-nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He built homes"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "old"
+       ],
+       "at": 0.68,
+       "place": "top_left"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-arrests-and-babies",
+   "title": "The arrests and the babies",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the priest die of the disease: now the arrests that still went on decades later, what they took from one woman, what happened to the babies born there, and the cure that changed nothing at first.",
+   "turn": "from a woman taken from a child to a cure that frees nobody",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "suspects",
+      "kind": "photo",
+      "src": "resource:kalihi-suspects-1907.jpg",
+      "move": "push_in",
+      "x": 0.72,
+      "y": 0.5
+     },
+     {
+      "id": "reception",
+      "kind": "photo",
+      "src": "resource:kalihi-reception-1907.jpg",
+      "move": "push_in",
+      "x": 0.68,
+      "y": 0.5
+     },
+     {
+      "id": "ward",
+      "kind": "photo",
+      "src": "resource:kalihi-ward-1907.jpg",
+      "move": "push_in",
+      "x": 0.2,
+      "y": 0.5
+     },
+     {
+      "id": "nursery",
+      "kind": "photo",
+      "src": "resource:nursery-1907.jpg",
+      "move": "push_in",
+      "x": 0.7,
+      "y": 0.5
+     },
+     {
+      "id": "shore",
+      "kind": "photo",
+      "src": "resource:landing-calm-1907.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     },
+     {
+      "id": "cottage",
+      "kind": "photo",
+      "src": "resource:cottage-1907.jpg",
+      "move": "push_in",
+      "x": 0.33,
+      "y": 0.5
+     },
+     {
+      "id": "house",
+      "kind": "photo",
+      "src": "resource:superintendent-1907.jpg",
+      "move": "push_in",
+      "x": 0.66,
+      "y": 0.5
+     },
+     {
+      "id": "cure",
+      "kind": "photo",
+      "src": "resource:cure-house-1983.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1908",
+      "text": "1908",
+      "place": "top_left"
+     },
+     {
+      "id": "y1946",
+      "text": "1946",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The arrests still went on in the nineteen twenties.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "it killed him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "suspects"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "One woman said her neighbours got ten dollars for reporting her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The arrests"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reception"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "She had to leave the little boy she had adopted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "reporting her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ward"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Since nineteen oh eight, Kalaupapa's newborns had been put into a nursery for protection.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the little boy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "nursery"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1908"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "The healthy ones were sent after a year to Honolulu homes, relatives or adoption.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a nursery"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shore"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "One father later said this about keeping some of his babies longer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "sent after a year"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cottage"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "\"We kept everyone quiet so the administrators and nurses would not hear the baby being born.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "house"
+       ],
+       "at": 0.3,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The law stayed when a cure reached Kalaupapa in nineteen forty-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the baby being born"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cure"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1946"
+       ],
+       "at": 0.72
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-home-and-apology",
+   "title": "A mother and an apology",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the law outlived the cure: now what a cured woman's mother wrote to her, when the law ended, what Hawaii said about it, and where the place can be seen today.",
+   "turn": "from a cured woman nobody wants home to a sorry said over graves",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2022-longhouse-visiting-building.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2014-papaloa-cemetery-with-pali.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2013-pali-cliff-with-the-switchback-trail.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:cemetery-2022-left.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:pali-signs-2016-cut.jpg",
+      "from_animation": 8
+     },
+     {
+      "src": "resource:2014-view-from-pali-trail-to-settlement.jpg",
+      "from_animation": 9
+     }
+    ],
+    "spots": [
+     {
+      "id": "house",
+      "x": 0.36,
+      "y": 0.2,
+      "w": 0.3,
+      "h": 0.5,
+      "note": "1966"
+     },
+     {
+      "id": "cliff",
+      "x": 0.3,
+      "y": 0.3,
+      "w": 0.4,
+      "h": 0.3,
+      "note": "1969"
+     },
+     {
+      "id": "graves",
+      "x": 0.12,
+      "y": 0.4,
+      "w": 0.28,
+      "h": 0.3,
+      "note": "2008",
+      "named_by": "the dead"
+     },
+     {
+      "id": "settlement",
+      "x": 0.36,
+      "y": 0.3,
+      "w": 0.3,
+      "h": 0.24,
+      "named_by": "see Kalaupapa"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "One cured woman, freed in nineteen sixty-six, hoped to come home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a cure reached Kalaupapa"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "house"
+       ],
+       "at": 0.42,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Her mother wrote her these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "hoped to come home"
+     },
+     "events": []
+    },
+    {
+     "words": "\"Stay there, and leave your bones at Kalaupapa.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": []
+    },
+    {
+     "words": "The daughter stayed, and came to call it her real home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Stay there"
+     },
+     "events": []
+    },
+    {
+     "words": "The law that had shut her in ended only in nineteen sixty-nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The daughter stayed"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "cliff"
+       ],
+       "at": 0.72,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "In two thousand eight, Hawaii apologised to the patients for their suffering.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The law that had shut her in"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "graves"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "One patient said at his brother's grave that the dead were saying \"at last\".",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the patients"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "graves"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Today, state law protects the patients' privacy, so visitors need a permit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "One patient"
+     },
+     "events": []
+    },
+    {
+     "words": "But you can see Kalaupapa from the cliffs above, in Palaau State Park.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "need a permit"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "settlement"
+       ],
+       "at": 0.12,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the place from the cliffs: the camera rises from it back up to the earth, while one sentence goes back to the babies of the opening and says who is left.",
+   "turn": "from babies taken by a law to the last four who outlived it",
+   "template": "place_dive",
+   "data": {
+    "name": "Kalaupapa",
+    "country": "United States",
+    "lat": 21.1897,
+    "lon": -156.9817,
+    "pictures": [
+     {
+      "id": "w60",
+      "src": "resource:2026-sentinel2-molokai-60km.jpg",
+      "width_km": 60
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "No law takes babies at Kalaupapa now, and four patients are still alive.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Kalaupapa"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2016-peninsula-at-sunset-from-pali-trail.jpg",
+   "prompt": "",
+   "credit": "Kalaupapa peninsula at sunset, National Park Service, 2016, public domain, https://npgallery.nps.gov/AssetDetail/6719c638-6028-4822-af78-89a8fbbe4794"
+  },
+  {
+   "file": "2022-longhouse-visiting-room-inside.jpg",
+   "prompt": "",
+   "credit": "Longhouse, inside, NPS / Hannah Schwalbe, 2022, public domain, https://npgallery.nps.gov/AssetDetail/7c4b9597-17fc-45b6-89e5-6bf522ac52f9"
+  },
+  {
+   "file": "2026-sentinel2-molokai-60km.jpg",
+   "prompt": "",
+   "credit": "Molokai and Lanai, 3 February 2026 (two tiles joined, cut and lightened), contains modified Copernicus Sentinel data 2026, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "2026-sentinel2-molokai-30km.jpg",
+   "prompt": "",
+   "credit": "Molokai, 3 February 2026 (two tiles joined, cut and lightened), contains modified Copernicus Sentinel data 2026, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "2019-pali-and-rocky-shore.jpg",
+   "prompt": "",
+   "credit": "Cliff and rocky shore, NPS / Michael Langhans, 2019, public domain, https://npgallery.nps.gov/AssetDetail/1d84bf8b-4492-4aa1-acd5-069d99811ef1"
+  },
+  {
+   "file": "landing-1907.jpg",
+   "prompt": "",
+   "credit": "Kalaupapa landing (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "king-1865.jpg",
+   "prompt": "",
+   "credit": "King Kamehameha V, 1865 (cut), Charles L. Weed, public domain, https://commons.wikimedia.org/wiki/File:Kamehameha_V_in_chair,_photograph_by_Charles_L._Weed_(PPWD-15-6.016).jpg"
+  },
+  {
+   "file": "boats-1907.jpg",
+   "prompt": "",
+   "credit": "Boats in rough weather (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "damien-1878.jpg",
+   "prompt": "",
+   "credit": "Father Damien, 1878 (scaled), Henry Lyman Chase, public domain, https://commons.wikimedia.org/wiki/File:Father_Damien_in_1878.jpg"
+  },
+  {
+   "file": "choir-1878.jpg",
+   "prompt": "",
+   "credit": "Father Damien with the Kalawao girls' choir, 1878 (cut), Henry Lyman Chase, public domain, https://commons.wikimedia.org/wiki/File:Father_Damien_with_the_Kalawao_Girls_Choir,_at_Kalaupapa,_Molokai,_circa_1878.jpg"
+  },
+  {
+   "file": "damien-1889.jpg",
+   "prompt": "",
+   "credit": "Father Damien, 1889 (scaled), William Brigham, public domain, https://commons.wikimedia.org/wiki/File:Father_Damien,_photograph_by_William_Brigham.jpg"
+  },
+  {
+   "file": "kalihi-suspects-1907.jpg",
+   "prompt": "",
+   "credit": "Kalihi Receiving Station, building for suspects (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "kalihi-reception-1907.jpg",
+   "prompt": "",
+   "credit": "Kalihi Receiving Station, reception room (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "kalihi-ward-1907.jpg",
+   "prompt": "",
+   "credit": "Kalihi Receiving Station, ward for women (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "nursery-1907.jpg",
+   "prompt": "",
+   "credit": "Nursery for babies (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "landing-calm-1907.jpg",
+   "prompt": "",
+   "credit": "Kalaupapa shore in calm weather (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "cottage-1907.jpg",
+   "prompt": "",
+   "credit": "Old style cottage (cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "superintendent-1907.jpg",
+   "prompt": "",
+   "credit": "Superintendent's residence (turned and cut), The Molokai Settlement, Board of Health of the Territory of Hawaii, 1907, public domain, https://archive.org/details/molokaisettleme01healgoog"
+  },
+  {
+   "file": "cure-house-1983.jpg",
+   "prompt": "",
+   "credit": "House at Kalaupapa where the cure was given, 1983 (cut and scaled), National Park Service, Exile in Paradise, 1985, public domain, https://archive.org/details/historicresource85kalaup"
+  },
+  {
+   "file": "2022-longhouse-visiting-building.jpg",
+   "prompt": "",
+   "credit": "Longhouse, NPS / Hannah Schwalbe, 2022, public domain, https://npgallery.nps.gov/AssetDetail/f7270fb6-25c1-4e61-b531-bf74705e53e0"
+  },
+  {
+   "file": "cemetery-2022-left.jpg",
+   "prompt": "",
+   "credit": "Papaloa cemetery (cut), NPS / Glauco Puig-Santana, 2022, public domain, https://npgallery.nps.gov/AssetDetail/1172ed20-22f4-41bc-8908-728b660783bf"
+  },
+  {
+   "file": "2013-pali-cliff-with-the-switchback-trail.jpg",
+   "prompt": "",
+   "credit": "Cliff with the trail, NPS / Guy Hughes, 2013, public domain, https://npgallery.nps.gov/AssetDetail/164676ad-c00c-45e5-9c15-cbe443b0739d"
+  },
+  {
+   "file": "2014-papaloa-cemetery-with-pali.jpg",
+   "prompt": "",
+   "credit": "Papaloa cemetery, NPS Park Cultural Landscapes Program, 2014, public domain, https://npgallery.nps.gov/AssetDetail/0ee140dc-cb9b-2efe-a144-4579da866473"
+  },
+  {
+   "file": "pali-signs-2016-cut.jpg",
+   "prompt": "",
+   "credit": "Signs at the trail head (cut), National Park Service, 2016, public domain, https://npgallery.nps.gov/AssetDetail/80db4829-98c4-4389-bac7-b9f3f76b1b32"
+  },
+  {
+   "file": "2014-view-from-pali-trail-to-settlement.jpg",
+   "prompt": "",
+   "credit": "View of the settlement, NPS Park Cultural Landscapes Program, 2014, public domain, https://npgallery.nps.gov/AssetDetail/13cee2d3-d5e2-b016-05f1-2cbd65462f9c"
+  }
+ ]
+}
