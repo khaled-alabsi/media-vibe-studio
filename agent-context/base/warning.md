@@ -75,9 +75,9 @@ when it is relevant to your work. The constitution's opening says what this file
   more, and keep the narration under about 170 s, about 370 words. It came back a fourth time with 374 words: they
   were cut into 37 short lines, and the pause of 0.9 s after each line and about 1.8 s after each of 11 scenes made
   187.3 s. Count the lines as well as the words: speech at about 3 words a second, plus 0.9 s a line, 1.8 s a scene,
-  every `hold` and each recording. A Short of 370 words has room for about 30 lines. It came back a fourth time in a place Short of 373 words
-  cut into 31 short lines: 179.6 s, since every line adds a pause of about 0.9 s. Count the lines too: the words divided
-  by 2.43, plus 0.9 s for each line, gave the measured length.
+  every `hold` and each recording. A Short of 370 words has room for about 30 lines. A place
+  Short of 373 words in 31 lines and 6 scenes lasted 179.6 s, about 10 s more than that sum gives; the words divided by
+  2.43, plus 0.9 s a line, gave its length. Work out both, and plan by the longer one.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
   and the build refused it only after every line was spoken. With 354 words and a 14 s recording it lasted 160 s.
   Explanations added after the owner's remarks then took it to 176 s, which the build accepts and the end logo refuses:
