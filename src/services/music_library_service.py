@@ -16,12 +16,20 @@ import soundfile
 
 from models.library_track_spec import LibraryTrackSpec
 from models.model_endpoint import ModelEndpointSpec
+from models.server_model_spec import ServerModelSpec
 from services import model_endpoint_client
 from services import music_bed_service
-from services import music_generation_service
 
 MUSIC_PATH = "audio/music"                                    # where a model server makes music, under `/v1`
-MUSIC_MODEL = music_generation_service.STABLE_AUDIO_SMALL_MODEL  # the concept's music model (who-is.md, "Voice")
+# the concept's music model (who-is.md, "Voice"): the name the server knows it by, and what a track's entry says of its licence
+MUSIC_MODEL = ServerModelSpec(
+    kind="music", name="stable-audio-3-small-music", repository="stabilityai/stable-audio-3-small-music", file_patterns=(),
+    does="Makes up to 2 minutes of new instrumental music from a description", full_name="Stable Audio 3 small-music",
+    maker="Stability AI", licence="Stability AI Community License",
+    conditions="free commercial use only while you and your affiliates stay under USD 1,000,000 a year in revenue; register "
+               "with Stability AI; the model may not train another foundation model; the weights are gated and also come "
+               "under the Gemma Terms of Use",
+    credit_line="Powered by Stability AI")
 TRACK_ID_PATTERN = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")      # small letters, digits and dashes: a file name on every system
 # what every request ends on: without it the model made gaps, a loud swell or an ending inside the track
 EVEN_TRACK_WORDS = ("its own melody, even and steady loudness from start to end, no silence, no ending, no vocals, "
