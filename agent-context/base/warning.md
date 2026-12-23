@@ -261,7 +261,9 @@ when it is relevant to your work. The constitution's opening says what this file
   still crossed the tool's own drawn map, one country's flat colour round the lake. The tool now leaves its map out
   wherever it would be one colour; still look at the fall's frames every half second for any flat screen. It came back
   a sixth time over a small island with other islands and a continent near it: about 2 s of flat light blue with one
-  island, in the fall and in the closing rise. The tool now also tests for open sea where its map takes over.
+  island, in the fall and in the closing rise. The tool now also tests for open sea where its map takes over. It came
+  back a seventh time over a larger island, as a crude beige outline in flat blue, in the fall and in the closing rise.
+  The tool now leaves its map out wherever land fills under 15% of it.
 - A script cut to fit a Short keeps the event and drops its outcome: ash fell on a boat's crew, islanders were
   measured and taken away, and the video never said what it did to them. The owner had called a draft "missing a lot
   of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence
