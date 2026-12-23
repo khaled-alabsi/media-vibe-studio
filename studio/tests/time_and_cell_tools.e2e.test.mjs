@@ -236,14 +236,15 @@ describe("the round 5 tool fixes", () => {
         const added = eventOf(4, 3);
         await added.getByRole("combobox").selectOption("highlight");
         assert.deepEqual(await targetButtons(added).allInnerTexts(), ["2 (0)", "5 (1)", "8 (2)", "12 (3)", "16 (4)", "23 (5)"]);
-        await added.getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
+        assert.equal(await targetButtons(added).evaluateAll((list) => list.filter((button) => button.getAttribute("aria-pressed") === "true").length), 1, "a new action names a cell from the start");
+        assert.equal(await added.getByText("Choose at least one.").count(), 0);
         await shot("cell-buttons");
         await expectNoSidewaysOverflow(page, "the data structure's actions");
       });
 
-      test("a stack and a queue have no cell buttons: a typed box with the contract's words, never the counter defect", async () => {
+      test("a stack has a button for each cell it holds at that moment, never the counter defect", async () => {
         // Defect: the same counter button, and "Choose at least one." with no box to answer it, stood under every action of a stack.
-        // Fix: a stack's cells change with each push and pop, so its cell actions take the positions typed.
+        // Fix: a stack's cells are counted through each push and pop, so its cell actions have one button for each.
         const folder = await makeToolProject(page, `Stack ${size.name}`, "data_structure", (scene) => {
           const stack = changeStructure(scene, {kind: "stack", values: [1, 2, 3]});
           stack.animations[3].events.push({action: "highlight", targets: []});
@@ -251,15 +252,14 @@ describe("the round 5 tool fixes", () => {
         });
         await openTool(folder);
         const crossOut = eventOf(3, 1);
-        await typedBox(crossOut).waitFor({timeout: SEEN_LIMIT_MS});
-        assert.equal(await targetButtons(crossOut).count(), 0);
-        assert.equal(await typedBox(crossOut).inputValue(), "0, 1, 2");
-        assert.equal(await details.getByText("(missing)").count(), 0);
+        await targetButtons(crossOut).first().waitFor({timeout: SEEN_LIMIT_MS});
+        assert.deepEqual(await targetButtons(crossOut).allInnerTexts(), ["1 (0)", "2 (1)", "3 (2)"]);
+        assert.equal(await typedBox(crossOut).count(), 0, "no typed line");
+        assert.equal(await crossOut.getByText("(missing)").count(), 0);
         const empty = eventOf(4, 3);
-        assert.equal(await targetButtons(empty).count(), 0, "no counter button");
         await empty.getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
         const saved = waitForSave(page, (scene) => scene.animations[3].events[2].targets.length === 1);
-        await typedBox(empty).fill("1");
+        await empty.getByRole("button", {name: "2 (1)", exact: true}).click();
         assert.deepEqual((await saved).animations[3].events[2].targets, [1]);
       });
 
