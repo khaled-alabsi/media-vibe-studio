@@ -9,15 +9,15 @@
     "properties": {
       "series": {
         "title": "The measures, one colour each",
-        "type": "array", "minItems": 2, "maxItems": 3, "shown_text": "title",
+        "type": "array", "minItems": 2, "maxItems": 3, "shown_text": "title", "picked_choice": "colour", "takes_free": "colour",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "title"],
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the measure", "type": "string", "minLength": 1, "maxLength": 16},
             "unit": {"title": "Unit under the name", "type": "string", "maxLength": 28},
-            "scale": {"title": "Name of its scale", "type": "string", "maxLength": 20,
-                      "hint": "Two measures with the same word here are drawn on one scale",
+            "scale": {"title": "Word for a shared scale", "type": "string", "maxLength": 20,
+                      "hint": "The same word on two measures: one scale, so their bars can be compared",
                       "description": "give two measures the same name here to draw their bars on one scale, as two sizes in GB; leave it empty for a scale of its own, as reading next to writing"},
             "colour": {"title": "Colour of the bars", "enum": ["primary", "success", "warning", "secondary"],
                        "enum_titles": {"primary": "Main colour", "success": "Green", "warning": "Orange", "secondary": "Second colour"}}
@@ -27,11 +27,12 @@
       "cases": {
         "title": "The rows, one bar for each measure",
         "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "title",
+        "pull_hint": "Pull a bar to the side to change its number, or the row onto another one to take its place.",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "title", "values"],
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
-            "title": {"title": "Name of the case", "type": "string", "minLength": 1, "maxLength": 16},
+            "title": {"title": "Name of the case", "type": "string", "minLength": 1, "maxLength": 24},
             "values": {"title": "Numbers, one per measure", "type": "array", "minItems": 2, "maxItems": 3, "follows_places": "series",
                        "hint": "One number, or the smallest and the biggest when you measured more than once",
                        "description": "a number, or [smallest, biggest] for a value measured more than once: the bar runs to the biggest and the part from the smallest is hatched, and the number reads 24.8–32.8",
@@ -59,8 +60,8 @@
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
   },
   "example": {
-    "data": {"series": [{"id": "read", "title": "Reading", "unit": "tokens a second", "colour": "success"},
-                        {"id": "write", "title": "Writing", "unit": "tokens a second", "colour": "warning"}],
+    "data": {"series": [{"id": "read", "title": "Reading", "unit": "tokens a second", "scale": "tokens a second", "colour": "success"},
+                        {"id": "write", "title": "Writing", "unit": "tokens a second", "scale": "tokens a second", "colour": "warning"}],
              "cases": [{"id": "p3", "title": "3 pages", "values": [167, 31]}, {"id": "p11", "title": "11 pages", "values": [642, 31]},
                        {"id": "p29", "title": "29 pages", "values": [934, 34]}]},
     "events": [{"animation": 1, "action": "show", "targets": ["p3", "p11", "p29"]}, {"animation": 2, "action": "highlight", "targets": ["p29"]}]

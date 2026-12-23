@@ -86,8 +86,8 @@
     },
     "print": {
       "hint": "The song or the name comes in",
-      "targets": "[\"song\" or \"name\"]",
-      "target_slots": [{"title": "Words", "names": ["song", "name"]}],
+      "targets": "one of the names song and name",
+      "fixed_targets": ["song", "name"],
       "does": "`song`: the small line and the song slide in beside the window; `name`: the ornament of the kind of music pops up and the name slides in under it. Put each on the word of the voice that says it"
     }
   },

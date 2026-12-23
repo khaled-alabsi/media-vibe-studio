@@ -194,7 +194,7 @@ function blankLike(value, schema) {
     return (schema?.minItems || 0) > 0 && first !== undefined ? [first] : [];
   }
   if (isRecord(value) && Object.values(value).every((each) => typeof each === "number")) {
-    return Object.fromEntries(Object.keys(value).map((key) => [key, 0]));
+    return Object.fromEntries(Object.keys(value).map((key) => [key, schema?.properties?.[key]?.default ?? 0]));      // a place starts where the tool puts it (the photo's middle)
   }
   return undefined;
 }
@@ -287,7 +287,8 @@ export function addBeside(data, path, textKey, schema, faceList = []) {
   let key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && (!(ownKey in list[place]) || isOtherLine) && shownKey in list[place]
     ? shownKey : textKey;
   const wordField = isRecord(itemProps) ? itemProps[String(key).split(".")[0]] : undefined;
-  if (isRecord(itemProps) && isRecord(list[place]) && (wordField === undefined || !isShownForRecord(wordField, {properties: itemProps}, list[place]))) {      // the item has no box for words (a map's route), or its kind shows none (a glitch wipe): the new one takes none
+  const isWordless = wordField === undefined || Array.isArray(wordField.prefix_choices);      // a box that names a picture's file takes no words
+  if (isRecord(itemProps) && isRecord(list[place]) && (isWordless || !isShownForRecord(wordField, {properties: itemProps}, list[place]))) {      // the item has no box for words (a map's route), or its kind shows none (a glitch wipe): the new one takes none
     key = null;
   }
   // the parts the item's schema needs, and those its kind's rule needs besides (a card of the x-ray needs its size in gb)
@@ -671,7 +672,8 @@ export function sayNothingMoved(schema, data, path, isMovable) {
   const isAnimation = ANIMATION_PATH.test(path);
   const name = isAnimation ? "" : sayItemName(schema, data, path);
   if (isMovable) {
-    return `${name || "It"} stays where it was: it cannot stand there`;
+    const hint = /\.\d+$/.test(path) && !isAnimation ? readFieldSchema(schema, path.slice(0, path.lastIndexOf("."))).pull_hint : "";
+    return hint ? `Nothing changed. ${hint}` : `${name || "It"} stays where it was: it cannot stand there`;
   }
   const found = /^(.+)\.\d+$/.exec(path);
   const list = found && !isAnimation ? readFieldValue(data, found[1]) : undefined;
@@ -723,6 +725,24 @@ export function sayActionNumber(scene, textField, actionDict = {}) {
   return slot ? `${slot.title} in animation ${Number(found[2]) + 1}` : "";
 }
 
+// Give me whose number the box at the path holds, or "" for any other box: "Reading, 3 pages" for a number that stands under the name of another
+// list's item (`follows_places`: a case's number of each measure), "Bananas in 2020" for one kept under that item's id (`keys_from`: a year's values).
+function sayNumberOwner(schema, data, path) {
+  const placed = /^(\w+\.\d+)\.(\w+)\.(\d+)(\.\d+)?$/.exec(path || "");
+  const followed = placed && readFieldSchema(schema, `${placed[1]}.${placed[2]}`).follows_places;
+  if (typeof followed === "string") {
+    return [sayItemName(schema, data, `${followed}.${placed[3]}`), sayItemName(schema, data, placed[1])].filter(Boolean).join(", ");
+  }
+  const keyed = /^((\w+)\.\d+)\.(\w+)\.([^.]+)$/.exec(path || "");
+  const listKey = keyed && /^(\w+)\[\]\.id$/.exec(readFieldSchema(schema, `${keyed[1]}.${keyed[3]}`).keys_from ?? "")?.[1];
+  const place = listKey ? (data?.[listKey] || []).findIndex((item) => String(item?.id) === keyed[4]) : -1;
+  if (place < 0) {
+    return "";
+  }
+  const time = readFieldValue(data, `${keyed[1]}.label`);
+  return `${sayItemName(schema, data, `${listKey}.${place}`)}${time === undefined || time === "" ? "" : ` in ${time}`}`;
+}
+
 // Give me the name of the picked thing for the bar over the picture: the words clicked on, else what its list calls the item, else the
 // name of its box ("The photo", "Born 1931"), or "This item" where nothing names it.
 // `actionDict` holds the tool's actions, whose own words name a number an action sets ("Needle value in animation 2: 92").
@@ -739,6 +759,11 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   }
   if (Array.isArray(boxSchema.enum) && value !== undefined) {
     return sayChoice(boxSchema, value);
+  }
+  const twoEnds = typeof value === "number" ? sayTwoEnds(schema, scene.data, field) : "";      // a flow is known by its ends, not by its size
+  const numberOwner = typeof value === "number" ? sayNumberOwner(schema, scene.data, textField) : "";
+  if (twoEnds || numberOwner) {
+    return twoEnds || numberOwner;
   }
   if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
     const words = sayPictureName(value) || dropStars(value);
@@ -804,7 +829,7 @@ const PULLED_NUMBER = /^(start|animations\.\d+\.events\.\d+\.targets\.\d+|.+\.((
 export function sayPull(schema, oldData, newData, path, values) {
   const valueList = Object.entries(values).filter(([box]) => !(box.endsWith("_text") && box.replace(/_text$/, "_value") in values));     // words that follow their number
   const isNumber = (value) => typeof value === "number" || /^\d{1,2}:\d{2}$/.test(value);
-  if (!valueList.every(([box, value]) => PULLED_NUMBER.test(box) && isNumber(value))) {
+  if (!valueList.every(([box, value]) => (PULLED_NUMBER.test(box) || sayNumberOwner(schema, oldData, box) !== "") && isNumber(value))) {
     const animationSet = new Set(valueList.map(([box]) => /^animations\.(\d+)\./.exec(box)?.[1]));      // a walk belongs to one animation: the note says which
     const [place] = animationSet;
     return `${sayDrop(schema, oldData, newData, path)}${animationSet.size === 1 && place !== undefined ? ` in animation ${Number(place) + 1}` : ""}`;
@@ -816,7 +841,7 @@ export function sayPull(schema, oldData, newData, path, values) {
     if (boxTitle) {
       return {name: `${sayItemName(schema, oldData, itemPath)}: “${boxTitle}”`, value};
     }
-    return {name: itemPath && !box.startsWith("animations.") ? sayItemName(schema, oldData, itemPath) : "", value};
+    return {name: sayNumberOwner(schema, oldData, box) || (itemPath && !box.startsWith("animations.") ? sayItemName(schema, oldData, itemPath) : ""), value};
   });
   return setList.every(({name}) => name === "") ? `Set to ${setList.map(({value}) => value).join(" and ")}`
     : setList.map(({name, value}) => `${name || "It"} set to ${value}`).join(", ");

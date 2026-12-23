@@ -161,10 +161,11 @@ export function sayMoment({number, comesIn, doesSomething, isThereFromStart}) {
   return comesIn < number ? `Here since animation ${comesIn}` : `Comes in animation ${comesIn}`;
 }
 
-// Do the things of the list the path belongs to stand on the picture from the start (`there_from_start` on the list)?
+// Do the things of the list the path belongs to stand on the picture without an action of their own: from the start (`there_from_start` on the
+// list), or since the one `show` that brings everything in (a flow's boxes, the bars of a race)?
 export function isThereFromStart(entry, field) {
   const listKey = LIST_ITEM_PATH.exec(field)?.[1];
-  return entry.dataSchema?.properties?.[listKey]?.there_from_start === true;
+  return entry.dataSchema?.properties?.[listKey]?.there_from_start === true || (listKey !== undefined && entry.actions?.show?.targets === "none");
 }
 
 // Give me the event of the animation at `to` whose one thing is given back in exchange when another is moved there; undefined when nothing is.

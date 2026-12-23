@@ -122,7 +122,10 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
     isMadeFromField: pressed?.closest("[data-field]")?.hasAttribute("data-field-made") ?? false,
   });
   if (!box) {      // where the thing under the point writes nothing itself (a coloured half), the words of its neighbours are not what was pressed
-    return note && pressed && pressed.textContent.trim() !== "" ? {note} : null;
+    if (!note || !pressed || pressed.textContent.trim() === "" || pressed.querySelectorAll("[data-field]").length > 1) {      // nor is the ground several things stand on
+      return null;
+    }
+    return {note: pressed.closest("[data-typing-note]")?.getAttribute("data-typing-note") ?? note};      // the page knows why its text is no box's (a sum)
   }
   if (!box.matches(TYPED_BOXES)) {
     return null;

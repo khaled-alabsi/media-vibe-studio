@@ -1556,7 +1556,8 @@ function followSceneContent(entry, oldScene, changedData) {
   const scene = taken.animations === oldScene.animations && Object.keys(replacedDict).length === 0 ? oldScene
     : {...oldScene, animations: replaceLinkTargets(taken.animations, replacedDict, makeLinkRules(entry))};
   const isLinkNamed = taken.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).some((target) => replacedDict[target] !== undefined)));
-  const data = keepLookOfPlace(entry.dataSchema, scene.data, followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, joined)));
+  const linked = followLinkedItems(entry.dataSchema, scene.data, joined);
+  const data = keepLookOfPlace(entry.dataSchema, scene.data, followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, linked)));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
     return dropUnofferedEvents(entry, carried);
@@ -1615,6 +1616,25 @@ function followJoinedItems(schema, oldData, data) {
   return joined;
 }
 
+// A list whose items are nothing without a link that carries an amount (`linked_like_beside: "links"`: the boxes of a flow, as thick as what flows)
+// gives one added item a link like that of the item before it: from where the first link into that one comes, else out of that one, as large.
+function followLinkedItems(schema, oldData, data) {
+  return Object.entries(schema?.properties || {}).reduce((linked, [listKey, {linked_like_beside: linkKey}]) => {
+    const [oldList, newList, links] = [oldData?.[listKey], linked?.[listKey], linked?.[linkKey]];
+    if (!linkKey || !Array.isArray(oldList) || !Array.isArray(newList) || !Array.isArray(links) || newList.length !== oldList.length + 1) {
+      return linked;
+    }
+    const place = newList.findIndex((item) => !oldList.some((old) => old.id === item.id));
+    const [id, besideId] = [newList[place]?.id, newList[place - 1]?.id];
+    const isLinked = links.some((link) => link.from === id || link.to === id);
+    const model = links.find((link) => link.to === besideId) ?? links.find((link) => link.from === besideId);
+    if (id === undefined || !model || isLinked || links.length >= (schema.properties[linkKey]?.maxItems ?? Infinity)) {
+      return linked;
+    }
+    return {...linked, [linkKey]: [...links, {...model, to: id}]};
+  }, data);
+}
+
 // Give me the words for the animations that had actions before a change and have none after it ("Animation 2 now does
 // nothing"), or "" for none. A removal takes the actions that named what went, which would otherwise pass unsaid.
 export function sayEmptiedAnimations(before, after) {
@@ -1666,7 +1686,7 @@ export function joinSentences(partList) {
 }
 
 // "2", "2 and 3", "2, 3 and 4".
-function joinWords(wordList) {
+export function joinWords(wordList) {
   return wordList.length < 2 ? wordList.join("") : `${wordList.slice(0, -1).join(", ")} and ${wordList[wordList.length - 1]}`;
 }
 

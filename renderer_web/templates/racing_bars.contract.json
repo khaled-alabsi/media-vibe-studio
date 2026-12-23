@@ -8,6 +8,8 @@
     "required": ["items", "periods"],
     "properties": {
       "items": {"title": "Things that race", "type": "array", "minItems": 2, "maxItems": 12, "shown_text": "name",
+                "picked_choice": "style", "look_of_place": {"style": ["secondary", "success", "warning", "primary", "danger", "muted"]},
+                "pull_hint": "Pull it to the side to change its number.", "order_unseen": "The biggest bar stands on top, whatever the order of the list",
                 "hint": "The race shows the biggest 8 at each moment, or as many as you set below",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the bar", "type": "string", "minLength": 1, "maxLength": 16},
@@ -15,7 +17,7 @@
                                                    "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
                                                    "hint": "Left empty it takes the next colour of the look by its place in the list",
                                                    "description": "the bar's colour, which a viewer follows through the race; set it on every item when the list's order may change, or when a colour means something (success for the winner, danger for the one that falls); by the item's place in the list when left out"}}}},
-      "periods": {"title": "Periods of time", "type": "array", "minItems": 2, "maxItems": 30,
+      "periods": {"title": "Periods of time", "pull_hint": "", "type": "array", "minItems": 2, "maxItems": 30,
                   "items": {"type": "object", "additionalProperties": false, "required": ["label", "values"],
                             "properties": {"label": {"title": "Name of the period", "type": ["string", "number"], "series": "next"},
                                            "values": {"title": "Value of each thing", "type": "object", "keys_from": "items[].id", "additionalProperties": {"type": "number"}}}}},

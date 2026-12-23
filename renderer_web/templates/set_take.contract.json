@@ -37,7 +37,7 @@
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "label", "text"],
+          "required": ["id", "text"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "label": {"title": "Printed label", "type": "string", "maxLength": 14, "hint": "For example Name", "description": "the small printed word at the row's start, as on a clapperboard (\"Known as\", \"As a boy\", \"Name\")"},

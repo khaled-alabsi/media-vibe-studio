@@ -53,6 +53,8 @@
   const TALL_LABEL_GAP_PX = 8;           // between a bar and its label
   const TALL_LABEL_SPACING_PX = 12;      // between two labels of one row
   const TALL_LABEL_EDGE_PX = 99;         // a label stays inside the content area's sides
+  const FILL_SECONDS = 0.9;              // one band fills in this long
+  const FILL_SPAN_SHARE = 0.95;          // and the last one is full at this share of the animation's time
   const SVG_NS = "http://www.w3.org/2000/svg";
   const NODE_COLOURS = ["--stroke-secondary", "--stroke-success", "--stroke-warning", "--accent", "--stroke-primary",
                         "--cross-out"];
@@ -235,6 +237,14 @@
       if (look.show_amounts !== false) {
         label.lastChild.textContent = `${kit.formatNumber(node.value)}${unit}`;
         kit.registerText(`value:${node.id}`, label.lastChild);
+        // the amount of a box one flow reaches, or that only one flow leaves, is that flow's: typed on, it changes the flow; any other is a sum
+        const flowList = node.targetLinks.length > 0 ? node.targetLinks : node.sourceLinks;
+        if (flowList.length === 1) {
+          kit.markField(label.lastChild, `nodes.${nodeIndex}`, `links.${flowList[0].index}.value`);
+        } else {
+          kit.markField(label.lastChild, `nodes.${nodeIndex}`, "");
+          label.lastChild.dataset.typingNote = `${label.lastChild.textContent} is the sum of the flows of “${node.name}”. Click a flow to change its size`;
+        }
       }
       if (isTall) {
         label.style.textAlign = "center";
@@ -279,7 +289,8 @@
       }
       const amountList = data.links.map((link) => Number(link.value)).filter((amount) => amount > 0);
       const value = amountList.length > 0 ? Math.min(...amountList) : 10;
-      return {links: [...data.links, {from: from.id, to: to.id, value}]};
+
+      return {links: [...data.links, {from: from.id, to: to.id, value}], picks: `links.${data.links.length}`};      // the new flow is picked, its size is typed next
     });
     const nodeAt = (nodeId) => {
       if (!nodes.has(nodeId)) {
@@ -289,15 +300,17 @@
     };
     // only the bands that never filled are filled by a later flow
     const filled = new Set();
-    const fill = (band, at) => {
+    const fill = (band, at, pace) => {
       if (!filled.has(band)) {
-        masterTimeline.to(band.path, {strokeDashoffset: 0, duration: 0.9, ease: "power1.inOut"}, at);
+        masterTimeline.to(band.path, {strokeDashoffset: 0, duration: FILL_SECONDS * pace, ease: "power1.inOut"}, at);
         if (band.amountLabel) {
-          masterTimeline.to(band.amountLabel, {opacity: 1, duration: 0.4}, at + 0.5);
+          masterTimeline.to(band.amountLabel, {opacity: 1, duration: 0.4 * pace}, at + 0.5 * pace);
         }
         filled.add(band);
       }
     };
+    // bands that come one group after another are all full when their animation ends: `pace` below 1 is that much quicker
+    const findPace = (event, groupCount, gap) => Math.min(1, kit.findEventSpan(timeline, event) * FILL_SPAN_SHARE / ((groupCount - 1) * gap + FILL_SECONDS));
     const litOnly = (isLit, at) => bands.forEach((band) => masterTimeline.to(band.path, {
       attr: {"stroke-opacity": isLit(band) ? litStrength : fadedStrength}, duration: 0.3}, at));
 
@@ -313,10 +326,12 @@
         }
       } else if (event.action === "flow") {
         if (targets.length > 0) {
+          const pace = findPace(event, targets.length, 0.6);
           targets.forEach((nodeId, order) => bands.filter((band) => band.link.source.id === nodeAt(nodeId).node.id)
-            .forEach((band) => fill(band, start + order * 0.6)));
+            .forEach((band) => fill(band, start + order * 0.6 * pace, pace)));
         } else {
-          bands.forEach((band) => fill(band, start + band.link.source.depth * 0.7));
+          const pace = findPace(event, Math.max(...bands.map((band) => band.link.source.depth)) + 1, 0.7);
+          bands.forEach((band) => fill(band, start + band.link.source.depth * 0.7 * pace, pace));
         }
       } else if (event.action === "highlight") {
         const lit = new Set(targets.map((nodeId) => nodeAt(nodeId).node.id));

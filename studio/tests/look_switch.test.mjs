@@ -99,7 +99,21 @@ describe("what goes over", () => {
     const pie = switchTo(sceneOf("pie", {slices: [{id: "a", label: "Rent", value: 60}, {id: "b", label: "Food", value: 40}]}), "sankey").scene;
     assert.deepEqual(pie.data.links.map((link) => [link.from, link.value]), [["whole", 60], ["whole", 40]]);
     const funnel = switchTo(buildScene("funnel"), "sankey").scene;
-    assert.deepEqual(funnel.data.links.map((link) => [link.from, link.to, link.value]), [["visit", "cart", 300], ["cart", "paid", 90]]);
+    assert.deepEqual(funnel.data.links.map((link) => [link.from, link.to, link.value]), [["visit", "cart", 300], ["cart", "paid", 90], ["visit", "dropped", 700], ["cart", "dropped", 210]]);
+  });
+
+  test("a funnel drawn as a flow keeps every number and its unit, and comes back as it was defect", () => {
+    // Defect: 5,000 visitors became 420, since only what went on was drawn, and the unit was gone. Fix: what does not go on flows into a box of its own.
+    const {scene} = switchTo(buildScene("funnel"), "sankey");
+    const outOf = (id) => scene.data.links.filter((link) => link.from === id).reduce((total, link) => total + link.value, 0);
+    assert.deepEqual([outOf("visit"), outOf("cart"), scene.data.unit], [1000, 300, "people"]);
+    const back = switchTo(scene, "funnel").scene.data;
+    assert.deepEqual([back.levels.map((level) => [level.name, level.value]), back.value_suffix], [[["Visited", 1000], ["Added to cart", 300], ["Paid", 90]], " people"]);
+  });
+
+  test("the note names what a new look leaves out defect", () => {
+    // Defect: a flow drawn as a funnel lost its boxes and the note only counted them. Fix: up to three are named.
+    assert.equal(switchTo(buildScene("sankey"), "funnel").note, "“Food” and “Savings” are left out");
   });
 
   test("a quotation that becomes a clipping takes the example's paper, and a photo without a face gets a face frame there defect", () => {
@@ -128,7 +142,7 @@ describe("what goes over", () => {
     const stops = [1, 2, 3, 4, 5, 6].map((at) => ({id: `s${at}`, label: `Stop number ${at}`}));
     assert.equal(switchTo(sceneOf("board_path", {stops, pieces: []}), "agenda").note, "1 item is left out");
     const {scene, note} = switchTo(sceneOf("agenda", {look: "metro", stops: [{label: "Why it matters today"}, {label: "How"}]}), "board_path");
-    assert.equal(note, "1 text was too long and is shortened");
+    assert.equal(note, "A text was too long and is now “Why it matters”");
     assert.equal(scene.data.stops[0].label, "Why it matters");
   });
 });

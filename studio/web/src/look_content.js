@@ -98,7 +98,7 @@ const READERS = {
   duel_rows: ["scores", readDuel],
   score_screen: ["scores", readScoreScreen],
   pie: ["chart", (data) => ({isShare: true, items: data.slices.map((slice) => ({id: slice.id, label: slice.label, value: slice.value}))})],
-  funnel: ["chart", (data) => ({items: data.levels.map((level) => ({id: level.id, label: level.name, value: level.value}))})],
+  funnel: ["chart", (data) => ({unit: data.value_suffix, items: data.levels.map((level) => ({id: level.id, label: level.name, value: level.value}))})],
   flowchart: ["steps", (data) => ({items: data.nodes.map((node) => ({id: node.id, label: node.label}))})],
   state_machine: ["steps", (data) => ({items: data.states.map((state) => ({id: state.id, label: state.label}))})],
   process_path: ["steps", (data) => ({items: data.steps.map((step) => ({id: step.id, label: step.title, note: step.note}))})],
@@ -205,7 +205,7 @@ const WRITERS = {
   duel_rows: writeDuel,
   score_screen: writeScoreScreen,
   pie: listWriter("slices", (item, example) => ({label: item.label, value: item.value ?? example.value})),
-  funnel: listWriter("levels", (item, example) => ({name: item.label, value: item.value ?? example.value})),
+  funnel: listWriter("levels", (item, example) => ({name: item.label, value: item.value ?? example.value}), ({unit}) => ({value_suffix: unit?.trim() ? ` ${unit.trim()}` : ""})),
   process_path: listWriter("steps", (item) => ({title: item.label, note: item.note})),
   cycle: listWriter("stages", (item) => ({name: item.label, note: item.note})),
   versus: sideWriter((item) => ({name: item.label, note: item.note})),
@@ -262,13 +262,21 @@ function countLeftOut(name, content, data) {
   return Math.max(0, itemCount - shownCount);
 }
 
+// Give me the texts of the written content that a look's boxes hold shorter, as they stand there now.
+function listShortened(written, fitted) {
+  if (typeof written === "string") {
+    return written === fitted ? [] : [fitted];
+  }
+  return written !== null && typeof written === "object" ? Object.entries(written).flatMap(([key, value]) => listShortened(value, fitted?.[key])) : [];
+}
+
 // Is there a list the look needs more items in than were carried?
 const isListTooShort = (schema, data) => Object.entries(data).some(([key, value]) => Array.isArray(value) && value.length < (schema.properties?.[key]?.minItems ?? 0));
 
 // Give me {data, eventsByAnimation, leftCount, shortCount} of the scene drawn with `entry`, holding the scene's own names, numbers and pictures, or null
 // when the two tools do not do the same job, nor jobs that pass their words over (BETWEEN_JOBS), or the content lacks what the new one cannot do
-// without. `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept. `leftCount` items had no room in it, and
-// `shortCount` texts were longer than its boxes and are shortened to whole words.
+// without. `exampleData` and `eventsByAnimation` are the new tool's own, whose settings are kept. `leftCount` items had no room in it (`leftNames` where
+// all of them are known), and `shortCount` texts were longer than its boxes and are shortened to whole words (`shortList`: as they read now).
 export function carryContent(scene, entry, exampleData, eventsByAnimation) {
   const from = LOOKS[scene.template];
   const to = LOOKS[entry.name];
@@ -285,10 +293,13 @@ export function carryContent(scene, entry, exampleData, eventsByAnimation) {
   }
   const isSetting = to.settings ? (key) => to.settings.includes(key) : (key) => !EXAMPLE_CONTENT.has(key);
   const settings = Object.fromEntries(Object.entries(exampleData).filter(([key]) => isSetting(key)));
-  const {value: data, shortCount} = fitTexts({...settings, ...withoutEmpty(written.data)}, entry.dataSchema);
+  const wanted = {...settings, ...withoutEmpty(written.data)};
+  const {value: data, shortCount} = fitTexts(wanted, entry.dataSchema);
   if (isListTooShort(entry.dataSchema, data)) {
     return null;
   }
-  const leftCount = countLeftOut(entry.name, passed, data) + (read.skippedCount ?? 0) + (written.skippedCount ?? 0);
-  return {data, eventsByAnimation: written.events ?? eventsByAnimation, leftCount, shortCount};
+  const skippedNames = read.skippedNames ?? [];
+  const leftCount = countLeftOut(entry.name, passed, data) + skippedNames.length + (read.skippedCount ?? 0) + (written.skippedCount ?? 0);
+  return {data, eventsByAnimation: written.events ?? eventsByAnimation, leftCount, shortCount, shortList: listShortened(wanted, data),
+          leftNames: skippedNames.length === leftCount ? skippedNames : []};
 }

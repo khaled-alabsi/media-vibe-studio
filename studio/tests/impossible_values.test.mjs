@@ -108,9 +108,11 @@ test("an axis grows round a dot that lies outside, and one set too short says wh
 
 test("bars of one unit are drawn on one scale defect", () => {
   // Defect: 35 thrown-away meals drew a longer bar than 240 cooked ones, since each measure had a scale of its own.
-  // Fix: two measures that get the same unit share a scale; the example's reading and writing speeds keep theirs until then.
+  // Fix: two measures that get the same unit share a scale, the example's two speeds from the start; with another unit each has its own.
   const bars = readEntry("bar_panels");
   const scene = makeExampleScene(bars);
+  assert.equal(new Set(bars.example.data.series.map((measure) => measure.scale)).size, 1);
+  assert.notEqual(bars.example.data.series[0].scale, undefined);
   const setUnits = (one, unitList) => change(bars, one, {series: one.data.series.map((measure, at) => ({...measure, unit: unitList[at]}))});
   const scalesOf = (one) => one.data.series.map((measure) => measure.scale);
   const half = setUnits(scene, ["meals", "tokens a second"]);

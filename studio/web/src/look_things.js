@@ -197,9 +197,12 @@ const BARS = {
 
 // ---- amounts that flow: the chart's items {label, value}, read off the main way through the flow; `isShare` items are parts of one whole ----
 
-// Give me the way from the largest start to an end, along the largest link of each thing.
-function readMainWay(data) {
-  const sumOf = (id, side) => data.links.filter((link) => link[side] === id).reduce((total, link) => total + link.value, 0);
+const DROPPED_ID = "dropped";      // the box a funnel's flow gets for what does not go on to the next step
+
+// Give me the way from the largest start to an end, along the largest link of each thing. What drops out on the way is no step of it.
+function readMainWay({nodes, links, unit}) {
+  const data = {nodes: nodes.filter((node) => node.id !== DROPPED_ID), links: links.filter((link) => link.to !== DROPPED_ID)};
+  const sumOf = (id, side) => links.filter((link) => link[side] === id).reduce((total, link) => total + link.value, 0);
   const startList = data.nodes.filter((node) => sumOf(node.id, "to") === 0).sort((one, other) => sumOf(other.id, "from") - sumOf(one.id, "from"));
   const way = [];
   let node = startList[0] ?? data.nodes[0];
@@ -210,7 +213,7 @@ function readMainWay(data) {
     node = next && data.nodes.find((one) => one.id === next.to);
     value = next?.value;
   }
-  return {items: way, skippedCount: data.nodes.length - way.length};
+  return {items: way, unit, skippedNames: data.nodes.filter((node) => !way.some((one) => one.id === node.id)).map((node) => node.name)};
 }
 
 function writeFlow(entry, content) {
@@ -220,12 +223,16 @@ function writeFlow(entry, content) {
   }
   const isShrinking = items.every((item, at) => at === 0 || item.value <= items[at - 1].value);
   const isOneWhole = content.isShare || !isShrinking;
-  const limits = {...listLimits(entry, "nodes"), maxItems: listLimits(entry, "nodes").maxItems - (isOneWhole ? 1 : 0)};
+  const limits = {...listLimits(entry, "nodes"), maxItems: listLimits(entry, "nodes").maxItems - 1};
   const list = writeItems(limits, items, (item) => ({name: item.label}));
-  const nodes = isOneWhole ? [{id: "whole", name: "All"}, ...list] : list;
+  // what does not go on to the next step flows into a box of its own, so each step is as large as its number
+  const dropList = isOneWhole ? [] : list.slice(1).map((_, at) => ({from: list[at].id, to: DROPPED_ID, value: items[at].value - items[at + 1].value})).filter((link) => link.value > 0);
+  const nodes = isOneWhole ? [{id: "whole", name: "All"}, ...list] : dropList.length > 0 ? [...list, {id: DROPPED_ID, name: "Dropped out", style: "muted"}] : list;
   const links = isOneWhole ? list.map((node, at) => ({from: "whole", to: node.id, value: items[at].value}))
-    : list.slice(1).map((node, at) => ({from: list[at].id, to: node.id, value: items[at + 1].value}));
-  return {data: {nodes, links}, events: [[{action: "show"}], [{action: "flow"}]]};
+    : [...list.slice(1).map((node, at) => ({from: list[at].id, to: node.id, value: items[at + 1].value})), ...dropList];
+  const unit = content.unit?.trim();
+  const isUnitShort = Boolean(unit) && unit.length <= listLimits(entry, "unit").maxLength;
+  return {data: {nodes, links, ...(isUnitShort ? {unit} : {})}, events: [[{action: "show"}], [{action: "flow"}]]};
 }
 
 const FLOWS = {sankey: {read: readMainWay, write: writeFlow, settings: ["flow_colour", "flow_strength", "text_size"]}};

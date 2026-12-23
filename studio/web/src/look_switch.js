@@ -1,7 +1,7 @@
 // A scene drawn with another tool, for as long as the page is open. The content always comes from what the person last wrote or changed, never
 // from a look that was only passed through: what one look has no room for is there again in the next one, and going back brings the scene as it was.
 import {isSameJob} from "./look_content.js";
-import {changeSceneTemplate, sayToolName} from "./project_model.js";
+import {changeSceneTemplate, joinWords, sayToolName} from "./project_model.js";
 import {findFamily} from "./tool_families.js";
 
 // Give me an empty memory: for each scene's id, {sourceList, arrival}. `sourceList` holds {scene, isExample} for each content the person left, the
@@ -23,10 +23,14 @@ function takePresentWords(old, scene) {
   return {...scene, template: old.template, data: old.data, animations};
 }
 
+const MOST_NAMED = 3;      // so many things left out are named in the note, more are counted
+
 // Give me what the note adds to "Drawn as …": what is left out of the new look, and what is shorter there.
-function sayWhatChanged({leftCount, shortCount}) {
-  const left = leftCount === 0 ? "" : leftCount === 1 ? "1 item is left out" : `${leftCount} items are left out`;
-  const short = shortCount === 0 ? "" : shortCount === 1 ? "1 text was too long and is shortened" : `${shortCount} texts were too long and are shortened`;
+function sayWhatChanged({leftCount, leftNames, shortCount, shortList}) {
+  const isNamed = leftNames.length > 0 && leftNames.length <= MOST_NAMED;
+  const things = isNamed ? joinWords(leftNames.map((name) => `“${name}”`)) : leftCount === 1 ? "1 item" : `${leftCount} items`;
+  const left = leftCount === 0 ? "" : `${things} ${leftCount === 1 ? "is" : "are"} left out`;
+  const short = shortCount === 0 ? "" : shortCount === 1 ? `A text was too long and is now “${shortList[0]}”` : `${shortCount} texts were too long and are shortened`;
   return [left, short].filter(Boolean).join(". ");
 }
 
