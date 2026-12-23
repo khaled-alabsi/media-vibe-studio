@@ -528,12 +528,13 @@ describe("the round 7 tool fixes", () => {
         assert.equal(await moveEnd.evaluate((element) => element.tagName), "SELECT", "the end of a move is a choice");
         assert.deepEqual((await optionList(moveEnd)).map(([, text]) => text), ["New", "Paid", "Shipped"], "each state by its name");
 
-        const iso = await makeToolProject(page, `Iso ${size.name}`, "isometric");
+        // the example's two devices are joined already, and a link has no direction, so a third device makes room for a new link
+        const iso = await makeToolProject(page, `Iso ${size.name}`, "isometric", (scene) => { scene.data.tiles.push({id: "phone", label: "Your phone", object: "phone"}); });
         await openTool(iso);
         const linkSaved = waitForSave(page, (scene) => scene.data.links.length === 2);
         await details.getByRole("button", {name: "Add Links between tiles", exact: true}).click();
         const link = (await linkSaved).data.links[1];
-        assert.deepEqual([link.from, link.to], ["server", "laptop"], "a new link joins two tiles no other link joins");
+        assert.ok([link.from, link.to].includes("phone") && link.from !== link.to, `a new link joins two tiles no other link joins: ${link.from} and ${link.to}`);
         assert.equal(await details.getByLabel("Link ends at", {exact: true}).nth(1).evaluate((element) => element.tagName), "SELECT");
 
         const venn = await makeToolProject(page, `Venn ${size.name}`, "venn");
