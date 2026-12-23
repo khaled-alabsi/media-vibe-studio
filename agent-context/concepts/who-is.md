@@ -498,7 +498,9 @@ you found: the scene, the old words, what was wrong, the new words.
   photo in which nothing asks for a reason: a plain portrait, a calm look, a talk. ❌ "The studio wanted him for the sequel"
   over the actor playing guitar with his band. ✅ The same words over a portrait of him from those years, and the guitar at
   "he plays in a band". The owner: "You show him playing guitar when the speaker says nothing about guitar. And with the
-  headphone of the guitar, and there is nothing to do with the guitar."
+  headphone of the guitar, and there is nothing to do with the guitar." The face says something too: write its look beside each
+  photo ("laughs", "smiles", "sad", "tense"), and plan a smile only at words that are glad or neutral, never at a death, a loss or
+  an anger. ❌ "The star spoke of people he had lost to death" over him laughing at a premiere.
 - A real photo of the thing comes before an old drawing or painting of it. Use a found drawing only when a viewer who
   has not heard the sentence names what the sentence names: its pose and clothes as much as its subject.
 - A sentence that names or counts several people shows each of them: one photo with all of them, or one photo each in
@@ -934,7 +936,7 @@ touches, look at those scenes, and send the video.
   words name, or has not changed for more than about 6 seconds.
 - Refuse as `major` a photo in which the person does or wears something the words of that second do not speak of: write beside each
   still what the person does and wears, and name the word that explains it. An instrument, a stage headphone, a racing suit or a
-  weapon with no such word goes back to "Scene plan".
+  weapon with no such word goes back to "Scene plan", and so does a smile or a laugh at words of a death, a loss or an anger.
 - Refuse as `major` a still in which another person's name can be read beside the person (a name card on a table, a badge), and a
   still whose subject is a sign with a part of its word cut off: read every word in the photo at full size.
 - Refuse as `major` a video that looks like another finished video of the same person: lay the stills of both side by side, and
