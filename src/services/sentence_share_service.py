@@ -60,6 +60,13 @@ def _find_person(sample_name: str) -> str:
     return name.group() if name else ""
 
 
+def list_narrator_lines(script: dict) -> list[str]:
+    """Give me the lines the narrator speaks in a script.json of video-playbooks; a line heard from a recording is left out."""
+
+    return [line["words"] for scene in script["scenes"] for line in scene.get("lines") or []
+            if line.get("words") and not line.get("recording")]
+
+
 def find_shared_sentences(line_list: list[str],
                           sample_folder: Path) -> list[str]:
     """Give me one sentence for each spoken line that another finished video of the same person says too, with those videos' names.
