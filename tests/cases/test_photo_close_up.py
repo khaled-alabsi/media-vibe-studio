@@ -1,6 +1,9 @@
 """A photo whose face already fills the picture gets no zoom: the faces are found in the photo itself (`photo_face_service`), reach
 the page in the scene's data, and the spotlight's camera draws back from such a face while only its light moves."""
 
+import argparse
+import contextlib
+import io
 import json
 import shutil
 import tempfile
@@ -13,6 +16,7 @@ from support import harness
 from support import page_probe
 
 import config
+from cli import face_find_command
 from models.scene_plan_request import ScenePlanRequest
 from schemas.visual_spec import VisualSpec
 from services import photo_face_service
@@ -92,6 +96,23 @@ def test_a_face_is_found_where_it_stands_and_a_picture_with_none_gives_none():
     middle = (face["x"] + face["w"] / 2, face["y"] + face["h"] / 2)
     harness.check("its box lies on the face", 0.4 < middle[0] < 0.65 and 0.25 < middle[1] < 0.5 and 0.35 < face["h"] < 0.6, str(face))
     harness.check("a storm seen from space has no face", photo_face_service.find_photo_faces(photo=_photos() / "1992-hurricane-iniki-satellite.jpg") == [])
+
+
+def test_the_faces_of_several_photos_are_printed_as_one_json_object():
+    wall = Path(tempfile.mkdtemp()) / "wall.png"
+    Image.new(mode="RGB", size=(400, 300), color=(120, 90, 160)).save(wall)
+    portrait = _photos() / CLOSE_PORTRAIT
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        exit_code = face_find_command.cmd_find_faces(argparse.Namespace(paths=[portrait, wall]))
+    found_dict = json.loads(printed.getvalue())
+    harness.check("each photo has its own list of faces", exit_code == 0 and list(found_dict) == [str(portrait), str(wall)], str(found_dict))
+    harness.check("the portrait's face is the one the photo tools find",
+                  found_dict[str(portrait)] == photo_face_service.find_photo_faces(photo=portrait) and len(found_dict[str(portrait)]) == 1)
+    harness.check("a wall has no face", found_dict[str(wall)] == [])
+    with contextlib.redirect_stderr(io.StringIO()) as refused:
+        exit_code = face_find_command.cmd_find_faces(argparse.Namespace(paths=[portrait, wall.with_name("lost.png")]))
+    harness.check("a photo that is not there is named", exit_code == 2 and "lost.png" in refused.getvalue(), refused.getvalue())
 
 
 def test_only_a_tool_that_zooms_on_a_photo_gets_the_faces_and_data_with_no_face_stays_as_it_is():
