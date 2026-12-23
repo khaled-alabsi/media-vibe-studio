@@ -135,7 +135,7 @@
        "type": "string",
        "minLength": 1,
        "maxLength": 24,
-       "hint": "Written with its size in the block's key: On the card"
+       "hint": "Written with its size under the bar of the block it sits in"
       },
       "tint": {
        "title": "Colour",
