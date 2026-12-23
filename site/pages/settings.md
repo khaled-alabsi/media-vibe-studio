@@ -23,7 +23,7 @@ with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a cont
 | `models.default` | The model every role uses unless the role has its own entry | LM Studio, `qwen3.6-35b-a3b-mtp` |
 | `models.<role>` | One role's model, like `reviewer` or `director` | The default entry |
 | `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
-| `modelsDir` | The folder that holds the downloaded models on this machine, such as an external drive; every download goes there; set it in `playbook.local.json` | `assets/downloaded/models` |
+| `modelsDir` | The folder that holds the downloaded models on this machine, such as an external drive; read by a model server that shares this settings file; set it in `playbook.local.json` | `assets/downloaded/models` |
 | `extraModelsDirs` | More folders that already hold downloaded models, searched in this order after `modelsDir`, such as a model kept on the computer's own disk while the rest sit on an external drive; each holds its Hugging Face models in a `huggingface` folder; set it in `playbook.local.json` | `[]` |
 | `modelServer.directory` | The folder of the model server [mvs-sp](https://github.com/khaled-alabsi/mvs-sp) on this machine; the Studio and `mvs draw` start it from there when no server answers, and start none when it is empty; set it in `playbook.local.json` | empty |
 | `modelServer.python` | The Python that holds the packages of mvs-sp; set it in `playbook.local.json` | The `.venv` of `modelServer.directory` |
@@ -104,7 +104,7 @@ mvs run --profile tiny-voca --output output/coffee.mp4 --resume
 `zimage`, and `sdxs`. The best model that fits the free GPU draws each picture,
 and `sdxs` is the only one that runs on the CPU.
 Name the ones this machine may use in `image.models`, and leave the key out to allow all of them.
-Download them with `fetch-assets`, as [Installation](~/installation/) shows.
+The model server holds them: install the ones you want there with `mvs-sp setup-model-server`.
 
 ## Where do the voice, picture and presenter models run?
 

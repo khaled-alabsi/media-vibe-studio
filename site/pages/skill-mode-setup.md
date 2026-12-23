@@ -1,39 +1,40 @@
 # Setting up skill mode
 
-One command, `setup-skill-mode`, lets you choose which models the [agent skill](~/agent-skill/) gets
-and downloads them.
+One command, `setup-skill-mode`, lets you choose which models the [agent skill](~/agent-skill/) gets. It
+downloads the program's own files and gives you the command that installs the models on the model server.
 
 ## Which models does skill mode need?
 
-Skill mode needs three models and no language model, since the agent writes the outline, the
-narration, and the scene plans. Each model does one job, and the three together download 33.35 GB (each size below is rounded).
+Skill mode needs no language model, since the agent writes the outline, the narration, and the scene plans.
+The voices and the drawn pictures come from the model server [mvs-sp](https://github.com/khaled-alabsi/mvs-sp),
+which runs on the same computer or on another one. Each model does one job, and each size below is rounded.
 
 | Model | What it does | Download |
 | --- | --- | --- |
+| Kokoro | Speaks English, and makes the reference voice that Chatterbox copies. | 0.12 GB |
 | Chatterbox Multilingual | Speaks the narration in every language, each animation in its mood. | 3.21 GB |
 | FLUX.2 klein 4B | Draws the pictures that no library holds, whole scenes included. | 5.48 GB |
 | AnyTalker 1.3B | Makes the presenter's face speak the narration. | 24.67 GB |
 
-AnyTalker's weights are not used by the presenter step yet: the talking clips of a final version come from
-FlashHead-Lite today, which `mvs-sp serve-models` runs and which is set up apart from this wizard (see "The talking
-presenter on an NVIDIA card" in [Installation](~/installation/)). A draft, which is what a new video makes, shows the
-presenter as a still portrait and needs no presenter model, so a setup without the presenter (`voice-pictures` or
-smaller) is enough until you want the final version.
+mvs-sp does not offer AnyTalker, and the presenter step does not use it yet: the talking clips of a final version
+come from FlashHead-Lite today, which `mvs-sp serve-models` runs and which is set up apart from this wizard (see "The
+talking presenter on an NVIDIA card" in [Installation](~/installation/)). A draft, which is what a new video makes,
+shows the presenter as a still portrait and needs no presenter model, so a setup without the presenter
+(`voice-pictures` or smaller) is enough until you want the final version.
 
-A small base kit comes with every setup that speaks, 0.21 GB in all. It holds Kokoro, which makes
-the reference voice that Chatterbox copies, the fonts, the icon library, the cut-out model, and the
-rivers that the map draws. With it the standard setup downloads 33.56 GB.
+The program itself needs a small base kit, 0.09 GB in all: the fonts, the icon library, the cut-out model, and
+the rivers that the map draws. The wizard downloads it when it is missing.
 
 ## Which setup should I choose?
 
-Pick the setup that fits your disk and your graphics card. Since the three models never run at the
+Pick the setup that fits your disk and your graphics card. Since the models never run at the
 same time, a card needs the memory of the largest one.
 
 | Setup | What you get | Download |
 | --- | --- | --- |
 | `least` | English narration and pictures from the libraries and photo search. No presenter. | 0.21 GB |
 | `voice` | Narration in every language, pictures from the libraries and photo search. No presenter. | 3.42 GB |
-| `voice-pictures` | The voice and drawn pictures. No presenter. | 8.89 GB |
+| `voice-pictures` | The voice and drawn pictures. No presenter. | 8.90 GB |
 | `standard` | The voice, drawn pictures, and the presenter. | 33.56 GB |
 | `small-nvidia` | The voice, small pictures, and the presenter, for an NVIDIA card of 6 or 8 GB. | 29.85 GB |
 | `second-machine` | Pictures and the presenter only, for a computer that works for another. | 30.14 GB |
@@ -43,23 +44,28 @@ needs a whole drawn picture then comes from a photo or from a second machine.
 
 ## How do I run the wizard?
 
-Run `setup-skill-mode` from the repository root. It lists the setups with their download size, how
-much of it your machine still lacks, the graphics memory the setup needs, and the free disk, and then
-asks for a number or a name.
+Run `setup-skill-mode` from the repository root. It lists the setups with their download size and the graphics
+memory they need, and then asks for a number or a name.
 
 ```bash
 mvs setup-skill-mode
 ```
 
-Before it downloads, the wizard shows what each model does and asks for a yes. It warns when the
-free disk is smaller than what is left to fetch, and it never downloads what your machine already
-holds. After the download it prints the lines to add to `playbook.local.json`, which make
-Chatterbox speak German and Turkish too.
-
-To skip the questions, name the setup and confirm it. `--list` only shows the table.
+The wizard shows what each model of your setup does and asks before it downloads the base kit. Then it prints two
+things. The first is the command that installs the models, which you run on the computer that holds mvs-sp. For
+`voice-pictures` it is this one:
 
 ```bash
-mvs setup-skill-mode --setup standard --yes
+mvs-sp setup-model-server --models kokoro,chatterbox,klein
+```
+
+That command shows the free disk, skips what is already there, and asks before it downloads. The second is the
+lines to add to `playbook.local.json`, which make Chatterbox speak German and Turkish too.
+
+To skip the questions, name the setup and confirm it. `--list` only shows the setups.
+
+```bash
+mvs setup-skill-mode --setup voice-pictures --yes
 ```
 
 ## Which languages does the voice speak?
@@ -73,6 +79,7 @@ wizard prints replace them with Chatterbox.
 
 | Model | Graphics memory | Card that runs it |
 | --- | --- | --- |
+| Kokoro | none | the processor |
 | Chatterbox Multilingual | 3.5 GB | 6 GB or 8 GB, or the processor |
 | FLUX.2 klein 4B | 8.4 GB | above 8 GB, or a Mac |
 | SDXS-512 | 2.2 GB | 6 GB or 8 GB, or the processor |
@@ -87,11 +94,11 @@ AnyTalker is slow. One minute of video takes about 3 hours on an 8 GB NVIDIA car
 62 second video that took 3 hours 3 minutes. On a 4 GB NVIDIA laptop one minute of video takes about 4 days,
 estimated from one test in which 2 seconds of video took 3 hours 13 minutes.
 
-Media Vibe Studio makes the presenter's clips with FlashHead-Lite today, and a runner for AnyTalker is not in the
-program yet. The wizard downloads AnyTalker's weights for a copy that you run by hand.
+The wizard does not download AnyTalker. It names the three Hugging Face repositories its files come from, for a copy
+that you run by hand.
 
 ## Can a second machine do the heavy part?
 
-Yes, with the `second-machine` setup on the other computer, running `mvs-sp serve-models`, and its
+Yes. Run the `second-machine` setup's command on the other computer, start `mvs-sp serve-models` there, and write its
 address in `providers.image.url` and `providers.presenter.urls` of `playbook.local.json` on the
 computer that makes the video. [Settings](~/settings/) shows how to write that entry.

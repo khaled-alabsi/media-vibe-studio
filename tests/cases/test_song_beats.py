@@ -46,8 +46,6 @@ def _build_song_dict() -> dict:
 
 
 def test_a_click_track_gives_its_tempo_its_beats_its_strong_beats_and_its_loudness():
-    if not harness.has_model_packages("librosa"):
-        return
     song_dict = song_beats_service.read_song(song_path=_build_click_track())
     harness.check("the song's seconds are read", abs(song_dict["seconds"] - SONG_SECONDS) < 0.01, str(song_dict["seconds"]))
     harness.check("the tempo is 120 a minute, or its half or double, as a beat tracker may count",

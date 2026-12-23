@@ -10,7 +10,7 @@ are mounted into the container, so the image stays small and a new model needs n
 | `settings/playbook.local.json` | `/app/settings/playbook.local.json` | your settings: the model servers' addresses |
 | `output/` | `/app/output` | finished videos and their run folders |
 | `models/` | `/models` | image, voice and presenter model weights (`MVS_MODELS_DIR`) |
-| `assets/downloaded/` | `/app/assets/downloaded` | fonts, voices and pictures `mvs fetch-assets` downloads; the studio's start fills it the first time (about 800 MB) |
+| `assets/downloaded/` | `/app/assets/downloaded` | fonts, icons, map data and the photo cut-out `mvs fetch-assets` downloads; the studio's start fills it the first time (91 MB of downloads) |
 | `projects/` | `/data/projects` | the studio's saved projects |
 
 ## Before you start
@@ -310,8 +310,7 @@ and no Hive screening, so nothing leaves the machine.
 - **Weights.** The fp8 build (`ideogram-ai/Ideogram-4.6-dev-fp8`, 21 GB with an adapter the server does not fetch) on a Mac, the
   nf4 build (`ideogram-ai/Ideogram-4.6-dev-nf4`, 14 GB, NVIDIA cards only) on every other machine. Both are gated: accept the
   licence on each model page on Hugging Face, then run `mvs-sp setup-model-server --models ideogram` with `HF_TOKEN` set or after
-  `hf auth login`. `mvs fetch-assets` fetches it only when `--image-models ideogram` names it. The files go to the models
-  folder (`modelsDir` in `playbook.local.json`, or `MVS_MODELS_DIR`); a build already in a folder listed in
+  `hf auth login`. The files go to the models folder (`modelsDir` in `playbook.local.json`, or `MVS_MODELS_DIR`); a build already in a folder listed in
   `extraModelsDirs` is found there.
 - **Program.** mvs-sp's `pip install -e ".[models]"` installs Ideogram's `ideogram4` package. A machine with no NVIDIA card and no Apple
   chip, or without the package, lists the model as `available: false` and answers HTTP 503 `model_not_available`.

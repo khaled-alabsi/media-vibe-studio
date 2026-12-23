@@ -830,18 +830,14 @@ PROFILE_NAME = ""
 LOCAL_OVERRIDES = read_settings_files(DEFAULT_CONFIG_FILE, LOCAL_CONFIG_FILE)
 settings = Settings(**LOCAL_OVERRIDES)
 
-# Every model the program downloads through Hugging Face (the Turkish voice, Chatterbox) lives in the repository's own
-# folder, ignored by git, never in the user's Hugging Face cache: the owner cleared that cache to free the disk, and
-# both voices were gone. `modelsDir` in playbook.local.json points it elsewhere on this machine, and `MVS_MODELS_DIR`
-# overrides that for one run; `mvs fetch-assets` fills it on a new machine. Set before any library reads it:
-# huggingface_hub reads the variable when it is first imported.
+# The folder of the downloaded models, for the model server mvs-sp when it reads this settings file: the program itself loads
+# no model from it. `modelsDir` in playbook.local.json names it, and `MVS_MODELS_DIR` overrides that for one run.
 MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or settings.models_dir
                   or PLAYBOOK_ROOT / "assets" / "downloaded" / "models").expanduser()
 os.environ.setdefault("HF_HUB_CACHE", str(MODELS_DIR / "huggingface"))
 
-# More folders that hold downloaded models on this machine, from `extraModelsDirs` in playbook.local.json: a model that
-# is not in MODELS_DIR is looked for in each of these, in this order (`services/models_folder_service.py`). A download
-# always goes to MODELS_DIR, never to one of these. A folder repeated, or equal to MODELS_DIR, counts once.
+# More folders that hold downloaded models on this machine, from `extraModelsDirs` in playbook.local.json, read by mvs-sp in
+# this order after MODELS_DIR. A folder repeated, or equal to MODELS_DIR, counts once.
 extra_models_dir_candidate_list = [Path(entry).expanduser() for entry in settings.extra_models_dirs]
 EXTRA_MODELS_DIRS = tuple(folder for index, folder in enumerate(extra_models_dir_candidate_list)
                           if folder != MODELS_DIR and folder not in extra_models_dir_candidate_list[:index])

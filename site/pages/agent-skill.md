@@ -42,9 +42,10 @@ answer like a model's answer and asks again with the faults when it refuses one.
 
 ## What does the agent need?
 
-Before the run, the models must be on disk, because the agent only answers requests and the program speaks
-and draws on this machine. Skill mode needs one voice model, one picture model, and one presenter model,
-33.56 GB in the standard setup, and `mvs setup-skill-mode` downloads the setup you choose.
+Before the run, a model server must be running, because the agent only answers requests, and the program asks
+that server for every spoken line and drawn picture. Skill mode needs one voice model, and one picture model when
+you want drawn pictures. `mvs setup-skill-mode` shows the setups, fetches the program's own files, and names the
+command that installs the models in [mvs-sp](https://github.com/khaled-alabsi/mvs-sp).
 See [Setting up skill mode](~/skill-mode-setup/) for the choices and [Installation](~/installation/)
 for the rest of the setup.
 

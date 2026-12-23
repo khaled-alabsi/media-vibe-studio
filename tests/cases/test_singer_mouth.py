@@ -12,6 +12,7 @@ import soundfile
 
 from support import harness
 
+from models.video_generation_errors import VideoNotMadeError
 from services import media_probe_service
 from services import singer_mouth_service
 from services import song_score_service
@@ -51,6 +52,19 @@ def _read_frame_colour(clip_path: Path,
     red, green, blue = frame[SIDE // 2, SIDE // 2]
 
     return int(red), int(green), int(blue)
+
+
+def test_a_singing_clip_that_is_no_video_is_refused_by_its_name_and_nothing_is_written():
+    folder = Path(tempfile.mkdtemp())
+    singing_path, output_path = folder / "singing.mp4", folder / "closed.mp4"
+    singing_path.write_bytes(b"not a video")
+    try:
+        singer_mouth_service.close_mouths(singing_path=singing_path, listening_path=singing_path, voice_path=_build_voice(),
+                                          output_path=output_path)
+        harness.check("a clip that cannot be read is refused", False, "a clip was made")
+    except VideoNotMadeError as refused:
+        harness.check("the refusal names the singing clip", str(singing_path) in str(refused), str(refused))
+    harness.check("no clip is written", not output_path.exists(), str(list(folder.iterdir())))
 
 
 def test_the_silent_stretch_of_a_voice_is_found_and_a_short_breath_is_left_alone():

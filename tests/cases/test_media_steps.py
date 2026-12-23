@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-import importlib
 import json
 import logging
 import shutil
@@ -1601,29 +1600,19 @@ def test_a_record_and_a_call_log_with_one_name_are_both_kept_by_the_attempt_defe
 
 
 def test_with_every_asset_on_disk_nothing_is_downloaded():
-    if not harness.has_model_packages("huggingface_hub"):
-        return
-    # Defect: this test ran the real model fetch, and on a machine without the image model it downloaded 5.1 GB. Fix:
-    # the model step looks only on disk here; a model that would be downloaded is recorded instead.
     missing = asset_fetch_service.list_missing_assets()
     harness.check("every asset is present and matches its checksum", missing == [], str(missing))
     downloads = []
-    huggingface_hub = importlib.import_module("huggingface_hub")       # the model fetch reads it at its call
-    real_snapshot_download = huggingface_hub.snapshot_download
-
-    def snapshot_download_on_disk_only(repository, **options):
-        if not options.get("local_files_only"):
-            downloads.append(repository)
-            return ""
-        return real_snapshot_download(repository, **options)
-
-    huggingface_hub.snapshot_download = snapshot_download_on_disk_only
+    real_fetch_bytes = asset_fetch_service._fetch_bytes
+    asset_fetch_service._fetch_bytes = lambda url: downloads.append(url) or b""
     try:
-        code = assets_command.cmd_fetch_assets(argparse.Namespace(logger=logging.getLogger("t"), image_models=None))
+        code = assets_command.cmd_fetch_assets(argparse.Namespace(logger=logging.getLogger("t")))
+    except RuntimeError as refused:                          # a missing file: its empty stand-in download fails the checksum
+        code = str(refused)
     finally:
-        huggingface_hub.snapshot_download = real_snapshot_download
-    harness.check("fetch-assets exits 0", code == 0)
-    harness.check("no model would be downloaded (a missing one is listed here, never fetched by the suite)",
+        asset_fetch_service._fetch_bytes = real_fetch_bytes
+    harness.check("fetch-assets exits 0", code == 0, str(code))
+    harness.check("nothing would be downloaded (a missing file is listed here, never fetched by the suite)",
                   downloads == [], str(downloads))
 
 

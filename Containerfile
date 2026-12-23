@@ -42,7 +42,7 @@ VOLUME ["/models", "/app/output", "/app/assets/downloaded", "/data/projects"]
 
 EXPOSE 8790
 
-# The default fills the empty `/app/assets/downloaded` volume with the base kit first (fonts, voices, icons, the photo
+# The default fills the empty `/app/assets/downloaded` volume with the base kit first (fonts, icons, rivers, the photo
 # cut-out; a no-op once they are there), so no scene is drawn without its font, then runs the studio. Offline, the
 # studio still starts and says what is missing. Any `mvs ...` command can be given instead.
-CMD ["sh", "-c", "mvs fetch-assets --image-models none || echo 'base kit not complete: run mvs fetch-assets when online'; exec python studio/server/studio_server.py"]
+CMD ["sh", "-c", "mvs fetch-assets || echo 'base kit not complete: run mvs fetch-assets when online'; exec python studio/server/studio_server.py"]

@@ -10,7 +10,6 @@ from support import model_server_fakes
 
 from models.image_generation_errors import PictureNotMadeError
 from models.image_model_spec import PictureNeedRequest
-from services import asset_fetch_service
 from services import image_generation_service
 from services import image_model_catalogue_service
 from services import model_endpoint_client
@@ -77,26 +76,6 @@ def test_settings_keep_only_the_named_models():
     except ValueError as error:
         harness.check("a name the file does not list is refused naming it and the listed ones",
                       "sdxl" in str(error) and "klein" in str(error), str(error))
-
-
-def test_fetch_assets_off_macos_leaves_out_the_models_only_apples_mlx_runs_defect():
-    # Defect: on Windows, `fetch-assets` with no model named downloaded Iris-3B (7.5 GB), which runs on Apple's MLX
-    # only and can never draw there. Fix: off macOS an mflux model is fetched only when its name is given.
-    mflux_repositories = {spec.repository for spec in CATALOGUE if spec.runner == "mflux"}
-    on_windows = {repository for repository, _patterns
-                  in asset_fetch_service._list_models_to_fetch(image_model_names=None, platform_name="win32")}
-    on_macos = {repository for repository, _patterns
-                in asset_fetch_service._list_models_to_fetch(image_model_names=None, platform_name="darwin")}
-    named_on_windows = {repository for repository, _patterns
-                        in asset_fetch_service._list_models_to_fetch(image_model_names=["iris"], platform_name="win32")}
-    harness.check("the catalogue holds an mflux model to leave out", bool(mflux_repositories))
-    harness.check("off macOS no mflux model is fetched unasked", not on_windows & mflux_repositories, str(on_windows))
-    harness.check("off macOS the diffusers models are still fetched",
-                  {spec.repository for spec in CATALOGUE if spec.runner == "diffusers"} <= on_windows, str(on_windows))
-    harness.check("on macOS every mflux model is fetched", mflux_repositories <= on_macos, str(on_macos))
-    harness.check("off macOS an mflux model named by the user is fetched",
-                  image_generation_service.find_model(name="iris").repository in named_on_windows,
-                  str(named_on_windows))
 
 
 def _choose_listed(model_names: list[str],

@@ -1,4 +1,4 @@
-"""`fetch-assets` downloads the voices, the TTS model and the font once; `export-schemas` writes the answer schemas."""
+"""`fetch-assets` downloads the fonts, the icons, the rivers and the photo cut-out once; `export-schemas` writes the answer schemas."""
 
 from __future__ import annotations
 
@@ -28,15 +28,8 @@ def cmd_export_schemas(args: argparse.Namespace) -> int:
 def cmd_fetch_assets(args: argparse.Namespace) -> int:
     """Fetch what is missing; exit 0 when every asset is on disk and matches its checksum, 1 otherwise."""
 
-    image_model_names = None
-    if args.image_models is not None:
-        image_model_names = [name.strip() for name in args.image_models.split(",")
-                             if name.strip() and name.strip() != "none"]
     try:
-        fetched = asset_fetch_service.fetch_assets(report=args.logger.info, image_model_names=image_model_names)
-    except KeyError as unknown:                                 # an image model name the list does not hold
-        args.logger.error(f"fetch-assets failed: {unknown.args[0]}")
-        return 1
+        fetched = asset_fetch_service.fetch_assets(report=args.logger.info)
     except (urllib.error.URLError, OSError, RuntimeError) as failed:
         args.logger.error(f"fetch-assets failed: {failed}")
         return 1

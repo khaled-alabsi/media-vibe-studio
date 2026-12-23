@@ -1,8 +1,7 @@
-"""What goes wrong when a video model makes a shot."""
+"""What goes wrong when a clip of a music video is made on this machine."""
 
 from __future__ import annotations
 
 
 class VideoNotMadeError(RuntimeError):
-    """A video model gave no shot: Wan2GP is not set up, the weights are missing, its program ended with an error or ran
-    out of time, or it wrote no clip. The model server answers a job with this message as `failed`."""
+    """No clip was made: a clip it is made from cannot be read or holds no frame, or FFmpeg wrote nothing."""

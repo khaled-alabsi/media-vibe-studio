@@ -88,8 +88,6 @@ def test_each_action_names_what_it_needs_and_exits_1_and_the_parser_takes_every_
 
 
 def test_beats_writes_the_songs_beats_loudness_and_planned_drops_and_plan_writes_a_spec_beside_them():
-    if not harness.has_model_packages("librosa"):
-        return
     folder = Path(tempfile.mkdtemp())
     song_path = _build_click_song(path=folder / "song.wav", seconds=16)
     code, text = _run(["beats", "--song", str(song_path), "--output", str(folder / "beats.json")])
@@ -212,8 +210,6 @@ def test_make_closes_the_mouths_plans_nothing_when_given_a_spec_and_renders_the_
     for name, colour in (("singing", "red"), ("listening", "blue")):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c={colour}:s=128x128:r=25:d=4", "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", str(folder / f"{name}.mp4")], check=True)
-    if not harness.has_model_packages("librosa"):
-        return
     (folder / "spec.json").write_text(json.dumps({
         "song": "song.wav", "beats_file": "beats.json", "start": 0, "duration": 4, "fps": 10, "resolution": [270, 480],
         "scenes": [{"kind": "show", "start": 0, "face": 0}],

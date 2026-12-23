@@ -7,9 +7,8 @@ quick the second time:
     python3.12 scripts/setup_environment.py           # Windows: py -3.12 scripts\\setup_environment.py
 
 It makes the one `.venv/` at the repository root, installs the program and its `mvs` command, the Node libraries, the
-browsers the renderer and the browser tests drive, and the base kit `mvs fetch-assets` downloads (fonts, voices, the
-speech model, icons, the photo cut-out); the image models are left to `mvs fetch-assets` or `mvs setup-skill-mode`, since
-each machine chooses its own. The server that runs the voices, the pictures and the other models is a program of its own,
+browsers the renderer and the browser tests drive, and the base kit `mvs fetch-assets` downloads (fonts, icons,
+the rivers, the photo cut-out). The server that runs the voices, the pictures and the other models is a program of its own,
 mvs-sp (https://github.com/khaled-alabsi/mvs-sp), with its own setup. System tools it cannot install (FFmpeg, Graphviz,
 Node.js, ...) are named at the start with the line that installs them, and the setup goes on: the README's "Requirements"
 says which part needs which.
@@ -111,7 +110,7 @@ def main() -> int:
         # Playwright installs Chrome on macOS, Windows and Linux; on Linux it asks for sudo, on Windows for an admin
         if not has_google_chrome():
             run_step("install Google Chrome for the studio's preview test", [npx, "playwright", "install", "chrome"], is_needed=False)
-    run_step("download the fonts, voices, speech model, icons and photo cut-out", [str(VENV_MVS), "fetch-assets", "--image-models", "none"])
+    run_step("download the fonts, icons, rivers and photo cut-out", [str(VENV_MVS), "fetch-assets"])
     if missing:
         print(f"\nset up, except the system tools named above: {', '.join(missing)}")
         return 1

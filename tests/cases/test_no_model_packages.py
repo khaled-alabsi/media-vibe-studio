@@ -3,8 +3,7 @@
 The container image holds the program and no model: every model is a server the program calls by URL. So every module of
 the program (`src/`, the studio server) must import with each model package missing. A fresh Python refuses every import of
 those packages, then imports each module; a module that needs one at its top level fails here, before an image built
-without the package would fail on its first start. `model_server/` holds the programs that run one model each in a Python of
-their own; they are imported the same way, since their packages are loaded when the model is first used.
+without the package would fail on its first start.
 
 The check is shown to be able to fail: a folder holding a module that imports a blocked package is run through the same
 probe, and the probe must name that module."""
@@ -22,8 +21,8 @@ from support.harness import check
 ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "tests" / "support" / "blocked_import_probe.py"
 
-# Every package a model needs, in the program's host requirements or a dependency of one of them. A package the base
-# requirements need too (PyAV comes with Manim) is not here; neither is `onnxruntime`: the program cuts photos out
+# The packages the models need, which only the model server mvs-sp installs. A package this program's own requirements
+# need too (PyAV comes with Manim) is not here; neither is `onnxruntime`: the program cuts photos out
 # in-process with it (image_cutout_service.py), so the image installs it and it is allowed.
 BLOCKED = (
     "torch", "torchaudio", "torchvision", "transformers", "diffusers", "accelerate", "safetensors", "sdnq", "gguf",
@@ -33,8 +32,8 @@ BLOCKED = (
 )
 
 
-def _module_names(root: Path, package: str = "") -> list[str]:
-    """The dotted names of every module under `root`, each prefixed with `package`."""
+def _module_names(root: Path) -> list[str]:
+    """The dotted names of every module under `root`."""
 
     names = []
     for path in sorted(root.rglob("*.py")):
@@ -46,7 +45,7 @@ def _module_names(root: Path, package: str = "") -> list[str]:
             parts = parts[:-1]
         if not parts:
             continue
-        names.append(".".join(([package] if package else []) + parts))
+        names.append(".".join(parts))
 
     return names
 
@@ -64,7 +63,7 @@ def _probe(paths: list[Path], modules: list[str]) -> dict:
 
 def test_every_module_of_the_program_imports_with_the_model_packages_missing():
     src, studio_server = ROOT / "src", ROOT / "studio" / "server"
-    modules = _module_names(src) + _module_names(studio_server) + _module_names(ROOT / "model_server", "model_server")
+    modules = _module_names(src) + _module_names(studio_server)
     answer = _probe([src, studio_server, ROOT], modules)
 
     check("the probe refuses a blocked package", answer["blocked_import_raises"])

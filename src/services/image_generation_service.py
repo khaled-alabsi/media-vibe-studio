@@ -16,7 +16,6 @@ import hashlib
 import io
 import json
 import re
-import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -39,7 +38,7 @@ from services import image_wire_service
 from services import model_endpoint_client
 
 __all__ = ["CACHE_DIR", "CATALOGUE", "MAKE_NEED", "MODEL_LIST", "SCENE_NEED", "build_generated_cutout", "build_generated_scene",
-           "find_build_repository", "find_model", "set_picture_describer", "set_picture_maker"]
+           "find_model", "set_picture_describer", "set_picture_maker"]
 
 SEED = 7                                         # the same words make the same picture
 IMAGES_PATH = "images/generations"               # where a model server is asked for a picture, under its `/v1`
@@ -76,17 +75,6 @@ def find_model(name: str) -> ImageModelSpec:
             return spec
 
     raise KeyError(f"no image model `{name}` is listed and allowed (listed: {', '.join(s.name for s in MODEL_LIST)})")
-
-
-def find_build_repository(spec: ImageModelSpec,
-                          platform_name: str = sys.platform) -> str:
-    """Give me the Hugging Face repository of the build a machine of `platform_name` loads: a Mac loads `repository`, any
-    other machine `cuda_repository` when the model lists one."""
-
-    if spec.cuda_repository and platform_name != "darwin":
-        return spec.cuda_repository
-
-    return spec.repository
 
 
 def _build_picture_request(spec: ImageModelSpec,

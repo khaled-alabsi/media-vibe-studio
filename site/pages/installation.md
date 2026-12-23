@@ -132,29 +132,18 @@ Then point mvs-sp, the model server, at both folders in its own `settings/playbo
                "flashheadPython": "C:\\flashhead\\venv\\Scripts\\python.exe"}}
 ```
 
-## Download the models and fonts
+## Download the fonts and icons
 
-The setup script ran `fetch-assets --image-models none`. Run `fetch-assets` yourself to add the image models;
-it downloads the voices, the speech models, the cut-out model, the font, and the image models once. After it, a run needs the network only to reach the model host.
+The setup script ran `fetch-assets`, which downloads the fonts, the icon library, the rivers the map draws, and the
+photo cut-out into `assets/downloaded/`, 91 MB in all. Run it again when a file is missing; it fetches only that file.
 
 ```bash
 mvs fetch-assets
 ```
 
-To make videos through the [agent skill](~/agent-skill/), run `setup-skill-mode` in place of
-`fetch-assets`, which shows the download size of each setup first (see
+The voices and the picture models are not among them, since the model server holds those (next part). To make videos
+through the [agent skill](~/agent-skill/), run `setup-skill-mode`, which shows what each setup installs there (see
 [Setting up skill mode](~/skill-mode-setup/)).
-
-The downloads go to `assets/downloaded/`. To keep the models in another folder, such as an external drive, set
-`modelsDir` in `settings/playbook.local.json`, which stays on this machine and out of git. A model already downloaded
-into another folder is found there when that folder is listed in `extraModelsDirs`.
-
-The image models are many gigabytes. Name the ones you want, like `--image-models iris,klein`,
-or pass `--image-models none` to fetch none, which is the sensible choice on Windows.
-
-```powershell
-mvs fetch-assets --image-models none
-```
 
 ## Point the program at the model servers
 

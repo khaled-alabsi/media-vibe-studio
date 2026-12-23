@@ -97,7 +97,7 @@ source .venv/bin/activate
 ```
 
 `scripts/setup_environment.py` makes the `.venv/`, installs the program and its `mvs` command, the Node libraries,
-the browsers, and the fonts, voices and icons `mvs fetch-assets` downloads. It names any system tool still missing,
+the browsers, and the fonts, icons and map data `mvs fetch-assets` downloads. It names any system tool still missing,
 with the line that installs it. Run it again after a pull that changes what the program needs.
 
 ## Install (Linux)

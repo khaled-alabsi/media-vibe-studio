@@ -72,19 +72,18 @@ the parent applies; where this file would contradict it, this file is wrong.
 
 ## Setup check
 
-The program needs three models on this machine to speak, draw and make a presenter: one voice model for every
-language (Chatterbox Multilingual, 3.21 GB), one picture model (FLUX.2 klein 4B, 5.48 GB; SDXS-512, 1.77 GB, on a card
-of 6 GB) and one presenter model (AnyTalker 1.3B, 24.67 GB), 33.56 GB with the 0.21 GB base kit. When they are not on
-disk, run the wizard from the repository root; it lists six setups with each one's download size, graphics memory and
-the free disk, asks which one, and fetches it. A user who has not chosen is asked, never given the standard one,
-because it is 33.56 GB:
+The program speaks and draws through mvs-sp, the model server, which holds the models: one voice model for every
+language (Chatterbox Multilingual, 3.21 GB) with the small English voice it copies (Kokoro, 0.12 GB), and one picture
+model (FLUX.2 klein 4B, 5.48 GB; SDXS-512, 1.77 GB, on a card of 6 GB). Run the wizard from the repository root; it lists
+six setups with each one's download size and graphics memory, asks which one, fetches the program's own files (0.09 GB)
+and prints the `mvs-sp setup-model-server` command that installs that setup's models. Run that command where mvs-sp is
+installed. A user who has not chosen is asked, never given the standard one, because it is 33.56 GB:
 
 ```bash
 mvs setup-skill-mode              # asks which setup; --setup standard --yes skips the questions
 ```
 
-The voice and the pictures are served by mvs-sp, the model server, a program of its own
-(https://github.com/khaled-alabsi/mvs-sp, `mvs-sp serve-models`, port 8791). A build needs its address
+mvs-sp is a program of its own (https://github.com/khaled-alabsi/mvs-sp, `mvs-sp serve-models`, port 8791). A build needs its address
 in `providers.*` of the settings it reads (the Studio's build sets it by itself), and `ffmpeg` on the `PATH`. The
 settings files win over a `PB_PROVIDERS__SPEECH__URL` variable, so a variable counts only for a key no settings file
 sets: when this machine's `settings/playbook.local.json` names another address (one only a container answers), build

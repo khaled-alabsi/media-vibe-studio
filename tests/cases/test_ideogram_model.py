@@ -1,6 +1,6 @@
 """Ideogram 4.6 dev as the video program sees it (`ideogram` in `image-models.json`): its catalogue entry with the licence's
-conditions and credit line, the build a Mac and an NVIDIA machine each fetch, and when the studio picks it for a scene. How it
-draws is tested in mvs-sp, the server that runs it."""
+conditions and credit line, and when the studio picks it for a scene. Which build a machine fetches and how it draws are tested
+in mvs-sp, the server that runs it."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ from support import model_server_fakes
 
 from models.image_generation_errors import PictureNotMadeError
 from models.image_model_spec import PictureNeedRequest
-from services import asset_fetch_service
 from services import image_generation_service
 from services import model_endpoint_client
 
@@ -46,32 +45,6 @@ def test_the_catalogue_lists_ideogram_with_the_licences_conditions_and_the_credi
                   all(other.quality > spec.quality for other in others), str([(s.name, s.quality) for s in others]))
     harness.check("its memory and time are not recorded, since nothing was measured on the owner's Mac",
                   (spec.gpu_memory_gb, spec.seconds_per_picture) == (None, None))
-
-
-def test_a_mac_loads_the_fp8_build_and_every_other_machine_the_nf4_build_and_a_model_with_one_build_loads_it_everywhere():
-    spec = image_generation_service.find_model(name="ideogram")
-    klein = image_generation_service.find_model(name="klein")
-    find_build = image_generation_service.find_build_repository
-    harness.check("a Mac loads fp8", find_build(spec=spec, platform_name="darwin") == "ideogram-ai/Ideogram-4.6-dev-fp8")
-    harness.check("Windows and Linux load nf4", find_build(spec=spec, platform_name="win32")
-                  == find_build(spec=spec, platform_name="linux") == "ideogram-ai/Ideogram-4.6-dev-nf4")
-    harness.check("klein, with one build, loads it on both",
-                  find_build(spec=klein, platform_name="darwin") == find_build(spec=klein, platform_name="win32")
-                  == klein.repository)
-
-
-def test_a_fetch_without_a_name_never_downloads_ideogram_and_a_fetch_with_its_name_downloads_the_machines_build():
-    unasked = {repository for repository, _ in asset_fetch_service._list_models_to_fetch(image_model_names=None,
-                                                                                         platform_name="darwin")}
-    harness.check("no name: neither build is fetched, since it is gated, 14 to 21 GB and non-commercial",
-                  not unasked & {"ideogram-ai/Ideogram-4.6-dev-fp8", "ideogram-ai/Ideogram-4.6-dev-nf4"}, str(unasked))
-    named_on_mac = asset_fetch_service._list_models_to_fetch(image_model_names=["ideogram"], platform_name="darwin")
-    named_on_windows = asset_fetch_service._list_models_to_fetch(image_model_names=["ideogram"], platform_name="win32")
-    patterns = ("transformer/*", "vae/*", "text_encoder/*", "tokenizer/*")
-    harness.check("named on a Mac: the fp8 build with its four folders",
-                  ("ideogram-ai/Ideogram-4.6-dev-fp8", patterns) in named_on_mac, str(named_on_mac))
-    harness.check("named on Windows: the nf4 build with its four folders",
-                  ("ideogram-ai/Ideogram-4.6-dev-nf4", patterns) in named_on_windows, str(named_on_windows))
 
 
 def test_the_studio_draws_its_scenes_with_ideogram_only_when_no_other_scene_model_is_served_and_never_a_thing_on_its_own():

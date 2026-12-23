@@ -1,14 +1,11 @@
-"""Download, once, the files a run needs offline: the Kokoro model and voices, the German Piper voice, the font, the
-icon library."""
+"""Download, once, the files the program itself needs offline, the base kit: the fonts, the icon library, the rivers the map
+draws and the small model that cuts out a photo. The voices and the picture models are on the model server, mvs-sp."""
 
 from __future__ import annotations
 
 import hashlib
-import importlib
-import importlib.util
 import io
 import ssl
-import sys
 import urllib.request
 import zipfile
 from dataclasses import dataclass
@@ -16,15 +13,11 @@ from pathlib import Path
 
 import certifi
 
-import config  # first: it points the Hugging Face cache at the repository's models folder
+import config
 from services import icon_library_service
-from services import image_generation_service
-from services import models_folder_service
 
 ASSET_ROOT = config.PLAYBOOK_ROOT / "assets" / "downloaded"  # gitignored; `fetch-assets` fills it
-DOWNLOAD_TIMEOUT_S = 600                                      # the biggest file is ~92 MB
-KOKORO_RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"  # MIT code, Apache-2.0 weights
-PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0"                     # voice data CC0 (thorsten)
+DOWNLOAD_TIMEOUT_S = 600                                      # the biggest file is 44 MB
 INTER_ZIP = "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"                 # OFL-1.1
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson"  # public domain
 
@@ -45,25 +38,6 @@ ICON_PACK = AssetFileSpec("icons/index.json", "https://registry.npmjs.org/@table
 
 
 ASSET_FILES = (
-    AssetFileSpec("kokoro/kokoro-v1.0.int8.onnx", f"{KOKORO_RELEASE}/kokoro-v1.0.int8.onnx",
-              "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb"),
-    AssetFileSpec("kokoro/voices-v1.0.bin", f"{KOKORO_RELEASE}/voices-v1.0.bin",
-              "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"),
-    AssetFileSpec("piper/de_DE-thorsten-medium.onnx", f"{PIPER_VOICES}/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
-              "7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819"),
-    AssetFileSpec("piper/de_DE-thorsten-medium.onnx.json",
-              f"{PIPER_VOICES}/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json",
-              "974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85"),
-    AssetFileSpec("piper/de_DE-kerstin-low.onnx", f"{PIPER_VOICES}/de/de_DE/kerstin/low/de_DE-kerstin-low.onnx",
-              "d352a7641892cebf2903859af94e9ba81a141110215fe3943bcda7f7da401b7a"),     # voice data CC0 (kerstin)
-    AssetFileSpec("piper/de_DE-kerstin-low.onnx.json", f"{PIPER_VOICES}/de/de_DE/kerstin/low/de_DE-kerstin-low.onnx.json",
-              "56e708556b7b9b7a53c4f8957e021421e69f11a600962bba554cffbe72cf2d47"),
-    AssetFileSpec("piper/tr_TR-fahrettin-medium.onnx",
-              f"{PIPER_VOICES}/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx",
-              "39081c47270180e8a0dfac69b07bf329fb6d039fcc1279dbe26c2daf2848b190"),     # voice data CC0 (fahrettin)
-    AssetFileSpec("piper/tr_TR-fahrettin-medium.onnx.json",
-              f"{PIPER_VOICES}/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json",
-              "93741b234acc5f123430a0e343f619e01cfda6b1dc0970ee80bce7da22b1a09b"),
     AssetFileSpec("fonts/Inter-Regular.ttf", INTER_ZIP, "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82",
               "extras/ttf/Inter-Regular.ttf"),
     AssetFileSpec("fonts/Inter-SemiBold.ttf", INTER_ZIP, "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3",
@@ -149,122 +123,18 @@ def list_missing_assets() -> list[AssetFileSpec]:
     return missing
 
 
-# Models the program loads through Hugging Face, kept in `config.MODELS_DIR` (the repository's own folder) and fetched
-# here so a new machine needs no first-use download: (repository, the files the model loads). Chatterbox is not here:
-# no language speaks with it by default, and it downloads into the same folder the first time one does. The image
-# models of `image-models.json` load only from this folder (7.5 GB for Iris-3B, 5.5 GB for klein, 2.1 GB for SDXS),
-# never download in a run.
-SPEECH_MODELS = (("wite-tech/pocket-tts-turkish", ("config.yaml", "model.safetensors", "tokenizer.model",
-                                                   "voices/*.wav")),)
-
-
-def _list_models_to_fetch(image_model_names: list[str] | None,
-                          platform_name: str = sys.platform) -> list[tuple[str, tuple[str, ...]]]:
-    """Give me the speech models and the image models to fetch: those named, or every one this machine may use;
-    ValueError naming an image model that is not listed or not allowed. An mflux model draws on Apple's MLX only, so
-    off macOS it is not one this machine may use, and only a name given for it fetches it there. A gated model
-    (Ideogram: 14 to 21 GB, weights under a licence with conditions) is fetched only when its name is given."""
-
-    image_spec_list = [spec for spec in image_generation_service.MODEL_LIST
-                       if (spec.runner != "mflux" or platform_name == "darwin") and not spec.is_gated]
-    if image_model_names is not None:
-        image_spec_list = [image_generation_service.find_model(name=name) for name in image_model_names]
-
-    return [*SPEECH_MODELS, *((image_generation_service.find_build_repository(spec=spec, platform_name=platform_name),
-                               spec.file_patterns) for spec in image_spec_list)]
-
-
-def is_model_on_disk(repository: str,
-                     file_patterns: tuple[str, ...]) -> bool:
-    """Is every file of `repository` that `file_patterns` name already in a models folder (`modelsDir` or one of
-    `extraModelsDirs`)? Nothing is downloaded."""
-
-    return models_folder_service.is_snapshot_on_disk(repository=repository, file_patterns=file_patterns)
-
-
-def fetch_model(repository: str,
-                file_patterns: tuple[str, ...]) -> str:
-    """Download the files of `repository` that `file_patterns` name into the models folder, and give me the folder
-    they are in."""
-
-    huggingface_hub = importlib.import_module("huggingface_hub")      # a model package: only the model server's computer has it
-
-    return huggingface_hub.snapshot_download(repository, allow_patterns=list(file_patterns))
-
-
-def fetch_file(address: str,
-               path: Path) -> None:
-    """Download the file at `address` to `path`, through a `.part` file, so a stopped download never looks finished."""
-
-    context = ssl.create_default_context(cafile=certifi.where())     # see _fetch_bytes: certifi's certificates
-    part_path = path.with_name(path.name + ".part")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(address, timeout=DOWNLOAD_TIMEOUT_S, context=context) as response, \
-            part_path.open("wb") as part_file:
-        while chunk := response.read(1024 * 1024):
-            part_file.write(chunk)
-    part_path.replace(path)
-
-
-def find_file_size_bytes(address: str) -> int | None:
-    """Give me how many bytes the file at `address` holds, or None when the server cannot be reached or does not say."""
-
-    context = ssl.create_default_context(cafile=certifi.where())
-    request = urllib.request.Request(address, method="HEAD")
-    try:
-        with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT_S, context=context) as response:
-            length_text = response.headers.get("Content-Length")
-    except OSError:                                                   # urllib's URLError is an OSError: offline
-        return None
-
-    return int(length_text) if length_text else None
-
-
-def _fetch_models(report,
-                  image_model_names: list[str] | None) -> int:
-    """Download every Hugging Face model the program needs that the models folder lacks; give me how many."""
-
-    if importlib.util.find_spec("huggingface_hub") is None:     # the container image and any computer that serves no model
-        report("  the models are not fetched here: huggingface_hub is not installed, and this computer serves no model "
-               "(requirements-host.txt, the `host` extra, installs it)")
-
-        return 0
-
-    fetched = 0
-    for repository, patterns in _list_models_to_fetch(image_model_names=image_model_names):
-        if is_model_on_disk(repository=repository, file_patterns=patterns):
-            continue
-        report(f"  fetching model {repository} ...")
-        fetch_model(repository=repository, file_patterns=patterns)
-        report(f"  fetched model {repository} into {config.MODELS_DIR}")
-        fetched += 1
-
-    return fetched
-
-
-BASE_KIT_TARGET_PREFIXES = ("kokoro/", "fonts/", "geo/", "cutout/")  # with the icon library: what every setup needs
-
-
-def _list_missing_base_kit() -> list[AssetFileSpec]:
-    """Give me the files of the base kit (Kokoro, the fonts, the rivers, the cut-out model, the icon library) that
-    are absent or do not match their SHA-256."""
-
-    return [asset for asset in list_missing_assets()
-            if asset.is_icon_pack or asset.target.startswith(BASE_KIT_TARGET_PREFIXES)]
-
-
 def is_base_kit_on_disk() -> bool:
     """Is every file of the base kit on disk with its SHA-256?"""
 
-    return not _list_missing_base_kit()
+    return not list_missing_assets()
 
 
-def _write_missing_assets(report,
-                          missing_list: list[AssetFileSpec]) -> int:
-    """Download each file of `missing_list`, check its SHA-256, write it, and give me how many were written."""
+def fetch_assets(report) -> int:
+    """Download every missing file of the base kit, check its SHA-256, and give me how many were fetched; `report` takes one
+    line."""
 
     fetched, zips = 0, {}
-    for asset in missing_list:
+    for asset in list_missing_assets():
         if asset.zip_member:
             if asset.url not in zips:
                 zips[asset.url] = zipfile.ZipFile(io.BytesIO(_fetch_bytes(asset.url)))
@@ -284,23 +154,5 @@ def _write_missing_assets(report,
         partial.replace(target)
         report(f"  fetched {asset.target} ({len(payload) / 1e6:.1f} MB)")
         fetched += 1
-
-    return fetched
-
-
-def fetch_base_kit(report) -> int:
-    """Download the files of the base kit that are missing (Kokoro, the fonts, the rivers, the cut-out model, the icon
-    library) and none of the speech or image models, and give me how many were fetched; `report` takes one line."""
-
-    return _write_missing_assets(report=report, missing_list=_list_missing_base_kit())
-
-
-def fetch_assets(report,
-                 image_model_names: list[str] | None = None) -> int:
-    """Download every missing asset, check its SHA-256, and give me how many were fetched; `report` takes one line.
-    `image_model_names` names the image models to fetch; None fetches every one this machine may use."""
-
-    fetched = _fetch_models(report=report, image_model_names=image_model_names)
-    fetched += _write_missing_assets(report=report, missing_list=list_missing_assets())
 
     return fetched
