@@ -111,6 +111,20 @@ def test_files_are_stored_whole_in_one_share():
                   all(PASSWORD not in request.full_url for request in server.request_list))
 
 
+def test_a_machine_without_the_macs_certificate_file_stores_files_defect():
+    # Defect: on Windows no file could be stored: the certificates were read from a path only a Mac has ("No such file or directory").
+    # Fix: where that file is missing, the system's own certificates are read.
+    server = FakeServer()
+    with tempfile.TemporaryDirectory() as folder_name:
+        folder = Path(folder_name)
+        share_module = _load_share_module(server=server, folder=folder)
+        share_module.CERTIFICATE_FILE = str(folder / "no-such-file.pem")
+        video_path = folder / "video.mp4"
+        video_path.write_bytes(b"film")
+        share_module.store_files(share_id="windows", file_dict={"windows.mp4": video_path}, description="a test")
+    harness.check("the file is stored", server.file_dict == {"windows.mp4": b"film"}, str(server.file_dict))
+
+
 def test_pieces_follow_the_server_size_defect():
     # Defect: every piece went up at 10 MiB while the server takes 10,000,000 bytes, every video was refused ("413"),
     # and each left an empty share. Fix: pieces take the server's own size, and a failed upload removes its share.
