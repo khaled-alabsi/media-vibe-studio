@@ -14,9 +14,11 @@
   .bar-done { position: absolute; left: 0; top: 0; height: 100%; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
   .tick { position: absolute; font-size: 28px; line-height: 1.1; color: var(--text-muted); text-align: center; width: 60px; }
   .grid-line { position: absolute; width: 2px; background: var(--group-stroke); opacity: 0.35; }
-  /* the edge of the done part and the today line are thin: each is picked and pulled by a see-through strip round it (LINE_PICK_PX) */
+  /* the edge of the done part and the today line are thin: each is picked and pulled by a see-through strip round it (LINE_PICK_PX); the line's
+     strip lies under the bars, so a press on a bar still meets the bar */
   .done-grip { position: absolute; top: 0; height: 100%; width: 24px; }
-  .today { position: absolute; width: 24px; background: linear-gradient(var(--accent), var(--accent)) center / 4px 100% no-repeat; }
+  .today-grip { position: absolute; width: 24px; }
+  .today { position: absolute; width: 4px; background: var(--accent); pointer-events: none; }
   .today-label { position: absolute; font-size: 28px; font-weight: 700; color: var(--accent); white-space: nowrap; }
   /* a tall frame spreads the rows down the screen, so its words and bars are drawn larger to match */
   body.is-tall .task-name { font-size: 46px; }
@@ -273,6 +275,10 @@
     const todayLabel = document.createElement("div");
     todayLabel.className = "today-label";
     todayLabel.textContent = "today";
+    const todayGrip = document.createElement("div");
+    todayGrip.className = "today-grip";
+    todayGrip.style.cssText += today.style.cssText;
+    stage.insertBefore(todayGrip, rows[0].name);
     stage.append(today, todayLabel);
     kit.registerText("today", todayLabel);
     gsap.set([today, todayLabel], {opacity: 0});
@@ -334,7 +340,8 @@
       grip.style.left = `clamp(0px, calc(${share * 100}% - ${LINE_PICK_PX / 2}px), calc(100% - ${END_GRIP_PX + LINE_PICK_PX}px))`;
     };
     const drawToday = (day) => {
-      gsap.set(today, {x: dayX(day) - LINE_PICK_PX / 2});
+      gsap.set(todayGrip, {x: dayX(day) - LINE_PICK_PX / 2});
+      gsap.set(today, {x: dayX(day) - 2});
       gsap.set(todayLabel, {x: dayX(day) - 30});
     };
     const findStep = (field) => timeline.events.find((event) => kit.findEventPath(timeline, event) === field);
@@ -342,7 +349,10 @@
       shownTime = time;
       const todayStep = kit.findLastEvent(timeline, "today", time);
       const todayPath = todayStep && kit.findEventPath(timeline, todayStep);
-      [today, todayLabel].forEach((element) => kit.markField(element, todayPath, `${todayPath}.targets.0`));
+      [todayGrip, todayLabel].forEach((element) => kit.markField(element, todayPath, `${todayPath}.targets.0`));
+      if (todayStep) {
+        gsap.set(todayGrip, {x: dayX(Number(todayStep.targets[0])) - LINE_PICK_PX / 2});
+      }
       for (const row of rows) {
         const step = kit.findLastEvent(timeline, "progress", time, (event) => event.targets[0] === row.task.id);
         const path = step && kit.findEventPath(timeline, step);
@@ -450,12 +460,12 @@
         const x = dayX(day);
         const todaySeconds = kit.readEventSeconds(event, TODAY_SECONDS);
         if (!isTodayShown) {
-          masterTimeline.set(today, {x: x - LINE_PICK_PX / 2}, start);
+          masterTimeline.set(today, {x: x - 2}, start);
           masterTimeline.set(todayLabel, {x: x - 30, y: bottom + 8}, start);
           masterTimeline.to([today, todayLabel], {opacity: 1, duration: todaySeconds * 0.3}, start);
           isTodayShown = true;
         } else {
-          masterTimeline.to(today, {x: x - LINE_PICK_PX / 2, duration: todaySeconds, ease: "power1.inOut"}, start);
+          masterTimeline.to(today, {x: x - 2, duration: todaySeconds, ease: "power1.inOut"}, start);
           masterTimeline.to(todayLabel, {x: x - 30, duration: todaySeconds, ease: "power1.inOut"}, start);
         }
       } else if (event.action === "progress") {

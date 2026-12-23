@@ -81,7 +81,11 @@ def test_the_today_line_and_the_done_part_are_picked_and_pulled_defect():
     # Defect: the today line and the done part of a bar could be changed only in the form, a click on them met the bar or nothing.
     # Fix: each is marked with the action that set it; the line is pulled by whole days, the edge of the done part in steps of 0.05.
     script = SCHEDULE_TOOLS + """
-      const line = document.querySelector(".today");
+      const line = document.querySelector(".today-grip");
+      const topField = (point) => document.elementFromPoint(point.x, point.y)?.closest("[data-field]")?.dataset.field;
+      const doneEdge = middleOf(rectOf(document.querySelector(".done-grip[data-field]")));
+      const onDoneEdge = topField(doneEdge);                     // the line stands on day 4, as the edge does
+      const besideBars = topField({x: middleOf(rectOf(line)).x, y: rectOf(line).top + 6});
       const label = document.querySelector(".today-label");
       const grip = document.querySelector(".done-grip[data-field]");
       const lineBefore = middleOf(rectOf(line)).x;
@@ -89,16 +93,18 @@ def test_the_today_line_and_the_done_part_are_picked_and_pulled_defect():
       const lineAfter = middleOf(rectOf(line)).x;
       const outside = pull(line.dataset.field, middleOf(rectOf(line)), 40).values;
       const done = grip ? pull(grip.dataset.field, middleOf(rectOf(grip)), 1) : null;
-      return {fields: [line.dataset.field, label.dataset.field, grip?.dataset.field], width: rectOf(line).width, today, outside, done,
+      return {fields: [line.dataset.field, label.dataset.field, grip?.dataset.field], width: rectOf(line).width, onDoneEdge, besideBars, today, outside, done,
               isLineMoved: isNear(lineAfter, lineBefore + 3 * dayWidth), doneWidth: rectOf(document.querySelectorAll(".bar-done")[1]).width / fillOf(1).width};
     """
-    early = 'return [...document.querySelectorAll(".today, .today-label, .done-grip")].filter((element) => element.dataset.field).length;'
+    early = 'return [...document.querySelectorAll(".today-grip, .today-label, .done-grip")].filter((element) => element.dataset.field).length;'
     wide, tall, before = probe([make_case("gantt", PLAN, MARKED, script), make_case("gantt", PLAN, MARKED, script, resolution=TALL), make_case("gantt", PLAN, MARKED, early, time=1.5)])
     for name, found in (("wide", wide), ("tall", tall)):
         if not found:
             continue
         harness.check(f"the line, its word and the edge of the done part are marked with their actions, {name}",
                       found["fields"] == ["animations.1.events.0", "animations.1.events.0", "animations.1.events.1"], str(found))
+        harness.check(f"a press on the line meets it, and one where it crosses a bar meets the bar's own part, {name}",
+                      (found["besideBars"], found["onDoneEdge"]) == ("animations.1.events.0", "animations.1.events.1"), str(found))
         harness.check(f"the thin line is wide enough for a press, {name}", found["width"] >= 20, str(found))
         harness.check(f"the line pulled three days stands on day 7 and is drawn there, {name}",
                       found["today"]["values"] == {"animations.1.events.0.targets.0": 7, "note": "The today line stands on day 7"} and found["today"]["drawn"] is True and found["isLineMoved"], str(found))
