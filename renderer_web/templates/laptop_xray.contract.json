@@ -61,6 +61,7 @@
     "minItems": 1,
     "maxItems": 3,
     "shown_text": "title",
+    "comes_with": "show, label",
     "hint": "The graphics card, the main memory and the processor if you want it",
     "items": {
      "type": "object",
@@ -113,6 +114,8 @@
     "type": "array",
     "maxItems": 6,
     "shown_text": "title",
+    "picked_choice": "tint",
+    "look_of_place": {"tint": ["accent", "blue", "orange", "violet", "rose", "slate"]},
     "hint": "Each part of the file, where it goes and how many gigabytes it takes",
     "items": {
      "type": "object",
@@ -137,6 +140,7 @@
       "tint": {
        "title": "Colour",
        "enum": [
+        "accent",
         "teal",
         "blue",
         "orange",
@@ -145,6 +149,7 @@
         "slate"
        ],
        "enum_titles": {
+        "accent": "The video's own colour",
         "teal": "Teal",
         "blue": "Blue",
         "orange": "Orange",
@@ -196,7 +201,7 @@
     "starts_like_last": true,
     "type": "array",
     "maxItems": 3,
-    "shown_text": "id",
+    "shown_text": "title",
     "hint": "Gigabytes that no longer fit and move on; the action Run over plays it",
     "items": {
      "type": "object",
@@ -266,7 +271,7 @@
     "comes_with": "screen",
     "type": "array",
     "maxItems": 6,
-    "shown_text": "id",
+    "shown_text": "title",
     "hint": "Lines, a big number or a moving picture; Change the screen switches to it",
     "items": {
      "type": "object",
@@ -281,11 +286,13 @@
       },
       "title": {
        "title": "Title on the screen",
+       "stands_open": true,
        "type": "string",
        "maxLength": 32
       },
       "kind": {
        "title": "What the screen shows",
+       "stands_open": true,
        "enum": [
         "text",
         "haystack",
@@ -507,6 +514,7 @@
    },
    "dials": {
     "title": "The side dial",
+    "comes_with": "show",
     "type": "array",
     "maxItems": 1,
     "shown_text": "title",
@@ -661,6 +669,7 @@
     "part"
    ],
    "max_targets": 4,
+   "silent_seconds": {"rest": 5},
    "does": "the part's share of the file's bar turns to its colour and drains away while pieces fly from it into each block it sits on, and its share grows there with its size in the block's key; with several parts they fill one after the other",
    "event_fields": {
     "seconds": {
@@ -916,6 +925,20 @@
     "animation": 1,
     "action": "label",
     "targets": [
+     "cpu"
+    ]
+   },
+   {
+    "animation": 1,
+    "action": "label",
+    "targets": [
+     "ram"
+    ]
+   },
+   {
+    "animation": 1,
+    "action": "label",
+    "targets": [
      "model"
     ]
    },
@@ -957,20 +980,34 @@
    },
    {
     "animation": 4,
-    "action": "screen",
+    "action": "show",
     "targets": [
-     "search"
+     "power"
+    ]
+   },
+   {
+    "animation": 4,
+    "action": "dial",
+    "targets": [
+     "best"
     ]
    },
    {
     "animation": 5,
     "action": "screen",
     "targets": [
-     "build"
+     "search"
     ]
    },
    {
     "animation": 6,
+    "action": "screen",
+    "targets": [
+     "build"
+    ]
+   },
+   {
+    "animation": 7,
     "action": "screen",
     "targets": [
      "game"
