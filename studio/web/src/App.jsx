@@ -28,6 +28,7 @@ import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber} from "./picture_typing.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
+import {sayTick} from "./undo_words.js";
 import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
@@ -169,7 +170,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex, pick: pulledPickRef.current || pickedField}));
       const lost = /action|taken out of/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
       const ruled = next.scenes.map((each) => sayRuleChange(project.scenes.find((old) => old.id === each.id), each)).find(Boolean);
-      setNotice({label: model.joinSentences([label, markedNote.current, ruled, lost])});
+      setNotice({label: model.joinSentences([label, markedNote.current, ruled || lost])});      // the rule's own words say what went and why
     }
     markedUndo.current = "";
     pulledPickRef.current = null;
@@ -1042,7 +1043,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
              }}
              onClickCapture={(event) => {
                if (event.target.type === "checkbox") {      // each press of a tick box is a change of its own
-                 markUndo(`${event.target.getAttribute("aria-label") || "Choice"} changed`, {isUntilNextTask: true});
+                 markUndo(sayTick(event.target.getAttribute("aria-label"), event.target.checked), {isUntilNextTask: true});
                }
              }}
              onInputCapture={(event) => {

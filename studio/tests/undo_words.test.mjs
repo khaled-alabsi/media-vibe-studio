@@ -2,7 +2,15 @@
 // Run: node --test studio/tests/undo_words.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {sayTargetChange} from "../web/src/undo_words.js";
+import {sayTargetChange, sayTick} from "../web/src/undo_words.js";
+
+test("a tick that puts a part in says the part came or went defect", () => {
+  // Defect: ticking "Set the photo at the end" was noted as "Set The photo at the end changed". Fix: the part itself is named.
+  assert.equal(sayTick("Set The photo at the end", true), "The photo at the end added");
+  assert.equal(sayTick("Set The photo at the end", false), "The photo at the end removed");
+  assert.equal(sayTick("Show the grid", true), "Show the grid changed");
+  assert.equal(sayTick(null, true), "Choice changed");
+});
 
 test("a thing ticked in an action is named with that action's menu words", () => {
   // Defect: ticking the pie chart in a "Points at" action read "Pie chart added to animation 4", though the pie was

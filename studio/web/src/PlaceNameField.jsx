@@ -30,7 +30,8 @@ export function PlaceNameField({label, schema, value, record, isRequired, onChan
   const text = value ?? "";
   const offeredList = findPlaces(text, MOST_OFFERED);
   const optionList = [...new Set(offeredList.map(sayPlace))];
-  const isUnknown = isLoaded && text.trim() !== "" && findPlaceByName(text) === null && offeredList.length === 0;
+  const [isTyped, setIsTyped] = useState(false);          // a name that was there already has its pin where it belongs
+  const isUnknown = isTyped && isLoaded && text.trim() !== "" && findPlaceByName(text) === null && offeredList.length === 0;
   const choose = (words) => {
     const place = offeredList.find((one) => sayPlace(one) === words);
     if (place) {
@@ -41,6 +42,7 @@ export function PlaceNameField({label, schema, value, record, isRequired, onChan
   const change = (words) => {
     setIsOffering(document.activeElement === inputRef.current && !optionList.includes(words));
     if (!optionList.includes(words) || words === text) {
+      setIsTyped(true);
       onChange(words === "" && !isRequired ? undefined : words);
     }
   };

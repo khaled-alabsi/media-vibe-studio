@@ -635,7 +635,8 @@ export function sayPullHint(schema, data, path, isMovable) {
   if (typeof list.joined_by === "string") {
     return "Pull it onto another one to draw an arrow there.";
   }
-  return sayOrderUnseen(schema, path) === "" ? "Pull it onto another one to take its place." : "";
+  // things that fill the picture one after another are never seen side by side: their list's `pull_hint` is empty
+  return list.pull_hint === "" || sayOrderUnseen(schema, path) !== "" ? "" : "Pull it onto another one to take its place.";
 }
 
 // Give me the path of the words that name the list item at the path ("marks.2.label"), or "" when its list has no such box.

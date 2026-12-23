@@ -1,6 +1,6 @@
 // A tool that shows a rule at work follows the rule by itself: a hash table puts each key where its rule sends it, a graph search walks the
 // graph from its start. The page calls `followRules` after every change of a scene, since a rule reads the content and the actions.
-import {followDive, followPins} from "./place_names.js";
+import {followDive, followPins, sayDiveChange} from "./place_names.js";
 
 const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
 
@@ -285,9 +285,11 @@ export const PLACE_TOOLS =["globe", "map", "place_dive"];      // the tools whos
 const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive,
                laptop_xray: followNumberScreen};
 
+const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange};
+
 // Give me the words for what the tool's rule changed by itself between the two versions of a scene, or "".
 export function sayRuleChange(before, scene) {
-  return scene?.template === "graph_walk" && before?.template === "graph_walk" ? sayWalkChange(before, scene) : "";
+  return before && before.template === scene?.template ? CHANGE_SAYERS[scene.template]?.(before, scene) ?? "" : "";
 }
 
 // Give me the scene in which new words of a thing that goes on in later animations (a packet's, `same_words` on the action's box) stand there too:

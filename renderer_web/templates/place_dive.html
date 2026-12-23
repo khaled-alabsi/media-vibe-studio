@@ -74,6 +74,8 @@
   const CLOSE_IN_SECONDS = 3.0;             // that last, slower move takes this long
   const LAST_CLOSE_IN = 1.25;               // and goes at most this many times closer than where the zoom landed: a picture framed on the place is not cropped into
   const MAP_WIDTHS_OF_FIRST_PICTURE = 3;    // the map shows about three times the ground of the first picture across the frame
+  const LAST_MAP_KM = 600;                  // with no picture from space the fall ends on the drawn map, this many km across the frame
+  const LAST_EARTH_ENLARGE = 0.8;           // or, where that map would be one flat colour, on the earth's photo at this share of its sharpest scale
   const DRIFT_PER_SECOND = Math.log(1.025); // between two moves the camera still sinks 2.5 percent a second: nothing stands still
   const TURN_LON_DEGREES = 43;              // the earth starts this far turned away from the place, east of it
   const TURN_LAT_DEGREES = 12;              //   and this far south
@@ -211,8 +213,8 @@
 
     // 1. The pictures, each with the scale at which it first covers the whole frame round the place
     const [earthImage, world, ...pictureImageList] = await Promise.all([
-      loadImage(EARTH_MAP_URL), fetch(WORLD_URL).then((answer) => answer.json()), ...data.pictures.map((one) => loadImage(one.src))]);
-    const pictureList = data.pictures.map((one, number) => {
+      loadImage(EARTH_MAP_URL), fetch(WORLD_URL).then((answer) => answer.json()), ...(data.pictures || []).map((one) => loadImage(one.src))]);
+    const pictureList = (data.pictures || []).map((one, number) => {
       const image = pictureImageList[number];
       const x = one.x ?? 0.5;
       const y = one.y ?? 0.5;
@@ -308,6 +310,9 @@
     if (riseStep && (authoredStepList.length > 1 || data.photo)) {
       throw new Error("place_dive: a scene with `rise` has no other step and no photo: the rise plays the whole fall backwards by itself");
     }
+    if (riseStep && pictureList.length === 0) {
+      throw new Error("place_dive: the camera rises out of a picture from space, and the scene has none: give one, or take the rise out");
+    }
     const planEnd = riseStep ? sceneEnd - RISE_HOLD_SECONDS - riseStep.start : sceneEnd;
     const zoomTail = MOVE_SECONDS.zoom + PICTURE_FADE_SECONDS;
     const riseGap = (planEnd - RISE_EARTH_SECONDS - zoomTail) / Math.max(1, pictureList.length - 1);
@@ -322,13 +327,13 @@
     // the scene's moment on the fall's clock: before the rise's word the fall's end, after the hold's start the fall's start
     const toPlanTime = (time) => (riseStep ? clamp(sceneEnd - RISE_HOLD_SECONDS - time, 0, planEnd) : time);
     const earthFadeScale = Math.min(EARTH_SHARP_SCALE / EARTH_FADE_SPAN, Math.max(startScale * 1.15, EARTH_SHARP_SCALE / EARTH_FADE_SPAN));
-    const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1,
-                              FRAME_W * EARTH_RADIUS_KM / (MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km));
+    const mapWidthKm = pictureList.length > 0 ? MAP_WIDTHS_OF_FIRST_PICTURE * pictureList[0].width_km : LAST_MAP_KM;
+    const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1, FRAME_W * EARTH_RADIUS_KM / mapWidthKm);
     // sampled where the earth fades and where the drawn map takes over: round a small island other land can still fill the frame
     // where the earth fades (Montserrat's neighbours and South America), and the map then shows one island in flat blue
     const isOpenSea = isOpenSeaAt(earthFadeScale * EARTH_FADE_SPAN) || isOpenSeaAt(mapScale);
     // the drawn map is left out wherever it would be one flat colour: round a place in open sea, or deep inside one country
-    const isMapBare = isOpenSea || isMapOneColourAt(pictureList[0].coverScale);
+    const isMapBare = isOpenSea || isMapOneColourAt(pictureList.length > 0 ? pictureList[0].coverScale : mapScale);
     const zoomStart = new Map();
     const moveList = [];
     // the nearest city a viewer knows: the camera closes in until it stands CITY_SPAN_PX from the place, as far as the earth's
@@ -396,6 +401,8 @@
         // until the next word; the earth stays while its land shows, and the first zoom crosses the sea fast
         if (!isMapBare) {
           moveList.push({start, seconds, to: mapScale});
+        } else if (pictureList.length === 0) {
+          moveList.push({start, seconds, to: EARTH_SHARP_SCALE * LAST_EARTH_ENLARGE});
         }
       } else if (event.action === "zoom") {
         const isSeaCrossing = isMapBare && lastPicture === null;
@@ -421,12 +428,14 @@
     // once the last picture is fully up and its zoom has landed, the camera closes in on it, LAST_CLOSE_IN times at most and never
     // past LAST_PICTURE_ENLARGE screen pixels per picture pixel; the moves after the last zoom are none, so this one goes last in
     // the list. In a rise it goes as close as LAST_PICTURE_ENLARGE allows and lasts until the hold (RISE_EARTH_SECONDS' comment)
-    const closest = pictureList[pictureList.length - 1];
-    const sharpScale = LAST_PICTURE_ENLARGE * closest.image.naturalWidth * EARTH_RADIUS_KM / closest.width_km;
-    const closeScale = riseStep ? sharpScale : Math.min(sharpScale, closest.coverScale * PICTURE_SETTLE * LAST_CLOSE_IN);
-    const closeStart = Math.max(closest.fadeStart + PICTURE_FADE_SECONDS, closest.zoomEnd);
-    if (closeScale > closest.coverScale * PICTURE_SETTLE && closeStart < planEnd) {
-      moveList.push({start: closeStart, seconds: riseStep ? planEnd - closeStart : CLOSE_IN_SECONDS, to: closeScale, isRiseClose: Boolean(riseStep)});
+    if (pictureList.length > 0) {
+      const closest = pictureList[pictureList.length - 1];
+      const sharpScale = LAST_PICTURE_ENLARGE * closest.image.naturalWidth * EARTH_RADIUS_KM / closest.width_km;
+      const closeScale = riseStep ? sharpScale : Math.min(sharpScale, closest.coverScale * PICTURE_SETTLE * LAST_CLOSE_IN);
+      const closeStart = Math.max(closest.fadeStart + PICTURE_FADE_SECONDS, closest.zoomEnd);
+      if (closeScale > closest.coverScale * PICTURE_SETTLE && closeStart < planEnd) {
+        moveList.push({start: closeStart, seconds: riseStep ? planEnd - closeStart : CLOSE_IN_SECONDS, to: closeScale, isRiseClose: Boolean(riseStep)});
+      }
     }
     console.log(`place_dive: moves ${moveList.filter((move) => !move.isTurn).map((move) => `${move.start.toFixed(2)} s +${move.seconds.toFixed(2)} to ${Math.round(move.to)}`).join(", ")}; `
                 + `pictures ${pictureList.map((one) => `${one.id} covers at ${Math.round(one.coverScale)}, up at ${one.fadeStart.toFixed(2)} s`).join(", ")}`);
@@ -614,8 +623,17 @@
         : Math.max(CITY_TAG_GAP_PX, placeY + markerReach - cityY);
     };
 
+    // the picture on top is a thing a person picks: a picture from space, or the photo at the end
+    const showMarks = kit.makeMarkLayer(pictureCanvas);
+    const markTopPicture = (list) => {
+      const top = list.filter((layer) => (layer.picture || layer.id === "photo") && layer.alpha >= 0.5).at(-1);
+      const field = !top ? null : top.picture ? `pictures.${pictureList.indexOf(top.picture)}` : "photo";
+      showMarks(field ? [{field, textField: `${field}.src`, box: {left: 0, top: 0, width: FRAME_W, height: FRAME_H}}] : []);
+    };
+
     const drawMoment = (time) => {
       const {scale, list} = layersAt(time);
+      markTopPicture(list);
       const view = viewAt(time);
       projection.rotate([-view.lon, -view.lat]).scale(scale).translate([place.x, place.y]);
       const ids = new Set(list.map((one) => one.id));

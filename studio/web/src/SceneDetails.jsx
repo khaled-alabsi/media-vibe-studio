@@ -35,7 +35,7 @@ import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, buildPictureSource, fin
 import {
   MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
-  isOnlyActionTaken, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
+  findNextAction, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
   MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
 } from "./project_model.js";
@@ -412,6 +412,7 @@ function ActionOptions({event, hiddenKeys, onChange}) {
 function AnimationActions({animation, animationIndex, animationCount, animationList, entry, data, earlierEvents, isSelected, onSelect, onAnimationsChange, onChange}) {
   const markUndo = useUndoMark();
   const actionNames = listOfferedActions(entry, data);
+  const nextAction = findNextAction(entry, data, animationList);
   const events = animation.events || [];
   // `earlierEvents` are the events of the animations before this one; the ones of this animation before an action are added: a list the actions
   // change (the linked list's nodes) holds what they left, so each action chooses from the nodes at its own moment.
@@ -503,10 +504,11 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                          onChange={(next) => changeEvent(eventIndex, next)} />
         </div>
       ))}
-      {!isOnlyActionTaken(entry, data, animationList) && <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
+      {nextAction && <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
               onClick={() => {
+                const {action, target} = nextAction;
                 markUndo(`Action added to ${where}`);
-                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
+                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(action, targetsTextOf(action), target === undefined ? idsFor(action) : [target], isNumberedAction(action)),
                                                                         undefined, playedBefore(events.length))]});
               }}>+ Action</Button>}
     </div>

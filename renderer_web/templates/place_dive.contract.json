@@ -5,7 +5,7 @@
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["name", "lat", "lon", "pictures"],
+    "required": ["name", "lat", "lon"],
     "properties": {
       "name": {"title": "The place's name", "type": "string", "minLength": 1, "maxLength": 28, "finds_place": true,
                "description": "written on the tag in the top left corner at the `name` step"},
@@ -19,10 +19,12 @@
         "title": "Pictures from space, widest first",
         "comes_with": "zoom",
         "type": "array",
-        "minItems": 1,
+        "minItems": 0,
         "maxItems": 5,
         "shown_text": "id",
-        "description": "real pictures from above, north up, ordered from the one that shows the most ground to the closest: a satellite picture of the region, then of the place. No picture is enlarged more than 2 times, so each must show at least as many km across as the one before shows in half a frame's width at its full sharpness: the one before's km divided by its width in pixels, times 540 in a tall frame or 960 in a wide one (a 1320 px picture 330 km wide: the next at least 135 km wide in a tall frame)",
+        "hint": "With none, the fall ends on the map round the place",
+        "pull_hint": "",
+        "description": "give them whenever they can be found: with none the fall ends on the drawn map (600 km across the frame). Real pictures from above, north up, ordered from the one that shows the most ground to the closest: a satellite picture of the region, then of the place. No picture is enlarged more than 2 times, so each must show at least as many km across as the one before shows in half a frame's width at its full sharpness: the one before's km divided by its width in pixels, times 540 in a tall frame or 960 in a wide one (a 1320 px picture 330 km wide: the next at least 135 km wide in a tall frame)",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -67,6 +69,7 @@
       },
       "photo": {
         "title": "The photo at the end",
+        "stands_open": true,
         "type": "object",
         "additionalProperties": false,
         "required": ["src"],
@@ -89,18 +92,22 @@
     "country": {
       "hint": "The earth turns to the place and the marker lands",
       "targets": "none",
+      "plays_once": true,
       "does": "the earth, turned away and turning slowly, turns to face the place; the marker lands on it and the country's name slides out under it. Put it on the word that names the country; without it the earth faces the place from the first moment",
       "event_fields": {"seconds": {"title": "How long the turn takes", "type": "number", "minimum": 1, "maximum": 4, "default": 2.4}}
     },
     "city": {
       "hint": "The nearest city a viewer knows comes in beside the place",
       "targets": "none",
+      "plays_once": true,
+      "needs_data": "city",
       "does": "after the `country` step, the camera closes in until the scene's `city` stands beside the place (as close as the earth's photo stays sharp); a dot lands on the city with its name, a dashed line joins it to the place, and the country's name goes. Put it on the word that names the city, in the sentence that says how far it is",
       "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 1, "maximum": 4, "default": 1.4}}
     },
     "map": {
       "hint": "The camera falls into the map round the place",
       "targets": "none",
+      "plays_once": true,
       "does": "the camera falls from the earth into a map of the land round the place, about three times the ground of the first picture across the frame, the marker pinning the place and the country's name going. Put it on the words that name the region or the nearest city. A place in open sea (an atoll, a small island far from land) has no map round it: there this step moves nothing, so leave it out and let the first `zoom` cross the sea",
       "event_fields": {"seconds": {"title": "How long the fall takes", "type": "number", "minimum": 1, "maximum": 4, "default": 2.4}}
     },
@@ -108,22 +115,27 @@
       "hint": "The camera zooms on into a picture from space",
       "targets": "one picture id",
       "target_ids": "picture",
+      "plays_once": true,
       "does": "the camera zooms on toward the place, and the named picture from space comes up over the map or the picture before it while both show the same ground at the same size; the marker goes as the first picture comes. Give every picture its own zoom, in their order, at the words that name what it shows",
       "event_fields": {"seconds": {"title": "How long the zoom takes", "type": "number", "minimum": 1, "maximum": 4, "default": 1.8}}
     },
     "name": {
       "hint": "The place's name comes in as a tag in the top left corner",
       "targets": "none",
+      "plays_once": true,
       "does": "the place's name comes in as a tag in the top left corner (a dark plate with an accent bar, the same tag the other place tools draw), and stays to the scene's end. Put it on the word that names the place"
     },
     "photo": {
       "hint": "The place's photo comes up",
       "targets": "none",
+      "plays_once": true,
+      "needs_data": "photo",
       "does": "the place's own photo comes up over the last picture from space and drifts slowly to the scene's end. Put it on the words that tell what the place looks like on the ground"
     },
     "rise": {
       "hint": "The fall runs backwards: the camera rises out to the earth",
       "targets": "none",
+      "plays_once": "alone",
       "does": "the fall played backwards, for a closing scene: the scene opens on the closest picture from space, and from this step on the camera rises out through each wider picture to the whole earth, the marker pinning the place, then holds the earth still for the scene's last 2 seconds. A scene with `rise` has no other step and no photo at the end"
     }
   },

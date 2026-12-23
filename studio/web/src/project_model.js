@@ -583,6 +583,36 @@ export function isOnlyActionTaken(entry, data, animationList) {
     && animationList.some((animation) => (animation.events || []).some((event) => event.action === onlyName));
 }
 
+// Give me the action "+ Action" adds, {action, target?}, or null when the scene plays all there is. A tool whose actions are steps done once
+// (`plays_once`: a dive's fall) gives its next step that is not there yet, a step on a thing once for each thing; a step that is played
+// "alone" (the dive's rise) is never added beside others. Any other tool gives its first action.
+export function findNextAction(entry, data, animationList) {
+  const nameList = listOfferedActions(entry, data);
+  if (!nameList.some((name) => entry.actions[name].plays_once)) {
+    return nameList.length === 0 || isOnlyActionTaken(entry, data, animationList) ? null : {action: nameList[0]};
+  }
+  const isAlone = (name) => entry.actions[name]?.plays_once === "alone";
+  const eventList = animationList.flatMap((animation) => animation.events || []);
+  if (eventList.some((event) => isAlone(event.action))) {
+    return null;
+  }
+  for (const action of nameList.filter((name) => !isAlone(name))) {
+    const playedList = eventList.filter((event) => event.action === action);
+    if (describeTargetNeed(entry.actions[action].targets) === "none") {
+      if (playedList.length === 0) {
+        return {action};
+      }
+      continue;
+    }
+    const playedSet = new Set(playedList.flatMap((event) => (event.targets || []).map(String)));
+    const target = listActionTargetIds(entry, action, data).find((id) => !playedSet.has(String(id)));
+    if (target !== undefined) {
+      return {action, target};
+    }
+  }
+  return null;
+}
+
 // Give me the names of the actions the tool offers for its content: an action whose `needs_data` names a part of the content (the hash
 // table's `resize`) or a value of one (the layer stack's `send`, only for two stacks) only while the content holds it; and, with a
 // `kind` in the content (or the field the content's `kind_field` names: a funnel's `shape`) whose values the contract's action texts
