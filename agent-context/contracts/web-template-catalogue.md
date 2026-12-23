@@ -157,12 +157,12 @@ Actions:
 
 ## `board_mock`
 
-Use for: a board page as its user would see it (columns of cards, such as a request board with To approve, Approved and Rejected), to say what a screen is expected to do: cards drop in, a pointer drags a card from one column to another and the cards below close the gap, and a note tag points at a card or a column. For explaining a front end's expectations. Set `arcade` for the 8-bit look, wide video only.
+Use for: a board page as its user would see it (columns of cards, such as a request board with To approve, Approved and Rejected), to say what a screen is expected to do: cards drop in, a pointer drags a card from one column to another and the cards below close the gap, and a note tag points at a card or a column. For explaining a front end's expectations. Set `arcade` for the 8-bit look. A tall video stands the columns one under the other.
 
 `web_data` shape:
 
 ```json
-{"required":["columns"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"colour":{"enum":["primary","success","warning","danger"]},"cards":{"type":"array","maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":30}}}}}}},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"the camera zooms in on the columns each step is about, moves to the next while staying zoomed, and zooms out at the end to hold the whole board a moment; 1.5 when left out"},"arcade":{"type":"boolean"}}}
+{"required":["columns"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"colour":{"enum":["primary","success","warning","danger"]},"cards":{"type":"array","maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":30}}}}}}},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"in a wide video the camera zooms in on the columns each step is about, moves to the next while staying zoomed, and zooms out at the end to hold the whole board a moment; 1.5 when left out"},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:

@@ -144,9 +144,9 @@ DRAG_SCRIPT = """
 
 
 def test_a_bar_dragged_on_the_live_view_moves_or_lengthens_its_task_defect():
-    # Defect: dragging a bar or its right end changed nothing, because the page gave the studio no drag. Fix: the page turns a
-    # drag into whole days: the body moves `start`, the right end changes `length`, and a drag that would leave the timeline
-    # or end the task before it starts gives nothing.
+    # Defect: dragging a bar or its right end changed nothing, because the page gave the studio no drag; later a drag past the
+    # last day changed nothing without a word. Fix: the page turns a drag into whole days: the body moves `start`, the right end
+    # changes `length`, neither past the first day or under one day, and one past the last day makes the studio lengthen the timeline.
     wide, tall = probe([make_case("gantt", PLAN, SHOWN, DRAG_SCRIPT), make_case("gantt", PLAN, SHOWN, DRAG_SCRIPT, resolution=TALL)])
     for frame_name, found in (("wide", wide), ("tall", tall)):
         if not found:
@@ -155,14 +155,14 @@ def test_a_bar_dragged_on_the_live_view_moves_or_lengthens_its_task_defect():
         harness.check(f"a bar dragged two days left starts two days earlier, {frame_name} frame", found["bodyLeft2"] == {"tasks.1.start": 0}, str(found))
         harness.check(f"a drag of a third of a day snaps back and changes nothing, {frame_name} frame",
                       found["bodyRightAlmost"] is None and found["endRightAlmost"] is None, str(found))
-        harness.check(f"a bar dragged out of either side of the timeline gives nothing, {frame_name} frame",
-                      found["bodyLeftOut"] is None and found["bodyRightOut"] is None, str(found))
+        harness.check(f"a bar dragged past the first day starts on it, one dragged past the last day runs on, {frame_name} frame",
+                      found["bodyLeftOut"] == {"tasks.1.start": 0} and found["bodyRightOut"] == {"tasks.1.start": 8}, str(found))
         harness.check(f"the right end dragged two days right makes the task two days longer, {frame_name} frame",
                       found["endRight2"] == {"tasks.1.length": 7}, str(found))
         harness.check(f"the right end dragged left down to one day leaves a one-day task, {frame_name} frame",
                       found["endLeftToOne"] == {"tasks.1.length": 1}, str(found))
-        harness.check(f"the right end dragged to nothing or past the timeline gives nothing, {frame_name} frame",
-                      found["endLeftToNothing"] is None and found["endRightOut"] is None, str(found))
+        harness.check(f"the right end dragged to nothing leaves one day, one dragged past the last day runs on, {frame_name} frame",
+                      found["endLeftToNothing"] == {"tasks.1.length": 1} and found["endRightOut"] == {"tasks.1.length": 13}, str(found))
 
 
 THIN_DRAG_SCRIPT = """

@@ -70,12 +70,14 @@ def check_marks(template, found_list, expected_field_list, expected_text_dict, i
                       all(entry["width"] > 0 and entry["height"] > 0 for entry in found["fields"]), str(found["fields"]))
         text_dict = {}
         for entry in found["texts"]:
-            text_dict.setdefault(entry["path"], []).append(entry["text"])
+            word_list = text_dict.setdefault(entry["path"], [])
+            if entry["text"].strip():                        # a line's see-through strip names the words' box and holds none
+                word_list.append(entry["text"])
         harness.check(f"each {template} text is marked on one element, {frame_name} frame",
                       sorted(text_dict) == sorted(expected_text_dict) and all(len(text_list) == 1 for text_list in text_dict.values()),
                       f"marked {sorted(text_dict)}, wanted {sorted(expected_text_dict)}")
         for path, wanted in expected_text_dict.items():
-            held = text_dict.get(path, [""])[0]
+            held = next(iter(text_dict.get(path, [])), "")
             harness.check(f"the {template} text {path} holds the item's words, {frame_name} frame",
                           held == wanted if path not in ignore_text_list else wanted in held, f"held {held!r}, wanted {wanted!r}")
         harness.check(f"the {template} page does not use data-piece, {frame_name} frame", found["pieceCount"] == 0, str(found["pieceCount"]))

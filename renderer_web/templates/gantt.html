@@ -14,7 +14,9 @@
   .bar-done { position: absolute; left: 0; top: 0; height: 100%; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
   .tick { position: absolute; font-size: 28px; line-height: 1.1; color: var(--text-muted); text-align: center; width: 60px; }
   .grid-line { position: absolute; width: 2px; background: var(--group-stroke); opacity: 0.35; }
-  .today { position: absolute; width: 4px; background: var(--accent); }
+  /* the edge of the done part and the today line are thin: each is picked and pulled by a see-through strip round it (LINE_PICK_PX) */
+  .done-grip { position: absolute; top: 0; height: 100%; width: 24px; }
+  .today { position: absolute; width: 24px; background: linear-gradient(var(--accent), var(--accent)) center / 4px 100% no-repeat; }
   .today-label { position: absolute; font-size: 28px; font-weight: 700; color: var(--accent); white-space: nowrap; }
   /* a tall frame spreads the rows down the screen, so its words and bars are drawn larger to match */
   body.is-tall .task-name { font-size: 46px; }
@@ -29,8 +31,8 @@
 <script>
   // A schedule (Gantt chart): one row per task, a bar from its first day for its length, an arrow from a task to the
   // one that waits on it, a "today" line moving across, and how much of a task is done.
-  // data: {span: number of days (or weeks) shown, unit?: "day", tasks: [{id, name, start, length, after?: [ids]}]}
-  //       start counts from 0; a task's bar runs from start to start + length
+  // data: {span: number of days (or weeks) shown, unit?: "day", tasks: [{id, name, start, length, after?: [ids], colour?}]}
+  //       start counts from 0; a task's bar runs from start to start + length; without a colour it takes that of its row
   // events: show       the rows' names and the day scale appear
   //         grow       targets: task ids; each bar grows from its first day, in order; none grows every bar
   //         highlight  targets: task ids lit; the others dim; the ones lit before go back. With no targets the page lights
@@ -55,6 +57,9 @@
   const MAX_ROW_PX = 260;                   // a task's row is at most this high (three or more rows spread over the whole free height); a tall frame allows more
   const MIN_PICK_PX = 48;                   // a bar's marked box is at least this wide and tall, so a one-day bar is easy to pick
   const END_GRIP_PX = 12;                   // a press this close to a bar's right end (a third of a thin bar) changes its length
+  const LINE_PICK_PX = 24;                  // the strip round the today line and the done part's edge, as wide as in the styles
+  const MOST_DAYS = 60;                     // the longest timeline the contract takes: a bar pulled past the last day makes the studio lengthen it up to this
+  const DONE_STEP = 0.05;                   // the done part's edge is pulled in steps of this share
   // a tall frame's rows spread down the screen, from under the title to above the captions: capped at 170 px, three
   // tasks were a 600 px band in the middle of a 1920 px screen
   const MAX_TALL_ROW_PX = 400;
@@ -80,7 +85,7 @@
     const stage = document.getElementById("stage");
     const links = document.getElementById("links");
     const css = getComputedStyle(document.documentElement);
-    const colourOf = (index) => css.getPropertyValue(BAR_COLOURS[index % BAR_COLOURS.length]).trim();
+    const colourOf = (task, index) => kit.resolveColour(task.colour, css.getPropertyValue(BAR_COLOURS[index % BAR_COLOURS.length]).trim());
     const accent = css.getPropertyValue("--accent").trim();
     const edgeColour = css.getPropertyValue("--edge").trim();
     const tasks = data.tasks;
@@ -190,8 +195,8 @@
       bar.style.width = `${place.pickWidth}px`;
       const fill = document.createElement("div");
       fill.className = "bar-fill";
-      fill.style.cssText += `left:${place.fillLeft}px;top:${pickPadY}px;width:${place.barWidth}px;height:${barPx}px;background:${colourOf(index)};`;
-      fill.innerHTML = '<div class="bar-done" style="width:0"></div>';
+      fill.style.cssText += `left:${place.fillLeft}px;top:${pickPadY}px;width:${place.barWidth}px;height:${barPx}px;background:${colourOf(task, index)};`;
+      fill.innerHTML = '<div class="bar-done" style="width:0"></div><div class="done-grip" style="display:none"></div>';
       bar.appendChild(fill);
       gsap.set(bar, {x: place.x, y: rowY(index) - pickPadY});
       gsap.set(fill, {scaleX: 0});
@@ -209,12 +214,32 @@
     // 3. The arrows from each task to the tasks that wait on it: out of the end of the first, into the start of the
     //    second; each appears when the waiting task's bar grows. Each task's start and length now, which a delay changes.
     const placeOf = new Map(tasks.map((task) => [task.id, {start: task.start, length: task.length}]));
+    // the tasks that wait on this one, directly or through others
+    const listWaitingIds = (taskId) => {
+      const foundIds = [];
+      const queue = [taskId];
+      while (queue.length > 0) {
+        const id = queue.shift();
+        for (const task of tasks) {
+          if ((task.after || []).includes(id) && !foundIds.includes(task.id)) {
+            foundIds.push(task.id);
+            queue.push(task.id);
+          }
+        }
+      }
+      return foundIds;
+    };
+    // the late task takes longer; every task that waits on it starts later by as much
+    const runLate = (places, taskId, days) => {
+      places.get(taskId).length += days;
+      listWaitingIds(taskId).forEach((id) => { places.get(id).start += days; });
+    };
     const LANE_GAP_PX = 16;                   // arrows that drop down the same day's column stand this far apart
-    const buildArrowPath = (beforeId, taskId, lane) => {
-      const before = placeOf.get(beforeId);
+    const buildArrowPath = (beforeId, taskId, lane, places = placeOf) => {
+      const before = places.get(beforeId);
       const fromX = dayX(before.start + before.length);
       const fromY = rowY(indexOf.get(beforeId)) + barPx / 2;
-      const toX = dayX(placeOf.get(taskId).start);
+      const toX = dayX(places.get(taskId).start);
       const toY = rowY(indexOf.get(taskId)) + barPx / 2;
       // a task that starts later than the one it waits on is entered from the left; one that starts the same day
       // is entered from above, so no arrow ever points backwards; two arrows down one column take lanes side by side
@@ -281,28 +306,106 @@
       return tasks.map(findChain).reduce((longest, chain) => (chain.days > longest.days ? chain : longest)).ids;
     };
 
-    // In the studio's live view a bar dragged on the picture changes its task: the body moves `start`, the end of the bar
-    // (its last END_GRIP_PX, or a third of a thin bar, and the room just past it) changes `length`, both in whole days.
-    // A drag that would leave the timeline, or leave the task no days, gives nothing.
-    kit.setDragFilter(/^tasks\.\d+$/);
+    // In the studio's live view a bar pulled on the picture changes its task: the body moves `start`, the end of the bar
+    // (its last END_GRIP_PX, or a third of a thin bar, and the room just past it) changes `length`, both in whole days, and
+    // the today line and the edge of a done part change the action that put them there. A bar may be pulled past the last
+    // day: the studio makes the timeline longer. The page draws each pull itself, from where the things stand at that moment.
+    let shownTime = 0;
+    const readPlaces = () => {
+      const places = new Map(tasks.map((task) => [task.id, {start: task.start, length: task.length}]));
+      timeline.events.filter((event) => event.action === "delay" && kit.findEventStart(timeline, event) <= shownTime)
+        .forEach((event) => runLate(places, event.targets[0], Number(event.targets[1])));
+      return places;
+    };
+    const drawPlaces = (places) => {
+      for (const {task, bar, fill} of rows) {
+        const {start, length} = places.get(task.id);
+        const place = layOutBar(start, length);
+        gsap.set(bar, {x: place.x, width: place.pickWidth});
+        gsap.set(fill, {left: place.fillLeft, width: place.barWidth});
+      }
+      arrowList.forEach((arrow) => arrow.path.setAttribute("d", buildArrowPath(arrow.beforeId, arrow.taskId, arrow.lane, places)));
+    };
+    const readShare = (event) => Math.max(0, Math.min(1, Number(event.targets[1])));
+    const drawShare = ({fill}, share) => {
+      const [done, grip] = fill.children;
+      done.style.width = `${share * 100}%`;
+      // the strip keeps clear of the bar's own end, which is pulled to make the task longer
+      grip.style.left = `clamp(0px, calc(${share * 100}% - ${LINE_PICK_PX / 2}px), calc(100% - ${END_GRIP_PX + LINE_PICK_PX}px))`;
+    };
+    const drawToday = (day) => {
+      gsap.set(today, {x: dayX(day) - LINE_PICK_PX / 2});
+      gsap.set(todayLabel, {x: dayX(day) - 30});
+    };
+    const findStep = (field) => timeline.events.find((event) => kit.findEventPath(timeline, event) === field);
+    kit.onSeek((time) => {
+      shownTime = time;
+      const todayStep = kit.findLastEvent(timeline, "today", time);
+      const todayPath = todayStep && kit.findEventPath(timeline, todayStep);
+      [today, todayLabel].forEach((element) => kit.markField(element, todayPath, `${todayPath}.targets.0`));
+      for (const row of rows) {
+        const step = kit.findLastEvent(timeline, "progress", time, (event) => event.targets[0] === row.task.id);
+        const path = step && kit.findEventPath(timeline, step);
+        const grip = row.fill.lastElementChild;
+        kit.markField(grip, path, `${path}.targets.1`);
+        grip.style.display = step ? "" : "none";
+        if (step) {
+          const width = row.fill.firstElementChild.style.width;
+          drawShare(row, readShare(step));
+          row.fill.firstElementChild.style.width = width;             // the darkening itself is the animation's
+        }
+      }
+    });
+
+    let pulledPart = null;                    // which part of a bar the pull took: found once, since the bar moves under the pointer
+    kit.setDragFilter(/^(tasks\.\d+|animations\.\d+\.events\.\d+)$/);
     kit.onDrag((field, move) => {
-      const found = /^tasks\.(\d+)$/.exec(field);
-      const task = found ? tasks[Number(found[1])] : null;
-      if (!task) {
+      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
+      const days = move.dx / (dayWidth * zoom);
+      const step = findStep(field);
+      if (step && step.action === "today") {
+        const old = Number(step.targets[0]);
+        const day = Math.max(0, Math.min(span, Math.round(old + days)));
+        return day === old ? null : {[`${field}.targets.0`]: day, note: `The today line stands ${data.unit ? `on ${data.unit}` : "at"} ${day}`};
+      }
+      if (step) {
+        const row = taskAt(step.targets[0]);
+        const old = readShare(step);
+        const share = Number((Math.round(Math.max(0, Math.min(1, old + days / readPlaces().get(row.task.id).length)) / DONE_STEP) * DONE_STEP).toFixed(2));
+        return share === old ? null : {[`${field}.targets.1`]: share, note: `${row.task.name} is ${Math.round(share * 100)}% done`};
+      }
+      const index = Number(field.split(".")[1]);
+      const task = tasks[index];
+      const shown = readPlaces().get(task.id);
+      const press = `${field} ${Math.round(move.x - move.dx)} ${Math.round(move.y - move.dy)}`;
+      if (pulledPart?.press !== press) {
+        const place = layOutBar(shown.start, shown.length);
+        const barRight = rows[index].bar.getBoundingClientRect().left + (place.fillLeft + place.barWidth) * zoom;
+        pulledPart = {press, isEnd: move.x - move.dx >= barRight - Math.min(END_GRIP_PX, place.barWidth / 3) * zoom};
+      }
+      const room = MOST_DAYS - shown.start - shown.length;        // the days left after its end, an action's late days counted
+      const moved = Math.min(room, Math.round(days));
+      if (moved === 0) {
         return null;
       }
-      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
-      const place = layOutBar(task.start, task.length);
-      const barRight = rows[Number(found[1])].bar.getBoundingClientRect().left + (place.fillLeft + place.barWidth) * zoom;
-      const pressX = move.x - move.dx;
-      const days = move.dx / (dayWidth * zoom);
-      const isEnd = pressX >= barRight - Math.min(END_GRIP_PX, place.barWidth / 3) * zoom;
-      if (isEnd) {
-        const length = Math.round(task.length + days);
-        return length >= 1 && length !== task.length && task.start + length <= span ? {[`${field}.length`]: length} : null;
+      const [key, least] = pulledPart.isEnd ?["length", 1] : ["start", 0];
+      const value = Math.max(least, task[key] + moved);
+      return value === task[key] ? null : {[`${field}.${key}`]: value};
+    }, (field, values) => {
+      const step = findStep(field);
+      if (step && step.action === "today") {
+        drawToday(values ? values[`${field}.targets.0`] : Number(step.targets[0]));
+      } else if (step) {
+        drawShare(taskAt(step.targets[0]), values ? values[`${field}.targets.1`] : readShare(step));
+      } else {
+        const task = tasks[Number(field.split(".")[1])];
+        const places = readPlaces();
+        for (const key of ["start", "length"]) {
+          places.get(task.id)[key] += (values?.[`${field}.${key}`] ?? task[key]) - task[key];
+        }
+        drawPlaces(places);
       }
-      const start = Math.round(task.start + days);
-      return start >= 0 && start !== task.start && start + task.length <= span ? {[`${field}.start`]: start} : null;
+      return true;
     });
 
     // 4. The events.
@@ -347,12 +450,12 @@
         const x = dayX(day);
         const todaySeconds = kit.readEventSeconds(event, TODAY_SECONDS);
         if (!isTodayShown) {
-          masterTimeline.set(today, {x: x - 2}, start);
+          masterTimeline.set(today, {x: x - LINE_PICK_PX / 2}, start);
           masterTimeline.set(todayLabel, {x: x - 30, y: bottom + 8}, start);
           masterTimeline.to([today, todayLabel], {opacity: 1, duration: todaySeconds * 0.3}, start);
           isTodayShown = true;
         } else {
-          masterTimeline.to(today, {x: x - 2, duration: todaySeconds, ease: "power1.inOut"}, start);
+          masterTimeline.to(today, {x: x - LINE_PICK_PX / 2, duration: todaySeconds, ease: "power1.inOut"}, start);
           masterTimeline.to(todayLabel, {x: x - 30, duration: todaySeconds, ease: "power1.inOut"}, start);
         }
       } else if (event.action === "progress") {
@@ -361,23 +464,11 @@
         masterTimeline.to(done, {width: `${Math.max(0, Math.min(1, Number(share))) * 100}%`,
                                   duration: kit.readEventSeconds(event, PROGRESS_SECONDS)}, start);
       } else if (event.action === "delay") {
-        // the late task takes longer; every task that waits on it, directly or through others, starts later by as much
         const [taskId, daysValue] = targets;
         const days = Number(daysValue);
         const late = taskAt(taskId);
-        const pushedIds = [];
-        const waiting = [taskId];
-        while (waiting.length > 0) {
-          const id = waiting.shift();
-          for (const task of tasks) {
-            if ((task.after || []).includes(id) && !pushedIds.includes(task.id)) {
-              pushedIds.push(task.id);
-              waiting.push(task.id);
-            }
-          }
-        }
-        placeOf.get(taskId).length += days;
-        pushedIds.forEach((id) => { placeOf.get(id).start += days; });
+        const pushedIds = listWaitingIds(taskId);
+        runLate(placeOf, taskId, days);
         for (const [id, place] of placeOf) {
           if (place.start + place.length > span) {
             throw new Error(`Running ${nameOf(taskId)} ${days} days late moves ${nameOf(id)} to end on day ${place.start + place.length}, `

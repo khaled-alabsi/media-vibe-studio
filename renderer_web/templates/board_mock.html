@@ -24,6 +24,7 @@
   .bm-card {
     position: absolute;
     box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: center;
     padding: 12px 16px;
     background: var(--node-fill);
     border: 4px solid var(--text);
@@ -38,6 +39,7 @@
   .bm-note {
     position: absolute;
     z-index: 15;
+    box-sizing: border-box;
     padding: 10px 18px;
     max-width: 420px;
     font-size: 28px;
@@ -47,7 +49,7 @@
     border-radius: 12px;
     box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.3);
   }
-  /* the arcade look (wide videos) */
+  /* the arcade look */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.bm-arcade .bm-column-title, #stage.bm-arcade .bm-card-title, #stage.bm-arcade .bm-card-note, #stage.bm-arcade .bm-note {
     font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0;
@@ -74,13 +76,20 @@
   //         drag  targets: [card id, column id]; a pointer picks the card up, carries it into the column's next free place
   //               and drops it; the cards left behind close the gap; seconds? (1.6)
   //         note  targets: [one card id or column id]; text: the words of a tag that points at it; the tag before goes; seconds? (0.4)
-  // Wide video only: the columns share the content region's width, each card keeps a slot of its column.
+  // A wide frame stands the columns side by side, each with four places for cards, and a camera comes closer to the ones an
+  // action is about. A tall frame stands them one under the other, each as high as the cards and the note it ever holds, with
+  // the largest words that fit, and nothing moves but the cards.
   const COLUMN_GAP_PX = 36;
   const TITLE_HEIGHT_PX = 70;
-  const CARD_HEIGHT_PX = 100;
+  const CARD_HEIGHT_PX = 130;
   const CARD_GAP_PX = 16;
   const CARD_INSET_PX = 20;
   const SLOT_COUNT = 4;
+  const TALL_COLUMN_GAP_PX = 24;
+  const TALL_WORDS_PX = {most: 60, least: 22, step: 2};   // of a card's name in a tall frame: the largest that fits is taken
+  const TALL_SMALL_SHARE = 0.88;           // the small line and the note are written this much smaller
+  const TALL_CARD_GROWTH_PX = 40;          // room left over makes each card at most this much higher
+  const WIDE_LEAST_WORDS_PX = 22;          // a long card's words shrink down to this in a wide frame
   const NOTE_ROOM_PX = 70;                 // under the columns, where a note stands
   const DEFAULT_CAMERA_ZOOM = 1.5;         // the camera zooms in this far on the columns of an event; camera_zoom 1 or less leaves it still
   const COLOUR_NAMES = {primary: "primary", success: "success", warning: "warning", danger: "danger"};
@@ -94,17 +103,39 @@
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
     }
-    const area = kit.contentArea();
+    const {isTall} = kit.contentArea();
+    const area = isTall ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const areaWidth = area.right - area.left;
+    const areaHeight = area.bottom - area.top;
     const accent = css.getPropertyValue("--accent").trim();
     const colourOf = (name) => {
       const colour = css.getPropertyValue(`--stroke-${COLOUR_NAMES[name] || "primary"}`).trim()
         || (name === "danger" ? css.getPropertyValue("--cross-out").trim() : "");
       return colour || accent;
     };
-    const columnWidth = (area.width - COLUMN_GAP_PX * (columns.length - 1)) / columns.length;
-    const columnHeight = Math.min(area.height, TITLE_HEIGHT_PX + CARD_INSET_PX + SLOT_COUNT * (CARD_HEIGHT_PX + CARD_GAP_PX) + 10);
-    const top = area.top + (area.height - columnHeight) / 2;
+    const ordered = [...timeline.events].sort((a, b) => kit.findEventStart(timeline, a) - kit.findEventStart(timeline, b));
 
+    // 1. What the actions do to the board: the most cards each column ever holds, and the column each note stands at
+    const heldList = columns.map((column) => (column.cards || []).map((card) => card.id));
+    const mostHeld = heldList.map((ids) => ids.length);
+    const notedPlace = new Map();                            // the note's event -> the place of its column in the list
+    for (const event of ordered) {
+      const [id, toId] = event.targets || [];
+      const holderOf = (cardId) => heldList.findIndex((ids) => ids.includes(cardId));
+      if (event.action === "note") {
+        const ownPlace = columns.findIndex((column) => column.id === id);
+        notedPlace.set(event, ownPlace >= 0 ? ownPlace : holderOf(id));
+      } else if (event.action === "drag" && holderOf(id) >= 0) {
+        heldList[holderOf(id)] = heldList[holderOf(id)].filter((other) => other !== id);
+        const to = columns.findIndex((column) => column.id === toId);
+        if (to >= 0) {
+          heldList[to].push(id);
+          mostHeld[to] = Math.max(mostHeld[to], heldList[to].length);
+        }
+      }
+    }
+
+    // 2. The columns, the cards and the notes with their words
     const columnOf = new Map();
     const cardOf = new Map();
     const holdings = columns.map(() => []);                 // card ids standing in each column right now
@@ -112,8 +143,6 @@
       const element = document.createElement("div");
       element.className = "bm-column";
       element.style.setProperty("--col-colour", colourOf(column.colour));
-      const left = area.left + columnIndex * (columnWidth + COLUMN_GAP_PX);
-      Object.assign(element.style, {left: `${left}px`, top: `${top}px`, width: `${columnWidth}px`, height: `${columnHeight}px`});
       element.innerHTML = `<div class="bm-column-title"></div>`;
       element.querySelector(".bm-column-title").textContent = column.title;
       element.querySelector(".bm-column-title").style.color = kit.findInkOn(colourOf(column.colour));
@@ -121,28 +150,105 @@
       kit.markField(element, `columns.${columnIndex}`, `columns.${columnIndex}.title`);
       stage.appendChild(element);
       gsap.set(element, {opacity: 0});
-      columnOf.set(column.id, {element, left, index: columnIndex, cardIds: []});
+      columnOf.set(column.id, {element, index: columnIndex});
       (column.cards || []).forEach((card, cardIndex) => {
         const cardElement = document.createElement("div");
         cardElement.className = "bm-card";
         cardElement.innerHTML = `<div class="bm-card-title"></div>${card.note ? '<div class="bm-card-note"></div>' : ""}`;
         cardElement.querySelector(".bm-card-title").textContent = card.title;
+        const cardPath = `columns.${columnIndex}.cards.${cardIndex}`;
         if (card.note) {
           cardElement.querySelector(".bm-card-note").textContent = card.note;
+          kit.markField(cardElement.querySelector(".bm-card-note"), cardPath, `${cardPath}.note`);
         }
-        cardElement.style.width = `${columnWidth - 2 * CARD_INSET_PX}px`;
-        cardElement.style.height = `${CARD_HEIGHT_PX}px`;
         kit.registerText(`card:${card.id}`, cardElement.querySelector(".bm-card-title"));
-        kit.markField(cardElement, `columns.${columnIndex}.cards.${cardIndex}`, `columns.${columnIndex}.cards.${cardIndex}.title`);
+        kit.markField(cardElement, cardPath, `${cardPath}.title`);
         stage.appendChild(cardElement);
         gsap.set(cardElement, {opacity: 0});
         cardOf.set(card.id, {element: cardElement, columnId: column.id});
         holdings[columnIndex].push(card.id);
       });
     });
+    const noteOf = new Map([...notedPlace.keys()].map((event) => {
+      const element = Object.assign(document.createElement("div"), {className: "bm-note", textContent: event.text});
+      const path = kit.findEventPath(timeline, event);
+      kit.markField(element, path, `${path}.text`);
+      kit.registerText(`note:${kit.findEventStart(timeline, event)}`, element);
+      stage.appendChild(element);
+      gsap.set(element, {opacity: 0});
+      return [event, element];
+    }));
+
+    // 3. Where everything stands: a box for each column, the size of a card, and how many cards stand side by side
+    const listParts = (selector) => [...stage.querySelectorAll(selector)];
+    const setWords = (selector, size) => listParts(selector).forEach((element) => { element.style.fontSize = `${size}px`; });
+    const setCardSize = (width, height) => listParts(".bm-card").forEach((element) => Object.assign(element.style, {width: `${width}px`, height: height ? `${height}px` : "auto"}));
+    const isAnySpilled = () => listParts(".bm-card").some((element) => element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight);
+    const planWide = () => {
+      const width = (areaWidth - COLUMN_GAP_PX * (columns.length - 1)) / columns.length;
+      const height = Math.min(areaHeight, TITLE_HEIGHT_PX + CARD_INSET_PX + SLOT_COUNT * (CARD_HEIGHT_PX + CARD_GAP_PX) + 10);
+      const top = area.top + (areaHeight - height) / 2;
+      setCardSize(width - 2 * CARD_INSET_PX, CARD_HEIGHT_PX);
+      const small = listParts(".bm-card-note")[0];
+      const startPx = {title: parseFloat(getComputedStyle(listParts(".bm-card-title")[0] || stage).fontSize), note: small ? parseFloat(getComputedStyle(small).fontSize) : 0};
+      for (let size = startPx.title - 1; size >= WIDE_LEAST_WORDS_PX && isAnySpilled(); size -= 1) {
+        setWords(".bm-card-title", size);
+        setWords(".bm-card-note", Math.min(size, startPx.note));
+      }
+      return {boxes: columns.map((_, index) => ({left: area.left + index * (width + COLUMN_GAP_PX), top, width, height})),
+              cardWidth: width - 2 * CARD_INSET_PX, cardHeight: CARD_HEIGHT_PX, titleHeight: TITLE_HEIGHT_PX, perRow: 1};
+    };
+    const planTall = () => {
+      const innerWidth = areaWidth - 2 * CARD_INSET_PX;
+      const measureTallest = (elementList) => Math.max(0, ...elementList.map((element) => element.offsetHeight));
+      listParts(".bm-column").forEach((element) => { element.style.width = `${areaWidth}px`; });
+      const measurePlan = (size, perRow) => {
+        setWords(".bm-column-title, .bm-card-title", size);
+        setWords(".bm-card-note, .bm-note", Math.max(TALL_WORDS_PX.least, Math.round(size * TALL_SMALL_SHARE)));
+        const cardWidth = (innerWidth - (perRow - 1) * CARD_GAP_PX) / perRow;
+        setCardSize(cardWidth, null);
+        noteOf.forEach((element) => { element.style.maxWidth = `${innerWidth}px`; });
+        const cardHeight = measureTallest(listParts(".bm-card")) || 2 * size;
+        const titleHeight = measureTallest(listParts(".bm-column-title"));
+        const rowCounts = mostHeld.map((count) => Math.max(1, Math.ceil(count / perRow)));
+        const noteRooms = columns.map((_, index) => {
+          const tallest = measureTallest([...noteOf].filter(([event]) => notedPlace.get(event) === index).map(([, element]) => element));
+          return tallest > 0 ? tallest + CARD_GAP_PX : 0;
+        });
+        const total = columns.reduce((sum, _, index) => sum + titleHeight + 2 * CARD_INSET_PX + rowCounts[index] * (cardHeight + CARD_GAP_PX) - CARD_GAP_PX + noteRooms[index], 0)
+                      + TALL_COLUMN_GAP_PX * (columns.length - 1);
+        return {size, perRow, cardWidth, cardHeight, titleHeight, rowCounts, noteRooms, total, isWhole: !isAnySpilled() && total <= areaHeight};
+      };
+      let plan = null;
+      for (let size = TALL_WORDS_PX.most; size >= TALL_WORDS_PX.least && !plan?.isWhole; size -= TALL_WORDS_PX.step) {
+        plan = measurePlan(size, 1);
+        plan = plan.isWhole ? plan : measurePlan(size, 2);
+      }
+      const rowCount = plan.rowCounts.reduce((sum, count) => sum + count, 0);
+      const spare = Math.max(0, areaHeight - plan.total);
+      const growth = Math.min(TALL_CARD_GROWTH_PX, spare / rowCount);
+      const cardHeight = plan.cardHeight + growth;
+      setCardSize(plan.cardWidth, cardHeight);
+      let top = area.top + (spare - growth * rowCount) / 2;
+      const boxes = columns.map((_, index) => {
+        const height = plan.titleHeight + 2 * CARD_INSET_PX + plan.rowCounts[index] * (cardHeight + CARD_GAP_PX) - CARD_GAP_PX + plan.noteRooms[index];
+        const box = {left: area.left, top, width: areaWidth, height};
+        top += height + TALL_COLUMN_GAP_PX;
+        return box;
+      });
+      return {...plan, boxes, cardHeight};
+    };
+    const plan = isTall ? planTall() : planWide();
+    const {cardHeight} = plan;
+    columns.forEach((column, index) => {
+      const {left, top, width, height} = plan.boxes[index];
+      Object.assign(columnOf.get(column.id).element.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`});
+    });
+    const boxOf = (columnId) => plan.boxes[columnOf.get(columnId).index];
     const slotPosition = (columnId, slot) => {
-      const column = columnOf.get(columnId);
-      return {x: column.left + CARD_INSET_PX, y: top + TITLE_HEIGHT_PX + CARD_INSET_PX + slot * (CARD_HEIGHT_PX + CARD_GAP_PX)};
+      const box = boxOf(columnId);
+      return {x: box.left + CARD_INSET_PX + (slot % plan.perRow) * (plan.cardWidth + CARD_GAP_PX),
+              y: box.top + plan.titleHeight + CARD_INSET_PX + Math.floor(slot / plan.perRow) * (cardHeight + CARD_GAP_PX)};
     };
     const placeCards = () => {
       columns.forEach((column, index) => holdings[index].forEach((cardId, slot) => {
@@ -178,12 +284,13 @@
     // the camera: zooms in on the columns an event is about, moves on to the next, zooms out at the end (camera_zoom 0 = still)
     const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
     const boxOfColumn = (columnId) => {
-      const column = columnOf.get(columnId);
-      return {left: column.left, top, right: column.left + columnWidth, bottom: top + columnHeight + NOTE_ROOM_PX};
+      const {left, top, width, height} = boxOf(columnId);
+      return {left, top, right: left + width, bottom: top + height + NOTE_ROOM_PX};
     };
-    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {left: area.left - 20, top: top - 20, right: area.right + 20,
-                                                                     bottom: top + columnHeight + NOTE_ROOM_PX + 20}, cameraZoom) : null;
-    const layer = camera ? camera.layer : stage;
+    const [firstBox] = plan.boxes;
+    const camera = !isTall && cameraZoom > 1
+      ? kit.createCamera(masterTimeline, {left: area.left - 20, top: firstBox.top - 20, right: area.right + 20,
+                                          bottom: firstBox.top + firstBox.height + NOTE_ROOM_PX + 20}, cameraZoom) : null;
     // the columns that have come in by the camera's moment: the view never shows one of them, nor a card in it, in part
     const shownColumnSet = new Set();
     let lastFocusStart = -1;
@@ -194,7 +301,6 @@
         lastFocusStart = at;
       }
     };
-    const ordered = [...timeline.events].sort((a, b) => kit.findEventStart(timeline, a) - kit.findEventStart(timeline, b));
     for (const event of ordered) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
@@ -228,8 +334,8 @@
         card.columnId = toId;
         const from = slotPosition(fromId, fromSlot);
         const to = slotPosition(toId, toSlot);
-        const grip = {x: from.x + 90, y: from.y + CARD_HEIGHT_PX / 2};
-        const drop = {x: to.x + 90, y: to.y + CARD_HEIGHT_PX / 2};
+        const grip = {x: from.x + 90, y: from.y + cardHeight / 2};
+        const drop = {x: to.x + 90, y: to.y + cardHeight / 2};
         // the pointer comes to the card, the card lifts and follows it to the column, drops, the pointer leaves
         masterTimeline.set(pointer, {x: grip.x - 20, y: grip.y + 80, opacity: 0}, start);
         masterTimeline.to(pointer, {opacity: 1, x: grip.x - 20, y: grip.y - 10, duration: seconds * 0.25}, start);
@@ -250,25 +356,24 @@
       } else if (event.action === "note") {
         const seconds = kit.readEventSeconds(event, 0.4);
         const target = event.targets[0];
-        const holder = columnOf.has(target) ? {x: columnOf.get(target).left, y: top, w: columnWidth, isColumn: true}
-                                            : null;
-        const element = document.createElement("div");
-        element.className = "bm-note";
-        element.textContent = event.text;
-        layer.appendChild(element);
-        lookAt([columnOf.has(target) ? target : holdingNowColumn(findCard(target), holdingNow)], start);
-        kit.registerText(`note:${start}`, element);
+        const columnId = columnOf.has(target) ? target : findCard(target).columnId;
+        const element = noteOf.get(event);
+        const box = boxOf(columnId);
+        lookAt([columnId], start);
         let place;
-        if (holder) {
-          place = {x: holder.x + 12, y: top + columnHeight + 14};
-        } else {
-          const card = findCard(target);
-          const columnLeft = columnOf.get(holdingNowColumn(card, holdingNow)).left;
-          place = {x: columnLeft + CARD_INSET_PX + 30, y: slotPosition(holdingNowColumn(card, holdingNow), 0).y - 70};
+        if (isTall) {                                        // in the room kept for it under the column's cards
+          place = {x: box.left + CARD_INSET_PX, y: box.top + box.height - CARD_INSET_PX - element.offsetHeight};
+        } else if (columnId === target) {
+          place = {x: box.left + 12, y: box.top + box.height + 14};
+        } else {                                             // under its card where no other card stands, else over the column's name
+          const standing = holdingNow.get(columnId);
+          const slot = standing.indexOf(target);
+          const isFreeBelow = slot === standing.length - 1 && slot < SLOT_COUNT - 1;
+          const cardPlace = slotPosition(columnId, isFreeBelow ? slot : 0);
+          place = {x: cardPlace.x + 30, y: isFreeBelow ? cardPlace.y + cardHeight - 6 : cardPlace.y - 70};
         }
         element.style.left = `${place.x}px`;
         element.style.top = `${place.y}px`;
-        gsap.set(element, {opacity: 0});
         if (noteElement) {
           masterTimeline.to(noteElement, {opacity: 0, duration: 0.2}, start);
         }
@@ -282,18 +387,25 @@
       camera.finish(timeline.duration);
     }
     // In the studio a card is pulled to another column. A card the actions have pulled already goes to the new column instead; any other
-    // starts there. Let go in its own column on another card, it takes that card's place, as in every list.
+    // starts there. Let go in its own column on another card, it takes that card's place, as in every list. A note is pulled onto
+    // the card or the column it is about.
     let shownTime = 0;
     kit.onSeek((time) => { shownTime = time; });
-    kit.setDragFilter(/^columns\.\d+\.cards\.\d+$/);
+    kit.setDragFilter(/^(columns\.\d+\.cards\.\d+|animations\.\d+\.events\.\d+)$/);
     kit.onDrag((field, move) => {
+      const isUnderPointer = (element) => {
+        const box = element.getBoundingClientRect();
+        return Number(gsap.getProperty(element, "opacity")) > 0.5 && move.x >= box.left && move.x <= box.right && move.y >= box.top && move.y <= box.bottom;
+      };
+      const to = columns.find((column) => isUnderPointer(columnOf.get(column.id).element));
+      const noteEvent = [...noteOf.keys()].find((event) => kit.findEventPath(timeline, event) === field);
+      if (noteEvent) {
+        const target = columns.flatMap((column) => column.cards || []).find((card) => isUnderPointer(cardOf.get(card.id).element)) ?? to;
+        return !target || target.id === noteEvent.targets[0] ? null : {[`${field}.targets.0`]: target.id, note: `The note is on ${target.title}`};
+      }
       const [, columnText, cardText] = /^columns\.(\d+)\.cards\.(\d+)$/.exec(field);
       const from = columns[Number(columnText)];
       const card = from.cards[Number(cardText)];
-      const to = columns.find((column) => {
-        const box = columnOf.get(column.id).element.getBoundingClientRect();
-        return move.x >= box.left && move.x <= box.right && move.y >= box.top && move.y <= box.bottom;
-      });
       const lastPull = kit.findLastEvent(timeline, "drag", shownTime, (event) => event.targets[0] === card.id);
       const standsIn = lastPull ? lastPull.targets[1] : from.id;
       if (!to || to.id === standsIn) {
@@ -303,13 +415,10 @@
         return {[`${kit.findEventPath(timeline, lastPull)}.targets.1`]: to.id};
       }
       if ((to.cards || []).length >= SLOT_COUNT) {
-        return null;
+        return {note: `${to.title} is full: a column holds ${SLOT_COUNT} cards`};
       }
       return {[`columns.${columnText}.cards`]: from.cards.filter((other) => other !== card), [`columns.${columns.indexOf(to)}.cards`]: [...(to.cards || []), card]};
     });
-    function holdingNowColumn(card, holdingMap) {
-      return card.columnId;
-    }
   });
 </script>
 </body>

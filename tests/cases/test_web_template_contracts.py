@@ -1258,7 +1258,7 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
 TALL_MIN_WORD_PX = 44                                         # the smallest words a phone reads, as drawn on the screen
 EXAMPLE_LAST_EXTRA_S = 2.0                                    # a wall of records zooms out for 3.3 s after its last song, and refuses a shorter end
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
-WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_mock", "board_path", "pc_build", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
+WIDE_ONLY_TEMPLATES = {"screen_recording", "lineup", "breakdown", "process_path", "board_path", "pc_build", "bar_panels", "hardware_stack", "score_screen", "retro_dialogue"}                  # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 OWN_TITLE_IDS = {"chalkboard": "title", "arcade_machine": "title", "stat_blocks": "heading"}   # they write their title themselves
 COVERED_TITLE_TEMPLATES = set(config.settings.render.no_headline_templates) - set(OWN_TITLE_IDS)   # no title is drawn over their picture
 # a photo or a place seen from space fills the whole frame: it has no ground of its own to measure the drawing against
