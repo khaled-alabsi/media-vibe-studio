@@ -10,9 +10,12 @@ from __future__ import annotations
 import base64
 import json
 import os
+import ssl
 import urllib.error
 import urllib.request
 import uuid
+
+import certifi
 
 import config
 from models.model_endpoint import ModelEndpointSpec
@@ -75,8 +78,11 @@ def _send(endpoint: ModelEndpointSpec,
         header_dict["Authorization"] = f"{FAL_KEY_SCHEME if endpoint.style == 'fal' else 'Bearer'} {key}"
     method = "GET" if body is None else "POST"
     request = urllib.request.Request(url=url, data=body, headers=header_dict, method=method)
+    # certifi's bundle beside the machine's own certificates: a python.org Python on macOS has none and refuses every HTTPS server
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
     try:
-        with urllib.request.urlopen(url=request, timeout=endpoint.timeout_s) as response:
+        with urllib.request.urlopen(url=request, timeout=endpoint.timeout_s, context=context) as response:
             return response.read()
     except urllib.error.HTTPError as refused:
         raise ModelEndpointError(url=url, status=refused.code, detail=_read_refusal(refused)) from refused
