@@ -1,0 +1,1005 @@
+{
+ "name": "Who is place, horror: Saint-Pierre, Arabic version",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "saint-pierre-dread-creole",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "قيل لأهل سان بيير إن بلدتهم آمنة، وفي صباح اليوم التالي دمرها البركان، ونجا سجين لأن زنزانته الحجرية حمته.",
+ "people": [
+  {
+   "name": "Louis Mouttet",
+   "pictures": [
+    "mouttet-1902.jpg"
+   ]
+  },
+  {
+   "name": "Ludger Sylbaris",
+   "pictures": [
+    "sylbaris.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Mount Pelée",
+  "San Juan",
+  "Puerto Rico"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the stone cell of the prisoner who lived, said with the town's name, then the burnt shore of the town whose people did not.",
+   "turn": "من عقاب إلى نجاة",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cell",
+      "kind": "photo",
+      "src": "resource:cell-2018.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.65
+     },
+     {
+      "id": "burnt",
+      "kind": "photo",
+      "src": "resource:ruins-12-may.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "سان بيير",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "نَجَا سَجِينٌ فِي سَانْ بْيِيرْ، لِأَنَّهُ كَانَ مَحْبُوسًا فِي زِنْزَانَةٍ حَجَرِيَّةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cell"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.17
+      }
+     ],
+     "subtitle": "نجا سجين في سان بيير، لأنه كان محبوسا في زنزانة حجرية."
+    },
+    {
+     "words": "وَخَارِجَ زِنْزَانَتِهِ، قَتَلَ بُرْكَانٌ نَحْوَ ثَمَانِيَةٍ وَعِشْرِينَ أَلْفَ شَخْصْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "زنزانة حجرية"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burnt"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وخارج زنزانته، قتل بركان نحو ثمانية وعشرين ألف شخص."
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name and how many the volcano killed: now which volcano it was, where it lies, and how near the town stood to it.",
+   "turn": "من اسم مجهول إلى بلدة تحت بركان",
+   "template": "place_dive",
+   "data": {
+    "name": "سان بيير",
+    "lat": 14.742,
+    "lon": -61.176,
+    "city": {
+     "name": "سان خوان",
+     "lat": 18.4655,
+     "lon": -66.1057
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:2021-sentinel2-saint-pierre-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w20",
+      "src": "resource:2021-sentinel2-saint-pierre-20km.jpg",
+      "width_km": 20
+     }
+    ],
+    "photo": {
+     "src": "resource:bay-1905.jpg",
+     "x": 0.72,
+     "y": 0.5
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "ذَلِكَ الْبُرْكَانُ هُوَ جَبَلُ بِيلِيهْ، فِي الْمَارْتِينِيكِ، وَهِيَ جَزِيرَةٌ فَرَنْسِيَّةٌ فِي الْبَحْرِ الْكَارِيبِيّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "قتل بركان"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.35,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "ذلك البركان هو جبل بيليه، في المارتينيك، وهي جزيرة فرنسية في البحر الكاريبي."
+    },
+    {
+     "words": "وَتَبْعُدُ عَنْهَا مَدِينَةُ سَانْ خْوَانْ فِي بُورْتُورِيكُو نَحْوَ سِتِّمِئَةٍ وَسَبْعِينَ كِيلُومِتْرًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "المارتينيك"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.78,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "وتبعد عنها مدينة سان خوان في بورتوريكو نحو ستمئة وسبعين كيلومترا."
+    },
+    {
+     "words": "لَكِنَّ سَانْ بْيِيرْ لَمْ تَكُنْ تَبْعُدُ عَنْ قِمَّةِ الْبُرْكَانِ إِلَّا نَحْوَ سَبْعَةِ كِيلُومِتْرَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وتبعد عنها"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w20"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.12
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.45
+      }
+     ],
+     "subtitle": "لكن سان بيير لم تكن تبعد عن قمة البركان إلا نحو سبعة كيلومترات."
+    }
+   ]
+  },
+  {
+   "id": "s03-town-and-ash",
+   "title": "The town and the ash",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the town at the foot of the volcano: now what a town it was, how the ash and the mud came, and who fled into it and out of it.",
+   "turn": "من بلدة غنية إلى أناس يسألون هل هم في خطر",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:theatre-1902.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:street-1902.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:mountain-1902.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:refugees-1902.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:mouttet-1902.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "theatre",
+      "x": 0.3,
+      "y": 0.1,
+      "w": 0.4,
+      "h": 0.3
+     },
+     {
+      "id": "street",
+      "x": 0.6,
+      "y": 0.45,
+      "w": 0.35,
+      "h": 0.4,
+      "note": "1902"
+     },
+     {
+      "id": "smoke",
+      "x": 0.2,
+      "y": 0.4,
+      "w": 0.4,
+      "h": 0.25
+     },
+     {
+      "id": "families",
+      "x": 0.3,
+      "y": 0.25,
+      "w": 0.4,
+      "h": 0.4
+     },
+     {
+      "id": "governor",
+      "x": 0.2,
+      "y": 0.08,
+      "w": 0.5,
+      "h": 0.42,
+      "person": true
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "كَانَتْ بَلْدَةً غَنِيَّةً تُلَقَّبُ بِبَارِيسَ الصَّغِيرَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سان بيير"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "كانت بلدة غنية تلقب بباريس الصغيرة."
+    },
+    {
+     "words": "لَكِنْ فِي مَايُو عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَاثْنَيْنِ، غَطَّى الرَّمَادُ الْبُرْكَانِيُّ شَوَارِعَهَا بِالْبَيَاضْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "بلدة غنية"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "street"
+       ],
+       "at": 0.22,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "لكن في مايو عام ألف وتسعمئة واثنين، غطى الرماد البركاني شوارعها بالبياض."
+    },
+    {
+     "words": "وَفِي الْخَامِسِ مِنْهُ، ابْتَلَعَ طِينٌ يَغْلِي مَصْنَعًا لِلسُّكَّرِ وَثَلَاثَةً وَعِشْرِينَ شَخْصًا عَلَى الْأَقَلّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "مايو"
+     },
+     "events": [],
+     "subtitle": "وفي الخامس منه، ابتلع طين يغلي مصنعا للسكر وثلاثة وعشرين شخصا على الأقل."
+    },
+    {
+     "words": "فَهَرَبَ قَرَوِيُّونَ خَائِفُونَ إِلَى الْبَلْدَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "ابتلع طين يغلي"
+     },
+     "events": [],
+     "subtitle": "فهرب قرويون خائفون إلى البلدة."
+    },
+    {
+     "words": "وَسَأَلَ الْحَاكِمُ لُوِي مُوتِيهْ لَجْنَةً إِنْ كَانَتِ الْبَلْدَةُ فِي خَطَرْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "قرويون خائفون"
+     },
+     "events": [],
+     "subtitle": "وسأل الحاكم لوي موتيه لجنة إن كانت البلدة في خطر."
+    }
+   ]
+  },
+  {
+   "id": "s04-told-it-is-safe",
+   "title": "Told that it is safe",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the governor ask whether the town is in danger: now the answer, what the paper and the governor made of it, and the morning that proved them wrong.",
+   "turn": "من بلدة قيل لها إنها آمنة إلى بلدة دمرت خلال دقائق",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "roofs",
+      "kind": "photo",
+      "src": "resource:roofs-1902.jpg",
+      "move": "push_in",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "paper",
+      "kind": "photo",
+      "src": "resource:newspaper-1902.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:rue-1905.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "crowd",
+      "kind": "photo",
+      "src": "resource:mass-1902.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.75
+     },
+     {
+      "id": "ships",
+      "kind": "photo",
+      "src": "resource:seaside-1905.jpg",
+      "move": "push_in",
+      "x": 0.35,
+      "y": 0.6
+     },
+     {
+      "id": "cloud",
+      "kind": "photo",
+      "src": "resource:cloud-1902.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "burning",
+      "kind": "photo",
+      "src": "resource:burning-1902.jpg",
+      "move": "push_in",
+      "x": 0.72,
+      "y": 0.6
+     },
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:ruins-11-may.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "palace",
+      "kind": "photo",
+      "src": "resource:palace-1903.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.55
+     },
+     {
+      "id": "prisoner",
+      "kind": "photo",
+      "src": "resource:sylbaris.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "فَأَجَابَتِ اللَّجْنَةُ فِي السَّابِعِ مِنْ مَايُو بِأَنَّ الْبَلْدَةَ آمِنَةٌ تَمَامًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "لجنة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "roofs"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "فأجابت اللجنة في السابع من مايو بأن البلدة آمنة تماما."
+    },
+    {
+     "words": "وَفِي ذَلِكَ الْيَوْمِ، سَأَلَتْ صَحِيفَةُ الْبَلْدَةِ هَذَا السُّؤَالَ عَنِ الرَّاحِلِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "السابع من مايو"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.35,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وفي ذلك اليوم، سألت صحيفة البلدة هذا السؤال عن الراحلين."
+    },
+    {
+     "words": "أَيْنَ يَجِدُ الْمَرْءُ مَكَانًا أَفْضَلَ مِنْ سَانْ بْيِيرْ؟",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "هذا السؤال"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "أين يجد المرء مكانا أفضل من سان بيير؟"
+    },
+    {
+     "words": "وَجَاءَ الْحَاكِمُ إِلَى الْبَلْدَةِ مَعَ زَوْجَتِهِ لِيُطَمْئِنَ النَّاسْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سان بيير"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وجاء الحاكم إلى البلدة مع زوجته ليطمئن الناس."
+    },
+    {
+     "words": "وَكَانَتِ الْبَلْدَةُ مَلِيئَةً بِالنَّاسِ فِي الصَّبَاحِ التَّالِي، حِينَ انْدَفَعَتْ سَحَابَةٌ سَوْدَاءُ مِنَ الْبُرْكَانْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ليطمئن الناس"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ships"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cloud"
+       ],
+       "at": 0.62,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وكانت البلدة مليئة بالناس في الصباح التالي، حين اندفعت سحابة سوداء من البركان."
+    },
+    {
+     "words": "كَانَتْ غَازًا حَارًّا وَرَمَادًا، دَمَّرَتِ الْبَلْدَةَ خِلَالَ دَقَائِقْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سحابة سوداء"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burning"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "كانت غازا حارا ورمادا، دمرت البلدة خلال دقائق."
+    },
+    {
+     "words": "وَمَاتَ مُعْظَمُ النَّاسِ خِلَالَ ثَوَانٍ مِنِ اسْتِنْشَاقِهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "غازا حارا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ومات معظم الناس خلال ثوان من استنشاقها."
+    },
+    {
+     "words": "وَكَانَ الْحَاكِمُ وَزَوْجَتُهُ بَيْنَ الْقَتْلَى.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ومات معظم الناس"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "palace"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وكان الحاكم وزوجته بين القتلى."
+    },
+    {
+     "words": "لَكِنَّ سَجِينَ تِلْكَ الزِّنْزَانَةِ الْحَجَرِيَّةِ، لُودْجِيرْ سِيلْبَارِيسْ، كَانَ مَا يَزَالُ حَيًّا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "بين القتلى"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prisoner"
+       ],
+       "at": 0.02,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "لكن سجين تلك الزنزانة الحجرية، لودجير سيلباريس، كان ما يزال حيا."
+    }
+   ]
+  },
+  {
+   "id": "s05-prisoner-and-today",
+   "title": "The prisoner, and the place today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the prisoner was still alive: now what the ash did to him, who found him, what became of him, and where his cell can be seen today.",
+   "turn": "من رجل لا يجيبه أحد إلى زنزانة يزورها الناس",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:cell-window-2011.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:ruins-tall-1905.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:town-2019.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:cell-gate-2020.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "grating",
+      "x": 0.21,
+      "y": 0.32,
+      "w": 0.17,
+      "h": 0.2,
+      "named_by": "فَتْحَةٍ مُشَبَّكَةٍ"
+     },
+     {
+      "id": "volcano",
+      "x": 0.42,
+      "y": 0.18,
+      "w": 0.26,
+      "h": 0.28,
+      "named_by": "وَالْبُرْكَانُ"
+     },
+     {
+      "id": "cell",
+      "x": 0.36,
+      "y": 0.33,
+      "w": 0.42,
+      "h": 0.32,
+      "named_by": "زِنْزَانَةِ السَّجِينِ"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "كَانَ الرَّمَادُ الْحَارُّ قَدْ أَحْرَقَهُ عَبْرَ فَتْحَةٍ مُشَبَّكَةٍ، وَلَمْ يُجِبْ أَحَدٌ صُرَاخَهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الزنزانة الحجرية"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "grating"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "كان الرماد الحار قد أحرقه عبر فتحة مشبكة، ولم يجب أحد صراخه."
+    },
+    {
+     "words": "وَبَعْدَ ثَلَاثَةِ أَيَّامٍ، سَمِعَهُ رَجُلَانِ يَبْحَثَانِ بَيْنَ الْأَنْقَاضِ، فَأَخْرَجَاهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ولم يجب أحد صراخه"
+     },
+     "events": [],
+     "subtitle": "وبعد ثلاثة أيام، سمعه رجلان يبحثان بين الأنقاض، فأخرجاه."
+    },
+    {
+     "words": "وَالْبُرْكَانُ الَّذِي نَجَا مِنْهُ فِي حَالَةِ إِنْذَارٍ أَصْفَرَ الْيَوْمَ، لَكِنَّ ثَوَرَانَهُ قَرِيبًا غَيْرُ مُرَجَّحْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "فأخرجاه"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "volcano"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "والبركان الذي نجا منه في حالة إنذار أصفر اليوم، لكن ثورانه قريبا غير مرجح."
+    },
+    {
+     "words": "وَتَصِلُ بِالسَّيَّارَةِ مِنَ الْعَاصِمَةِ فُورْ دُو فْرَانْسْ إِلَى زِنْزَانَةِ السَّجِينِ فِي خَمْسٍ وَأَرْبَعِينَ دَقِيقَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "غير مرجح"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "cell"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وتصل بالسيارة من العاصمة فور دو فرانس إلى زنزانة السجين في خمس وأربعين دقيقة."
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the prisoner's cell as it stands today: the camera rises from the island back up to the earth, while one sentence goes back to the dead of the opening.",
+   "turn": "من الرجل الذي عثر عليه إلى الآلاف الذين لم يعثر عليهم",
+   "template": "place_dive",
+   "data": {
+    "name": "سان بيير",
+    "lat": 14.742,
+    "lon": -61.176,
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:2021-sentinel2-saint-pierre-40km.jpg",
+      "width_km": 40
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "وَهِيَ فِي بَلْدَةٍ يَسْكُنُهَا نَحْوُ أَرْبَعَةِ آلَافٍ، بُنِيَتْ فَوْقَ آلَافِ الْقَتْلَى الَّذِينَ لَمْ يُعْثَرْ عَلَيْهِمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "زنزانة السجين"
+     },
+     "events": [],
+     "subtitle": "وهي في بلدة يسكنها نحو أربعة آلاف، بنيت فوق آلاف القتلى الذين لم يعثر عليهم."
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "cell-2018.jpg",
+   "prompt": "",
+   "credit": "Cell of Ludger Sylbaris, Patrice78500, 2018, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cachot_de_Cyparis.jpg"
+  },
+  {
+   "file": "ruins-12-may.jpg",
+   "prompt": "",
+   "credit": "Ruins of Saint-Pierre, 12 May 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "2021-sentinel2-saint-pierre-40km.jpg",
+   "prompt": "",
+   "credit": "Martinique, 1 January 2021, the east from 27 January 2025 (tiles joined, cut and lightened), contains modified Copernicus Sentinel data 2021 and 2025, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "2021-sentinel2-saint-pierre-20km.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre and Mount Pelée, 1 January 2021, the east from 27 January 2025 (tiles joined, cut and lightened), contains modified Copernicus Sentinel data 2021 and 2025, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "bay-1905.jpg",
+   "prompt": "",
+   "credit": "Bay and town before 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "theatre-1902.jpg",
+   "prompt": "",
+   "credit": "Theatre before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "street-1902.jpg",
+   "prompt": "",
+   "credit": "Rue Victor Hugo before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "washing-1902.jpg",
+   "prompt": "",
+   "credit": "Washing in the river Roxelane before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "mountain-1902.jpg",
+   "prompt": "",
+   "credit": "Mount Pelée opposite the Rivière Sèche, 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "refugees-1902.jpg",
+   "prompt": "",
+   "credit": "Refugees on the road, 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "mouttet-1902.jpg",
+   "prompt": "",
+   "credit": "Louis Mouttet, La Dépêche coloniale illustrée, 31 January 1902 (cut), public domain, https://commons.wikimedia.org/wiki/File:Mouttet,_Louis_(Dépêche_coloniale_illustrée,_1902-01-31).jpeg"
+  },
+  {
+   "file": "roofs-1902.jpg",
+   "prompt": "",
+   "credit": "Roofs and roadstead before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "newspaper-1902.jpg",
+   "prompt": "",
+   "credit": "Les Colonies, 7 May 1902 (one column), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "rue-1905.jpg",
+   "prompt": "",
+   "credit": "Rue Victor Hugo before 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "mass-1902.jpg",
+   "prompt": "",
+   "credit": "Cathedral of Saint-Pierre, 4 May 1902 (cut), Henry Cunge, public domain, https://commons.wikimedia.org/wiki/File:Saint-Pierre_de_la_Martinique_La_Cathédrale,_vue_prise_le_dimanche_avant_la_catastrophe.jpg"
+  },
+  {
+   "file": "seaside-1905.jpg",
+   "prompt": "",
+   "credit": "The town from the sea side before 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "festival-1900.jpg",
+   "prompt": "",
+   "credit": "Water festival of 14 July, about 1900 (cut), K. Le Deley, public domain, https://commons.wikimedia.org/wiki/File:Saint-Pierre,_Fête_nautique_du_14_juillet.png"
+  },
+  {
+   "file": "cloud-1902.jpg",
+   "prompt": "",
+   "credit": "Ash cloud of Mount Pelée, 16 December 1902 (cut), Alfred Lacroix, public domain, https://commons.wikimedia.org/wiki/File:Photographie_du_nuage_noir_du_16_décembre_1902_lors_de_l'éruption_de_la_Montagne_Pelée_en_Martinique.jpg"
+  },
+  {
+   "file": "burning-1902.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre burning, May 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "ruins-11-may.jpg",
+   "prompt": "",
+   "credit": "Rue Victor Hugo, 11 May 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "palace-1903.jpg",
+   "prompt": "",
+   "credit": "Where the governor's palace stood, 1903 (half of a stereo card, cut), Keystone View Company, public domain, https://archive.org/details/loc-stereograph-cards-2002698048-here-is-where-the-governor-s-palace-stoo"
+  },
+  {
+   "file": "sylbaris.jpg",
+   "prompt": "",
+   "credit": "Ludger Sylbaris, postcard, about 1902 (cut, the lower part darkened), public domain, https://commons.wikimedia.org/wiki/File:Cyparis.jpg"
+  },
+  {
+   "file": "cell-window-2011.jpg",
+   "prompt": "",
+   "credit": "Front of the cell, Thérèse Gaigé, 2011, CC0, https://commons.wikimedia.org/wiki/File:Ruines_de_la_prison_(Saint-Pierre,_Martinique)_-_06.jpg"
+  },
+  {
+   "file": "ruins-tall-1905.jpg",
+   "prompt": "",
+   "credit": "Ruins in the Rue Victor Hugo, 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "north-1902.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre in ruins, looking north, 1902 (cut from a stereo card), Library of Congress, public domain, https://archive.org/details/loc-stereograph-cards-2006688499-martinique-st-pierre-volcanic-eruption-1"
+  },
+  {
+   "file": "town-2019.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre and Mount Pelée, Rehcral, 2019, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ville_de_Saint-Pierre.jpg"
+  },
+  {
+   "file": "cell-gate-2020.jpg",
+   "prompt": "",
+   "credit": "Cell through the prison's gateway, Larry Syverson, 2020, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Martinique_-_St._Pierre_-_The_Prison_-_Sylbaris_Crypt.jpg"
+  }
+ ],
+ "burnSubtitles": true
+}
