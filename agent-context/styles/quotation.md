@@ -51,6 +51,9 @@ Anti-patterns, never in any video of this style:
 
 - **Never humiliate the person.** The owner's words: "The anti-pattern is not to humiliate people. You humiliate
   this person when you said he was the son of fisherman."
+- **Never politics.** Refuse words said by or to a politician, words about a party, an election or a government, and a story
+  that needs one of them to be told, before the quote hunt goes on with it. The owner, of an actor's story whose words a
+  senator had said to him: "Next time lets avoid politics".
 - **Never a well-known quotation when a new one exists** ("Quotation selection" says when a listed one is taken).
 - **Never a quotation that only reports an event.** Words that say what happened to someone, with no belief, wish or
   lesson of the person's own, are no quotation, however moving the event. Cover the name and ask what the speaker
