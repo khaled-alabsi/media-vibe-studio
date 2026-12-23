@@ -167,7 +167,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   one before a lower one. When most events have the same score, the list ranks nothing: score them again.
 - Write `must` beside an event the video tells whatever its score: what the subject is best known for, the biggest wins,
   the children, and a death in the close family with its cause.
-- Write one line per event, the highest score first: its id, its score, `must` where it holds, and one sentence of
+- Write one line for every event of the note, the dull ones too, the highest score first: its id, its score, `must` where it holds, and one sentence of
   at most 20 words that says why a viewer would listen. In a note without ids, the first event is E1, the second E2, and you
   write each event's heading beside its id. Add no fact the note does not hold.
 - Tell one thing in that sentence, the one a viewer would listen for, from one place of the note. Never join two places of the
