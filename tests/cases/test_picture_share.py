@@ -77,6 +77,17 @@ def test_two_pictures_from_one_site_are_no_shared_photo_defect() -> None:
                               sample=_build_project(words=FIRST_WORDS, file_dict={"desert-from-space.jpg": site})) == [], site
 
 
+def test_two_pictures_from_one_satellite_collection_are_no_shared_photo_defect() -> None:
+    # Defect: a video of Martinique was refused for showing a picture of Hawaii, since both credits named the page of the whole
+    # satellite collection they were cut from.
+    # Fix: that page is the same under every picture from this satellite, so it is not compared.
+    collection = "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+    refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"volcano-from-space.jpg": collection}),
+                                  sample=_build_project(words=FIRST_WORDS, file_dict={"cliffs-from-space.jpg": collection}))
+
+    assert refusal_list == [], refusal_list
+
+
 def test_photos_of_its_own_and_a_shared_film_pass() -> None:
     film_dict = {"concert.mp4": "https://www.youtube.com/watch?v=concert"}
     refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"sea.jpg": f"{PAGE}Sea.jpg"} | film_dict),
