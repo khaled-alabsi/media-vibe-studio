@@ -33,7 +33,7 @@ const CAPTION_TRIES = 3;                                           // TikTok's e
 const LINE_WAIT_MS = 5000;                                         // our choice: a line showed in the editor well within it
 const LINE_PAUSE_MS = 300;                                         // our choice: the time the editor gets round each line
 const COVER_TRIES = 3;                                            // our choice: one of three tries once showed a black cover
-const COVER_WAIT_MS = 4000;                                        // our choice: the right cover showed at once
+const COVER_WAIT_MS = 4000;                                      // our choice: the right cover showed at once
 const COVER_PAUSE_MS = 500;                                        // our choice: the time between two looks at the cover
 const COVER_COLUMNS = 12;                                          // our choice: a small copy, 3 wide to 4 tall as TikTok's box
 const COVER_ROWS = 16;                                             // our choice, as above
@@ -51,6 +51,7 @@ const WORDS = {
   save: "Speichern",
   aiLabel: "KI-generierter Inhalt",
   activate: "Aktivieren",
+  refuseCookies: "Optionale Cookies ablehnen",
   cancel: "Abbrechen",
   understood: "Verstanden",
   publish: "Veröffentlichen",
@@ -71,6 +72,13 @@ async function closeHints(page) {
     const isShown = await button.waitFor({ timeout: 4000 }).then(() => true, () => false);
     if (isShown) await button.click();
   }
+}
+
+/** Refuse the optional cookies whenever TikTok's banner shows, which a fresh login does: it covers the cover's upload
+ *  button. Found by its tag and words, since an open hint hides the banner from a search by role. */
+async function refuseCookiesWhenAsked(page) {
+  const refuse = page.locator("button", { hasText: WORDS.refuseCookies });
+  await page.addLocatorHandler(refuse, () => refuse.click());
 }
 
 /** Go on when a wait ran out, since the whole caption is compared afterwards; every other error rises. */
@@ -108,9 +116,12 @@ async function writeCaption(page, caption) {
 async function setCover(page, cover) {
   await page.getByText(WORDS.editCover, { exact: true }).first().click();
   const dialog = page.getByRole("dialog");
-  const chooserPromise = page.waitForEvent("filechooser");
-  await dialog.getByText(WORDS.uploadCover, { exact: true }).click();
-  await (await chooserPromise).setFiles(cover);
+  // both waits are held together: a chooser that runs out on its own ends the program before the page's picture is saved
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    dialog.getByText(WORDS.uploadCover, { exact: true }).click(),
+  ]);
+  await chooser.setFiles(cover);
   await dialog.getByRole("button", { name: "Uploaded cover image" }).waitFor();
   await dialog.getByRole("button", { name: WORDS.save, exact: true }).click();
   await dialog.waitFor({ state: "hidden" });
@@ -205,6 +216,7 @@ export async function fillUploadPage(page, { video, caption, cover, hasAiLabel, 
   if (publishTime && publishTime.getMinutes() % MINUTE_STEP !== 0) {
     throw new TikTokPostError(`TikTok plans a post in steps of ${MINUTE_STEP} minutes only`);
   }
+  await refuseCookiesWhenAsked(page);
   const input = page.locator('input[type="file"]').first();
   const isReady = await input.waitFor({ state: "attached", timeout: 30000 }).then(() => true, () => false);
   if (!isReady) throw new TikTokPostError("TikTok did not open its upload page: run `login` again");
