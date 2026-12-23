@@ -167,7 +167,7 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   one before a lower one. When most events have the same score, the list ranks nothing: score them again.
 - Write `must` beside an event the video tells whatever its score: what the subject is best known for, the biggest wins,
   the children, and a death in the close family with its cause.
-- Write one line per event, the highest score first: its id, its score, `must` where it holds, and one sentence of
+- Write one line for every event of the note, the dull ones too, the highest score first: its id, its score, `must` where it holds, and one sentence of
   at most 20 words that says why a viewer would listen. In a note without ids, the first event is E1, the second E2, and you
   write each event's heading beside its id. Add no fact the note does not hold.
 - Tell one thing in that sentence, the one a viewer would listen for, from one place of the note. Never join two places of the
@@ -659,6 +659,8 @@ you found: the scene, the old words, what was wrong, the new words.
   Under it stand its facts, one per line, and each line ends with the full address of the page the fact stands on, from
   `https://` on. Never "same page", a site's name alone or a number: a reader who opens one section finds its sources
   there. What is only reported is said to be reported. Never an invented fact, quote, date or number about a real person.
+  In a line that names two people, write the name again in place of "he", "she", "his" or "her", since the later steps know
+  only your words. ❌ "He starred in a film written by Tom Hill from his own life." ✅ "... from Hill's own life."
 - Close each event's section with a line `**Media**` and under it every photo, film and sound that shows the event, each as a
   link to its file in `media/` (a photo as a picture, `![name](media/name.jpg)`), with one sentence on what it shows, a link to
   its description and the address it was found at. An item that is not free stands there as a link, marked so. When nothing
