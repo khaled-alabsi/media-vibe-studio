@@ -20,6 +20,8 @@ An upload goes only to a channel in agent-context/youtube/channels.json and is r
   (YT_LANGUAGE, "ar") or style (YT_STYLE, "who-is-place") is not one that channel takes: arabic-atlas takes only
   Arabic videos of the style who-is-place or who-is-place_long_15, each ending with the channel's end logo
   (YT_END_LOGO="yes" says it was added).
+A Short goes into the playlist its channel keeps for its style (`shorts_playlists` in the same file: "Actor shorts" for
+  who-is-actor) right after the upload, and is refused when YT_STYLE is missing. A style with no playlist goes into none.
 An upload takes the video's tags from YT_TAGS ("word, word", or two, speed or old for the lists in
 scripts/youtube_description.py) and is refused when YT_TAGS is missing or empty.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
@@ -43,6 +45,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import Resource, build
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -363,6 +366,25 @@ def build_upload_body(title: str,
     return "snippet,status,recordingDetails", body
 
 
+def find_shorts_playlist(channel: str,
+                         style: str,
+                         width: int,
+                         height: int,
+                         channel_file: Path = CHANNEL_LIST_FILE) -> str:
+    """The name of the channel's playlist for Shorts of this style, "" for a wide video and for a style with no
+    playlist. A Short with no style is refused, since nobody could tell which playlist it belongs to."""
+
+    playlist_name_dict = json.loads(channel_file.read_text(encoding="utf-8"))[channel].get("shorts_playlists") or {}
+    if not playlist_name_dict or width >= height:
+        return ""
+    if not style:
+        raise SystemExit(f"refused: a Short of the channel {channel!r} goes into the playlist of its style "
+                         f'({", ".join(playlist_name_dict)}); give its style as YT_STYLE="<style>", for a song '
+                         '"song", for any other kind its own word')
+
+    return playlist_name_dict.get(style, "")
+
+
 def upload(video: Path, title: str, description: str, privacy: str, publish_at: str = "") -> None:
     """With `publish_at` (an ISO time in UTC, "2026-12-07T17:00:00Z") the video stays private and YouTube makes it
     public at that time by itself."""
@@ -382,7 +404,12 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
     require_no_shorts_label(title=title,
                             description=description,
                             tag_list=TAGS)
-    require_short_length(*_read_video_shape(video))
+    width, height, seconds = _read_video_shape(video)
+    require_short_length(width, height, seconds)
+    playlist_name = find_shorts_playlist(channel=CHANNEL or FIRST_CHANNEL_NAME,
+                                         style=VIDEO_STYLE,
+                                         width=width,
+                                         height=height)
     _require_checked_description(title=title,
                                  description=description)
     youtube = build("youtube", "v3", credentials=read_credentials())
@@ -398,6 +425,14 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
         if status:
             print(f"uploaded {int(status.progress() * 100)} %")
     print(f"https://www.youtube.com/watch?v={response['id']}")
+    # The upload is done here: a playlist that fails must not fail this command, or a caller uploads the video twice
+    if playlist_name:
+        try:
+            playlist_id = add_to_playlist(youtube=youtube, video_id=response["id"], title=playlist_name)
+            print(f"in the playlist {playlist_name}: https://www.youtube.com/playlist?list={playlist_id}")
+        except (OSError, HttpError) as error:
+            print(f"uploaded, but not put into the playlist ({error}); do it later with: "
+                  f'youtube_upload.py playlist {response["id"]} "{playlist_name}"')
     # The owner's rule: every uploaded video is kept on the home share server too. The upload itself is done here, so a
     # server that does not answer must not fail this command: a caller retrying on the failure uploaded the same video
     # twice.

@@ -89,4 +89,5 @@ it, and name each one in the description.
 ## How to upload
 
 `scripts/youtube_upload.py` uploads a video, and the top of the file shows each command. Its last argument is a publish
-time in UTC, for the hours above. `docs/youtube-token.md` says how to make the login.
+time in UTC, for the hours above. Give the video's style as `YT_STYLE`: a Short goes into the playlist that
+`agent-context/youtube/channels.json` names for its style (`shorts_playlists`), and one with no style is refused. `docs/youtube-token.md` says how to make the login.

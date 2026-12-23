@@ -92,6 +92,34 @@ def test_a_playlist_on_a_later_page_is_used_again():
     harness.check("one entry is added", len(youtube.entry_collection.inserted_list) == 1, "")
 
 
+def test_a_short_goes_into_the_playlist_of_its_style():
+    upload_script = _load_upload_script()
+    for channel, style, expected_name in (("media-vibe-studios", "who-is-actor", "Actor shorts"),
+                                          ("media-vibe-studios", "who-is-singer", "Singer shorts"),
+                                          ("culture-media-studios", "quotation", "Quotation shorts"),
+                                          ("culture-media-studios", "who-is-place", "Places shorts"),
+                                          ("media-vibe-studios", "3d-explanation", "3D explanation shorts"),
+                                          ("media-vibe-studios", "song", "")):
+        playlist_name = upload_script.find_shorts_playlist(channel=channel, style=style, width=1080, height=1920)
+        harness.check(f"a Short of {style} on {channel}", playlist_name == expected_name, playlist_name)
+
+
+def test_a_wide_video_goes_into_no_playlist_of_shorts():
+    upload_script = _load_upload_script()
+    playlist_name = upload_script.find_shorts_playlist(channel="media-vibe-studios", style="", width=1920, height=1080)
+    harness.check("no playlist, and no style asked for", playlist_name == "", playlist_name)
+
+
+def test_a_short_with_no_style_is_refused():
+    upload_script = _load_upload_script()
+    refusal = ""
+    try:
+        upload_script.find_shorts_playlist(channel="media-vibe-studios", style="", width=1080, height=1920)
+    except SystemExit as error:
+        refusal = str(error)
+    harness.check("it is refused and told what to give", "YT_STYLE" in refusal, refusal)
+
+
 def test_a_video_already_in_the_playlist_is_not_added_twice():
     upload_script = _load_upload_script()
     youtube = _YouTube(playlist_list=[_build_playlist("P2", "Music videos")],

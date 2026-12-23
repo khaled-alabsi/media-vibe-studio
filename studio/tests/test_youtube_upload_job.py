@@ -11,7 +11,7 @@ from studio_errors import StudioRequestError
 
 STAND_IN_SCRIPT = """import os, sys
 if os.environ.get("YT_CHECKED") != "yes":
-    raise SystemExit("TITLE\\n" + sys.argv[3] + "\\nTAGS " + os.environ["YT_TAGS"] + "\\nDESCRIPTION\\n" + open(sys.argv[4]).read())
+    raise SystemExit("TITLE\\n" + sys.argv[3] + "\\nTAGS " + os.environ["YT_TAGS"] + "\\nSTYLE " + os.environ["YT_STYLE"] + "\\nDESCRIPTION\\n" + open(sys.argv[4]).read())
 print("uploaded 100 %")
 print("https://www.youtube.com/watch?v=abc123_-X")
 """
@@ -45,6 +45,15 @@ def test_the_check_shows_the_title_tags_and_description_and_sends_nothing(tmp_pa
     assert "Who is Chuck Norris?" in answer["text"] and "TAGS Chuck Norris, martial arts" in answer["text"]
     assert "- Narrator voice: VelvetVoice" in answer["text"]
     assert youtube_upload_job_service.read_upload(folder_name="who-is-chuck-norris")["status"] == "idle"
+
+
+def test_the_upload_script_gets_the_style_of_the_project(tmp_path, stand_in_script):
+    assert "STYLE other" in _upload(tmp_path=tmp_path, is_checked=False)["text"]
+
+    project_file = tmp_path / "who-is-chuck-norris" / "project.json"
+    project_file.write_text('{"videoStyle": "who-is-actor"}', encoding="utf-8")
+
+    assert "STYLE who-is-actor" in _upload(tmp_path=tmp_path, is_checked=False)["text"]
 
 
 def test_the_upload_keeps_the_link_the_script_prints(tmp_path, stand_in_script):

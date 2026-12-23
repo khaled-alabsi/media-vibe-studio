@@ -15,7 +15,8 @@ paragraphs of the document the video is made from.
 paragraphs contradict is a `wrong_fact`, whatever you know otherwise; an animation that adds a claim the paragraphs do not
 make is checked against what you know. Your `fix` must agree with the paragraphs: quote their words where you can,
 and never turn their meaning around ("one ticket holds several orders" must not become "one order holds several
-tickets").
+tickets"). A small word of the paragraphs that the animation drops ("partly", "about", "nearly", "said to") changes the fact:
+"she was paralysed" is a `wrong_fact` where they say "partly paralysed".
 
 # What to check in every animation
 
@@ -54,6 +55,9 @@ tickets").
 - **Check every number with its unit, its base and its comparison.** A number is a `wrong_fact` when its unit is
   wrong, when a share is said without what it is a share of and the meaning depends on it ("forty percent fail" of
   what?), or when the everyday thing it is compared with is far off ("as heavy as two cars" for a thirty-tonne load).
+- **Check the order of two events against their days.** At each "after", "then", "later" and "before", hold the days of both
+  events side by side, also when they stand in two scenes. "After those prizes" is a `wrong_fact` and `major` when one of the
+  prizes came later in that year; the `fix` leaves the order out.
 - **Check that a measured comparison names what was held fixed.** In a video of measurements, an animation that
   compares two settings (one card against two) without saying the settings both ran with (the main memory size, the
   build) is a `missing_step` and `major` when the records hold that comparison at more than one value of them. A
