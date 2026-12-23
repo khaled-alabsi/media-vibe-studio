@@ -3,18 +3,35 @@
     "title": "MediaVibeStudios",
     "language": null,
     "styles": null,
-    "end_logo": null
+    "end_logo": null,
+    "shorts_playlists": {
+      "who-is-actor": "Actor shorts",
+      "who-is-singer": "Singer shorts",
+      "quotation": "Quotation shorts",
+      "who-is-place": "Places shorts",
+      "3d-explanation": "3D explanation shorts"
+    }
   },
   "culture-media-studios": {
     "title": "The Atlas of Everything",
     "language": null,
     "styles": null,
-    "end_logo": null
+    "end_logo": null,
+    "shorts_playlists": {
+      "who-is-actor": "Actor shorts",
+      "who-is-singer": "Singer shorts",
+      "quotation": "Quotation shorts",
+      "who-is-place": "Places shorts",
+      "3d-explanation": "3D explanation shorts"
+    }
   },
   "arabic-atlas": {
     "title": "الاطلس العربي",
     "language": "ar",
     "styles": ["who-is-place", "who-is-place_long_15"],
+    "shorts_playlists": {
+      "who-is-place": "أماكن: فيديوهات قصيرة"
+    },
     "end_logo": {
       "wide": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-wide.mp4",
       "short": "works/arabic-atlas-end-logo/arabic-atlas-end-logo-short.mp4",

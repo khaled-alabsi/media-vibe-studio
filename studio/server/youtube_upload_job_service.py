@@ -8,6 +8,7 @@ YouTube at the publish time when one is given. One upload runs at a time on the 
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -62,6 +63,16 @@ def _check_request(title: str,
         raise StudioRequestError(f"The publish time \"{publish_at}\" is not a time in UTC like 2026-12-10T21:00:00Z.")
 
 
+def _read_video_style(project_dir: Path) -> str:
+    """The project's style, by which the upload script picks the playlist of a Short; "other" for a project with none."""
+
+    project_file = project_dir / "project.json"
+    if not project_file.is_file():
+        return "other"
+
+    return json.loads(project_file.read_text(encoding="utf-8")).get("videoStyle") or "other"
+
+
 def _run_upload(folder_name: str,
                 command: list[str],
                 environment: dict[str, str]) -> None:
@@ -91,7 +102,7 @@ def upload_video(project_dir: Path,
     description_file = project_dir / "full" / DESCRIPTION_FILE
     description_file.parent.mkdir(parents=True, exist_ok=True)
     description_file.write_text(description, encoding="utf-8")
-    environment = {**os.environ, "YT_TAGS": tags}
+    environment = {**os.environ, "YT_TAGS": tags, "YT_STYLE": _read_video_style(project_dir=project_dir)}
     command = _build_command(video=video, title=title, description_file=description_file, publish_at=publish_at)
 
     # 1. The check: the script prints what would go out and the check list, and stops with no upload.
