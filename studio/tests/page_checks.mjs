@@ -1,6 +1,7 @@
 // Checks of a studio page that every browser test of the studio runs: nothing runs past the screen's side, and nothing
 // paints a gradient or a violet, indigo or purple colour.
 import assert from "node:assert/strict";
+import {beforeEach} from "node:test";
 import "./no_local_settings.mjs";
 
 const PURPLE_RANGE = [250, 335];        // indigo, violet, purple and the pink next to it, in degrees of hue
@@ -10,7 +11,7 @@ const LOOK_EVERY_MS = 100;
 
 // Follow the page's requests from now on, and give me a function that waits until the server has answered every one. When it has not in time, the
 // error names the requests still open. (Playwright's own "networkidle" names none, so a page that never settled could not be explained.)
-export function followRequests(page) {
+function followRequests(page) {
   const openSet = new Set();
   let lastChange = Date.now();
   const note = (change) => (request) => {
@@ -30,6 +31,14 @@ export function followRequests(page) {
       await page.waitForTimeout(LOOK_EVERY_MS);
     }
   };
+}
+
+// What a group of tests on one page gives to `afterEach`: each test ends when the server has answered everything the page asked it. `readPage` gives the page,
+// which the group opens in its `before`; its requests are followed from the first test on.
+export function endWhenAnswered(readPage) {
+  let waitUntilAnswered = null;
+  beforeEach(() => { waitUntilAnswered = waitUntilAnswered ?? followRequests(readPage()); });
+  return async () => waitUntilAnswered();
 }
 
 // Give the thing at the path ("nodes.1") another name in the content's JSON: the form asks for no name of a thing that has words of its own.

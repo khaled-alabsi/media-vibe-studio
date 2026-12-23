@@ -106,13 +106,18 @@ def test_a_small_drawing_fills_a_wide_frame_defect():
                                                             project_dir=None)
         timeline, _ = scene_preview_service.compile_scene_timeline(scene=item["scene"], timing=preview["timing"], resolution=resolution,
                                                                    style_name=new_scenes.STYLE_NAME, fps=15)
-        script = FILL_SCRIPT.replace("SECOND", str(preview["timing"]["animations"][-1]["end"] - 0.05))
-        case_list.append({"templatesDir": str(page_probe.PAGES), "timeline": timeline, "style": preview["style"], "seek": 0,
-                          "expression": f"async () => {{{script}}}"})
-        tool_list.append(item["tool"])
-    for tool, value in zip(tool_list, page_probe.probe(case_list)):
-        harness.check(f"{tool}: the drawing reaches the sides or the top and bottom of a wide frame",
-                      value is not None and max(value["across"], value["down"]) >= WANTED_FILL_SHARE and value["isInside"], str(value))
+        for animation in preview["timing"]["animations"]:
+            script = FILL_SCRIPT.replace("SECOND", str(animation["end"] - 0.05))
+            case_list.append({"templatesDir": str(page_probe.PAGES), "timeline": timeline, "style": preview["style"], "seek": 0,
+                              "expression": f"async () => {{{script}}}"})
+            tool_list.append(item["tool"])
+    value_list = page_probe.probe(case_list)
+    for tool in dict.fromkeys(tool_list):
+        # a list that grows and shrinks keeps one size through the scene, so it fills the frame where it is longest
+        found_list = [value for name, value in zip(tool_list, value_list) if name == tool]
+        harness.check(f"{tool}: the drawing reaches the sides or the top and bottom of a wide frame where it is largest, and never leaves it",
+                      all(found_list) and max(max(value["across"], value["down"]) for value in found_list) >= WANTED_FILL_SHARE
+                      and all(value["isInside"] for value in found_list), str(found_list))
 
 
 def test_a_camera_never_leaves_a_card_cut_by_the_frame_defect():

@@ -15,7 +15,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
-import {expectNoSidewaysOverflow, followRequests} from "./page_checks.mjs";
+import {endWhenAnswered, expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "scene-round9-keys");
@@ -131,7 +131,6 @@ describe("the round 9 tool fixes", () => {
     describe(`at ${size.width} px`, () => {
       let context;
       let page;
-      let waitUntilAnswered;
       let details;
 
       const showPanel = async (panelName) => {
@@ -188,7 +187,6 @@ describe("the round 9 tool fixes", () => {
       before(async () => {
         context = await browser.newContext(size.options);
         page = await context.newPage();
-        waitUntilAnswered = followRequests(page);
         page.on("pageerror", (error) => { throw error; });
         details = page.getByRole("complementary", {name: "Scene details"});
         await logIn(page);
@@ -198,7 +196,7 @@ describe("the round 9 tool fixes", () => {
 
       // Each change of a scene makes the server check and draw it, one drawing at a time. A test that changes a scene many times leaves
       // drawings queued behind its last change; the next test's page would wait behind them. So a test ends when the page has no request open.
-      afterEach(async () => waitUntilAnswered());
+      afterEach(endWhenAnswered(() => page));
 
       test("a packet's text and the layer it stops at are two boxes and a comma in the text breaks nothing defect", async () => {
         // Defect: the packet's layer button wrote the layer's id into the packet's text, several layers could be chosen, and a comma in the

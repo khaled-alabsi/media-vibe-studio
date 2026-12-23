@@ -15,7 +15,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
-import {expectNoSidewaysOverflow} from "./page_checks.mjs";
+import {endWhenAnswered, expectNoSidewaysOverflow} from "./page_checks.mjs";
 import {withFullExample} from "./full_example.mjs";
 import {openMoreSettings} from "./open_settings.mjs";
 
@@ -205,7 +205,7 @@ describe("the round 8 tool fixes", () => {
 
       // Each change of a scene makes the server check and draw it, one drawing at a time. A test that changes a scene many times leaves
       // drawings queued behind its last change; the next test's page would wait behind them. So a test ends when the page has no request open.
-      afterEach(async () => page.waitForLoadState("networkidle", {timeout: 120000}));
+      afterEach(endWhenAnswered(() => page));
 
       test("a hash table's key and bucket are boxes of their own kinds, a bucket stays in the table and a new key is a free word defect", async () => {
         // Defect: a key and its bucket were two untyped text boxes with swap arrows; a bucket typed became text ("1") and the scene stopped
