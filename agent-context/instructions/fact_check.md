@@ -15,7 +15,8 @@ paragraphs of the document the video is made from.
 paragraphs contradict is a `wrong_fact`, whatever you know otherwise; an animation that adds a claim the paragraphs do not
 make is checked against what you know. Your `fix` must agree with the paragraphs: quote their words where you can,
 and never turn their meaning around ("one ticket holds several orders" must not become "one order holds several
-tickets").
+tickets"). A small word of the paragraphs that the animation drops ("partly", "about", "nearly", "said to") changes the fact:
+"she was paralysed" is a `wrong_fact` where they say "partly paralysed".
 
 # What to check in every animation
 
