@@ -11,6 +11,7 @@ CUE_CHARS = 2 * LINE_CHARS                                    # two lines per cu
 SHORT_PIECE_CHARS = 20                                        # a cue shorter than this passes before it is read
 JOINING_WORD_CHARS = 3                                        # "and", "the", "of", "der": a word this short belongs to the next one
 SENTENCE_ENDS =(".", "!", "?")
+QUOTATION_MARKS =("“", "”", "„", "\"", "«", "»")
 GERMAN_MONTHS ="Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
 NOT_IN_GERMAN_DATE = rf"(?!(?<=\d\.)\s+(?:{GERMAN_MONTHS})\b)"  # "12. Dezember": that stop ends no sentence
 SPLIT_POINT = re.compile(rf"(?<=[.!?;:,]){NOT_IN_GERMAN_DATE}\s+")  # cues break after punctuation first
@@ -63,9 +64,11 @@ def build_cues(animations: list[dict],
     for animation in animations:
         # an animation read in another language than it is spoken in carries the words to show as `subtitle`
         pieces = _split_text(animation.get("subtitle") or animation["text"])
-        # a real recording's words are the person's own, in quotation marks from its first cue to its last
-        if animation.get("isRecording") and pieces:
+        # a real recording's words are the person's own, in quotation marks from its first cue to its last;
+        # words written with their own marks („...“ in German) keep those
+        if animation.get("isRecording") and pieces and not pieces[0].startswith(QUOTATION_MARKS):
             pieces[0] = f"“{pieces[0]}"
+        if animation.get("isRecording") and pieces and not pieces[-1].endswith(QUOTATION_MARKS):
             pieces[-1] = f"{pieces[-1]}”"
         total_chars = sum(len(piece) for piece in pieces)
         start = offset + animation["start"]
