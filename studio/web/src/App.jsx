@@ -28,6 +28,7 @@ import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber, sayNotNumber} from "./picture_typing.js";
 import {removeStep, sayPointer, sayStep} from "./picked_step.js";
+import {settleSchedule} from "./schedule_follow.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
 import {findWrittenPath} from "./written_words.js";
 import {sayTick} from "./undo_words.js";
@@ -823,8 +824,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       return;
     }
     const textField = made.textField ?? (fieldItem.textField === fieldItem.field || made.textKey === null ? made.field : `${made.field}.${made.textKey ?? textKey}`);
-    markUndo(`Added ${place} ${fieldName}`);
-    changeScene(model.changeSceneContent(sceneEntry, scene, made.data));
+    const settled = settleSchedule(sceneEntry, scene, model.changeSceneContent(sceneEntry, scene, made.data), made.field, {isNew: true});      // a new task starts where the picked one ends
+    markUndo([`Added ${place} ${fieldName}`, settled.label].filter(Boolean).join(". "));
+    changeScene(settled.scene);
     setPickedField({field: made.field, textField, sceneId: scene.id});
     requestShow(made.field, true);
     // a desktop's cursor goes into the new thing's box with its word selected; a phone types under the picture
@@ -897,8 +899,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        },
        choiceList: itemChoiceList.map((choice) => ({...choice, onChoose: (value, label) => {
          if (value !== choice.value) {
-           markUndo(`${choice.title}: ${label}`);
-           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writePickedChoice(scene.data, choice, value)));
+           const settled = settleSchedule(sceneEntry, scene, model.changeSceneContent(sceneEntry, scene, fieldPicking.writePickedChoice(scene.data, choice, value)), fieldItem.field);
+           const isTakenOff = choice.isMany && choice.value.includes(value);
+           markUndo([`${choice.title}: ${label}${isTakenOff ? " taken off" : ""}`, settled.label].filter(Boolean).join(". "));
+           changeScene(settled.scene);
          }
        }})),
        // an arrow changes places with another one out of the same box, which may not be its neighbour in the list
@@ -1035,8 +1039,12 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     } : null}
                     onFieldDragged={sceneEntry ? (pick, values, label = "", madeField = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values, and what the pull made
                       const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
-                      const changed = writePicked(written, madeField !== "");
-                      markUndo(label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
+                      const {scene: changed, label: settledLabel} = settleSchedule(sceneEntry, scene, writePicked(written, madeField !== ""), pick.field);
+                      if (JSON.stringify(changed) === JSON.stringify(scene)) {      // a task pulled before the one it waits for goes back
+                        setNotice({label: settledLabel || label || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, true), isUndone: true});
+                        return false;
+                      }
+                      markUndo(settledLabel || label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
                       if (madeField) {
                         setPickedField({field: madeField, textField: fieldPicking.findNamePath(sceneEntry.dataSchema, madeField), sceneId: scene.id});
                       } else {

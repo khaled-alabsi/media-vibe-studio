@@ -1008,7 +1008,10 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         onDroppedNowhere?.(drag.fieldPick, true, note);
       } else if (answer && onFieldDragged) {
         heldViewRef.current = view ? {field: drag.fieldPick.field, place: shownAnimation ? shownAnimation - 1 : animationIndex, view} : null;
-        onFieldDragged(drag.fieldPick, values, note, madeField);
+        if (onFieldDragged(drag.fieldPick, values, note, madeField) === false) {      // the studio let nothing change
+          pageKit?.drawDrag?.(drag.fieldPick.field, null, true);
+          return;
+        }
         if (shownAnimation) {      // the drag changed the thing's start: the picture goes to where the start is seen
           onSeek(sceneIndex, shownAnimation - 1);
         }

@@ -288,7 +288,7 @@ describe("the round 8 tool fixes", () => {
         // numbers"), moving a row name left its numbers behind, and the boxes were called "Numbers row by row 1 2". "Show numbers in
         // cells" showed unchecked while the picture showed the numbers.
         // Fix: `values` is a grid of `rows` and `columns` (`grid_of`): a box for each cell under its row's name, a new row or column adds
-        // zeros, a moved or removed row or column moves or removes its numbers; the checkbox starts as the page draws (`default`).
+        // empty cells, a moved or removed row or column moves or removes its numbers; the checkbox starts as the page draws (`default`).
         const folder = await makeToolProject(page, `Grid ${size.name}`, "heat_map");
         await openDrawn(folder);
         const showValues = details.getByRole("checkbox", {name: "Show numbers in cells", exact: true});
@@ -304,7 +304,7 @@ describe("the round 8 tool fixes", () => {
         await details.getByRole("button", {name: "Add Names of the rows", exact: true}).click();
         const added = await saved;
         assert.deepEqual(added.data.rows, ["North", "South", "Row"]);
-        assert.deepEqual(added.data.values, [[2, 18], [9, 27], [0, 0]], "a new row of zeros");
+        assert.deepEqual(added.data.values, [[2, 18], [9, 27], [null, null]], "a new row with no numbers yet");
         assert.notEqual((await previewed).timeline, null, "d2v builds the grid with the new row");
         assert.equal(await waitForNewPicture(), "drawn");
         await showPart("Tool");
@@ -313,20 +313,20 @@ describe("the round 8 tool fixes", () => {
         await details.getByRole("button", {name: "Move Names of the rows 1 down", exact: true}).click();
         const moved = await saved;
         assert.deepEqual(moved.data.rows, ["South", "North", "Row"]);
-        assert.deepEqual(moved.data.values, [[9, 27], [2, 18], [0, 0]], "the numbers move with the row's name");
+        assert.deepEqual(moved.data.values, [[9, 27], [2, 18], [null, null]], "the numbers move with the row's name");
 
         saved = waitForSave(page, (scene) => scene.data.columns.length === 1);
         await details.getByRole("button", {name: "Remove Names of the columns 1", exact: true}).click();
         const narrowed = await saved;
         assert.deepEqual(narrowed.data.columns, ["Jul"]);
-        assert.deepEqual(narrowed.data.values, [[27], [18], [0]], "the removed column's number goes from every row");
+        assert.deepEqual(narrowed.data.values, [[27], [18], [null]], "the removed column's number goes from every row");
 
         saved = waitForSave(page, (scene) => scene.data.columns.length === 2);
         await details.getByRole("button", {name: "Add Names of the columns", exact: true}).click();
-        assert.deepEqual((await saved).data.values, [[27, 0], [18, 0], [0, 0]], "a zero in each row");
+        assert.deepEqual((await saved).data.values, [[27, null], [18, null], [null, null]], "an empty cell in each row");
         saved = waitForSave(page, (scene) => scene.data.values[0][1] === 5);
         await cell("South", "Column").fill("5");
-        assert.deepEqual((await saved).data.values, [[27, 5], [18, 0], [0, 0]]);
+        assert.deepEqual((await saved).data.values, [[27, 5], [18, null], [null, null]]);
         await shot("heat-grid");
         await expectNoSidewaysOverflow(page, "the heat map's grid");
       });
@@ -405,8 +405,8 @@ describe("the round 8 tool fixes", () => {
         const previewed = waitForPreview(page, (scene) => scene.animations[0].events.length === 2 && scene.animations[0].events[1].action === "hologram");
         saved = waitForSave(page, (scene) => scene.animations[0].events[1].action === "hologram");
         await eventOf(1, 2).getByRole("combobox").first().selectOption("hologram");
-        assert.deepEqual((await saved).animations[0].events[1], {action: "hologram", targets: [], from: "ada"},
-                         "a new hologram starts with a host of the cast (its show is chosen from the nine buttons)");
+        assert.deepEqual((await saved).animations[0].events[1], {action: "hologram", targets: ["rocket_launch"], from: "ada"},
+                         "a new hologram starts with the first of the nine shows and a host of the cast");
         assert.equal((await previewed).findings?.some((finding) => finding.code === "EVENT_TARGET_UNKNOWN") ?? false, false, "d2v finds no host missing");
         await shot("hosts-hologram");
         await expectNoSidewaysOverflow(page, "the hosts' hologram");
