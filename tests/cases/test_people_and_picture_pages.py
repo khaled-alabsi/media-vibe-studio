@@ -54,6 +54,38 @@ def test_a_pulled_person_stays_where_they_are_let_go_defect():
         harness.check(f"the person moved with the pointer, {name}", abs(after["left"] - before["left"] - 120) < 30, f"{before} {after}")
 
 
+TITLE_SCRIPT = """
+  const title = getComputedStyle(document.querySelector(".d2v-header"));
+  const read = (colour) => colour.match(/[\\d.]+/g).slice(0, 3).map(Number);
+  return {ink: read(title.color), card: read(title.backgroundColor)};
+"""
+
+
+def _find_contrast(first: list[float], second: list[float]) -> float:
+    """Give me the contrast ratio of two colours, each [red, green, blue] from 0 to 255, from 1 to 21."""
+
+    lightness = []
+    for colour in (first, second):
+        red, green, blue = [(part / 255 / 12.92) if part / 255 <= 0.04045 else ((part / 255 + 0.055) / 1.055) ** 2.4 for part in colour]
+        lightness.append(0.2126 * red + 0.7152 * green + 0.0722 * blue)
+
+    return (max(lightness) + 0.05) / (min(lightness) + 0.05)
+
+
+def test_the_title_on_a_card_of_its_own_is_readable_in_every_frame_and_look_defect():
+    # Defect: in a tall video the 3D scene's title was white on its white card, and in a light look the hosts' title was dark on its dark
+    # card: the tall title takes the look's ink. Fix: a title with a card of its own keeps the ink made for that card.
+    hosts = json.loads((config.WEB_TEMPLATES_DIR / "hosts.contract.json").read_text(encoding="utf-8"))["example"]["data"]
+    light_look = {"BACKGROUND": "#f7f3e8", "TEXT": "#111827", "HEADER": "#111827"}
+    case_list = [("scene_3d", STANDING, {"action": "show", "targets": ["lena"]}, None), ("hosts", hosts, {"action": "show"}, light_look)]
+    for name, frame in FRAMES:
+        found_list = probe([make_case(tool, data, [(1, event)], TITLE_SCRIPT, time=2.8, resolution=frame, style=style)
+                            for tool, data, event, style in case_list])
+        for (tool, *_), found in zip(case_list, found_list):
+            contrast = _find_contrast(first=found["ink"], second=found["card"])
+            harness.check(f"the title of {tool} is readable, {name}", contrast >= 7, f"{contrast:.1f}: {found}")
+
+
 HEIGHT_SCRIPT = """
   const mark = [...document.querySelectorAll('[data-field="people.0"]')].filter((element) => !element.classList.contains("name-label"))
     .map((element) => element.getBoundingClientRect().height);

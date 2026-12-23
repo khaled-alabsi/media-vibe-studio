@@ -285,6 +285,9 @@ small { font-size: var(--mantine-font-size-xs); }
   .phone-strip .board-add-hint { padding: 0 12px 6px; }
 }
 @media (max-width: 359px) {
+  .top-bar { gap: 6px; padding-inline: 8px; }     /* the light and dark button stays in the bar's one row on a 320 px screen, and the name shows its first letters */
+  .top-bar .project-name { flex-basis: 2.5rem; }
+  .top-bar .project-name input { padding-inline: 2px; }
   .phone-strip .board-add-buttons .mantine-Button-label { font-size: 0.6875rem; }   /* "Sentence" fits a fifth of a 320 px screen */
 }
 .animation-stepper { display: flex; align-items: center; gap: 4px; }
@@ -708,7 +711,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
      timeline under it scroll */
   /* the board takes what is left, so nothing needs a scroll, and never less than half the screen: a picked word's settings
      under it scroll instead of squeezing the board away */
-  .live-view { overflow-y: auto; grid-template-rows: var(--picture-row, minmax(50dvh, 1fr)) auto auto auto auto auto; }
+  /* (each row under it is as high as its content: an "auto" row falls back to the help line's least height, one line, and cut its second) */
+  .live-view { overflow-y: auto; grid-template-rows: var(--picture-row, minmax(50dvh, 1fr)) repeat(5, max-content); }
   /* Play and Play all stay pinned right under the board (the board is 50dvh high), whatever is scrolled */
   .live-view > .animation-bar { position: sticky; top: var(--picture-row, 50dvh); z-index: 5; background: var(--mantine-color-body); }
   /* the details tab keeps the picture on top, so what is typed shows on it; the controls under it stay on the view tab */
