@@ -1,5 +1,6 @@
 """What a finished research is missing for a reader who has only its files: an event with no full address of its sources or with no
-media part, a link to a file that is not there, a file with no row in the index, no description, or no transcript of its words."""
+media part, a link to a file that is not there, a download that is empty or a web page, a file with no row in the index, no
+description, or no transcript of its words."""
 
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ SPOKEN_ENDINGS = (".mp4", ".webm", ".ogv", ".mov", ".mp3", ".wav", ".ogg", ".oga
 TIMED_LINE = re.compile(r"\d{1,2}:\d{2}")
 NOBODY_SPEAKS = re.compile(r"nobody speaks|no speech|no words are spoken|no sound", re.I)
 MIN_DESCRIPTION_WORDS = 80                                   # fewer cannot stand for a picture nobody sees; a guess
+PAGE_OPENINGS = (b"<!doctype html", b"<html")
+OPENING_BYTES = 512
 
 
 def _find_event_faults(note_text: str,
@@ -48,6 +51,19 @@ def _find_event_faults(note_text: str,
     return fault_list
 
 
+def _find_download_fault(file: Path) -> str | None:
+    """Give me why this download is no photo, film or sound: it is empty, or it holds the page a site refused it with."""
+
+    with file.open("rb") as opened:
+        opening = opened.read(OPENING_BYTES)
+    if not opening:
+        return f"{file.name}: it is empty: download it again"
+    if opening.lstrip().lower().startswith(PAGE_OPENINGS):
+        return f"{file.name}: it holds a web page, the site's refusal: download it again"
+
+    return None
+
+
 def _find_file_faults(media_folder: Path,
                       note_text: str) -> list[str]:
     """Give me what each downloaded file is missing: its place in the note, its row, its description, its transcript."""
@@ -60,6 +76,9 @@ def _find_file_faults(media_folder: Path,
                                         "and its licence"]
     row_text = "\n".join(line for line in index_text.splitlines() if line.startswith("|"))
     for file in file_list:
+        download_fault = _find_download_fault(file)
+        if download_fault:
+            fault_list.append(download_fault)
         if f"{MEDIA_FOLDER}/{file.name}" not in note_text:
             fault_list.append(f"{file.name}: no event of {NOTE_FILE} shows it")
         if index_text and file.name not in row_text:

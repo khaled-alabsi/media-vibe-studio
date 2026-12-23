@@ -79,6 +79,18 @@ def test_a_file_a_model_without_eyes_cannot_use_is_named_defect():
     harness.check("the missing transcript is named", "1998-radio.mp3: its description has no transcript with time stamps" in printed, printed)
 
 
+def test_a_refusal_page_or_an_empty_file_saved_as_a_photo_is_named_defect():
+    # Defect: a site refused two downloads, its refusal page was saved as a photo, and the check called the research whole.
+    # Fix: the check opens each file and names one that holds a web page, or nothing.
+    page_exit_code, page_printed = _check(changed_dict={"media/1951-leeds.jpg": "\n<!DOCTYPE html>\n<html lang=\"en\">Too many requests"})
+    empty_exit_code, empty_printed = _check(changed_dict={"media/1998-radio.mp3": ""})
+
+    harness.check("a research with a page for a photo exits 1", page_exit_code == 1, page_printed)
+    harness.check("the page is named", "1951-leeds.jpg: it holds a web page, the site's refusal: download it again" in page_printed, page_printed)
+    harness.check("a research with an empty file exits 1", empty_exit_code == 1, empty_printed)
+    harness.check("the empty file is named", "1998-radio.mp3: it is empty: download it again" in empty_printed, empty_printed)
+
+
 def test_a_link_to_a_file_that_is_not_there_and_a_missing_index_are_named():
     _, printed = _check(changed_dict={"media/1951-leeds.jpg": None, "media/index.md": None, "media/1998-radio.mp3.md": None})
 
