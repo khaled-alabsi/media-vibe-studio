@@ -90,6 +90,12 @@ def _find_scene_faults(scene_list: list[dict]) -> list[str]:
     return fault_list
 
 
+def list_spoken_lines(script_text: str) -> list[str]:
+    """Give me the script's spoken lines in their order, without their sources and links."""
+
+    return [animation["words"] for scene in _read_script(script_text)["scenes"] for animation in scene["animations"]]
+
+
 def find_script_faults(script_text: str,
                        narration_seconds: float = SHORT_NARRATION_S) -> list[str]:
     """Give me every fault a program can see in the script, one sentence each; `narration_seconds` is the longest the whole

@@ -145,6 +145,11 @@ What the narration says and what facts appear.
     fact said there is not said again in the scene after it. **Why:** the opening said he played Batman's butler, and
     the next scene said "He played Alfred, the butler, beside Christian Bale's Batman"; the owner: "You repeat
     information in seconds scene, you said directly in first", and "Repeating information already forbidden".
+    **Videos about the same person or subject have words of their own too**: a sentence, or the short description of the person, that
+    a finished video says is not said in the next one; take other words, or another true fact. The person's own quoted words and
+    a new version of the same video keep theirs. The owner, of videos that all called their actor the star of one film: "You keep
+    repeating the same sentence in all videos ... He is stars of many things. So if a video already covered for some actor and we
+    want to use the same actor we try to use different text." `mvs check-script` names each such sentence.
 
 6. **Every number is the source's, with its unit.** Never rounded or from memory; a share or sum is computed from it; a
    value measured several times is a range. A comparison names its conditions, and a result is said only over its picture.

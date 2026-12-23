@@ -20,7 +20,7 @@ WORD = re.compile(r"[a-z']{4,}")                              # a shorter word (
 SAME_VIDEO_WORD_SHARE = 0.60
 
 
-def _list_words(project: dict) -> set[str]:
+def list_words(project: dict) -> set[str]:
     """Give me the different words the video speaks."""
 
     line_list = [str(animation.get("words") or "") for scene in project.get("scenes") or [] for animation in scene.get("animations") or []]
@@ -28,8 +28,8 @@ def _list_words(project: dict) -> set[str]:
     return set(WORD.findall(" ".join(line_list).lower()))
 
 
-def _is_same_video(word_set: set[str],
-                   other_word_set: set[str]) -> bool:
+def is_same_video(word_set: set[str],
+                  other_word_set: set[str]) -> bool:
     """Tell me whether the two scripts are versions of one video: another voice, other subtitles, a few other words."""
 
     shorter_count = min(len(word_set), len(other_word_set))
@@ -66,12 +66,12 @@ def list_refusals(project: dict,
     """Give me one sentence for each finished video in `sample_folder` that shows a picture this project shows too."""
 
     source_dict = _find_shown_sources(project)
-    word_set = _list_words(project)
+    word_set = list_words(project)
     refusal_list = []
     for sample_file in sorted(sample_folder.glob(f"*/{PROJECT_FILE}")):
         sample = json.loads(sample_file.read_text(encoding="utf-8"))
         shared_list = sorted(source_dict[photo] for photo in _find_shown_sources(sample) if photo in source_dict)
-        if not shared_list or _is_same_video(word_set=word_set, other_word_set=_list_words(sample)):
+        if not shared_list or is_same_video(word_set=word_set, other_word_set=list_words(sample)):
             continue
         refusal_list.append(f"{len(shared_list)} of the pictures stand in the finished video {sample.get('name')!r} too "
                             f"({', '.join(shared_list)}): give this video pictures of its own (constitution rule 28), from other years "
