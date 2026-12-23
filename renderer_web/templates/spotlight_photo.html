@@ -57,7 +57,8 @@
   const LIGHT_REACH = 1.7;                 // the light's radius, as a share of the larger side of the part's box on the screen
   const MOST_PARTS = 6;                    // the contract's most parts to go to
   const CARD_GAP_PX = 28;                 // between a part's box and its card
-  const CARD_SECONDS = 0.45;               // a card slides in or goes in this long
+  const WORD_SCALE_LIST = [1, 0.85, 0.7, 0.55];   // the sizes tried for a card's large line until it covers no face; the smallest is 61 px, still read on a phone
+  const CARD_SECONDS = 0.45;              // a card slides in or goes in this long
   const QUOTE_IN_SECONDS = 0.5;            // a quote's words fade and rise in this long
   const QUOTE_OUT_SECONDS = 0.3;           // and fade out this long
   const QUOTE_RISE_PX = 20;                // how far the words rise as they come in
@@ -370,11 +371,12 @@
     // A note wider than the card's window goes on over a second line, and a single word wider than it is set smaller until it fits
     const cardMaxWidth = cardWindow.right - cardWindow.left - CARD_GAP_PX;
     card.style.maxWidth = `${cardMaxWidth}px`;
-    const fillCard = (note) => {
-      if (card.dataset.note === note) {
+    const fillCard = (note, wordScale) => {
+      const filledKey = `${wordScale} ${note}`;
+      if (card.dataset.filled === filledKey) {
         return;
       }
-      card.dataset.note = note;
+      card.dataset.filled = filledKey;
       const cut = note.lastIndexOf(",");
       const kicker = cut > 0 ? note.slice(0, cut).trim() : "";
       const big = cut > 0 ? note.slice(cut + 1).trim() : note.trim();
@@ -389,6 +391,9 @@
         const words = Object.assign(document.createElement("div"), {className, textContent: text});
         line.append(words);
         card.append(line);
+        if (className === "big" && wordScale < 1) {
+          words.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(words).fontSize) * wordScale)}px`;
+        }
         if (words.scrollWidth > cardMaxWidth) {
           words.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(words).fontSize) * cardMaxWidth / words.scrollWidth)}px`;
         }
@@ -409,10 +414,9 @@
         return sum + width * height;
       }, 0), 0);
     };
-    const placeCard = (camera, entry, time) => {
-      const box = toScreenBox(camera, entry.spot.litBox ?? entry.spot);
-      fillCard(entry.spot.note || "");
-      kit.markField(card, pathOfSpot(entry.spot), `${pathOfSpot(entry.spot)}.note`);
+    // the card filled at one size of its large line, with its two bands and how much of a face it covers in each
+    const measureCard = (entry, wordScale) => {
+      fillCard(entry.spot.note || "", wordScale);
       const cardW = card.offsetWidth;
       const cardH = card.offsetHeight;
       const lowTop = cardWindow.bottom - cardH;
@@ -420,6 +424,20 @@
       const left = cardWindow.left + CARD_GAP_PX;
       const lowCover = readFaceCover(entry, {left, top: lowTop, width: cardW, height: cardH});
       const highCover = readFaceCover(entry, {left, top: highTop, width: cardW, height: cardH});
+
+      return {cardW, cardH, lowTop, highTop, left, lowCover, highCover};
+    };
+    // the largest size at which the card covers no face; when none does, the full size, which the build then refuses
+    const findWordScale = (entry) => WORD_SCALE_LIST.find((wordScale) => {
+      const {lowCover, highCover} = measureCard(entry, wordScale);
+
+      return Math.min(lowCover, highCover) === 0;
+    }) ?? 1;
+    const placeCard = (camera, entry, time) => {
+      const box = toScreenBox(camera, entry.spot.litBox ?? entry.spot);
+      entry.wordScale ??= findWordScale(entry);
+      const {cardW, cardH, lowTop, highTop, left, lowCover, highCover} = measureCard(entry, entry.wordScale);
+      kit.markField(card, pathOfSpot(entry.spot), `${pathOfSpot(entry.spot)}.note`);
       const isLow = lowCover === highCover ? overlapHeight(box, lowTop, lowTop + cardH) <= overlapHeight(box, highTop, highTop + cardH) : lowCover < highCover;
       const top = isLow ? lowTop : highTop;
       const comeIn = smoothstep((time - entry.start) / CARD_SECONDS);

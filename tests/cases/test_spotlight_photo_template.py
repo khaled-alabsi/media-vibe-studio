@@ -23,6 +23,7 @@ PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "spotlight_photo.ht
 SCALE_TOLERANCE = 0.002                                       # a drawn scale may pass the limit by this much (rounding)
 EDGE_PX = 2                                                   # two boxes may touch by this much (anti-aliasing)
 TALL_SIDE_PX = 120                                            # a Short's words stay this far in from each side (constitution rule 8)
+FULL_WORD_PX = 112                                            # the size of a card's large line in the page's styles
 SPOT_LIST = [{"id": "face", "x": 0.3, "y": 0.15, "w": 0.4, "h": 0.4, "person": True, "note": "Los Angeles, 2026"}]
 READ_SCRIPT = """
 const state = window.spotlightState;
@@ -35,7 +36,8 @@ range.selectNodeContents(document.getElementById("card"));
 const words = range.getBoundingClientRect();
 return {...state, faceBrightness: brightness(face.left + face.width / 2, face.top + face.height / 2), cornerBrightness: brightness(8, state.frame.height - 8),
         centreBrightness: brightness(state.frame.width / 2, state.frame.height / 2),
-        cardWords: {left: words.left, right: words.right}};
+        cardWords: {left: words.left, right: words.right},
+        cardWordPx: parseFloat(getComputedStyle(document.querySelector("#card .big") || document.body).fontSize)};
 """
 
 
@@ -373,6 +375,17 @@ def test_a_caption_goes_to_the_band_with_no_face_defect():
                                   ("a part high in the photo over a low face", head, [low_face])):
         codes = _find_label_codes(name=name, spot=spot, face_list=face_list, place_dict={})
         harness.check(f"{name}: the caption stands on no face", "TEXT_ON_FACE" not in codes, str(codes))
+
+
+def test_a_long_name_under_a_big_face_is_set_smaller_until_it_leaves_the_chin_defect():
+    # Defect: "Kiefer Sutherland" broke onto two large lines, stood on the man's chin, and the build refused it only at the drawing.
+    # Fix: a name that covers a face is set smaller until it stands clear of it; one that covers none keeps its full size.
+    spot = {"id": "man", "x": 0.1, "y": 0.15, "w": 0.8, "h": 0.51, "note": "Kiefer Sutherland"}
+    big_face = {"x": 0.1, "y": 0.15, "w": 0.8, "h": 0.51}
+    codes = _find_label_codes(name="a long name under a big face", spot=spot, face_list=[big_face], place_dict={})
+    harness.check("a long name under a big face stands on no face", "TEXT_ON_FACE" not in codes, str(codes))
+    (clear,) = _read_pages(photo_size=(2160, 3840), event_list=[{"action": "label", "targets": ["man"]}], time_list=[2.5], extra_data={"spots": [spot]})
+    harness.check("the same name with no face under it keeps its full size", clear["cardWordPx"] == FULL_WORD_PX, str(clear["cardWordPx"]))
 
 
 def test_photos_that_do_not_start_at_rising_animations_are_refused():
