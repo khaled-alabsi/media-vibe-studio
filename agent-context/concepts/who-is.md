@@ -502,7 +502,8 @@ you found: the scene, the old words, what was wrong, the new words.
   last second it is shown before you choose the place, since the person moves; on a photo that fills the frame with a
   face, look where the mouth stands.
 - Look at every picture you plan, whole, at the size the video shows it, and write beside it what a viewer sees in it
-  and why it belongs to this person's story. A picture that could stand for any such thing, of anyone (an empty bed in
+  and why it belongs to this person's story. Look at the closest view of each camera move too, cut out of the photo: a
+  guitarist's hand on the strings can read as a raised middle finger there. A picture that could stand for any such thing, of anyone (an empty bed in
   any hospital, empty seats in any theatre, a street with nobody in it), is not a picture of this story: plan a drawing
   of the thing the story names (the set of the show he was in, the stage he stood on), or plan no picture for that
   sentence and let the person's own photo carry it. The person stands in most frames of the video.
