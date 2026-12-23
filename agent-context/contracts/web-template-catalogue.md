@@ -551,7 +551,7 @@ Actions:
 - `wide` (targets: none): the open can goes home and the camera eases back to the portrait and the whole cabinet, small: the words that sum the works up, or the scene's last words Event settings, optional: `seconds` (how long the camera takes, 1.6 s without it).
 
 ```json
-{"template":"film_archive","header":"Film archive","web_data":{"photo":"sample:example-photo.jpg","cans":[{"id":"captain","name":"The Voyage","year":"1966","photo":"sample:example-young.jpg"},{"id":"professor","name":"The Professor","year":"1978"},{"id":"king","name":"Kingdom of the North","year":"1991"},{"id":"prince","name":"The Last Prince","year":"2004","photo":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"visit","targets":["photo"]}]},{"animation":2,"events":[{"action":"visit","targets":["captain"]},{"action":"visit","targets":["prince"],"at":0.45}]},{"animation":3,"events":[{"action":"wide","targets":[]}]}]}
+{"template":"film_archive","header":"Film archive","web_data":{"photo":"sample:example-photo.jpg","cans":[{"id":"captain","name":"The Voyage","year":"1966","photo":"sample:example-young.jpg"},{"id":"professor","name":"The Professor","year":"1978"},{"id":"king","name":"Kingdom of the North","year":"1991"},{"id":"prince","name":"The Last Prince","year":"2004","photo":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"visit","targets":["photo"]}]},{"animation":2,"events":[{"action":"visit","targets":["captain"]}]},{"animation":3,"events":[{"action":"visit","targets":["prince"]}]},{"animation":4,"events":[{"action":"wide","targets":[]}]}]}
 ```
 
 ## `film_cans`

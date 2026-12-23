@@ -3,6 +3,8 @@
 from support import harness
 from support import page_probe
 
+from services import web_template_contract_service
+
 CAN_LIST = [{"id": "tng", "name": "Star Trek: The Next Generation", "year": "1987"},
             {"id": "xmen", "name": "X-Men", "year": "2000"},
             {"id": "logan", "name": "Logan", "year": "2017"}]
@@ -33,6 +35,28 @@ def test_a_wide_frame_has_no_dark_block_over_its_lower_left_part_defect():
                                 time=2.9, resolution=page_probe.WIDE)
     result = page_probe.probe([case])[0]
     harness.check("the shelf is drawn without the tall frame's dark ground", result == {"ground": False, "cans": 3}, str(result))
+
+
+def test_every_animation_of_the_example_is_shown_with_its_picture_defect():
+    # Defect: the example's first animation was shown at second 0, an empty picture (also as the tool's small picture), and its second one
+    # before any photo had risen, since two cans opened in one short animation.
+    # Fix: only a visit that opens a can names the second it is shown at, each can has an animation of its own, and a visit has time to end.
+    contract = web_template_contract_service.load_web_template_contracts()["film_archive"]
+    event_list = contract.example["events"]
+    opened_by_animation = {}
+    for event in event_list:
+        opened_by_animation.setdefault(event["animation"], []).append(event)
+    harness.check("each animation of the example does one thing", all(len(done) == 1 for done in opened_by_animation.values()), str(event_list))
+    visit = contract.actions["visit"]
+    needed = visit.get("silent_seconds", {}).get("rest", 0) + visit["event_fields"]["seconds"]["default"]
+    harness.check("a silent visit lasts until its photo stands", needed >= 3.4, str(needed))
+    script = "return {moments: [1, 2].map((number) => window.D2V.findAnimationMoment(number, 60))};"
+    case = page_probe.make_case(template="film_archive", data=contract.example["data"],
+                                event_list=[(event["animation"], {"action": event["action"], "targets": event["targets"]}) for event in event_list[:2]],
+                                script=script, resolution=page_probe.WIDE)
+    moments = page_probe.probe([case])[0]["moments"]
+    harness.check("the portrait's animation is shown at its end", moments[0] == 60, str(moments))
+    harness.check("the can's animation is shown once its photo has risen", 2.6 <= moments[1] < 60, str(moments))
 
 
 def test_a_wide_frame_shows_the_shelf_across_the_whole_frame_not_as_a_tall_column_defect():

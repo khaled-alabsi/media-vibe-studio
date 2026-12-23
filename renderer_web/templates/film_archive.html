@@ -526,8 +526,8 @@
         }
         const item = entry.event.action === "visit" ? itemById.get(entry.event.targets[0]) : null;
         const arrival = entry.start + (moves ? duration : 0);
-        kit.setAnimationMoment(entry.event.animation, Math.min(sceneEnd - 0.1, arrival + (item && item.canOpen ? OPEN_SECONDS + PHOTO_UP_SECONDS : 0)));
         if (item && item.canOpen) {
+          kit.setAnimationMoment(entry.event.animation, Math.min(sceneEnd - 0.1, arrival + OPEN_SECONDS + PHOTO_UP_SECONDS));
           const openAt = arrival;
           const next = eventList[index + 1];
           openList.push({item, openAt, closeAt: next ? Math.max(next.start, openAt + OPEN_SECONDS + OPEN_HOLD_SECONDS) : Infinity});
