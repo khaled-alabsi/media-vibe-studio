@@ -1,17 +1,14 @@
 """A picture's size on the model server (`POST /v1/images/generations` and `/v1/images/edits`): a `size` of `WIDTHxHEIGHT`
 reads as a width and a height, a square and a missing size read as before, a size that is not two whole numbers above
-zero, or whose sides are not multiples of 16, is refused by its name, and the width and the height reach every runner (a
-diffusers pipeline, mflux, Ideogram's package and another model server). Every model is a stand-in: nothing is loaded."""
+zero, or whose sides are not multiples of 16, is refused by its name, and the program asks the server for the width and the
+height it wants. Every model is a stand-in: nothing is loaded."""
 
 from __future__ import annotations
 
 import base64
-import contextlib
 import http.client
 import io
 import json
-import sys
-import types
 
 from PIL import Image
 
@@ -21,10 +18,8 @@ from support import model_server_fakes
 from model_server import http_server
 from model_server.host_handles import HostHandles
 from models.host_device import HostDeviceSpec
-from models.ideogram_draw_request import IdeogramDrawRequest
 from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
-from services import ideogram_image_service
 from services import image_generation_service
 from services import image_wire_service
 
@@ -46,78 +41,6 @@ class _StandInPainter:
         self.request_list.append(request)
 
         return Image.new("RGB", (request.width_px or 64, request.height_px or 64), (104, 195, 107))
-
-
-class _StandInDiffusersPipeline:
-    """Stands in for a diffusers pipeline: it keeps what it is called with and draws a picture of the width and height it
-    is given."""
-
-    def __init__(self) -> None:
-        self.call_list: list[dict] = []
-
-    def __call__(self,
-                 **keyword_dict) -> types.SimpleNamespace:
-        self.call_list.append(keyword_dict)
-
-        return types.SimpleNamespace(images=[Image.new("RGB", (keyword_dict["width"], keyword_dict["height"]), "blue")])
-
-
-class _StandInIdeogramPipeline:
-    """Stands in for `Ideogram4_6Pipeline`: it keeps what it is called with and draws a picture of the width and height it
-    is given (64 pixels a side when it is given none, where the real one takes the first reference picture's size)."""
-
-    def __init__(self) -> None:
-        self.call_list: list[dict] = []
-
-    def __call__(self,
-                 **keyword_dict) -> list[Image.Image]:
-        self.call_list.append(keyword_dict)
-
-        return [Image.new("RGB", (keyword_dict.get("width", 64), keyword_dict.get("height", 64)), "blue")]
-
-
-class _StandInTorch:
-    """Stands in for torch: a generator that takes a seed."""
-
-    class Generator:
-        def __init__(self,
-                     device: str) -> None:
-            self.device = device
-
-        def manual_seed(self,
-                        seed: int) -> "_StandInTorch.Generator":
-            return self
-
-
-@contextlib.contextmanager
-def _swapped_modules(module_dict: dict):
-    """Put the modules of `module_dict` (a name to a module) into `sys.modules` for the block, and the modules that were
-    there back at the end."""
-
-    absent = object()
-    saved_dict = {name: sys.modules.get(name, absent) for name in module_dict}
-    sys.modules.update(module_dict)
-    try:
-        yield
-    finally:
-        for name, saved in saved_dict.items():
-            if saved is absent:
-                sys.modules.pop(name, None)
-            else:
-                sys.modules[name] = saved
-
-
-@contextlib.contextmanager
-def _holding_pipeline(model: str,
-                      device: str,
-                      pipeline):
-    """Make `pipeline` the one the image model `model` holds on `device` for the block, so no weights are loaded."""
-
-    image_generation_service._loaded[(model, device)] = pipeline
-    try:
-        yield
-    finally:
-        image_generation_service._loaded.pop((model, device), None)
 
 
 def _find_refusal(body: dict) -> str | None:
@@ -243,120 +166,18 @@ def test_a_tall_size_is_drawn_by_the_server_as_a_tall_picture_and_a_bad_size_is_
                   str(bad_answer))
 
 
-# ---------------------------------------------------------------- the runners
+# ---------------------------------------------------------------- asking for the size
 
 
-def test_a_diffusers_pipeline_is_called_with_the_width_and_the_height_asked_and_the_models_square_when_none_is():
-    pipeline = _StandInDiffusersPipeline()
-    spec = image_generation_service.find_model(name="klein")
-    with _swapped_modules({"torch": _StandInTorch}), _holding_pipeline(model="klein", device="mps", pipeline=pipeline):
-        tall = image_generation_service._draw_picture(spec=spec, device="mps", prompt="a red ball", width_px=TALL_WIDTH,
-                                                      height_px=TALL_HEIGHT)
-        own = image_generation_service._draw_picture(spec=spec, device="mps", prompt="a red ball")
-    harness.check("the pipeline was called with width 720 and height 1280",
-                  (pipeline.call_list[0]["width"], pipeline.call_list[0]["height"]) == (TALL_WIDTH, TALL_HEIGHT),
-                  str(pipeline.call_list[0]))
-    harness.check("the picture is 720 wide and 1280 tall", tall.size == (TALL_WIDTH, TALL_HEIGHT), str(tall.size))
-    harness.check("with no size the pipeline is called with the model's own square",
-                  (pipeline.call_list[1]["width"], pipeline.call_list[1]["height"]) == (spec.side_px, spec.side_px)
-                  and own.size == (spec.side_px, spec.side_px), str(pipeline.call_list[1]))
-
-
-def test_ideogram_is_asked_for_the_width_and_the_height_and_for_the_first_pictures_size_when_it_follows_it():
-    pipeline = _StandInIdeogramPipeline()
-    package = types.ModuleType("ideogram4")
-    package.PRESETS_4_6 = {"V4_6_TURBO_12": types.SimpleNamespace(mu=1.25, std=2.25, alpha=0.25)}
-    spec = image_generation_service.find_model(name="ideogram")
-    request_list: list[IdeogramDrawRequest] = []
-    real_draw_picture = ideogram_image_service.draw_picture
-
-    def record_request(pipeline, request: IdeogramDrawRequest) -> Image.Image:
-        request_list.append(request)
-
-        return real_draw_picture(pipeline=pipeline, request=request)
-
-    ideogram_image_service.draw_picture = record_request
-    try:
-        with _swapped_modules({"ideogram4": package}), _holding_pipeline(model="ideogram", device="mps", pipeline=pipeline):
-            tall = image_generation_service._draw_picture(spec=spec, device="mps", prompt="a lighthouse", width_px=TALL_WIDTH,
-                                                          height_px=TALL_HEIGHT)
-            own = image_generation_service._draw_picture(spec=spec, device="mps", prompt="a lighthouse")
-            following = image_generation_service._draw_picture(spec=spec, device="mps", prompt="a hat", is_following_reference=True)
-    finally:
-        ideogram_image_service.draw_picture = real_draw_picture
-    harness.check("the Ideogram request holds width 720 and height 1280",
-                  (request_list[0].width_px, request_list[0].height_px) == (TALL_WIDTH, TALL_HEIGHT), str(request_list[0]))
-    harness.check("the package's pipeline was called with width 720 and height 1280 and drew that picture",
-                  (pipeline.call_list[0]["width"], pipeline.call_list[0]["height"]) == (TALL_WIDTH, TALL_HEIGHT)
-                  and tall.size == (TALL_WIDTH, TALL_HEIGHT), str(pipeline.call_list[0]))
-    harness.check("with no size the request holds the model's own square",
-                  (request_list[1].width_px, request_list[1].height_px) == (spec.side_px, spec.side_px)
-                  and own.size == (spec.side_px, spec.side_px), str(request_list[1]))
-    harness.check("an edit that follows the first picture asks for no width and no height",
-                  (request_list[2].width_px, request_list[2].height_px) == (None, None)
-                  and "width" not in pipeline.call_list[2] and "height" not in pipeline.call_list[2]
-                  and following.size == (64, 64), str(pipeline.call_list[2]))
-
-
-def test_another_model_server_is_asked_for_the_width_and_the_height_as_a_size():
+def test_the_model_server_is_asked_for_the_width_and_the_height_as_a_size():
     painter = _StandInPainter()
     spec = image_generation_service.find_model(name="klein")
     with model_server_fakes.serving_picture_models(draw_picture=painter, model_names=["klein"]):
-        tall = image_generation_service._draw_picture(spec=spec, device=image_generation_service.SERVER_DEVICE,
-                                                      prompt="a red ball", width_px=TALL_WIDTH, height_px=TALL_HEIGHT)
-        own = image_generation_service._draw_picture(spec=spec, device=image_generation_service.SERVER_DEVICE,
-                                                     prompt="a red ball")
+        tall = image_generation_service._draw_picture(spec=spec, prompt="a red ball", width_px=TALL_WIDTH, height_px=TALL_HEIGHT)
+        own = image_generation_service._draw_picture(spec=spec, prompt="a red ball")
     harness.check("the server was asked for width 720 and height 1280 and the picture is that size",
                   (painter.request_list[0].width_px, painter.request_list[0].height_px) == (TALL_WIDTH, TALL_HEIGHT)
                   and tall.size == (TALL_WIDTH, TALL_HEIGHT), str(painter.request_list[0]))
     harness.check("with no size the server is asked for the model's own square",
                   (painter.request_list[1].width_px, painter.request_list[1].height_px) == (spec.side_px, spec.side_px)
                   and own.size == (spec.side_px, spec.side_px), str(painter.request_list[1]))
-
-
-def test_synthesize_picture_draws_the_requests_width_and_height_and_an_edit_with_no_size_follows_the_first_picture():
-    painted_list: list[dict] = []
-
-    def stand_in_draw(**keyword_dict) -> Image.Image:
-        painted_list.append(keyword_dict)
-
-        return Image.new("RGB", (8, 8))
-
-    saved_draw = image_generation_service._draw_picture
-    image_generation_service._draw_picture = stand_in_draw
-    try:
-        image_generation_service.synthesize_picture(request=PictureRequest(model="klein", prompt="a ball", width_px=TALL_WIDTH,
-                                                                           height_px=TALL_HEIGHT), device="mps")
-        image_generation_service.synthesize_picture(request=PictureRequest(model="klein", prompt="a ball"), device="mps")
-        image_generation_service.synthesize_picture(request=PictureRequest(model="ideogram", prompt="a hat",
-                                                                           reference_list=(b"p",)), device="mps")
-        image_generation_service.synthesize_picture(request=PictureRequest(model="ideogram", prompt="a hat", width_px=512,
-                                                                           height_px=512, reference_list=(b"p",)), device="mps")
-    finally:
-        image_generation_service._draw_picture = saved_draw
-    tall, own, following, sized_edit = painted_list
-    harness.check("a tall request is drawn at width 720 and height 1280",
-                  (tall["width_px"], tall["height_px"], tall["is_following_reference"]) == (TALL_WIDTH, TALL_HEIGHT, False),
-                  str(tall))
-    harness.check("a request with no size is drawn at no width and no height: the model's own square",
-                  (own["width_px"], own["height_px"], own["is_following_reference"]) == (None, None, False), str(own))
-    harness.check("an edit with no size of a model that follows the first picture follows it",
-                  (following["width_px"], following["height_px"], following["is_following_reference"]) == (None, None, True),
-                  str(following))
-    harness.check("an edit with a size of that model is drawn at the size",
-                  (sized_edit["width_px"], sized_edit["height_px"], sized_edit["is_following_reference"]) == (512, 512, False),
-                  str(sized_edit))
-
-
-def test_an_nvidia_card_loads_klein_in_its_own_number_format_as_a_mac_does_and_the_processor_in_float32_defect():
-    # The defect: on a machine with an NVIDIA card klein loaded in 32-bit numbers, which take twice the card memory of
-    # its own 16-bit format, because only a Mac's graphics chip was given that format.
-    # The fix: every graphics device loads a model in its own format, and only the processor keeps 32-bit numbers.
-    klein = image_generation_service.find_model(name="klein")
-    find_dtype_name = image_generation_service.find_dtype_name
-    harness.check("a Mac's graphics chip loads klein in bfloat16",
-                  find_dtype_name(spec=klein, device="mps") == "bfloat16", find_dtype_name(spec=klein, device="mps"))
-    harness.check("an NVIDIA card loads klein in bfloat16",
-                  find_dtype_name(spec=klein, device="cuda") == "bfloat16", find_dtype_name(spec=klein, device="cuda"))
-    harness.check("the processor loads klein in float32",
-                  find_dtype_name(spec=klein, device="cpu") == "float32", find_dtype_name(spec=klein, device="cpu"))

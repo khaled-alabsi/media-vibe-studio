@@ -346,8 +346,7 @@ def test_the_image_request_goes_to_the_images_path_as_an_openai_body_with_the_pi
     try:
         with model_server_fakes.serving(stand_in):
             _find_refusal(lambda: image_generation_service._draw_picture(
-                spec=image_generation_service.find_model(name="klein"), device=image_generation_service.SERVER_DEVICE,
-                prompt="a red ball"))
+                spec=image_generation_service.find_model(name="klein"), prompt="a red ball"))
     finally:
         providers.restore()
         seams.restore()

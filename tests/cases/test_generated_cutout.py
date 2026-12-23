@@ -36,14 +36,14 @@ DULL_MAGENTA = (200, 69, 139)                    # the dull magenta it drew when
 
 class _FakePictureMaker:
     """Draws a ball of `ball_colour` on the screen colour the prompt names, the way an image model draws it: pale and
-    darker towards the bottom, with a soft edge; keeps each call's model, device and prompt."""
+    darker towards the bottom, with a soft edge; keeps each call's model and prompt."""
 
     def __init__(self, ball_colour: str = "#884422") -> None:
         self.ball_colour = ball_colour
-        self.call_list: list[tuple[str, str, str]] = []
+        self.call_list: list[tuple[str, str]] = []
 
-    def __call__(self, spec, device: str, prompt: str) -> Image.Image:
-        self.call_list.append((spec.name, device, prompt))
+    def __call__(self, spec, prompt: str) -> Image.Image:
+        self.call_list.append((spec.name, prompt))
         screen = (PALE_GREEN if "green (#00FF00)" in prompt else
                   (250, 250, 250) if "white background" in prompt else DULL_MAGENTA)
         picture = Image.new("RGB", (512, 512), screen)
@@ -126,7 +126,7 @@ def test_a_made_picture_is_cut_out_credited_and_made_once():
         # tag"), and the key removed it: round 16's price tag became a stand-in icon and its scene was refused. Fix: the
         # small model draws on white, and the cut-out model lifts the thing off.
         harness.check("the small model's prompt is built from the words by code, asking for a white background",
-                      maker.call_list == [("sdxs", image_generation_service.SERVER_DEVICE,
+                      maker.call_list == [("sdxs",
                                            "a salt shaker, product photo, isolated on a plain white background, centred, "
                                            "whole object visible, no shadow")], str(maker.call_list))
         # Defect: a drawn picture carried "Picture made by ..." on screen, which its licence never asked for and the owner
@@ -154,7 +154,7 @@ def test_an_object_the_library_does_not_hold_is_made_instead_of_refused_defect()
     harness.check("both objects are files, with no finding", report.ok and resolved is not None
                   and all(Path(item["src"]).is_file() for item in resolved["objects"]), report.render_summary())
     harness.check("only the thing the library lacks is made, with klein on the server",
-                  [call[:2] for call in maker.call_list] == [("klein", image_generation_service.SERVER_DEVICE)],
+                  [call[0] for call in maker.call_list] == ["klein"],
                   str(maker.call_list))
     harness.check("the library's object stays the library's",
                   resolved["objects"][1]["src"].endswith("chocolate-bar.png"), resolved["objects"][1]["src"])
@@ -284,7 +284,7 @@ def test_a_green_thing_is_drawn_again_on_magenta():
     resolved, report = _resolve_with_fakes(source_list=["make:green gecko"], model_names=KEYING_MODELS, maker=maker,
                                            cache_dir=Path(tempfile.mkdtemp()))
     harness.check("made with no finding", report.ok and resolved is not None, report.render_summary())
-    screens = ["green" if "green (#00FF00)" in call[2] else "magenta" for call in maker.call_list]
+    screens = ["green" if "green (#00FF00)" in call[1] else "magenta" for call in maker.call_list]
     harness.check("the green screen is tried first, then magenta", screens == ["green", "magenta"], str(screens))
     path = resolved["objects"][0]["src"]
     harness.check("the cut-out served is the magenta one", "-magenta-" in Path(path).name, path)
@@ -302,7 +302,7 @@ class _BicycleMaker:
     def __init__(self) -> None:
         self.screen_list: list[str] = []
 
-    def __call__(self, spec, device: str, prompt: str) -> Image.Image:
+    def __call__(self, spec, prompt: str) -> Image.Image:
         screen_name = "green" if "green (#00FF00)" in prompt else "magenta"
         self.screen_list.append(screen_name)
         picture = Image.new("RGB", (512, 512), PALE_GREEN if screen_name == "green" else DULL_MAGENTA)
@@ -346,8 +346,8 @@ def test_a_bicycle_whose_wheels_show_the_screen_is_made_on_the_second_screen_def
 class _EmptyScreenMaker:
     """Draws only the screen the prompt names, with nothing on it: no screen can keep a thing from it."""
 
-    def __call__(self, spec, device: str, prompt: str) -> Image.Image:
-        screen = PALE_GREEN if "green (#00FF00)" in prompt else DULL_MAGENTA
+    def __call__(self, spec, prompt: str) -> Image.Image:
+        screen =PALE_GREEN if "green (#00FF00)" in prompt else DULL_MAGENTA
 
         return Image.new("RGB", (512, 512), screen)
 
