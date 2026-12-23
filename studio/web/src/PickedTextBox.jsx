@@ -6,6 +6,7 @@ import {TextInput} from "@mantine/core";
 
 import {SizedWordsBox} from "./SizedWords.jsx";
 import {TextCount} from "./TextCount.jsx";
+import {isNewWord} from "./new_item.js";
 import {fitTyped, sayCut} from "./word_sizes.js";
 
 const BOX_LABEL = "Write the picked thing";
@@ -22,6 +23,12 @@ export function PickedTextBox({pickedText, inputRef}) {
     setIsCut(fitted.isCut);
     onChange(fitted.text);
   };
+  // the word a new thing starts with is typed over; a tap puts the cursor in it after the focus, so the click selects it again
+  const selectNewWord = (event) => {
+    if (isNewWord(event.currentTarget.value)) {
+      event.currentTarget.select();
+    }
+  };
   // beside a second box the count stands in the label's line, so both boxes are one height
   const count = maxLength && <TextCount length={value.length} maxLength={maxLength} />;
   const box = (
@@ -29,7 +36,7 @@ export function PickedTextBox({pickedText, inputRef}) {
                placeholder={isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
                value={value} autoFocus={isNew} inputMode={isNumber ? "decimal" : undefined} label={beside ? <span className="field-label-row">{title}{count}</span> : title}
                description={beside ? undefined : count} error={isCut ? sayCut(maxLength) : problem || undefined}
-               onChange={(event) => type(event.currentTarget.value)} />
+               onFocus={selectNewWord} onClick={selectNewWord} onChange={(event) => type(event.currentTarget.value)} />
   );
   return !beside ? box : (
     <div className="stage-text-pair">

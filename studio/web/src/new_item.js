@@ -79,6 +79,11 @@ export function listFreeItemChoices(listSchema, itemList, dataSchema, data) {
 
 const NEW_WORD = "New";      // what a text a new thing needs says until the person types their own
 
+// Is this text still the word a new thing started with ("New", "New 2"), to be typed over?
+export function isNewWord(text) {
+  return typeof text === "string" && new RegExp(`^${NEW_WORD}( \\d+)?$`, "i").test(text);
+}
+
 // Give me the value a text box of a new thing starts with when `value` is one it does not take: the first id of the list it chooses from, the
 // first of its fixed words, "New" (in small letters where only those are taken), or what the thing beside it holds (a colour). A picture not
 // chosen yet stays empty: the live view draws its place.

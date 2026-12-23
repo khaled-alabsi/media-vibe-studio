@@ -205,7 +205,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     await saveCounted(latestProjectRef.current);
   };
   const changeScene = (changed) => {
-    const next = followRules(sceneEntry, scene, changed);
+    const next = model.followKindTitle(sceneEntry, project.scenes, scene, followRules(sceneEntry, scene, changed));
     const added = findNewAnimation(scene, next);
     changeProject(model.replaceScene(project, selectedIndex, next));
     if (added >= 0) {
@@ -765,6 +765,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     ?? (fieldPicking.readFieldSchema(sceneEntry.dataSchema, path).type === "string" ? "" : mayHoldNothing(path) ? null : undefined);
   const mayHoldNothing = (path) => [fieldPicking.readFieldSchema(sceneEntry.dataSchema, path).type].flat().includes("null");      // a heat map's cell with no number yet
   const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && readPickedValue(pickedField.field) !== undefined
+    && fieldPicking.isShownByKind(sceneEntry.dataSchema, scene.data, pickedField.field)
     ? pickedField : null;
   // values a tap or a drag on the drawing changed, by path: the data's follow into the actions, a step's ("animations.1.events.0.at_x") are written as given
   // `isMade`: the values make a new thing with the action that shows it, so the action is written first and the thing gets no animation of its own

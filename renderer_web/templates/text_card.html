@@ -186,6 +186,7 @@
       photo.image.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
       photo.image.style.transformOrigin = `50% ${data.face.focus ?? 30}%`;
       frame.append(photo.image);
+      kit.markField(frame, "face", "face.src");             // a double-click on the photo chooses another one
       wordsParent = document.createElement("div");
       wordsParent.className = "quote-words";
       const area = kit.contentArea();
@@ -227,6 +228,7 @@
         face.style.objectPosition = `50% ${data.face.focus ?? 30}%`;
         face.onerror = () => face.remove();     // a photo still to be found, or one that is gone, leaves the card without it
         card.appendChild(face);
+        kit.markField(face, "face", "face.src");
         gsap.set(face, {opacity: 0});
         parts.face = face;                      // the face comes with the card, before the words, so the viewer sees who speaks
       }

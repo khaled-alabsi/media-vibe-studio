@@ -71,15 +71,17 @@ function FamilyCard({entry, family, title = family.name, memberList, current, lo
   );
 }
 
-// a tool of several kinds: one card with each kind as a button under it, which picks the tool starting as that kind
+// a tool of several kinds: one card, whose picture picks the kind it shows, with each kind as a button under it
 function KindCard({entry, kindList, isCurrent, look, onPick}) {
   const item = {scene: buildSceneFromTemplate(kindList[0].entry, "example", "", look.resolution), resolution: look.resolution,
                 style: look.style, colours: look.colours};
   return (
     <li className={isCurrent ? "tool-row tool-family chosen" : "tool-row tool-family"}>
-      <Thumb item={item} className="tool-thumb" label={`Example of ${entry.example.card_name}`} />
-      <strong>{entry.example.card_name}</strong>
-      <small>{entry.hint || shortUse(entry.useFor)}</small>
+      <UnstyledButton className="tool-family-picture" aria-label={`${entry.example.card_name}, starting as ${kindList[0].title}`} onClick={() => onPick(kindList[0].entry)}>
+        <Thumb item={item} className="tool-thumb" label={`Example of ${entry.example.card_name}`} />
+        <strong>{entry.example.card_name}</strong>
+        <small>{entry.hint || shortUse(entry.useFor)}</small>
+      </UnstyledButton>
       <div className="tool-styles" role="group" aria-label={`Kinds of ${entry.example.card_name}`}>
         {kindList.map((kind) => (
           <Button key={kind.title} size="compact-sm" variant="default" aria-label={`Tool ${entry.name} ${kind.title}`}

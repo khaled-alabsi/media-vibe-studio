@@ -628,6 +628,9 @@ export function followItemPlace(place, edit, itemCount) {
   if (edit.kind === "move") {
     return place === edit.index ? place + edit.direction : place === edit.index + edit.direction ? edit.index : place;
   }
+  if (edit.kind === "add") {      // a new item takes its place, and the item that stood there moves on by one
+    return place >= edit.index ? place + 1 : place;
+  }
   return place;
 }
 
@@ -982,6 +985,11 @@ function fillForPlace(child) {
 // for each item of the list its places follow.
 export function followAddedPlace(schema, data, key, index) {
   let followed = data;
+  for (const [placeKey, field] of Object.entries(schema?.properties || {})) {      // a quiz's right answer stays the right one
+    if (field.index_of === key && typeof followed[placeKey] === "number") {
+      followed = {...followed, [placeKey]: followItemPlace(followed[placeKey], {kind: "add", index}, followed[key].length)};
+    }
+  }
   for (const [gridKey, axis] of listGridAxes(schema, key)) {      // a new row of empty cells, or one in every row, where the new name stands
     const fill = findGridFill(schema.properties[gridKey]);
     const columnCount = followed[schema.properties[gridKey].grid_of.columns]?.length ?? 0;

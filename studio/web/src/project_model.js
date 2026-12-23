@@ -368,6 +368,17 @@ export function isSameProject(before, after) {
   return JSON.stringify(before) === JSON.stringify(after);
 }
 
+// Give me the changed scene called by the kind it has now ("Quiz"), numbered among the scenes of `sceneList`, when its tool names a scene by its kind,
+// the kind changed and the person gave the scene no name; else the scene as it is.
+export function followKindTitle(entry, sceneList, before, changed) {
+  const kind = changed.data?.kind;
+  if (!changed.titleIsDefault || !entry?.example?.by_kind?.[kind] || before.data?.kind === kind || before.template !== changed.template) {
+    return changed;
+  }
+  const kindEntry = {...entry, sceneName: entry.dataSchema.properties.kind.enum_titles[kind]};
+  return {...changed, title: makeDefaultSceneTitle(kindEntry, sceneList.filter((scene) => scene.id !== changed.id))};
+}
+
 export function replaceScene(project, index, scene) {
   const scenes = [...project.scenes];
   scenes[index] = scene;

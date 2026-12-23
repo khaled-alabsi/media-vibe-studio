@@ -858,6 +858,12 @@ export function isPictureField(schema, path) {
   return Array.isArray(readFieldSchema(schema, path).prefix_choices);
 }
 
+// Does the content's chosen kind show the box the path starts at? A card that was a quiz and is a quote now keeps its answers, which nothing draws.
+export function isShownByKind(schema, data, path) {
+  const field = schema?.properties?.[splitPath(path)[0]];
+  return !isRecord(field) || !isRecord(data) || (isShownForRecord(field, schema, data) && !pickFieldsForValue(schema, data).hiddenKeySet.has(splitPath(path)[0]));
+}
+
 // Give me the picture or recording box of the picked thing, {path, value, schema, words: "Change picture"}: the photo itself when it was pressed, else
 // the one its item holds; null for a thing without one.
 export function findPictureBox(schema, data, field, textField) {
