@@ -18,7 +18,14 @@ RESOURCE_PREFIX = "resource:"            # a photo of the project, which can be 
 TALL_PHOTO_SHARE = 0.53                  # text_card.html PHOTO_SHARE: the share of a tall frame's height the photo keeps
 SIDE_PHOTO_SHARE = 0.44                  # text_card.html SIDE_PHOTO_SHARE: the share of a wide frame's width it keeps
 MAX_FILL_SCALE = 2.0                     # page_kit.js MAX_FILL_SCALE: the most a photo may be enlarged to fill its part
-QUOTATION_TOOL = "transcript_quote"      # the tool that writes the quotation a video opens on
+BOARD_TOOL = "set_take"                  # the tool whose clapperboard comes up under the chin
+SHORT_SAFE_BOTTOM_PX = 420               # set_take.html SAFE.bottom: a Short's safe frame ends this far above the frame's lower edge
+BOARD_BELOW_SAFE_PX = 30                 # set_take.html BORDER_BELOW_SAFE_PX
+LEAST_BOARD_ROOM_PX = 330                # set_take.html MIN_BOARD_ROOM_PX
+BOARD_CHIN_GAP_PX = 24                   # set_take.html CHIN_GAP_PX
+HAIR_ROOM_SHARE = 0.6                    # photo_camera_kit.js HAIR_ROOM_SHARE
+FACE_SIDE_ROOM_SHARE = 0.3               # photo_camera_kit.js FACE_SIDE_ROOM_SHARE
+QUOTATION_TOOL = "transcript_quote"    # the tool that writes the quotation a video opens on
 QUOTATION_WORD_COUNT = 4                 # a line of fewer words than this may stand in a quotation by chance
 MEMORIAL_TOOL = "memorial_fade"         # the tool whose paper comes up over the photo's lower part, under the name
 MEMORIAL_FACE_MIDDLE_SHARE = 0.26        # memorial_fade.html FACE_MIDDLE_Y_SHARE: where the face's middle rests in the frame
@@ -101,6 +108,43 @@ def list_covered_chin_refusals(scene_list: list[dict],
             refusal_list.append(f"the scene {scene.get('id')!r}: its face box ends at {box_bottom:.2f} of the height of {name!r} and "
                                 f"the chin stands at about {chin:.2f}, so what comes up under the box would lie over the chin: "
                                 f"look at the photo and end the box at the chin")
+
+    return refusal_list
+
+
+def list_board_room_refusals(scene_list: list[dict],
+                             media_dir: Path,
+                             frame_width: int,
+                             frame_height: int) -> list[str]:
+    """Give me every clapperboard opening whose photo leaves no room for the board under the person's chin, one sentence each."""
+
+    lowest_chin = frame_height - SHORT_SAFE_BOTTOM_PX + BOARD_BELOW_SAFE_PX - LEAST_BOARD_ROOM_PX - BOARD_CHIN_GAP_PX
+    refusal_list = []
+    for scene in scene_list:
+        data = scene.get("data") or {}
+        source = str(data.get("src") or "")
+        box = data.get("face")
+        if scene.get("template") != BOARD_TOOL or not box or not source.startswith(RESOURCE_PREFIX):
+            continue
+        name = source.removeprefix(RESOURCE_PREFIX)
+        path = media_dir / name
+        if not path.is_file():
+            continue                                          # the check that names missing files refuses it
+        with Image.open(path) as image:
+            width, height = image.size
+
+        # the page fills the frame, and draws the photo closer to lift a low chin, as far as the head with its hair has room
+        fill_scale = max(frame_width / width, frame_height / height)
+        needed_scale = (frame_height - lowest_chin) / (max(1 - box["y"] - box["h"], 0.001) * height)
+        head_scale = min(frame_width / ((1 + 2 * FACE_SIDE_ROOM_SHARE) * box["w"] * width),
+                         lowest_chin / ((1 + HAIR_ROOM_SHARE) * box["h"] * height))
+        shown_height = height * max(fill_scale, min(needed_scale, MAX_FILL_SCALE, head_scale))
+        chin_in_photo = (box["y"] + box["h"]) * shown_height
+        photo_top = min((frame_height - shown_height) / 2, max(frame_height - shown_height, lowest_chin - chin_in_photo))
+        if photo_top + chin_in_photo > lowest_chin + 0.5:     # half a pixel for the rounding, as on the page
+            refusal_list.append(f"the scene {scene.get('id')!r}: the face on {name!r} leaves no room for the clapperboard under its "
+                                f"chin, which would stand {round(photo_top + chin_in_photo - lowest_chin)} pixels too low: choose a "
+                                "photo with a smaller face or with the head higher up")
 
     return refusal_list
 

@@ -892,7 +892,7 @@ export function followGridEdit(grid, axis, edit, columnCount, fill = 0) {
     return rowList.map((row) => (Array.isArray(row) ? changeList(row) : row));
   }
   if (edit.kind === "add") {
-    return [...rowList, Array.from({length: columnCount}, () => 0)];
+    return [...rowList, Array.from({length: columnCount}, () => structuredClone(fill))];
   }
   return changeList(rowList);
 }
@@ -910,7 +910,7 @@ export function followPlaces(schema, data, key, edit) {
   let followed = data;
   for (const [gridKey, axis] of listGridAxes(schema, key)) {
     const columnList = followed[schema.properties[gridKey].grid_of.columns];
-    followed = {...followed, [gridKey]: followGridEdit(followed[gridKey], axis, edit, Array.isArray(columnList) ? columnList.length : 0)};
+    followed = {...followed, [gridKey]: followGridEdit(followed[gridKey], axis, edit, Array.isArray(columnList) ? columnList.length : 0, findGridFill(schema.properties[gridKey]))};
   }
   for (const [listKey, field] of Object.entries(schema?.properties || {})) {
     const childList = Object.entries(field.items?.properties || {}).filter(([, child]) => child.follows_places === key);
@@ -923,6 +923,11 @@ export function followPlaces(schema, data, key, edit) {
         ? {...changed, [childKey]: followGridEdit([changed[childKey]], "column", edit, 0, fillOf(child))[0]} : changed), item))};
   }
   return fitNewItemPlaces(schema, followed, key, edit);
+}
+
+// What a new cell of a grid of numbers holds: nothing where the grid may have empty cells (a heat map's), else 0.
+export function findGridFill(gridSchema) {
+  return [gridSchema?.items?.items?.type].flat().includes("null") ? null : 0;
 }
 
 // What a new place of a list that follows another list's places holds: "" for words, {text: "-"} for a value with a text (a score
@@ -942,12 +947,13 @@ function fillForPlace(child) {
 // for each item of the list its places follow.
 export function followAddedPlace(schema, data, key, index) {
   let followed = data;
-  for (const [gridKey, axis] of listGridAxes(schema, key)) {      // a new row of zeros, or a zero in every row, where the new name stands
+  for (const [gridKey, axis] of listGridAxes(schema, key)) {      // a new row of empty cells, or one in every row, where the new name stands
+    const fill = findGridFill(schema.properties[gridKey]);
     const columnCount = followed[schema.properties[gridKey].grid_of.columns]?.length ?? 0;
     const insertAt = (list, value) => [...list.slice(0, index), value, ...list.slice(index)];
     const rowList = Array.isArray(followed[gridKey]) ? followed[gridKey] : [];
-    followed = {...followed, [gridKey]: axis === "row" ? insertAt(rowList, Array.from({length: columnCount}, () => 0))
-      : rowList.map((row) => (Array.isArray(row) ? insertAt(row, 0) : row))};
+    followed = {...followed, [gridKey]: axis === "row" ? insertAt(rowList, Array.from({length: columnCount}, () => fill))
+      : rowList.map((row) => (Array.isArray(row) ? insertAt(row, fill) : row))};
   }
   for (const [listKey, field] of Object.entries(schema?.properties || {})) {
     const childList = Object.entries(field.items?.properties || {}).filter(([, child]) => child.follows_places === key);

@@ -491,6 +491,9 @@ export function listPickedChoices(schema, data, path) {
       if (isColourBox(box)) {
         return offerColours(`${path}.${key}`, box);
       }
+      if (box.type === "boolean") {      // a tick (a row's red mark): left out while it is off
+        return {path: `${path}.${key}`, title: box.title, value: thing?.[key] === true ? true : "", optionList: ["", true].map((value) => ({value, label: box.enum_titles?.[value === true] ?? (value === true ? "Yes" : "No")}))};
+      }
       const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
         : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
       return {path: `${path}.${key}`, title: box.title, value: thing?.[key] ?? box.default, optionList};
@@ -639,6 +642,8 @@ export function sayItemName(schema, data, path) {
   const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : Array.isArray(item) ? item.find((part) => typeof part === "string") : item;      // a pair by its word (a key and its bucket)
   return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayOwnNumber(schema, item, path) || sayShareName(schema, data, path);
 }
+
+const NO_NUMBER_YET = "No number yet";      // the name of an empty cell of a grid
 
 // Give me the number that is the thing itself ("12", a node's value), or "" for any other: it stands in a list whose things may be words too. A number in
 // a list of numbers alone is a count or a place (the electrons of a ring).
@@ -821,7 +826,7 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
   const writtenBy = ANIMATION_PATH.test(field) && item?.action ? actionDict[item.action]?.event_fields?.[String(textField).split(".").pop()]?.title : "";      // words the tool writes while their box is empty
-  return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayOwnNumber(schema, value, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");
+  return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayOwnNumber(schema, value, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : value === null ? NO_NUMBER_YET : "This item");
 }
 
 // Give me the name of an arrow or a line by the two things it joins ("Order → Pay"), or "" for a thing that joins none.
@@ -842,8 +847,8 @@ function sayPlaceName(schema, field) {
 // a thing of a list by its name ("Words of Clay changed").
 export function sayTyped(schema, {field, textField}, thingName, isNumber) {
   const {title} = field === textField && !ANIMATION_PATH.test(field) ? readFieldSchema(schema, field) : {};
-  const isOwnNumber = isNumber && /^-?\d+(\.\d+)?$/.test(thingName);      // a cell called by its number
-  return `${title || (isOwnNumber ? thingName : `${isNumber ? "Number" : "Words"} of ${thingName}`)} changed`;
+  const isOwnNumber = isNumber && /^(Number )?-?\d+(\.\d+)?$/.test(thingName);      // a cell called by its number
+  return `${title || (isOwnNumber ? thingName : thingName === NO_NUMBER_YET ? "Number" :`${isNumber ? "Number" : "Words"} of ${thingName}`)} changed`;
 }
 
 // Give me what a drop on the picture did, for the note and for Undo: "Arrow from Toilet to Kitchen added" when a list of links

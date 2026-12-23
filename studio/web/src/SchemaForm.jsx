@@ -11,7 +11,8 @@ import {PlaceNameField} from "./PlaceNameField.jsx";
 import {canHaveFaces, readKnownFaces} from "./photo_faces.js";
 import * as photoPlaces from "./photo_place.js";
 import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
-import {isNamedByItsWords} from "./field_pick.js";
+import {findListLimits, isNamedByItsWords} from "./field_pick.js";
+import {sayItemMoved, sayPlainItem} from "./undo_words.js";
 import {followItemKeys} from "./item_keys.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
@@ -21,7 +22,7 @@ import {TextCount} from "./TextCount.jsx";
 import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices, sayWhyFull} from "./new_item.js";
 import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices, sayNumberedItem} from "./project_model.js";
 import {
-  applyMatchingRules, changePairPlace, describeNumberRange, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
+  applyMatchingRules, changePairPlace, describeNumberRange, findGridFill, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTakenOver, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
   readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
@@ -395,7 +396,7 @@ function PairField({label, schema, value, isRequired, isStarred, onChange}) {
 
 // A list of numbers that is a grid of two lists of the content (`grid_of: {rows: "rows", columns: "columns"}`): one group for each row,
 // titled by the row's name, with one box for each column, named by the column's name. A cell the numbers lack shows empty and is filled
-// with a zero by the first change.
+// by the first change with what an empty cell of this grid holds (`findGridFill`).
 function GridField({label, schema, value, onChange}) {
   const {data} = useContext(ContentContext);
   const gridPath = useContext(FieldPathContext);
@@ -403,9 +404,10 @@ function GridField({label, schema, value, onChange}) {
   const rowNameList = nameListOf(schema.grid_of.rows);
   const columnNameList = nameListOf(schema.grid_of.columns);
   const rowList = Array.isArray(value) ? value : [];
+  const empty = findGridFill(schema);
   const changeCell = (rowIndex, columnIndex, number) => onChange(rowNameList.map((_, row) => columnNameList.map((__, column) => {
     const held = Array.isArray(rowList[row]) ? rowList[row][column] : undefined;
-    return row === rowIndex && column === columnIndex ? number ?? 0 : held ?? 0;
+    return row === rowIndex && column === columnIndex ? number ?? empty : held ?? empty;
   })));
   return (
     <fieldset className="field-object">
@@ -417,7 +419,7 @@ function GridField({label, schema, value, onChange}) {
             {columnNameList.map((columnName, column) => (
               <div className="field-slot" key={column} data-field-path={joinFieldPath(gridPath, `${row}.${column}`)}>
                 <NumberBox label={String(columnName) || `Column ${column + 1}`} ariaLabel={`${label} ${rowName}, ${columnName}`}
-                           value={Array.isArray(rowList[row]) ? rowList[row][column] : undefined} step="any"
+                           value={Array.isArray(rowList[row]) ? rowList[row][column] ?? undefined : undefined} step="any" mayBeEmpty={empty === null}
                            onChange={(number) => changeCell(row, column, number)} />
               </div>
             ))}
@@ -457,7 +459,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const changeItem = (index, item) => onChange(itemList.map((old, place) => (place === index ? item : old)));
   const moveItem = (index, direction) => {
     const isPair = schema.minItems === 2 && schema.maxItems === 2;
-    markUndo(isPair ? `Swapped ${nameOfItem(0)} and ${nameOfItem(1)}` : `Moved ${nameOfItem(index)} ${direction < 0 ? "up" : "down"}`);   // each move is a step of its own
+    const limits = contentContext.schema ? findListLimits(contentContext.schema, contentContext.data, joinFieldPath(listPath, index), contentContext.frame) : {};
+    markUndo(isPair ? `Swapped ${nameOfItem(0)} and ${nameOfItem(1)}` : sayItemMoved(nameOfItem(index), direction, limits));   // each move is a step of its own
     const moved = [...itemList];
     [moved[index], moved[index + direction]] = [moved[index + direction], moved[index]];
     onChange(moved, {kind: "move", index, direction});
@@ -476,7 +479,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // measures alone add, move and remove them
   const placeNameList = findPlaceNames(schema, contentContext.schema, contentContext.data);
   const isPlaceList = isCopiedList(contentContext.schema, listPath) || (placeNameList !== undefined && placeNameList.length === itemList.length);
-  const nameOfItem = (index) => wordsOfItem(index) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
+  const nameOfItem = (index) => wordsOfItem(index) ?? sayPlainItem(itemList[index], itemSchema) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
   // an item is headed by its words ("Boxes of the chart: Create session", "Flows between boxes: Salary → Rent"), else by its place
   const headingOfItem = (index) => placeNameList?.[index]
     ?? (schema.item_name ? wordsOfItem(index) : wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);

@@ -509,10 +509,12 @@ def test_enum_titles_say_each_choice_in_words_and_name_no_other():
                   {(template, name) for template, _, name, _ in found_list}
                   >= {("flowchart", "shape")},
                   str([(template, name) for template, _, name, _ in found_list]))
+    choices_of_a_tick = ["false", "true"]     # a tick lists no choices: it is yes or no
     wrong_list = [(template, name) for template, _, name, field in found_list
-                  if not (set(field["enum_titles"]) == set(field["enum"])
+                  if not (set(field["enum_titles"]) == set(field.get("enum", choices_of_a_tick))
+                          and ("enum" in field or field.get("type") == "boolean")
                           and all(isinstance(word, str) and 0 < len(word) <= 40 for word in field["enum_titles"].values())
-                          and len(set(field["enum_titles"].values())) == len(field["enum"]))]
+                          and len(set(field["enum_titles"].values())) == len(field["enum_titles"]))]
     harness.check("each enum_titles gives every choice its own words of 1 to 40 characters and names no other choice", not wrong_list, str(wrong_list))
 
 

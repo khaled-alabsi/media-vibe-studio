@@ -38,11 +38,13 @@ function isDrawnFrom(value, drawn) {
 // (a name's first letters).
 // The mark decides. Without it, only a text that one single box holds is typed into; a bare number of a page that marks its things
 // (`isMarkedPage`) is no box's number. With no box, `note` says why, so the person is never left with a guess in the wrong box.
-export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false, isMadeFromField = false}) {
+// `isEmptyPart` when the marked part pressed writes nothing (an empty cell of a table): the words under the point are then those of a thing behind it.
+export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false, isMadeFromField = false,
+                                 isEmptyPart = false}) {
   const isWritable = (box) => Boolean(box) && !box.classList?.contains("json-input");      // a part typed as JSON is no place for a word
   const ownBox = isWritable(fieldBox) ? fieldBox : null;
   const seen = textList[0] ?? "";
-  if (ownBox && (seen === "" || isMadeFromField || textList.some((text) => normaliseText(text) === normaliseText(ownBox.value)))) {
+  if (ownBox && (seen === "" || (isEmptyPart && ownBox.value === "") || isMadeFromField || textList.some((text) => normaliseText(text) === normaliseText(ownBox.value)))) {
     return {box: ownBox, note: ""};
   }
 
@@ -114,10 +116,12 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const fieldPick = findFieldAt(pageDocument, x, y, scale);
   const {text: matchText, boxList: matchList} = listBoxesOfText(panel, textList);
   const itemSlot = fieldPick ? panel.querySelector(`[data-field-path="${CSS.escape(fieldPick.field)}"]`) : null;
+  const pressedMark = pressed?.closest("[data-field-text]") ?? null;
   const {box, note} = chooseTypingBox({
+    isEmptyPart: pressedMark !== null && pressedMark.getAttribute("data-field-text") === fieldPick?.textField && pressedMark.textContent.trim() === "",
     fieldBox: fieldPick && fieldPick.textField ? findFormBox(panel, fieldPick) : null, matchText, matchList,
     itemBoxList: itemSlot ? [...itemSlot.querySelectorAll("input, textarea")] : [], textList,
-    markedText: pressed?.closest("[data-field-text]")?.textContent ?? "",
+    markedText: pressedMark?.textContent ?? "",
     isMarkedPage: pageDocument.querySelector("[data-field]") !== null,
     isMadeFromField: pressed?.closest("[data-field]")?.hasAttribute("data-field-made") ?? false,
   });
@@ -221,7 +225,13 @@ export function writeTyped({box, wordsBox = null, isNumberSetByWords = false}, t
   if (words === "" && mayBeEmpty(box)) {
     return "";                               // a new number may still come: `emptyTyped` empties the box when the typing ends
   }
-  return words === "" ? `A number is needed here. It stays ${box.value}.` : `“${words.slice(0, NOTE_TEXT_CHARS)}” is no number. It stays ${box.value}.`;
+  return words === "" ? `A number is needed here. It stays ${box.value}.` : sayNotNumber(words, box.value) || `“${words}” is no number yet. It stays ${box.value}.`;
+}
+
+// Give me why the words typed for a number are not taken while the box keeps `held`; "" for a number, and for one on its way ("-", "5.").
+export function sayNotNumber(words, held) {
+  const isOnItsWay = /^-?\d*[.,]?$/.test(words.trim());
+  return isOnItsWay || readTypedNumber(words) !== null ? "" : `“${words.trim().slice(0, NOTE_TEXT_CHARS)}” is no number. It stays ${held === null || held === "" ? "empty" : held}.`;
 }
 
 const mayBeEmpty = (box) => box.dataset?.mayBeEmpty === "yes";

@@ -2,11 +2,24 @@
 // regained a thing: `Pie chart chosen for "Points at" in animation 4`, never one wording ("added to") for every action.
 
 import {readSlotKind} from "./project_model.js";
+import {dropStars} from "./word_sizes.js";
 
 // The words for a press of a tick box named `label`: one that puts a part in ("Set The photo at the end") says that the part came or went.
 export function sayTick(label, isTicked) {
   const part = /^Set (.+)$/.exec(label ?? "")?.[1];
   return part ? `${part} ${isTicked ? "added" : "removed"}` : `${label || "Choice"} changed`;
+}
+
+// Give me the words of an item that is a plain value (a column's title, a cell's 12), undefined for any other: a number in a list of numbers alone names nothing.
+export function sayPlainItem(item, itemSchema) {
+  const isNamed = ["string", "number"].includes(typeof item) && [itemSchema?.type].flat().includes("string") && !itemSchema.enum && itemSchema.choose_from === undefined && itemSchema.colour === undefined;
+  return isNamed && String(item).trim() !== "" ? dropStars(String(item).trim()) : undefined;
+}
+
+// Give me the note of an item that changed places with its neighbour, the way the picture shows; `limits` as `findListLimits` gives them.
+export function sayItemMoved(name, direction, {isAcross = false, isUpwards = false} = {}) {
+  const [back, on] = isAcross ? ["left", "right"] : isUpwards ? ["down", "up"] : ["up", "down"];
+  return `Moved ${name} ${direction < 0 ? back : on}`;
 }
 
 const isNumber = (name) => /^-?\d+(\.\d+)?$/.test(name ?? "");

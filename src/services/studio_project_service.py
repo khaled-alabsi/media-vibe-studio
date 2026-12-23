@@ -1236,6 +1236,19 @@ def list_covered_chin_refusals(project: dict,
                                                          media_dir=media_dir)
 
 
+def list_board_room_refusals(project: dict,
+                             media_dir: Path) -> list[str]:
+    """Give me every clapperboard opening whose photo leaves no room for the board under the person's chin (constitution
+    rule 37), one sentence each; `media_dir` holds the project's pictures."""
+
+    width, height = project["resolution"]
+
+    return quote_face_service.list_board_room_refusals(scene_list=project["scenes"],
+                                                       media_dir=media_dir,
+                                                       frame_width=width,
+                                                       frame_height=height)
+
+
 def list_repeated_quotation_refusals(project: dict) -> list[str]:
     """Give me every scene that writes or speaks the opening's quotation again (constitution rule 43), one sentence each."""
 

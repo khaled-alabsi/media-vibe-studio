@@ -26,7 +26,7 @@ import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
-import {holdsUnit, readTypedNumber} from "./picture_typing.js";
+import {holdsUnit, readTypedNumber, sayNotNumber} from "./picture_typing.js";
 import {removeStep, sayPointer, sayStep} from "./picked_step.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
 import {findWrittenPath} from "./written_words.js";
@@ -742,7 +742,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // on a phone, an item of another tool tapped on its drawing: it counts on its own scene while the scene still holds it
   // a text the scene holds no value for yet (the card's own "FACT") counts too: it reads as empty, ready to be typed
   const readPickedValue = (path) => fieldPicking.readScenePath(scene, path)
-    ?? (fieldPicking.readFieldSchema(sceneEntry.dataSchema, path).type === "string" ? "" : undefined);
+    ?? (fieldPicking.readFieldSchema(sceneEntry.dataSchema, path).type === "string" ? "" : mayHoldNothing(path) ? null : undefined);
+  const mayHoldNothing = (path) => [fieldPicking.readFieldSchema(sceneEntry.dataSchema, path).type].flat().includes("null");      // a heat map's cell with no number yet
   const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && readPickedValue(pickedField.field) !== undefined
     ? pickedField : null;
   // values a tap or a drag on the drawing changed, by path: the data's follow into the actions, a step's ("animations.1.events.0.at_x") are written as given
@@ -765,14 +766,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPickedField({field, textField: fieldPicking.followTextField(pick.textField, pick.field, field), sceneId: scene.id});
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
-  const isNumberPicked = typeof fieldWords === "number";
+  const isNumberPicked = typeof fieldWords === "number" || fieldWords === null;
   const fieldName = !fieldItem ? "This item" : sayStep(sceneEntry.dataSchema, scene, fieldItem.field, sceneEntry.actions)
     || sayPointer(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField, fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField))
     || fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions);
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
     const typed = typedNumber?.field === fieldItem.textField ? readTypedNumber(typedNumber.text) : undefined;
-    return typed === null || (typed !== undefined && Number(typed) === fieldWords) ? typedNumber.text : String(fieldWords);      // "1.0" on the way to "1.05" is 1
+    return typed === null || (typed !== undefined && Number(typed) === fieldWords) ? typedNumber.text : String(fieldWords ?? "");      // "1.0" on the way to "1.05" is 1
   };
   const readNumberOrWord = (text) => fieldPicking.readNumberOrWord(sceneEntry.dataSchema, scene, fieldItem.textField, sceneEntry.actions, text);      // for a box that takes both
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
@@ -781,8 +782,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        sizeDict: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).word_sizes,   // words the tool draws large or small
+       problem: isNumberPicked && readNumberOrWord("") === undefined && fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) === "" ? sayNotNumber(readShownNumber(), fieldWords) : "",
        onChange: (text) => {
-         const numberOrWord = readNumberOrWord(text);
+         const numberOrWord = text.trim() === "" && mayHoldNothing(fieldItem.textField) ? null : readNumberOrWord(text);
          if (isNumberPicked || typeof numberOrWord === "number") {
            setTypedNumber({field: fieldItem.textField, text});
          }

@@ -10,6 +10,7 @@
           align-items: center; justify-content: center; font-size: calc(28px * var(--text-scale, 1)); font-weight: 700; }
   .row-label, .column-label { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text);
                               white-space: nowrap; }
+  .column-label.is-upright { writing-mode: vertical-rl; rotate: 180deg; line-height: 1; }
   .legend-end { position: absolute; font-size: calc(28px * var(--text-scale, 1)); color: var(--text-muted); white-space: nowrap; }
   .legend-bar { position: absolute; height: 22px; border-radius: 6px; }
   /* tall: words a phone reads, 44 px and more */
@@ -29,7 +30,7 @@
   //        low?: "quiet", high?: "busy", show_values?: true, text_size?: "small" | "normal" | "large",
   //        look?: {low_colour?, middle_colour?, middle_value?, high_colour?, scale_from?, scale_to?, show_legend?: true,
   //                cell_gap?: 6, cell_corners?: "round" | "square", cell_border?: true, decimals?: 0 to 3,
-  //                frame_colour?, frame_width?: 5, show_row_names?: true, show_column_names?: true}}
+  //                frame_colour?, frame_width?: 9, show_row_names?: true, show_column_names?: true}}
   //       a colour is one of the look's names ("primary", "danger", "panel", "text" ...) or #rrggbb
   // events: show       the labels appear, then the cells colour in, row by row
   //         sweep      the cells colour in column by column instead (use it in place of show's colouring)
@@ -52,13 +53,23 @@
   const TALL_RING_ROOM = 12;                                // a tall grid's room right of it for the highlight's ring
   const LABEL_GAP = 20;                                     // between a row label and the grid
   const COLUMN_LABEL_GAP = 8;                               // between a tall column label and the grid under it
+  const COLUMN_NAME_SPACE = 14;                             // between two column names side by side
+  const WIDE_MIN_NAME_PX = 24;                              // column names smaller than this to fit their columns stand upright instead
+  const TALL_MIN_NAME_PX = 36;
+  const UPRIGHT_NAME_SHARE = 0.75;                          // an upright name's letters, as a share of its column's width
+  const VALUE_HEIGHT_SHARE = 0.36;                          // a number's size as a share of its cell's height
+  const MAX_VALUE_PX = 110;
+  const MIN_VALUE_PX = 18;                                  // a number smaller than this is left out: the cell shows its colour alone
+  const VALUE_LETTER_SHARE = 0.64;                          // a digit's width as a share of its size
+  const VALUE_SIDE_ROOM_PX = 16;
+  const FRAME_WIDTH_PX = 9;                                 // the highlight's frame
   const LEGEND_BAR_WIDTH = 400;
   const LEGEND_END_GAP = 16;                                // between the bar and its two end labels
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const stage = document.getElementById("stage");
-    kit.applyTextScale(data.text_size ?? "normal");
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
     const look = data.look || {};
     const GAP = look.cell_gap ?? 6;                           // between two cells
     const areRowNamesShown = look.show_row_names !== false;
@@ -73,8 +84,6 @@
     if (isTall) {
       stage.classList.add("is-tall");
     }
-    // the column names' room above the grid is given back to the grid when the names are left out
-    const TOP = isTall ? content.top + (areColumnNamesShown ? COLUMN_LABEL_ROOM : 0) : (areColumnNamesShown ? WIDE_TOP : WIDE_TOP - COLUMN_LABEL_ROOM);
     const BOTTOM = isTall ? content.bottom - (look.show_legend === false ? 0 : TALL_LEGEND_ROOM)
                           : frame.height - (look.show_legend === false ? TALL_SIDE_MARGIN : BOTTOM_MARGIN);
     const css = getComputedStyle(document.documentElement);
@@ -92,11 +101,13 @@
     if (data.values.length !== rowCount || data.values.some((row) => row.length !== columnCount)) {
       throw new Error(`values must be ${rowCount} rows of ${columnCount} numbers, one per row and column label`);
     }
-    const all = data.values.flat();
+    // a cell with no number yet (null) has no colour and no place on the scale
+    const all = data.values.flat().filter((value) => value !== null);
+    const hasNumbers = all.length > 0;
     // the scale runs between the grid's own smallest and largest number unless the teacher fixed its two ends; a middle
     // colour sits on `middle_value` (the middle of the range by default), as the white of a cold-to-hot temperature
-    const scaleFrom = look.scale_from ?? Math.min(...all);
-    const scaleTo = look.scale_to ?? Math.max(...all);
+    const scaleFrom = look.scale_from ?? (hasNumbers ? Math.min(...all) : 0);
+    const scaleTo = look.scale_to ?? (hasNumbers ? Math.max(...all) : 1);
     const middleValue = look.middle_value ?? (scaleFrom + scaleTo) / 2;
     const colour = middle ? d3.scaleLinear().domain([scaleFrom, middleValue, scaleTo]).range([low, middle, high])
                                             .interpolate(d3.interpolateRgb).clamp(true)
@@ -116,13 +127,37 @@
     // tall: the highlight's ring stays inside the free area; on its edge the ring stuck out and the kit shrank the grid
     const RIGHT = isTall ? content.right - TALL_RING_ROOM : frame.width - WIDE_RIGHT_MARGIN;
     const cellWidth = (RIGHT - LEFT - GAP * (columnCount - 1)) / columnCount;
+    // the column names share one size, the largest at which the longest fits over its column; names too long for that stand upright
+    const columnLabelElements = (areColumnNamesShown ? data.columns : []).map((label) => {
+      const element = document.createElement("div");
+      element.className = "column-label";
+      element.textContent = label;
+      stage.appendChild(element);
+      return element;
+    });
+    const widestColumnLabel = Math.max(1, ...columnLabelElements.map((element) => element.offsetWidth));
+    const labelPx = columnLabelElements.length > 0 ? parseFloat(getComputedStyle(columnLabelElements[0]).fontSize) : 0;
+    const fittedPx = Math.min(labelPx, labelPx * (cellWidth + GAP - COLUMN_NAME_SPACE) / widestColumnLabel);
+    const areNamesUpright = fittedPx < (isTall ? TALL_MIN_NAME_PX : WIDE_MIN_NAME_PX);
+    columnLabelElements.forEach((element) => {
+      element.style.fontSize = `${areNamesUpright ? Math.min(labelPx, cellWidth * UPRIGHT_NAME_SHARE) : fittedPx}px`;
+      element.classList.toggle("is-upright", areNamesUpright);
+    });
+    const highestColumnLabel = Math.max(0, ...columnLabelElements.map((element) => element.offsetHeight));
+    // the column names' room above the grid is given back to the grid when the names are left out
+    const nameRoom = !areColumnNamesShown ? 0 : areNamesUpright ? Math.max(COLUMN_LABEL_ROOM, highestColumnLabel + 2 * COLUMN_LABEL_GAP) : COLUMN_LABEL_ROOM;
+    const TOP = (isTall ? content.top : WIDE_TOP - COLUMN_LABEL_ROOM) + nameRoom;
     const cellHeight = Math.min(cellWidth * (isTall ? TALL_CELL_HEIGHT_SHARE : 1),
                                 (BOTTOM - TOP - GAP * (rowCount - 1)) / rowCount);
     const gridHeight = rowCount * cellHeight + GAP * (rowCount - 1);
     const top = TOP + (BOTTOM - TOP - gridHeight) / 2;
     const cellX = (column) => LEFT + column * (cellWidth + GAP);
     const cellY = (row) => top + row * (cellHeight + GAP);
-    const showsValues = data.show_values !== false && cellWidth >= 70 && cellHeight >= 40;
+    // the numbers share one size too: they grow with their cells, as far as the longest one fits
+    const sayValue = (value) => `${kit.formatNumber(value, look.decimals)}${data.unit || ""}`;
+    const longestValue = Math.max(1, ...all.map((value) => sayValue(value).length));
+    const valuePx = Math.min(cellHeight * VALUE_HEIGHT_SHARE * textScale, MAX_VALUE_PX * textScale, (cellWidth - VALUE_SIDE_ROOM_PX) / (longestValue * VALUE_LETTER_SHARE));
+    const showsValues = data.show_values !== false && valuePx >= MIN_VALUE_PX;
 
     // 1. The labels: rows on the left, columns above.
     const labels = [];
@@ -135,12 +170,9 @@
       labels.push(element);
     });
     (areColumnNamesShown ? data.columns : []).forEach((label, column) => {
-      const element = document.createElement("div");
-      element.className = "column-label";
-      element.textContent = label;
-      stage.appendChild(element);
+      const element = columnLabelElements[column];
       // tall: above the grid by the label's own height; 44 px above it, a 44 px label touched the cells
-      const labelTop = isTall ? top - element.offsetHeight - COLUMN_LABEL_GAP : top - 44;
+      const labelTop = isTall || areNamesUpright ? top - element.offsetHeight - COLUMN_LABEL_GAP : top - 44;
       element.style.cssText += `left:${cellX(column) + cellWidth / 2 - element.offsetWidth / 2}px;top:${labelTop}px;`;
       kit.registerText(`column:${label}`, element);
       kit.markField(element, `columns.${column}`, `columns.${column}`);
@@ -153,13 +185,14 @@
       cell.className = "cell";
       cell.style.width = `${cellWidth}px`;
       cell.style.height = `${cellHeight}px`;
-      cell.style.background = low;
+      cell.style.background = value === null ? "transparent" : low;
       cell.style.borderRadius = (look.cell_corners ?? "round") === "square" ? "0" : "";
       if (look.cell_border === false) {
         cell.style.border = "none";
       }
-      if (showsValues) {
-        cell.textContent = `${kit.formatNumber(value, look.decimals)}${data.unit || ""}`;
+      if (showsValues && value !== null) {
+        cell.textContent = sayValue(value);
+        cell.style.fontSize = `${valuePx}px`;
         // of the look's text and background colours, the one further in lightness from the cell's colour
         const cellLightness = d3.hsl(colour(value)).l;
         const isTextFurther = Math.abs(d3.hsl(textColour).l - cellLightness)
@@ -177,10 +210,11 @@
     const legendTop = top + gridHeight + 40;
     const lowEnd = document.createElement("div");
     lowEnd.className = "legend-end";
-    lowEnd.textContent = data.low || `${scaleFrom}${data.unit || ""}`;
+    const sayEnd = (words, scaleKey, value) => words || (hasNumbers || look[scaleKey] !== undefined ? `${value}${data.unit || ""}` : "");
+    lowEnd.textContent = sayEnd(data.low, "scale_from", scaleFrom);
     const highEnd = document.createElement("div");
     highEnd.className = "legend-end";
-    highEnd.textContent = data.high || `${scaleTo}${data.unit || ""}`;
+    highEnd.textContent = sayEnd(data.high, "scale_to", scaleTo);
     if (look.show_legend !== false) {
       stage.append(lowEnd, highEnd);
     }
@@ -232,8 +266,10 @@
       }
       const frame = document.createElement("div");
       frame.className = "frame";
-      frame.style.cssText += `left:${box[0] - 6}px;top:${box[1] - 6}px;width:${box[2] + 12}px;height:${box[3] + 12}px;`
-                             + `border-width:${look.frame_width ?? 5}px;border-color:${colourFrom(look.frame_colour, textColour)};`;
+      const lineWidth = look.frame_width ?? FRAME_WIDTH_PX;
+      const out = Math.max(6, lineWidth - 1);                 // the frame lies round the box, on its edge by a hair
+      frame.style.cssText += `left:${box[0] - out}px;top:${box[1] - out}px;width:${box[2] + 2 * out}px;height:${box[3] + 2 * out}px;`
+                             + `border-width:${lineWidth}px;border-color:${colourFrom(look.frame_colour, textColour)};`;
       stage.appendChild(frame);
       gsap.set(frame, {opacity: 0});
       return frame;
@@ -243,7 +279,9 @@
     let frames = [];
     const colourIn = (order, at) => order.forEach(({cell, value}, index) => {
       masterTimeline.to(cell, {opacity: 1, duration: 0.15}, at + index * 0.03);
-      masterTimeline.to(cell, {backgroundColor: colour(value), duration: 0.3}, at + index * 0.03);
+      if (value !== null) {
+        masterTimeline.to(cell, {backgroundColor: colour(value), duration: 0.3}, at + index * 0.03);
+      }
     });
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);

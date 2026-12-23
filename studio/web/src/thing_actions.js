@@ -4,7 +4,7 @@
 import {readFieldValue} from "./field_pick.js";
 import {sayActionOnOne} from "./menu_words.js";
 import {buildNewAction, collectTargetChoices, completeEvent, describeTargetRule, findTargetNumberRule, listActionTargetIds, listFixedTargets,
-        listOfferedActions, listTargetSlots} from "./project_model.js";
+        listOfferedActions, listTargetCells, listTargetSlots} from "./project_model.js";
 import {findPlaceAtMoment, followStepChange, playList} from "./played_list.js";
 import {followSaidWords, moveCompanions} from "./talk_rules.js";
 import {dropStars} from "./word_sizes.js";
@@ -76,6 +76,18 @@ function findThingTarget(entry, scene, actionName, field, thingIdList, priorEven
   const isSaid = (idKind) => Object.keys(entry.ids || {}).length === 1 || new RegExp(`\\b${idKind.replace(/_/g, " ")}`).test(String(words));
   const nameList = thingIdList.filter(({idKind}) => (kinds === undefined ? isSaid(idKind) : [kinds].flat().includes(idKind))).map(({id}) => id);
   return nameList.length === 1 ? offeredList.find((id) => String(id) === nameList[0]) : undefined;      // two names for one thing (a request and its answer): the form asks which
+}
+
+// Give me the target that names the cell of a grid at `field` ("values.1.2") for an action that may name one (`target_cells`): its row and its column joined
+// ("South|Jul"); undefined for any other thing or action.
+function findCellTarget(entry, data, actionName, field) {
+  const [, gridKey, row, column] = /^(\w+)\.(\d+)\.(\d+)$/.exec(field) || [];
+  const grid = entry.dataSchema?.properties?.[gridKey]?.grid_of;
+  const cells = grid ? listTargetCells(entry, actionName, data) : null;
+  const rule = entry.actions[actionName].target_cells;
+  const isOfGrid = cells !== null && rule.rows === `${grid.rows}[]` && rule.columns === `${grid.columns}[]`;
+  const [rowName, columnName] = isOfGrid ? [data[grid.rows][Number(row)], data[grid.columns][Number(column)]] : [];
+  return rowName === undefined || columnName === undefined ? undefined : `${rowName}${cells.join}${columnName}`;
 }
 
 // Can one thing alone be the target of this action? Not of one that takes typed values, two different things ("a card, then a column"),
@@ -168,7 +180,7 @@ export function listThingActions(entry, scene, place, field) {
   // an action on something the thing may lack (`needs_box: "src"`: play a side's recording) is offered while the thing holds it
   const holdsNeededBox = (action) => entry.actions[action].needs_box === undefined || readFieldValue(scene.data, `${field}.${entry.actions[action].needs_box}`) !== undefined;
   const nameActions = listOfferedActions(entry, scene.data).filter((action) => takesOneThing(entry, action, scene.data) && holdsNeededBox(action)).flatMap((action) => {
-    const target = findThingTarget(entry, scene, action, field, thingIdList, readPrior(action));
+    const target = findCellTarget(entry, scene.data, action, field) ?? findThingTarget(entry, scene, action, field, thingIdList, readPrior(action));
     const label = sayActionOnOne(entry.name, action, entry.actions[action]);
     return target === undefined ? [] : [{action, label, target,
                                          isOn: (events || []).some((event) => event.action === action && isNamed(entry, scene.data, event, target))}];

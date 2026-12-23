@@ -249,10 +249,12 @@ def _is_enum_titles_of_a_field(
     key: str,
     schema: dict,
 ) -> bool:
-    """Is this key the words a field's choices are shown by? Only a schema that lists its choices (`enum`) holds them; a field
-    that is named `enum_titles` sits under `properties`, whose own schema lists none."""
+    """Is this key the words a field's choices are shown by? Only a schema that lists its choices (`enum`) or is a tick (yes or
+    no) holds them; a field that is named `enum_titles` sits under `properties`, whose own schema is neither."""
 
-    return key in ("enum_titles", "enum_hints") and isinstance(schema.get("enum"), list) and isinstance(schema[key], dict)
+    has_choices = isinstance(schema.get("enum"), list) or schema.get("type") == "boolean"
+
+    return key in ("enum_titles", "enum_hints") and has_choices and isinstance(schema[key], dict)
 
 
 def _find_shared_parts(schema: object) -> list[tuple[str, str, str]]:

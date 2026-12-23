@@ -53,7 +53,7 @@ export function findFieldAt(pageDocument, x, y, scale = 1) {
   const fieldOf = (marked) => ({field: marked.getAttribute("data-field"), textField: marked.getAttribute("data-field-text") || ""});
   for (const element of pageDocument.elementsFromPoint(x, y)) {
     const marked = element.closest("[data-field]");
-    if (marked && isShown(marked)) {
+    if (marked && isShown(marked) && isShown(element)) {      // an unseen part of a thing (a light not lit yet) lies over what the person sees
       return fieldOf(marked);
     }
   }
