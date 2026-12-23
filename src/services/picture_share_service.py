@@ -10,7 +10,9 @@ from pathlib import Path
 from services import photo_repeat_service
 
 PROJECT_FILE = "project.json"
-SOURCE_ADDRESS = re.compile(r"https?://[^\s|]+")              # the page a picture's credit names: every cut of one photo has the same
+SOURCE_ADDRESS = re.compile(r"https?://[^\s|]+")              # the page a picture's credit names: every cut made here has the same
+# Commons keeps cropped copies of one photo under pages of their own, and each copy's name still holds the photo's Flickr number.
+FLICKR_NUMBER = re.compile(r"(?<!\d)\d{10,11}(?!\d)")
 WORD = re.compile(r"[a-z']{4,}")                              # a shorter word ("the", "and") stands in every script
 # Two projects whose words overlap this much are versions of one video. Measured on the samples on 2026-12-23: versions of one
 # video shared 0.64 to 1.00 of the shorter script's words, different videos with a picture in common 0.50 at most.
@@ -34,8 +36,16 @@ def _is_same_video(word_set: set[str],
     return shorter_count > 0 and len(word_set & other_word_set) / shorter_count >= SAME_VIDEO_WORD_SHARE
 
 
+def _identify_photo(address: str) -> str:
+    """Give me what is the same for every copy of the photo at this page: its Flickr number, or the page when it names none."""
+
+    flickr_number = FLICKR_NUMBER.search(address)
+
+    return flickr_number.group() if flickr_number else address
+
+
 def _find_shown_sources(project: dict) -> dict[str, str]:
-    """Give me the source page of each photo the scenes show, with the file's name; a photo with no page in its credit is left out,
+    """Give me what identifies each photo the scenes show, with the file's name; a photo with no page in its credit is left out,
     and so is a film: often one free film of a person is all there is."""
 
     scene_text = json.dumps(project.get("scenes") or [], ensure_ascii=False)
@@ -44,7 +54,7 @@ def _find_shown_sources(project: dict) -> dict[str, str]:
         file_name = str(picture.get("file") or "")
         address = SOURCE_ADDRESS.search(str(picture.get("credit") or ""))
         if address and file_name in scene_text and Path(file_name).suffix.lower() in photo_repeat_service.PHOTO_SUFFIXES:
-            source_dict[address.group()] = file_name
+            source_dict[_identify_photo(address=address.group())] = file_name
 
     return source_dict
 
@@ -58,7 +68,7 @@ def list_refusals(project: dict,
     refusal_list = []
     for sample_file in sorted(sample_folder.glob(f"*/{PROJECT_FILE}")):
         sample = json.loads(sample_file.read_text(encoding="utf-8"))
-        shared_list = sorted(source_dict[address] for address in _find_shown_sources(sample) if address in source_dict)
+        shared_list = sorted(source_dict[photo] for photo in _find_shown_sources(sample) if photo in source_dict)
         if not shared_list or _is_same_video(word_set=word_set, other_word_set=_list_words(sample)):
             continue
         refusal_list.append(f"{len(shared_list)} of the pictures stand in the finished video {sample.get('name')!r} too "

@@ -49,6 +49,17 @@ def test_a_photo_of_another_finished_video_is_refused_defect() -> None:
     assert len(refusal_list) == 1 and "'video of She'" in refusal_list[0] and "(talk-tall.jpg)" in refusal_list[0], refusal_list
 
 
+def test_a_cropped_copy_with_a_page_of_its_own_is_refused_defect() -> None:
+    # Defect: Commons keeps a cropped copy of a photo under another page, so the same photo stood in two videos and the build let it through.
+    # Fix: two pages that hold the same Flickr number are one photo; a date in a file's name is no such number.
+    sample = _build_project(words=FIRST_WORDS, file_dict={"stage.jpg": f"{PAGE}Stage_(9876543210).jpg", "hall.jpg": f"{PAGE}Hall_20130907.jpg"})
+    refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"face.jpg": f"{PAGE}Face_(9876543210)_(cropped).jpg",
+                                                                                       "door.jpg": f"{PAGE}Door_20130907.jpg"}),
+                                  sample=sample)
+
+    assert len(refusal_list) == 1 and "(face.jpg)" in refusal_list[0], refusal_list
+
+
 def test_photos_of_its_own_and_a_shared_film_pass() -> None:
     film_dict = {"concert.mp4": "https://www.youtube.com/watch?v=concert"}
     refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"sea.jpg": f"{PAGE}Sea.jpg"} | film_dict),
