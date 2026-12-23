@@ -1,0 +1,20 @@
+{
+  "_comment": "The looks a video's drawn pictures can have. A style or a taste names those its videos choose from in the design setting `drawing_looks`, and `mvs pick-drawing-look <project.json>` draws one at random for each video. `sentence` opens every prompt (the picture protocol's part 2) and is what a critic judges the look by. `paint` names the painting `mvs paint-drawings` lays over a flat drawing made by code; empty when the flat drawing is in the look already. To add a look, add an entry here and its name to the `drawing_looks` of each style or taste that may use it.",
+  "looks": [
+    {
+      "name": "screen-print",
+      "sentence": "A flat screen print in exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the sky or the ground as a single large field, and solid black is used only for the people and the things, never for the sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper grain.",
+      "paint": ""
+    },
+    {
+      "name": "pencil",
+      "sentence": "A hand-drawn graphite pencil drawing on white paper, black and grey pencil strokes only, hatched shading, outlines drawn twice, clearly a drawing and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
+      "paint": "pencil"
+    },
+    {
+      "name": "watercolour",
+      "sentence": "A loose hand-painted watercolour on white paper, transparent washes of natural colours with soft wet edges, fine dark pen lines, visible paper grain, clearly a painting and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
+      "paint": "watercolour"
+    }
+  ]
+}

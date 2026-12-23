@@ -27,6 +27,7 @@ from cli import answer_command
 from cli import assets_command
 from cli import build_command
 from cli import draw_command
+from cli import drawing_look_command
 from cli import make_music_command
 from cli import music_video_command
 from cli import picture_check_command
@@ -61,6 +62,8 @@ HANDLERS = {
     "new-request": request_command.cmd_new_request,  # a request folder to fill: request.md and resources/
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
     "draw": draw_command.cmd_draw,            # a video's list of drawings, each from a real photo of its person, timed
+    "pick-drawing-look": drawing_look_command.cmd_pick_drawing_look,  # the look of a video's drawings, drawn at random once for the video
+    "paint-drawings": drawing_look_command.cmd_paint_drawings,  # flat drawings made by code, painted by hand in that look
     "make-music": make_music_command.cmd_make_music,  # a new track that follows a story's feeling, put into the sound library
     "check-story": story_check_command.cmd_check_story,  # where a viewer of a video's words loses the thread
     "check-script": script_check_command.cmd_check_script,  # the faults of a script a program can count, before a checker reads it
@@ -240,6 +243,15 @@ def build_parser() -> argparse.ArgumentParser:
                                       "look and a real photo of its person, and print each one's seconds; starts the "
                                       "model server when nobody answers")
     draw_command.add_draw_arguments(draw)
+    pick_look = subparsers.add_parser("pick-drawing-look", parents=[COMMON],
+                                      help="draw at random the look of a video's drawings (screen print, pencil, watercolour) "
+                                           "from those its style or taste names, write it into the project and print the "
+                                           "sentence that opens every prompt; a second call keeps it")
+    drawing_look_command.add_pick_look_arguments(pick_look)
+    paint_drawings = subparsers.add_parser("paint-drawings", parents=[COMMON],
+                                           help="paint flat drawings made by code again as if by hand, in pencil or "
+                                                "watercolour, with no model")
+    drawing_look_command.add_paint_arguments(paint_drawings)
     make_music = subparsers.add_parser("make-music", parents=[COMMON],
                                        help="make a new music track that follows a story's feeling on the model server, even in "
                                             "loudness and with no silent stretch, and put it into the sound library with its "

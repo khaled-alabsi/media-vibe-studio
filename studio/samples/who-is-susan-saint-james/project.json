@@ -1,0 +1,1366 @@
+{
+ "name": "Who was Susan Saint James (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "susan-saint-james-grief",
+ "thread": "She wanted to act and to keep her family together; she gave up the first for the second, and what that cost her taught her how to live with the death of a son.",
+ "pictures": [
+  {
+   "file": "role-1-thief.png",
+   "drawn": true,
+   "prompt": "An open black wall safe in a red panelled wall, its white and black door swung to the left with a red hub and eight white spokes. A big white cut diamond on the shelf. Below it a closed string of white pearls lies in the safe and hangs down over its edge, with a black pendant at its lowest point. In front on a white table lies a black eye mask with red ribbons. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "open safe with a diamond and pearls, and a burglar's mask, a jewel-thief caper",
+    "accepted": true,
+    "prompt_passes": [
+     "An open wall safe with a necklace hanging out, a thief's mask in front.",
+     "A wall safe stands open, a big cut diamond on its shelf and a string of pearls hanging out over its edge. A thief's eye mask lies on the table in front.",
+     "An open black wall safe in a red panelled wall, its white and black door swung to the left with a red hub and eight white spokes. A big white cut diamond on the shelf. Below it a closed string of white pearls lies in the safe and hangs down over its edge, with a black pendant at its lowest point. In front on a white table lies a black eye mask with red ribbons. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an open wall safe with a diamond and pearls, a thief's mask in front",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "safe, jewels and mask read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a jewel-thief caper",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-bus.png",
+   "drawn": true,
+   "prompt": "A red bus of the 1960s seen from the front, a red cross on the white board over its two white windows, a black grille, two round white lamps and a white bumper, on a straight black desert road with a white middle line. Black flat-topped mountains and a white sun under a red sky, one black cactus on each side on white ground. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "red bus on a desert road, a church bus",
+    "accepted": true,
+    "prompt_passes": [
+     "A church school's bus on a desert road.",
+     "The old bus of a church school, a cross over its windows, comes towards us on a desert road between two cactuses.",
+     "A red bus of the 1960s seen from the front, a red cross on the white board over its two white windows, a black grille, two round white lamps and a white bumper, on a straight black desert road with a white middle line. Black flat-topped mountains and a white sun under a red sky, one black cactus on each side on white ground. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old church bus on a desert road",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "bus, road and cactuses read at once",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a church bus on a trip",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-magazine.png",
+   "drawn": true,
+   "prompt": "A big magazine stands on a white desk, its cover red with a black lady's hat with a red band in a white circle under an empty black bar. Behind it on the right a pile of eight magazines in white, red and black. Above, a window with four black office towers in a red wall. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "a magazine with a hat on the cover, a stack of copies, a publishing story",
+    "accepted": true,
+    "prompt_passes": [
+     "A magazine and a pile of magazines in a city office.",
+     "A magazine with a lady's hat on its cover leans against a pile of magazines on a desk, a window with office towers behind.",
+     "A big magazine stands on a white desk, its cover red with a black lady's hat with a red band in a white circle under an empty black bar. Behind it on the right a pile of eight magazines in white, red and black. Above, a window with four black office towers in a red wall. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a magazine with a hat on its cover and a pile of magazines in an office",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "real",
+      "critic_saw": "magazine and pile read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a publishing story",
+      "passed": true,
+      "score": 5
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-dracula.png",
+   "drawn": true,
+   "prompt": "A big black bat with red eyes and a white mouth with two fangs spreads its wings before a huge white full moon on a red sky. Below it, clear of the moon, the black towers of New York with white windows, the tallest with a pointed roof in the middle. In front a red and black coffin with a white cross lies on white ground. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "vampire bat over a city, with a coffin",
+    "accepted": true,
+    "prompt_passes": [
+     "A bat before a full moon over New York, a coffin below.",
+     "A big bat with fangs flies before the full moon over the towers of New York, a closed coffin lies in front.",
+     "A big black bat with red eyes and a white mouth with two fangs spreads its wings before a huge white full moon on a red sky. Below it, clear of the moon, the black towers of New York with white windows, the tallest with a pointed roof in the middle. In front a red and black coffin with a white cross lies on white ground. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a vampire bat before the moon over New York, a coffin in front",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts there and placed as asked",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "bat, city and coffin read at once",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a vampire in a city",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-money-ball.png",
+   "drawn": true,
+   "prompt": "A huge clear ball with a black outline, half full of white and red banknotes with a black spot and no print, stands on a red base on a white tiled floor. Behind it on each side a shop with a black window under a red and white striped awning, four round white lamps in a black ceiling, a red wall. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "a giant glass globe full of banknotes in front of shops, a big-money scheme",
+    "accepted": true,
+    "prompt_passes": [
+     "A huge clear ball full of banknotes in a shopping mall.",
+     "A huge clear ball half full of banknotes stands on a red base in the hall of a shopping mall, a shop with a striped awning on each side.",
+     "A huge clear ball with a black outline, half full of white and red banknotes with a black spot and no print, stands on a red base on a white tiled floor. Behind it on each side a shop with a black window under a red and white striped awning, four round white lamps in a black ceiling, a red wall. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a huge clear ball of banknotes in a shopping mall",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "ball, banknotes and shops read",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a big-money scheme",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-house.png",
+   "drawn": true,
+   "prompt": "The red brick front of a New York town house, a black door with a red window under a white gable at the top of six white steps with black rails, a white window with red tulips on each side. On the white pavement in front a small red bicycle on the left and two suitcases side by side on the right, one black and one red. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "brick townhouse front door with steps, a bike and two suitcases, a flat-share story",
+    "accepted": true,
+    "prompt_passes": [
+     "The front steps of a New York house with two suitcases and a child's bicycle.",
+     "The brick front of a New York town house with one door at the top of its steps, a child's bicycle and two suitcases on the pavement.",
+     "The red brick front of a New York town house, a black door with a red window under a white gable at the top of six white steps with black rails, a white window with red tulips on each side. On the white pavement in front a small red bicycle on the left and two suitcases side by side on the right, one black and one red. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the steps of a brick town house with a child's bicycle and two suitcases",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "house, bicycle and suitcases read at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a flat-share story",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-san-francisco.png",
+   "drawn": true,
+   "prompt": "The red Golden Gate Bridge with two equal towers and hanging cables crosses the bay before black hills, a red sun between the towers on a white sky. In front on a black road with white dashes stands a red and white police car of the 1970s, seen from the side, with a red lamp on the roof and a black shield on the door. Nobody is there.",
+   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "review": {
+    "critic_saw": "Golden Gate Bridge and a police car, a San Francisco police series",
+    "accepted": true,
+    "prompt_passes": [
+     "The Golden Gate Bridge with a police car in front.",
+     "The Golden Gate Bridge crosses the bay, a police car of the 1970s stands on the road in front.",
+     "The red Golden Gate Bridge with two equal towers and hanging cables crosses the bay before black hills, a red sun between the towers on a white sky. In front on a black road with white dashes stands a red and white police car of the 1970s, seen from the side, with a red lamp on the roof and a black shield on the door. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the Golden Gate Bridge with a police car in front",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close to pass 3",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat white, red and black screen print",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "bridge and police car read at once",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a San Francisco police series",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "1971-once-upon-a-dead-man.jpg",
+   "credit": "Susan Saint James, 1971, Universal Television, public domain, https://commons.wikimedia.org/wiki/File:1971_Susan_Saint_James.jpg"
+  },
+  {
+   "file": "1959-pillow-talk-4x.jpg",
+   "credit": "Rock Hudson in the trailer of Pillow Talk, 1959 (cut), Universal International, public domain, https://commons.wikimedia.org/wiki/File:DayHudsonPillowTalk.jpg"
+  },
+  {
+   "file": "1966-film-4x.jpg",
+   "credit": "Susan Saint James in Fame Is the Name of the Game, 1966 (cut), Universal Television, public domain, https://commons.wikimedia.org/wiki/File:Name_of_the_Game_premiere_1966.jpg"
+  },
+  {
+   "file": "1969-peggy.jpg",
+   "credit": "Susan Saint James, 1969 (cut), Universal Television, public domain, https://commons.wikimedia.org/wiki/File:Susan_Saint_James_1969.jpg"
+  },
+  {
+   "file": "emmy-statue-4x.jpg",
+   "credit": "An Emmy statuette (cut), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Emmys_036_1_(2077257186).jpg"
+  },
+  {
+   "file": "1972-trio-4x.jpg",
+   "credit": "Rock Hudson and Susan Saint James in McMillan and Wife, 1972 (cut), NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Sheree_North_Rock_Hudson_Susan_Saint_James_McMillan_%26_Wife_NBC_1972.JPG"
+  },
+  {
+   "file": "1971-susan-alone-4x.jpg",
+   "credit": "Susan Saint James in McMillan and Wife, 1972 (cut), NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Sheree_North_Rock_Hudson_Susan_Saint_James_McMillan_%26_Wife_NBC_1972.JPG"
+  },
+  {
+   "file": "1981-30-rock.jpg",
+   "credit": "30 Rockefeller Plaza, New York (cut), Paul Sableman, CC BY 2.0, https://commons.wikimedia.org/wiki/File:30_Rock_(14649007531).jpg"
+  },
+  {
+   "file": "ebersol-young.jpg",
+   "credit": "Dick Ebersol (cut), NBC, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Dick_Ebersol2.jpg"
+  },
+  {
+   "file": "makeup.jpg",
+   "credit": "A makeup brush and powder (cut), Jörg Weingrill, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Cosmetic_brush.jpg"
+  },
+  {
+   "file": "litchfield-house.jpg",
+   "credit": "A house on South Street, Litchfield, Connecticut (cut), Joe Mabel, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Litchfield,_CT_-_South_Street_05_(9371939237).jpg"
+  },
+  {
+   "file": "1986-close-4x.jpg",
+   "credit": "Susan Saint James, 1986 (cut), Civitan International, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:SusanSaintJamesCivitan.JPG"
+  },
+  {
+   "file": "litchfield.jpg",
+   "credit": "The clock tower of Litchfield, Connecticut, Logan King, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Litchfield_Connecticut_clock_tower.jpg"
+  },
+  {
+   "file": "wine.jpg",
+   "credit": "A glass of red wine (cut), ウィ貴公子, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:202405211944_IMG_8160.jpg"
+  },
+  {
+   "file": "meeting-door.jpg",
+   "credit": "The door of a meeting for drinkers at a church in Nashville, 2025 (cut), Artaxerxes, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Donelson_Church_of_the_Nazarene_208_Donelson_Pike_Nashville_TN_September_2025_04.jpg"
+  },
+  {
+   "file": "montrose-sign.jpg",
+   "credit": "Montrose Regional Airport, Colorado (cut), Jeffrey Beall, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Montrose_Regional_Airport.JPG"
+  },
+  {
+   "file": "telluride.jpg",
+   "credit": "Box Canyon, Telluride, Colorado (cut), NatalieZavaleta, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Box_Canyon_Telluride,_Colorado_2023.jpg"
+  },
+  {
+   "file": "challenger.jpg",
+   "credit": "A Canadair Challenger 601 (cut), Acroterion, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Canadair_Challenger_601_N843GS_FDK_MD1.jpg"
+  },
+  {
+   "file": "2004-wreck-4x.jpg",
+   "credit": "The wreck of the jet at Montrose, 2004 (cut), National Transportation Safety Board, public domain, https://commons.wikimedia.org/wiki/File:Global_Aviation_Flight_73%EF%BC%88N873G%EF%BC%89_wreckage.jpg"
+  },
+  {
+   "file": "1970-portrait-4x.jpg",
+   "credit": "Susan Saint James, 1970, NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Susan_Saint_James_1970.JPG"
+  },
+  {
+   "file": "1971-portrait-cut.jpg",
+   "credit": "Susan Saint James, 1971 (cut),Universal Television, public domain, https://commons.wikimedia.org/wiki/File:Susan_Saint_James_1971.jpg"
+  },
+  {
+   "file": "1966-fame-is-the-name-of-the-game-portrait.jpg",
+   "credit": "Susan Saint James, 1966, Universal Television, public domain, https://commons.wikimedia.org/wiki/File:Susan_Saint_James_1966.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: seven of her roles pass before her face, the police commissioner's wife of San Francisco last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "thief",
+      "src": "resource:role-1-thief.png"
+     },
+     {
+      "id": "bus",
+      "src": "resource:role-2-bus.png"
+     },
+     {
+      "id": "magazine",
+      "src": "resource:role-3-magazine.png"
+     },
+     {
+      "id": "dracula",
+      "src": "resource:role-4-dracula.png"
+     },
+     {
+      "id": "money",
+      "src": "resource:role-5-money-ball.png"
+     },
+     {
+      "id": "house",
+      "src": "resource:role-6-house.png"
+     },
+     {
+      "id": "sanfrancisco",
+      "src": "resource:role-7-san-francisco.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Sally's face",
+   "context": "After the roles: her face in the year she became Sally, the girl who had queued to see the man beside her, and her name.",
+   "turn": "from a famous wife on television to the girl who had queued to see the husband",
+   "template": "set_take",
+   "data": {
+    "src": "resource:1971-portrait-cut.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.14,
+     "w": 0.43,
+     "h": 0.45
+    },
+    "rows": [
+     {
+      "id": "girl",
+      "label": "As a girl",
+      "text": "queued to see Rock Hudson"
+     },
+     {
+      "id": "name",
+      "label": "Name",
+      "text": "Susan Saint James",
+      "big": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know her as Sally, the police commissioner's wife in McMillan and Wife. Rock Hudson played the commissioner. As a girl, she had queued to see him on screen. Her name was Susan Saint James.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "slate",
+       "targets": [],
+       "at": 0.4
+      },
+      {
+       "action": "write",
+       "targets": [
+        "girl"
+       ],
+       "at": 0.66
+      },
+      {
+       "action": "write",
+       "targets": [
+        "name"
+       ],
+       "at": 0.9
+      }
+     ],
+     "hold": 0.4
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening ended on her name and on a girl who queued to see Rock Hudson; the life now says where that girl grew up and how she came to play his wife.",
+   "turn": "from a girl who wants to act, to a mother who gives acting up",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "hudson",
+      "src": "resource:1959-pillow-talk-4x.jpg",
+      "year": 1959,
+      "caption": "Rock Hudson"
+     },
+     {
+      "id": "film",
+      "src": "resource:1966-film-4x.jpg",
+      "year": 1966
+     },
+     {
+      "id": "peggy",
+      "src": "resource:1969-peggy.jpg",
+      "year": 1969
+     },
+     {
+      "id": "emmy",
+      "src": "resource:emmy-statue-4x.jpg",
+      "year": 1969
+     },
+     {
+      "id": "sally",
+      "src": "resource:1972-trio-4x.jpg",
+      "year": 1971
+     },
+     {
+      "id": "makeup",
+      "src": "resource:makeup.jpg",
+      "year": 1971
+     },
+     {
+      "id": "wife",
+      "src": "resource:1971-susan-alone-4x.jpg",
+      "year": 1971
+     },
+     {
+      "id": "studio",
+      "src": "resource:1981-30-rock.jpg",
+      "year": 1981,
+      "caption": "New York"
+     },
+     {
+      "id": "dick",
+      "src": "resource:ebersol-young.jpg",
+      "year": 1981,
+      "caption": "Dick Ebersol",
+      "focus": {
+       "x": 0.34,
+       "y": 0.1,
+       "w": 0.28,
+       "h": 0.26,
+       "named_by": "he loved her"
+      }
+     },
+     {
+      "id": "litchfield",
+      "src": "resource:litchfield.jpg",
+      "year": 1984,
+      "caption": "Litchfield"
+     },
+     {
+      "id": "kate",
+      "src": "resource:1986-close-4x.jpg",
+      "year": 1984
+     },
+     {
+      "id": "house",
+      "src": "resource:litchfield-house.jpg",
+      "year": 1989
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That girl grew up in Rockford, Illinois, and dreamed of acting.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Her name was Susan Saint James"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "hudson"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-six, Universal's studio in Los Angeles cast her in a television film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "dreamed of acting"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "The film became a series, The Name of the Game. Playing a magazine researcher, she won an Emmy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a television film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "peggy"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "show",
+       "targets": [
+        "emmy"
+       ],
+       "at": 0.86
+      }
+     ]
+    },
+    {
+     "words": "In nineteen seventy-one, she went to see Rock Hudson, and got Sally's part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she won an Emmy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sally"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "While playing Sally, she married Tom Lucas, a makeup artist she met at work. They had two children, Sunshine and Harmony.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Sally's part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "makeup"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "show",
+       "targets": [
+        "wife"
+       ],
+       "at": 0.64
+      }
+     ]
+    },
+    {
+     "words": "After their divorce, she felt life was good. That life changed in nineteen eighty-one, when she hosted Saturday Night Live.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "They had two children"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "studio"
+       ],
+       "at": 0.55
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "studio"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Its producer, Dick Ebersol, later said he loved her within a day. They married within weeks, and had three sons, Charlie, Willie and Teddy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Saturday Night Live"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dick"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "dick"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "dick"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "Their home was in Connecticut. So she chose a series in nearby New York, Kate and Allie. She played Kate, a divorced mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "had three sons"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "litchfield"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "litchfield"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "show",
+       "targets": [
+        "kate"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "When the series ended in nineteen eighty-nine, she stayed home to raise her younger children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she chose a series"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "house"
+       ],
+       "at": 0.36
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-crash",
+   "title": "The wine, and the crash",
+   "context": "She has just given up acting and stayed home; now what that cost her, how she stopped drinking, and the flight on which her son died.",
+   "turn": "from a mother who drinks to forget, to a sober mother who loses a son",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "wine",
+      "kind": "photo",
+      "src": "resource:wine.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "bowl",
+        "x": 0.15,
+        "y": 0.27,
+        "w": 0.7,
+        "h": 0.36
+       }
+      ]
+     },
+     {
+      "id": "meeting",
+      "kind": "photo",
+      "src": "resource:meeting-door.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "airport",
+      "kind": "photo",
+      "src": "resource:montrose-sign.jpg",
+      "move": "push_in",
+      "y": 0.55
+     },
+     {
+      "id": "valley",
+      "kind": "photo",
+      "src": "resource:telluride.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "jet",
+      "kind": "photo",
+      "src": "resource:challenger.jpg",
+      "move": "push_in",
+      "y": 0.6
+     },
+     {
+      "id": "wreck",
+      "kind": "photo",
+      "src": "resource:2004-wreck-4x.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "fuselage",
+        "x": 0.08,
+        "y": 0.24,
+        "w": 0.84,
+        "h": 0.3
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "2004"
+     },
+     {
+      "id": "home",
+      "text": "Telluride, Colorado"
+     },
+     {
+      "id": "son",
+      "text": "Teddy Ebersol"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Now nobody praised her work, and she drank to forget. She told a doctor her nightly glass of wine was more like a bowl.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she stayed home"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wine"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "bowl"
+       ],
+       "at": 0.84,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "A friend offered to take her to a meeting for drinkers. She went, and gave up drinking.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she drank to forget"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "meeting"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "She was still sober in November two thousand four, when the family flew to Colorado.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "gave up drinking"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "airport"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "Susan got off there, near their second home. Dick flew on with Charlie and Teddy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the family flew to Colorado"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "valley"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "text",
+       "targets": [
+        "home"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "show",
+       "targets": [
+        "jet"
+       ],
+       "at": 0.64
+      }
+     ]
+    },
+    {
+     "words": "The crew had not made sure the jet's wings were free of ice. It crashed on take-off.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Dick flew on"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wreck"
+       ],
+       "at": 0.76
+      }
+     ]
+    },
+    {
+     "words": "Charlie pulled his father out. Teddy was killed, at fourteen. So were two of the crew.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "It crashed on take-off"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "fuselage"
+       ],
+       "at": 0.08,
+       "seconds": 4
+      },
+      {
+       "action": "text",
+       "targets": [
+        "son"
+       ],
+       "at": 0.36
+      }
+     ],
+     "hold": 0.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-quote",
+   "title": "What she told her children",
+   "context": "Her son has just died in the crash; days later she speaks about him on television and says what she tells her other children.",
+   "turn": "from a mother who has just lost her son to one who refuses to be bitter",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I tell my kids, 'Having resentment is like taking poison and hoping the other guy dies.'",
+    "author": "Susan Saint James, 2004",
+    "face": {
+     "src": "resource:1970-portrait-4x.jpg",
+     "focus": 30
+    }
+   },
+   "animations": [
+    {
+     "words": "Days later, Susan spoke about Teddy on television. These were her words. \"I tell my kids, 'Having resentment is like taking poison and hoping the other guy dies.'\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Teddy was killed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.42
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-death",
+   "title": "Her death",
+   "context": "She has just said what she tells her children about bitterness; ten years on the family has come through, and then she dies herself, the last event of the time line.",
+   "turn": "from a family that came through its grief to the family's own goodbye",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:1966-fame-is-the-name-of-the-game-portrait.jpg",
+    "face": {
+     "x": 0.32,
+     "y": 0.2,
+     "w": 0.26,
+     "h": 0.25
+    },
+    "name": "Susan Saint James",
+    "born": 1946,
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "Ten years later, she said being sober had helped her family grieve. She and Dick stayed married until she died of pancreatic cancer, at eighty. After her death, her co-star Jane Curtin said Susan made Kate and Allie a joy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I tell my kids"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.47
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After her death: a photo of her not shown before, a pause, then the closing question alone.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:1971-once-upon-a-dead-man.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.1,
+      "y": 0.04,
+      "w": 0.76,
+      "h": 0.8,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Susan Saint James role?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}

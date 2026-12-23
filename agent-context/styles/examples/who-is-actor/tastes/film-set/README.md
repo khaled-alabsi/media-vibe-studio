@@ -10,15 +10,15 @@ the same size that names what goes there, every spoken line a sentence that says
 name and quote a placeholder, and the clip a grey placeholder clip. A new video of this taste starts as a copy of
 `template/` in `output/<name>/`: put the person's photos into `media/` and write the words. The roles,
 the opening on the actor's photo and the life under the ruler of years are kept in every video; every other scene is
-guidance and can be redesigned, enhanced and extended. The role pictures are drawn for each video, as the taste's "Draw
-sketches" part says.
+guidance and can be redesigned, enhanced and extended. The role pictures are drawn for each video, in the look `mvs
+pick-drawing-look` draws at random for it, as the taste's "Draw sketches" part says.
 
 The whole video is in the look `whiteboard` (white page, black ink, one red).
 
 | Scene | Tool | What it holds |
 |---|---|---|
 | 1 Opening: the roles | `role_run` | six to eight drawings of the best known roles, each filling the frame, pushed out upwards by the next for 4 seconds with no words, resting on the best known one (kept in every video) |
-| 2 Opening: the person | `set_take` | the actor's photo in a camera viewfinder, whole and sharp through the first sentence, then a clapperboard under the chin on which a marker writes at the voice's words (kept in every video) |
+| 2 Opening: the person | `footage_mix` | one tall photo of the actor fills the frame with a slow push in, and the name comes in as a plain label at its word, never over the face (kept in every video; the example still shows the clapperboard this scene had before, which the build now refuses) |
 | 3 The life | `year_ruler` | every event of the life in time order, one photo to an event under a band with the year and a ruler of years; a tab with a place or a name; a `focus` on a part of a large photo the voice stays on (kept in every video) |
 | 4 In their own words | `screen_recording` (`layout` tv) | the person's own clip on a TV before a light wall on a light wood cabinet, introduced while it stands paused |
 | 5 A quote | `text_card` (kind `quote`) | the person's words right after the story they belong to: a tall photo of them, then the words on a white card with red quote marks |

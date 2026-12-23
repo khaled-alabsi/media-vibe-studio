@@ -4,7 +4,7 @@ Style: `who-is-actor`
 
 Changes: the look and the tools of five scenes. The video is light, in white, black ink and one red, and its scenes
 are set on a film set in daylight in place of a dark cinema: the roles are drawings that fill the frame, the opening
-is a clapperboard, the life runs under a ruler of years, the clip plays in a light room, and the death pales into
+is the actor's photo with a plain name label, the life runs under a ruler of years, the clip plays in a light room, and the death pales into
 paper. The flow of the scenes, the words, the voice and the music stay the style's. The style as it is written, with
 its film strip and its reel on black, is the taste `film-reel`.
 
@@ -34,10 +34,11 @@ else the style says of that scene still holds (what it tells, when things come i
 
 - The roles: `role_run`. Six to eight drawings of the best known roles, each filling the whole frame, each pushed out
   upwards by the next, the best known one last; one animation with `words` "" and one `run` of 4 seconds.
-- The opening on the actor's photo: `set_take`. The photo fills the frame inside a camera viewfinder, and a
-  clapperboard comes up under the chin on which a marker writes at the voice's words. When the photo shows the actor
-  as the role the first sentence names, it stands whole, sharp and uncovered through that sentence (no `focus`), and
-  the clapperboard comes up with the second sentence, with two rows: the surprising fact and the name.
+- The opening on the actor's photo: `footage_mix`. One tall photo fills the frame with a slow push in, whole and
+  uncovered, and the actor's name comes in as a plain label (`texts`) at the word that says it, below the chin or at the
+  top left, never over the face. When the opening is spoken over more than about 8 seconds, a second photo from another
+  occasion comes in at the surprising fact. Show no clapperboard and no camera viewfinder in any scene: the owner, of the
+  clapperboard, "We don’t use that shape anymore". The build refuses `set_take`.
 - The life: `year_ruler`, one scene for every event, entered once and never left until the life is told. One photo
   to an event in time order, each cut tall around its subject, the year the voice says in the band at the top, a
   white tab with the red bar for a place or a name. It takes the place of the style's reel: no film strip, no
@@ -60,21 +61,27 @@ else the style says of that scene still holds (what it tells, when things come i
 
 ## Draw sketches
 
-- Draw each role tall, 864 x 1536, since each fills the tall frame, and cut off the white margin the model leaves
-  round the print.
-- This taste's look (the picture protocol's part 2): put it first in each description, in place of the style's
-  film negative: "A flat screen print in
-  exactly three colours on bright white paper: most of the picture is empty white paper, one flat signal red fills the
-  sky or the ground as a single large field, and solid black is used only for the people and the things, never for the
-  sky or the background. Bold simple shapes with sharp clean edges, daylight, the picture runs to all four edges with
-  no border and no margin. People are plain solid black shapes, every surface is blank and unmarked, soft paper
-  grain."
-- A description that needs night or dusk gets a red sky in place of a black one, so no picture comes out dark.
-- A sign held in a hand (a rifle, a stick) comes out as another thing in this look: give the person empty hands and
+- Before the first drawing, let the program choose the look: `mvs pick-drawing-look <project.json>` draws one of this
+  taste's looks at random (`screen-print`, `pencil` or `watercolour`), writes it into the project as `drawingLook` and
+  prints its look sentence. Run it once for each video, make every role drawing of the video in that look, and choose
+  another only when the user names one (`--look <name>`). The owner: "I want all three styles ... to be random. So each
+  video should call a random tool that tell it which one to use. In the future we may add more styles". A new look is
+  an entry in `agent-context/base/drawing-looks.json` and its name in this taste's `drawing_looks`.
+- That sentence is the picture protocol's part 2: put it first in each description, in place of the style's film
+  negative.
+- Draw each role tall, 864 x 1536, since each fills the tall frame, and cut off the white margin a picture model leaves
+  round it.
+- A role drawn by code in the look `pencil` or `watercolour` is first drawn flat: natural colours, one colour to a
+  shape, thin dark outlines, hard edges (`shape-rendering="crispEdges"`), no shading. Then `mvs paint-drawings
+  <pictures> --look <name> --out <folder>` paints it by hand, about 10 seconds a picture with no model. For `pencil`, give two
+  shapes that touch colours of a different brightness: a dark tower on a dark night sky is lost in grey.
+- In the look `screen-print`, a description that needs night or dusk gets a red sky in place of a black one, so no picture
+  comes out dark.
+- A sign held in a hand (a rifle, a stick) comes out as another thing in `screen-print`: give the person empty hands and
   put the sign in the scene (a holster on the hip, a truck, an aeroplane).
 
 ## Scene review
 
 - Refuse as `major` a scene on a dark background, a first scene that is not a `role_run` of at least six drawings
-  resting on the best known role, a band or paper beside a photo that is plain white, and a moving pattern laid over
+  resting on the best known role, a role drawing that is not in the look the project's `drawingLook` names, a clapperboard or a camera viewfinder in any scene, a band or paper beside a photo that is plain white, and a moving pattern laid over
   a photo.

@@ -57,7 +57,9 @@ search after it.
   (each step before the build leaves its result in `flow/<step>.md` beside the project, and the words check ends on "Rules broken: 0"; a new
   version of a finished video names that video's file in `flow/version-of.md` instead), `person_recording_played` (a free recording of
   the person is in the video, or `flow/research-enhancement.md` says where it was searched), `photo_sweeps_kept` (the life scene of the
-  style may sweep to every photo, which constitution rule 37 allows once elsewhere) and
+  style may sweep to every photo, which constitution rule 37 allows once elsewhere), `drawing_looks` (the looks of
+  `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
+  names it in `drawingLook`), `tools_left_out` (the tools no scene is made with) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this

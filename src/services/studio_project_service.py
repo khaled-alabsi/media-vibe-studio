@@ -34,6 +34,7 @@ from services import announcer_opening_service
 from services import avatar_look_service
 from services import award_wall_service
 from services import clip_band_service
+from services import drawing_look_service
 from services import music_bed_service
 from services import photo_cutout_service
 from services import photo_repeat_service
@@ -492,7 +493,8 @@ def check_project(project: dict) -> None:
     refusal_list = unchosen_picture_service.list_unchosen_picture_refusals(project) \
         + list_tall_template_refusals(project) + list_tool_use_refusals(project) + list_drawn_picture_refusals(project) \
         + list_recording_scene_refusals(project) + list_recording_length_refusals(project) + list_scene_context_refusals(project) + list_concept_design_refusals(project) \
-        + list_camera_move_refusals(project) + list_camera_swing_refusals(project) + list_drawn_opening_refusals(project) \
+        + list_camera_move_refusals(project) + list_camera_swing_refusals(project) \
+        + list_drawn_opening_refusals(project) + list_drawing_look_refusals(project) \
         + list_closing_question_refusals(project) + list_video_style_refusals(project) + list_scene_title_refusals(project) \
         + list_missing_credit_refusals(project) + list_music_refusals(project) + list_scene_data_refusals(project) \
         + list_repeated_quotation_refusals(project) + list_script_validation_refusals(project) \
@@ -1106,6 +1108,29 @@ def _opens_on_drawn_roles(project: dict) -> bool:
     workflow, _, _ = _compile_project_workflow(project)
 
     return workflow is not None and FILM_STRIP_SETTING in workflow.design    # a taste that draws the run another way sets it to false
+
+
+def list_drawing_look_names(project: dict) -> list[str]:
+    """Give me the looks a video of the project's style and taste draws one from; empty when they name none."""
+
+    if not project.get("concept"):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    if workflow is None:                                      # a workflow that cannot be built: the style check says why
+        return []
+
+    return list(workflow.design.get(drawing_look_service.LOOKS_SETTING) or [])
+
+
+def list_drawing_look_refusals(project: dict) -> list[str]:
+    """Give me why the video's drawn roles have no look, when its style or taste has several to choose from, in one sentence."""
+
+    look_name_list = list_drawing_look_names(project)
+    has_drawn_roles = any(scene.get("template") in ROLE_RUN_TOOLS for scene in project.get("scenes") or [])
+    if not look_name_list or not has_drawn_roles:
+        return []
+
+    return drawing_look_service.list_refusals(project=project, name_list=look_name_list)
 
 
 def list_drawn_opening_refusals(project: dict) -> list[str]:

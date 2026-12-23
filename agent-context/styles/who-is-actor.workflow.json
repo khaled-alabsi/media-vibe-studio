@@ -1,5 +1,5 @@
 {
   "settings": {
-    "design": {"opening_film_strip": true, "quote_shows_speaker_face": true}
+    "design": {"opening_film_strip": true, "quote_shows_speaker_face": true, "tools_left_out": ["set_take"]}
   }
 }
