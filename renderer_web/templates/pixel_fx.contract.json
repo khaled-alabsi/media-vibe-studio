@@ -152,9 +152,9 @@
               "hint": "What the effect counts",
               "words_for": {
                 "effect": {
-                  "countdown": ["The number it starts at", "1 to 3; left empty: 3"],
-                  "combo": ["The count", "1 to 99; left empty: 5"],
-                  "coin_collect": ["How many coins", "1 to 12; left empty: 10"]
+                  "countdown": ["The number it starts at", "Left empty: 3", {"maximum": 3}],
+                  "combo": ["The count", "Left empty: 5"],
+                  "coin_collect": ["How many coins", "Left empty: 10", {"maximum": 12}]
                 }
               }
             },

@@ -62,6 +62,7 @@ test("each kind of effect has its own words beside its boxes defect", () => {
   assert.match(readBox("countdown", "number").title, /start/i);
   assert.match(readBox("countdown", "text").title, /after 1/i);
   assert.match(readBox("combo", "number").title, /count/i);
+  assert.deepEqual(["countdown", "combo", "coin_collect"].map((effect) => readBox(effect, "number").maximum), [3, 99, 12], "the numbers the effect can draw");
   for (const effect of ["countdown", "combo", "coin_collect"]) {
     assert.doesNotMatch(`${readBox(effect, "number").title} ${readBox(effect, "number").hint}`, new RegExp(effect === "coin_collect" ? "countdown|combo" : "coins", "i"));
   }

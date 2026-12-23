@@ -698,7 +698,7 @@ export function applyMatchingRules(schema, record) {
   for (const [name, {words_for: wordsFor}] of Object.entries(merged).filter(([, field]) => isRecord(field?.words_for))) {
     const words = Object.entries(wordsFor).map(([key, wordsDict]) => wordsDict[record?.[key] ?? schema.properties[key]?.enum?.[0]]).find(Boolean);
     if (words) {
-      merged[name] = {...merged[name], title: words[0], hint: words[1]};
+      merged[name] = {...merged[name], title: words[0], hint: words[1], ...words[2]};      // and the limits the kind keeps ({"maximum": 3})
       isChanged = true;
     }
   }
