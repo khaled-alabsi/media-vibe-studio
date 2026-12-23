@@ -1,0 +1,1355 @@
+{
+ "name": "Who was Burt Reynolds (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "burt-reynolds-fathers-words",
+ "thread": "A police chief's son kept proving with his fists that he was a man; when his friends had left him, his father told him that he was one, and he saw that he need not fight.",
+ "drawingLook": "screen-print",
+ "pictures": [
+  {
+   "file": "role-1-riverboat.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun a paddle steamer of the 1800s lies on a white river with black waves. It has a long black hull, three white decks with black posts, windows and railings, a small wheelhouse with two windows on top, and two tall black chimneys with white smoke drifting to the right. A big spoked paddle wheel stands at its stern on the right. Black reeds grow on two low black banks in front, one on each side. Nobody is there.",
+   "review": {
+    "critic_saw": "a paddle-wheel steamboat on a river",
+    "accepted": true,
+    "prompt_passes": [
+     "A paddle steamer with two tall chimneys on a wide river.",
+     "A black and white paddle steamer of the 1800s with three decks, two tall smoking chimneys and a big wheel at its stern crosses a wide river, reeds stand on the near bank.",
+     "Under a red sky with a white sun a paddle steamer of the 1800s lies on a white river with black waves. It has a long black hull, three white decks with black posts, windows and railings, a small wheelhouse with two windows on top, and two tall black chimneys with white smoke drifting to the right. A big spoked paddle wheel stands at its stern on the right. Black reeds grow on two low black banks in front, one on each side. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old paddle steamer on a river",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a steamboat",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-blacksmith.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "A red wall. A black brick forge with a wide hood and chimney holds a big red fire over black coals. Three black horseshoes with white nail holes hang under each other on the wall on the right. In front stands a big black anvil on a tree stump, and a hammer stands on its head on the anvil with its handle straight up. Nobody is there.",
+   "review": {
+    "critic_saw": "a blacksmith's forge",
+    "accepted": true,
+    "prompt_passes": [
+     "An anvil with a hammer before a burning forge.",
+     "An anvil on a wooden stump with a hammer standing on it, behind it a brick forge with a big fire, horseshoes on the wall.",
+     "A red wall. A black brick forge with a wide hood and chimney holds a big red fire over black coals. Three black horseshoes with white nail holes hang under each other on the wall on the right. In front stands a big black anvil on a tree stump, and a hammer stands on its head on the anvil with its handle straight up. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the forge of a blacksmith",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "grounded",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a smithy",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-prison-football.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky a black watchtower with a searchlight on its roof and a black cell house with nine barred windows stand behind a high white brick wall with coils of wire on top. Black goal posts stand in the yard before the wall. The white field with black lines runs towards us, and in front lies one big black American football with white laces and two white bands. Nobody is there.",
+   "review": {
+    "critic_saw": "prison football",
+    "accepted": true,
+    "prompt_passes": [
+     "An American football lies in a prison yard under a watchtower.",
+     "An American football lies on a marked field in a prison yard; goal posts, a high wall with coils of wire, a watchtower and a cell house with barred windows stand behind it.",
+     "Under a red sky a black watchtower with a searchlight on its roof and a black cell house with nine barred windows stand behind a high white brick wall with coils of wire on top. Black goal posts stand in the yard before the wall. The white field with black lines runs towards us, and in front lies one big black American football with white laces and two white bands. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a football in a prison yard",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "clean",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a prison game",
+      "passed": true,
+      "score": 10
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-film-director.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "A red wall with round white spots of light. A black mirror ball hangs from the ceiling. On the left stands a big black film camera with two round reels on three legs, its lens to the right. In front on the right stands an empty folding director's chair with a black back and seat, and behind it a black studio lamp on a stand. The floor is white. Nobody is there.",
+   "review": {
+    "critic_saw": "a film director of the 1970s, disco",
+    "accepted": true,
+    "prompt_passes": [
+     "A film camera and an empty director's chair under a mirror ball.",
+     "A film camera of the 1970s with two reels stands on its legs beside an empty folding director's chair, a mirror ball hangs above and a studio lamp stands behind.",
+     "A red wall with round white spots of light. A black mirror ball hangs from the ceiling. On the left stands a big black film camera with two round reels on three legs, its lens to the right. In front on the right stands an empty folding director's chair with a black back and seat, and behind it a black studio lamp on a stand. The floor is white. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a film set of the 1970s with the director's chair",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand apart",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a film set",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-wild-river.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun a white waterfall drops between two black cliffs with firs on top. In the white rapids below, with black waves and two black rocks, an empty black canoe is lifted at its front. A bow with its string and two arrows stand in the canoe. In front a black paddle drifts in the water. Nobody is there.",
+   "review": {
+    "critic_saw": "a canoe with a bow below a waterfall",
+    "accepted": true,
+    "prompt_passes": [
+     "An empty canoe with a bow and arrows in the rapids below a waterfall.",
+     "An empty canoe is thrown up by white rapids below a waterfall between dark cliffs with firs; a bow and two arrows stand in it and a paddle drifts away.",
+     "Under a red sky with a white sun a white waterfall drops between two black cliffs with firs on top. In the white rapids below, with black waves and two black rocks, an empty black canoe is lifted at its front. A bow with its string and two arrows stand in the canoe. In front a black paddle drifts in the water. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an empty canoe with a bow in the rapids",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the bow is joined to the canoe",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "survival on a wild river",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-fast-car.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Three white roads cross a red landscape one above the other. On the top road, before black hills with firs and a white sun, a big black truck drives to the right. On the middle road, behind a black wooden fence, two black and white police cars with lamps on their roofs drive to the right. On the near road a low black sports car with spoked wheels races to the right, with lines of speed and a white cloud of dust behind it. Nobody is seen.",
+   "review": {
+    "critic_saw": "an outlaw car-chase comedy",
+    "accepted": true,
+    "prompt_passes": [
+     "A fast black car races away from police cars, a truck on the road above.",
+     "A low black sports car races along a road in a cloud of dust; two police cars with lamps on their roofs follow on the road above it, and far ahead a big truck drives over the hills.",
+     "Three white roads cross a red landscape one above the other. On the top road, before black hills with firs and a white sun, a big black truck drives to the right. On the middle road, behind a black wooden fence, two black and white police cars with lamps on their roofs drive to the right. On the near road a low black sports car with spoked wheels races to the right, with lines of speed and a white cloud of dust behind it. Nobody is seen."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a fast car, police cars and a truck on country roads",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the truck is whole",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a road chase",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "him-laughing-1972.jpg",
+   "credit": "Burt Reynolds on The Carol Burnett Show, 1972 (cut), Mary Frampton, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Carol_Burnett_and_Burt_Reynolds.jpg"
+  },
+  {
+   "file": "him-young-1960.jpg",
+   "credit": "Burt Reynolds on the set of Riverboat, 1960 (cut, enlarged), NBC, public domain, https://commons.wikimedia.org/wiki/File:Darren_McGavin_and_Burt_Reynolds_set_photo_from_Riverboat.jpg"
+  },
+  {
+   "file": "riviera-beach-1939.jpg",
+   "credit": "Boys on fishing nets in Riviera Beach, Florida, May 1939 (cut, enlarged), State Library and Archives of Florida, public domain, https://commons.wikimedia.org/wiki/File:Boys_sleeping_on_idle_fishing_nets_in_Riviera_Beach,_Florida_(12836926623).jpg"
+  },
+  {
+   "file": "football-1954.jpg",
+   "credit": "Burt Reynolds, halfback of Florida State University, 1954 (cut, enlarged), State Archives of Florida, public domain, https://commons.wikimedia.org/wiki/File:Burt_Reynolds,_halfback,_Florida_State_University-_Tallahassee,_Florida_(6989171328).jpg"
+  },
+  {
+   "file": "him-pensive-1963.jpg",
+   "credit": "Burt Reynolds in The Twilight Zone, 1963 (cut, enlarged), CBS Television Network, public domain, https://commons.wikimedia.org/wiki/File:Burt_Reynolds_John_Williams_The_Bard_Twilight_Zone_1963.jpg"
+  },
+  {
+   "file": "him-bare-arms-1962.jpg",
+   "credit": "Burt Reynolds in Gunsmoke, 1962 (cut, enlarged), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Burt_Reynolds_Gunsmoke_1962.JPG"
+  },
+  {
+   "file": "him-1970.jpg",
+   "credit": "Burt Reynolds at a party of Aaron and Candy Spelling, 1970 (cut, enlarged), Harry Chase, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Aaron_and_Candy_Spelling_with_guests_at_party.jpg"
+  },
+  {
+   "file": "waterfall-1903.jpg",
+   "credit": "Hurricane Fall at Tallulah Falls, Georgia, before 1903 (cut, enlarged), unknown author, public domain, https://commons.wikimedia.org/wiki/File:Hurricane_Fall,_Tallulah_Falls,_Georgia.jpg"
+  },
+  {
+   "file": "trans-am.jpg",
+   "credit": "A Pontiac Trans Am made up as the Bandit's car, 2015 (cut, enlarged), Michel Curi, CC BY 2.0, https://www.flickr.com/photos/119886413@N05/22396508759"
+  },
+  {
+   "file": "sally-field-1980.jpg",
+   "credit": "Sally Field, about 1980 (cut, enlarged), Harry Langdon, CC0, https://commons.wikimedia.org/wiki/File:Sally_Field_(c._1980)_by_Harry_Langdon.png"
+  },
+  {
+   "file": "him-white-jacket-1976.jpg",
+   "credit": "Burt Reynolds, 1976 (cut, enlarged), unknown author, public domain, https://commons.wikimedia.org/wiki/File:BurtReynoldsboxerAndyPrice.jpg"
+  },
+  {
+   "file": "fame-star.jpg",
+   "credit": "Burt Reynolds's star on the Hollywood Walk of Fame, 2008 (cut, enlarged), SondreB, CC BY 2.0, https://www.flickr.com/photos/32954227@N00/2983829391"
+  },
+  {
+   "file": "him-1984.jpg",
+   "credit": "Burt Reynolds at the premiere of City Heat, 1984 (cut, enlarged), Janet Gough, public domain, https://commons.wikimedia.org/wiki/File:Clint_%26_Sondra_%26_Burt_%26_Loni.jpg"
+  },
+  {
+   "file": "him-1991.jpg",
+   "credit": "Burt Reynolds at the Emmy Awards, 25 August 1991 (cut, enlarged), photo by Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Burt_Reynolds_1991.jpg"
+  },
+  {
+   "file": "him-white-shirt-1992.jpg",
+   "credit": "Burt Reynolds in Minneapolis, 1992 (cut, enlarged), photo by Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Loni_Anderson_and_Burt_Reynolds_4714_(255912109).jpg"
+  },
+  {
+   "file": "him-tuxedo-1991.jpg",
+   "credit": "Burt Reynolds arriving at the Emmy Awards, 1991 (cut, enlarged), photo by Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Loni_Anderson_and_Burt_Reynolds_(2076644720).jpg"
+  },
+  {
+   "file": "loni-1992.jpg",
+   "credit": "Loni Anderson in Minneapolis, 1992 (cut, enlarged), photo by Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Loni_Anderson_and_Burt_Reynolds_4714_(255912109).jpg"
+  },
+  {
+   "file": "burts-place-1978.jpg",
+   "credit": "Burt's Place in the Omni International, Atlanta, 1978 (cut, enlarged), Acroterion, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Burt's_Place_Omni_International_Atlanta_GA1.jpg"
+  },
+  {
+   "file": "him-1992.jpg",
+   "credit": "Burt Reynolds signing autographs, 1992 (cut, enlarged), photo by Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Burt_Reynolds.jpg"
+  },
+  {
+   "file": "golden-globe.jpg",
+   "credit": "A Golden Globe (cut), Mavelus, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Golden_Globe.jpg"
+  },
+  {
+   "file": "oscar-2010.jpg",
+   "credit": "An Oscar statuette, 2010 (cut, enlarged), Brian Minkoff, London Pixels, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Donblacknightingale.JPG"
+  },
+  {
+   "file": "him-chicago-2015.jpg",
+   "credit": "Burt Reynolds at Wizard World Chicago, 2015 (cut, enlarged), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:WW_Chicago_2015_-_Burt_Reynolds_01_(21048023435).jpg"
+  },
+  {
+   "file": "him-signing-2014.jpg",
+   "credit": "Burt Reynolds at Keesler Air Force Base, 2014 (cut), Kemberly Groue, US Air Force, public domain, https://commons.wikimedia.org/wiki/File:Burt_Reynolds_141028-F-BD983-030.jpg"
+  },
+  {
+   "file": "him-red-2011.jpg",
+   "credit": "Burt Reynolds, 15 April 2011 (cut, enlarged), Adam Bielawski, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Burt-Reynolds_2011-04-15_photoby_Adam-Bielawski.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the fast car of Smokey and the Bandit last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "riverboat",
+      "src": "resource:role-1-riverboat.png"
+     },
+     {
+      "id": "blacksmith",
+      "src": "resource:role-2-blacksmith.png"
+     },
+     {
+      "id": "prison",
+      "src": "resource:role-3-prison-football.png"
+     },
+     {
+      "id": "director",
+      "src": "resource:role-4-film-director.png"
+     },
+     {
+      "id": "river",
+      "src": "resource:role-5-wild-river.png"
+     },
+     {
+      "id": "bandit",
+      "src": "resource:role-6-fast-car.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the Bandit's face",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man who drove the last drawing's car, then the jail he knew as a boy, and his name.",
+   "turn": "from a man who runs from the police to a boy in a police chief's jail",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "bandit",
+      "kind": "photo",
+      "src": "resource:him-laughing-1972.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:him-young-1960.jpg",
+      "move": "push_in",
+      "y": 0.25
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Burt Reynolds",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as the Bandit, from Smokey and the Bandit.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bandit"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "As a boy, Burt Reynolds spent four nights in his father's jail.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the Bandit"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.17
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a boy in his own father's jail; the life now starts with why he was there.",
+   "turn": "from a boy who fights to a star whom everyone has left",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "town",
+      "src": "resource:riviera-beach-1939.jpg",
+      "year": 1936,
+      "caption": "Riviera Beach, Florida"
+     },
+     {
+      "id": "football",
+      "src": "resource:football-1954.jpg",
+      "year": 1955
+     },
+     {
+      "id": "recovering",
+      "src": "resource:him-pensive-1963.jpg",
+      "year": 1956
+     },
+     {
+      "id": "fistfights",
+      "src": "resource:him-bare-arms-1962.jpg",
+      "year": 1962
+     },
+     {
+      "id": "new_star",
+      "src": "resource:him-1970.jpg",
+      "year": 1972
+     },
+     {
+      "id": "river",
+      "src": "resource:role-5-wild-river.png",
+      "year": 1972
+     },
+     {
+      "id": "waterfall",
+      "src": "resource:waterfall-1903.jpg",
+      "year": 1972,
+      "caption": "Tallulah Falls"
+     },
+     {
+      "id": "car",
+      "src": "resource:trans-am.jpg",
+      "year": 1977
+     },
+     {
+      "id": "chase",
+      "src": "resource:role-6-fast-car.png",
+      "year": 1977
+     },
+     {
+      "id": "sally",
+      "src": "resource:sally-field-1980.jpg",
+      "year": 1977,
+      "caption": "Sally Field"
+     },
+     {
+      "id": "not_loved",
+      "src": "resource:him-white-jacket-1976.jpg",
+      "year": 1977
+     },
+     {
+      "id": "star",
+      "src": "resource:fame-star.jpg",
+      "year": 1978
+     },
+     {
+      "id": "jaw",
+      "src": "resource:him-1984.jpg",
+      "year": 1984
+     },
+     {
+      "id": "alone",
+      "src": "resource:him-1991.jpg",
+      "year": 1984
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His father was police chief, and Reynolds, born in nineteen thirty-six, got arrested for fighting.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his father's jail"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "town"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "town"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Football let him hit people, until he was badly hurt. While he recovered, an English teacher, Watson Duncan, told him he would be an actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "for fighting"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "football"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "recovering"
+       ],
+       "at": 0.39
+      }
+     ]
+    },
+    {
+     "words": "He became one, and still got into fistfights.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an actor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fistfights"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "Deliverance made him a star in nineteen seventy-two. In it, men are attacked on a wild river.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He became one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "new_star"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "river"
+       ],
+       "at": 0.57
+      }
+     ]
+    },
+    {
+     "words": "Reynolds was Lewis, their leader. He went over a waterfall himself, and cracked his tailbone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "men are attacked"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "waterfall"
+       ],
+       "at": 0.37
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "waterfall"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "His biggest hit was Smokey and the Bandit. Two men smuggle beer, and Reynolds, the Bandit, draws the police away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "cracked his tailbone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "car"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "chase"
+       ],
+       "at": 0.34
+      }
+     ]
+    },
+    {
+     "words": "The studio did not want Sally Field for the film. Reynolds insisted, and fell in love with her. He said she did not love him back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the Bandit"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sally"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "sally"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "show",
+       "targets": [
+        "not_loved"
+       ],
+       "at": 0.73
+      }
+     ]
+    },
+    {
+     "words": "At work, he was America's top box-office star for five years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "did not love him back"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty-four, a stuntman accidentally broke his jaw with a chair.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "top box-office star"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jaw"
+       ],
+       "at": 0.04
+      }
+     ]
+    },
+    {
+     "words": "Hardly able to eat, he grew thin. Tabloids falsely wrote he had AIDS. He said his friends had left him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "broke his jaw"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-quote",
+   "title": "What his father told him",
+   "titleIsDefault": true,
+   "context": "His friends have just left him; at about that time his father speaks to him, and he tells in his own words what it changed.",
+   "turn": "from a man who still fights to a son who has heard what he needed",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "My father didn't tell me I was a man until I was 48. It was then, and only then, that I started to realize that you don't have to get in fistfights all the time.",
+    "author": "Burt Reynolds, 1996",
+    "face": {
+     "src": "resource:him-white-shirt-1992.jpg",
+     "focus": 0
+    }
+   },
+   "animations": [
+    {
+     "words": "He heard from his father about that time. Reynolds told a newspaper these words at sixty. \"My father didn't tell me I was a man until I was forty-eight. It was then, and only then, that I started to realize that you don't have to get in fistfights all the time.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his friends had left him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.36
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.88
+      }
+     ],
+     "hold": 0.1
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-family",
+   "title": "The father he became",
+   "titleIsDefault": true,
+   "context": "He has just said what his father's words meant to him; now he is a father himself, with the woman who stayed.",
+   "turn": "from a new father to a man who loses his money",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:him-tuxedo-1991.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:loni-1992.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:burts-place-1978.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "him",
+      "x": 0.03,
+      "y": 0.1,
+      "w": 0.5,
+      "h": 0.32,
+      "person": true
+     },
+     {
+      "id": "loni",
+      "x": 0.3,
+      "y": 0.08,
+      "w": 0.45,
+      "h": 0.28,
+      "note": "Loni Anderson"
+     },
+     {
+      "id": "place",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.6,
+      "h": 0.55,
+      "note": "Burt's Place, Atlanta"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Reynolds became a father too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "My father"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "him"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "He married Loni Anderson, who had stood by him, and they adopted Quinton.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a father"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "loni"
+       ],
+       "at": 0.14
+      }
+     ]
+    },
+    {
+     "words": "That marriage ended. He later called it a mistake.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He married"
+     },
+     "events": []
+    },
+    {
+     "words": "He had lost millions on restaurants. His father told him to pay everyone back. Paying left him broke.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a mistake"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "place"
+       ],
+       "at": 0.22
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-part",
+   "title": "The part he did not want",
+   "titleIsDefault": true,
+   "context": "Paying his debts has just left him broke; now comes the part that brings him the prizes, and he does not want it.",
+   "turn": "from a bankrupt star to a teacher with an Oscar nomination",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "worried",
+      "kind": "photo",
+      "src": "resource:him-1992.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "director",
+      "kind": "photo",
+      "src": "resource:role-4-film-director.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "globe",
+      "kind": "photo",
+      "src": "resource:golden-globe.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:oscar-2010.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "teacher",
+      "kind": "photo",
+      "src": "resource:him-chicago-2015.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Even so, he turned down Boogie Nights about twenty times, since it worried him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "left him broke"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "worried"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In it, a young man becomes a star of adult films. Reynolds finally accepted, and played their director.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "it worried him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "It brought him a Golden Globe and an Oscar nomination.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "their director"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "globe"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "In his last years, like Watson Duncan, he taught actors in Florida.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an Oscar nomination"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "teacher"
+       ],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He has just taught actors in Florida in his last years; there he dies, and the woman he loved says where he stays.",
+   "turn": "from the teacher to the heart that keeps him",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:him-signing-2014.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.1,
+     "w": 0.46,
+     "h": 0.38
+    },
+    "name": "Burt Reynolds",
+    "born": 1936,
+    "died": 2018
+   },
+   "animations": [
+    {
+     "words": "Reynolds died there in twenty eighteen. His heart stopped at eighty-two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in Florida"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 4.8
+      }
+     ]
+    },
+    {
+     "words": "Sally Field then said this. \"He will be in my history and my heart.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Reynolds died"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him in a red sweater, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:him-red-2011.jpg",
+    "face": {
+     "x": 0.2,
+     "y": 0.05,
+     "w": 0.54,
+     "h": 0.42
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Burt Reynolds film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
