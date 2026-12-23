@@ -23,6 +23,15 @@
     return {left: placeAxis(areaWidth, width, middleX), top: placeAxis(areaHeight, height, middleY), width, height};
   }
 
+  // The photo's place on the way from one view to another: `share` of the way from `fromPlace` to `toPlace` (each {left, top, width,
+  // height}). Every point of the photo travels in a straight line, and between two places that cover an area the photo covers it too.
+  // Never mix a zoom and a middle apart and place the photo with them: held at its edge, a part then goes down first and up after.
+  function mixPlaces(fromPlace, toPlace, share) {
+    const mix = (key) => fromPlace[key] + (toPlace[key] - fromPlace[key]) * share;
+
+    return {left: mix("left"), top: mix("top"), width: mix("width"), height: mix("height")};
+  }
+
   // The scale a photo is drawn at so the chin of its `face` can stand at `lowestChinY` of the area or higher, for a board or a bar under
   // the face: `scale` when that is enough, else as much closer as it takes, at most `mostScale` and never so close that the head with
   // its hair is wider or taller than its room. A photo that cannot be brought that far keeps its chin lower: the tool looks at the place.
@@ -202,5 +211,5 @@
     return {x: face.x + face.w / 2, y: face.y + face.h / 2};
   }
 
-  window.PhotoCameraKit = {placeAxis, placePhoto, findScaleForChin, placeWithChinAbove, pullPhotoSideways, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
+  window.PhotoCameraKit = {placeAxis, placePhoto, mixPlaces, findScaleForChin, placeWithChinAbove, pullPhotoSideways, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
 })();

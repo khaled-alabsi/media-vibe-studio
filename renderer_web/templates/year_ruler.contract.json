@@ -37,8 +37,9 @@
               "type": "object",
               "additionalProperties": false,
               "required": ["x", "y", "w", "h"],
-              "description": "the box of one part of this photo (a face, a person, a thing the voice names), as shares of the photo's width and height from its top left; a `focus` event moves the camera in on it. Keep `h` at most about 0.3 on a tall photo: a taller box already fills the frame and leaves the camera no room to come closer",
+              "description": "the box of one part of this photo (a face, a person, a thing the voice names), as shares of the photo's width and height from its top left; a `focus` event moves the camera in on it. Keep `h` at most about 0.3 on a tall photo: a taller box already fills the frame and leaves the camera no room to come closer. Give it only when the sentence names this very part, with those words in `named_by`",
               "properties": {
+                "named_by": {"title": "Spoken words that name it", "type": "string", "maxLength": 60, "hint": "Copied from the sentence, for example the red door", "description": "the words of the sentence spoken at the `focus` that name this part, copied from it word for word; the build refuses a focus without them, since a camera that goes to a thing the voice does not name is a needless move"},
                 "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1},
                 "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1},
                 "w": {"title": "Width", "type": "number", "exclusiveMinimum": 0, "maximum": 1},
@@ -52,6 +53,7 @@
               "required": ["x", "y", "w", "h"],
               "description": "a second part of the same photo, in the same shares as `focus`; a second `focus` event on this frame moves the camera on from the `focus` box to it. Give it when the voice stays on the photo for several sentences after the first focus, and choose it on the camera's one way across the photo (never back across the `focus` box)",
               "properties": {
+                "named_by": {"title": "Spoken words that name it", "type": "string", "maxLength": 60, "hint": "Copied from the sentence, for example the red door", "description": "the words of the sentence spoken at the second `focus` that name this part, copied from it word for word"},
                 "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1},
                 "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1},
                 "w": {"title": "Width", "type": "number", "exclusiveMinimum": 0, "maximum": 1},
@@ -81,7 +83,7 @@
       "hint": "The camera moves in on a part of the frame's photo",
       "targets": "one frame id",
       "target_ids": "frame",
-      "does": "the camera moves in on the named frame's `focus` box and rests there until the next photo pushes in; a second `focus` on the same frame moves it on to the frame's `focus_next` box; it comes as close as the photo stays sharp, never past 1.25 screen pixels per photo pixel. Put it on the word that names that part, when the voice stays on one photo for more than about 6 seconds. The page refuses a photo too small to come closer (give the event a larger photo, or a second photo of the event with its own `show`) and a box too tall to come closer (give a smaller box, about 0.3 of the photo's height at most)"
+      "does": "the camera moves in on the named frame's `focus` box and rests there until the next photo pushes in; a second `focus` on the same frame moves it on to the frame's `focus_next` box; it comes as close as the photo stays sharp, never past 1.25 screen pixels per photo pixel. Put it on the word that names that part, and never on a sentence that names nothing on the photo: a house does not get a move because the sentence over it is long. The page refuses a photo too small to come closer (give the event a larger photo, or a second photo of the event with its own `show`) and a box too tall to come closer (give a smaller box, about 0.3 of the photo's height at most)"
     }
   },
   "design_notes": [
@@ -90,7 +92,7 @@
     "Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. The tab never stands on a face: it moves up under the band by itself, and a portrait so close that both places lie on the face is refused, so cut such a photo wider or give it no caption.",
     "Cut a wide photo tall around its subject before you give it: each photo fills the frame under the band, so a wide one would lose its sides.",
     "The band is low on purpose and takes its colour from the photo; never ask for a white band.",
-    "A photo the voice stays on for more than about 6 seconds changes once more: a `focus` on the part the words name, or a second photo of the same event (a frame of the same year with its own `show`). A small photo has no room for a `focus`."
+    "A photo the voice stays on for more than about 6 seconds changes once more by a second photo of the same event (a frame of the same year with its own `show`), or by a `focus` when the words name a part of it. When the words name no part and there is no second photo, the photo rests. A small photo has no room for a `focus`."
   ],
   "example": {
     "data": {"frames": [

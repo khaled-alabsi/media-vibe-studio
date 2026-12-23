@@ -52,7 +52,7 @@
   const FACE_LOOK_SECONDS = 0.1;           // how often the moving photo's faces are compared with the tab's place while it stands
   const MAX_PIXEL_SIZE = 1.25;             // the most screen pixels a focus draws one photo pixel over, as in spotlight_photo
   const FOCUS_HEIGHT_SHARE = 0.42;         // a focused part stands this share of the photo area's height, as in spotlight_photo
-  const FOCUS_SECONDS = 1.2;               // the camera's move in on a focus box takes this long, as spotlight_photo's focus
+  const FOCUS_SECONDS = 1.8;               // the camera's move in on a focus box takes this long: 1.2 s read as a sudden move over a house
   const REST_MIDDLE = {x: 0.5, y: 0.4};    // the point of a photo the camera rests on before a focus, as shares of the photo; moved only to keep a face whole
   const FOCUS_MIN_ZOOM = 1.15;          // a focus that cannot come at least this much closer shows no change a viewer sees
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
@@ -188,20 +188,15 @@
     const findPhotoPlace = (frame, time) => {
       const share = clamp((time - frame.start) / Math.max(0.1, frame.end + PUSH_SECONDS - frame.start), 0, 1);
       // after each focus the camera has moved from where it rested on to that focus's box, and rests there
-      let zoom = 1;
-      let middle = frame.restMiddle;
+      const placeView = (zoom, middle) => PhotoCameraKit.placePhoto({
+        photoWidth: frame.image.naturalWidth, photoHeight: frame.image.naturalHeight, scale: frame.baseScale * (1 + PUSH_IN_SHARE * share) * zoom,
+        middleX: middle.x, middleY: middle.y, areaWidth: FRAME_W, areaHeight});
+      let place = placeView(1, frame.restMiddle);
       for (const step of frame.focusStepList) {
-        const closer = smoothstep((time - step.at) / FOCUS_SECONDS);
-        zoom = mix(zoom, step.zoom, closer);
-        middle = {x: mix(middle.x, step.middle.x, closer), y: mix(middle.y, step.middle.y, closer)};
+        place = PhotoCameraKit.mixPlaces(place, placeView(step.zoom, step.middle), smoothstep((time - step.at) / FOCUS_SECONDS));
       }
-      const scale = frame.baseScale * (1 + PUSH_IN_SHARE * share) * zoom;
-      const middleX = middle.x;
-      const middleY = middle.y;
-      const place = PhotoCameraKit.placePhoto({photoWidth: frame.image.naturalWidth, photoHeight: frame.image.naturalHeight, scale,
-                                               middleX, middleY, areaWidth: FRAME_W, areaHeight});
 
-      return {scale, place};
+      return {scale: place.width / frame.image.naturalWidth, place};
     };
     // a long caption gets smaller letters, set closer, until the tab stands whole between the side margins
     const fillTab = (frame) => {
