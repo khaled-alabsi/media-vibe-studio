@@ -104,14 +104,31 @@ def test_a_long_name_stays_out_of_the_side_bands_a_phone_cuts_off_defect():
     harness.check("no line of words stands in the side bands", in_band_list == [], str(in_band_list))
 
 
+def test_a_name_of_forty_letters_stands_in_two_rows_a_phone_reads_defect():
+    # Defect: "Margarete Zimmermann-Holzapfel" stopped at its 26th letter, in the middle of a word. Fix: a name takes 40 letters, and one
+    # that would be written smaller than a phone reads breaks into two rows.
+    long_name = "Margarete Zimmermann-Holzapfel von Bergh"
+    script = READ_WORDS_SCRIPT.replace("left: box.left,", "left: box.left, top: box.top, bottom: box.bottom, size: parseFloat(getComputedStyle(element).fontSize),")
+    line_list = _read_pages(photo_size=(2400, 3000), time_list=[8.5], script=script, data={**DATA, "name": long_name})[0]
+    name_line = next(line for line in line_list if line["text"] == long_name)
+    harness.check("the name is a size a phone reads", name_line["size"] >= 44, str(name_line))
+    harness.check("it takes two rows", 1.8 * name_line["size"] < name_line["bottom"] - name_line["top"] < 2.6 * name_line["size"], str(name_line))
+    harness.check("every line stays clear of the side bands and of a phone's buttons",
+                  all(line["left"] >= PHONE_SIDE_BAND_PX and line["right"] <= 1080 - PHONE_SIDE_BAND_PX and line["bottom"] <= 1920 - 420 for line in line_list),
+                  str(line_list))
+
+
 def test_a_photo_too_small_to_fill_the_frame_stands_as_a_sharp_print_from_the_start_and_a_line_says_so_defect():
     # Defect: a portrait of 500 x 640 stopped the scene, since the photo fills the frame in the first seconds, though it ends as a small print.
-    # Fix: such a photo is the print from its first moment, in colour, and a line says why.
-    before, after = _read_pages(photo_size=(500, 640), time_list=[1.0, 8.5])
+    # Fix: such a photo is the print from its first moment, in colour. A later defect: the line that says why read as a fault though the
+    # framed portrait was as large as any. Fix: only a photo whose portrait is drawn smaller gets that line.
+    large_enough = _read_pages(photo_size=(914, 1364), time_list=[8.5])[0]
+    harness.check("a portrait of the usual size gets no line", large_enough["noteList"] == [], str(large_enough["noteList"]))
+    before, after = _read_pages(photo_size=(400, 512), time_list=[1.0, 8.5])
     harness.check("before the death's words it is a print in colour", before["grey"] == 0 and before["photoRect"]["w"] < 0.7 * before["frame"]["width"], str(before))
     harness.check("it does not move", before["photoRect"] == after["photoRect"] and after["grey"] == 1, f"{before['photoRect']} {after['photoRect']}")
     harness.check("it is sharp", before["scaleNow"] <= before["maxPixelSize"] + SCALE_TOLERANCE, str(before["scaleNow"]))
-    harness.check("a line says so", len(before["noteList"]) == 1 and "500 x 640" in before["noteList"][0], str(before["noteList"]))
+    harness.check("a line says so", len(before["noteList"]) == 1 and "400 x 512" in before["noteList"][0], str(before["noteList"]))
 
 
 def test_the_photo_fills_the_frame_in_colour_then_becomes_a_black_and_white_portrait_with_the_name_and_years():

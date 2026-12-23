@@ -17,8 +17,8 @@ import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {SizedWordsBox} from "./SizedWords.jsx";
 import {TextCount} from "./TextCount.jsx";
-import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices} from "./new_item.js";
-import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices} from "./project_model.js";
+import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices, sayWhyFull} from "./new_item.js";
+import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices, sayNumberedItem} from "./project_model.js";
 import {
   applyMatchingRules, changePairPlace, describeNumberRange, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTakenOver, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
@@ -62,8 +62,8 @@ export function JsonField({label, value, isRequired = true, onChange}) {
 // A number typed into a box: what is being typed stays as typed ("-", "2.") until it is a number, and the value only
 // changes when it is one. A box with a least or a greatest number turns red outside them; `range` ("1 to 36") is the words
 // for them, shown beside the label. `exclusiveMin` is a number the box's value must be more than, `isOver` that the value runs
-// past the place it stands in (a task past the end of the timeline).
-export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin, isOver = false, range = "", placeholder = "", onChange}) {
+// past the place it stands in (a task past the end of the timeline), `mayBeEmpty` that the number may be left out.
+export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin, isOver = false, mayBeEmpty = false, range = "", placeholder = "", onChange}) {
   const [typed, setTyped] = useState(value === undefined || value === null ? "" : String(value));
   const shown = value === undefined || value === null ? "" : String(value);
   const [lastValue, setLastValue] = useState(value);
@@ -82,7 +82,7 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
   );
   return (
     <TextInput type="number" inputMode="decimal" label={labelNode} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={typed} step={step} min={min} max={max}
-               placeholder={placeholder === "" ? undefined : placeholder} error={isOutside ? true : undefined}
+               placeholder={placeholder === "" ? undefined : placeholder} error={isOutside ? true : undefined} data-may-be-empty={mayBeEmpty ? "yes" : undefined}
                onFocus={(event) => event.currentTarget.select()}    // a number typed replaces the old one ("-12" then 5.5 is 5.5, not -125.5)
                onChange={(event) => {
                  const text = event.currentTarget.value;
@@ -206,7 +206,7 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     return (
       <>
         <NumberBox label={name} ariaLabel={label} value={value} step={schema.type === "integer" ? 1 : "any"}
-                   min={limited.minimum} max={limited.maximum} exclusiveMin={limited.exclusiveMinimum} isOver={isOver}
+                   min={limited.minimum} max={limited.maximum} exclusiveMin={limited.exclusiveMinimum} isOver={isOver} mayBeEmpty={!isRequired}
                    range={describeNumberRange(limited)} placeholder={readDefaultOf(schema)} onChange={onChange} />
         {hint}
       </>
@@ -290,9 +290,10 @@ function SuggestedTextBox({label, fieldKey, labelNode, value, maxLength, isBad, 
 
 // A field that may be left out (a range the board works out itself): a box to set it, and the field once it is set.
 export function OptionalField({label, isSet, onToggle, children}) {
+  const shownLabel = /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;      // "Set part of the recording", one sentence
   return (
     <div className="optional-field">
-      <Checkbox label={`Set ${label}`} aria-label={`Set ${label}`} name={nameInput(`set ${label}`)} checked={isSet} onChange={(event) => onToggle(event.currentTarget.checked)} />
+      <Checkbox label={`Set ${shownLabel}`} aria-label={`Set ${label}`} name={nameInput(`set ${label}`)} checked={isSet} onChange={(event) => onToggle(event.currentTarget.checked)} />
       {isSet && children}
     </div>
   );
@@ -447,7 +448,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const buildNewItem = () => (newItem ? newItem()
     : buildListItem({listSchema: schema, itemList, exampleList, idWord: idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), record,
                      dataSchema: contentContext.schema, data: contentContext.data}));
-  const canAdd = (schema.maxItems === undefined || itemList.length < schema.maxItems) && (freeChoiceList === undefined || freeChoiceList.length > 0);
+  const whyFull = sayWhyFull(schema, itemList, contentContext.schema, contentContext.data);
+  const canAdd = whyFull === "";
   const canRemove = itemList.length > (schema.minItems || 0) || Array.isArray(schema.takes_over);      // one photo left goes back to the box it came from
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
   const changeItem = (index, item) => onChange(itemList.map((old, place) => (place === index ? item : old)));
@@ -465,7 +467,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const {pictureList} = useContext(MadePictureContext);
   const shownSchema = (itemSchema.properties || {})[shownKey];
   const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : dropStars(String(shown)));
-  const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
+  const wordsOfItem = (index) => (schema.item_name && isRecord(itemList[index]) ? sayNumberedItem(schema.item_name, itemList[index], index)
+    : isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
     :sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the
   // measures alone add, move and remove them
@@ -474,7 +477,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const nameOfItem = (index) => wordsOfItem(index) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
   // an item is headed by its words ("Boxes of the chart: Create session", "Flows between boxes: Salary → Rent"), else by its place
   const headingOfItem = (index) => placeNameList?.[index]
-    ?? (wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
+    ?? (schema.item_name ? wordsOfItem(index) : wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
   // a new item takes the cursor in its first text box, its words selected, so typing replaces the example's words
   const fieldsetRef = useRef(null);
   const newItemPlaceRef = useRef(-1);
@@ -548,7 +551,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
       {/* a full list keeps its Add in sight, greyed, and says why nothing more can be added */}
       {!canAdd && !isPlaceList && (
         <Button size="compact-md" variant="default" disabled aria-label={`${label}: no more can be added`}>
-          {freeChoiceList !== undefined && freeChoiceList.length === 0 ? "+ Add (every choice is in)" : `+ Add (${schema.maxItems} at most)`}
+          {`+ Add (${whyFull === "list full" ? `${schema.maxItems} at most` : whyFull})`}
         </Button>
       )}
     </fieldset>
@@ -713,8 +716,10 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     onChange(updated);
   };
   // an item's hidden name (`id`) comes after its other boxes, so the first box a person reaches is the item's words
+  // the numbers of a place on a photo wait for the photo: before it, nobody can say where on it the place is
+  const waitingKeys = photoPlaces.isWaitingForPhoto(contentContext.data, objectPath, schema) ? Object.values(photoPlaces.findPlaceKeys(schema)) : [];
   const shownEntryList = Object.entries(ruled.properties || {})
-    .filter(([key, child]) => (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
+    .filter(([key, child]) => !waitingKeys.includes(key) && (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
                               && !otherGroupKeys.has(key) && isShownForRecord(child, schema, record) && !isTakenOver(schema, key, record)
                               && !(key === "id" && isNamedByItsWords(contentContext.schema, contentContext.data, objectPath))      // its words name it everywhere: no second name to ask for
                               && !(child.kept_for_old && record?.[key] === undefined))      // a part that moved to another tool: only a scene that has it shows it
@@ -779,7 +784,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     const isPlaceEntry = ([key]) => photoPlace.keySet.has(key);
     return [
       ...entryList.slice(0, first).map(makeSlot),
-      <PhotoPlaceField key="photo-place" label={label} schema={schema} record={record} folder={madePictures.folder} {...photoPlace.shown} onChange={onChange} />,
+      <PhotoPlaceField key="photo-place" label={label} schema={schema} record={record} folder={madePictures.folder} {...photoPlace.shown}
+                       isFace={/(^|\.)(face|faces\.\d+)$/.test(objectPath)} onChange={onChange} />,
       <details className="field-more" key="exact-numbers"><summary>Exact numbers</summary>{entryList.filter(isPlaceEntry).map(makeSlot)}</details>,
       ...entryList.slice(first).filter((entry) => !isPlaceEntry(entry)).map(makeSlot),
     ];
@@ -825,7 +831,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
   if (isTop) {
     return <div className="field-object">{groupChooser}{chooser}{fieldList}{strayList}</div>;
   }
-  return <fieldset className="field-object"><legend>{label}</legend>{groupChooser}{chooser}{fieldList}{strayList}</fieldset>;
+  const waitingLine = waitingKeys.length > 0 && fieldList.length === 0 && <Text size="sm" c="dimmed">Choose the photo first, then point at the place on it.</Text>;
+  return <fieldset className="field-object"><legend>{label}</legend>{groupChooser}{chooser}{fieldList}{waitingLine}{strayList}</fieldset>;
 }
 
 // Does a value fit one of the kinds a field may hold?

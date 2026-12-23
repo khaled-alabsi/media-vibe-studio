@@ -198,5 +198,17 @@ export function writeTyped({box, wordsBox = null, isNumberSetByWords = false}, t
     write(wordsBox, wordsBox.maxLength > 0 ? words.slice(0, wordsBox.maxLength) : words);
     return "";
   }
+  if (words === "" && mayBeEmpty(box)) {
+    return "";                               // a new number may still come: `emptyTyped` empties the box when the typing ends
+  }
   return words === "" ? `A number is needed here. It stays ${box.value}.` : `“${words.slice(0, NOTE_TEXT_CHARS)}” is no number. It stays ${box.value}.`;
+}
+
+const mayBeEmpty = (box) => box.dataset?.mayBeEmpty === "yes";
+
+// The typing on the picture has ended: a number that may be left out goes when nothing stands there.
+export function emptyTyped({box}, typed, {write = writeIntoBox} = {}) {
+  if (box.type === "number" && typed.trim() === "" && mayBeEmpty(box) && box.value !== "") {
+    write(box, "");
+  }
 }

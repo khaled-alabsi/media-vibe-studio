@@ -1,7 +1,7 @@
 // The live view, the stage in the middle: the tool's own page shows the scene at the chosen animation, at the video's real size
 // scaled to the largest the stage allows, with the avatar's circle drawn over it where it will be. No video is rendered
 // for it. Under the stage: the words of the animation, Play and Play all with the time, and the timeline of the whole project.
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {ActionIcon, Button, Text, TextInput, UnstyledButton} from "@mantine/core";
 import {addBasePath, findBasePath} from "./base_path.js";
 import {ANIMATION_GAP_SECONDS} from "./project_model.js";
@@ -12,7 +12,7 @@ import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {listDrawnBeside, measureItem} from "./bar_place.js";
-import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
+import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, findShownElementAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
 import {findFieldMoment, findMarksOfPath, findShowingAnimation, isPickHidden} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
@@ -33,6 +33,7 @@ import {placeAvatar} from "./avatar_place.js";
 
 // TikTok's and YouTube's players enlarge a tall video to fill a taller phone and cut this much off each side
 // (config.py shorts_safe_side_px); the preview shades it, so nothing that matters is placed there
+const LEAST_PICTURE_SHARE = 0.45;                   // the picture takes at least half of a phone's screen on the view tab (50dvh in app.css), much less on the details tab
 const PHONE_SIDE_BAND_PX = 120;
 const AVATAR_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
@@ -191,6 +192,25 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     return held?.place === animationIndex ? held.time : findAnimationSecond(timing, animationIndex, kit);
   };
 
+  // A pulled thing stays where it was let go: a page that chooses its view from its things (a map fitted to its pins) gets the view of the
+  // pull back while that thing stays picked at that animation. Another pick, another animation and Play draw the page in its own view again.
+  const heldViewRef = useRef(null);            // {field, place of the animation, view}
+  const isPlayDueRef = useRef(false);          // Play was pressed while a view was held: it starts once the page is drawn without it
+  const letViewGo = () => {
+    const isHeld = heldViewRef.current !== null;
+    if (isHeld) {
+      heldViewRef.current = null;
+      setRedrawCount((count) => count + 1);
+    }
+    return isHeld;
+  };
+  const pickedNow = fieldPick?.field;
+  useEffect(() => {
+    if (heldViewRef.current && (heldViewRef.current.field !== pickedNow || heldViewRef.current.place !== animationIndex)) {
+      letViewGo();
+    }
+  }, [pickedNow, animationIndex]);
+
   // 2. A new timeline loads a fresh page of the tool, beside the one that is shown; when it has drawn the scene, it takes its place.
   const onFrameLoad = async () => {
     const isNewest = builtNow !== null && shown.key === builtNow.key;        // the picture kept after a failure is not the newest build
@@ -203,6 +223,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       wasDrawnHiddenRef.current = isHidden;
       // the tool's page gets a copy: some pages hang their elements on the data they are given, and an element inside the
       // project's own data cannot be saved or compared, which left the whole studio blank
+      kit.holdView?.(heldViewRef.current?.view ?? null);
       await kit.loadScene(structuredClone(addBasePath(timeline, findBasePath(document.baseURI))), shown.style);
       kitRef.current = kit;
       // a recording answers its seek once its picture of that second is there; the page swaps in only then, so it never
@@ -307,6 +328,10 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     if (!kitRef.current || !timeline) {
       return;
     }
+    if (letViewGo()) {
+      isPlayDueRef.current = true;
+      return;
+    }
     const startedAt = performance.now();
     let reportedIndex = animationIndex;                  // the animation this play last reported: the render's own index goes stale while it plays
     setIsPlaying(true);
@@ -346,6 +371,12 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       play();
     }
   }, [playToken, pageState]);
+  useEffect(() => {
+    if (isPlayDueRef.current && drawnReactKey === reactKey) {
+      isPlayDueRef.current = false;
+      play();
+    }
+  }, [drawnReactKey, reactKey]);
 
   // 5. A component dropped on the scene: its kind, and for the avatar the corner it was dropped in.
   const onDragOver = (event) => {
@@ -504,6 +535,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       return;
     }
     const point = readFramePoint(event);
+    // a photo is changed by a double-click as words are; the words drawn over it are typed
+    if (fieldPick?.picture && (fieldPick.picture.path === fieldPick.textField || !findShownElementAt(pageDocument, point.left, point.top)?.textContent.trim())) {
+      fieldPick.picture.onChoose();
+      return;
+    }
     const target = findTypingTarget(panel, pageDocument, point.left, point.top, scale);
     setTyping(target && target.box ? target : null);
     setTypeNote(target?.note || "");
@@ -807,7 +843,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     }
     const point = readFramePoint(event);
     const found = findFieldAt(pageDocument, point.left, point.top, scale);
-    setGrabCursor(found && pageKit.canDragField(found.field) ? "can-grab" : "");
+    setGrabCursor(!found || !pageKit.canDragField(found.field) ? "" : pageKit.makesNewPlace?.(found.field) ? "can-draw" : "can-grab");
   };
   const findDropBox = (pageDocument, field, left, top) => {
     for (const element of pageDocument.elementsFromPoint(left, top)) {
@@ -854,6 +890,9 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       const isPageDrag = pageKit.canDrag() && fieldPick && pageKit.canDragField(fieldPick.field);
       // a finger pulls only the thing that is picked: on any other one it may mean to swipe
       const canTakePlace = event.pointerType !== "touch" || (Boolean(fieldPick) && fieldPickRef.current?.field === fieldPick.field);
+      if (isPageDrag && !canTakePlace && pageKit.makesNewPlace?.(fieldPick.field)) {
+        return;          // a finger over a recording that is not picked swipes to the next scene; once picked, it draws a place on it
+      }
       const isReorder = !isPageDrag && canTakePlace && Boolean(onFieldReordered) && /\.\d+$/.test(fieldPick?.field || "");
       if (fieldPick && (pageKit.canDrag() || isReorder)) {
         const elementList = listPulledElements([...pageDocument.querySelectorAll("[data-field]")], fieldPick.field);
@@ -909,7 +948,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     const shiftElements = () => {
       for (const [place, element] of drag.elementList.entries()) {
         element.style.translate = isDrawnByPage ? "" : drag.pullList[place](dx, dy);
-        element.style.zIndex = PULLED_LAYER;       // over what it is pulled across: a card is not lost behind the next column
+        // over what it is pulled across: a card is not lost behind the next column; what the page draws itself keeps its own layer
+        element.style.zIndex = isDrawnByPage ? drag.layerList[place] : PULLED_LAYER;
       }
     };
     if (drag.fieldPick) {
@@ -919,8 +959,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         setGrabCursor("grabbing");
         setDropBox(findReorderTarget(pageDocument, drag.fieldPick.field, drag.start.left + dx, drag.start.top + dy)?.box || null);
       } else if (pageKit && typeof pageKit.canDragField === "function" && pageKit.canDragField(drag.fieldPick.field)) {
-        setGrabCursor("grabbing");
-        const x = drag.start.left + dx;
+        setGrabCursor(pageKit.makesNewPlace?.(drag.fieldPick.field) ? "can-draw" : "grabbing");
+        const x =drag.start.left + dx;
         const y = drag.start.top + dy;
         const values = pageKit.readDrag(drag.fieldPick.field, {dx, dy, x, y});
         const drawn = pageKit.drawDrag?.(drag.fieldPick.field, values);
@@ -959,15 +999,16 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         return;
       }
       const answer = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
-      const {show_animation: shownAnimation, note, ...values} = answer || {};
+      const {show_animation: shownAnimation, note, picks: madeField, holds_view: view, ...values} = answer || {};
       const isChanged = Object.keys(values).length > 0;
       if (!isChanged) {
-        pageKit?.drawDrag?.(drag.fieldPick.field, null);      // nothing changed: the page draws the thing where it stood
+        pageKit?.drawDrag?.(drag.fieldPick.field, null, true);    // nothing changed: the page draws the thing where it stood
       }
       if (answer && !isChanged) {
         onDroppedNowhere?.(drag.fieldPick, true, note);
       } else if (answer && onFieldDragged) {
-        onFieldDragged(drag.fieldPick, values, note);
+        heldViewRef.current = view ? {field: drag.fieldPick.field, place: shownAnimation ? shownAnimation - 1 : animationIndex, view} : null;
+        onFieldDragged(drag.fieldPick, values, note, madeField);
         if (shownAnimation) {      // the drag changed the thing's start: the picture goes to where the start is seen
           onSeek(sceneIndex, shownAnimation - 1);
         }
@@ -1098,9 +1139,20 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   // a desktop's tall board leaves dark room on both sides: the add buttons stand on its left and the line on its right, so
   // the board takes the height they took under it
   const hasSideTools = Boolean(boardAdd) && !isPhone && sideRoom >= SIDE_TOOLS_MIN_PX;
+  // on a phone the picture keeps its size when a thing is picked, so a second tap on the same spot meets the same thing: the buttons of the thing
+  // push Play and the timeline down, where they are scrolled to
+  const screenKey = `${window.innerWidth}x${window.innerHeight}`;
+  const freeRowRef = useRef({screenKey: "", height: 0});
+  useLayoutEffect(() => {
+    const height = boxRef.current?.clientHeight ?? 0;
+    if (isPhone && !fieldPick && height >= window.innerHeight * LEAST_PICTURE_SHARE) {      // the details tab shows a smaller one
+      freeRowRef.current = {screenKey, height};
+    }
+  });
+  const pickedRowHeight = isPhone && fieldPick && freeRowRef.current.screenKey === screenKey ? freeRowRef.current.height : 0;
   return (
     <section className="live-view" aria-label="Live view" data-drawing={drawTool ? "true" : "false"} data-side-tools={hasSideTools ? "true" : "false"}
-             style={hasSideTools ? {"--side-room": `${sideRoom}px`} : undefined}>
+             style={hasSideTools ? {"--side-room": `${sideRoom}px`} : pickedRowHeight > 0 ? {"--picture-row": `${pickedRowHeight}px`} : undefined}>
       {/* a tap on the dark stage round the board lets the pick go: a phone's full board may have no empty spot, and no Escape key */}
       <div className="frame-box stage" ref={boxRef} onDragOver={onDragOver} onDrop={onDrop} data-testid="drop-area" data-picking={picked ? "true" : "false"}
            onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
@@ -1281,9 +1333,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
           {/* another tool's item tapped on its drawing: its card, its removal, and letting go of it */}
           {fieldPick && <Button size="compact-md" variant="default" onClick={fieldPick.onOpen}>Open its card</Button>}
           {fieldPick && fieldPick.onRemove && !fieldPick.isPair && (
-            <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
-                        onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
+            <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={fieldPick.fewest ? `The list keeps at least ${fieldPick.fewest}` : `Remove ${fieldPick.name}`}
+                        data-disabled={fieldPick.fewest ? "true" : undefined} aria-disabled={fieldPick.fewest ? "true" : undefined}
+                        onClick={fieldPick.fewest ? fieldPick.onKeptRemove : fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
           )}
+          {fieldPick && fieldPick.fewest > 0 && fieldPick.onRemove && !fieldPick.isPair && <span className="picture-item-least">{fieldPick.fewest} at least</span>}
           {fieldPick && <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>}
           {isPickedMoved && <Button size="compact-md" variant="default" onClick={() => onPlacePicked(undefined)}>Put it back</Button>}
           {picked && onRemovePicked && (
@@ -1293,8 +1347,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
         </div>
         {/* the picked word, formula or sentence is written here, first under the stepper, so the board stays in sight and the
             box is never under the tab bar while the person types */}
-        {isPhone && fieldPick && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} isUnder />}
         {pickedText && <PickedTextBox key={pickedText.key} pickedText={pickedText} inputRef={pickedTextRef} />}
+        {isPhone && fieldPick && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved} isUnder />}
         {/* a formula's maths keys, one row that scrolls sideways, so a fraction is two taps with the board in sight */}
         {pickedText && pickedText.isFormula && (
           <FormulaKeys boxRef={pickedTextRef} ariaLabel="the picked formula" value={pickedText.value} onChange={pickedText.onChange} />

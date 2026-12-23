@@ -56,6 +56,43 @@ def test_the_one_photo_of_a_tool_that_takes_a_list_too_waits_only_without_the_li
     harness.check("with a list of photos it does not", _list_details("brush_photo", brush_data) == [])
 
 
+def test_a_route_whose_traveller_is_not_in_the_library_is_drawn_with_a_dot_defect():
+    # Defect: "steamer" typed under "What travels the route" stopped the whole map, and nothing said which box to change.
+    # Fix: the live view draws the route with its plain dot, and the problem names the box; a thing the library holds stays.
+    data = _read_example("map")
+    data["routes"][0]["src"] = "object:qzxv steamer"
+    scene = {"id": "scene-1", "title": "Trip", "template": "map", "data": data,
+             "animations": [{"words": "", "mood": "neutral", "events": [{"action": "route", "targets": ["atlantic"]}]}]}
+    preview = scene_preview_service.build_scene_preview(scene=scene, resolution=page_probe.WIDE, style_name="dark")
+    problem_list = [finding["detail"] for finding in preview["findings"] if finding["code"] == unchosen_picture_service.UNKNOWN_CODE]
+    harness.check("the map is drawn, its route with no picture", preview["timeline"] is not None
+                  and "src" not in preview["timeline"]["data"]["routes"][0], str(preview["findings"])[:400])
+    harness.check("the box and the word are named", problem_list
+                  == ["The library has no picture of “qzxv steamer” for “What travels the route” of number 1 in “Routes between places”."], str(problem_list))
+    harness.check("the person's own words stay in the box", data["routes"][0]["src"] == "object:qzxv steamer")
+    data["routes"][0]["src"] = "object:ship"
+    harness.check("a ship is in the library", unchosen_picture_service.list_unknown_things(template="map", scene_data=data) == [])
+
+
+def test_a_country_or_a_river_not_named_yet_leaves_the_map_drawn_in_the_studio_defect():
+    # Defect: Add under "Countries to colour" stopped the whole map until a country was named, and so did each letter of a country or a river typed.
+    # Fix: the live view draws the map without it and says so under the picture; the video's build still refuses it.
+    data = _read_example("map")
+    data["shades"].append({"country": ""})
+    data["rivers"] = [{"name": "Rhi"}]
+    scene = {"id": "scene-1", "title": "Trip", "template": "map", "data": data,
+             "animations": [{"words": "", "mood": "neutral", "events": [{"action": "shade", "targets": ["Germany", ""]}]}]}
+    preview = scene_preview_service.build_scene_preview(scene=scene, resolution=page_probe.WIDE, style_name="dark")
+    script = "async () => ({notes: window.D2V.listNotes(), overlays: document.querySelectorAll('path[fill-opacity]').length})"
+    case = {"templatesDir": str(page_probe.PAGES), "timeline": preview["timeline"], "style": preview["style"], "seek": 1.5, "expression": script}
+    built_case = {**case, "timeline": {key: value for key, value in preview["timeline"].items() if key != "isLiveView"}}
+    drawn, built = page_probe.probe_results([case, built_case])
+    harness.check("the map is drawn with the country it knows", drawn.get("value", {}).get("overlays") == 1, str(drawn)[:400])
+    harness.check("a line under the picture says what is left out", drawn.get("value", {}).get("notes")
+                  == ["The map knows no river “Rhi”, so it is not drawn yet.", "Name the country to colour."], str(drawn)[:400])
+    harness.check("the page of a video refuses it", "error" in built, str(built)[:300])
+
+
 def test_the_build_refuses_a_scene_with_a_picture_not_chosen_yet():
     role_data = _read_example("role_run")
     role_data["frames"][0]["src"] = ""

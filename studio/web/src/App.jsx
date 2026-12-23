@@ -17,7 +17,10 @@ import {LiveView} from "./LiveView.jsx";
 import {LoginScreen} from "./LoginScreen.jsx";
 import {LogoMark} from "./Logo.jsx";
 import {MakeMenu} from "./MakeMenu.jsx";
+import {buildPictureSource} from "./MakerParts.jsx";
 import {PanelHandle} from "./PanelHandle.jsx";
+import {PictureChooser} from "./PictureField.jsx";
+import {readKnownFaces} from "./photo_faces.js";
 import {ProjectName} from "./ProjectName.jsx";
 import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
@@ -25,6 +28,7 @@ import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber} from "./picture_typing.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
+import {sayTick} from "./undo_words.js";
 import {loadPlaces} from "./PlaceNameField.jsx";
 import * as chalkboard from "./chalkboard_model.js";
 import {sayCutPaste} from "./paste_limit.js";
@@ -44,7 +48,7 @@ import {setThumbnailsAvailable} from "./thumbnail_client.js";
 import {PartBoundary} from "./PartBoundary.jsx";
 import {MOTION_MS} from "./theme.js";
 import {findSpeakerOfThing, listThingSteps, writeThingStep} from "./thing_steps.js";
-import {findComingIn, findExchangedName, listOtherAnimations, listThingActions, moveThingAction, sayToggled, toggleThingAction} from "./thing_actions.js";
+import {findComingIn, findExchangedName, findMovedTurn, isThereFromStart, listOtherAnimations, listThingActions, moveThingAction, sayToggled, toggleThingAction} from "./thing_actions.js";
 import {ToolPicker} from "./ToolPicker.jsx";
 import {UndoMarkContext} from "./undo_mark.js";
 import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
@@ -53,6 +57,7 @@ const SAVE_WAIT_MS = 600;       // a pause in typing this long saves the project
 const PREVIEW_WAIT_MS = 500;    // a pause this long rebuilds the live view of the scene being edited
 const checkNewestScene = createLatestOnly(api.checkScene);      // the server draws a scene for its check, one at a time: a check per edit would hold the saves back
 const NOTICE_MS = 8000;        // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
+const LONG_NOTICE_LETTERS = 45;       // a notice longer than this takes more than three lines beside the Play buttons of a small screen
 const PHONE_TABS = [["scenes", "Scenes"], ["view", "View"], ["details", "Details"]];
 const PROJECT_HASH = /^#\/project\/([a-z0-9-]+)$/;
 const MUSIC_HASH = /^#\/music\/([a-z0-9-]+)$/;   // the address of a music video's page
@@ -89,7 +94,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
   const [pickedField, setPickedField] = useState(null);             // on a phone, the item of another tool tapped on its drawing: {sceneId, field, textField}
-  const [showRequest, setShowRequest] = useState(null);             // the thing the picture is asked to show: {field, isAdded, count}
+  const [choosingPath, setChoosingPath] = useState("");             // the picture box of the picked thing, while another picture is chosen for it
+  const [showRequest, setShowRequest] = useState(null);            // the thing the picture is asked to show: {field, isAdded, count}
+  const [movedThing, setMovedThing] = useState(null);              // a thing just moved in its list, for the picture to follow it: {before (the scene), field, newField}
   const showCountRef = useRef(0);
   const [typedNumber, setTypedNumber] = useState(null);            // what is typed under the picture into a picked number: {field, text}
   const typedFieldRef = useRef("");                                 // the picked item whose words are being typed under the drawing: one Undo step
@@ -125,6 +132,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const playRunRef = useRef(0);
   const markedUndo = useRef("");                          // the words a button gave a moment before its change arrives
   const markedNote = useRef("");                          // what its notice says after them, once: Undo's own notice leaves it out
+  const pulledPickRef = useRef(null);                     // the thing being moved, at the place it had before: Undo picks it there again
   const undoRef = useRef(null);
   const typedBoxRef = useRef(null);                         // the box being typed in: its typing is one Undo step until the cursor leaves it
   const isTypingOnRef = useRef(false);                      // a further letter of that box is on its way: it makes no Undo step
@@ -161,12 +169,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     const next = typeof change === "function" ? change(latestProjectRef.current) : change;
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
-      setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
+      setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex, pick: pulledPickRef.current || pickedField}));
       const lost = /action|taken out of/i.test(label) ? "" : model.sayLostActions(project, next, catalogue.templates);     // a button that takes an action away says so itself
       const ruled = next.scenes.map((each) => sayRuleChange(project.scenes.find((old) => old.id === each.id), each)).find(Boolean);
-      setNotice({label: model.joinSentences([label, markedNote.current, ruled, lost])});
+      setNotice({label: model.joinSentences([label, markedNote.current, ruled || lost])});      // the rule's own words say what went and why
     }
     markedUndo.current = "";
+    pulledPickRef.current = null;
     setProject(next);
     latestProjectRef.current = next;
     clearTimeout(saveTimer.current);
@@ -231,6 +240,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     changeProject(step.project);
     setSelectedIndex(Math.min(step.selectedIndex, step.project.scenes.length - 1));
     setAnimationIndex(step.animationIndex);
+    if (step.pick) {
+      setPickedField(step.pick);      // the thing that moved back stays the picked one, not the one that took its place
+    }
   };
   undoRef.current = undo;
   const deleteSceneAt = (index) => {
@@ -284,7 +296,20 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [pickedField?.field]);
+  }, [pickedField?.field, scene?.data]);      // a moved item takes the mark along with its card, so it is set again with every change of the content
+  useEffect(() => {      // a moved thing is shown where it plays now: in its new animation, else at its own second of this one
+    const entry = movedThing && scene && catalogue.templates.find((item) => item.name === scene.template);
+    if (!entry || scene.id !== movedThing.before.id || scene === movedThing.before) {
+      return;
+    }
+    setMovedThing(null);
+    const newTurn = entry.name === "chalkboard" ? null : findMovedTurn(entry, movedThing.before, scene, movedThing.field, movedThing.newField);
+    if (newTurn === null) {
+      requestShow(movedThing.newField, true);
+    } else {
+      setAnimationIndex(newTurn);
+    }
+  }, [movedThing, scene]);
   useEffect(() => {      // work moved to another box of the form ends the pick on the picture
     if (!pickedField) {
       return undefined;
@@ -719,10 +744,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && readPickedValue(pickedField.field) !== undefined
     ? pickedField : null;
   // values a tap or a drag on the drawing changed, by path: the data's follow into the actions, a step's ("animations.1.events.0.at_x") are written as given
-  const writePicked = (valueByPath) => {
+  // `isMade`: the values make a new thing with the action that shows it, so the action is written first and the thing gets no animation of its own
+  const writePicked = (valueByPath, isMade = false) => {
     const entryList = Object.entries(valueByPath);
     const dataValues = Object.fromEntries(entryList.filter(([path]) => fieldPicking.readAnimationPlace(path) < 0));
     const stepValues = Object.fromEntries(entryList.filter(([path]) => fieldPicking.readAnimationPlace(path) >= 0));
+    if (isMade) {
+      const stepped = fieldPicking.writeScenePaths(scene, stepValues);
+      return model.changeSceneContent(sceneEntry, stepped, fieldPicking.writeScenePaths(stepped, dataValues).data);
+    }
     const followed = Object.keys(dataValues).length > 0
       ? model.changeSceneContent(sceneEntry, scene, fieldPicking.writeScenePaths(scene, dataValues).data) : scene;
     return fieldPicking.writeScenePaths(followed, stepValues);
@@ -731,6 +761,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const keepPulledPicked = (pick, field) => {
     // a text of another part of the content (a racer's value in the shown period) keeps its own place
     const textField = pick.textField?.startsWith(`${pick.field}.`) ? field + pick.textField.slice(pick.field.length) : pick.textField;
+    pulledPickRef.current = {field: pick.field, textField: pick.textField || "", sceneId: scene.id};
     setPickedField({field, textField: textField || "", sceneId: scene.id});
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
@@ -771,7 +802,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(writePicked(written));
        }}
     : null;
-  const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
+  // a small line picked by itself (a station's time) goes alone: the bin beside "3 days (Build)" keeps the station
+  const isLinePicked = Boolean(fieldItem && sceneEntry) && fieldPicking.isSmallLine(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField);
+  const removedFieldData = isLinePicked ? fieldPicking.removeSmallLine(scene.data, fieldItem.textField)
+    : fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
   // a new thing beside or under the picked one: picked in its place, so typing on the picture names it
   const addNeighbour = (build, place) => {
     const textPath = String(fieldItem.textField || "label");
@@ -791,9 +825,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const shownPlace = Math.min(animationIndex, scene.animations.length - 1);
   const itemMark = fieldItem && sceneEntry ? fieldPicking.findItemMark(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
-  const listLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field, project.resolution) : {};
+  const itemLimits = fieldItem && sceneEntry ? fieldPicking.findListLimits(sceneEntry.dataSchema, scene.data, fieldItem.field, project.resolution) : {};
+  const listLimits = isLinePicked ? {...itemLimits, fewest: 0} : itemLimits;      // the list keeps its things: only the line goes
   const ownSpeaker = fieldItem && sceneEntry ? findSpeakerOfThing(sceneEntry, scene.data, fieldItem.field) : "";
   const itemChoiceList = fieldItem && sceneEntry ? fieldPicking.listPickedChoices(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
+  const pictureBox = fieldItem && sceneEntry ? fieldPicking.findPictureBox(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField) : null;
   const underButton = fieldItem && sceneEntry ? fieldPicking.findUnderButton(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   // the animation it can be moved out of: the one on the screen, else the one it comes in with
   const hasThingActions = Boolean(fieldItem && sceneEntry && sceneEntry.name !== "chalkboard");
@@ -809,10 +845,20 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        ...listLimits,
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
-         number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, movedFrom: otherAnimations && otherAnimations.from + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
+         number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, isThereFromStart: isThereFromStart(sceneEntry, fieldItem.field), movedFrom: otherAnimations && otherAnimations.from + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
          onToggle: (action) => {
            markUndo(sayToggled(sceneEntry, scene, shownPlace, fieldItem.field, action, fieldName));
-           changeScene(toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action));
+           const toggled = toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action);
+           changeScene(toggled);
+           // an action that writes words (a quotation) came with "New": the cursor goes into its box, to type over it
+           const eventPlace = toggled.animations[shownPlace].events.length - 1;
+           const isNewAction = toggled.animations[shownPlace].events.length > (scene.animations[shownPlace].events || []).length;
+           const wordsKey = isNewAction && Object.entries(sceneEntry.actions[action].event_fields || {}).find(([, box]) => box.required === true && box.type === "string" && !box.enum && !box.choose_from)?.[0];
+           if (wordsKey) {
+             const eventField = `animations.${shownPlace}.events.${eventPlace}`;
+             setPickedField({field: eventField, textField: `${eventField}.${wordsKey}`, sceneId: scene.id});
+             requestFocus({field: eventField, textField: `${eventField}.${wordsKey}`, isRevealOnly: isPhoneLayout()});
+           }
          },
          speaker: ownSpeaker && {isOn: scene.animations[shownPlace].speaker === ownSpeaker, onToggle: () => {
            const {speaker, ...others} = scene.animations[shownPlace];
@@ -846,6 +892,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          markUndo(`Moved ${fieldName}`);
          keepPulledPicked(fieldItem, targetField);
          changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.moveFieldItem(scene.data, fieldItem.field, targetField, sceneEntry.dataSchema)));
+         setMovedThing({before: scene, field: fieldItem.field, newField: targetField});
        },
        // Delete at the fewest the list takes says why nothing went
        onKeptRemove: listLimits.fewest ? () => setNotice({label: `This list keeps at least ${listLimits.fewest}`, isUndone: true}) : null,
@@ -853,6 +900,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          markUndo(`${itemMark.title}: ${fieldName}`);
          changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.value}));
        }},
+       picture: pictureBox && {path: pictureBox.path, words: pictureBox.words, onChoose: () => setChoosingPath(pictureBox.path)},
        onAdd: () => addNeighbour(fieldPicking.addBeside, "beside"),
        under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
@@ -873,7 +921,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     : null;
   // the last change with its Undo: in the Play row on a wide screen, where it covers no button; under the top bar on a phone
   const noticeLine = notice && !isAdding && (      // on a phone it would lie over the buttons of the add sheet
-    <div className="undo-notice" role="status">
+    <div className={`undo-notice${notice.label.length > LONG_NOTICE_LETTERS ? " is-long" : ""}`} role="status">
       <Text size="sm" className="undo-notice-words" title={notice.label}>{model.joinSentences([notice.label])}</Text>
       {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
     </div>
@@ -950,7 +998,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     notice={isPhone ? null : noticeLine}
                     fieldPick={!picked ? fieldPick : null}
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
-                    onFieldMoved={(field) => setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old))}
+                    onFieldMoved={(field) => {
+                      setMovedThing({before: scene, field: fieldItem.field, newField: field});
+                      setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old));
+                    }}
                     onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place;
                       const unseen = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field);
                       if (unseen) {
@@ -967,11 +1018,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
                       }
                     } : null}
-                    onFieldDragged={sceneEntry ? (pick, values, label = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values
+                    onFieldDragged={sceneEntry ? (pick, values, label = "", madeField = "") => {      // a thing of another tool dragged or clicked on its drawing: the page gave the new values, and what the pull made
                       const written = fieldPicking.clampToLimits(sceneEntry.dataSchema, values, project.resolution, scene.data);
-                      const changed = writePicked(written);
+                      const changed = writePicked(written, madeField !== "");
                       markUndo(label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
-                      keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
+                      if (madeField) {
+                        setPickedField({field: madeField, textField: fieldPicking.findNamePath(sceneEntry.dataSchema, madeField), sceneId: scene.id});
+                      } else {
+                        keepPulledPicked(pick, fieldPicking.findMovedField(scene.data, changed.data, pick.field));
+                      }
                       changeScene(changed);
                     } : null}
                     onRemedy={sceneEntry ? ({label, values}) => {      // the one press beside a red line: "Raise the highest value to 140"
@@ -1017,7 +1072,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
              }}
              onClickCapture={(event) => {
                if (event.target.type === "checkbox") {      // each press of a tick box is a change of its own
-                 markUndo(`${event.target.getAttribute("aria-label") || "Choice"} changed`, {isUntilNextTask: true});
+                 markUndo(sayTick(event.target.getAttribute("aria-label"), event.target.checked), {isUntilNextTask: true});
                }
              }}
              onInputCapture={(event) => {
@@ -1077,6 +1132,12 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                                  : "Names and numbers go over to a tool of the same job; any other shows its example. The words stay.")}
                                readyScenes={pickMode === "add" ? readyScenes : []} onPickReady={addReadyScene}
                                onPick={pickMode === "add" ? addToolScene : changeTool} onClose={() => setPickMode("")} />}
+      {pictureBox && choosingPath === pictureBox.path && (
+        <PictureChooser key={choosingPath} schema={pictureBox.schema} value={pictureBox.value} project={buildPictureSource(project, scene.id, changeProject)}
+                        onChange={(value) => changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writePicture(sceneEntry.dataSchema, scene.data, pictureBox.path, value),
+                                                                                       {findFaces: (photo) => readKnownFaces(photo, project.folder)}))}
+                        onClose={() => setChoosingPath("")} />
+      )}
       {isSavingScene && <SaveSceneDialog sceneTitle={project.scenes[selectedIndex].title} onSave={saveSceneAsTemplate}
                                          onClose={() => setIsSavingScene(false)} />}
       {isPlanning && <DraftDialog project={project} catalogue={catalogue} initialTopic={startTopic} isAutoDraft={startTopic !== "" && !startDraft}

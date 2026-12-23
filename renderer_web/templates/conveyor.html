@@ -7,16 +7,18 @@
 <style>
   .station-label {
     position: absolute;
-    width: 260px;
     text-align: center;
     font-size: 40px;
     font-weight: 700;
     color: var(--text);
   }
-  .station-time { display: block; font-size: 32px; font-weight: 600; color: var(--text-muted); }
+  .station-label .name { display: block; line-height: 1.15; }
+  .station-time { display: block; font-size: 32px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .queue-more { position: absolute; font-size: 44px; font-weight: 700; color: var(--text); white-space: nowrap; }
   .counter { position: absolute; right: 120px; top: 170px; font-size: 44px; font-weight: 700; color: var(--text); }
   /* tall: words a phone reads, 44 px and more */
   .station-label.is-tall { font-size: 48px; line-height: 1.1; }
+  .station-label.is-tall .name { line-height: 1.1; }
   .station-label.is-tall .station-time { font-size: 44px; }
   .counter.is-tall { font-size: 48px; }
 </style>
@@ -46,10 +48,12 @@
   const WIDE_BELT_RIGHT = 1780;
   const TALL_BELT_INSET = 90;             // a tall belt starts this far under the free part's top, under the counter
   const WIDE_SIZES = {belt: 34, item: 72, boxWidth: 250, boxHeight: 210, boxGap: 100, hopperLong: 100, hopperShort: 76,
-                      labelWidth: 320, labelTop: 44};
+                      labelTop: 44, leastWordPx: 22};
   // tall: a box as wide as a 12-letter name at 48 px, two of them and their gaps across the free part's 882 px
   const TALL_SIZES = {belt: 40, item: 80, boxWidth: 320, boxHeight: 230, boxGap: 100, hopperLong: 110,
-                      hopperShort: 76, labelWidth: 320, labelTop: 28};
+                      hopperShort: 76, labelTop: 28, leastWordPx: 30};
+  const LABEL_INSET = 12;                 // kept clear between a station's words and its box's sides
+  const NAME_LINES = 2;                   // a long name goes on in a second line, then its letters get smaller
   const BELT_SPEED = 420;                 // pixels per second between stations
   // `boxGap`: from the belt's edge (a tall belt's centre line) to a station's box; the hopper joins a station to the
   // belt, `hopperLong` along the belt and `hopperShort` across it, ending short of the belt; a station's name starts
@@ -82,8 +86,19 @@
     // presenter: laid out for the whole frame, the kit shrank the whole picture, its boxes and names, to fit beside her
     const free = kit.findLargestFreeArea(timeline.presenterBox);
     const {belt: BELT_WIDTH, item: ITEM, boxWidth: BOX_WIDTH, boxHeight: BOX_HEIGHT, boxGap: BOX_GAP,
-           hopperLong: HOPPER_LONG, hopperShort: HOPPER_SHORT, labelWidth: LABEL_WIDTH,
-           labelTop: LABEL_TOP_IN_BOX} = isTall ? TALL_SIZES : WIDE_SIZES;
+           hopperLong: HOPPER_LONG, hopperShort: HOPPER_SHORT,
+           labelTop: LABEL_TOP_IN_BOX, leastWordPx: LEAST_WORD_PX} = isTall ? TALL_SIZES : WIDE_SIZES;
+    const LABEL_WIDTH = BOX_WIDTH - 2 * LABEL_INSET;
+    const slot = ITEM + 6;                // one item's place in a queue
+    // words wider than their box, or on more lines than they may take, get smaller letters until they fit
+    const shrinkToFit = (words, mostLines) => {
+      const isTooLarge = (fontPx) => words.scrollWidth > LABEL_WIDTH || words.offsetHeight > mostLines * fontPx * 1.3;
+      let fontPx = parseFloat(getComputedStyle(words).fontSize);
+      while (fontPx > LEAST_WORD_PX && isTooLarge(fontPx)) {
+        fontPx -= 1;
+        words.style.fontSize = `${fontPx}px`;
+      }
+    };
     const beltStart = isTall ? free.top + TALL_BELT_INSET : FRAME_W * WIDE_BELT_LEFT / 1920;
     const beltEnd = isTall ? free.bottom : FRAME_W * WIDE_BELT_RIGHT / 1920;
     const across = isTall ? (free.left + free.right) / 2 : FRAME_H * WIDE_BELT_Y / 1080;
@@ -94,13 +109,10 @@
     const isOnBelt = (along) => !isTall || (along >= beltStart + ITEM / 2 && along <= beltEnd - ITEM / 2);
 
     // 1. Belt and stations, evenly spaced along it.
-    if (isTall) {
-      svgElement("rect", {x: across - BELT_WIDTH / 2, y: beltStart, width: BELT_WIDTH, height: beltEnd - beltStart,
-                          rx: BELT_WIDTH / 2, fill: read("--node-fill"), stroke: read("--edge"), "stroke-width": 3});
-    } else {
-      svgElement("rect", {x: beltStart, y: across, width: beltEnd - beltStart, height: BELT_WIDTH, rx: BELT_WIDTH / 2,
-                          fill: read("--node-fill"), stroke: read("--edge"), "stroke-width": 3});
-    }
+    const beltPlace = isTall ? {x: across - BELT_WIDTH / 2, y: beltStart, width: BELT_WIDTH, height: beltEnd - beltStart}
+      : {x: beltStart, y: across, width: beltEnd - beltStart, height: BELT_WIDTH};
+    const belt = svgElement("rect", {...beltPlace, rx: BELT_WIDTH / 2, fill: read("--node-fill"), stroke: read("--edge"), "stroke-width": 3});
+    kit.markField(belt, "item_every", "item_every");
     const gap = (beltEnd - beltStart) / (data.stations.length + 1);
     const stations = data.stations.map((station, index) => {
       const along = beltStart + gap * (index + 1);
@@ -123,8 +135,10 @@
       // where the narration meant days of fermenting
       label.querySelector(".station-time").textContent = station.time_label || "";
       label.style.left = `${boxX + BOX_WIDTH / 2 - LABEL_WIDTH / 2}px`;
-      label.style.top = `${boxY + LABEL_TOP_IN_BOX}px`;
       stage.appendChild(label);
+      shrinkToFit(label.querySelector(".name"), NAME_LINES);
+      shrinkToFit(label.querySelector(".station-time"), 1);
+      label.style.top = `${boxY + Math.min(LABEL_TOP_IN_BOX, (BOX_HEIGHT - label.offsetHeight) / 2)}px`;
       kit.registerText(`station:${station.id}`, label);
       const place = `stations.${index}`;
       kit.markField(label, place, `${place}.label`);
@@ -132,7 +146,26 @@
       if (station.time_label) {
         kit.markField(label.querySelector(".station-time"), place, `${place}.time_label`);
       }
-      return {station, along, box, glow: {amount: 0}};
+      // a queue takes the places back to the station before it, or to the belt's start; the items behind those are said as a number ("+12")
+      const firstPlace = index > 0 ? along - gap + slot : beltStart + ITEM / 2;
+      const places = Math.max(1, Math.floor((along - firstPlace) / slot));
+      const lastPlace = along - places * slot;
+      const more = document.createElement("div");
+      more.className = "queue-more";
+      more.style.visibility = "hidden";
+      stage.appendChild(more);
+      kit.registerText(`queue:${station.id}`, more);
+      if (isTall) {
+        const inset = ITEM / 2 + 14;
+        more.style[side < 0 ? "right" : "left"] = `${side < 0 ? FRAME_W - across + inset : across + inset}px`;
+        more.style.top = `${lastPlace}px`;
+        more.style.transform = "translateY(-50%)";
+      } else {
+        more.style.left = `${lastPlace}px`;
+        more.style.top = `${across + BELT_WIDTH + 8}px`;
+        more.style.transform = "translateX(-50%)";
+      }
+      return {station, along, box, places, lastPlace, more, glow: {amount: 0}};
     });
 
     // 2. Work out every item's timetable: when it leaves the belt's start, and at each station when it arrives,
@@ -159,32 +192,33 @@
       const doneAt = time + (beltEnd + ITEM - along) / BELT_SPEED;
       const shape = svgElement("rect", {width: ITEM, height: ITEM, rx: 8, x: -ITEM / 2, y: -ITEM / 2,
                                         fill: read("--accent"), stroke: read("--background"), "stroke-width": 3});
-      items.push({departTime, visits, lastAlong: along, lastTime: time, doneAt, shape});
+      kit.markField(shape, "item_count", "item_count");
+      items.push({index, departTime, visits, lastAlong: along, lastTime: time, doneAt, shape});
     }
 
     // where an item stands along the belt at time t: riding toward a station it stops at the back of that station's
-    // queue, and while it waits it moves up one place each time the item ahead is taken
-    const slot = ITEM + 6;
+    // queue, and while it waits it moves up one place each time the item ahead is taken; an item that finds the queue's
+    // places full waits unseen (`fullStation`: where), counted beside the queue's last place
     const findPosition = (item, timeSeconds) => {
       if (timeSeconds < item.departTime || timeSeconds > item.doneAt) {
         return null;
       }
       for (const [stationIndex, visit] of item.visits.entries()) {
-        const stationAlong = stations[stationIndex].along;
+        const place = stations[stationIndex];
         if (timeSeconds > visit.end) {
           continue;
         }
         if (timeSeconds >= visit.begin) {
-          return stationAlong;
+          return {along: place.along};
         }
-        const waitingAhead = items.filter((other) => other !== item
-          && other.visits[stationIndex].arrive <= timeSeconds && other.visits[stationIndex].begin > timeSeconds
-          && other.visits[stationIndex].begin < visit.begin).length;
-        const queueAlong = stationAlong - (waitingAhead + 1) * slot;
+        const waitingAhead = items.filter((other) => other.index < item.index && other.visits[stationIndex].begin > timeSeconds).length;
         const ridingAlong = visit.fromAlong + (timeSeconds - visit.fromTime) * BELT_SPEED;
-        return Math.min(ridingAlong, queueAlong);
+        if (waitingAhead >= place.places && ridingAlong >= place.lastPlace) {
+          return {along: place.lastPlace, fullStation: place};
+        }
+        return {along: Math.min(ridingAlong, place.along - Math.min(waitingAhead + 1, place.places) * slot)};
       }
-      return item.lastAlong + (timeSeconds - item.lastTime) * BELT_SPEED;
+      return {along: item.lastAlong + (timeSeconds - item.lastTime) * BELT_SPEED};
     };
     const counter = document.createElement("div");
     counter.className = isTall ? "counter is-tall" : "counter";
@@ -193,9 +227,25 @@
       counter.style.right = `${FRAME_W - free.right}px`;
       counter.style.top = `${free.top}px`;
     }
+    // with a name for the items the counter says what it counts ("meal: 3 / 10 shipped"), else "shipped: 3 / 10"
+    const addWords = (text, field) => {
+      const words = document.createElement("span");
+      words.textContent = text;
+      counter.appendChild(words);
+      if (field) {
+        kit.markField(words, field, field);
+      }
+      return words;
+    };
+    addWords(data.item_label || data.done_label || "done", data.item_label ? "item_label" : "done_label");
+    const tally = addWords(": 0 / ");
+    addWords(String(itemCount), "item_count");
+    if (data.item_label) {
+      addWords(" ");
+      addWords(data.done_label || "done", "done_label");
+    }
     stage.appendChild(counter);
     kit.registerText("counter", counter);
-    kit.markField(counter, "done_label", "done_label");
 
     const accent = read("--accent");
     for (const event of timeline.events) {
@@ -214,20 +264,29 @@
         place.box.setAttribute("stroke-width", place.glow.amount > 0.5 ? "8" : "4");
       }
       let doneCount = 0;
+      const unseenCounts = new Map(stations.map((place) => [place, 0]));
       for (const item of items) {
         if (timeSeconds >= item.doneAt) {
           doneCount += 1;
         }
-        const along = findPosition(item, timeSeconds);
-        item.shape.setAttribute("opacity", along === null || !isOnBelt(along) ? "0" : "1");
+        const {along, fullStation} = findPosition(item, timeSeconds) || {along: null};
+        // an item not on the picture takes no place on it either, so the studio's outline of the items leaves it out
+        const isSeen = along !== null && !fullStation && isOnBelt(along);
+        item.shape.setAttribute("opacity", isSeen ? "1" : "0");
+        item.shape.style.display = isSeen ? "" : "none";
         if (along !== null) {
           const [x, y] = itemCentre(along);
           item.shape.setAttribute("transform", `translate(${x} ${y})`);
         }
+        if (fullStation) {
+          unseenCounts.set(fullStation, unseenCounts.get(fullStation) + 1);
+        }
       }
-      // with a name for the items the counter says what it counts ("meal: 3 / 10 shipped")
-      counter.textContent = data.item_label ? `${data.item_label}: ${doneCount} / ${items.length} ${data.done_label || "done"}`
-        : `${data.done_label || "done"}: ${doneCount} / ${items.length}`;
+      for (const [place, unseenCount] of unseenCounts) {
+        place.more.textContent = unseenCount > 0 ? `+${unseenCount}` : "";
+        place.more.style.visibility = unseenCount > 0 ? "visible" : "hidden";
+      }
+      tally.textContent = `: ${doneCount} / `;
     });
   });
 </script>

@@ -19,7 +19,7 @@
                      "description": "the word under a queue's first cell, \"front\" when left out; an empty text hides it; change it for a video in another language (\"Anfang\")"},
       "back_word": {"title": "Word under the last cell", "type": "string", "maxLength": 12, "hint": "Empty hides it; change it for another language", "shown_for": {"kind": ["queue"]},
                     "description": "the word under a queue's last cell, \"back\" when left out; an empty text hides it; change it for a video in another language (\"Ende\")"},
-      "counters": {"title": "Counters", "type": "array", "maxItems": 2,
+      "counters": {"title": "Counters", "type": "array", "maxItems": 2, "shown_text": "label",
                    "description": "named numbers at the top right, such as the looks a search has taken",
                    "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"],
                              "properties": {"id": {"title": "Name to refer to it", "type": "string"},

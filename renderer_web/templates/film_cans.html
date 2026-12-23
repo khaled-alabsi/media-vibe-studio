@@ -43,7 +43,7 @@
   /* the clip shows what is above the mouth's middle line and what is inside the mouth: the photo comes out of the can, never over its front */
   .can-rise { position: absolute; left: 0; top: -1200px; width: 452px; height: 1344px; pointer-events: none; display: none;
               clip-path: path("M0 0 H452 V1284 H430 A204 56 0 0 1 22 1284 H0 Z"); }
-  .can-card { position: absolute; left: 26px; top: 0; width: 400px; height: 500px; border-radius: 20px; overflow: hidden; background: #120f0b;
+  .can-card { position: absolute; left: 26px; top: 0; width: 400px; height: 500px; border-radius: 20px; overflow: hidden; background: #120f0b; pointer-events: auto;
               box-shadow: 0 0 0 2px rgba(201, 161, 74, 0.75), 0 0 36px rgba(255, 200, 110, 0.3); will-change: transform; }
   .can-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
   .can-card .gloss { position: absolute; inset: 0; border-radius: 20px;
@@ -214,8 +214,10 @@
       if (workText) {
         parts.yearText.append(Object.assign(document.createElementNS(SVG_NS, "tspan"), {textContent: workText}));
       }
-      parts.yearText.append(Object.assign(document.createElementNS(SVG_NS, "tspan"), {textContent: spec.year}));
-      parts.yearText.lastChild.setAttribute("fill", "#7d2c1c");
+      if (spec.year) {
+        parts.yearText.append(Object.assign(document.createElementNS(SVG_NS, "tspan"), {textContent: spec.year}));
+        parts.yearText.lastChild.setAttribute("fill", "#7d2c1c");
+      }
     }
 
     return parts;
@@ -311,6 +313,14 @@
         image.style.transformOrigin = `50% ${focus}%`;
         canById.set(spec.id, can);
         kit.markField(parts.root, `cans.${slot.realIndex}`, `cans.${slot.realIndex}.role`);
+        const smallWords = [...parts.yearText.children];                        // the film, when it has one, then the year
+        if (spec.year) {
+          kit.markField(smallWords.at(-1), `cans.${slot.realIndex}`, `cans.${slot.realIndex}.year`);
+        }
+        kit.markField(parts.card, `cans.${slot.realIndex}`, `cans.${slot.realIndex}.src`);      // the open photo is its can's, and covers the cans behind it
+        if (spec.work) {
+          kit.markField(smallWords[0], `cans.${slot.realIndex}`, `cans.${slot.realIndex}.work`, true);   // drawn in capitals
+        }
         document.getElementById("glows").append(parts.glow);
       } else {
         parts.card.remove();

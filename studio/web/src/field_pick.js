@@ -3,12 +3,13 @@
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {splitLink} from "./joined_links.js";
-import {buildEmptyValue, finishNewItem} from "./new_item.js";
-import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
+import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
+import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
-import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices} from "./project_model.js";
+import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayNumberedItem} from "./project_model.js";
 import {isNamedLink, makeLink} from "./links.js";
+import {followFileKind, sayBoxKind} from "./picture_choice.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -160,6 +161,9 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
     if (made[key] === undefined && picked && isRecord(picked[key])) {      // a part with parts of its own (a request's method and path): a copy the person changes
       made[key] = structuredClone(picked[key]);
     }
+    if (made[key] === undefined && picked && schema && isPictureField(schema, `${path}.${key}`)) {      // its own photo is chosen next: never a second copy of its neighbour's
+      made[key] = "";
+    }
     if (made[key] === undefined && picked && ["string", "boolean"].includes(typeof picked[key])) {      // a kind, a file, a side the tool needs: the picked one's, which the person changes
       made[key] = picked[key];
     }
@@ -276,7 +280,9 @@ export function addBeside(data, path, textKey, schema) {
   const shownKey = schema ? readFieldSchema(schema, listPartList.join(".")).shown_text : undefined;
   const ownKey = String(textKey).split(".")[0];
   const itemProps = schema ? readFieldSchema(schema, path).properties : undefined;
-  let key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && !(ownKey in list[place]) && shownKey in list[place]
+  // or when the words picked last were another line of it (a record's year): the new thing gets a name first, as the picked one has
+  const isOtherLine = isRecord(list[place]) && ["string", "number"].includes(typeof list[place][ownKey]) && ownKey === textKey;
+  let key = isRecord(list[place]) && typeof shownKey === "string" && /^\w+$/.test(shownKey) && (!(ownKey in list[place]) || isOtherLine) && shownKey in list[place]
     ? shownKey : textKey;
   const wordField = isRecord(itemProps) ? itemProps[String(key).split(".")[0]] : undefined;
   if (isRecord(itemProps) && isRecord(list[place]) && (wordField === undefined || !isShownForRecord(wordField, {properties: itemProps}, list[place]))) {      // the item has no box for words (a map's route), or its kind shows none (a glitch wipe): the new one takes none
@@ -315,6 +321,14 @@ function findInsideList(schema, path) {
   return {words: rule.words, listPath: isOwn ? `${path}.${rule.list}` : rule.list, by: rule.by};
 }
 
+// The small line the thing at the path can have and does not yet, or null: the first missing one of its list's `adds_line` ({"words": "Add a note", "box":
+// "note"}, or a list of them; `start`: what a box that takes no words, a year, starts with).
+function findMissingLine(schema, data, path) {
+  const listPath = String(path).slice(0, Math.max(0, String(path).lastIndexOf(".")));
+  const ruleList = /\.\d+$/.test(path) ? [readFieldSchema(schema, listPath).adds_line ?? []].flat() : [];
+  return ruleList.find((rule) => !readFieldValue(data, `${path}.${rule.box}`)) ?? null;
+}
+
 const isListFull = (listField, list) => listField.maxItems !== undefined && Array.isArray(list) && list.length >= listField.maxItems;
 
 // Give me the bar's button that hangs a new thing under the one at `path` or puts one inside it, as {words, isFull}; null where nothing can (the
@@ -325,6 +339,10 @@ export function findUnderButton(schema, data, path) {
     return {words: listField.add_title ?? "Add under", isFull: isListFull(listField, readFieldValue(data, `${path}.children`))};
   }
   const inside = findInsideList(schema, path);
+  const line = inside ? null : findMissingLine(schema, data, path);
+  if (line) {
+    return {words: line.words, isFull: false};
+  }
   return inside && {words: inside.words, isFull: isListFull(readFieldSchema(schema, inside.listPath), readFieldValue(data, inside.listPath))};
 }
 
@@ -357,6 +375,10 @@ export function addUnder(data, path, textKey, schema) {
   const inside = schema && !readFieldSchema(schema, path).properties?.children ? findInsideList(schema, path) : null;
   if (inside) {
     return addInside(data, path, schema, inside);
+  }
+  const line = schema ? findMissingLine(schema, data, path) : null;
+  if (line) {
+    return {data: writeFieldValue(data, `${path}.${line.box}`, line.start ?? "New"), field: path, textField: `${path}.${line.box}`};
   }
   const childList = Array.isArray(picked.children) ? picked.children : [];
   const item = buildNeighbour(data, picked, textKey);
@@ -392,8 +414,8 @@ export function removeFieldItem(data, path, schema) {
   return followIndexes(schema, followPlaces(schema, without, partList[0], {kind: "remove", index: place}), partList[0], place);
 }
 
-// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest, isPair},
-// `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
+// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, whyFull, fewest, isPair},
+// `whyFull` why the list takes no more ("" while it does), `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
 // `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `orderUnseen`: why a move would change nothing seen (`order_unseen`).
 // `backPlace` and `onPlace`: the places it changes with; in a list where only the items with the same `order_among` box have an order that is seen (the
 // arrows out of one box), those of such items. `frame` ([width, height]) is the project's: some lists stand side by side in a wide one only.
@@ -402,16 +424,18 @@ export function findListLimits(schema, data, path, frame) {
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
+    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
   }
-  const {maxItems, minItems = 0, runs_across: across, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = readFieldSchema(schema, partList.join("."));
+  const listSchema = readFieldSchema(schema, partList.join("."));
+  const {maxItems, minItems = 0, runs_across: across, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
   const isBetweenFull = typeof between === "string" && isListFull(readFieldSchema(schema, between), readFieldValue(data, between));      // a box put into an arrow needs room among the boxes too
   const isAcross = across === true || (across === "wide" && (frame === undefined || frame[0] > frame[1]));
   const placeList = list.map((_, at) => at).filter((at) => amongKey === undefined || list[at]?.[amongKey] === list[place]?.[amongKey]);
   const [backPlace, onPlace] = [placeList.filter((at) => at < place).pop(), placeList.find((at) => at > place)];
-  const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : unseen;
+  const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : list.length < 2 ? "It is the only one" : unseen;
+  const whyFull = isBetweenFull ? "list full" : sayWhyFull(listSchema, list, schema, data);
   return {isAcross, orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
-          isFull: isBetweenFull || (maxItems !== undefined && list.length >= maxItems),
+          isFull: whyFull !== "", whyFull,
           fewest: list.length <= minItems ? minItems : 0};
 }
 
@@ -443,8 +467,23 @@ export function listPickedChoices(schema, data, path) {
   const place = partList.pop();
   const listPath = partList.join(".");
   const itemList = readFieldValue(data, listPath);
-  if (typeof place !== "number" || !Array.isArray(itemList)) {
-    return [];
+  const offerBoxes = (thingSchema, thing, pickedChoice) => {
+    const keyList = String(pickedChoice ?? "").split(",").map((key) => key.trim())
+      .filter((key) => thingSchema.properties?.[key] && isShownForRecord(thingSchema.properties[key], thingSchema, thing));      // no colour for a heading, which has none
+    return keyList.map((key) => {
+      const box = thingSchema.properties[key];
+      if (isColourBox(box)) {
+        return offerColours(`${path}.${key}`, box);
+      }
+      const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
+        : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
+      return {path: `${path}.${key}`, title: box.title, value: thing?.[key] ?? box.default, optionList};
+    });
+  };
+  if (typeof place !== "number" || !Array.isArray(itemList)) {      // a thing of no list: a choice that stands alone (the cabinet's colour), or one with boxes (its phone)
+    return Array.isArray(ownField.enum)
+      ? [{path, title: ownField.title, value: readFieldValue(data, path) ?? ownField.default, optionList: ownField.enum.map((name) => ({value: name, label: sayChoice(ownField, name)}))}]
+      : offerBoxes(ownField, readFieldValue(data, path), ownField.picked_choice);
   }
   const listField = readFieldSchema(schema, listPath);
   const itemSchema = readFieldSchema(schema, path);
@@ -453,16 +492,36 @@ export function listPickedChoices(schema, data, path) {
     return [{path, title: itemSchema.title || "Change to", value: itemList[place],
              optionList: itemSchema.enum.filter((name) => !isTaken(name)).map((name) => ({value: name, label: sayChoice(itemSchema, name)}))}];
   }
-  const keyList = String(listField.picked_choice ?? "").split(",").map((key) => key.trim()).filter((key) => itemSchema.properties?.[key]);
-  return keyList.map((key) => {
-    const box = itemSchema.properties[key];
-    if (isColourBox(box)) {
-      return offerColours(`${path}.${key}`, box);
-    }
-    const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
-      : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
-    return {path: `${path}.${key}`, title: box.title, value: itemList[place]?.[key] ?? box.default, optionList};
-  });
+  return offerBoxes(itemSchema, itemList[place], listField.picked_choice);
+}
+
+// The mark of the thing whose number is the largest of its list (`marks_most: {"key": "seconds", "words": "Mark as the slowest"}`): the picked one gets
+// it by exchanging its number with the one that has it, so all numbers together stay as they were.
+function markMost(data, listKey, place, {key, words}) {
+  const itemList = data[listKey] || [];
+  const largest = itemList.reduce((most, item, at) => ((item?.[key] ?? 0) > (itemList[most]?.[key] ?? 0) ? at : most), 0);
+  const value = itemList.map((item, at) => (at === place ? {...item, [key]: itemList[largest][key]} : at === largest ? {...item, [key]: itemList[place][key]} : item));
+  return {key: listKey, value, title: words, words, isMarked: largest === place};
+}
+
+// Is the text at `textField` a small line of the thing at `field` (a station's time, a stage's note): words it can do without, and that do not name it?
+export function isSmallLine(schema, data, field, textField) {
+  const key = String(textField ?? "").startsWith(`${field}.`) ? textField.slice(field.length + 1) : "";
+  if (!/^\w+$/.test(key) || ANIMATION_PATH.test(field) || !/\.\d+$/.test(field)) {
+    return false;
+  }
+  const itemSchema = readFieldSchema(schema, field);
+  const box = itemSchema.properties?.[key];
+  const value = readFieldValue(data, textField);
+  const name = sayItemName(schema, data, field);
+  const isPlainText = isRecord(box) && box.type === "string" && !Array.isArray(box.enum) && !box.pattern && box.choose_from === undefined && !Array.isArray(box.prefix_choices);
+  return isPlainText && typeof value === "string" && value.trim() !== "" && name !== "" && name !== dropStars(value.trim())
+    && !(itemSchema.required || []).includes(key) && !isPictureField(schema, textField);
+}
+
+// Give me the data without the small line at the path: its thing stays.
+export function removeSmallLine(data, textField) {
+  return writeFieldValue(data, textField, undefined);
 }
 
 // Give me the mark the picked item at `path` ("choices.1") can be given, where a number names one item of its list
@@ -470,6 +529,10 @@ export function listPickedChoices(schema, data, path) {
 // {key, value: what the box then holds, title, words, isMarked}; or null where its list has none.
 export function findItemMark(schema, data, path) {
   const [listKey, place, ...rest] = splitPath(path);
+  const most = schema?.properties?.[listKey]?.marks_most;
+  if (most && typeof place === "number" && rest.length === 0) {
+    return markMost(data, listKey, place, most);
+  }
   const found = Object.entries(schema?.properties || {})
     .find(([, field]) => field.index_of === listKey || (typeof field.marks_item === "string" && field.choose_from === `${listKey}[].id`));
   if (!found || typeof place !== "number" || rest.length > 0) {
@@ -534,7 +597,11 @@ function sayPictureName(source) {
 // Give me the words a person knows the item at the path by: the text its list shows for it, or its own text, or its picture's name, or "".
 export function sayItemName(schema, data, path) {
   const item = readFieldValue(data, path);
-  const shownText = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf("."))).shown_text;
+  const listSchema = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
+  if (listSchema.item_name && isRecord(item)) {
+    return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()));
+  }
+  const shownText = listSchema.shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
   const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
   return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayShareName(schema, data, path);
@@ -559,8 +626,8 @@ function sayShareName(schema, data, path) {
 export function isNamedByItsWords(schema, data, path) {
   const listPath = splitPath(path).slice(0, -1).join(".");
   const isOfList = Array.isArray(readFieldValue(data, listPath));
-  const shownText = readFieldSchema(schema, isOfList ? listPath : path).shown_text;
-  return typeof shownText === "string" && shownText !== "id"
+  const {shown_text: shownText, item_name: itemName} = readFieldSchema(schema, isOfList ? listPath : path);
+  return (isOfList && itemName !== undefined) || typeof shownText === "string" && shownText !== "id"
     && String(readFieldValue(readFieldValue(data, path), shownText.replace(/\[(\d+)\]/g, ".$1")) ?? "").trim() !== "";
 }
 
@@ -570,7 +637,7 @@ export function sayPullHint(schema, data, path, isMovable) {
   const listPath = String(path).slice(0, Math.max(0, String(path).lastIndexOf(".")));
   const list = readFieldSchema(schema, listPath);
   if (isMovable) {
-    return list.pull_hint ?? "Pull it to move it.";
+    return readFieldSchema(schema, path).pull_hint ?? list.pull_hint ?? "Pull it to move it.";
   }
   const itemList = /\.\d+$/.test(path) && !ANIMATION_PATH.test(path) ? readFieldValue(data, listPath) : undefined;
   const isLinkList = Object.values(schema?.properties || {}).some((field) => field.joined_by === listPath);      // an arrow stands where its two ends are
@@ -580,7 +647,14 @@ export function sayPullHint(schema, data, path, isMovable) {
   if (typeof list.joined_by === "string") {
     return "Pull it onto another one to draw an arrow there.";
   }
-  return sayOrderUnseen(schema, path) === "" ? "Pull it onto another one to take its place." : "";
+  // things that fill the picture one after another are never seen side by side: their list's `pull_hint` is empty
+  return list.pull_hint === "" || sayOrderUnseen(schema, path) !== "" ? "" : "Pull it onto another one to take its place.";
+}
+
+// Give me the path of the words that name the list item at the path ("marks.2.label"), or "" when its list has no such box.
+export function findNamePath(schema, path) {
+  const shownText = /\.\d+$/.test(path) ? readFieldSchema(schema, path.slice(0, path.lastIndexOf("."))).shown_text : undefined;
+  return shownText ? `${path}.${shownText}` : "";
 }
 
 // Give me why a pull of the thing at the path changed nothing. `isMovable`: the page moves this thing, but not to where it was let go.
@@ -605,6 +679,34 @@ export function isPictureField(schema, path) {
   return Array.isArray(readFieldSchema(schema, path).prefix_choices);
 }
 
+// Give me the picture or recording box of the picked thing, {path, value, schema, words: "Change picture"}: the photo itself when it was pressed, else
+// the one its item holds; null for a thing without one.
+export function findPictureBox(schema, data, field, textField) {
+  const itemSchema = ANIMATION_PATH.test(field) ? {} : readFieldSchema(schema, field);
+  const item = readFieldValue(data, field);
+  const ownKey = Object.entries(itemSchema.properties || {}).find(([, box]) => Array.isArray(box.prefix_choices) && !box.kept_for_old && isShownForRecord(box, itemSchema, item))?.[0];
+  const path = textField && isPictureField(schema, textField) ? textField : Array.isArray(itemSchema.prefix_choices) ? field : ownKey && `${field}.${ownKey}`;
+  if (!path) {
+    return null;
+  }
+  const boxSchema = readFieldSchema(schema, path);
+  const value = readFieldValue(data, path) ?? "";
+  return {path, value, schema: boxSchema, words: `${value === "" ? "Add" : "Change"} ${sayBoxKind(boxSchema)}`};
+}
+
+// Give me the data with another picture in the box at the path; a photo in a clip's place makes the thing a photo (`sets_kind`), without a clip's boxes.
+export function writePicture(schema, data, path, value) {
+  const written = writeFieldValue(data, path, value);
+  const partList = splitPath(path);
+  const key = partList.pop();
+  const itemSchema = readFieldSchema(schema, partList.join("."));
+  const kindKey = itemSchema.properties?.[key]?.sets_kind?.field;
+  return changeAt(written, partList, (record) => {
+    const withKind = followFileKind(itemSchema, record, key);
+    return kindKey ? followShownBoxes(itemSchema, withKind, kindKey, buildEmptyValue) : withKind;
+  });
+}
+
 // Give me the name of a box of an action ("animations.1.events.0.targets.0"), in the action's own words: "Needle value in animation 2"; else "".
 export function sayActionNumber(scene, textField, actionDict = {}) {
   const found = /^(animations\.(\d+)\.events\.\d+)\.targets\.(\d+)$/.exec(textField || "");
@@ -627,17 +729,22 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
+  if (typeof boxSchema.picked_name === "string") {      // the thing whose number the box holds: "The globe", never "Starting longitude 10"
+    return boxSchema.picked_name;
+  }
   if (Array.isArray(boxSchema.enum) && value !== undefined) {
     return sayChoice(boxSchema, value);
   }
   if (typeof value === "string" && value.trim() !== "" && !isPicture && !boxSchema.pattern) {      // a text held to a pattern ("00101101") is no words
-    return sayPictureName(value) || dropStars(value);
+    const words = sayPictureName(value) || dropStars(value);
+    return isSmallLine(schema, scene.data, field, textField) ? `${words} (${sayItemName(schema, scene.data, field)})` : words;
   }
   const isOwnBox = field === textField;
   const item = readScenePath(scene, field);
   const ownWords = [item?.title, item?.text].find((words) => typeof words === "string" && words.trim() !== "");
   const itemName = isOwnBox ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
-  const boxTitle = boxSchema.title;
+  const isInOneThing = isPicture && !isOwnBox && isRecord(item) && !/\.\d+$/.test(field) && !ANIMATION_PATH.test(field);      // the phone's recording, beside the cabinet's
+  const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";
   const writtenBy = ANIMATION_PATH.test(field) && item?.action ? actionDict[item.action]?.event_fields?.[String(textField).split(".").pop()]?.title : "";      // words the tool writes while their box is empty
   return itemName || boxName || writtenBy || sayTwoEnds(schema, scene.data, field) || sayPlaceName(schema, field) || (typeof value === "number" ? `Number ${value}` : "This item");

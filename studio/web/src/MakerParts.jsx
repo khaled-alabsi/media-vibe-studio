@@ -70,6 +70,16 @@ export async function keepOwnFile(folder, file) {
   return keep(folder, file.name, await readFileAsBase64(file));
 }
 
+// Give me the project's pictures as a picture box needs them (`MadePictureContext`): an own file added from a box joins the project and the scene, as one
+// added on the Picture tab does.
+export function buildPictureSource(project, sceneId, onProjectChange) {
+  return {folder: project.folder, pictureList: project.pictures || [], keepOwn: async (file) => {
+    const kept = await keepOwnFile(project.folder, file);
+    onProjectChange((newest) => joinKeptFiles(newest, sceneId, [kept]));
+    return kept.file;
+  }};
+}
+
 export function Problem({text}) {
   return text ? <Text size="sm" c="red" role="alert">{text}</Text> : null;
 }

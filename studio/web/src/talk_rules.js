@@ -5,21 +5,71 @@ const isRecord = (value) => typeof value === "object" && value !== null && !Arra
 const listFields = (entry) => Object.entries(entry.dataSchema?.properties || {});
 const byId = (list) => new Map((Array.isArray(list) ? list : []).map((item) => [item?.id, item]));
 
-// Give me the scene with the actions that say a list's items (`said_by: "say"`) in the list's new order, when they followed its old one.
+// Give me the animations with every thing of `saidIds` at the turn `inNewOrder` gives it, each with all its own events (`isOwn(event, id)`: its roll and its
+// caption). A thing after the first that had no `leadAction` (the first photo is there from the start) gets one, or nothing would show it.
+function exchangeTurns(animations, saidIds, inNewOrder, isOwn, leadAction) {
+  const homeOf = (id) => animations.findIndex((animation) => (animation.events || []).some((event) => isOwn(event, id)));
+  const homeList = saidIds.map(homeOf);
+  const comingList = animations.map(() => []);
+  inNewOrder.forEach((id, turn) => {
+    const [oldHome, newHome] = [homeOf(id), homeList[turn]];
+    const lastPlace = Math.max(newHome, (homeList[turn + 1] ?? animations.length) - 1);
+    const ownList = animations.flatMap((animation, at) => (animation.events || []).filter((event) => isOwn(event, id)).map((event) => ({event, at})));
+    ownList.forEach(({event, at}) => comingList[Math.min(newHome + at - oldHome, lastPlace)].push(event));
+    if (turn > 0 && saidIds[turn] !== id && !ownList.some(({event}) => event.action === leadAction)) {
+      comingList[newHome].push({action: leadAction, targets: [id]});
+    }
+  });
+  const isAnyOwn = (event) => saidIds.some((id) => isOwn(event, id));
+  return animations.map((animation, at) => {
+    const eventList = animation.events || [];
+    const firstOwn = eventList.findIndex(isAnyOwn);
+    const place = firstOwn < 0 ? eventList.length : firstOwn;
+    return {...animation, events: [...eventList.slice(0, place), ...comingList[at], ...eventList.slice(place).filter((event) => !isAnyOwn(event))]};
+  });
+}
+
+// Give me the animations after a change of `before`, in which what goes along with a thing (`goes_with: {"action": "show", "by": "text"}` on the words over
+// the footage: the words that come in with an item) stands in the animation the thing went to.
+export function moveCompanions(entry, before, animations) {
+  return listFields(entry).map(([, field]) => field.goes_with).filter(Boolean).reduce((moved, {action, by}) => {
+    const readIds = (animation) => (animation.events || []).filter((event) => event.action === action).flatMap((event) => event.targets || []);
+    const goalList = before.map((animation, at) => {
+      const idList = readIds(animation);
+      const goal = idList.length === 1 ? animations.findIndex((other) => readIds(other).includes(idList[0])) : at;      // two things at once: whose words they are is not clear
+      return goal < 0 ? at : goal;
+    });
+    return moved.map((animation, at) => {
+      const isBy = (event) => event.action === by;
+      const stayingList = goalList[at] === at ? animation.events || [] : (animation.events || []).filter((event) => !isBy(event));
+      const comingList = moved.flatMap((other, from) => (from !== at && goalList[from] === at ? (other.events || []).filter(isBy) : []));
+      return goalList[at] === at && comingList.length === 0 ? animation : {...animation, events: [...stayingList, ...comingList]};
+    });
+  }, animations);
+}
+
+// Give me the scene with the actions that say or show a list's items in the list's new order, when they followed its old one (`said_by: "say"`). Where
+// several actions belong to an item (`said_by: "roll, caption"`), it takes all of them to its new turn; the first named is the one that shows it.
 export function followSaidOrder(entry, oldScene, scene) {
   let animations = scene.animations;
-  for (const [listKey, {said_by: action}] of listFields(entry)) {
+  for (const [listKey, {said_by: saidBy}] of listFields(entry)) {
     const [oldIds, newIds] = [oldScene.data, scene.data].map((data) => (Array.isArray(data?.[listKey]) ? data[listKey].map((item) => item.id) : []));
-    if (!action || oldIds.length !== newIds.length || oldIds.join() === newIds.join() || oldIds.some((id) => !newIds.includes(id))) {
+    if (!saidBy || oldIds.length !== newIds.length || oldIds.join() === newIds.join() || oldIds.some((id) => !newIds.includes(id))) {
       continue;
     }
-    const saidIds = [...new Set(animations.flatMap((animation) => (animation.events || []).filter((event) => event.action === action).flatMap((event) => event.targets || [])))];
+    const actionList = saidBy.split(",").map((name) => name.trim());
+    const isSaying = (event) => actionList.includes(event.action);
+    const saidIds = [...new Set(animations.flatMap((animation) => (animation.events || []).filter(isSaying).flatMap((event) => event.targets || [])))];
     if (saidIds.some((id, at) => at > 0 && oldIds.indexOf(id) < oldIds.indexOf(saidIds[at - 1]))) {
       continue;                                                    // said in an order of the person's own
     }
     const inNewOrder = [...saidIds].sort((one, other) => newIds.indexOf(one) - newIds.indexOf(other));
     const takeTurn = (id) => inNewOrder[saidIds.indexOf(id)] ?? id;
-    animations = animations.map((animation) => ({...animation, events: (animation.events || []).map((event) => (event.action === action ? {...event, targets: event.targets.map(takeTurn)} : event))}));
+    const isOwn = (event, id) => isSaying(event) && event.targets?.length === 1 && event.targets[0] === id;
+    const before = animations;
+    animations = actionList.length > 1 ? exchangeTurns(animations, saidIds, inNewOrder, isOwn, actionList[0])
+      : animations.map((animation) => ({...animation, events: (animation.events || []).map((event) => (isSaying(event) ? {...event, targets: event.targets.map(takeTurn)} : event))}));
+    animations = moveCompanions(entry, before, animations);
   }
   return animations === scene.animations ? scene : {...scene, animations};
 }

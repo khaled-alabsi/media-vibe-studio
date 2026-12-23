@@ -137,6 +137,34 @@ def test_a_wall_whose_last_song_comes_late_still_zooms_out_to_the_whole_wall_def
                   f"camera {end['camera']}, whole wall at zoom {end['wholeZoom']}")
 
 
+SIDE_BAND_PX = 120   # a phone's player cuts this much off each side of a tall picture
+AWARD_SCRIPT = ("return {boxes: [...document.querySelectorAll('.award')].map((award) => { const box = award.getBoundingClientRect(); "
+                "return [box.left, box.right, box.top, box.bottom]; }), "
+                "moments: [1, 2, 3].map((number) => window.D2V.findAnimationMoment(number, number * 3.5)), lit: window.goldDiscWallState.lit};")
+
+
+def test_the_whole_wall_at_the_end_shows_every_one_of_six_records_defect():
+    # Defect: with six works the view of the whole wall cut four of them off at the sides.
+    # Fix: the records hang closer, in two parts at most, and the last view is as wide as all of them.
+    data = {**DATA, "records": [*DATA["records"], {"id": "radio", "title": "Radio Ga Ga", "year": 1984}]}
+    end = _read_page(time=SCENE_SECONDS - 0.5, data=data, script=AWARD_SCRIPT)
+    harness.check("six records hang on the wall", len(end["boxes"]) == 6, str(end["boxes"]))
+    outside_list = [box for box in end["boxes"] if box[0] < SIDE_BAND_PX - 1 or box[1] > page_probe.TALL[0] - SIDE_BAND_PX + 1
+                    or box[2] < 0 or box[3] > page_probe.TALL[1]]
+    harness.check("every record stands inside the part a phone shows", outside_list == [], str(outside_list))
+
+
+def test_a_chosen_animation_shows_its_own_record_and_not_the_way_to_the_next_defect():
+    # Defect: an animation chosen in the Studio was shown at its last moment, when the camera was already on its way to the next record.
+    # Fix: the page names the second its own record stands lit in the middle.
+    first_moment = _read_page(time=1.0, script=AWARD_SCRIPT)["moments"][0]
+    harness.check("the first animation is shown before the camera leaves", first_moment < ANIMATION_SECONDS - 0.5, str(first_moment))
+    shown = _read_page(time=first_moment, script=AWARD_SCRIPT)
+    middle = (shown["boxes"][0][0] + shown["boxes"][0][1]) / 2
+    harness.check("the first record is lit then", shown["lit"]["killer"] == 1, str(shown["lit"]))
+    harness.check("the first record stands in the middle then", abs(middle - page_probe.TALL[0] / 2) < 60, str(middle))
+
+
 def test_more_works_than_one_part_holds_go_on_a_second_part_and_the_end_zooms_out():
     # The owner: "what if some singer in the future have more than three, four, five? ... make the tool support zoom out
     # and go left and right as a [chalk]board".

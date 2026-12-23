@@ -103,6 +103,18 @@ def test_a_region_map_in_a_wide_frame_runs_its_sea_to_every_edge_defect():
                       left <= 0 and top <= 0 and right >= 1920 and bottom >= 1080, str(found["sea"]))
 
 
+def test_a_pin_lies_over_the_routes_that_end_at_it_defect():
+    # Defect: a click on New York's pin picked the route to it, which was drawn over the pin. Fix: the routes are drawn under the pins.
+    data = {"places": PLACES, "routes": ROUTES}
+    script = """
+      return [...document.querySelectorAll('svg g[data-field^="places."] circle')].map((pin) => { const box = pin.getBoundingClientRect();
+        const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return top?.closest("[data-field]")?.getAttribute("data-field"); });"""
+    for frame_name, found in zip(("wide", "tall"), read_frames(data, EVENTS, script)):
+        if found:
+            harness.check(f"{frame_name}: the thing at each pin is its place", found == ["places.0", "places.1", "places.2"], str(found))
+
+
 def test_a_region_map_of_open_sea_is_refused_by_name_defect():
     # Defect: a map of Kili and Bikini, atolls in the open Pacific, drew a blue sheet with one dot and one line, and a long
     # video held it for 56 seconds. Fix: a region's view under 3% land is refused, saying to show the places' own photos.
@@ -158,8 +170,8 @@ def test_the_map_marks_each_place_and_each_route():
         harness.check(f"each pin names the field of its words, {frame_name} frame",
                       all(entry["text"] == f"{entry['field']}.label" for entry in found["marks"] if entry["field"].startswith("places.")),
                       str(found["marks"]))
-        routes = sorted(entry["field"] for entry in found["marks"] if entry["tag"] == "path")
-        harness.check(f"the route drawn is marked by its number in the data, {frame_name} frame", routes == ["routes.0"], str(routes))
+        routes = sorted(entry["field"] for entry in found["marks"] if entry["tag"] == "path")       # its thin line, and the wide see-through one a click meets
+        harness.check(f"the route drawn is marked by its number in the data, {frame_name} frame", routes == ["routes.0", "routes.0"], str(routes))
         harness.check(f"the map page does not use data-piece, {frame_name} frame", found["pieces"] == 0, str(found["pieces"]))
 
 

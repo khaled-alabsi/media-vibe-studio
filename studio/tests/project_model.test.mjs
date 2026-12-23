@@ -439,8 +439,11 @@ test("the app screen offers click its buttons and type its inputs, each by its t
   assert.ok(longChoice.label.length <= model.TARGET_LABEL_CHARS + " (button)".length + 1 && longChoice.label.includes("…"), longChoice.label);
   assert.equal(longChoice.title, `${longText} (b)`, "a cut button's tooltip holds its whole text, then its id");
   const physicsBodies = readEntry("physics");
-  assert.deepEqual(model.collectTargetChoices(physicsBodies, physicsBodies.example.data).map((choice) => choice.label), ["ball", "box", "bob"],
-                   "a list whose items have no kind and text keeps its ids as they are");
+  const bodyList = physicsBodies.example.data.bodies;
+  const sayBodies = (bodies) => model.collectTargetChoices(physicsBodies, {...physicsBodies.example.data, bodies}).map((choice) => choice.label);
+  assert.deepEqual(sayBodies(bodyList.map(({label, ...body}) => body)), ["ball", "box", "bob"], "a body with no word on it keeps its id");
+  assert.deepEqual(sayBodies(bodyList.map((body, index) => ({...body, label: index < 2 ? "1 kg" : "2 kg"}))), ["1 kg (ball)", "1 kg (box)", "2 kg"],
+                   "two bodies with the same word on them are told apart");
 });
 
 test("a new action that needs a number starts with the first one", () => {

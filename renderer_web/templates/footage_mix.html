@@ -47,6 +47,8 @@
   const MAX_CLIP_ENLARGE = 2.7;            // a clip's motion hides the softness a still shows: 720 lines of film fill a tall frame
   const CLIP_END_MARGIN = 0.05;            // a clip's last usable second is this much before its file's end
   const WIDE_TAG_EDGE = {left: 96, top: 72};   // the tag's corner in a wide frame
+  const TAG_GAP_PX = 14;                   // between the words that come in at one moment, one under the other
+  const SAME_MOMENT_SECONDS = 0.3;         // words that start within this of each other come in together, so none takes the place of another
   const LOAD_LIMIT_MS = 20000;
   const SEEK_LIMIT_MS = 4000;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -102,6 +104,7 @@
       if (entry.isClip) {
         await Promise.all(entry.layers.map((one) => (one.media.readyState >= 2 ? Promise.resolve()
           : waitForEvent(one.media, "loadeddata", LOAD_LIMIT_MS, `footage_mix: the clip ${entry.item.src} did not load`))));
+        kit.checkRecordingStart(media, entry.item.clip_start, `the clip “${entry.item.id}”`, "Start second in the clip");
         entry.width = media.videoWidth;
         entry.height = media.videoHeight;
         entry.lastSecond = Math.max(0, media.duration - CLIP_END_MARGIN);
@@ -310,6 +313,23 @@
       kit.markField(element, `texts.${(data.texts || []).indexOf(entry.text)}`, `texts.${(data.texts || []).indexOf(entry.text)}.text`);
       entry.element = element;
       entry.end = entry.shot ? entry.shot.end : sceneEnd;
+      entry.corner = element.style.top;
+    }
+    // words at one place: those of one moment stand under each other (low ones above each other), and later ones take the place of the earlier
+    for (const [order, entry] of textList.entries()) {
+      const sameCornerList = textList.filter((other) => other.corner === entry.corner && other.start < entry.end && entry.start < other.end);
+      const later = sameCornerList.filter((other) => other.start > entry.start + SAME_MOMENT_SECONDS).sort((one, other) => one.start - other.start)[0];
+      if (later) {
+        entry.end = Math.max(entry.start, later.start - PlaceTagKit.OUT_SECONDS);
+      }
+      const abovePlace = sameCornerList.filter((other) => Math.abs(other.start - entry.start) <= SAME_MOMENT_SECONDS && textList.indexOf(other) < order).length;
+      if (abovePlace > 0) {
+        const {element} = entry;
+        element.style.display = "block";
+        const step = (element.offsetHeight + TAG_GAP_PX) * (entry.text.place === "bottom" ? -1 : 1);
+        element.style.top = `${parseFloat(entry.corner) + abovePlace * step}px`;
+        element.style.display = "none";
+      }
     }
 
     // 5. A photo's camera at one moment of a shot: its move over the shot's time (or the stretch's), then each focus glides to its

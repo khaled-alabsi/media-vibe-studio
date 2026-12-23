@@ -10,7 +10,7 @@
     ],
     "properties": {
       "cans": {
-        "title": "The film cans on the shelf",
+        "title": "The film cans on the shelf", "there_from_start": true,
         "type": "array",
         "minItems": 1,
         "maxItems": 9,
@@ -21,8 +21,7 @@
           "additionalProperties": false,
           "required": [
             "id",
-            "name",
-            "year"
+            "name"
           ],
           "properties": {
             "id": {
@@ -41,14 +40,15 @@
             },
             "year": {
               "title": "Year on the label",
+              "stands_open": true,
               "type": "string",
-              "minLength": 1,
               "maxLength": 12,
               "hint": "For example 1987",
               "description": "the year of the work, written in red under its name"
             },
             "photo": {
               "title": "Photo the can opens to show",
+              "stands_open": true,
               "type": "string",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "hint": "Without a photo the can stays shut",
@@ -92,6 +92,7 @@
       "fixed_targets": [
         "photo"
       ],
+      "silent_seconds": {"rest": 2},
       "does": "the camera eases, slowly, to the row of the named can (three cans side by side) or up to the person's portrait, and holds there; it does not move when it is already there. A can that has a `photo` opens when the camera has arrived (it comes forward, its lid flies off and its photo rises out in 1 second, stays up at least 0.6 seconds and until the next event starts, then goes home in 0.6 seconds; after the scene's last event it stays up until the scene fades out); a can with no photo stays shut. The rest of the cabinet dims while a can is open. Put it on the words that name the work, and give an opening can at least 3.5 seconds before the next event that moves the camera (1.6 of them for the move, 2.2 for the opening); the first animation holds the portrait with a `visit` of the target `photo` at 0",
       "event_fields": {
         "seconds": {
@@ -170,15 +171,14 @@
         ]
       },
       {
-        "animation": 2,
+        "animation": 3,
         "action": "visit",
         "targets": [
           "prince"
-        ],
-        "at": 0.45
+        ]
       },
       {
-        "animation": 3,
+        "animation": 4,
         "action": "wide",
         "targets": []
       }

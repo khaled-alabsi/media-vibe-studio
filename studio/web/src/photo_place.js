@@ -29,7 +29,8 @@ export function findPlaceKeys(schema) {
   if (isPercent(fields.focus_x) && isPercent(fields.focus_y)) {
     return {x: "focus_x", y: "focus_y", scale: PERCENT};
   }
-  return isPercent(fields.focus) ? {y: "focus", scale: PERCENT} : null;
+  const heightKey = ["focus", "photo_focus"].find((key) => isPercent(fields[key]));      // a can's photo, the portrait over the shelf
+  return heightKey ? {y: heightKey, scale: PERCENT} : null;
 }
 
 // Give me the content's records on the way down to `path` ("marks.0"), the place's own record last.
@@ -70,6 +71,19 @@ function findPhotoHolder(data, path, animationList, schema) {
 // matrix's items stand on a drawing). `schema` is the place's own.
 export function findPlacePhoto(data, path, animationList = [], schema = undefined) {
   return readPhoto(findPhotoHolder(data, path, animationList, schema));
+}
+
+// Does the place at `path` still wait for its photo? The thing it belongs to has a box for one, and the box is empty: nobody can say yet where on it the
+// place is. A place that needs no photo (a matrix's item on its drawing) waits for none.
+export function isWaitingForPhoto(data, path, schema) {
+  if (findPlaceKeys(schema) === null) {
+    return false;
+  }
+  if (PHOTO_KEYS.some((key) => schema.properties[key]?.type === "string")) {
+    return !hasPhoto(listRecordsOnPath(data, path).at(-1));
+  }
+  const nearest = [...listRecordsOnPath(data, path)].reverse().find((record) => isRecord(record) && PHOTO_KEYS.some((key) => typeof record[key] === "string"));
+  return nearest !== undefined && !hasPhoto(nearest);
 }
 
 // Give me the second of the recording the scene starts at, so the place is pulled on a picture the video shows; 0 for a photo.
@@ -155,8 +169,11 @@ export function putPlaceOnFace(schema, record, keys, face) {
   return writePlace(record, keys, {x, y, width: limit(face.w, readLeastSize(fields[keys.width]), 1 - x), height: limit(face.h, readLeastSize(fields[keys.height]), 1 - y)});
 }
 
+const LEAST_FACE_SHAPE = 0.5;        // a face frame's shorter side is at least this share of its longer one: a turned head is still wider
+
 // Give me the record with one corner of its frame pulled: `corner` is "nw", "ne", "sw" or "se", the opposite one stays where it is.
-export function resizePlace(schema, record, keys, corner, across, down) {
+// `photoShape` (the photo's width over its height) is given for the frame of a face, which is never pulled into a strip.
+export function resizePlace(schema, record, keys, corner, across, down, photoShape = null) {
   const fields = schema.properties;
   const start = readPlace(schema, record, keys);
   const pull = (from, size, move, isStart, sizeField) => {
@@ -169,5 +186,10 @@ export function resizePlace(schema, record, keys, corner, across, down) {
   };
   const [x, width] = pull(start.x, start.width, across, corner.endsWith("w"), fields[keys.width]);
   const [y, height] = pull(start.y, start.height, down, corner.startsWith("n"), fields[keys.height]);
+  if (photoShape !== null) {
+    const faceWidth = Math.min(width, height / photoShape / LEAST_FACE_SHAPE);
+    const faceHeight = Math.min(height, (width * photoShape) / LEAST_FACE_SHAPE);
+    return writePlace(record, keys, {x: corner.endsWith("w") ? x + width - faceWidth : x, y: corner.startsWith("n") ? y + height - faceHeight : y, width: faceWidth, height: faceHeight});
+  }
   return writePlace(record, keys, {x, y, width, height});
 }

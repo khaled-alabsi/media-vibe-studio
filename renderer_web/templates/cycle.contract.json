@@ -7,16 +7,20 @@
     "additionalProperties": false,
     "required": ["stages"],
     "properties": {
-      "stages": {"title": "Stages of the cycle", "type": "array", "minItems": 3, "maxItems": 8, "shown_text": "name",
+      "stages": {"title": "Stages of the cycle", "type": "array", "minItems": 3, "maxItems": 8, "shown_text": "name", "picked_choice": "style", "adds_line": {"words": "Add a note", "box": "note"},
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the stage", "type": "string", "minLength": 1, "maxLength": 14},
-                                          "note": {"title": "Note under the name", "type": "string", "maxLength": 22}}}},
-      "centre": {"title": "Text in the middle", "type": "string", "maxLength": 26}
+                                          "note": {"title": "Note under the name", "type": "string", "maxLength": 22},
+                                          "style": {"title": "Colour of the stage", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                    "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                    "hint": "Left empty the stage has the plain border",
+                                                    "description": "the colour of the stage's border, and of its glow when it is lit; leave it out for the plain border and the accent colour's glow"}}}},
+      "centre": {"title": "Text in the middle", "type": "string", "maxLength": 40}
     }
   },
   "ids": {"stage": "stages[].id"},
   "actions": {
-    "show": {"targets": "stage ids, or none for every stage clockwise from the top", "does": "each named stage appears with the arrow leading into it",
+    "show": {"targets": "stage ids, or none for every stage clockwise from the top", "does": "each named stage appears with the arrow leading into it from a stage already shown; the arrow that closes the ring comes last",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.35},
                               "step": {"title": "Gap between the stages", "type": "number", "minimum": 0, "maximum": 2, "default": 0.35}},
              "silent_seconds": {"rest": 0.5, "each": 0.35, "each_of": "stages"}},

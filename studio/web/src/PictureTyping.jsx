@@ -3,7 +3,7 @@
 
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 
-import {writeTyped} from "./picture_typing.js";
+import {emptyTyped, writeTyped} from "./picture_typing.js";
 import {SIZE_EVENT, WordSizeButtons, setStars} from "./SizedWords.jsx";
 import {readTextCount} from "./text_count.js";
 import {fitTyped, followTypedWords, sayCut} from "./word_sizes.js";
@@ -56,7 +56,10 @@ export function PictureTyping({target, onClose, onNote}) {
     setValue(text);
     onNote(writeTyped(target, text));
   };
-  const close = () => onClose(isCut ? sayCut(maxLength) : "");      // the words that were left out are said under the picture too: the box is gone
+  const close = () => {
+    emptyTyped(target, value);
+    onClose(isCut ? sayCut(maxLength) : "");      // the words that were left out are said under the picture too: the box is gone
+  };
   const onKeyDown = (event) => {
     event.stopPropagation();                 // the page's own keys (Delete, arrows, F) wait while words are typed
     if (event.key === "Escape") {

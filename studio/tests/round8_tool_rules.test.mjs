@@ -9,6 +9,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import * as model from "../web/src/project_model.js";
 import * as rules from "../web/src/schema_rules.js";
+import {buildListItem, isEveryPairJoined} from "../web/src/new_item.js";
 import * as problem from "../web/src/form_problem.js";
 import {findMissingTargets} from "../web/src/target_check.js";
 
@@ -145,6 +146,21 @@ test("a link is told by its two tiles with its id in the title, and an id that i
   const machine = readEntry("state_machine");
   assert.equal(model.collectTargetChoices(machine, machine.example.data).find((choice) => choice.id === "new->paid").label, "New → Paid",
                 "every tool whose link joins two chosen parts is told the same way");
+});
+
+test("a new device stands on no link, and a new link joins two devices that none joins defect", () => {
+  // Defect: "Add" put the new device on the line between two others, and "+ Add" drew a second link over the first one.
+  // Fix: the places a link runs over count as taken, and a link drawn back is the same link; with every two joined there is no more to add.
+  const entry = readEntry("isometric");
+  const {tiles: tileSchema, links: linkSchema} = entry.dataSchema.properties;
+  const place = (id, column, row) => ({id, label: id, object: "laptop", column, row});
+  const data = {tiles: [place("a", 0, 0), place("b", 3, 0), place("c", 0, 1)], links: [{from: "a", to: "b"}, {from: "c", to: "a"}]};
+  const build = (listSchema, itemList) => buildListItem({listSchema, itemList, idWord: "item", record: data, dataSchema: entry.dataSchema, data});
+  const {column, row} = build(tileSchema, data.tiles);
+  assert.deepEqual([column, row], [4, 0]);
+  assert.deepEqual(build(linkSchema, data.links), {from: "b", to: "c"});
+  assert.equal(isEveryPairJoined(linkSchema, data.links, entry.dataSchema, data), false);
+  assert.equal(isEveryPairJoined(linkSchema, [...data.links, {from: "c", to: "b"}], entry.dataSchema, data), true);
 });
 
 test("the buttons of an action are in sections by kind when the contract titles them, in the contract's order", () => {

@@ -3,7 +3,8 @@
 // Run: node --test studio/tests/field_pick.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
+import {readFileSync} from "node:fs";
+import {findPictureBox, writePicture, readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
         sayActionNumber, sayNothingMoved, sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
@@ -142,6 +143,47 @@ test("a pull that changes a thing's own values leaves it at its place", () => {
   assert.equal(findMovedField(tasks, {tasks: [{label: "Plan", start: 1}, {label: "Build", start: 2}]}, "tasks.0"), "tasks.0");
   assert.equal(findMovedField(data, {...data, nodes: [{id: "a", label: "Start", x: 4}, data.nodes[1]]}, "nodes.0"), "nodes.0");
   assert.equal(findMovedField(data, data, "animations.1.events.0"), "animations.1.events.0", "a point of a step is no place in the data");
+});
+
+test("a picked photo, or a thing that has one, offers another picture for it defect", () => {
+  // Defect: a photo picked on the picture could be changed only in the form, whose box for it stood far down or under "More settings".
+  // Fix: the bar names the picture box of the picked thing: the photo itself, or the one its item holds.
+  const photo = {type: "string", prefix_choices: [{value: "resource:"}]};
+  const schema = {properties: {src: photo, title: {type: "string"},
+                               cans: {type: "array", items: {properties: {name: {type: "string"}, photo}}},
+                               games: {type: "array", items: {properties: {name: {type: "string"}, src: {...photo, media: "recording"}}}},
+                               footage: {type: "array", items: {properties: {kind: {enum: ["clip", "photo"]}, src: {...photo, media: "recording", takes_pictures: true, sets_kind: {field: "kind", recording: "clip", picture: "photo"}}}}},
+                               moves: {type: "array", items: {properties: {kind: {enum: ["walk", "think"]}, src: {...photo, shown_for: {kind: ["think"]}}}}}}};
+  const content = {src: "resource:a.jpg", title: "Rome", cans: [{name: "Alfred", photo: "resource:b.jpg"}, {name: "Harry"}], games: [{name: "Pong", src: "resource:c.mp4"}],
+                   footage: [{kind: "clip", src: "resource:c.mp4"}], moves: [{kind: "walk"}, {kind: "think"}]};
+  const say = (field, textField) => {
+    const box = findPictureBox(schema, content, field, textField);
+    return box && [box.path, box.words];
+  };
+  assert.deepEqual(say("src", "src"), ["src", "Change picture"]);
+  assert.deepEqual(say("cans.0", "cans.0.name"), ["cans.0.photo", "Change picture"]);
+  assert.deepEqual(say("cans.1", "cans.1.name"), ["cans.1.photo", "Add picture"]);
+  assert.deepEqual(say("games.0", "games.0.src"), ["games.0.src", "Change recording"]);
+  assert.deepEqual(say("moves.1", ""), ["moves.1.src", "Add picture"]);
+  assert.equal(say("moves.0", ""), null, "a walk has no picture");
+  assert.equal(say("title", "title"), null);
+  assert.equal(say("animations.0.events.0", "animations.0.events.0.text"), null);
+  // the new file goes into the box, and a photo in place of a clip makes the thing a photo
+  assert.equal(writePicture(schema, content, "cans.1.photo", "resource:d.jpg").cans[1].photo, "resource:d.jpg");
+  assert.deepEqual(writePicture(schema, content, "footage.0.src", "resource:d.jpg").footage[0], {kind: "photo", src: "resource:d.jpg"});
+});
+
+test("a photo put into a clip's place from the picture leaves no setting of a clip behind defect", () => {
+  // Defect: "Change clip or photo" in the bar kept the clip's start second on the photo, or the photo's camera move on the clip, and the scene stopped being drawn.
+  // Fix: the bar takes the boxes of the other kind away with the kind, as the form does.
+  const contract = JSON.parse(readFileSync(new URL("../../renderer_web/templates/footage_mix.contract.json", import.meta.url), "utf8"));
+  const content = contract.example.data;
+  const toPhoto = writePicture(contract.data_schema, content, "footage.0.src", "resource:d.jpg").footage[0];
+  assert.deepEqual(toPhoto, {id: "first-clip", kind: "photo", src: "resource:d.jpg"});
+  const toClip = writePicture(contract.data_schema, content, "footage.1.src", "resource:e.mp4").footage[1];
+  assert.deepEqual(toClip, {id: "region", kind: "clip", src: "resource:e.mp4"});
+  const sameKind = writePicture(contract.data_schema, content, "footage.2.src", "resource:f.mp4").footage[2];
+  assert.deepEqual(sameKind, {...content.footage[2], src: "resource:f.mp4"}, "another clip keeps the clip's settings");
 });
 
 // A point a step of the animations names ("At x" of a function plot's trace) is marked "animations.1.events.0": it is read

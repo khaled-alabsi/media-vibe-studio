@@ -59,7 +59,8 @@
   const LABEL_GAP_PX = 36;                  // a name outside a band stands this far from it
   const LABEL_EDGE_PX = 40;                 // and stays this far from the frame's side
   const TOP_NAME_PAD_PX = 8;                // a name inside the top of its band keeps this far from the band's edges
-  const MIN_WRAP_ROOM_PX = 120;             // a name wraps to the room beside its band only when that room is this wide
+  const TALL_LEAST_NAME_PX = 44;            // the smallest words a phone reads
+  const MIN_WRAP_ROOM_PX = 120;            // a name wraps to the room beside its band only when that room is this wide
   const SIDE_GAP = 60;                    // a tall frame keeps this much room beside the widest band for leaving dots
   const LEAVE_SIDE_PX = 30;                 // a leaving dot slides out to this far beside the band it left (its middle)
   const LEAVE_DROP_PX = 40;                 // and falls this far below the gap, fading, before the next band's name
@@ -187,9 +188,15 @@
       const leftRoom = CENTRE_X - bandEdge - LABEL_GAP_PX - LABEL_LEFT_LIMIT;
       // a name with room on neither side stood across its band, pushed against the frame's edge; it stands inside the
       // top of its band, where the band is widest, when it fits there
-      const widthAtTopName = topWidth + (bottomWidth - topWidth) * ((text.offsetHeight + 2 * TOP_NAME_PAD_PX) / bandHeight);
-      const fitsAtTop = !fitsInside && text.offsetWidth > rightRoom && text.offsetWidth > leftRoom
-        && text.offsetHeight + 2 * TOP_NAME_PAD_PX <= bandHeight && text.offsetWidth + 2 * TOP_NAME_PAD_PX <= widthAtTopName;
+      const isRoomless = !fitsInside && text.offsetWidth > rightRoom && text.offsetWidth > leftRoom;
+      const fitsTheTop = () => {
+        const widthAtTopName = topWidth + (bottomWidth - topWidth) * ((text.offsetHeight + 2 * TOP_NAME_PAD_PX) / bandHeight);
+        return text.offsetHeight + 2 * TOP_NAME_PAD_PX <= bandHeight && text.offsetWidth + 2 * TOP_NAME_PAD_PX <= widthAtTopName;
+      };
+      if (isTall && isRoomless && !fitsTheTop()) {             // a little smaller, still a size a phone reads
+        text.firstChild.style.fontSize = `calc(${TALL_LEAST_NAME_PX}px * var(--text-scale, 1))`;
+      }
+      const fitsAtTop = isRoomless && fitsTheTop();
       // the teacher can fix the place of every name: always inside its band, or always beside it
       const namesPlace = look.names_place ?? "auto";
       const isInside = namesPlace === "inside" ? true : namesPlace === "beside" ? false : fitsInside || fitsAtTop;

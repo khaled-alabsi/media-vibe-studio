@@ -15,13 +15,14 @@ from services import web_template_contract_service
 ACTION_KEYS_OF_THE_MODELS = ("targets", "does")                  # what the catalogue writes for each action
 ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "max_targets", "for_kinds",
                            "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data", "needs_box",
-                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds", "speaks")   # read by the studio's page only
+                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds", "speaks", "plays_once")   # read by the studio's page only
 FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range", "tall_frame_maximum",
                           "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of", "joined_by", "order_unseen", "words_into",
-                          "stands_open", "copies_beside", "comes_with", "first_comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind",
+                          "stands_open", "there_from_start", "copies_beside", "comes_with", "first_comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind",
                           "kept_for_old", "finds_place", "made_from", "said_by", "look_of_place", "picked_choice", "runs_across", "are_speakers", "steps_of", "word_sizes", "add_title",
-                          "adds_inside", "adds_between", "rejoins", "order_among", "passes_on", "marks_item", "pull_hint", "takes_free", "named_in")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "adds_inside", "adds_between", "rejoins", "order_among", "passes_on", "marks_item", "pull_hint", "picked_name", "takes_free", "named_in", "marks_most", "adds_line",
+                          "item_name", "goes_with")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -343,9 +344,12 @@ def _is_slot_whole(slot: object, is_last: bool, is_optional_tail: bool, contract
     if not (isinstance(slot, dict) and isinstance(slot.get("title"), str) and 0 < len(slot["title"]) <= 24):
         return False
     kind_list = [key for key in SLOT_KIND_KEYS if key in slot]
-    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for", "word_sizes"}:
+    if len(kind_list) != 1 or set(slot) - {"title", kind_list[0], "optional", "or_null", "default", "shown_for", "word_sizes", "same_words", "goes_beside"}:
         return False
     kind, value = kind_list[0], slot[kind_list[0]]
+    # new words that the later actions with the old ones take over; a thing whose place the one beside it takes when it goes
+    if slot.get("same_words", kind == "text") is not (kind == "text") or slot.get("goes_beside", kind == "ids") is not (kind == "ids"):
+        return False
     if "word_sizes" in slot and not (kind == "text" and isinstance(slot["word_sizes"], dict) and slot["word_sizes"] and set(slot["word_sizes"]) <= {"*", "**"}):
         return False                 # the sizes a button gives the words of a typed sentence
     if "shown_for" in slot and not (isinstance(slot["shown_for"], dict) and bool(slot["shown_for"])
@@ -802,7 +806,8 @@ def test_distinct_names_the_keys_of_a_place_and_the_example_shares_none():
         # a key that is a pair of numbers (a pendulum's pivot, with a title and a range for each of its two places) counts as two places
         key_count = sum(len(item_properties.get(key, {}).get("prefixItems", [None])) for key in distinct["keys"])
         if "unset" in distinct:      # whole-number places with the value that stands for no place (a grid's column and row)
-            is_whole = (set(distinct) == {"keys", "unset"} and len(distinct["unset"]) == key_count >= 2
+            # `clear_of`: the list whose links run over the grid, so a new item stands on none of them
+            is_whole = (set(distinct) - {"clear_of"} == {"keys", "unset"} and len(distinct["unset"]) == key_count >= 2
                         and all(item_properties.get(key, {}).get("type") == "integer" for key in distinct["keys"]))
         else:                        # number places a new item starts a step from the last one (a matrix item's x and y)
             # `sizes`: the keys of a box's width and height, so a new box ends inside its photo

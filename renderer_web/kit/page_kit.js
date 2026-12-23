@@ -285,6 +285,49 @@
     };
   }
 
+  const LINE_GRIP_PX = 30;                // a click this near a thin line, on both sides together, is a click on it
+  // A see-through copy of a thin line (an SVG path), right after it, wide enough for a click; the page marks it as the line's own thing.
+  function makeLineGrip(line) {
+    const grip = line.cloneNode(false);
+    Object.assign(grip.style, {fill: "none", stroke: "transparent", strokeWidth: `${LINE_GRIP_PX}px`, pointerEvents: "stroke"});
+    grip.setAttribute("class", "line-grip");
+    line.after(grip);
+
+    return grip;
+  }
+
+  const PHONE_WORD_PX = 44;              // the smallest words a phone reads in a tall video
+  const FIT_SHARE = 0.97;                 // a line too wide shrinks to this share of the room, so rounding never leaves it a pixel over
+  // Make a line of words fit `width`: it is written smaller, and one that would fall under the size a phone reads breaks into two rows instead,
+  // as large as they fit. Gives true when it takes two rows. A row too long for even that (one long word) is written smaller still.
+  function fitLine(element, width) {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const startPx = parseFloat(getComputedStyle(element).fontSize);
+    element.style.whiteSpace = "nowrap";
+    const wordsWidth = range.getBoundingClientRect().width;
+    if (wordsWidth <= width) {
+      return false;
+    }
+    const fitPx = Math.floor(startPx * width / wordsWidth * FIT_SHARE);
+    element.style.fontSize = `${fitPx}px`;
+    if (fitPx >= PHONE_WORD_PX) {
+      return false;
+    }
+    const rowHeight = range.getBoundingClientRect().height / fitPx;           // of one row, for each pixel of the letters
+    Object.assign(element.style, {whiteSpace: "normal", textWrap: "balance", maxWidth: `${width}px`});
+    for (let size = startPx; size > fitPx; size -= 2) {
+      element.style.fontSize = `${size}px`;
+      const box = range.getBoundingClientRect();
+      if (box.width <= width && box.height < rowHeight * size * 2.5) {
+        return true;
+      }
+    }
+    element.style.whiteSpace = "nowrap";
+    element.style.fontSize = `${fitPx}px`;
+    return false;
+  }
+
   // Write the years of a life into the element, "1931 – 2019", or the one year that is given, each marked with its own box (`born`, `died`).
   function writeLifeYears(element, {born, died}) {
     element.textContent = "";
@@ -316,9 +359,20 @@
   }
   // What the studio calls at each step of a pull: `true` when the page has drawn these values itself, "target" when it has marked where the
   // pulled thing will belong and the thing still follows the pointer, else false.
-  function drawDrag(field, values) {
-    const drawn = dragDrawer === null ? false : dragDrawer(field, values);
+  // `isLetGo` is true at the end of a pull that changed nothing: a page whose thing follows the pointer puts it back only then.
+  function drawDrag(field, values, isLetGo = false) {
+    const drawn = dragDrawer === null ? false : dragDrawer(field, values, isLetGo);
     return drawn === true || drawn === "target" ? drawn : false;
+  }
+  // A page that chooses its view from its things (a map fitted to its pins, a globe that keeps them in sight) would show a pulled thing
+  // somewhere else than where it was let go. Its pull's answer may hold the view of that moment as `holds_view`: the studio gives it back
+  // before it loads the scene again, as long as the thing stays picked, and the page reads it here. A video never holds a view.
+  let heldView = null;
+  function holdView(view) {
+    heldView = view;
+  }
+  function readHeldView() {
+    return heldView;
   }
   // A place on a photo (`x`, `y`, `w`, `h` as shares of it) after a pull, kept whole on the photo; `photoRect` is where the
   // photo stands in the frame at that moment.
@@ -375,6 +429,15 @@
   }
   function canDragField(field) {
     return dragHandler !== null && dragFilter !== null && Boolean(dragFilter(field));
+  }
+  // The ground a pull draws a new thing on (a place on a recording), which stays where it is itself: the studio shows a cross in place of
+  // the grab hand there, and a finger swipes over it until it is picked. The handler's answer may name what the pull made as `picks`.
+  let newPlaceField = null;
+  function setNewPlaceField(field) {
+    newPlaceField = field;
+  }
+  function makesNewPlace(field) {
+    return newPlaceField !== null && field === newPlaceField;
   }
   // What the studio calls at a drag's end: the values the page's handler gives, or null when the page lets nothing move.
   function readDrag(field, move) {
@@ -524,6 +587,15 @@
     parent.insertBefore(backdrop, parent.firstChild);
 
     return video;
+  }
+
+  // Refuse a loaded recording told to start at or past its own end, where only its last picture would stand still. `recordingName` says which
+  // recording it is to a person ("the recording of “Snake Rush”"), `boxTitle` the box its start second stands in.
+  function checkRecordingStart(video, startSecond, recordingName, boxTitle = "Second the recording starts at") {
+    if (Number.isFinite(video.duration) && (startSecond ?? 0) > 0 && startSecond >= video.duration) {
+      throw new Error(`${recordingName} is only ${Number(video.duration.toFixed(1))} seconds long and is told to start at second ${startSecond}: `
+                      + `put a smaller number in “${boxTitle}”`);
+    }
   }
 
   // Tell the layout check about a recording a template plays. `element` is its video. The film's own size is the element's box,
@@ -1059,6 +1131,7 @@
       document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
     }
     noteList = [];
+    isLiveView = timeline.isLiveView === true;
     masterTimeline = gsap.timeline({paused: true});
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
@@ -1208,7 +1281,7 @@
     if (scale > maxScale) {
       throw new Error(`${name} is ${photoWidth} x ${photoHeight}, too small to fill the ${areaWidth} x ${areaHeight} frame and stay sharp: it would be `
                       + `enlarged ${scale.toFixed(2)} times, at most ${maxScale}. Choose a photo of at least ${Math.ceil(areaWidth / maxScale)} x `
-                      + `${Math.ceil(areaHeight / maxScale)}, or show it in a frame of a film_reel.`);
+                      + `${Math.ceil(areaHeight / maxScale)}, or show it in a frame of the film reel.`);
     }
 
     return scale;
@@ -1249,6 +1322,17 @@
 
   function sayNote(text) {
     noteList = [...noteList.filter((note) => note !== text), text];
+  }
+
+  // A name the page cannot draw. In the Studio's live view the person is still typing it: `note` says so under the picture and the page draws on
+  // without it. Everywhere else the page stops with `reason`, so no video is made with a part missing.
+  let isLiveView = false;
+
+  function leaveOutUnknown(note, reason) {
+    if (!isLiveView) {
+      throw new Error(reason);
+    }
+    sayNote(note);
   }
 
   // An event that names several parts brings them in one after the other, and the last one is in at most
@@ -1421,10 +1505,12 @@
     findSideInk,
     applyTextScale,
     readEventSeconds,
+    MAX_FILL_SCALE,
     findCoverScale,
     findPhotoPart,
     drawPrintEdge,
     sayNote,
+    leaveOutUnknown,
     listNotes() { return noteList; },
     readEventStep,
     defineTemplate(templateBuilder) { buildScene = templateBuilder; },
@@ -1444,10 +1530,14 @@
     registerText,
     markField,
     makeMarkLayer,
+    makeLineGrip,
     writeLifeYears,
+    fitLine,
     onDrag,
     readDrag,
     drawDrag,
+    holdView,
+    readHeldView,
     onTap,
     readTap,
     movePhotoPlace,
@@ -1461,10 +1551,13 @@
     canDrag() { return dragHandler !== null; },
     setDragFilter,
     canDragField,
+    setNewPlaceField,
+    makesNewPlace,
     registerMover,
     setShownShares,
     setEffectBoxProvider,
     registerFilm,
+    checkRecordingStart,
     isFilmShapeOff,
     buildFilmBackdrop,
     addLayoutMoment,

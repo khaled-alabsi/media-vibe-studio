@@ -637,6 +637,7 @@
     const videoList = sideList.filter((item) => item.video);
     await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
                                                              `the recording ${item.side.src} did not load`)));
+    videoList.forEach((item) => kit.checkRecordingStart(item.video, item.side.clip_start, `the recording of “${item.side.name}”`));
     // fullscreen: a film of another shape than the band is shown whole on a blurred copy of itself, never cut to cover it; every film is told to the layout check with the size it is drawn at (a cover scale cuts, a fit shows it whole)
     for (const item of videoList) {
       const shape = {width: item.video.videoWidth, height: item.video.videoHeight};

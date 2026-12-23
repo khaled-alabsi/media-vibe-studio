@@ -66,7 +66,7 @@
      and a tap on a line missed. A line that still does not fit wraps between words, and
      only a word longer than the whole line is broken: breaking anywhere cut "harness" into "har / ness". The sizes
      are in em, so the script's font size scales them. */
-  .is-tall .terminal-body { box-sizing: border-box; height: calc(100% - 58px); padding: 24px 28px; font-size: 46px;
+  .is-tall .terminal-body { box-sizing: border-box; height: calc(100% - 58px); padding: 24px 14px; font-size: 46px;
                             line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; display: flex;
                             flex-direction: column; justify-content: flex-start; }
   .is-tall .terminal-line { flex: none; min-height: 1.35em; }
@@ -91,8 +91,8 @@
   const TALL_LEAST_FONT_PX = 30;          // only when the lines would not fit the window's height at 44 px
   const TALL_LINE_HEIGHT = 1.35;          // the same as the stylesheet's line height
   const TALL_BAR_HEIGHT_PX = 58;          // the window's title bar
-  const TALL_BODY_PADDING_PX = 24;        // the body's top and bottom padding; its sides are 28 px
-  const TALL_BODY_SIDE_PX = 28;
+  const TALL_BODY_PADDING_PX = 24;        // the body's top and bottom padding
+  const TALL_BODY_SIDE_PX = 14;           // and its sides': a line of 28 letters fits a row at 44 px
   const TALL_BORDER_PX = 3;
 
   // How many rows a line takes when `charsPerRow` letters fit a row: it wraps between words, and a word longer than a

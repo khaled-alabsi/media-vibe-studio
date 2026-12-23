@@ -172,18 +172,18 @@ describe("the round 4 tool fixes", () => {
 
       after(async () => context?.close());
 
-      test("an agenda's light action offers its stops as numbered buttons, takes one, and says what its typed box holds (defect)", async () => {
+      test("an agenda's light action offers its stops as numbered buttons and takes one (defect)", async () => {
         // Defect: the agenda's light action showed only a box "Targets, typed" and nothing said that the number is the
         // stop's place counted from 1; its show action showed a box that does nothing.
-        // Fix: a stop number is a button for each stop, a click saves a number and replaces the one chosen before, the
-        // contract's words for the targets show under the typed box, and an action that takes anything shows no box.
+        // Fix: a stop number is a button for each stop, a click saves a number and replaces the one chosen before, and an
+        // action that takes anything shows no box.
         const folder = await makeToolProject(page, `Agenda ${size.name}`, "agenda");
         await openTool(folder);
         const light = eventOf(2, 1);
         await targetButtons(light).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await targetButtons(light).allInnerTexts(), ["Why it matters (1)", "How it works (2)", "Where it fails (3)"], "one button for each stop, by its words and counted from 1");
         assert.equal(await light.getByRole("button", {name: "How it works (2)", exact: true}).getAttribute("aria-pressed"), "true");
-        await light.getByText("[stop number]", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+        assert.equal(await light.getByText("[stop number]", {exact: true}).count(), 0, "the buttons say it: no note in the program's own words");
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets[0] === 3);
         await light.getByRole("button", {name: "Where it fails (3)", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, [3], "a number, and it replaces the stop chosen before");
@@ -210,7 +210,8 @@ describe("the round 4 tool fixes", () => {
         const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 2);
         await highlight.getByRole("button", {name: "2 (1)", exact: true}).click();
         assert.deepEqual((await saved).animations[1].events[0].targets, [3, 1], "highlight takes any number of shells");
-        await add.getByText("[shell]", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+        await targetButtons(add).first().waitFor({timeout: SEEN_LIMIT_MS});
+        assert.equal(await add.getByText("[shell]", {exact: true}).count(), 0, "the buttons say it: no note in the program's own words");
         const bits = await makeToolProject(page, `Bits ${size.name}`, "bits");
         await openTool(bits);
         const flip = eventOf(2, 1);

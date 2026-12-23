@@ -86,6 +86,14 @@ async function openToolScene(toolName, projectName = `Item bar ${toolName}`) {
   const findMiddle = async (text) => {
     const label = page.frameLocator("iframe[title='Scene page']").getByText(text, {exact: true}).first();
     await label.waitFor({timeout: SEEN_LIMIT_MS});
+    const element = await label.elementHandle();      // a click picks only what has faded in
+    await (await element.ownerFrame()).waitForFunction((word) => {
+      let shown = 1;
+      for (let part = word; part; part = part.parentElement) {
+        shown *= Number(getComputedStyle(part).opacity);
+      }
+      return shown > 0.3;
+    }, element, {timeout: SEEN_LIMIT_MS});
     const box = await label.boundingBox();
     return [box.x + box.width / 2, box.y + box.height / 2];
   };
@@ -110,6 +118,52 @@ test("a slice clicked on the picture is moved, added to and removed from the bar
   await saveAfter(() => page.keyboard.type("Gym", {delay: 30}));
   await page.waitForTimeout(1500);
   assert.deepEqual(await readNames(), ["Search", "Direct", "Gym"], "typing named the new slice");
+});
+
+test("the form lights the item picked on the picture after a move and after Undo defect", async () => {
+  // Defect: after a frame was moved, or the move taken back, the bar named one frame and the form lit another, so words typed there would
+  // change the wrong one. Fix: the light is set again each time the content changes.
+  const {page, saveAfter, clickText} = await openToolScene("lobby_wall");
+  const findLit = async () => page.locator(".panel-details .list-item.is-picked-item").evaluateAll((list) => list.map((item) => [...item.querySelectorAll("input")].map((box) => box.value).filter(Boolean)[0]));
+  const readPicked = async () => (await page.getByRole("toolbar", {name: / picked$/}).getAttribute("aria-label")).replace(" picked", "");
+  const expectSame = async (moment) => {
+    await page.waitForTimeout(700);
+    const picked = await readPicked();
+    const lit = await findLit();
+    assert.equal(lit.length, 1, `${moment}: one item is lit, not ${lit}`);
+    assert.ok(String(lit[0]).startsWith(picked) || picked.startsWith(String(lit[0])), `${moment}: the bar names ${picked}, the form lights ${lit[0]}`);
+  };
+  await clickText("First role");
+  await expectSame("picked");
+  const bar = page.getByRole("toolbar", {name: / picked$/});
+  await saveAfter(() => bar.getByRole("button", {name: "Move later"}).click({timeout: SEEN_LIMIT_MS}));
+  await expectSame("moved once");
+  await saveAfter(() => bar.getByRole("button", {name: "Move later"}).click({timeout: SEEN_LIMIT_MS}));
+  await expectSame("moved twice");
+  await saveAfter(() => page.getByRole("button", {name: "Undo", exact: true}).first().click());
+  await expectSame("taken back");
+});
+
+test("a photo is changed from its bar and by a double-click on it defect", async () => {
+  // Defect: a photo picked on the picture could be changed only by its box in the form, and a double-click on it did nothing.
+  // Fix: the bar of a photo, and of a thing that holds one, has "Change picture"; the double-click opens the same choice.
+  const photo = path.join(REPO_ROOT, "studio/samples/_media/ee846f1c718337a8d862dd56.jpg");
+  const single = await openToolScene("memorial_photo");
+  const frame = await single.page.frameLocator("iframe[title='Scene page']").locator("canvas[data-field=src]").boundingBox();
+  await single.page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height * 0.3);
+  const before = (await single.readData()).src;
+  await single.page.getByRole("toolbar", {name: / picked$/}).getByRole("button", {name: "Change picture"}).click({timeout: SEEN_LIMIT_MS});
+  await single.saveAfter(() => single.page.getByRole("dialog", {name: "Choose a picture"}).locator("input[type=file]").setInputFiles(photo));
+  await single.page.getByRole("dialog").waitFor({state: "hidden", timeout: SAVED_LIMIT_MS});
+  await single.page.waitForTimeout(2500);
+  const after = (await single.readData()).src;
+  assert.ok(after.startsWith("resource:") && after !== before, `the new photo is in the box: ${after}`);
+
+  const several = await openToolScene("lobby_wall", "Item bar wall photo");
+  await several.findMiddle("First role");      // the wall has faded in
+  const spot = await several.page.frameLocator("iframe[title='Scene page']").locator("[data-field='frames.0']").first().boundingBox();
+  await several.page.mouse.dblclick(spot.x + spot.width / 2, spot.y + spot.height * 0.4);
+  await several.page.getByRole("dialog", {name: "Choose a picture"}).waitFor({timeout: SEEN_LIMIT_MS});
 });
 
 // The defect: with many buttons (a step of a process path: a colour, "Add a side path") the bar was wider than a small laptop's stage,
@@ -150,6 +204,33 @@ test("the bar of a block stands in one row at 1100 and 1440 px defect", async ()
     assert.ok(box.height < 60, `the bar is one row high at ${width} px: ${box.height}`);
     await bar.getByRole("button", {name: "Done"}).click();
   }
+});
+
+// The defect: at 1100 px the bar of a station took a second row, for "Mark as the slowest" beside "Add a time".
+// The fix: at its tightest the bar says "Slowest"; the button's name stays the whole sentence.
+test("the bar of a station stands in one row at 1100 px defect", async () => {
+  const {page, clickText} = await openToolScene("conveyor");
+  await page.setViewportSize({width: 1100, height: 800});
+  await clickText("Build");
+  const bar = page.getByRole("toolbar", {name: "Build picked"});
+  await bar.getByRole("button", {name: "Mark as the slowest"}).waitFor({timeout: SEEN_LIMIT_MS});
+  assert.equal(await bar.getByRole("button", {name: "Add a time"}).count(), 1);
+  const box = await bar.boundingBox();
+  assert.ok(box.height < 60, `the bar is one row high: ${box.height}`);
+});
+
+// The defect: the bar of a thing with a short name ("New", just added) put its last button in a second row, however wide the stage was: the name
+// counted for less in the bar's width than the room it took in the row. The fix: the name counts for the 40 px it takes.
+test("the bar of a thing just added stands in one row at 1440 px defect", async () => {
+  const {page, clickText, saveAfter} = await openToolScene("pie", "Item bar short name");
+  await clickText("Direct");
+  await saveAfter(() => page.getByRole("toolbar", {name: "Direct picked"}).getByRole("button", {name: "Add"}).click({timeout: SEEN_LIMIT_MS}));
+  const bar = page.getByRole("toolbar", {name: "New picked"});
+  await bar.waitFor({timeout: SEEN_LIMIT_MS});
+  await page.waitForTimeout(700);
+  const box = await bar.boundingBox();
+  assert.ok(box.height < 60, `the bar is one row high: ${box.height}`);
+  assert.equal(await bar.getByText("Done", {exact: true}).count(), 1, "with so much room its buttons keep their words");
 });
 
 // The defect: a memory with more in it than it holds was refused with the page's own words ("gpu adds up to 61.6 GB"), and nothing led to the box.

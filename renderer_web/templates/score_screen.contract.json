@@ -24,7 +24,7 @@
         "hint": "An arcade game, or the blue windows of a role-playing game's menu"
       },
       "players": {
-        "title": "The contenders",
+        "title": "The contenders", "adds_line": {"words": "Add a line", "box": "note"},
         "type": "array",
         "minItems": 2,
         "maxItems": 4,

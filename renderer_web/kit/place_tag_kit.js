@@ -20,7 +20,7 @@
   const GLOW_REACH_PX = 80;               // the line look's glow reaches at most this far past its words (64 px right, 48 left, 36 up)
   const STYLE_TEXT = `
     .place-tag { position: absolute; display: none; box-sizing: border-box; color: #fff; white-space: nowrap; z-index: 20;
-                 pointer-events: none; font: 700 ${FONT_PX}px/1.15 "Inter", sans-serif; }
+                 pointer-events: auto; font: 700 ${FONT_PX}px/1.15 "Inter", sans-serif; }
     .place-tag.look-plate { padding: 12px 24px 14px 32px; border-radius: 6px; background: rgba(10, 10, 12, 0.62);
                             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
     .place-tag.look-plate::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 6px 0 0 6px;

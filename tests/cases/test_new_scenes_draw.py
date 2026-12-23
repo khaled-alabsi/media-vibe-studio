@@ -20,7 +20,7 @@ STYLE_NAME = "dark"
 SEEN_STEP_SECONDS = 0.25                                       # a new thing not seen at an animation's end is looked for this often: a wipe is on for about 2 seconds
 FRAME_NAMES = {page_probe.WIDE: "wide", page_probe.TALL: "tall"}
 
-# At the end of each animation: how many things a person sees. A thing is a text, a picture, a line or a filled box that is on the frame
+# At the second the Studio shows each animation at (its end, or the one the page names): how many things a person sees. A thing is a text, a picture, a line or a filled box that is on the frame
 # and not faded out, the page's own backdrop (as large as the frame, first on the stage) left out.
 SEEN_SCRIPT = """
   const secondList = SECONDS;
@@ -41,8 +41,8 @@ SEEN_SCRIPT = """
     return isText || isShape || style.backgroundImage !== "none" || style.borderTopWidth !== "0px";
   };
   const countList = [];
-  for (const second of secondList) {
-    await window.D2V.seek(second);
+  for (const [index, second] of secondList.entries()) {
+    await window.D2V.seek(window.D2V.findAnimationMoment(index + 1, second));      // the second the Studio shows, which the page may name before the end
     countList.push([...document.querySelectorAll("#stage *")].filter((element) => isDrawing(element) && isSeen(element)).length);
   }
   return countList;
@@ -120,7 +120,7 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
             continue
         timing = preview["timing"]
         timeline, _ = scene_preview_service.compile_scene_timeline(scene=item["scene"], timing=timing, resolution=resolution,
-                                                                   style_name=STYLE_NAME, fps=15)
+                                                                   style_name=STYLE_NAME, fps=15, is_live_view=True)
         second_list = [round(animation["end"] - 0.05, 3) for animation in timing["animations"]]
         step_list = [round(step * SEEN_STEP_SECONDS, 3) for step in range(1, int(second_list[-1] / SEEN_STEP_SECONDS) + 1)]
         script = (SEEN_FIELD_SCRIPT.replace("FIELD", json.dumps(item["field"])).replace("MOMENTS", json.dumps(second_list + step_list))
@@ -133,7 +133,7 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
         value = result.get("value", [])
         count_list = value["countList"] if isinstance(value, dict) else value
         empty_list = [number for number, count in enumerate(count_list, start=1) if count == 0]
-        harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen at the end of animation {empty_list}")
+        harness.check(f"{name}: every animation shows something", not empty_list, f"nothing seen where the Studio shows animation {empty_list}")
         if isinstance(value, dict):
             harness.check(f"{name}: the new thing is seen", value["seen"] != 0, "it is on the picture at no moment of the scene")
 
@@ -141,7 +141,29 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
 def test_every_new_scene_draws_in_each_animation_in_both_frames_defect():
     # Defect: eight tools' examples were refused, or dark, in a scene just added: for photos of the other frame's shape, or for steps longer than an
     # animation with no words. Fix: each example is made for both frames and for animations with no words.
+    # Defect: the film archive was an empty picture when it was added, and no check saw it. Fix: the picture is read at the second the Studio shows.
     _check_scenes_draw(_make_new_scenes())
+
+
+SEEN_WITHOUT_ACTION = {("video_shelf", "boxes")}       # a box with no turn stands on the shelf, and the bar says "No turn yet"
+
+
+def test_no_example_lists_a_thing_that_its_scene_never_shows_defect():
+    # Defect: the map's example listed Germany among the countries to colour, and no animation coloured it. Fix: its first animation does.
+    unseen_list = []
+    for entry in template_catalogue_service.load_template_catalogue():
+        named_set = {str(target) for event in entry["example"]["events"] for target in event.get("targets") or []}
+        used_set = {event["action"] for event in entry["example"]["events"] if not event.get("targets")}
+        for list_key, schema in entry["dataSchema"].get("properties", {}).items():
+            id_path = next((path for path in entry["ids"].values() if isinstance(path, str) and path.startswith(f"{list_key}[].")), None)
+            if not schema.get("comes_with") or id_path is None or (entry["name"], list_key) in SEEN_WITHOUT_ACTION:
+                continue
+            action_list = [action.strip() for action in schema["comes_with"].replace(";", ",").split(",")]
+            if used_set.intersection(action_list):      # an action that names nothing shows them all
+                continue
+            unseen_list += [f"{entry['name']}: {item[id_path.split('.')[-1]]}" for item in entry["example"]["data"].get(list_key, [])
+                            if isinstance(item, dict) and str(item.get(id_path.split(".")[-1])) not in named_set]
+    harness.check("each thing an example lists is shown by one of its animations", unseen_list == [], str(unseen_list))
 
 
 def test_a_scene_whose_kind_changed_or_lost_a_part_still_draws_defect():

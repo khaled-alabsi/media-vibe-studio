@@ -184,6 +184,87 @@ test("a party pulled onto a party keeps its name in its box and sends it a messa
   await context.close();
 });
 
+test("a pulled pin of the map and of the globe stays where it is let go while it is picked defect", async () => {
+  // Defect: the map zoomed anew and the globe turned after the pull, so the pin stood somewhere else than where it was let go.
+  // Fix: the view of the pull is held while the pin stays picked; Escape lets it go.
+  for (const tool of ["map", "globe"]) {
+    const {context, page, project, readData} = await openToolScene(tool);
+    await page.getByRole("button", {name: /^Scene 1, animation 1/}).click();
+    const readPin = () => page.evaluate(() => {
+      const frame = [...document.querySelectorAll("iframe[title='Scene page']")].pop();
+      const pin = [...(frame?.contentDocument?.querySelectorAll("[data-field='places.0']") || [])].map((one) => (one.tagName === "circle" ? one : one.querySelector("circle"))).find(Boolean);
+      if (!pin) {
+        return null;
+      }
+      const [box, outer] = [pin.getBoundingClientRect(), frame.getBoundingClientRect()];
+      const zoom = outer.width / frame.offsetWidth;
+      return box.width > 0 ? {x: outer.left + (box.left + box.width / 2) * zoom, y: outer.top + (box.top + box.height / 2) * zoom} : null;
+    });
+    let pin = null;
+    for (let tries = 0; tries < 60 && !pin; tries += 1) {
+      await page.waitForTimeout(250);
+      pin = await readPin();
+    }
+    await page.waitForTimeout(1000);          // the page has drawn the animation chosen
+    pin = await readPin();
+    const [x, y] = [pin.x + 60, pin.y + 50];
+    await page.mouse.move(pin.x, pin.y);
+    await page.mouse.down();
+    await page.mouse.move(x, y, {steps: 8});
+    await page.mouse.up();
+    let {places} = project.scenes[0].data;
+    for (let tries = 0; tries < 60 && places[0].lat === project.scenes[0].data.places[0].lat; tries += 1) {     // the studio saves a moment after a change
+      await page.waitForTimeout(250);
+      ({places} = await readData());
+    }
+    await page.waitForTimeout(2500);          // the picture is made again with the new place
+    const held = await readPin();
+    assert.ok(Math.hypot(held.x - x, held.y - y) < 4, `${tool}: the pin left the place it was let go at: ${JSON.stringify({held, x, y})}`);
+    await page.keyboard.press("Escape");
+    let own = held;
+    for (let tries = 0; tries < 40 && (!own || Math.hypot(own.x - x, own.y - y) < 4); tries += 1) {
+      await page.waitForTimeout(250);
+      own = await readPin();
+    }
+    assert.ok(own && Math.hypot(own.x - x, own.y - y) >= 4, `${tool}: the picture is drawn in its own view once the pin is not picked`);
+    await context.close();
+  }
+});
+
+test("a pull over a recording makes a place in the animation on the screen, and its frame lies over the recording defect", async () => {
+  // Defect: the place got an animation of its own beside the action the pull wrote, and the pulled recording covered its own frame and every circle.
+  // Fix: the action is written first, and a thing whose pull the page draws keeps its layer.
+  const {context, page, project, readScene} = await openToolScene("screen_recording");
+  const before = project.scenes[0];
+  await page.getByRole("button", {name: /^Scene 1, animation 1/}).click();
+  await page.waitForFunction(() => document.querySelector("iframe[title='Scene page']")?.contentDocument?.querySelector("[data-field='src'] video")?.readyState >= 2, undefined, {timeout: SEEN_LIMIT_MS});
+  await page.waitForTimeout(1000);          // the page has drawn the animation chosen
+  const stage = await page.locator("iframe[title='Scene page']").last().boundingBox();
+  const at = (x, y) => [stage.x + stage.width * x, stage.y + stage.height * y];
+  await page.mouse.move(...at(0.3, 0.4));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.5, 0.7), {steps: 8});
+  const isFrameOnTop = await page.evaluate(() => {
+    const pageDocument = [...document.querySelectorAll("iframe[title='Scene page']")].pop().contentDocument;
+    const drawn = pageDocument.querySelector(".rec-new-place");
+    drawn.style.pointerEvents = "auto";
+    const box = drawn.getBoundingClientRect();
+    return pageDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === drawn;
+  });
+  assert.equal(isFrameOnTop, true, "the frame of the new place is hidden");
+  await page.mouse.up();
+  let after = before;
+  for (let tries = 0; tries < 60 && after.data.marks.length === before.data.marks.length; tries += 1) {     // the studio saves a moment after a change
+    await page.waitForTimeout(250);
+    after = await readScene();
+  }
+  const made = after.data.marks.at(-1);
+  assert.equal(after.animations.length, before.animations.length, "the place got an animation of its own");
+  assert.ok(after.animations[0].events.some((event) => event.action === "point" && event.targets.includes(made.id)), JSON.stringify(after.animations[0]));
+  await page.getByRole("button", {name: "In animation 1"}).waitFor();      // the bar of the new place
+  await context.close();
+});
+
 test("a matrix item dragged on the picture moves in the scene's numbers", async () => {
   const {context, page, project, readData} = await openToolScene("matrix");
   await page.getByRole("button", {name: /^Scene 1, animation 2/}).click();      // the animation that brings the item in

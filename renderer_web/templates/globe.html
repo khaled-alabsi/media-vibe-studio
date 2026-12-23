@@ -34,7 +34,8 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // A turning globe: the earth seen from space, places on it, arcs flying between them.
-  // data: {places: [{id, label, lon, lat}], arcs?: [{id, from, to}], start_lon?: 0, start_lat?: 20}
+  // data: {places: [{id, label, lon, lat}], arcs?: [{id, from, to}], start_lon?: 0, start_lat?: 20,
+  //        tall_view?: "follow" (a tall frame's close-up, below) | "whole" (a tall frame's globe as wide as the content area)}
   // events: turn  targets: [place id]; the globe turns to face that place over the animation
   //         mark  targets: place ids; pins appear
   //         arc   targets: [arc id]; an arc rises from one place and lands on the other, a dot riding it
@@ -63,7 +64,8 @@
   const PIN_VIEW_MAX_DEGREES = 45;          // a shown pin stands at most this far from the view's centre: 71% of the way to the rim
   const LABEL_SIDE_MARGIN_PX = 40;          // a label stays this far in from the frame's left edge (and inside the content area at the right, where the player's buttons are)
   const PIN_VIEW_SOFT_DEGREES = 60;         // a pin still fading in holds the view back less, up to this much further off
-  const SAME_PLACE_DEGREES = 1;             // places this close (111 km) are one spot with one pin
+  const START_LAT_MAX = 60;                 // a pull turns the start view this far north or south at most (the contract's `start_lat`)
+  const SAME_PLACE_DEGREES = 1;            // places this close (111 km) are one spot with one pin
   const ARC_STEPS = 60;
   const LABEL_RING_FACTORS = [1, 2.6, 4.2]; // the rings of label places, each this many times as far from the pin as the first
   const ARC_CLEAR_PX = 6;                  // no label may come this close to an arc
@@ -231,6 +233,7 @@
       .style("position", "absolute").style("left", 0).style("top", 0);
     // the sea and the land are one group, which a tall close-up rolls as a whole; arcs and pins are rolled by their own numbers
     const globeGroup = svg.append("g");
+    kit.markField(globeGroup.node(), "start_lon", "start_lon");
     const sea = globeGroup.append("circle").attr("fill", read("--node-fill")).attr("stroke", read("--node-stroke")).attr("stroke-width", 3);
     const graticule = globeGroup.append("path").attr("fill", "none").attr("stroke", read("--group-stroke"))
       .attr("stroke-width", 0.8).attr("opacity", 0.35);
@@ -278,7 +281,7 @@
     // 2. arcs; a second arc between the same two spots bows the other way, so a trip there and back shows two arcs
     const arcs = new Map();
     const arcCountByPair = new Map();
-    for (const arc of data.arcs || []) {
+    for (const [arcIndex, arc] of (data.arcs || []).entries()) {
       const from = places.get(arc.from);
       const to = places.get(arc.to);
       if (!from || !to) {
@@ -289,12 +292,16 @@
       arcCountByPair.set(pairKey, earlierCount + 1);
       const arcPath = arcLayer.append("path").attr("fill", "none").attr("stroke", read("--accent"))
         .attr("stroke-width", 5).attr("stroke-linecap", "round").node();
+      const grip = kit.makeLineGrip(arcPath);
       // a small soft head at the arc's end (a rounded triangle, no big arrow) and a dot riding it while it draws: they show
       // which way the arc goes
       const head = arcLayer.append("path").attr("class", "arc-head").attr("fill", read("--accent")).attr("stroke", read("--accent"))
         .attr("stroke-width", 4).attr("stroke-linejoin", "round").attr("opacity", 0).node();
       const dot = arcLayer.append("circle").attr("r", 9).attr("fill", read("--text")).node();
-      arcs.set(arc.id, {fromSpot: from.spot, toSpot: to.spot, bowSign: earlierCount % 2 === 0 ? 1 : -1, arcPath, head, dot,
+      kit.markField(arcPath, `arcs.${arcIndex}`);
+      kit.markField(grip, `arcs.${arcIndex}`);
+      kit.markField(head, `arcs.${arcIndex}`);
+      arcs.set(arc.id, {fromSpot: from.spot, toSpot: to.spot, bowSign: earlierCount % 2 === 0 ? 1 : -1, arcPath, grip, head, dot,
                         progress: {share: 0}});
     }
 
@@ -316,14 +323,15 @@
         }
       }
     }
+    const isWhole = isTall && data.tall_view === "whole";     // a tall globe as wide as the content area, turned to keep every shown place in sight
     function applyLayout(isLegend) {
       layout.isLegend = isLegend;
-      layout.isCloseUp = isTall && !isLegend;
+      layout.isCloseUp = isTall && !isLegend && !isWhole;
       if (!isTall) {
         layout.radius = RADIUS;
         layout.centre = {x: frame.width / 2, y: 570};
       } else if (!isLegend) {
-        layout.radius = closeUpRadius;
+        layout.radius = isWhole ? content.width / 2 : closeUpRadius;
         layout.centre = {x: content.left + content.width / 2, y: content.top + content.height / 2};
       } else {
         // the names stand in one column, or two when there are more than three and the widest still fits half the width
@@ -467,6 +475,9 @@
     // the first side of its pin where it covers no other label or pin and touches no arc (an arc's way not yet flown counts
     // less than what is drawn, so a label seldom moves when its arc starts); when no side is clear, on the side that costs
     // least. Gives back whether every label found a side clear of every drawn arc, label and pin.
+    let facingNow = [view.lon, view.lat];       // where the globe faces at the moment drawn last, without a pull that goes on
+    let pulledFacing = null;                    // where a pull of the globe itself turns it, while it goes on
+    let isTrying = false;                       // the build tries the scene's moments for its names: no held view then
     function updateFrame() {
       // 1. how much each spot holds the view: its pin's amount, or the progress of an arc that starts or ends there
       for (const spot of spotList) {
@@ -487,6 +498,13 @@
       } else {
         facing = findSettledView([view.lon + driftLon, view.lat], spotList.map((spot) => ({point: spot.point, weight: spot.weight})));
       }
+      // in the studio a pulled pin stays where it was let go: the globe keeps facing as it did then, while the pin is still in sight there
+      const held = isTrying ? null : kit.readHeldView();
+      if (held && data.places[held.place] && d3.geoDistance([data.places[held.place].lon, data.places[held.place].lat], held.facing) < Math.PI / 2 - 0.05) {
+        facing = held.facing;
+      }
+      facingNow = facing;
+      facing = pulledFacing || facing;
       // 3. the roll (north stays up within the drift's few degrees) and the radius
       const roll = isTall ? DRIFT_ROLL_DEGREES * Math.PI / 180 * drift.amount : 0;
       const radius = layout.radius;
@@ -503,7 +521,7 @@
         const drawnList = fullList.slice(0, Math.round(ARC_STEPS * arc.progress.share) + 1);
         const drawnRunList = splitIntoRuns(drawnList);
         drawnLineList.push(...drawnRunList);
-        arc.arcPath.setAttribute("d", drawnRunList.map((run) => d3.line()(run)).join(""));
+        [arc.arcPath, arc.grip].forEach((line) => line.setAttribute("d", drawnRunList.map((run) => d3.line()(run)).join("")));
         const last = drawnList[drawnList.length - 1];
         arc.dot.setAttribute("cx", last.x);
         arc.dot.setAttribute("cy", last.y);
@@ -621,6 +639,7 @@
     // a tall frame whose labels have no clear side at some moment of the scene lists its places under a smaller globe
     // instead, so no place is written twice and none is written over an arc or another name
     if (isTall) {
+      isTrying = true;
       let [sampleCount, crowdedCount] = [0, 0];
       for (let second = 0; second <= timeline.duration; second += SAMPLE_STEP_SECONDS) {
         masterTimeline.seek(second, false);
@@ -630,6 +649,7 @@
         }
       }
       masterTimeline.seek(0, false);
+      isTrying = false;
       if (crowdedCount > CROWDED_SHARE_MAX * sampleCount) {
         buildLegend();
         applyLayout(true);
@@ -637,35 +657,63 @@
     }
 
     // A pin (or its name) pulled over the globe takes the place it is let go on; beside the globe there is none. The globe as it is
-    // turned at this moment decides, its roll undone first.
-    kit.setDragFilter(/^places\.\d+$/);
+    // turned at this moment decides, its roll undone first. A pull of the globe itself turns it, and gives the view the scene starts with.
+    const round = (value) => Math.round(value * 100) / 100;
+    const drawFrame = () => {
+      updateFrame();
+      graticule.attr("d", path(graticuleShape));
+      landPath.attr("d", path(land));
+      borderPath.attr("d", path(borders));
+    };
+    function readGlobePull(across, down) {
+      if (layout.isCloseUp) {
+        return {note: "In a close-up the camera follows the trip. Choose the whole globe to turn it yourself"};
+      }
+      const degreesPerPx = 180 / Math.PI / layout.radius;
+      const lat = Math.max(-START_LAT_MAX, Math.min(START_LAT_MAX, facingNow[1] + down * degreesPerPx));
+      const lon = facingNow[0] - across * degreesPerPx / Math.cos(facingNow[1] * Math.PI / 180);
+
+      return {start_lon: round(((lon + 180) % 360 + 360) % 360 - 180), start_lat: round(lat), show_animation: 1, note: "The globe is turned"};
+    }
+    function drawGlobePull(field, values) {
+      if (field !== "start_lon" || (values && values.start_lon === undefined)) {
+        return false;
+      }
+      pulledFacing = values ? [values.start_lon, values.start_lat] : null;
+      drawFrame();
+
+      return true;
+    }
+    // the view the scene starts with is seen until the globe first turns: the studio goes to that moment while its boxes are edited
+    const firstTurn = timeline.events.find((event) => event.action === "turn");
+    if (firstTurn && firstTurn.animation === timeline.animations[0].index) {
+      ["start_lon", "start_lat"].forEach((field) => kit.addFieldMoment(field, firstTurn.animation, kit.findEventStart(timeline, firstTurn)));
+    }
+    kit.setDragFilter(/^(places\.\d+|start_lon)$/);
     kit.onDrag((field, move) => {
       const found = /^places\.(\d+)$/.exec(field);
       const place = found ? places.get(data.places[Number(found[1])]?.id) : null;
       const toPage = svg.node().getScreenCTM();
-      if (!place || !toPage) {
+      if (!toPage || (!place && field !== "start_lon")) {
         return null;
       }
       const readPoint = (x, y) => new DOMPoint(x, y).matrixTransform(toPage.inverse());
       const end = readPoint(move.x, move.y);
       const start = readPoint(move.x - move.dx, move.y - move.dy);
+      if (!place) {
+        return readGlobePull(end.x - start.x, end.y - start.y);
+      }
       const {pin} = place.spot;
       const letGo = [Number(pin.getAttribute("cx")) + end.x - start.x, Number(pin.getAttribute("cy")) + end.y - start.y];
       if (Math.hypot(letGo[0] - layout.centre.x, letGo[1] - layout.centre.y) >= layout.radius) {
         return null;
       }
       const [lon, lat] = projection.invert(rotatePoint(letGo, -layout.roll, layout.centre));
-      const round = (value) => Math.round(value * 100) / 100;
-      return {[`${field}.lon`]: round(lon), [`${field}.lat`]: round(lat)};
-    });
+      return {[`${field}.lon`]: round(lon), [`${field}.lat`]: round(lat), holds_view: {facing: facingNow, place: Number(found[1])}};
+    }, drawGlobePull);
 
     // every frame: rotate, redraw the land, then the arcs, pins and names
-    kit.onSeek(() => {
-      updateFrame();
-      graticule.attr("d", path(graticuleShape));
-      landPath.attr("d", path(land));
-      borderPath.attr("d", path(borders));
-    });
+    kit.onSeek(drawFrame);
   });
 </script>
 </body>

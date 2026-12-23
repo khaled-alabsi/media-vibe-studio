@@ -198,7 +198,9 @@ export function groupExampleEvents(entry) {
 // Give me a tool's example data for the project's frame (`resolution`, [width, height]): the places the tool writes for the wide frame
 // are scaled to it (scaleToFrame), so a new scene in a tall project stands inside its frame.
 export function copyExampleData(entry, resolution) {
-  return scaleToFrame(entry.dataSchema, deepCopy(entry.example.data), resolution);
+  const leftOutList = entry.example.starts_with ? entry.example.starts_without || [] : [];      // a part only an action left out of the start shows (a theatre sign): it would stay unseen
+  const startData = Object.fromEntries(Object.entries(entry.example.data).filter(([key]) => !leftOutList.includes(key)));
+  return scaleToFrame(entry.dataSchema, deepCopy(startData), resolution);
 }
 
 // Give me a new scene drawn with one tool, filled with the tool's own example, so it shows something at once.
@@ -574,6 +576,43 @@ function isNeededDataHeld(needed, data) {
     return (data || {})[needed] !== undefined;
   }
   return !isPlainRecord(needed) || Object.entries(needed).every(([key, value]) => (data || {})[key] === value);
+}
+
+// Does the scene play the tool's only action already, one that names no thing (a memorial's "remember")? A second one would do the same again.
+export function isOnlyActionTaken(entry, data, animationList) {
+  const [onlyName, ...otherList] = listOfferedActions(entry, data);
+  return onlyName !== undefined && otherList.length === 0 && describeTargetNeed(entry.actions[onlyName].targets) === "none"
+    && animationList.some((animation) => (animation.events || []).some((event) => event.action === onlyName));
+}
+
+// Give me the action "+ Action" adds, {action, target?}, or null when the scene plays all there is. A tool whose actions are steps done once
+// (`plays_once`: a dive's fall) gives its next step that is not there yet, a step on a thing once for each thing; a step that is played
+// "alone" (the dive's rise) is never added beside others. Any other tool gives its first action.
+export function findNextAction(entry, data, animationList) {
+  const nameList = listOfferedActions(entry, data);
+  if (!nameList.some((name) => entry.actions[name].plays_once)) {
+    return nameList.length === 0 || isOnlyActionTaken(entry, data, animationList) ? null : {action: nameList[0]};
+  }
+  const isAlone = (name) => entry.actions[name]?.plays_once === "alone";
+  const eventList = animationList.flatMap((animation) => animation.events || []);
+  if (eventList.some((event) => isAlone(event.action))) {
+    return null;
+  }
+  for (const action of nameList.filter((name) => !isAlone(name))) {
+    const playedList = eventList.filter((event) => event.action === action);
+    if (describeTargetNeed(entry.actions[action].targets) === "none") {
+      if (playedList.length === 0) {
+        return {action};
+      }
+      continue;
+    }
+    const playedSet = new Set(playedList.flatMap((event) => (event.targets || []).map(String)));
+    const target = listActionTargetIds(entry, action, data).find((id) => !playedSet.has(String(id)));
+    if (target !== undefined) {
+      return {action, target};
+    }
+  }
+  return null;
 }
 
 // Give me the names of the actions the tool offers for its content: an action whose `needs_data` names a part of the content (the hash
@@ -1011,9 +1050,16 @@ function followRemovedIds(entry, scene, data) {
   // (the 35, the 2 days) mean nothing without the name
   const needsGone = (event) => Array.isArray(event.targets) && listTargetSlots(entry, event.action, current)
     .some((slot, place) => readSlotKind(slot) === "ids" && slot.optional === undefined && isGone(event.targets[place]));
+  // a place on the way that went (the layer a packet stops at, `goes_beside`) is the one beside it now: left empty, the packet ran on to the bottom
+  const besideMap = findHeirs(scene.data, current, lostMap);
+  const goBeside = (event) => {
+    const slotList = entry.actions?.[event.action]?.target_slots || [];
+    const targets = (event.targets || []).map((target, place) => (slotList[place]?.goes_beside && isGone(target) ? besideMap.get(String(target)) ?? target : target));
+    return targets.some((target, place) => target !== event.targets[place]) ? {...event, targets} : event;
+  };
   const kept = {...scene, data: current,
                 animations: scene.animations.map((animation) => (animation.events === undefined ? animation
-                  : {...animation, events: animation.events.filter((event) => !needsGone(event))
+                  : {...animation, events: animation.events.map(goBeside).filter((event) => !needsGone(event))
                     .map((event) => followRemovedSettings(entry, event, current, lostMap, partSet))}))};
   const followed = changeEventTargets(kept, (target) => (isGone(target) ? undefined : target));
   // an action the removal left with fewer targets than it needs (a compare of two points, now one) goes too
@@ -1327,7 +1373,10 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
         return kindList.length === 0 || kindList.some((kind) => entry.ids[kind] === idPath);
       };
       const namesEnd = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && takesLines(event) && event.targets.some((id) => endSet.has(String(id)));
-      const spot = spotList.find(namesAll) || spotList.filter(namesOne).pop() || spotList.filter(namesEnd).pop();
+      // a new thing beside a shown one (a second button of a form) comes in with it, not with whatever comes last
+      const before = idList.slice(0, idList.indexOf(addedList[0])).reverse().find((id) => oldSet.has(id));
+      const namesNeighbour = (spot) => before !== undefined && namesOne(spot) && spot.event.targets.map(String).includes(before);
+      const spot = spotList.find(namesAll) || spotList.find(namesNeighbour) || spotList.filter(namesOne).pop() || spotList.filter(namesEnd).pop();
       if (spot) {
         animationList = animationList.map((animation, animationPlace) => (animationPlace !== spot.animationPlace ? animation : {...animation,
           events: animation.events.map((event, eventPlace) => (eventPlace === spot.eventPlace ? {...event, targets: [...event.targets, ...addedList]} : event))}));
@@ -1457,10 +1506,29 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces, isR
   const before = oldScene.data;
   const data = isRecord(before) && isRecord(changedData)
     ? movePlacesToNewPhoto({schema: entry.dataSchema, exampleData: entry.example?.data, before, after: changedData, animationList: oldScene.animations, findFaces}) : changedData;
-  const followed = fitNumbers(entry, oldScene, followScores(entry, oldScene, followSceneContent(entry, oldScene, data)));
+  const followed = fitNumbers(entry, oldScene, followScores(entry, oldScene, dropUnfitTargets(entry, oldScene, followSceneContent(entry, oldScene, data))));
   const changed = followSpeakers(entry, oldScene, followSaidWords(entry, oldScene, followed));
   const isPlaceMoved = JSON.stringify(data) !== JSON.stringify(changedData);
   return isRemoval || isPlaceMoved || hasShorterList(before, changed.data) ? dropEmptiedAnimations(entry, oldScene, changed) : changed;
+}
+
+// Give me the scene without the targets an action could name before and cannot any more, since the thing is of another kind now (`target_kinds`: the
+// press on a button that became a text); an action left with none goes, as it does with a deleted thing.
+function dropUnfitTargets(entry, oldScene, scene) {
+  const kindDict = Object.fromEntries(Object.entries(entry.actions || {}).filter(([, action]) => action.target_kinds?.length > 0).map(([name, action]) => [name, action.target_kinds]));
+  if (Object.keys(kindDict).length === 0 || !isPlainRecord(oldScene.data) || !isPlainRecord(scene.data)) {
+    return scene;
+  }
+  const [oldKindMap, kindMap] = [oldScene.data, scene.data].map((data) => new Map(collectTargetChoices(entry, data).map(({id, itemKind}) => [String(id), itemKind])));
+  const isUnfit = (action, target) => kindMap.has(String(target)) && !kindDict[action].includes(kindMap.get(String(target))) && kindDict[action].includes(oldKindMap.get(String(target)));
+  const animations = scene.animations.map((animation) => {
+    if (!(animation.events || []).some(({action, targets = []}) => kindDict[action] && targets.some((target) => isUnfit(action, target)))) {
+      return animation;
+    }
+    const events = animation.events.map((event) => (kindDict[event.action] && event.targets ? {...event, targets: event.targets.filter((target) => !isUnfit(event.action, target))} : event));
+    return {...animation, events: events.filter((event, place) => event.targets?.length !== 0 || animation.events[place].targets?.length === 0)};
+  });
+  return {...scene, animations};
 }
 
 // Give me the id paths of the boxes and of the arrows of every list whose items arrows join.
@@ -1495,7 +1563,8 @@ function followSceneContent(entry, oldScene, changedData) {
   }
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
-    const withoutRemoved = followRemovedIds(entry, followRemovedPlaces(entry, followChangedArrowIds(entry, scene, data), data), data);
+    const removed = followRemovedIds(entry, followRemovedPlaces(entry, followChangedArrowIds(entry, scene, data), data), data);
+    const withoutRemoved = {...removed, data: keepLookOfPlace(entry.dataSchema, scene.data, removed.data)};      // what went along with the removed thing moved places too
     const oneByOne = followOneByOne(entry, withoutRemoved, scene.data);
     const linkedPaths = isLinkNamed ? listJoinedIdPaths(entry) : [];      // the actions name the new box and its arrows already, in the old arrow's place
     const withAdded = giveValues(entry, followAddedIds(entry, oneByOne.scene, scene.data, new Set([...oneByOne.handledSet, ...linkedPaths])), scene.data);
@@ -1628,7 +1697,8 @@ function listItemsGoneAlong(schema, before, data) {
       return chosenList !== listKey && idList.length > 0 && idList.every((id) => readIds(before, chosenList).includes(id) && !readIds(data, chosenList).includes(id));
     });
     const oldItemList = Array.isArray(before?.[listKey]) && Array.isArray(data?.[listKey]) ? before[listKey] : [];
-    return oldItemList.filter((item) => item?.id !== undefined && !keptSet.has(item.id) && item[field.shown_text] && hasLostChoice(item)).map((item) => `"${item[field.shown_text]}"`);
+    const sayItem = (item) => item[field.shown_text] || sayEndsOf(item, schema, before, listKey);
+    return oldItemList.filter((item) => item?.id !== undefined && !keptSet.has(item.id) && sayItem(item) && hasLostChoice(item)).map((item) => `"${sayItem(item)}"`);
   });
 }
 
@@ -1641,13 +1711,21 @@ function listTakenOver(entry, old, scene) {
     if ((animation.events || []).length !== eventList.length) {
       return [];
     }
-    return eventList.flatMap((event, place) => listEventFields(entry, event.action).flatMap(({key, schema}) => {
+    // an action that must hold one thing went over to another one (the sketch a strip stops on)
+    const readNames = (data) => new Map(collectTargetChoices(entry, data).map(({id, label}) => [String(id), label]));
+    const [oldNames, names] = [readNames(old.data), readNames(scene.data)];
+    const heirWords = eventList.flatMap((event, place) => {
+      const [oldId, id] = [animation.events[place].targets, event.targets].map((targets) => (targets?.length === 1 ? String(targets[0]) : ""));
+      return animation.events[place].action === event.action && names.size < oldNames.size && oldNames.has(oldId) && !names.has(oldId) && names.has(id)
+        ? [`"${sayAction(entry.name, event.action, entry.actions?.[event.action])}" is now on ${names.get(id)} in animation ${at + 1}`] : [];
+    });
+    return [...heirWords, ...eventList.flatMap((event, place) => listEventFields(entry, event.action).flatMap(({key, schema}) => {
       const oldValue = animation.events[place][key];
       const isLeft = [...readChoicePaths(schema), schema.held_by].filter(Boolean)
         .some((idPath) => readIds(old.data, idPath).includes(String(oldValue)) && !readIds(scene.data, idPath).includes(String(oldValue)) && readIds(scene.data, idPath).length < readIds(old.data, idPath).length);
       return isLeft && animation.events[place].action === event.action && event[key] !== undefined && event[key] !== oldValue
         ? [`"${schema.title}" is now ${sayChoice(schema, event[key])} in animation ${at + 1}`] : [];
-    }));
+    }))];
   });
 }
 
@@ -2222,7 +2300,7 @@ function startEventField(entry, data, schema) {
   if (schema.choose_from) {
     return listChoicesFrom(entry.dataSchema, data, schema.choose_from)[0]?.id ?? "";
   }
-  return Array.isArray(schema.enum) ? schema.enum[0] : "";
+  return Array.isArray(schema.enum) ? schema.enum[0] : schema.type === "string" ? "New" : "";      // words the action needs: seen at once, and typed over
 }
 
 // Give me the event after a new action or a change of action: its targets in the order of the action's places (arrangeEventTargets),
@@ -2284,9 +2362,27 @@ function describeItemChoice(item, idKey, shownKey) {
   if (isTextShown) {
     // a cut text keeps its whole words in the tooltip: "Delivered, in parts or…" and its id alone told two buttons apart badly
     const title = shownText.length > TARGET_LABEL_CHARS ? `${shownText} (${id})` : id;
-    return {id, itemKind, label: itemKind ? `${shortenTargetText(shownText)} (${itemKind})` : shortenTargetText(shownText), title};
+    const isKindSaid = itemKind === undefined || itemKind.toLowerCase() === shownText.trim().toLowerCase();      // "Model (model)" says it twice
+    return {id, itemKind, label: isKindSaid ? shortenTargetText(shownText) : `${shortenTargetText(shownText)} (${itemKind})`, title};
   }
   return {id, itemKind, label: id, title: undefined};
+}
+
+// Give me the name of an item that has no words of its own, by its list's `item_name` ({"word": "Event", "boxes": ["year", "caption"]}): what stands in those
+// boxes ("1958, Lisbon"), else the word with its place in the list ("Event 2").
+export function sayNumberedItem({word, boxes = []}, item, place) {
+  return boxes.map((key) => String(item?.[key] ?? "").trim()).filter(Boolean).join(", ") || `${word} ${place + 1}`;
+}
+
+// Give me the words for an item of a list that joins two others and has no words of its own ("Frankfurt → New York" for a route), or "".
+function sayEndsOf(item, dataSchema, data, listKey) {
+  return item?.from !== undefined && item?.to !== undefined ? sayItemByChoices(item, dataSchema?.properties?.[listKey]?.items, dataSchema, data) ?? "" : "";
+}
+
+// Give me the choice of an item under the words of its two ends, where only its id would name it.
+function nameByTwoEnds(choice, item, dataSchema, data, listKey) {
+  const words = choice.label === choice.id ? sayEndsOf(item, dataSchema, data, listKey) : "";
+  return words === "" ? choice : {...choice, label: words, title: choice.id};
 }
 
 // Give me the parts of the data that hold an id at a path through lists inside lists (`frames[].slots[].id`) or below a part
@@ -2358,9 +2454,10 @@ export function collectTargetChoices(entry, data) {
     const named = LIST_ID_PATH.exec(idPath);
     const itemList = named ? (data || {})[named[1]] : undefined;
     if (Array.isArray(itemList)) {
-      const shownKey = ((((entry.dataSchema || {}).properties || {})[named[1]]) || {}).shown_text;
-      itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]]))
-        .forEach((item) => choiceList.push({...describeItemChoice(item, named[2], shownKey), idKind}));
+      const {shown_text: shownKey, item_name: itemName} = (((entry.dataSchema || {}).properties || {})[named[1]]) || {};
+      const describe = (item) => (itemName ? {id: String(item[named[2]]), itemKind: undefined, label: shortenTargetText(sayNumberedItem(itemName, item, itemList.indexOf(item))), title: undefined}
+        : nameByTwoEnds(describeItemChoice(item, named[2], shownKey), item, entry.dataSchema, data, named[1]));
+      itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]])).forEach((item) => choiceList.push({...describe(item), idKind, photo: readPhotoOf(item)}));
     } else if (/\.\w+$/.test(idPath) && !/->|\||:|\{\}/.test(idPath)) {      // ids of the items of lists inside lists, or of every part below one: each by its own text
       const {ownerList, idKey} = collectIdOwners(data, idPath);
       const shownKey = findShownTextKey(entry.dataSchema, idPath);
@@ -2371,7 +2468,15 @@ export function collectTargetChoices(entry, data) {
                                                                  title: labelOf(String(id)) === String(id) ? undefined : String(id)}));
     }
   }
-  return choiceList;
+  return choiceList.map((choice) => (isLabelShared(choiceList, choice) ? {...choice, label: `${choice.label} (${choice.id})`} : choice));
+}
+
+// Give me the photo or recording an item holds ("resource:rome.jpg"), so a button that names the item can show it; undefined for one without.
+const readPhotoOf = (item) => [item.src, item.photo].find((value) => typeof value === "string" && /^(resource|sample):./.test(value));
+
+// Do two parts of one kind show the same words (two balls of "1 kg"), so a button has to say its name too?
+function isLabelShared(choiceList, {id, idKind, label}) {
+  return label !== id && choiceList.some((other) => other.id !== id && other.idKind === idKind && other.label === label);
 }
 
 const KEY_ID_PATH = /^(\w+)\{\}$/;     // `quadrants{}`: every name an object's entries have

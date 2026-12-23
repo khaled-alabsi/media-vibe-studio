@@ -23,6 +23,7 @@
       },
       "sketches": {
         "title": "The sketches",
+        "item_name": {"word": "Sketch"},
         "type": "array",
         "minItems": 3,
         "maxItems": 20,
@@ -37,8 +38,25 @@
             "src": {
               "title": "The sketch",
               "type": "string",
+              "hint": "A drawing or photo; it is cut to a square frame of the film strip",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
-              "description": "`resource:<file>`: one of the request's pictures, a sketch drawn for this video"
+              "description": "`resource:<file>`: one of the request's pictures, a sketch drawn for this video; it is cut to a square round `focus_x` and `focus_y`, with every face the program finds on it whole"
+            },
+            "focus_x": {
+              "title": "Place to keep in view, across",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50,
+              "description": "percent of the sketch's width that stays in the middle of its film frame: 0 its left edge, 50 its middle"
+            },
+            "focus_y": {
+              "title": "Place to keep in view, down",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50,
+              "description": "percent of the sketch's height that stays in the middle of its film frame: 0 its top, 20 a face near the top"
             }
           }
         }

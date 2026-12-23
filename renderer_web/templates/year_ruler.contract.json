@@ -9,7 +9,9 @@
     "properties": {
       "frames": {
         "title": "The events' photos",
-        "comes_with": "show, caption",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Event", "boxes": ["year", "caption"]},
+        "adds_line": {"words": "Add a place", "box": "caption"},
         "type": "array",
         "minItems": 2,
         "maxItems": 12,
@@ -24,6 +26,7 @@
             "src": {
               "title": "The photo",
               "type": "string",
+              "hint": "A photo of this event; it fills the picture under the years",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the frame under the band; a wide photo is cut tall around its subject first"
             },
@@ -96,6 +99,7 @@
       {"id": "later", "src": "sample:example-later.jpg", "year": 1972, "caption": "Rome"}
     ]},
     "events": [
+      {"animation": 1, "action": "show", "targets": ["start"]},
       {"animation": 1, "action": "caption", "targets": ["start"]},
       {"animation": 2, "action": "show", "targets": ["break"]},
       {"animation": 3, "action": "show", "targets": ["later"]},

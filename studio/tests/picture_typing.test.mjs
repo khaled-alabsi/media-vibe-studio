@@ -1,7 +1,7 @@
 // What typing on the picture writes into a number box of the form. Run: node --test studio/tests/picture_typing.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseTypingBox, readTypedNumber, writeTyped} from "../web/src/picture_typing.js";
+import {chooseTypingBox, emptyTyped, readTypedNumber, writeTyped} from "../web/src/picture_typing.js";
 
 test("letters a tool makes from a name open the name they are made of defect", () => {
   // Defect: a double-click on the big "QI" of the contender "Qwen3.6 IQ3_XXS" said it cannot be typed there and named no box.
@@ -45,6 +45,22 @@ test("words a tool has no box for leave the number, and the line under the pictu
   // Defect: the typed words vanished on Enter and nothing said why. Fix: the line names them and the number that stays.
   assert.deepEqual(typeOver("fast"), {note: "“fast” is no number. It stays 3.5.", writeList: []});
   assert.deepEqual(typeOver("", {words: ""}), {note: "A number is needed here. It stays 3.5.", writeList: []});
+});
+
+test("a number that may be left out is emptied on the picture once the typing ends defect", () => {
+  // Defect: emptying the birth year on a memorial said "A number is needed here", though its box in the form may be empty.
+  // Fix: the box in the form says it may be empty; nothing is said while the person types, and Enter or a click beside it empties it.
+  const writeList = [];
+  const write = (to, value) => writeList.push([to.name, value]);
+  const optional = {name: "born", type: "number", value: "1931", dataset: {mayBeEmpty: "yes"}};
+  assert.equal(writeTyped({box: optional}, "", {write}), "");
+  assert.deepEqual(writeList, [], "a new number may still be typed");
+  emptyTyped({box: optional}, "1950", {write});
+  assert.deepEqual(writeList, []);
+  emptyTyped({box: optional}, " ", {write});
+  assert.deepEqual(writeList, [["born", ""]]);
+  emptyTyped({box: {name: "died", type: "number", value: "2019", dataset: {}}}, "", {write});
+  assert.deepEqual(writeList, [["born", ""]], "a needed number stays");
 });
 
 test("a number typed on the picture with commas is read, and words leave the number as it was defect", () => {

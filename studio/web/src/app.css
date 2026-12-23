@@ -64,6 +64,9 @@ small { font-size: var(--mantine-font-size-xs); }
                align-items: center; gap: 12px; width: max-content; max-width: max(200px, calc(100% - 350px)); padding: 6px 12px; border-radius: 8px;
                background: var(--mantine-color-body); border: 1px solid var(--mantine-color-default-border); }
 .undo-notice button { flex: none; }
+@media (min-width: 821px) and (max-width: 1300px) {
+  .undo-notice.is-long { bottom: 58px; max-width: calc(100% - 24px); }     /* no room beside Play for a long one: it stands above that row, over the line of help */
+}
 .undo-notice-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }     /* a taller note would lie on the picked thing's bar; its tooltip says all of it */
 .make-dialog-body { min-width: 0; }
 .make-path { white-space: pre-wrap; word-break: break-all; }
@@ -145,6 +148,7 @@ small { font-size: var(--mantine-font-size-xs); }
               cursor: pointer; touch-action: none; }   /* a finger's drag on a word moves it; the view scrolls from the area under the board */
 .tool-layer.chosen { outline: 12px solid var(--mantine-primary-color-filled); outline-offset: -12px; }
 .tool-layer.can-grab { cursor: grab; }
+.tool-layer.can-draw { cursor: crosshair; }
 .tool-layer.grabbing { cursor: grabbing; }
 /* the thing a dragged one would be dropped on, in the frame's own pixels */
 /* a tall frame's side bands a phone's player cuts off: shaded, with a dashed line where the phone's picture ends */
@@ -175,6 +179,10 @@ small { font-size: var(--mantine-font-size-xs); }
 .picked-outline { position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
                   outline: calc(3px * var(--inverse-scale)) solid var(--mantine-primary-color-filled);
                   outline-offset: calc(2px * var(--inverse-scale)); }
+/* the same round a line or a slanted thing, along its own shape */
+.picked-shape { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: 3; pointer-events: none; }
+.picked-shape path { fill: none; stroke: var(--mantine-primary-color-filled); stroke-width: calc(3px * var(--inverse-scale)); stroke-linejoin: round; }
+.picked-shape.is-line path { stroke-linecap: round; opacity: 0.55; }
 /* the box a double-click opens over a text of the picture, in the frame's own pixels */
 .picture-typing { position: absolute; z-index: 5; box-sizing: border-box; padding: 0 12px; text-align: center; font-family: inherit;
                   resize: none; overflow: hidden; line-height: 1.25;
@@ -513,7 +521,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 /* a card for the tools of one job: its styles are buttons under the picture, so the card itself is no button */
 .tool-family:hover { background: transparent; }
 .tool-family-picture { display: grid; gap: 4px; width: 100%; text-align: left; }
-.tool-family-picture:disabled { cursor: not-allowed; }
+.tool-family-picture[aria-disabled=true] { cursor: not-allowed; }
+/* a click on a card that cannot be chosen: the line that says why stands out (`refused_card.js`) */
+[aria-disabled=true]:focus .tool-notice, .tool-family:has([aria-disabled=true]:focus) .tool-notice { font-weight: 700; outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .tool-styles { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* the small pictures drawn from the live view's own page: a flat block while the picture comes, then the picture */
@@ -521,8 +531,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
          border: 1px solid var(--mvs-stage-edge); box-sizing: border-box; }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* a tool made for the other frame: its example stands whole in the middle, and the card cannot be chosen */
-.tool-row:disabled { cursor: not-allowed; }
-.tool-row:disabled:hover { background: transparent; }
+.tool-row[aria-disabled=true] { cursor: not-allowed; }
+.tool-row[aria-disabled=true]:hover { background: transparent; }
 .tool-row .thumb img { object-fit: contain; }
 .thumb[data-thumb-state=failed] { background: var(--mantine-color-default-hover); }
 
@@ -532,8 +542,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
              border-radius: var(--mantine-radius-sm); }
 .look-card:hover { background: var(--mantine-color-default-hover); }
 .look-card.chosen { border: 2px solid var(--mantine-primary-color-filled); padding: 5px; background: var(--mvs-card-selected); }
-.look-card:disabled { cursor: not-allowed; }
-.look-card:disabled:hover { background: transparent; }
+.look-card[aria-disabled=true] { cursor: not-allowed; }
+.look-card[aria-disabled=true]:hover { background: transparent; }
 .look-thumb { width: 100%; }
 .look-thumb.thumb img { object-fit: contain; }
 .look-name { overflow-wrap: anywhere; }
@@ -576,7 +586,10 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .picture-chosen { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .picture-small { display: block; width: 72px; height: 54px; object-fit: cover; border-radius: 6px; background: var(--mantine-color-default-border); }
 .picture-small.is-empty { background: none; border: 1px dashed var(--mantine-color-dimmed); box-sizing: border-box; }
+.target-photo .picture-small { width: 44px; height: 33px; border-radius: 4px; }      /* the photo on the button of an action that names it */
+.target-photo { padding-inline: 6px 12px; }
 .picture-name { overflow-wrap: anywhere; }
+.picture-dialog-top { display: grid; gap: 6px; justify-items: start; margin-bottom: 12px; }
 .picture-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
 .picture-card { display: grid; gap: 6px; align-content: start; padding: 6px; border: 1px solid var(--mantine-color-default-border); border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
 .picture-card .picture-small { width: 100%; height: 84px; object-fit: contain; }
@@ -678,9 +691,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
      timeline under it scroll */
   /* the board takes what is left, so nothing needs a scroll, and never less than half the screen: a picked word's settings
      under it scroll instead of squeezing the board away */
-  .live-view { overflow-y: auto; grid-template-rows: minmax(50dvh, 1fr) auto auto auto auto auto; }
+  .live-view { overflow-y: auto; grid-template-rows: var(--picture-row, minmax(50dvh, 1fr)) auto auto auto auto auto; }
   /* Play and Play all stay pinned right under the board (the board is 50dvh high), whatever is scrolled */
-  .live-view > .animation-bar { position: sticky; top: 50dvh; z-index: 5; background: var(--mantine-color-body); }
+  .live-view > .animation-bar { position: sticky; top: var(--picture-row, 50dvh); z-index: 5; background: var(--mantine-color-body); }
   /* the details tab keeps the picture on top, so what is typed shows on it; the controls under it stay on the view tab */
   .editor[data-tab=details] .panels { display: flex; flex-direction: column; }
   .editor[data-tab=details] .panel-view { display: flex; flex: none; height: 28dvh; }

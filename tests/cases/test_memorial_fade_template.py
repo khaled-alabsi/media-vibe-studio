@@ -87,6 +87,40 @@ def test_the_words_are_dark_on_the_light_paper_in_a_dark_style_defect():
     harness.check("the words stand out from the paper at least 7 to 1", contrast is not None and contrast >= 7, str(contrast))
 
 
+def test_the_paper_never_hides_the_face_of_an_ordinary_portrait_defect():
+    # Defect: a head-and-shoulders portrait filled the frame, so the paper that rises over its lower part hid the person's mouth and
+    # chin, most of all in a wide frame. Fix: the photo is drawn smaller as the paper rises, until the whole head stands above it, and
+    # a photo that cannot fill the frame with its head whole stands on the paper from the first moment on.
+    folder = Path(tempfile.mkdtemp())
+    face_dict = {"large": {"x": 0.21, "y": 0.27, "w": 0.48, "h": 0.46}, "small": {"x": 0.38, "y": 0.1, "w": 0.24, "h": 0.18}}
+    case_list, name_list = [], []
+    for width, height in ((2456, 3636), (914, 1364), (600, 800)):
+        photo = folder / f"photo-{width}.png"
+        Image.new(mode="RGB", size=(width, height), color=(120, 110, 100)).save(photo)
+        for frame_name, resolution in (("wide", page_probe.WIDE), ("tall", page_probe.TALL)):
+            for face_name, face in face_dict.items():
+                for moment, time in (("start", 0.1), ("middle", 1.5), ("end", page_probe.LATE)):
+                    name_list.append(f"{width} x {height}, {frame_name}, {face_name} face, {moment}")
+                    case_list.append(page_probe.make_case(template="memorial_fade",
+                                                          data=dict(DATA, src=str(photo), face=face),
+                                                          event_list=[(1, {"action": "remember", "targets": []})],
+                                                          script="return window.memorialFadeState;",
+                                                          time=time,
+                                                          resolution=resolution))
+    for name, result in zip(name_list, page_probe.probe_results(case_list)):
+        state = result.get("value")
+        harness.check(f"{name}: the photo is taken", state is not None, str(result.get("error"))[:300])
+        if state is None:
+            continue
+        paper_start = state["paperStart"]
+        harness.check(f"{name}: the whole face stands above the paper",
+                      state["faceTop"] >= -1 and state["faceBottom"] <= paper_start + 1,
+                      f"face {state['faceTop']:.0f} to {state['faceBottom']:.0f}, paper from {paper_start:.0f}")
+        photo_rect, frame = state["photoRect"], state["frame"]
+        is_bare = photo_rect["y"] > 0.5 or photo_rect["y"] + photo_rect["h"] < min(state["paperFull"], frame["height"]) - 0.5
+        harness.check(f"{name}: no hard edge of the photo stands over the paper", not is_bare, str(photo_rect))
+
+
 def test_a_long_name_stays_out_of_the_side_bands_a_phone_cuts_off_defect():
     # Defect: the name was set at one fixed size, so "Christopher Reeve" in capitals ran from x 38 to 1042 of the
     # 1080 px tall frame, and a Short's death scene was refused as standing in the band a phone cuts off. Fix: each line

@@ -42,6 +42,8 @@ def wanted_marks(data: dict, list_paths: list[str]) -> list[str]:
     return [found for list_path in list_paths for found in walk(data, list_path.split("."), [])]
 
 
+# the second a line is read at where it is gone at the scene's end: a photo's pass is pulled up about three seconds after it came
+LINE_MOMENTS = {"tour_photos": 2.0}
 # tool: the lists and the single words its picture shows
 MARKED = {
     "agenda": ["stops"],
@@ -56,7 +58,8 @@ MARKED = {
     "duel_rows": ["rows", "left.name", "right.name"],
     "face_off": ["sides", "banner", "stake"],
     "text_card": ["claim", "fact"],
-    "conveyor": ["stations", "done_label"],
+    "conveyor": ["stations", "item_count", "item_every", "done_label"],
+    "cycle": ["stages", "centre"],
     "results_table": ["rows", "note"],    # not its columns, as one removed or added would leave every row's cells behind
     "gauge": ["caption"],
     "versus": ["sides", "stake"],
@@ -70,7 +73,7 @@ MARKED = {
     "motion": ["objects"],
     "physics": ["bodies"],
     "bits": ["bits", "label"],
-    "globe": ["places"],
+    "globe": ["places", "arcs"],
     "isometric": ["tiles"],
     "scene_3d": ["people"],
     "film_reel": ["frames"],
@@ -147,6 +150,34 @@ def test_each_part_of_a_side_opens_its_own_box_defect():
         cases.append(make_case(tool, example["data"], [(1, {"action": "show"})], script, time=8.7, resolution=WIDE))
     for (tool, selector, text_field, is_made), found in zip(PART_BOXES, probe(cases)):
         harness.check(f"{tool}: {selector} opens {text_field}", found == [text_field, is_made], str(found))
+
+
+def test_a_line_added_in_the_bar_is_drawn_with_a_place_of_its_own():
+    # `adds_line`: the bar writes "New" into the thing's box and lets the person type over it, so the page draws it and marks it with that box
+    cases, name_list = [], []
+    for path in sorted(TEMPLATES.glob("*.contract.json")):
+        contract = json.loads(path.read_text(encoding="utf-8"))
+        example = contract["example"]
+        for list_key, list_schema in contract["data_schema"].get("properties", {}).items():
+            if "adds_line" not in list_schema or not example["data"].get(list_key):
+                continue
+            adds_line = list_schema["adds_line"]
+            for line in (adds_line if isinstance(adds_line, list) else [adds_line]):
+                box, start = line["box"], line.get("start", "New")
+                item_list = [{**item, box: start} for item in example["data"][list_key]]
+                events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"})
+                          for event in example["events"] if event["animation"] <= 3]
+                script = (f"return [...document.querySelectorAll('[data-field-text^=\"{list_key}.\"][data-field-text$=\".{box}\"]')]"
+                          ".filter((element) => element.getBoundingClientRect().width > 0).map((element) => element.textContent.trim());")
+                tool = contract["template"]
+                moment = LINE_MOMENTS.get(tool, 8.7)
+                cases.append(make_case(tool, {**example["data"], list_key: item_list}, events, script, time=moment, resolution=find_frame(tool)))
+                name_list.append((f"{tool}: {line['words']}", str(start)))
+    for (name, start), found in zip(name_list, probe(cases)):
+        if found is None:
+            continue
+        is_drawn = any(start.lower() in words.lower() for words in found)
+        harness.check(f"{name}: the line is drawn and marked", is_drawn, str(found))
 
 
 def test_the_drawing_of_a_thing_is_picked_and_not_only_its_words_defect():

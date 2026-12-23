@@ -1,7 +1,9 @@
 // What a content says that cannot be: a part larger than the memory it sits in, a box that gives more than it gets, dots past the end of their
 // axis. The picture would draw it with no word, so the form says it in red at the box, and the line under the picture says it too.
 
-const SIZE_SLACK = 0.05;            // sizes are measured with one decimal, so parts may pass a block by the rounding of one
+import {EXAMPLE_PLACE, isExamplePicture} from "./place_names.js";
+
+const SIZE_SLACK = 0.05;           // sizes are measured with one decimal, so parts may pass a block by the rounding of one
 
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
 const writeNumber = (value) => (Math.round(value * 100) / 100).toLocaleString("en-US");
@@ -129,11 +131,15 @@ const sayPlot = (data) => dropEmpty({x_range: sayAxis(data, "x_range", []), y_ra
 
 // ---- a fall from space onto another place than its pictures show ----
 
-const EXAMPLE_PLACE = "Santorini";  // the place of the tool's own sample pictures
-
-function sayDive(data) {
-  const isOfExample = (data.pictures || []).some((picture) => String(picture?.src).startsWith("sample:example-space"));
-  return isOfExample && data.name && data.name !== EXAMPLE_PLACE ? {pictures: `The pictures from space still show ${EXAMPLE_PLACE}: put in pictures of ${data.name}`} : {};
+function sayDive(data, animationList) {
+  const pictureList = data.pictures || [];
+  if (pictureList.length === 0) {
+    const isRising = animationList.some((animation) => (animation.events || []).some((event) => event.action === "rise"));
+    return isRising ? {pictures: "The camera rises out of a picture from space, and there is none: add one"} : {};
+  }
+  const place = pictureList.findIndex(isExamplePicture);
+  return place >= 0 && data.name && data.name !== EXAMPLE_PLACE
+    ? {[`pictures.${place}.src`]: `The pictures from space still show ${EXAMPLE_PLACE}: put in pictures of ${data.name}`} : {};
 }
 
 // ---- a card between two parts ----

@@ -4,6 +4,8 @@
 import {Fragment, createContext, useContext, useLayoutEffect, useRef, useState} from "react";
 import {Button, NativeSelect, NumberInput, Tabs, Text, Textarea, TextInput} from "@mantine/core";
 import {ContentContext, ContentForm, SchemaField} from "./SchemaForm.jsx";
+import {MadePictureContext, SmallPicture} from "./PictureField.jsx";
+import {findPictureAddress} from "./picture_choice.js";
 import {makeFieldLabel} from "./form_problem.js";
 import {ChalkboardForm} from "./ChalkboardForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
@@ -31,12 +33,11 @@ import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
 import {listImpossible} from "./impossible_values.js";
 import * as api from "./api_client.js";
-import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, keepOwnFile, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
-import {joinKeptFiles} from "./picture_choice.js";
+import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, buildPictureSource, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
   MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
-  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
+  findNextAction, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
   MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
 } from "./project_model.js";
@@ -123,8 +124,11 @@ const sayTarget = (id, choice) => (choice ? choice.label : /^[a-z]/.test(id) ? s
 // before the text ("1 Your laptop").
 function TargetButton({id, choice, isChosen, place = 0, onToggle}) {
   const text = sayTarget(id, choice);
+  const {folder} = useContext(MadePictureContext);
+  const address = findPictureAddress(choice?.photo, folder);      // a photo with no words of its own is known by its small picture
   return (
-    <Button size="compact-sm" variant={isChosen ? "filled" : "default"} aria-pressed={isChosen}
+    <Button size={address ? "md" : "compact-sm"} variant={isChosen ? "filled" : "default"} aria-pressed={isChosen} className={address ? "target-photo" : undefined}
+            leftSection={address ? <SmallPicture address={address} name="" /> : undefined}
             title={choice ? choice.title : undefined} onClick={() => onToggle(id)}>{place > 0 ? `${place} ${text}` : text}</Button>
   );
 }
@@ -413,6 +417,7 @@ function ActionOptions({event, hiddenKeys, onChange}) {
 function AnimationActions({animation, animationIndex, animationCount, animationList, entry, data, earlierEvents, isSelected, onSelect, onAnimationsChange, onChange}) {
   const markUndo = useUndoMark();
   const actionNames = listOfferedActions(entry, data);
+  const nextAction = findNextAction(entry, data, animationList);
   const events = animation.events || [];
   // `earlierEvents` are the events of the animations before this one; the ones of this animation before an action are added: a list the actions
   // change (the linked list's nodes) holds what they left, so each action chooses from the nodes at its own moment.
@@ -440,7 +445,11 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     const takenId = [...oldSet].find((id) => !targets.map(String).includes(id));
     const nameOf = (id) => sayTarget(id, choiceById.get(id));
     const actionWords = toActionOptions([events[eventIndex].action], entry)[0].label;
-    markUndo(sayTargetChange({addedName: addedId === undefined ? undefined : nameOf(addedId),
+    const oldTargets = events[eventIndex].targets || [];
+    const changedSlot = entry.name === "chalkboard" ? undefined
+      : listTargetSlots(entry, events[eventIndex].action, data).find((_, place) => String(targets[place] ?? "") !== String(oldTargets[place] ?? ""));
+    markUndo(sayTargetChange({typedBox: changedSlot && readSlotKind(changedSlot) === "text" ? changedSlot.title : undefined,
+                              addedName: addedId === undefined ? undefined : nameOf(addedId),
                               takenName: takenId === undefined ? undefined : nameOf(takenId), actionWords, where}));
     if (entry.name === "chalkboard") {
       onAnimationsChange(setChalkTargets(animationList, animationIndex, eventIndex, targets));
@@ -500,12 +509,13 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                          onChange={(next) => changeEvent(eventIndex, next)} />
         </div>
       ))}
-      <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
+      {nextAction && <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
               onClick={() => {
+                const {action, target} = nextAction;
                 markUndo(`Action added to ${where}`);
-                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
+                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(action, targetsTextOf(action), target === undefined ? idsFor(action) : [target], isNumberedAction(action)),
                                                                         undefined, playedBefore(events.length))]});
-              }}>+ Action</Button>
+              }}>+ Action</Button>}
     </div>
   );
 }
@@ -678,12 +688,14 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
         </div>
       </Section>
       <Section title="Actions on each animation">
-        {scene.animations.map((animation, index) => (
-          <AnimationActions key={`${scene.id}-${index}`} animation={animation} animationIndex={index} animationCount={scene.animations.length} entry={entry} data={scene.data}
-                       earlierEvents={scene.animations.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
-                       animationList={scene.animations} onAnimationsChange={(animations) => onChange({...scene, animations})}
-                       onChange={(next) => onChange(replaceAnimation(scene, index, next))} />
-        ))}
+        <MadePictureContext.Provider value={madePictures}>
+          {scene.animations.map((animation, index) => (
+            <AnimationActions key={`${scene.id}-${index}`} animation={animation} animationIndex={index} animationCount={scene.animations.length} entry={entry} data={scene.data}
+                         earlierEvents={scene.animations.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
+                         animationList={scene.animations} onAnimationsChange={(animations) => onChange({...scene, animations})}
+                         onChange={(next) => onChange(replaceAnimation(scene, index, next))} />
+          ))}
+        </MadePictureContext.Provider>
       </Section>
     </>
   );
@@ -895,12 +907,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
   const lookColours = look ? {text: look.text, ...look.strokes, ...(accent ? {accent} : {})} : null;
   const settingsByComponent = {
     tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames} lookColours={lookColours}
-                              madePictures={{folder: project.folder, pictureList: project.pictures || [], keepOwn: async (file) => {
-                                // an own file added from a box of the tool joins the project and this scene, as one added on the Picture tab does
-                                const kept = await keepOwnFile(project.folder, file);
-                                onProjectChange((newest) => joinKeptFiles(newest, scene.id, [kept]));
-                                return kept.file;
-                              }}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex} onEditPlace={onEditPlace}
+                              madePictures={buildPictureSource(project, scene.id, onProjectChange)} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex} onEditPlace={onEditPlace}
                               onChange={onChange} onPickTool={onPickTool} onPickLook={onPickLook} entryList={catalogue.templates}
                               exampleLook={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}

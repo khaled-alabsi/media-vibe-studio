@@ -101,10 +101,10 @@
                 background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0, rgba(255, 255, 255, 0.07) calc(24 * var(--u)), rgba(255, 255, 255, 0) calc(24 * var(--u)), rgba(255, 255, 255, 0) calc(48 * var(--u))),
                             radial-gradient(ellipse at center, var(--am-main) 0, var(--am-deep) 85%); }
   .am-credits::before { content: ""; position: absolute; inset: calc(20 * var(--u)); border: calc(8 * var(--u)) double #fff; }
-  .am-credit-line { position: relative; max-width: 100%; text-wrap: balance; font-size: calc(var(--credit-font) * var(--u)); line-height: 1.35; color: #fff;
+  .am-credit-line { position: relative; z-index: 2; max-width: 100%; text-wrap: balance; font-size: calc(var(--credit-font) * var(--u)); line-height: 1.35; color: #fff;
                     text-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 #000, calc(-3 * var(--u)) calc(-3 * var(--u)) 0 #000, calc(4 * var(--u)) calc(-3 * var(--u)) 0 #000, calc(-3 * var(--u)) calc(4 * var(--u)) 0 #000; opacity: 0; }
   .am-credit-line.is-last { color: #ffe14d; }
-  .am-spark { position: absolute; left: 50%; top: 50%; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: calc(-9 * var(--u)) 0 0 calc(-9 * var(--u)); opacity: 0; z-index: 4; }
+  .am-spark { position: absolute; left: 50%; top: 50%; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: calc(-9 * var(--u)) 0 0 calc(-9 * var(--u)); opacity: 0; z-index: 1; }
 
   /* the control panel: a joystick, buttons, a coin door under it */
   .am-deck {
@@ -171,12 +171,14 @@
   const SIGN_MIN_FONT_U = 46;               // then they wrap on two lines at this size
   const MENU_FONT_U = 48;
   const MENU_MIN_FONT_U = 22;
-  const MENU_ROW_SHARE = 1.9;               // a menu row is this many font sizes high
+  const MENU_USUAL_LETTERS = 14;            // the menu's size follows its names up to this long; a longer one alone gets smaller letters
+  const MENU_ROW_SHARE = 1.9;             // a menu row is this many font sizes high
   const MENU_PADDING_U = 24;
   const MENU_GAP_U = 18;                    // the gap between the parts of a menu row
   const MENU_SIDE_ROOM_U = 2 * 26 + 44 + MENU_GAP_U;      // the glass's own side padding, the row's left padding and the gap after the picture
   const CREDIT_FONT_U = 48;
   const CREDIT_MIN_FONT_U = 22;
+  const CREDIT_REST_SECONDS = 0.3;          // the last credit line stands this long before its animation ends
   const SPARK_COUNT = 20;
   const TYPE_SECONDS_PER_LETTER = 0.04;
   const TYPE_LONGEST_SECONDS = 1.2;
@@ -375,8 +377,9 @@
     const glass = buildElement("div", "am-glass", bezel);
     const crt = buildElement("div", "am-crt", glass);
     const filmBox = buildElement("div", "am-films", crt);
-    const videoList = gameList.map((game) => {
+    const videoList = gameList.map((game, index) => {
       const film = buildElement("div", "am-film", filmBox);
+      kit.markField(film, `games.${index}`, `games.${index}.src`);      // its own box: words typed on a film never became the game's name
       const video = buildElement("video", "", film);
       video.muted = true;
       video.playsInline = true;
@@ -420,7 +423,7 @@
       const element = buildElement("div", `am-credit-line${index === all.length - 1 && all.length > 1 ? " is-last" : ""}`, credits);
       const typer = buildTypedText(element, words);
       kit.registerText(`credit:${index}`, element);
-      kit.markField(element, "credit", "credit.lines");
+      kit.markField(element, `credit.lines.${index}`, `credit.lines.${index}`);
       return {element, typer, words};
     });
     const sparkList = Array.from({length: SPARK_COUNT}, (unused, index) => {
@@ -453,6 +456,7 @@
 
     await Promise.all(videoList.map((item, index) =>
       waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS, `the recording ${gameList[index].src} of the game ${gameList[index].id} did not load`)));
+    videoList.forEach((item, index) => kit.checkRecordingStart(item.video, gameList[index].clip_start, `the recording of “${gameList[index].name}”`));
     const glassAspect = Math.min(1.8, Math.max(1.25, videoList[0].video.videoWidth / videoList[0].video.videoHeight));
 
     // 2. The place: the machine stands as big as the frame lets it, in the middle of the part of the frame the presenter leaves free.
@@ -495,7 +499,7 @@
     fitSign();
 
     // the menu's rows and letters: every name on one row, as big as the glass's width and height let it be
-    const longestName = Math.max(...gameList.map((game) => game.name.length));
+    const longestName = Math.min(MENU_USUAL_LETTERS, Math.max(...gameList.map((game) => game.name.length)));
     const menuRoomWidthU = GLASS_WIDTH_U - MENU_SIDE_ROOM_U;
     const menuRoomHeightU = glassHeightU - 2 * MENU_PADDING_U - 2 * 32 - 22;
     // the picture is as wide as a letter and a name stands beside it: the room holds the name's letters and one more;
@@ -506,6 +510,13 @@
     const rowU = Math.min(menuFont * MENU_ROW_SHARE, menuRoomHeightU / gameList.length);
     machine.style.setProperty("--menu-font", String(menuFont));
     machine.style.setProperty("--row", String(rowU));
+    const nameRoomU = hasResult ? menuRoomWidthU - MENU_GAP_U - 2 * menuFont : menuRoomWidthU - menuFont;
+    lineList.forEach(({name, typer}) => {
+      const nameFont = Math.max(MENU_MIN_FONT_U, nameRoomU / typer.words.length);
+      if (nameFont < menuFont) {
+        name.style.fontSize = `calc(${nameFont} * var(--u))`;
+      }
+    });
 
     // the credit lines: wrapping on a space, shrinking only for a word that is wider than the glass
     let creditFont = CREDIT_FONT_U * textScale;
@@ -855,12 +866,17 @@
         if (!isCameraStill) {
           moveCamera(start, "screen", Math.max(0.6, seconds));
         }
-        let lineAt = start + shrinkSeconds + 0.05 + 0.1 + Math.min(seconds, 0.3);
+        const firstLineAfter = shrinkSeconds + 0.05 + 0.1 + Math.min(seconds, 0.3);
+        let lineAt = start + firstLineAfter;
+        const perLetterOf = (item) => Math.min(TYPE_SECONDS_PER_LETTER, TYPE_LONGEST_SECONDS / Math.max(1, item.words.length));
+        const usualLength = creditLineList.reduce((sum, item) => sum + (effectName === "type" ? perLetterOf(item) * item.words.length : 0.45), step * (creditLineList.length - 1));
+        // all lines stand before their animation ends: in one with few words the last line came in after it, seen by nobody
+        const pace = Math.min(1, Math.max(0.2, (kit.findEventSpan(timeline, event) - firstLineAfter - CREDIT_REST_SECONDS) / usualLength));
         creditLineList.forEach((item, index) => {
-          let length = 0.35;
+          let length = 0.35 * pace;
           if (effectName === "type") {
             item.typer.start = lineAt;
-            item.typer.perLetter = Math.min(TYPE_SECONDS_PER_LETTER, TYPE_LONGEST_SECONDS / Math.max(1, item.words.length));
+            item.typer.perLetter = perLetterOf(item) * pace;
             length = item.typer.perLetter * item.words.length;
             masterTimeline.fromTo(item.element, {opacity: 0}, {opacity: 1, duration: 0.03, immediateRender: false}, lineAt);
           } else if (effectName === "pop") {
@@ -868,12 +884,12 @@
           } else {
             masterTimeline.fromTo(item.element, {opacity: 0, x: (index % 2 === 0 ? -1 : 1) * GLASS_WIDTH_U * unit * 0.6},
                                   {opacity: 1, x: 0, duration: 0.45, ease: "power3.out", immediateRender: false}, lineAt);
-            length = 0.45;
+            length = 0.45 * pace;
           }
-          lineAt += length + step;
+          lineAt += length + step * pace;
         });
         const random = kit.makeRandom(`arcade_machine:${timeline.slug ?? ""}:${start}`);
-        const burstAt = lineAt - step + 0.1;
+        const burstAt = lineAt - step * pace + 0.1;
         sparkList.forEach((spark, index) => {
           const angle = index / sparkList.length * Math.PI * 2 + random() * 0.3;
           const distance = (150 + random() * 150) * unit;

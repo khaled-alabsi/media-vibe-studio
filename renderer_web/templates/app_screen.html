@@ -75,7 +75,8 @@
   // data: {device: "browser" | "phone", url?: "shop.example/login",
   //        elements: [{id, kind: "heading" | "text" | "input" | "button" | "message" | "notice",
   //                    text, placeholder?, secret?: true (an input typed as dots, a password),
-  //                    side?: "left" | "right" (a message), tone?: "success" | "error" (a notice)}]}
+  //                    side?: "left" | "right" (a message), tone?: "success" | "error" (a notice),
+  //                    colour?: "success" or "#14532d" (a button, a message)}]}
   // events: show      targets: element ids, appearing in order
   //         type      targets: [input id]; the pointer moves to the field and its text is typed in
   //         click     targets: [button id]; the pointer moves to the button and presses it
@@ -107,6 +108,7 @@
     }
     if (data.device !== "phone") {
       device.querySelector(".browser-url").textContent = data.url || "";
+      kit.markField(device.querySelector(".browser-url"), "url", "url");
     }
     const body = device.querySelector(".screen-body");
     const pointer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -128,6 +130,10 @@
         node.querySelector(".placeholder").textContent = element.placeholder || "";
       } else {
         node.textContent = element.text;
+      }
+      if (element.colour && ["button", "message"].includes(element.kind)) {
+        const fill = kit.resolveColour(element.colour, "#2563eb");
+        Object.assign(node.style, {background: fill, color: kit.findSideInk(fill)});
       }
       body.appendChild(node);
       gsap.set(node, {opacity: 0});

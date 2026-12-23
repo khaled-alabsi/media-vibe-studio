@@ -66,6 +66,43 @@ def test_the_words_of_sleeves_still_in_the_crate_are_hidden_so_they_never_count_
     harness.check("the words the scene check reads are the pulled sleeve's only", sleeve_id_list == ["sleeve:first"], str(state["shownIdList"]))
 
 
+CRATE_SCRIPT = """
+const rect = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom}; };
+return {sleeves: [...document.querySelectorAll(".sleeve")].map((sleeve) => ({...rect(sleeve), colour: getComputedStyle(sleeve).backgroundColor})),
+        titles: [...document.querySelectorAll(".sleeve .title")].map((title) => ({...rect(title), wide: title.scrollWidth, room: title.clientWidth}))};
+"""
+
+
+def _read_crate(record_list: list[dict]) -> dict | None:
+    """Pull the first of `record_list` out of the crate in a wide frame, and give me where its sleeves and titles stand."""
+
+    case = page_probe.make_case(template="record_crate", data={"genre": "rock", "records": record_list},
+                                event_list=[(1, {"action": "pull", "targets": [record_list[0]["id"]]})], script=CRATE_SCRIPT, time=2.5,
+                                resolution=page_probe.WIDE)
+
+    return page_probe.probe([case])[0]
+
+
+def test_a_wide_frame_shows_the_pulled_sleeve_whole_and_the_next_one_in_the_crate_defect():
+    # Defect: in a wide video one sleeve filled the picture, with no crate and no other record. Fix: a wide frame has a layout of its own.
+    pulled, waiting = _read_crate(record_list=DATA["records"])["sleeves"][:2]
+    height = page_probe.WIDE[1]
+    harness.check("the pulled sleeve stands whole in the frame", pulled["top"] >= 0 and pulled["bottom"] <= height, str(pulled))
+    harness.check("the top of the next sleeve is seen under it", pulled["bottom"] < waiting["top"] < height, f"{pulled} / {waiting}")
+
+
+def test_a_sleeve_keeps_its_named_colour_at_any_place_and_a_long_word_fits_it_defect():
+    # Defect: a record moved in the list changed the colour of its sleeve, and one long word ran off the sleeve.
+    # Fix: a record holds its colour by name, and the letters shrink until the longest word fits.
+    green = {"id": "green", "title": "Donaudampfschifffahrt", "year": 1980, "colour": "green"}
+    first = _read_crate(record_list=[green, *DATA["records"][:2]])
+    last = _read_crate(record_list=[*DATA["records"][:2], green])
+    harness.check("the sleeve is green at the front", first["sleeves"][0]["colour"] == page_probe.rgb("#0f8a5f"), str(first["sleeves"]))
+    harness.check("the sleeve is green at the back", last["sleeves"][2]["colour"] == page_probe.rgb("#0f8a5f"), str(last["sleeves"]))
+    title, sleeve = first["titles"][0], first["sleeves"][0]
+    harness.check("the long word ends on its sleeve", title["wide"] <= title["room"] + 1 and title["right"] <= sleeve["right"] + 1, f"{title} / {sleeve}")
+
+
 def test_a_pulled_sleeve_keeps_moving_while_it_stands_so_a_long_line_never_sits_over_a_still_picture_defect():
     # Defect: a pulled sleeve stood still until the next pull, and a draft held one record unchanged for 16 seconds under
     # one long line. Fix: while it stands, the sleeve comes slowly closer and turns its tilt, until the next pull.

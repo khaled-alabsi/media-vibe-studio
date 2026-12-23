@@ -217,8 +217,9 @@ def test_clip_start_begins_the_recording_later_in_it():
     from_start, _ = _render_clip_scene(clip_start=None)
     from_one, timeline = _render_clip_scene(clip_start=1.0)
     start_frame = _crop_box(media_probe_service.extract_frames(from_start / "video.mp4", [1.0], from_start / "f", 1920)[0])
-    later_frame = _crop_box(media_probe_service.extract_frames(from_one / "video.mp4", [0.1], from_one / "f", 1920)[0])
-    one_s_in = _crop_box(media_probe_service.extract_frames(from_start / "video.mp4", [1.1], from_start / "g", 1920)[0])
+    # every scene fades in over its first half second, so the two are compared at a moment after it
+    later_frame = _crop_box(media_probe_service.extract_frames(from_one / "video.mp4", [0.7], from_one / "f", 1920)[0])
+    one_s_in = _crop_box(media_probe_service.extract_frames(from_start / "video.mp4", [1.7], from_start / "g", 1920)[0])
     check("with clip_start 1 the scene's first second shows what second 1 of the recording shows",
           np.abs(later_frame - one_s_in).mean() < np.abs(later_frame - start_frame).mean() + 1e-9
           and np.abs(later_frame - one_s_in).mean() < 6, f"{np.abs(later_frame - one_s_in).mean():.1f}")

@@ -119,8 +119,9 @@
       const parts = features.filter((feature) => [feature.properties.name, feature.properties.name_en]
         .some((name) => name && name.toLowerCase() === wanted));
       if (parts.length === 0) {
-        throw new Error(`the map knows no river named ${river.name}: give its English name as Natural Earth has it, `
-                        + "or leave it out");
+        kit.leaveOutUnknown(river.name.trim() === "" ? "Name the river to draw." : `The map knows no river “${river.name}”, so it is not drawn yet.`,
+                            `the map knows no river named ${river.name}: give its English name as Natural Earth has it, or leave it out`);
+        continue;
       }
       const visible = [];
       for (const part of parts) {
@@ -232,10 +233,18 @@
     // 1. Fit the projection to the area asked for: the whole world, a box of degrees, or the places with a margin.
     let fitTarget;
     let viewBox = null;                     // [west, south, east, north] of a map of one region
+    // a map fitted to its places zooms anew with each of them: while a pulled pin is still picked in the studio, the map stays as it was let go on
+    const isFitted = data.view === undefined;
+    const heldView = isFitted ? kit.readHeldView() : null;
+    const isInHeldFrame = ({lon, lat}) => {
+      const [x, y] = d3.geoNaturalEarth1().scale(heldView.scale).translate(heldView.translate)([lon, lat]);
+      return x >= 0 && x <= frame.width && y >= 0 && y <= frame.height;
+    };
+    const held = heldView && data.places.every(isInHeldFrame) ? heldView : null;      // a place typed anew far away is shown by a new fit
     if (data.view === "world") {
       fitTarget = {type: "Sphere"};
     } else {
-      const [west, south, east, north] = Array.isArray(data.view) ? data.view : (() => {
+      const [west, south, east, north] = held ? held.viewBox : Array.isArray(data.view) ? data.view : (() => {
         const lons = data.places.map((place) => place.lon);
         const lats = data.places.map((place) => place.lat);
         const margin = Math.max(6, (d3.max(lons) - d3.min(lons)) * 0.25);
@@ -256,7 +265,7 @@
           [MAP_BOX.left + MAP_BOX.width, MAP_BOX.top + MAP_BOX.height]], fitTarget);
     // a place outside a region's view is left out, with its pin, its name and its routes, as rivers outside the view
     // are: drawn far off the frame, it made the kit shrink the whole map to fit it
-    const isInView = (place) => !viewBox || (place.lon >= viewBox[0] && place.lon <= viewBox[2]
+    const isInView = (place) => !viewBox || isFitted || (place.lon >= viewBox[0] && place.lon <= viewBox[2]
                                               && place.lat >= viewBox[1] && place.lat <= viewBox[3]);
     const outsideIds = new Set(data.places.filter((place) => !isInView(place)).map((place) => place.id));
     if (isTallRegion) {
@@ -273,6 +282,9 @@
         ...drawnRouteList.map((route) => ({type: "LineString", coordinates: [[placeById.get(route.from).lon, placeById.get(route.from).lat],
           ...(route.via || []), [placeById.get(route.to).lon, placeById.get(route.to).lat]]}))]};
       centreOnPins(projection, pinGeometry, pinBox);
+    }
+    if (held) {
+      projection.scale(held.scale).translate(held.translate);
     }
     const path = d3.geoPath(projection);
     const stage = document.getElementById("stage");
@@ -353,6 +365,7 @@
 
     // 2. Pins with names, and routes as great-circle arcs.
     const accent = css.getPropertyValue("--accent").trim();
+    const routeLayer = svg.append("g");      // under the pins: a route's end lay over the pin it comes to, so a click on the pin picked the route
     const places = new Map();
     for (const [placeIndex, place] of data.places.entries()) {
       if (outsideIds.has(place.id)) {
@@ -394,7 +407,8 @@
         return null;
       }
       const round = (value) => Math.round(value * 100) / 100;
-      return {[`${field}.lon`]: round(lonLat[0]), [`${field}.lat`]: round(lonLat[1])};
+      return {[`${field}.lon`]: round(lonLat[0]), [`${field}.lat`]: round(lonLat[1]),
+              ...(isFitted ? {holds_view: {viewBox, scale: projection.scale(), translate: projection.translate()}} : {})};
     });
     // each name takes the first side of its pin (above, below, right, left) that covers no other name and no pin:
     // an airport's name above its pin lay on the city's name next to it
@@ -425,13 +439,16 @@
       // `via` bends the route through points with no pin (a sea route round a coast): waypoints given as places
       // showed dots before the route was drawn
       const arc = {type: "LineString", coordinates: [[from.lon, from.lat], ...(route.via || []), [to.lon, to.lat]]};
-      const routePath = svg.append("path").attr("d", path(arc)).attr("fill", "none").attr("stroke", accent)
+      const routePath = routeLayer.append("path").attr("d", path(arc)).attr("fill", "none").attr("stroke", accent)
         .attr("stroke-width", 5).attr("stroke-linecap", "round").node();
       kit.markField(routePath, `routes.${routeIndex}`);
+      const grip = kit.makeLineGrip(routePath);
+      kit.markField(grip, `routes.${routeIndex}`);
+      gsap.set(grip, {autoAlpha: 0});
       const length = routePath.getTotalLength();
       // hidden until it is drawn: its round line end showed as a red dot at Berlin from the first frame
       gsap.set(routePath, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
-      routes.set(route.id, {routePath, length, pathData: path(arc), rider: route.src || ""});
+      routes.set(route.id, {routePath, grip, length, pathData: path(arc), rider: route.src || ""});
     }
 
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
@@ -472,16 +489,19 @@
         }
         const seconds = kit.readEventSeconds(event, Math.min(2.2, span * 0.75));
         masterTimeline.set(route.routePath, {opacity: 1}, start);
+        masterTimeline.set(route.grip, {autoAlpha: 1}, start + seconds);
         masterTimeline.to(route.routePath, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
         // what travels: the route's picture (a ship, a lorry, a plane) centred on the line, or a plain dot
         const dot = route.rider
           ? svg.append("image").attr("href", route.rider.startsWith("/") && location.protocol === "file:" ? `file://${route.rider}` : route.rider)
             .attr("width", RIDER_PX).attr("height", RIDER_PX).attr("x", -RIDER_PX / 2).attr("y", -RIDER_PX / 2)
-            .attr("opacity", 0).node()
-          : svg.append("circle").attr("r", 10).attr("fill", css.getPropertyValue("--text").trim()).attr("opacity", 0).node();
-        masterTimeline.set(dot, {opacity: 1}, start);
+            .node()
+          : svg.append("circle").attr("r", 10).attr("fill", css.getPropertyValue("--text").trim()).node();
+        kit.markField(dot, `routes.${data.routes.indexOf(routeData)}`);
+        gsap.set(dot, {autoAlpha: 0});      // hidden, not only see-through: at rest it lay on the pin and took its click
+        masterTimeline.set(dot, {autoAlpha: 1}, start);
         masterTimeline.to(dot, {motionPath: {path: route.pathData}, duration: seconds, ease: "power1.inOut"}, start);
-        masterTimeline.to(dot, {opacity: 0, duration: 0.2}, start + seconds);
+        masterTimeline.to(dot, {autoAlpha: 0, duration: 0.2}, start + seconds);
       } else if (event.action === "shade") {
         const shadeSeconds = kit.readEventSeconds(event, 0.6);
         const shadeStep = kit.readEventStep(event, 0);
@@ -489,7 +509,9 @@
           const shade = (data.shades || []).find((entry) => entry.country === countryName);
           const countryPath = countryPaths.get(countryName);
           if (!shade || !countryPath) {
-            throw new Error(`shade names ${countryName}; it must be in data.shades and be a Natural Earth country name`);
+            kit.leaveOutUnknown(countryName.trim() === "" ? "Name the country to colour." : `The map knows no country “${countryName}”, so it is not coloured yet.`,
+                                `shade names ${countryName}; it must be in data.shades and be a Natural Earth country name`);
+            return;
           }
           // the colour is laid over the land at about half, so the land shows through and a name on it stays readable
           const overlay = document.createElementNS("http://www.w3.org/2000/svg", "path");

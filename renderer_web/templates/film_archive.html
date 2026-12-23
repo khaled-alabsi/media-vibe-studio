@@ -49,7 +49,7 @@
   /* the clip shows what is above the mouth's middle line and what is inside the mouth: the photo comes out of the can, never over its front */
   .can-rise { position: absolute; left: 0; top: -1200px; width: 452px; height: 1344px; pointer-events: none; display: none;
               clip-path: path("M0 0 H452 V1284 H430 A204 56 0 0 1 22 1284 H0 Z"); }
-  .can-card { position: absolute; left: 26px; top: 0; width: 400px; height: 500px; border-radius: 20px; overflow: hidden; background: #120f0b;
+  .can-card { position: absolute; left: 26px; top: 0; width: 400px; height: 500px; border-radius: 20px; overflow: hidden; background: #120f0b; pointer-events: auto;
               box-shadow: 0 0 0 2px rgba(201, 161, 74, 0.75), 0 0 36px rgba(255, 200, 110, 0.3); will-change: transform; }
   .can-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
   .can-card .gloss { position: absolute; inset: 0; border-radius: 20px;
@@ -145,6 +145,7 @@
   const MOVE_SECONDS = 1.6;
   const OPEN_SECONDS = 1.0;                // a can opens (comes forward, lid off, photo risen) in this long
   const OPEN_HOLD_SECONDS = 0.6;           // the photo stays up this long
+  const PHOTO_UP_SECONDS = 0.2;            // the studio shows an animation this long after its photo has risen
   const CLOSE_SECONDS = 0.6;               // and goes home in this long: 2.2 seconds from start to end
   const PULL_END = 0.4;                    // shares of the opening: the can comes forward first, the lid goes in the middle, the photo rises last
   const LID_START = 0.28;
@@ -311,7 +312,7 @@
     const finish = (nameDrops, yearDrop, yearStart) => {
       nameDrops.forEach((drop, index) => place(index, drop));
       place(3, yearDrop);
-      fitLine(yearText, year, yearStart, 32, 300);
+      fitLine(yearText, year ?? "", yearStart, 32, 300);
     };
     const words = upper.split(" ");
     const oneSize = setLines([upper], 84);
@@ -366,6 +367,9 @@
     const focusY = isWideFrame ? DESIGN_H / 2 : VIEW_Y;                // where a wide frame's portrait and whole-cabinet views stand: its middle
     const designElement = document.getElementById("design");
     designElement.style.width = `${viewWidth}px`;
+    if (isWideFrame) {                       // a wide video's subtitles are no part of the picture: the shelf fills the frame down to its edge
+      document.getElementById("bottom").remove();
+    }
     designElement.style.transform =
       `translate(${(FRAME_W - viewWidth * designScale) / 2}px, ${(FRAME_H - DESIGN_H * designScale) / 2}px) scale(${designScale})`;
 
@@ -470,6 +474,7 @@
       setLabel(parts, slot.spec.name, slot.spec.year);
       kit.markField(parts.root, `cans.${slot.number}`, `cans.${slot.number}.name`);
       if (item.canOpen) {
+        kit.markField(parts.card, `cans.${slot.number}`, `cans.${slot.number}.photo`);
         const image = parts.image;
         image.src = (await loadPicture(slot.spec.photo)).src;
         await image.decode();
@@ -520,8 +525,10 @@
           current = target;
         }
         const item = entry.event.action === "visit" ? itemById.get(entry.event.targets[0]) : null;
+        const arrival = entry.start + (moves ? duration : 0);
         if (item && item.canOpen) {
-          const openAt = entry.start + (moves ? duration : 0);
+          kit.setAnimationMoment(entry.event.animation, Math.min(sceneEnd - 0.1, arrival + OPEN_SECONDS + PHOTO_UP_SECONDS));
+          const openAt = arrival;
           const next = eventList[index + 1];
           openList.push({item, openAt, closeAt: next ? Math.max(next.start, openAt + OPEN_SECONDS + OPEN_HOLD_SECONDS) : Infinity});
         }
@@ -622,7 +629,7 @@
       const speck = Object.assign(document.createElement("div"), {className: "speck"});
       Object.assign(speck.style, {width: `${size}px`, height: `${size}px`});
       dust.append(speck);
-      speckList.push({speck, x: 60 + random() * 960, y: 80 + random() * 1500, speed: 5 + random() * 14, sway: 12 + random() * 36, phase: random() * 6.28,
+      speckList.push({speck, x: 60 + random() * (viewWidth - 120), y: 80 + random() * 1500, speed: 5 + random() * 14, sway: 12 + random() * 36, phase: random() * 6.28,
                       rate: 0.4 + random() * 0.8, level: 0.12 + random() * 0.35});
     }
     const flickerOf = (time) => {

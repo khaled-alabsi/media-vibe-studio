@@ -19,6 +19,7 @@ RECORDING_PLACE = f"{picture_source_service.SAMPLE_PREFIX}choose-recording.mp4"
 # tools that draw a thing with no picture in their own way, or need words in the box and no picture
 TOOLS_WITHOUT_PLACE = frozenset({"motion", "unit_chart", "svg_drawing"})
 UNCHOSEN_CODE = "PICTURE_NOT_CHOSEN"
+UNKNOWN_CODE = "THING_NOT_IN_LIBRARY"
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,62 @@ def fill_unchosen_pictures(scene_data: dict,
         for part in unchosen.path[:-1]:
             node = node[part]
         node[unchosen.path[-1]] = RECORDING_PLACE if unchosen.is_recording else picture_place
+
+    return filled
+
+
+def _collect_unknown_things(node: object,
+                            schema: dict,
+                            path: tuple[str | int, ...],
+                            where: str,
+                            found_list: list[UnchosenPicture]) -> None:
+
+    if isinstance(node, list) and isinstance(schema.get("items"), dict):
+        for index, item in enumerate(node):
+            _collect_unknown_things(node=item, schema=schema["items"], path=(*path, index),
+                                    where=f" of number {index + 1} in “{schema.get('title') or path[-1]}”", found_list=found_list)
+        return
+    if not isinstance(node, dict):
+        return
+    field_dict = schema.get("properties", {})
+    source_schema = field_dict.get(SOURCE_FIELD, {})
+    source = node.get(SOURCE_FIELD)
+    prefix = picture_source_service.OBJECT_PREFIX
+    is_optional_thing = source_schema.get("value_prefix") == prefix and SOURCE_FIELD not in schema.get("required", [])
+    if is_optional_thing and isinstance(source, str) and source.startswith(prefix):
+        words = source[len(prefix):].strip()
+        if picture_source_service.find_object_path(words) is None:
+            found_list.append(UnchosenPicture(path=(*path, SOURCE_FIELD),
+                                              detail=f"The library has no picture of “{words}” for “{source_schema['title']}”{where}.",
+                                              fix="Choose a name from the list of that box, or leave it empty.",
+                                              is_recording=False))
+    for key, value in node.items():
+        if key != SOURCE_FIELD and key in field_dict:
+            _collect_unknown_things(node=value, schema=field_dict[key], path=(*path, key), where=where, found_list=found_list)
+
+
+def list_unknown_things(template: str,
+                        scene_data: dict) -> list[UnchosenPicture]:
+    """Give me each box of the scene that may stay empty and names a thing the library holds no picture of."""
+
+    contract = web_template_contract_service.load_web_template_contracts().get(template)
+    found_list: list[UnchosenPicture] = []
+    if contract is not None:
+        _collect_unknown_things(node=scene_data, schema=contract.data_schema, path=(), where="", found_list=found_list)
+
+    return found_list
+
+
+def leave_out_unknown_things(scene_data: dict,
+                             unknown_list: list[UnchosenPicture]) -> dict:
+    """Give me a copy of the scene's data with those boxes empty, so the tool draws what it draws without a picture."""
+
+    filled = copy.deepcopy(scene_data)
+    for unknown in unknown_list:
+        node = filled
+        for part in unknown.path[:-1]:
+            node = node[part]
+        del node[unknown.path[-1]]
 
     return filled
 

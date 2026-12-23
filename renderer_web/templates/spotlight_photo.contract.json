@@ -164,7 +164,7 @@
   ],
   "example": {
     "data": {
-      "src": "sample:example-photo.jpg",
+      "src": "sample:example-poster.jpg",
       "spots": [
         {"id": "face", "x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21, "person": true, "note": "age 38"},
         {"id": "title", "x": 0.16, "y": 0.545, "w": 0.385, "h": 0.078, "note": "1971"}

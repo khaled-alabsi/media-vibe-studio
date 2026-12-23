@@ -54,6 +54,24 @@ test("removing a place takes it out of the actions and removes the routes that s
   assert.deepEqual(changed.animations.map((animation) => animation.events[0].targets), [["fra", "par"], ["short"]], "the animation that only drew the lost route goes too");
 });
 
+test("a route is named by its two places in the buttons of the actions and in the note of a removal defect", () => {
+  // Defect: the buttons read "atlantic" and "item2", and a removed place took its routes along without a word of them.
+  // Fix: an item that joins two others and has no words of its own is said by the two: "Frankfurt → New York".
+  const nameList = model.collectTargetChoices(MAP, MAP_DATA).filter((choice) => choice.idKind === "route").map((choice) => choice.label);
+  assert.deepEqual(nameList, ["Frankfurt → New York", "Frankfurt → Paris"]);
+  const scene = {...sceneOf(MAP, MAP_DATA, MAP_EVENTS), id: "scene-1", template: "map"};
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, places: MAP_DATA.places.filter((place) => place.id !== "nyc")});
+  assert.match(model.sayLostActions({scenes: [scene]}, {scenes: [changed]}, [MAP]), /Gone with it: "Frankfurt → New York"/);
+});
+
+test("a country added to a map is coloured in an animation of its own defect", () => {
+  // Defect: a country added under "Countries to colour" stayed as it was, since no action named it. Fix: it brings its action, as a route does.
+  const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, shades: [{country: "France", style: "primary"}]});
+  const found = changed.animations.flatMap((animation) => animation.events).filter((event) => event.action === "shade");
+  assert.deepEqual(found.map((event) => event.targets), [["France"]]);
+});
+
 test("removing a route takes its action out and leaves the places", () => {
   const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
   const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, routes: [MAP_DATA.routes[1]]});

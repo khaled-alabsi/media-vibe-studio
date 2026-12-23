@@ -52,6 +52,21 @@ test("a pulled corner leaves the opposite one where it is, and the frame keeps i
   assert.deepEqual(place.resizePlace(SPOT, spot, KEYS, "se", 5, 5), {...spot, w: 0.6, h: 0.8}, "it ends at the photo's edge");
 });
 
+test("a pulled face frame never becomes a strip no face fits in defect", () => {
+  // Defect: one corner pulled sideways made the frame of a face 14 px wide and as high as before.
+  // Fix: a face frame is at least half as wide as it is high, and half as high as it is wide, on the photo as it is seen.
+  const face = {id: "face", x: 0.4, y: 0.2, w: 0.2, h: 0.4};
+  const photoShape = 0.5;      // a photo half as wide as it is high
+  const seenShape = (frame) => (frame.w * photoShape) / frame.h;
+  const thin = place.resizePlace(SPOT, face, KEYS, "nw", 0.17, 0, photoShape);
+  assert.ok(seenShape(thin) >= 0.499, `not a strip: ${JSON.stringify(thin)}`);
+  assert.equal(Number((thin.x + thin.w).toFixed(3)), 0.6, "the right edge stays");
+  assert.equal(Number((thin.y + thin.h).toFixed(3)), 0.6, "the lower edge stays");
+  const flat = place.resizePlace(SPOT, face, KEYS, "se", 0.3, -0.35, photoShape);
+  assert.ok(seenShape(flat) <= 2.001, `not a flat strip: ${JSON.stringify(flat)}`);
+  assert.deepEqual([flat.x, flat.y], [0.4, 0.2]);
+});
+
 test("a height or a point in percent is a place too, and is written back in whole percent", () => {
   const can = readContract("film_cans").data_schema.properties.cans.items;
   const wall = readContract("lobby_wall").data_schema.properties.frames.items;

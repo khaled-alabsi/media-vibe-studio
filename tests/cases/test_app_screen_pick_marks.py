@@ -44,7 +44,7 @@ def test_each_thing_is_marked_and_a_thing_dropped_at_another_height_moves_there(
             continue
         marks = sorted(tuple(mark) for mark in found["marks"])
         harness.check(f"each thing is marked with its place and its words, {frame_name} frame",
-                      marks == [(f"elements.{index}", f"elements.{index}.text") for index in range(4)], str(marks))
+                      marks == [*((f"elements.{index}", f"elements.{index}.text") for index in range(4)), ("url", "url")], str(marks))
         harness.check(f"the app screen does not use data-piece, {frame_name} frame", found["pieceCount"] == 0, str(found["pieceCount"]))
         harness.check(f"the heading dropped at the button's height stands third, {frame_name} frame",
                       found["headingOnButton"] == ["email", "go", "h", "ok"], str(found["headingOnButton"]))
@@ -52,6 +52,17 @@ def test_each_thing_is_marked_and_a_thing_dropped_at_another_height_moves_there(
                       found["noticeOnHeading"] == ["ok", "h", "email", "go"], str(found["noticeOnHeading"]))
         harness.check(f"a thing dropped at its own height changes nothing, {frame_name} frame", found["buttonOnItself"] is None,
                       str(found["buttonOnItself"]))
+
+
+def test_a_button_and_a_message_have_a_colour_with_words_that_can_be_read_defect():
+    # Defect: every button was blue and no box changed it. Fix: a button and a message take a colour, and dark or white words on it.
+    data = {"device": "phone", "elements": [{"id": "go", "kind": "button", "text": "Order", "colour": "#ffe14d"},
+                                            {"id": "hi", "kind": "message", "side": "right", "text": "Hello", "colour": "#14532d"}, {"id": "plain", "kind": "button", "text": "Back"}]}
+    script = """const read = (selector, at = 0) => { const style = getComputedStyle(document.querySelectorAll(selector)[at]); return [style.backgroundColor, style.color]; };
+                return [read(".el-button"), read(".el-message"), read(".el-button", 1)];"""
+    found = probe([make_case("app_screen", data, [(1, {"action": "show", "targets": ["go", "hi", "plain"]})], script)])[0]
+    harness.check("the colours are drawn, the words on them readable, and a button without one stays blue",
+                  found == [["rgb(255, 225, 77)", "rgb(15, 23, 42)"], ["rgb(20, 83, 45)", "rgb(255, 255, 255)"], ["rgb(37, 99, 235)", "rgb(255, 255, 255)"]], str(found))
 
 
 def test_the_app_screen_contract_names_a_thing_by_its_words_and_numbers_what_shows_in_order():

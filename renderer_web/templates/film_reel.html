@@ -40,8 +40,8 @@
   .fr-year { position: absolute; left: 22px; top: 22px; padding: 6px 18px; border-radius: 8px; background: rgba(8, 5, 3, 0.82);
              color: #f6c453; font: 800 calc(52px * var(--text-scale, 1)) / 1.1 "Inter", sans-serif; letter-spacing: 2px;
              opacity: 0; }
-  .fr-caption { position: absolute; left: 50%; bottom: var(--caption-bottom, 26px); transform: translateX(-50%); max-width: 88%; padding: 10px 28px;
-                border-radius: 10px; background: rgba(8, 5, 3, 0.85); color: #fbf3e2; text-align: center; white-space: nowrap;
+  .fr-caption { position: absolute; left: 50%; bottom: var(--caption-bottom, 26px); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: 88%; padding: 10px 28px;
+                border-radius: 10px; background: rgba(8, 5, 3, 0.85); color: #fbf3e2; text-align: center; text-wrap: balance;
                 font: 700 calc(50px * var(--text-scale, 1)) / 1.15 "Inter", sans-serif; opacity: 0; }
   /* a person's words over their photo: a see-through dark band that fades out upwards, so the photo shows through */
   .fr-quote { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 90px 48px var(--quote-bottom, 34px);
@@ -592,7 +592,7 @@
         entry.box.insertBefore(quote, entry.firstCaption);
         if (entry.captionShown) {
           const captionBottom = parseFloat(getComputedStyle(entry.box).getPropertyValue("--caption-bottom")) || 26;
-          quote.style.setProperty("--quote-bottom", `${captionBottom + entry.firstCaption.offsetHeight + QUOTE_GAP_PX}px`);
+          quote.style.setProperty("--quote-bottom", `${captionBottom + Math.max(entry.firstCaption.offsetHeight, entry.caption.offsetHeight) + QUOTE_GAP_PX}px`);
         }
       } else {
         entry.box.appendChild(quote);

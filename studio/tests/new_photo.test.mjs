@@ -51,11 +51,30 @@ test("a place the person moved stays, and nothing goes when the photo stays", ()
   assert.deepEqual(same.moved, same.after);
 });
 
+test("a frame that changes its place in the list keeps the place on its photo defect", () => {
+  // Defect: a frame of the lobby wall moved to another place lost its crop, since another photo now stood at its number in the list.
+  // Fix: a thing is known by its name, or by all it holds, before it is known by its number.
+  const wall = move("lobby_wall", (data) => { data.frames.push(data.frames.shift()); });
+  assert.deepEqual(wall.moved, wall.after);
+  const swapped = move("lobby_wall", (data) => { data.frames[0].src = "resource:own.jpg"; data.frames.reverse(); }).moved.frames;
+  assert.deepEqual(swapped.map((frame) => frame.focus_x), [45, 45, 45, undefined], "only the frame with the new photo starts whole");
+});
+
 test("a face the tool needs moves to the largest face found on the new photo, else to the middle of the photo", () => {
   const found = move("set_take", (data) => { data.src = "resource:own.jpg"; }, {findFaces: () => [FACE, OTHER_FACE]}).moved;
   assert.deepEqual(found.face, FACE);
   const none = move("set_take", (data) => { data.src = "resource:own.jpg"; }).moved;
   assert.notDeepEqual(none.face, move("set_take", () => {}).before.face);
+});
+
+test("the face follows every new photo, also one that stood on a photo of the person's own defect", () => {
+  // Defect: only the example's face moved, so a second photo of the person's own kept the face frame of the first one.
+  // Fix: where the face stands belongs to the photo, so it is found again with each one.
+  const {dataSchema, example} = readEntry("memorial_fade");
+  const before = {...structuredClone(example.data), src: "resource:first.jpg", face: OTHER_FACE};
+  const settings = {schema: dataSchema, exampleData: example.data, before, findFaces: () => [FACE]};
+  assert.deepEqual(movePlacesToNewPhoto({...settings, after: {...before, src: "resource:second.jpg"}}).face, FACE);
+  assert.deepEqual(movePlacesToNewPhoto({...settings, after: {...before, name: "Ann"}}).face, OTHER_FACE, "the same photo keeps it");
 });
 
 test("a cut-out made from the old photo goes with it, and stays when the photo stays or the cut-out was changed with it defect", () => {

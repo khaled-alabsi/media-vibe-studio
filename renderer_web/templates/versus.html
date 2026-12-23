@@ -186,7 +186,7 @@
   /* a tall video is read on a phone: every word stays at 44 px or more after the scene is fitted beside the presenter
      (it shrinks by about a tenth), and the stake wraps instead of running off */
   #stage.vs-tall .vs-name { font-size: calc(64px * var(--text-scale, 1)); }
-  #stage.vs-tall .vs-note { font-size: calc(46px * var(--text-scale, 1)); }
+  #stage.vs-tall .vs-note { font-size: calc(50px * var(--text-scale, 1)); }
   /* the badge and the line under the name share one row under the picture, so the picture gets the height */
   .vs-foot { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 24px; max-width: 100%; }
   #stage.vs-tall .vs-stake { font-size: calc(50px * var(--text-scale, 1)); white-space: normal; }
@@ -592,6 +592,7 @@
     const videoList = sideList.filter((item) => item.video);
     await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
                                                              `the recording ${item.side.src} did not load`)));
+    videoList.forEach((item) => kit.checkRecordingStart(item.video, item.side.clip_start, `the recording of “${item.side.name}”`));
     // A recording's panel takes the recording's own shape, as large as its side's room allows, so no black band
     // stands above, below or beside the picture.
     for (const item of videoList) {

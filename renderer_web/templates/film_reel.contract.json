@@ -10,8 +10,8 @@
     ],
     "properties": {
       "frames": {
-        "title": "The frames of the strip, top to bottom",
-        "comes_with": "roll, caption",
+        "title": "The frames, in the order they play",
+        "comes_with": "roll, caption", "said_by": "roll, caption", "pull_hint": "", "adds_line": {"words": "Add a year", "box": "year", "start": "2000"},
         "type": "array",
         "minItems": 1,
         "maxItems": 30,
@@ -60,7 +60,7 @@
             "caption": {
               "title": "Caption on the frame",
               "type": "string",
-              "maxLength": 26,
+              "maxLength": 40,
               "hint": "For example First role, 1964"
             },
             "focus": {
@@ -155,7 +155,7 @@
         "text": {
           "title": "New words",
           "type": "string",
-          "maxLength": 26
+          "maxLength": 40
         }
       }
     },
@@ -168,21 +168,25 @@
         "text": {
           "title": "The quoted words",
           "type": "string",
+          "required": true,
           "maxLength": 140
         }
       }
     },
     "marquee": {
       "targets": "none",
+      "needs_data": "marquee",
       "does": "the theatre sign drops in over the frame in the light and its bulbs chase round it; it lifts away as the next frame rolls in, so give it at the frame it names"
     },
     "rename": {
       "targets": "none",
+      "needs_data": "marquee",
       "does": "the sign's name flips away, its bulbs flash, and its new name flips in where it stood: a person who took a new name, a film retitled"
     }
   },
   "example": {
     "starts_with": ["roll", "caption"],
+    "starts_without": ["marquee"],
     "data": {
       "frames": [
         {

@@ -344,7 +344,10 @@ def _build_timeline(spec: VisualSpec,
                     fps: int,
                     template_data: dict,
                     events: list[dict]) -> dict:
-    return {"scene": scene["slug"], "template": spec.template, "title": spec.header, "titleLine": spec.header_line,
+    is_headline_shown = spec.template not in config.settings.render.no_headline_templates
+    title, title_line = (spec.header, spec.header_line) if is_headline_shown else ("", "")
+
+    return {"scene": scene["slug"], "template": spec.template, "title": title, "titleLine": title_line,
             "resolution": list(resolution), "fps": fps, "duration": scene["duration"],
             "animations": [_copy_animation_timing(animation=b, template=spec.template) for b in scene["animations"]],
             "data": template_data, "events": events}

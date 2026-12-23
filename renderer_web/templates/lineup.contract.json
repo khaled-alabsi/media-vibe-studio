@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["sides"],
     "properties": {
-      "sides": {"title": "The contenders", "type": "array", "minItems": 2, "maxItems": 5, "shown_text": "name", "copies_beside": ["score", "score_of", "result", "result_kind"],
+      "sides": {"title": "The contenders", "type": "array", "minItems": 2, "maxItems": 5, "shown_text": "name", "adds_line": {"words": "Add a line", "box": "note"}, "copies_beside": ["score", "score_of", "result", "result_kind"],
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},

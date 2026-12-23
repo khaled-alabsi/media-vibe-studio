@@ -40,10 +40,12 @@
 </div>
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
 <script>
-  // data: {look: "paper" | "negative", old_film?: bool, sketches: [{id, src}]}.
+  // data: {look: "paper" | "negative", old_film?: bool, sketches: [{id, src, focus_x?, focus_y?}]}.
   // events: run (one sketch: the strip of every sketch runs up and slows to stop on it).
   const FRAME_WIDTH_SHARE = 0.72;          // a film frame of the strip is this share of the frame's width
+  const FRAME_HEIGHT_SHARE = 0.58;         // and at most this share of its height, so a wide frame shows part of the sketches above and below
   const HOLE_OUTER_PX = 40;                // the holes' outer edge stands this far out from a film frame's side (#strip::before)
   // the strip passes this many film frames a second on average, whatever its seconds, so each sketch can be seen going by: a
   // strip that ran four rounds of eight sketches in 2 s was "too fast" (the owner), and 2.5 a second was still "a bit" fast
@@ -131,7 +133,7 @@
     // ran to the edges: "they are hardly seen")
     const area = kit.contentArea();
     const sideRoom = area.isTall ? 2 * (area.left + HOLE_OUTER_PX) : 0;
-    const frameSide = Math.min(FRAME_W * FRAME_WIDTH_SHARE, FRAME_W - sideRoom);
+    const frameSide = Math.min(FRAME_W * FRAME_WIDTH_SHARE, FRAME_W - sideRoom, FRAME_H * FRAME_HEIGHT_SHARE);
     const framePitch = frameSide + 26;
     const targetIndex = runEntry ? Math.max(0, sketchList.findIndex((sketch) => sketch.id === runEntry.event.targets[0])) : 0;
     const travelFrames = runEntry ? Math.max(2, Math.round(runEntry.duration * FRAMES_PER_SECOND)) : 0;
@@ -155,6 +157,28 @@
     const stopOffset = (safe.top + safe.bottom) / 2 - (stopIndex * framePitch + frameSide / 2);
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     await Promise.all([...room.querySelectorAll("img")].map((image) => image.decode().catch(() => null)));
+
+    // each sketch fills its square film frame with (focus_x, focus_y) as near the middle as its edges and the faces found on it (`photo_faces`) allow
+    [...strip.querySelectorAll("img")].filter((image) => image.naturalWidth > 0).forEach((image, order) => {
+      const sketch = stripOrder[order];
+      const coverScale = Math.max(frameSide / image.naturalWidth, frameSide / image.naturalHeight);
+      const [shownW, shownH] = [image.naturalWidth * coverScale, image.naturalHeight * coverScale];
+      const faceEntry = (data.photo_faces || []).find((one) => one.src === sketch.src);
+      const aim = PhotoCameraKit.aimAtFaces({faceList: faceEntry?.faces || [], aim: {x: (sketch.focus_x ?? 50) / 100, y: (sketch.focus_y ?? 50) / 100},
+                                             shown: {x: frameSide / shownW, y: frameSide / shownH}});
+      image.style.objectPosition = `${PhotoCameraKit.placeAxis(frameSide, shownW, aim.x)}px ${PhotoCameraKit.placeAxis(frameSide, shownH, aim.y)}px`;
+    });
+
+    // the second each sketch stands in the middle for the last time: the Studio shows it while that sketch is edited
+    if (runEntry) {
+      for (const sketch of sketchList) {
+        const passing = stripOrder.slice(0, stopIndex + 1).lastIndexOf(sketch);
+        if (stopIndex - passing <= travelFrames) {
+          const at = runEntry.start + runEntry.duration * (1 - Math.sqrt((stopIndex - passing) / travelFrames));
+          kit.addFieldMoment(`sketches.${sketchList.indexOf(sketch)}`, (timeline.animations.find((one) => at < one.end) || timeline.animations.at(-1)).index, at);
+        }
+      }
+    }
 
     // 2. Drawing one moment.
     const drawMoment = (time) => {

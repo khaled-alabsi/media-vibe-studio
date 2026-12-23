@@ -217,7 +217,7 @@ describe("a place on a photo", () => {
     await mark.waitFor();
     assert.equal(await mark.getByText("JSON").count(), 0);
     assert.equal(await mark.locator(".photo-place video").count(), 1);
-    const choice = mark.getByRole("combobox", {name: "The place is given as"});
+    const choice = mark.getByRole("combobox", {name: "How you give the place"});
     const saveMark = async (isDone, act) => {
       const [answer] = await Promise.all([
         page.waitForResponse((response) => response.request().method() === "PUT" && isDone(JSON.parse(response.request().postData()).scenes[0].data.marks[0]), {timeout: SAVE_LIMIT_MS}),

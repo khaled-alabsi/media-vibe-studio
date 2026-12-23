@@ -11,13 +11,63 @@ the page drew. It starts a real browser, so a unit run lists these cases as inte
 before the fix, to see each defect case fail first."""
 
 import functools
+import json
 import math
 import re
 
 from support import harness
 from support import page_probe
 
-MAX_PIN_SHARE_OF_RADIUS = 0.8                 # a shown pin stands within this share of the way from the globe's centre to its rim (the rim is 1.0)
+import config
+
+def test_a_pull_of_the_globe_turns_its_start_and_an_arc_is_picked_defect():
+    # Defect: a pull over the globe did nothing, its two start boxes stood for nothing on the picture, and a click on an arc picked nothing.
+    # Fix: the globe is marked as its start and turns with the pull, which fills both boxes; an arc is marked as its own item. A tall
+    # close-up, whose camera follows the trip, says so instead.
+    script = """
+      const arc = document.querySelector('path[data-field="arcs.0"]');
+      const move = {dx: 200, dy: 60, x: 960, y: 600};
+      const values = window.D2V.canDragField("start_lon") ? window.D2V.readDrag("start_lon", move) : "not pulled";
+      const before = document.querySelector('g[data-field="start_lon"]')?.innerHTML;
+      const isDrawn = values?.start_lon === undefined ? false : window.D2V.drawDrag("start_lon", values);
+      const isTurned = before !== document.querySelector('g[data-field="start_lon"]')?.innerHTML;
+      return {arcLength: arc ? arc.getTotalLength() : 0, values, isDrawn, isTurned, again: values?.start_lon === undefined ? values : window.D2V.readDrag("start_lon", move)};"""
+    data = {"start_lon": 20, "start_lat": 30, "places": [{"id": "a", "label": "Here", "lon": 10, "lat": 40}, {"id": "b", "label": "There", "lon": 35, "lat": 52}],
+            "arcs": [{"id": "trip", "from": "a", "to": "b"}]}
+    events = [(1, {"action": "mark", "targets": ["a", "b"]}), (2, {"action": "arc", "targets": ["trip"]})]
+    wide, close_up, whole = page_probe.probe([
+        page_probe.make_case("globe", data, events, script, time=8.7, resolution=page_probe.WIDE),
+        page_probe.make_case("globe", data, events, script, time=8.7, resolution=page_probe.TALL),
+        page_probe.make_case("globe", {**data, "tall_view": "whole"}, events, script, time=8.7, resolution=page_probe.TALL)])
+    for name, found in (("wide", wide), ("tall and whole", whole)):
+        if not found:
+            continue
+        values = found["values"] if isinstance(found["values"], dict) else {}
+        harness.check(f"{name}: the arc is marked", found["arcLength"] > 50, str(found))
+        harness.check(f"{name}: a pull to the right and down turns the globe west and north, seen in the first animation",
+                      values.get("start_lon", 99) < 5 and values.get("start_lat", 0) > 33 and values.get("show_animation") == 1, str(found))
+        harness.check(f"{name}: the globe turns while it is pulled, and the answer stays the same", found["isDrawn"] and found["isTurned"]
+                      and found["again"] == found["values"], str(found))
+    if close_up:
+        harness.check("a close-up says that its camera follows the trip", "note" in close_up["values"] and "start_lon" not in close_up["values"], str(close_up))
+
+
+def test_a_tall_globe_shows_both_ends_of_a_trip_when_the_whole_globe_is_chosen_defect():
+    # Defect: in a tall video Frankfurt and Tokyo were never seen together, and nothing in the form changed that. Fix: "What a tall
+    # video shows" offers the whole globe, as wide as the content area, turned to keep every shown place in sight.
+    example = json.loads((config.WEB_TEMPLATES_DIR / "globe.contract.json").read_text(encoding="utf-8"))["example"]
+    events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]]
+    found = page_probe.probe([page_probe.make_case("globe", {**example["data"], "tall_view": "whole"}, events, READ_EVERY_MOMENT, resolution=page_probe.TALL)])[0]
+    if not found:
+        return
+    rest = _sample_at(found, HOME_SECOND)
+    harness.check("both pins stand in the content area at the end", len(rest["pins"]) == 2
+                  and all(CONTENT_LEFT <= x <= CONTENT_RIGHT and CONTENT_TOP <= y <= CONTENT_BOTTOM for x, y in rest["pins"]), str(rest["pins"]))
+    harness.check("both names stand beside them, in no list", len(rest["labels"]) == 2 and rest["legend"] == [], str((rest["labels"], rest["legend"])))
+    harness.check("the globe is as wide as the content area", abs(2 * found["sea"]["r"] - (CONTENT_RIGHT - CONTENT_LEFT)) < 2, str(found["sea"]))
+
+
+MAX_PIN_SHARE_OF_RADIUS = 0.8               # a shown pin stands within this share of the way from the globe's centre to its rim (the rim is 1.0)
 MIN_CLOSE_UP_WIDTHS = 1.4                     # a tall close-up is 1.4 to 1.85 frame widths wide (the owner asked for about 1.5 to 1.8)
 MAX_CLOSE_UP_WIDTHS = 1.85
 MAX_ROLL_DEGREES = 10                         # north stays up within this many degrees

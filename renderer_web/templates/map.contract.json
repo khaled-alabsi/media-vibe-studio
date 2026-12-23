@@ -37,7 +37,7 @@
                  "items": {"type": "object", "additionalProperties": false, "required": ["name"],
                            "properties": {"name": {"title": "English name of the river", "type": "string", "names_from": {"list": "rivers", "is_checked": true, "unknown": "Not a river the map knows"}, "description": "the river's English name as Natural Earth has it (Saale, Rhine, Nile)"},
                                           "label": {"title": "Name shown", "type": "string", "maxLength": 18, "description": "the name shown, when it differs (in the video's language)"}}}},
-      "shades": {"title": "Countries to colour", "type": "array", "maxItems": 8,
+      "shades": {"title": "Countries to colour", "comes_with": "shade", "type": "array", "maxItems": 8,
                  "items": {"type": "object", "additionalProperties": false, "required": ["country"],
                            "properties": {"country": {"title": "Name of the country", "type": "string", "names_from": {"list": "countries", "is_checked": true, "unknown": "Not a country the map knows"}, "description": "a Natural Earth country name"},
                                           "style": {"title": "Colour of the country", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$",
@@ -63,6 +63,6 @@
                         {"id": "nyc", "label": "New York", "lon": -74.0, "lat": 40.71}],
              "routes": [{"id": "atlantic", "from": "fra", "to": "nyc"}],
              "shades": [{"country": "Germany", "style": "primary"}]},
-    "events": [{"animation": 1, "action": "mark", "targets": ["fra", "nyc"]}, {"animation": 2, "action": "route", "targets": ["atlantic"]}]
+    "events": [{"animation": 1, "action": "mark", "targets": ["fra", "nyc"]}, {"animation": 1, "action": "shade", "targets": ["Germany"]}, {"animation": 2, "action": "route", "targets": ["atlantic"]}]
   }
 }

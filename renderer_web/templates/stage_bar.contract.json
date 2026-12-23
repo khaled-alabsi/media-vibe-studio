@@ -28,7 +28,7 @@
         }
       },
       "genre": {
-        "title": "Kind of music",
+        "title": "Kind of music (sets the colours and the lettering)",
         "type": "string",
         "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
         "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
@@ -39,6 +39,7 @@
       "name": {"title": "The name", "type": "string", "maxLength": 30, "hint": "For example Anna Berg", "description": "the singer's or the band's name, as the voice says it"},
       "shots": {
         "title": "Stage photos for the window",
+        "item_name": {"word": "Photo"}, "pull_hint": "",
         "type": "array",
         "minItems": 1,
         "maxItems": 4,
@@ -51,6 +52,7 @@
             "src": {
               "title": "The stage photo",
               "type": "string",
+              "hint": "The singer on stage, never the portrait again",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures, the singer performing; never the portrait itself"
             },
@@ -60,7 +62,7 @@
               "additionalProperties": false,
               "required": ["x", "y"],
               "description": "the point of the stage photo the window's camera starts on, in shares of its width and height",
-              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}}
+              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
             },
             "to": {
               "title": "The camera ends on",
@@ -68,7 +70,7 @@
               "additionalProperties": false,
               "required": ["x", "y"],
               "description": "the point the window's camera travels to; end on the singer's face or hands",
-              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}}
+              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
             }
           }
         }

@@ -7,6 +7,7 @@
 <style>
   #lx { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   #lx .lx-layer { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #lx [data-field] { pointer-events: auto; }      /* the layers let a press through; what is a thing of its own in the studio takes it */
   #lx .lx-part { position: absolute; }
   #lx .lx-dim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #lx .lx-svg { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -106,6 +107,8 @@
   const PICTURE_STAMP_CLEARANCE = 12;     // a picture ends where the stamp's room starts, so the stamp needs only a little air above it
   const PAGE_FLOOR_COLOUR = "#e9f0f4";    // the page behind the laptop: the cool light of its floor, which the closing fade ends in
   const STAMP_TILT_DEGREES = 4;
+  const CPU_NAME_TOP_PX = 32;             // from the top of the processor's box to its name, less the chip itself
+  const CPU_NAME_FOOT_PX = 12;            // under the name
   const HAY_LINE_COUNT = 40;
   const HAY_NEEDLE_INDEX = 27;
   const CAPACITY_BRACKET = "#2563eb";
@@ -370,13 +373,23 @@
     const stackBlocks = blocks.filter((block) => block.kind !== "cpu");
     const blockById = {};
     const flatBoxes = [];
+    // the processor's box is as tall as its chip and its name need, on as many lines as the name takes
+    const measureCpuHeight = (block) => {
+      const name = word("", block.title, 0, 0, stage, L.font.cpu);
+      Object.assign(name.style, {whiteSpace: "normal", width: `${L.cpu.w}px`});
+      const nameHeight = name.offsetHeight;
+      name.remove();
+
+      return Math.min(inner.h, Math.max(L.cpu.h, CPU_NAME_TOP_PX + Math.min(L.cpu.w - 28, 100) + nameHeight + CPU_NAME_FOOT_PX));
+    };
     if (!L.isTall) {
       const unit = (inner.w - cpuColumn - L.gap * (stackCount - 1)) / Math.max(1, stackCount);
       let left = inner.x;
       for (const block of blocks) {
         const isCpu = block.kind === "cpu";
         const width = isCpu ? L.cpu.w : unit;
-        flatBoxes.push({block, box: {x: left, y: isCpu ? inner.y + (inner.h - L.cpu.h) / 2 : inner.y, w: width, h: isCpu ? L.cpu.h : inner.h}});
+        const height = isCpu ? measureCpuHeight(block) : inner.h;
+        flatBoxes.push({block, box: {x: left, y: inner.y + (inner.h - height) / 2, w: width, h: height}});
         left += width + L.gap;
       }
     } else {
@@ -386,7 +399,8 @@
       let cpuLeft = inner.x + stackWidth + L.gap;
       for (const block of blocks) {
         if (block.kind === "cpu") {
-          flatBoxes.push({block, box: {x: cpuLeft, y: inner.y + (inner.h - L.cpu.h) / 2, w: L.cpu.w, h: L.cpu.h}});
+          const height = measureCpuHeight(block);
+          flatBoxes.push({block, box: {x: cpuLeft, y: inner.y + (inner.h - height) / 2, w: L.cpu.w, h: height}});
           cpuLeft += L.cpu.w + L.gap;
         } else {
           const height = heights[stackBlocks.indexOf(block)];
@@ -404,8 +418,9 @@
       if (!isCpu && typeof block.gb !== "number") {
         throw new Error(`laptop_xray: block ${block.id} is a ${block.kind}, which needs its size in \`gb\``);
       }
-      make("rect", {x: 1.5, y: 1.5, width: box.w - 3, height: box.h - 3, rx: 20, fill: look.fill, stroke: look.stroke,
-                    "stroke-width": 3}, part.svg);
+      const ground = make("rect", {x: 1.5, y: 1.5, width: box.w - 3, height: box.h - 3, rx: 20, fill: look.fill, stroke: look.stroke,
+                                   "stroke-width": 3, class: "lx-block"}, part.svg);
+      kit.markField(ground, `blocks.${blocks.indexOf(block)}`, `blocks.${blocks.indexOf(block)}.title`);
       const ring = make("rect", {x: -7, y: -7, width: box.w + 14, height: box.h + 14, rx: 26, fill: "none", stroke: accent,
                                  "stroke-width": 7, opacity: 0, filter: "url(#lx-glow)"}, part.svg);
       const holder = {block, box, part, ring, segments: [], isCpu};
@@ -422,7 +437,7 @@
         }
         make("rect", {x: chipLeft, y: 20, width: chip, height: chip, rx: 14, fill: "#d9efe2", stroke: look.stroke, "stroke-width": 3}, part.svg);
         make("rect", {x: chipLeft + 24, y: 44, width: chip - 48, height: chip - 48, rx: 6, fill: look.stroke, opacity: 0.55}, part.svg);
-        const title = word("", block.title, 0, 20 + chip + 12, part.dim, L.font.cpu, `block:${block.id}:title`);
+        const title = word("", block.title, 0, CPU_NAME_TOP_PX + chip, part.dim, L.font.cpu, `block:${block.id}:title`);
         title.style.whiteSpace = "normal";
         title.style.width = `${box.w}px`;
         title.style.textAlign = "center";
@@ -509,9 +524,12 @@
     fileTitle.style.width = `${fw.title.w}px`;
     const fileWordList = [fileTitle];
     if (model.note) {
-      fileWordList.push(word("lx-note", model.note, fw.note.x, fw.note.y, filePart.dim, L.font.fileNote, "model:note"));
+      const note = word("lx-note", model.note, fw.note.x, fw.note.y, filePart.dim, L.font.fileNote, "model:note");
+      kit.markField(note, "model.note", "model.note");
+      fileWordList.push(note);
     }
     const fileSize = word("lx-size", sizeText(model.gb), fw.size.x, fw.size.y, filePart.dim, L.font.fileSize, "model:size");
+    kit.markField(fileSize, "model.gb", "model.gb");
     if (fw.size.right) {
       fileSize.style.left = "auto";
       fileSize.style.right = `${foldSize + 12}px`;
@@ -543,6 +561,7 @@
       make("path", {d: `M ${FB.x} ${bracketY - 8} V ${bracketY} H ${FB.x + bracketWidth} V ${bracketY - 8}`, fill: "none", stroke: CAPACITY_BRACKET,
                     "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round"}, bracketLines);
       const bracketText = word("lx-bracket", sizeText(firstCard.gb), FB.x + bracketWidth / 2 - 60, bracketY + 8, filePart.dim, L.font.bracket, "model:card-size");
+      kit.markField(bracketText, `blocks.${blocks.indexOf(firstCard)}`, `blocks.${blocks.indexOf(firstCard)}.gb`);
       bracketText.style.color = CAPACITY_BRACKET;
       bracketText.style.width = "120px";
       bracketText.style.textAlign = "center";
@@ -557,21 +576,23 @@
     let spanLeft = 0;
     for (const [index, part] of partList.entries()) {
       partById[part.id] = part;
-      part.colourValue = part.tint ? COLOURS[part.tint] : palette[index % palette.length];
+      part.colourValue = part.tint === "accent" ? accent : part.tint ? COLOURS[part.tint] : palette[index % palette.length];
       part.spans = [];
       part.segments = [];
-      for (const place of part.place) {
+      for (const [spot, place] of part.place.entries()) {
+        const sharePath = `parts.${index}.place.${spot}`;
         const holder = blockById[place.block];
         if (!holder || holder.isCpu) {
           throw new Error(`laptop_xray: part ${part.id} names block ${place.block}, which is not a card or main memory of the data`);
         }
-        const segment = addSegment(holder, part, place.gb);
+        const segment = addSegment(holder, part, place.gb, {name: `parts.${index}`, size: sharePath});
         part.segments.push(segment);
         if (isPlacedPart(part)) {
           segment.keys.push({t0: -1e9, t1: -1e9 + 1, to: place.gb});
         } else {
           const span = {x: FB.x + spanLeft * barScale, width: place.gb * barScale, gb: place.gb, from: null, rect: null, segment};
           span.rect = make("rect", {x: span.x, y: FB.y, width: span.width, height: FB.h, rx: 6, fill: SLATE}, spanLayer);
+          kit.markField(span.rect, sharePath, `${sharePath}.gb`);
           part.spans.push(span);
           spanLeft += place.gb;
           if (isFilled) {
@@ -585,7 +606,7 @@
       }
     }
     // a segment for the place a spill moves a part to, so its bar and its key line wait there at zero
-    for (const spill of data.spills || []) {
+    for (const [index, spill] of (data.spills || []).entries()) {
       const part = partById[spill.part];
       const toHolder = blockById[spill.to];
       const fromHolder = blockById[spill.from];
@@ -593,9 +614,10 @@
         throw new Error(`laptop_xray: spill ${spill.id} needs a part, a card to spill from and a block to spill to, from the data`);
       }
       // the pieces that fall are their own share of the block they land in, in red, named by the spill's title
-      spill.segment = addSegment(toHolder, {id: spill.id, title: spill.title || "Spilled", colourValue: SPILL_COLOUR}, 0);
+      spill.segment = addSegment(toHolder, {id: spill.id, title: spill.title || "Spilled", colourValue: SPILL_COLOUR}, 0, {name: `spills.${index}`, size: `spills.${index}`});
     }
-    function addSegment(holder, part, gb) {
+    // `path`: where the content holds the thing the name stands for and the share its size stands for
+    function addSegment(holder, part, gb, path) {
       const rect = make("rect", {x: 0, y: holder.gauge.y + 4, width: 0, height: holder.gauge.h - 8, rx: 6, fill: part.colourValue},
                         holder.segmentLayer);
       // every key is as large as every other: a long one wraps onto a second line, its size staying whole on one line
@@ -606,10 +628,14 @@
       swatch.style.background = part.colourValue;
       item.appendChild(swatch);
       const textBox = document.createElement("span");
-      textBox.appendChild(document.createTextNode(`${part.title} `));
+      const nameBox = document.createElement("span");
+      nameBox.textContent = `${part.title} `;
+      textBox.appendChild(nameBox);
       const sizeBox = document.createElement("span");
       sizeBox.className = "lx-legend-size";
       textBox.appendChild(sizeBox);
+      kit.markField(item, path.name, `${path.name}.title`);
+      [rect, sizeBox].forEach((element) => kit.markField(element, path.size, `${path.size}.gb`));
       item.appendChild(textBox);
       holder.part.dim.appendChild(item);
       item.style.left = "24px";
@@ -648,6 +674,11 @@
       parent.appendChild(element);
 
       return element;
+    };
+    // a word of a screen opens its own box of that screen; one the page makes from it (a score's word before the number) says so
+    const markOnScreen = (element, screen, box, isMade = false) => {
+      const place = `screens.${(data.screens || []).indexOf(screen)}`;
+      kit.markField(element, place, `${place}.${box}`, isMade);
     };
     const makeTextBox = (parent, text, box, size, textId, className) => {
       const element = document.createElement("div");
@@ -691,6 +722,7 @@
         if (isNeedle) {
           needleEl = element;
           kit.registerText(`screen:${screen.id}:needle`, element);
+          markOnScreen(element, screen, "haystack.needle");
         }
       }
       const isFound = hay.found !== false;
@@ -704,6 +736,7 @@
       if (!isPending) {
         resultBox.appendChild(result);
         kit.registerText(`screen:${screen.id}:result`, result);
+        markOnScreen(result, screen, isFound ? "haystack.found_words" : "haystack.missing_words");
       }
       const centre = (panelBox.h - pitch) / 2;
       const travel = HAY_NEEDLE_INDEX * pitch - centre;
@@ -751,6 +784,8 @@
       const boxTop = barHeight + shrink(L.isTall ? 12 : 22);
       const backend = makeTextBox(holder, app.backend, {x: side, y: boxTop, w: boxWidth, h: boxHeight}, PICTURE.boxFont, `screen:${screen.id}:backend`);
       const frontend = makeTextBox(holder, app.frontend, {x: innerWidth - side - boxWidth, y: boxTop, w: boxWidth, h: boxHeight}, PICTURE.boxFont, `screen:${screen.id}:frontend`);
+      markOnScreen(backend, screen, "app.backend");
+      markOnScreen(frontend, screen, "app.frontend");
       for (const box of [backend, frontend]) {
         Object.assign(box.style, {border: "4px solid #b9c7d2", borderRadius: "14px", background: "#f8fafb", padding: "4px 10px"});
       }
@@ -772,6 +807,7 @@
         const box = makeTextBox(holder, title, {x: side + index * (stepWidth + stepGap), y: stepTop, w: stepWidth, h: stepHeight}, stepFont,
                                 `screen:${screen.id}:step:${index}`);
         Object.assign(box.style, {border: "4px solid #b9c7d2", borderRadius: "12px", background: "#ffffff", padding: "4px 10px", color: "#5a6b7b"});
+        markOnScreen(box, screen, `app.steps.${index}`);
         return box;
       });
       const lit = (box, isLit, pop) => {
@@ -850,6 +886,7 @@
                       PICTURE.scoreFont, `screen:${screen.id}:score`);
       if (scoreEl) {
         Object.assign(scoreEl.style, {justifyContent: "flex-end", fontWeight: 800});
+        markOnScreen(scoreEl, screen, "phone_game.score_label", true);
       }
       const scoreLabel = game.score_label || "Score";
 
@@ -915,6 +952,7 @@
       const layer = document.createElement("div");
       Object.assign(layer.style, {position: "absolute", left: 0, top: 0, width: "100%", height: "100%", opacity: 0});
       screenBox.appendChild(layer);
+      markOnScreen(layer, screen, "title");
       const state = {screen, layer, lineEls: [], periods: [], numberKeys: [], numberEl: null, unitEl: null, decimals: 0, starts: [],
                      update: null, textBottom: 0};
       if (screen.title) {
@@ -949,6 +987,7 @@
         Object.assign(lineEl.style, {left: `${screenPadding}px`, top: `${bodyTop + index * L.lineStep}px`, fontSize: `${L.font.line}px`});
         layer.appendChild(lineEl);
         kit.registerText(`screen:${screen.id}:line:${index}`, lineEl);
+        markOnScreen(lineEl, screen, `lines.${index}`);
         state.lineEls.push({el: lineEl, text: line});
         state.textBottom = Math.max(state.textBottom, bodyTop + index * L.lineStep + L.font.line * 1.15);
       }
@@ -967,6 +1006,7 @@
         state.textBottom = Math.max(state.textBottom, numberTop + L.font.number + 24 + L.font.unit * 1.1);
         layer.appendChild(state.unitEl);
         kit.registerText(`screen:${screen.id}:unit`, state.unitEl);
+        markOnScreen(state.unitEl, screen, "number.unit");
       }
       screenById[screen.id] = state;
     }
@@ -980,7 +1020,8 @@
     if (dial) {
       const D = L.dial;
       const dialPart = makePart(D, stage);
-      make("rect", {x: 3, y: 3, width: D.w - 6, height: D.h - 6, rx: 26, fill: "#eef3f6", stroke: "#a9b6c1", "stroke-width": 4}, dialPart.svg);
+      const plate = make("rect", {x: 3, y: 3, width: D.w - 6, height: D.h - 6, rx: 26, fill: "#eef3f6", stroke: "#a9b6c1", "stroke-width": 4}, dialPart.svg);
+      kit.markField(plate, "dials.0", "dials.0.title");
       const ringBox = make("rect", {x: -7, y: -7, width: D.w + 14, height: D.h + 14, rx: 32, fill: "none", stroke: accent, "stroke-width": 7,
                                     opacity: 0, filter: "url(#lx-glow)"}, dialPart.svg);
       const knob = L.isTall ? {x: 62, y: 50, r: 36} : {x: D.w / 2, y: 190, r: 92};
@@ -997,6 +1038,7 @@
       make("line", {x1: knob.x, y1: knob.y - 6, x2: knob.x, y2: knob.y - knob.r + 10, stroke: accent, "stroke-width": 9, "stroke-linecap": "round"}, pointer);
       make("circle", {cx: knob.x, cy: knob.y, r: 9, fill: accent}, pointer);
       const titleWord = word("", dial.title, L.isTall ? 130 : 0, L.isTall ? 4 : 6, dialPart.dim, L.font.dialTitle, `dial:${dial.id}:title`);
+      kit.markField(titleWord, "dials.0", "dials.0.title");
       if (!L.isTall) {
         titleWord.style.left = "0px";
         titleWord.style.width = `${D.w}px`;
@@ -1006,6 +1048,7 @@
       let chipLeft = 130;
       for (const [index, position] of dial.positions.entries()) {
         const chip = word("lx-chip", position.label, 0, 0, dialPart.dim, L.font.chip, `dial:${position.id}`);
+        kit.markField(chip, `dials.0.positions.${index}`, `dials.0.positions.${index}.label`);
         chip.style.padding = "0 20px";
         chip.style.lineHeight = L.isTall ? "44px" : "52px";
         chip.style.height = L.isTall ? "50px" : "58px";
@@ -1103,13 +1146,13 @@
     const ringOf = (id) => (id === modelId ? fileRing : blockById[id] ? blockById[id].ring : id === dialId ? dialState.ring : id === "screen" ? lidRing : null);
     const allDimIds = [modelId, ...blocks.map((block) => block.id), ...(dialId ? [dialId] : []), "screen"];
     // a speed change shows the number screen when it is not up, with the new value in it from the start; it says whether it did
-    const ensureNumberScreen = (time, step, speed) => {
+    const ensureNumberScreen = (time, step, speed, owner) => {
       if (!numberScreen) {
         throw new Error("laptop_xray: a speed change needs a screen with a `number` in the data");
       }
       const current = switches.length ? switches[switches.length - 1] : null;
       if (!current || current.id !== numberScreen.screen.id) {
-        pushSwitch(time, numberScreen.screen.id, step, speed.value);
+        pushSwitch(time, numberScreen.screen.id, step, speed.value, owner);
 
         return true;
       }
@@ -1117,7 +1160,8 @@
       return false;
     };
     // a screen comes in after the one before it has left: the two are never on the glass together
-    const pushSwitch = (time, id, step, firstValue) => {
+    // `owner`: the thing of the content whose speed the big number shows (a spill, a position of the dial), for a press on it
+    const pushSwitch = (time, id, step, firstValue, owner = null) => {
       const state = screenById[id];
       if (!state) {
         throw new Error(`laptop_xray: screen names ${id}, which is not a screen id`);
@@ -1126,14 +1170,14 @@
       const shownAt = before && before.id !== id ? time + SCREEN_FADE_OUT : time;
       switches.push({t: time, shownAt, id, step});
       // every screen with a big number shows its own value from its first moment; a speed change's value is for the first such screen only
-      if (state.numberEl && state.numberKeys.length === 0) {
-        state.numberKeys.push({t0: shownAt + NUMBER_FIRST_DELAY,
-                               to: state === numberScreen && typeof firstValue === "number" ? firstValue : state.screen.number.value});
+      const isGiven = state === numberScreen && typeof firstValue === "number";
+      if (state.numberEl && (state.numberKeys.length === 0 || isGiven)) {
+        state.numberKeys.push({t0: shownAt + NUMBER_FIRST_DELAY, to: isGiven ? firstValue : state.screen.number.value, owner: isGiven ? owner : null});
       }
     };
     // the big number shows the value the voice says and nothing between: a new value takes the old one's place and fades in
-    const pushNumber = (time, speed) => {
-      numberScreen.numberKeys.push({t0: time, to: speed.value});
+    const pushNumber = (time, speed, owner) => {
+      numberScreen.numberKeys.push({t0: time, to: speed.value, owner});
     };
     for (const [position, {event, start, span}] of ordered.entries()) {
       const targets = event.targets || [];
@@ -1240,8 +1284,9 @@
                         fall: L.isTall});
         }
         if (spill.speed) {
-          if (!ensureNumberScreen(start, 0.5, spill.speed)) {
-            pushNumber(start + 0.3 * seconds, spill.speed);
+          const owner = `spills.${data.spills.indexOf(spill)}`;
+          if (!ensureNumberScreen(start, 0.5, spill.speed, owner)) {
+            pushNumber(start + 0.3 * seconds, spill.speed, owner);
           }
         }
       } else if (event.action === "screen") {
@@ -1285,6 +1330,7 @@
           setStampSize(stampSize);
         }
         kit.registerText(`stamp:${stamp.id}`, element);
+        kit.markField(element, `stamps.${data.stamps.indexOf(stamp)}`, `stamps.${data.stamps.indexOf(stamp)}.text`);
         stamps.push({element, t: start});
       } else if (event.action === "dial") {
         if (!dialState) {
@@ -1296,8 +1342,9 @@
         }
         dialState.keys.push({t: start, id: position.id});
         if (position.speed) {
-          if (!ensureNumberScreen(start, 0.5, position.speed)) {
-            pushNumber(start + 0.5, position.speed);
+          const owner = `dials.0.positions.${dial.positions.indexOf(position)}`;
+          if (!ensureNumberScreen(start, 0.5, position.speed, owner)) {
+            pushNumber(start + 0.5, position.speed, owner);
           }
         }
       } else if (event.action === "highlight") {
@@ -1448,6 +1495,11 @@
           const key = latestKey(state.numberKeys, time);
           const fade = key ? ease((time - key.t0) / NUMBER_FADE_SECONDS) : 0;
           state.numberEl.textContent = key ? key.to.toLocaleString("en-US", {minimumFractionDigits: state.decimals, maximumFractionDigits: state.decimals}) : "";
+          if (key?.owner) {
+            kit.markField(state.numberEl, key.owner, `${key.owner}.speed.value`);
+          } else {
+            markOnScreen(state.numberEl, state.screen, "number.value");
+          }
           state.numberEl.style.opacity = fade;
           state.unitEl.style.opacity = fade;
         }

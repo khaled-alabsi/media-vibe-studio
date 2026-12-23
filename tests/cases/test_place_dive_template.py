@@ -402,6 +402,53 @@ def test_a_dive_onto_a_place_with_land_round_it_still_crosses_its_map():
                   and not any(state.get("isMapBare") for state in tall_states), "")
 
 
+def _draw_without_pictures(where: dict,
+                           event_list: list[tuple[int, dict]],
+                           resolution: tuple[int, int]) -> dict:
+    """Give me the page's answer for a dive with no picture from space, late in its scene: its state, or its refusal."""
+
+    (result,) = page_probe.probe_results([page_probe.make_case(template="place_dive", data={**where, "pictures": []}, event_list=event_list,
+                                                               script="return window.placeDiveState;", resolution=resolution)])
+
+    return result
+
+
+def test_a_dive_with_no_picture_from_space_ends_on_the_map_round_its_place_defect():
+    # Defect: the last picture from space could not be removed, so a dive onto another place still ended on the example's island.
+    # Fix: the pictures may be none: the fall ends on the drawn map, or on the earth's photo where that map is one flat colour.
+    lisbon = {"name": "Lisbon", "country": "Portugal", "lat": 38.72, "lon": -9.14}
+    event_list = [(1, {"action": "country", "targets": []}), (2, {"action": "map", "targets": []}), (3, {"action": "name", "targets": []})]
+    for resolution in (page_probe.TALL, page_probe.WIDE):
+        result = _draw_without_pictures(where=lisbon, event_list=event_list, resolution=resolution)
+        state = result.get("value") or {}
+        layer_list = [layer["id"] for layer in state.get("layers", [])]
+        harness.check(f"{resolution}: the fall onto Lisbon ends on the map, its marker standing", layer_list == ["map"] and state["marker"] == 1,
+                      str(result)[:400])
+        harness.check(f"{resolution}: the map shows 300 to 600 km across", 300 <= state.get("kmAcross", 0) <= 600, str(state.get("kmAcross")))
+    at_sea = _draw_without_pictures(where=BIKINI_ATOLL, event_list=event_list, resolution=page_probe.TALL)
+    state = at_sea.get("value") or {}
+    harness.check("an atoll's fall ends on the earth's photo, drawn sharp", [layer["id"] for layer in state.get("layers", [])] == ["earth"]
+                  and state["layers"][0]["enlargement"] <= 2, str(at_sea)[:400])
+
+
+def test_a_rise_with_no_picture_from_space_is_refused_in_plain_words():
+    result = _draw_without_pictures(where=SANTORINI, event_list=[(1, {"action": "rise", "targets": []})], resolution=page_probe.TALL)
+    error = str(result.get("error", ""))
+    harness.check("the refusal says what is missing", "rises out of a picture from space" in error and "has none" in error, str(result)[:400])
+
+
+def test_the_picture_on_top_is_marked_as_a_thing_to_pick_defect():
+    # Defect: a click on the picture from space picked nothing. Fix: the picture on top carries its own mark, over the whole frame.
+    example = web_template_contract_service.load_web_template_contracts()["place_dive"].example
+    event_list = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]]
+    script = ("return [...document.querySelectorAll('[data-field^=\"pictures\"]')].map((one) => [one.dataset.field, one.dataset.fieldText]);")
+    case_list = [page_probe.make_case(template="place_dive", data=example["data"], event_list=event_list, script=script, time=time,
+                                      resolution=page_probe.TALL) for time in (0.1, page_probe.LATE)]
+    mark_list = [result.get("value", result.get("error")) for result in page_probe.probe_results(case_list)]
+    harness.check("no picture is marked over the earth, the island at the end is", mark_list == [[], [["pictures.1", "pictures.1.src"]]],
+                  str(mark_list)[:400])
+
+
 def test_a_picture_from_space_with_empty_corners_in_the_part_shown_is_refused_by_name_defect():
     # Defect: a whole satellite scene, tilted inside its black no-data corners, showed grey triangles in the fall for about 2 s.
     # Fix: the page samples the part of each picture the dive shows and refuses one with empty corners there, by its name.
