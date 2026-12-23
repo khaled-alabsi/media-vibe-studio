@@ -175,7 +175,9 @@ def _is_word_of_the_studios_form(
         return isinstance(child, list) and bool(child) and all(isinstance(name, str) for name in child)
     if key == "runs_across":                # true: the items stand side by side; "wide": in a wide frame only; "up": the first at the bottom; "down": rows, the first at the top; or one of these for each kind of the content
         return child is True or child in ("wide", "up", "down") or (isinstance(child, dict) and bool(child) and all(way in (True, "wide", "up", "down") for way in child.values()))
-    if key == "starts_as":                  # the ready things a list gives one after another to a person who adds one, for each kind of the content
+    if key == "matrix_by":                  # how many rows and columns a matrix has in each kind of the content
+        return isinstance(child, dict) and bool(child) and all(isinstance(size, int) for size in child.values())
+    if key == "starts_as":                # the ready things a list gives one after another to a person who adds one, for each kind of the content
         return isinstance(child, dict) and bool(child) and all(isinstance(ready_list, list) for ready_list in child.values())
     if key == "free_in":                    # where a new dot finds a free place: the boxes that hold the two axes' from and to, and the dots it keeps clear of
         return isinstance(child, dict) and set(child) == {"ranges", "among"}

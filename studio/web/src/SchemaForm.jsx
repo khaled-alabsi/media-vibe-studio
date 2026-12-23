@@ -22,7 +22,7 @@ import {TextCount} from "./TextCount.jsx";
 import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices, sayWhyFull} from "./new_item.js";
 import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices, sayNumberedItem} from "./project_model.js";
 import {
-  applyMatchingRules, changePairPlace, describeNumberRange, findGridFill, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
+  applyMatchingRules, changePairPlace, describeNumberRange, fillMatrix, findGridFill, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
   findStrayKeys, followShownBoxes, isCopiedList, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isJsonTextOutdated, isShownForRecord, isTakenOver, isTextOutsideSchema, isTypedDecimalStart, pickFieldsForValue,
   readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
@@ -430,7 +430,31 @@ function GridField({label, schema, value, onChange}) {
   );
 }
 
-const NO_ITEMS = [];      // a list the scene leaves out: the same empty list at every drawing
+// A square matrix, a box for each number in rows as it is written; its size follows the kind of the content (`matrix_by: {"2d": 2, "3d": 3}`).
+function MatrixField({label, schema, value, onChange}) {
+  const {data, schema: contentSchema} = useContext(ContentContext);
+  const matrixPath = useContext(FieldPathContext);
+  const size = schema.matrix_by[(data || {})[contentSchema?.kind_field ?? "kind"]] ?? Object.values(schema.matrix_by)[0];
+  const rowList = fillMatrix(value, size);
+  const changeCell = (rowIndex, columnIndex, number) => onChange(rowList.map((row, r) => row.map((held, c) => (r === rowIndex && c === columnIndex ? number ?? 0 : held))));
+  return (
+    <fieldset className="field-tuple">
+      <legend>{label}</legend>
+      {rowList.map((row, r) => (
+        <div className="matrix-row" key={r}>
+          {row.map((held, c) => (
+            <div className="field-slot" key={c} data-field-path={joinFieldPath(matrixPath, `${r}.${c}`)}>
+              <NumberBox label={`Row ${r + 1}, column ${c + 1}`} ariaLabel={`${label}, row ${r + 1}, column ${c + 1}`} value={held} step="any"
+                         onChange={(number) => changeCell(r, c, number)} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </fieldset>
+  );
+}
+
+const NO_ITEMS = [];    // a list the scene leaves out: the same empty list at every drawing
 
 function ListField({label, fieldKey, schema, value, isRequired = true, onChange, newItem, idWord, exampleList, record}) {
   const markUndo = useUndoMark();
@@ -945,6 +969,9 @@ function FieldBox({label, shownLabel, fieldKey, schema, value, isRequired, isSta
   }
   if (schema.type === "array" && isRecord(schema.grid_of)) {
     return <GridField label={label} schema={schema} value={value} onChange={onChange} />;
+  }
+  if (schema.type === "array" && isRecord(schema.matrix_by)) {
+    return <MatrixField label={label} schema={schema} value={value} onChange={onChange} />;
   }
   if (schema.type === "array" && isTupleSchema(schema)) {
     return <TupleField label={label} schema={schema} value={value} onChange={onChange} />;

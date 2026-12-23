@@ -59,7 +59,8 @@
         "minItems": 2,
         "maxItems": 3,
         "items": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "number"}},
-        "hint": "Rows of numbers. Left out: unmoved. Continues a lesson from an earlier scene",
+        "matrix_by": {"2d": 2, "3d": 3},
+        "hint": "Unmoved as it is. Continues a lesson from an earlier scene",
         "description": "rows of numbers, 2 x 2 or 3 x 3; give the matrix the scene before ended with when a lesson goes on over several scenes"
       },
       "matrix_name": {
@@ -265,10 +266,10 @@
         "shown_text": "id",
         "order_unseen": "The order of the shapes changes nothing on the picture",
         "starts_as": {
-          "2d": [{"id": "square", "kind": "polygon", "preset": "square", "at": [1, 1]}, {"id": "letter-f", "kind": "polygon", "preset": "f", "at": [-2, 1]},
-                 {"id": "arrow", "kind": "vector", "to": [2, -1]}, {"id": "circle", "kind": "circle", "radius": 0.7, "at": [-2, -2]},
-                 {"id": "house", "kind": "polygon", "preset": "house", "at": [2, -3]}, {"id": "triangle", "kind": "polygon", "preset": "triangle", "at": [-1, 2]},
-                 {"id": "fan", "kind": "fan", "count": 15, "radius": 1}, {"id": "arrow", "kind": "vector", "to": [-1, -3]}],
+          "2d": [{"id": "square", "kind": "polygon", "preset": "square", "at": [-1.5, 0.5]}, {"id": "letter-f", "kind": "polygon", "preset": "f", "at": [0.5, -1.8]},
+                 {"id": "arrow", "kind": "vector", "to": [2, -1]}, {"id": "circle", "kind": "circle", "radius": 0.7, "at": [-2, 2.3]},
+                 {"id": "house", "kind": "polygon", "preset": "house", "at": [2, -2.5]}, {"id": "triangle", "kind": "polygon", "preset": "triangle", "at": [-3, 1]},
+                 {"id": "fan", "kind": "fan", "count": 15, "radius": 1}, {"id": "arrow", "kind": "vector", "to": [-1, 2]}],
           "3d": [{"id": "cube", "kind": "cube", "at": [0, 0, 0]}, {"id": "arrow", "kind": "vector", "to": [-1, 1, 2]}, {"id": "ball", "kind": "sphere", "radius": 0.6, "at": [2, 2, 0.6]},
                  {"id": "cube", "kind": "cube", "at": [-2, 0, 0]}, {"id": "ball", "kind": "sphere", "radius": 0.6, "at": [-2, 2, 0.6]}, {"id": "arrow", "kind": "vector", "to": [1, -2, 1]},
                  {"id": "cube", "kind": "cube", "at": [1, -2, 0]}, {"id": "arrow", "kind": "vector", "to": [-2, -2, 1]}]

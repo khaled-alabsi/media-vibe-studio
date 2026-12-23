@@ -2424,9 +2424,19 @@ export function switchEventAction(entry, data, event, actionName, offeredIdList,
   const targetsText = (entry.actions[actionName] || {}).targets;
   const back = held && {...held, ...(event.at === undefined ? {} : {at: event.at})};      // the moment it plays at is the event's, whatever it does
   const switched = back ? completeEvent(entry, data, dropLostTargets(entry, data, back), actionName, priorEvents)
-    : completeEvent(entry, data, changeEventAction(event, actionName, targetsText, offeredIdList), event.action, priorEvents);
+    : completeEvent(entry, data, changeEventAction(dropOwnWords(entry, event), actionName, targetsText, offeredIdList), event.action, priorEvents);
   heldActionDict.set(switched, {...heldDict, [event.action]: event});
   return switched;
+}
+
+const LEAST_WORDS_LETTERS = 10;      // a box this long takes a sentence about its action; a shorter one a letter or a sign
+
+// Give me the event without the free words typed for its action ("Apply the matrix A" over a move): they say nothing true of another one.
+function dropOwnWords(entry, event) {
+  const wordKeys = listEventFields(entry, event.action)
+    .filter(({schema}) => schema.type === "string" && schema.maxLength >= LEAST_WORDS_LETTERS && !schema.enum && schema.choose_from === undefined && schema.pattern === undefined)
+    .map(({key}) => key);
+  return Object.fromEntries(Object.entries(event).filter(([key]) => !wordKeys.includes(key)));
 }
 
 // Give me the event without the targets that name a thing the content no longer holds; an action of typed values keeps them all.

@@ -5,9 +5,10 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {addBeside, findListLimits, readNumberPair, sayNothingMoved, sayPickedName, showTypedPair} from "../web/src/field_pick.js";
-import {buildListItem} from "../web/src/new_item.js";
+import {buildEmptyValue, buildListItem} from "../web/src/new_item.js";
 import {removeStep, sayStep} from "../web/src/picked_step.js";
 import {buildSceneFromTemplate, keepHeldActions, switchEventAction} from "../web/src/project_model.js";
+import {fillMatrix} from "../web/src/schema_rules.js";
 import {findComingIn, listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
 
 function readEntry(name) {
@@ -32,6 +33,22 @@ test("an action changed to another starts with that one's own numbers, and the o
   const back = switchTo(turnedMore, "matrix");
   assert.deepEqual([back.targets, back.text], [[1.75, 1.25, 1.25, 1.75], "Apply A"]);
   assert.deepEqual(switchTo(back, "rotate").targets, [45], "the turn typed in between comes back too");
+});
+
+test("the words written over one move do not stand over another one defect", () => {
+  // Defect: "Move by a matrix" with the words "Apply the matrix A" changed to "Turn" still said so over the turn. Fix: such words belong to their action.
+  const turn = switchTo({action: "matrix", targets: [2, 0, 0, 1], text: "Apply the matrix A", seconds: 2}, "rotate");
+  assert.deepEqual([turn.text, turn.seconds], [undefined, 2], "how long it takes goes along");
+});
+
+test("a ready shape stays on the plane when the example's matrix moves it defect", () => {
+  // Defect: the new square stood at (1, 1), which the example's matrix sends out of the plane.
+  const [[a, b], [c, d]] = [[1.75, 1.25], [1.25, 1.75]];
+  const seen = plane.dataSchema.properties.shapes.starts_as["2d"].filter(({at, to}) => at || to).map(({id, at, to}) => {
+    const [x, y] = at ?? to;
+    return [id, a * x + b * y, c * x + d * y];
+  });
+  assert.deepEqual(seen.filter(([, x, y]) => Math.abs(x) > 4 || Math.abs(y) > 3.5), []);
 });
 
 test("a number goes along into a box of the same name", () => {
@@ -138,6 +155,13 @@ test("a new scene of dots draws the trend line its card promises defect", () => 
   // Defect: the card says "Dots on two axes with a trend line", and the added scene had no line.
   const scene = buildSceneFromTemplate(dots, "scene-1", "Dots", [1920, 1080]);
   assert.deepEqual(scene.animations.map(({events}) => events.map(({action}) => action)), [["show"], ["trend"]]);
+});
+
+test("a matrix of the form has the size of its kind, filled up as the unmoved one defect", () => {
+  // Defect: the start matrix was two rows called x and y with a button for a third number, which stopped a plane; no box had a place the picture could reach.
+  assert.deepEqual(fillMatrix([[2, 1], [0, 3]], 3), [[2, 1, 0], [0, 3, 0], [0, 0, 1]]);
+  assert.deepEqual(buildEmptyValue(plane.dataSchema.properties.start_matrix), [[1, 0], [0, 1]], "turned on, it moves nothing yet");
+  assert.deepEqual(plane.dataSchema.properties.start_matrix.matrix_by, {"2d": 2, "3d": 3});
 });
 
 test("the plane's example holds the matrix it starts with, so its numbers can be typed", () => {

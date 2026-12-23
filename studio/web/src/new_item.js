@@ -3,7 +3,7 @@ import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText, findStartBetween, listChoicesFrom, makeFreeId,
 } from "./project_model.js";
 import {placeOnFreeFace} from "./photo_place.js";
-import {continueSeries, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
+import {continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
 
 // The key a schema's `anyOf` of `{required: [key]}` offers, one for each way to fill the object (a cell holds a word, a
 // formula, a diagram: one of them); empty when the `anyOf` is something else.
@@ -22,7 +22,10 @@ export function buildEmptyValue(schema) {
   if ("const" in schema) {
     return schema.const;
   }
-  if (schema.default !== undefined && schema.type !== "boolean") {     // a start the contract gives a text, a number or a choice (a pendulum hangs from 960); a flag's default is how the page draws it
+  if (isRecord(schema.matrix_by)) {                  // a matrix that moves nothing yet
+    return fillMatrix(undefined, Object.values(schema.matrix_by)[0]);
+  }
+  if (schema.default !== undefined && schema.type !== "boolean") {    // a start the contract gives a text, a number or a choice (a pendulum hangs from 960); a flag's default is how the page draws it
     return JSON.parse(JSON.stringify(schema.default));
   }
   if (schema.enum) {

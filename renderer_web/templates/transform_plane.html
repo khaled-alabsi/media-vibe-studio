@@ -209,7 +209,9 @@
     const isGhostShown = look.show_ghost !== false;
     const unitStep = data.grid_step === undefined ? 1 : data.grid_step;
     const matrixName = data.matrix_name || "A";
-    let startMatrix = data.start_matrix || eye(dims);      // changed only while an arrow is pulled in the studio
+    // a plane's matrix in space leaves the third axis as it is
+    const isPlaneInSpace = is3 && data.start_matrix?.length === 2 && data.start_matrix.every((row) => row.length === 2);
+    let startMatrix = isPlaneInSpace ? eye(3).map((row, r) => row.map((value, c) => data.start_matrix[r]?.[c] ?? value)) : data.start_matrix || eye(dims);      // changed only while an arrow is pulled in the studio
     if (startMatrix.length !== dims || startMatrix.some((row) => row.length !== dims)) { fail(`start_matrix must be ${dims} x ${dims}`); }
 
     // does the scene begin with a plane that was moved before? The matrix of the whole then holds more than its steps, and its name says so: A·S
