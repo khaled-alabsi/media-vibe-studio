@@ -278,6 +278,9 @@ function placeNewItem({made, listSchema, itemList, besideIndex, dataSchema, data
   if (freeChoiceList !== undefined) {
     return freeChoiceList.includes(made) ? made : freeChoiceList[0];
   }
+  if (listSchema.counts) {      // a new shell holds an electron, or nothing of it but its ring would be seen
+    return listSchema.counts.start;
+  }
   if (!isRecord(made)) {
     const fitted = fitPart(made, itemSchema, "", beside, dataSchema, data);
     return isRecord(listSchema.free_in) && Array.isArray(beside) ? findFreeSpot(listSchema.free_in, fitted, beside, data) : fitted;

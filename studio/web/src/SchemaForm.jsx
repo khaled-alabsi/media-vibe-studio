@@ -27,6 +27,7 @@ import {
   readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
+import {cleanDigits, sayCount} from "./counted_things.js";
 import {carryKeyGroup} from "./kind_change.js";
 import {carryNumbers, nameKind, nameTypeKind} from "./value_kinds.js";
 import {dropStars} from "./word_sizes.js";
@@ -241,7 +242,7 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     <>
       <SuggestedTextBox label={label} fieldKey={fieldKey} labelNode={labelNode} value={shownText} maxLength={schema.maxLength}
                         suggestionList={nameList === undefined ? undefined : nameList.names}
-                        isBad={isTextBad || isUnknownName} onChange={(text) => onChange(isPrefixed && text !== "" ? `${prefix}${text}` : text)} />
+                        isBad={isTextBad || isUnknownName} onChange={(text) => onChange(isPrefixed && text !== "" ? `${prefix}${text}` : cleanDigits(schema, text))} />
       {isUnknownName ? <Text size="xs" c="red" className="field-hint">{schema.names_from.unknown}</Text> : hint}
     </>
   );
@@ -508,9 +509,9 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   // measures alone add, move and remove them
   const placeNameList = findPlaceNames(schema, contentContext.schema, contentContext.data);
   const isPlaceList = isCopiedList(contentContext.schema, listPath) || (placeNameList !== undefined && placeNameList.length === itemList.length);
-  const nameOfItem = (index) => wordsOfItem(index) ?? sayPlainItem(itemList[index], itemSchema) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
+  const nameOfItem = (index) => (schema.counts ? sayCount(schema.counts, itemList[index], index) : wordsOfItem(index)) ?? sayPlainItem(itemList[index], itemSchema) ?? placeNameList?.[index] ?? `${label} ${index + 1}`;
   // an item is headed by its words ("Boxes of the chart: Create session", "Flows between boxes: Salary → Rent"), else by its place
-  const headingOfItem = (index) => placeNameList?.[index]
+  const headingOfItem = (index) => placeNameList?.[index] ?? (schema.counts ? `${schema.counts.box} ${index + 1}` : undefined)
     ?? (schema.item_name ? wordsOfItem(index) : wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
   // a new item takes the cursor in its first text box, its words selected, so typing replaces the example's words
   const fieldsetRef = useRef(null);
@@ -560,10 +561,10 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
           ))}
           {!isPlaceList && (
             <div className="item-buttons">
-              {index > 0 && (
+              {index > 0 && !schema.counts && (      /* a counted thing is known by its place: a shell never changes places with another */
                 <ItemIconButton icon="up" label={`Move ${label} ${index + 1} up`} onClick={() => moveItem(index, -1)} />
               )}
-              {index < itemList.length - 1 && (
+              {index < itemList.length - 1 && !schema.counts && (
                 <ItemIconButton icon="down" label={`Move ${label} ${index + 1} down`} onClick={() => moveItem(index, 1)} />
               )}
               {canRemove && (

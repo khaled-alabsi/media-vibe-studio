@@ -39,7 +39,7 @@ import {
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
   findNextAction, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, saySceneTool, splitShortText,
-  MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
+  MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds, startWithOwn,
 } from "./project_model.js";
 
 const AVATAR_SHAPES = [["none", "None"], ["circle", "Circle"]];
@@ -431,6 +431,9 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     }
     return listActionTargetIds(entry, action, data, playedBefore(eventIndex));
   };
+  // the same with the one a new action starts with in front (the outermost shell with an electron, the lowest bit)
+  const startIdsFor = (action, eventIndex = events.length) => (entry.name === "chalkboard" ? idsFor(action, eventIndex)
+    : startWithOwn(entry, action, idsFor(action, eventIndex), data, playedBefore(eventIndex)));
   const targetsTextOf = (action) => (entry.actions[action] || {}).targets;
   const isNumberedAction = (action) => findTargetNumberRule(entry, action, data) !== null;
   const choiceList = entry.name === "chalkboard" ? listBoardTargetChoices(data) : collectTargetChoices(entry, data);   // "Word: Haus", not its id
@@ -469,7 +472,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                           onChange={(change) => {
                             const next = change.currentTarget.value;
                             markUndo(`Action of ${where} changed`);
-                            changeEvent(eventIndex, switchEventAction(entry, data, event, next, idsFor(next, eventIndex), playedBefore(eventIndex)));
+                            changeEvent(eventIndex, switchEventAction(entry, data, event, next, startIdsFor(next, eventIndex), playedBefore(eventIndex)));
                           }} />
             {eventIndex > 0 && (
               <ItemIconButton icon="up" label={`Move action ${eventIndex + 1} of animation ${animationIndex + 1} up`}
@@ -513,7 +516,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
               onClick={() => {
                 const {action, target} = nextAction;
                 markUndo(`Action added to ${where}`);
-                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(action, targetsTextOf(action), target === undefined ? idsFor(action) : [target], isNumberedAction(action)),
+                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(action, targetsTextOf(action), target === undefined ? startIdsFor(action) : [target], isNumberedAction(action)),
                                                                         undefined, playedBefore(events.length))]});
               }}>+ Action</Button>}
     </div>

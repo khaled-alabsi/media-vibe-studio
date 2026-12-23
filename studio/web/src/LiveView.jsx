@@ -533,6 +533,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   useEffect(() => { setCutNote(""); }, [fieldPick?.field]);
   // what a pull of the picked thing does: the page says whether it moves the thing itself
   const pullHint = fieldPick?.sayPull?.(Boolean(frameRef.current?.contentDocument?.defaultView?.D2V?.canDragField?.(fieldPick.field))) || "";
+  // what a click alone does on a page whose things change by it ("Click a cell to turn its bit over"), in place of the line for every page
+  const tapHint = frameRef.current?.contentDocument?.defaultView?.D2V?.readTapHint?.() || "";
   const onToolLayerDoubleClick = (event) => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     const panel = document.querySelector(".panel-details");
@@ -1327,7 +1329,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                                                                                         hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
           : (scene.template === "chalkboard" ? (isPhone ? "Tap a word, formula or sentence to change it." : "Tap a word, formula, arrow or sentence on the board to change it.")
-                                              : typeNote || cutNote || pullHint || (isPhone ? "Tap the drawing to change it."
+                                              : typeNote || cutNote || pullHint || (isPhone ? tapHint.replace(/^Click/, "Tap") : tapHint) || (isPhone ? "Tap the drawing to change it."
                                                          : "Click the drawing to pick a thing, double-click its words to type on them."))}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its

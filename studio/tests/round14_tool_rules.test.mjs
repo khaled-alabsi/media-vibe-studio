@@ -190,7 +190,7 @@ test("every action of the typed tools has a box of its own kind for each target 
   assert.deepEqual(kindsOf(gauge, "set", {kind: "bars"}), ["ids", "number"], "bars take a bar and a number");
   assert.deepEqual(["put", "get", "remove"].map((action) => kindsOf(hashTable, action).join()), ["value,positions", "value,positions", "value"]);
   const bitScene = {bits: "00101101"};
-  assert.deepEqual(model.listSlotPositionLists(bits, "set", bitScene)[0], [0, 1, 2, 3, 4, 5, 6, 7], "the bit places are the characters of the bits");
+  assert.deepEqual(model.listSlotPositionLists(bits, "set", bitScene)[0], [7, 6, 5, 4, 3, 2, 1, 0], "the bit places are the characters of the bits");
   assert.deepEqual(model.listSlotPositionLists(hashTable, "put", hashTable.example.data)[1], [0, 1, 2, 3, 4, 5, 6, 7], "the buckets are as many as the table has after it grows");
   const arranged = model.completeEvent(bits, bitScene, {action: "set", targets: []}, "show");
   assert.deepEqual(arranged.targets, [0, 0], "a new set starts with the first bit and the value 0");

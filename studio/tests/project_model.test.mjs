@@ -390,8 +390,8 @@ test("a contract's target_numbers give the numbers an action takes, counted from
   const atom = readEntry("atom");
   assert.deepEqual(model.listTargetNumbers(atom, "highlight", atom.example.data), [1, 2, 3], "one number for each shell, from 1");
   const bits = readEntry("bits");
-  assert.deepEqual(model.listTargetNumbers(bits, "flip", bits.example.data), [0, 1, 2, 3, 4, 5, 6, 7], "one for each character of the bits, from 0");
-  assert.deepEqual(model.listTargetNumbers(bits, "flip", {bits: "101"}), [0, 1, 2]);
+  assert.deepEqual(model.listTargetNumbers(bits, "flip", bits.example.data), [7, 6, 5, 4, 3, 2, 1, 0], "one for each character of the bits, the highest first as the picture has it");
+  assert.deepEqual(model.listTargetNumbers(bits, "flip", {bits: "101"}), [2, 1, 0]);
   assert.deepEqual(model.listTargetNumbers(bits, "set", bits.example.data), [], "a pair of position and value has no number buttons");
   assert.deepEqual(model.listTargetNumbers(agenda, "show", agenda.example.data), []);
   assert.deepEqual(model.listActionTargetIds(agenda, "light", agenda.example.data), [1, 2, 3], "the numbers stay numbers, so a click saves a number");

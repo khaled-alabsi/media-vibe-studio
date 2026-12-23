@@ -118,7 +118,7 @@ test("a menu of places names what stands there at that moment", () => {
   assert.deepEqual(labelsOf(list, "insert", 0, data), {0: "before Ann (0)", 1: "before Ben (1)", 2: "before Cleo (2)", 3: "at the end (3)"});
   assert.deepEqual(labelsOf(list, "highlight", null, data), {0: "Ann (0)", 1: "Ben (1)", 2: "Cleo (2)"});
   assert.deepEqual(labelsOf(readEntry("data_structure"), "swap", 1, {kind: "array", values: [5, 7]}, [{action: "swap", targets: [0, 1]}]), {0: "7 (0)", 1: "5 (1)"});
-  assert.deepEqual(labelsOf(readEntry("bits"), "flip", null, {bits: "0110"}), {});
+  assert.deepEqual(labelsOf(readEntry("bits"), "flip", null, {bits: "0110"}), {0: "1", 1: "2", 2: "4", 3: "8"}, "a bit by what it is worth");
 });
 
 const NODES = ["a", "b", "c", "d"].map((id) => ({id, label: id.toUpperCase()}));

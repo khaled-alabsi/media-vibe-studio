@@ -29,6 +29,7 @@ import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber, sayNotNumber} from "./picture_typing.js";
 import {canResize, resizePicture} from "./picture_size.js";
+import {cleanDigits, listCountSteps} from "./counted_things.js";
 import {removeStep, sayPointer, sayStep} from "./picked_step.js";
 import {settleSchedule} from "./schedule_follow.js";
 import {findDataStepWords, isDataStep, listDataSteps, sayDataStep, toggleDataStep} from "./data_steps.js";
@@ -876,7 +877,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            : isSetByWords ? fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, wordsPath, text.slice(0, wordsLimit))      // "4 pounds" on a duel's bar: kept whole
            : isNumberPicked ? {...(typed === null ? {} : {[fieldItem.textField]: Number(typed)}),
                                            ...(wordsPath ? {[wordsPath]: typed === null ? text.slice(0, wordsLimit) : undefined} : {})}
-           : fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, typed);
+           : fieldPicking.listTypedValues(sceneEntry.dataSchema, scene.data, fieldItem.textField, cleanDigits(fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField), typed));
          changeScene(writePicked(written));
        }}
     : null;
@@ -911,6 +912,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const itemChoiceList = fieldItem && sceneEntry ? fieldPicking.listPickedChoices(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
   const pictureBox = fieldItem && sceneEntry ? fieldPicking.findPictureBox(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField) : null;
   const underButton = fieldItem && sceneEntry ? fieldPicking.findUnderButton(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
+  const countSteps = fieldItem && sceneEntry && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? listCountSteps(sceneEntry, scene, fieldItem.field) : null;
+  const makeCountButton = (step) => ({...step, onPress: () => {
+    if (step.whyNot !== "") {
+      setNotice({label: step.whyNot, isUndone: true});
+      return;
+    }
+    markUndo(step.label);
+    changeScene(writePicked(step.values));
+  }});
   const joinList = fieldItem && sceneEntry ? listJoins(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
   // the animation it can be moved out of: the one on the screen, else the one it comes in with
   const hasThingActions = Boolean(fieldItem && sceneEntry && sceneEntry.name !== "chalkboard");
@@ -926,6 +936,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        sayPull: (isMovable) => (isMovable && sceneEntry.actions?.[fieldPicking.readFieldValue(scene, fieldItem.field)?.action]?.pull_hint)
          || fieldPicking.sayPullHint(sceneEntry.dataSchema, scene.data, fieldItem.field, isMovable),
        ...listLimits,
+       count: countSteps && {less: makeCountButton(countSteps.less), more: makeCountButton(countSteps.more)},
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
          number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, isThereFromStart: isThereFromStart(sceneEntry, fieldItem.field), movedFrom: otherAnimations && otherAnimations.from + 1, actionList: [...listThingActions(sceneEntry, scene, shownPlace, fieldItem.field), ...listDataSteps(sceneEntry, scene, shownPlace, fieldItem.field)],

@@ -113,6 +113,14 @@ function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
     : <Button size="compact-md" variant="default" leftSection={<Icon name={icon} />} disabled={isDisabled} onClick={onMove}>{words}</Button>;
 }
 
+// One less and one more of what the picked thing counts (an electron of a shell, a bit of a number).
+function CountButtons({count}) {
+  return [["minus", count.less], ["plus", count.more]].map(([icon, step]) => (
+    <ActionIcon key={icon} size={30} variant="default" aria-label={step.words} title={step.whyNot === "" ? step.words : `${step.words}: not possible. ${step.whyNot}`}
+                data-disabled={step.whyNot === "" ? undefined : "true"} aria-disabled={step.whyNot === "" ? undefined : "true"} onClick={step.onPress}><Icon name={icon} /></ActionIcon>
+  ));
+}
+
 // The words of a button in a bar with little room: "Slowest" for "Mark as the slowest", "Picture" for "Change picture".
 function sayLastWords(words) {
   const short = words.replace(/^(Mark as|Change)( the)? /, "");
@@ -185,6 +193,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
       {!isUnder && !isNameChosen && <span className="picture-item-name" style={{minWidth: `max(40px, ${Math.min(fieldPick.name.length, LEAST_NAME_LETTERS) * 0.8}ch)`}} title={fieldPick.name}>{fieldPick.name}</span>}
       {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} level={level} />}
       {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
+      {fieldPick.count && <CountButtons count={fieldPick.count} />}
       {fieldPick.choiceList.map((choice) => <ChoiceMenu key={choice.path} choice={choice} isAlone={isUnder && choice.path === fieldPick.field} />)}
       {fieldPick.picture && <Button size="compact-md" variant="default" aria-label={fieldPick.picture.words} title={`${fieldPick.picture.words}, also by a double-click on it`}
                                     onClick={fieldPick.picture.onChoose}>{level < 2 ? fieldPick.picture.words : sayLastWords(fieldPick.picture.words)}</Button>}

@@ -506,9 +506,15 @@
   // A page whose marked thing changes by a click alone (a bit turns over) gives the handler of that click: handler(field, {x, y}),
   // the point in the page's own pixels, returns {values, label}, the values to write as `onDrag` gives them and what the note
   // says ("Bit 3 turned to 1"); or {note} where the click cannot change it, with the reason; or null for any other thing.
+  // `hint` is the line under the picture that says what the click does ("Click a cell to turn its bit over.").
   let tapHandler = null;
-  function onTap(handler) {
+  let tapHint = "";
+  function onTap(handler, hint = "") {
     tapHandler = typeof handler === "function" ? handler : null;
+    tapHint = hint;
+  }
+  function readTapHint() {
+    return tapHint;
   }
   // A ground with no mark of its own, or one marked by `markGround`, where a double-click puts a new thing (a dot on a plot): make({x, y}), the point in the page's own
   // pixels, returns {values, label, picks} as a pull that makes a thing does, or null where nothing can stand; `hint` is what one click there says.
@@ -1640,6 +1646,7 @@
     readHeldView,
     onTap,
     readTap,
+    readTapHint,
     setEmptyPlace,
     readEmptyPlace,
     movePhotoPlace,

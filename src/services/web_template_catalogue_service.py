@@ -227,7 +227,11 @@ def _is_word_of_the_studios_form(
     if key == "distinct":
         return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes", "clear_of", "in_frame", "within"} and isinstance(child["keys"], list)
                 and bool({"unset", "step", "in_frame"} & set(child)))      # `in_frame`: the keys are the middle of a picture in the frame's pixels
-    if key == "words_for":                  # a box's title and hint for each choice of another box: {"effect": {"countdown": ["The number it starts at", "1 to 3"]}}
+    if key == "counts":                     # a list whose items are a count at a place (the electrons of a shell): what the place, the unit and the box are called, and what a new one holds
+        return isinstance(child, dict) and set(child) == {"place", "unit", "box", "start"}
+    if key == "digits":                     # a text that is a row of digits: what one is called, and the digit that is added at its left end
+        return isinstance(child, dict) and set(child) == {"unit", "add"}
+    if key == "words_for":                # a box's title and hint for each choice of another box: {"effect": {"countdown": ["The number it starts at", "1 to 3"]}}
         return isinstance(child, dict) and bool(child) and all(isinstance(words, dict) for words in child.values())
     if key == "sized_by":                 # the boxes that hold a picture's size, changed by a pull of its corner
         return isinstance(child, dict) and set(child) == {"width", "height"} and all(isinstance(name, str) for name in child.values())

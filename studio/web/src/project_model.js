@@ -16,6 +16,7 @@ import {followRemovedPlaces} from "./removed_places.js";
 import {followSaidOrder, followSaidWords, followSpeakers, keepLookOfPlace} from "./talk_rules.js";
 import {dropWritingActions} from "./written_words.js";
 import {dropStars} from "./word_sizes.js";
+import {sayCount} from "./counted_things.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -2043,7 +2044,21 @@ export function listTargetNumbers(entry, actionName, data, priorEvents = []) {
     const countList = [rule.count_of].flat().map((path) => readDataNumber(data, path)).filter((count) => count !== undefined);
     return Array.from({length: countList.length > 0 ? Math.max(...countList) : 0}, (_, place) => rule.from + place);
   }
-  return Array.from({length: countListAtMoment(rule, data, priorEvents)}, (_, place) => rule.from + place);
+  return orderPlaces(rule, Array.from({length: countListAtMoment(rule, data, priorEvents)}, (_, place) => rule.from + place));
+}
+
+// Give me the places in the order the picture shows them: digits counted from the right (`place_values: 2`, the base they count in) stand from the
+// highest to the lowest.
+const orderPlaces = (rule, numberList) => (rule.place_values === undefined ? numberList : [...numberList].reverse());
+
+// Give me the offered targets with the one a new action starts with in front: the lowest digit of a row (`place_values`), or the last thing of the list
+// that still holds one of what is counted there (`starts_at: "last"` with `changes_count: {"add": 1, "remove": -1}`: the outermost shell with an electron).
+export function startWithOwn(entry, actionName, offeredIdList, data, priorEvents = []) {
+  const rule = findTargetNumberRule(entry, actionName, data);
+  const countAt = (number) => priorEvents.filter((event) => event.targets?.[0] === number)
+    .reduce((count, event) => count + (rule.changes_count?.[event.action] ?? 0), data[rule.list][number - rule.from]);
+  const start = rule?.place_values !== undefined ? offeredIdList.at(-1) : rule?.starts_at === "last" ? offeredIdList.findLast((number) => countAt(number) > 0) : undefined;
+  return start === undefined ? offeredIdList : [start, ...offeredIdList.filter((id) => id !== start)];
 }
 
 // Give me how many items a rule's list (`list`) or text (`chars_of`) of the content holds at the moment after `priorEvents`: its length,
@@ -2163,7 +2178,7 @@ function listSlotPositions(slot, data, priorEvents) {
     const countList = [rule.count_of].flat().map((path) => readDataNumber(data, path)).filter((count) => count !== undefined);
     return Array.from({length: countList.length > 0 ? Math.max(...countList) : 0}, (_, place) => from + place);
   }
-  return Array.from({length: countListAtMoment(rule, data, priorEvents) + (rule.past_end === true ? 1 : 0)}, (_, place) => from + place);
+  return orderPlaces(rule, Array.from({length: countListAtMoment(rule, data, priorEvents) + (rule.past_end === true ? 1 : 0)}, (_, place) => from + place));
 }
 
 // Give me, for each place of an action's `target_slots`, the numbers a `positions` place chooses from (an empty list for any other kind).
@@ -2176,7 +2191,14 @@ export function listSlotPositionLists(entry, actionName, data, priorEvents = [])
 // whose targets are all places. Nothing for places of a text, of a count, or of things that have no words.
 export function listPlaceLabels(entry, actionName, slotPlace, data, priorEvents = []) {
   const rule = slotPlace === null ? findTargetNumberRule(entry, actionName, data) : listTargetSlots(entry, actionName, data)[slotPlace]?.positions;
+  if (rule?.place_values !== undefined) {      // a digit is known by what it is worth: 128, 64 ... 1
+    return Object.fromEntries(Array.from(String(data?.[rule.chars_of] ?? ""), (_, place) => [(rule.from ?? 0) + place, String(rule.place_values ** place)]));
+  }
   const source = data?.[rule?.list];
+  const countRule = entry.dataSchema?.properties?.[rule?.list]?.counts;
+  if (countRule && Array.isArray(source)) {
+    return Object.fromEntries(source.map((count, place) => [(rule.from ?? 0) + place, sayCount(countRule, count, place)]));
+  }
   if (!Array.isArray(source)) {
     return {};
   }
@@ -2230,7 +2252,7 @@ function startSlotValue(slot, positionList) {
       if (positionList.length === 0) {
         return slot.or_null !== undefined ? null : "";
       }
-      return slot.positions.past_end === true ? positionList[positionList.length - 1] : positionList[0];
+      return slot.positions.past_end === true || slot.positions.place_values !== undefined ? positionList[positionList.length - 1] : positionList[0];
     default:
       return "";
   }
@@ -2452,8 +2474,11 @@ export function switchEventAction(entry, data, event, actionName, offeredIdList,
   const back = held && {...held, ...(event.at === undefined ? {} : {at: event.at})};      // the moment it plays at is the event's, whatever it does
   const switched = back ? completeEvent(entry, data, dropLostTargets(entry, data, back), actionName, priorEvents)
     : completeEvent(entry, data, changeEventAction(dropOwnWords(entry, event), actionName, targetsText, offeredIdList), event.action, priorEvents);
-  heldActionDict.set(switched, {...heldDict, [event.action]: event});
-  return switched;
+  // an action on one of the counted things (a shell) names one at once: with none the picture is refused
+  const isUnnamed = findTargetNumberRule(entry, actionName, data)?.starts_at !== undefined && (switched.targets || []).length === 0;
+  const named = isUnnamed ? {...switched, targets: offeredIdList.slice(0, 1)} : switched;
+  heldActionDict.set(named, {...heldDict, [event.action]: event});
+  return named;
 }
 
 const LEAST_WORDS_LETTERS = 10;      // a box this long takes a sentence about its action; a shorter one a letter or a sign

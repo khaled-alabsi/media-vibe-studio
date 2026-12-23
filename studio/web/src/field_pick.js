@@ -12,6 +12,7 @@ import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayKindN
 import {listWaitingIds} from "./schedule_follow.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followFileKind, sayBoxKind} from "./picture_choice.js";
+import {sayCountedBox, sayCountedName} from "./counted_things.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -37,8 +38,13 @@ export function readFieldSchema(schema, path) {
                                 schema || {});
 }
 
-// Give me the schema of the box at the path as the thing that holds it makes it: a coin's number is "How many coins" (`words_for`).
+// Give me the schema of the box at the path as the thing that holds it makes it: a coin's number is "How many coins" (`words_for`), a shell's
+// "Electrons on shell 2" (`counts`).
 export function readBoxSchema(schema, data, path) {
+  const countedTitle = sayCountedBox(schema, path);
+  if (countedTitle) {
+    return {...readFieldSchema(schema, path), title: countedTitle};
+  }
   const [, holder, key] = /^(.*)\.([^.]+)$/.exec(String(path)) ?? [];
   const held = holder === undefined ? undefined : readFieldValue(data, holder);
   return (isRecord(held) ? applyMatchingRules(readFieldSchema(schema, holder), held).properties?.[key] : undefined) ?? readFieldSchema(schema, path);
@@ -73,13 +79,16 @@ function changeAt(node, partList, change) {
   return holder;
 }
 
-// Give me the data with the value at the path set to `value`; undefined empties that box: its thing no longer holds it.
+// Give me the data with the value at the path set to `value`; undefined empties that box: its thing no longer holds it, and a list goes on without that item.
 export function writeFieldValue(data, path, value) {
   if (value !== undefined) {
     return changeAt(data, splitPath(path), () => value);
   }
   const partList = splitPath(path);
   const key = partList.pop();
+  if (typeof key === "number") {
+    return changeAt(data, partList, (list) => list.filter((_, place) => place !== key));
+  }
   return changeAt(data, partList, ({[key]: dropped, ...rest}) => rest);
 }
 
@@ -289,6 +298,10 @@ export function addBeside(data, path, textKey, schema, faceList = [], frame = un
   const list = readFieldValue(data, listPartList.join("."));
   if (typeof place !== "number" || !Array.isArray(list) || place >= list.length || isGridCell(schema, path) || isCopiedList(schema, listPartList.join("."))) {
     return null;
+  }
+  const {counts} = schema ? readFieldSchema(schema, listPartList.join(".")) : {};
+  if (counts) {      // a counted thing is known by its place, so a new one comes after the last (a shell outside the others)
+    return {data: changeAt(data, listPartList, (held) => [...held, counts.start]), field: [...listPartList, list.length].join("."), textKey: null, textField: [...listPartList, list.length].join(".")};
   }
   const between = schema && listPartList.length === 1 ? readFieldSchema(schema, listPartList[0]).adds_between : undefined;
   if (typeof between === "string") {      // an arrow: a new box stands in its middle, for no two boxes were chosen for another arrow
@@ -678,7 +691,7 @@ export function showTypedPair(schema, path, held, typed) {
 export function sayItemName(schema, data, path) {
   const item = readFieldValue(data, path);
   const listSchema = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
-  const kindName = isRecord(item) ? sayKindName(listSchema.kind_names, item) : "";
+  const kindName = isRecord(item) ? sayKindName(listSchema.kind_names, item) : sayCountedName(schema, data, path);
   if (kindName) {
     return kindName;
   }
@@ -865,6 +878,10 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   if (numberTitle && typeof value === "number") {
     return `${numberTitle}: ${value}`;
   }
+  const countedName = sayCountedName(schema, scene.data, field);
+  if (countedName) {
+    return countedName;
+  }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
   if (typeof boxSchema.picked_name === "string") {      // the thing whose number the box holds: "The globe", never "Starting longitude 10"
@@ -912,7 +929,7 @@ function sayPlaceName(schema, field) {
 // Give me what typing under a phone's picture changed, for the note and for Undo: a box that stands alone by its own title ("The person's words changed"),
 // a thing of a list by its name ("Words of Clay changed").
 export function sayTyped(schema, {field, textField}, thingName, isNumber) {
-  const {title} = field === textField && !ANIMATION_PATH.test(field) ? readFieldSchema(schema, field) : {};
+  const {title} = field === textField && !ANIMATION_PATH.test(field) ? readBoxSchema(schema, undefined, field) : {};
   const isOwnNumber = isNumber && /^(Number )?-?\d+(\.\d+)?$/.test(thingName);      // a cell called by its number
   return `${title || (isOwnNumber ? thingName : thingName === NO_NUMBER_YET ? "Number" :`${isNumber ? "Number" : "Words"} of ${thingName}`)} changed`;
 }
