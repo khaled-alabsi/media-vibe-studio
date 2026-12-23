@@ -255,6 +255,13 @@
     }
   }
 
+  // Mark a ground other things stand on (a corner of the four corners): a tap picks it where nothing stands near, and a double-click there puts a new
+  // thing on it (`setEmptyPlace`).
+  function markGround(element, field) {
+    markField(element, field);
+    element.setAttribute("data-field-ground", "yes");
+  }
+
   // The upright box round the points.
   function measurePoints(pointList) {
     const [xList, yList] = [pointList.map(({x}) => x), pointList.map(({y}) => y)];
@@ -497,7 +504,7 @@
   function onTap(handler) {
     tapHandler = typeof handler === "function" ? handler : null;
   }
-  // A ground with no mark of its own where a double-click puts a new thing (a dot on a plot): make({x, y}), the point in the page's own
+  // A ground with no mark of its own, or one marked by `markGround`, where a double-click puts a new thing (a dot on a plot): make({x, y}), the point in the page's own
   // pixels, returns {values, label, picks} as a pull that makes a thing does, or null where nothing can stand; `hint` is what one click there says.
   let emptyPlace = null;
   function setEmptyPlace(make, hint) {
@@ -1615,6 +1622,7 @@
     },
     registerText,
     markField,
+    markGround,
     makeMarkLayer,
     makeLineGrip,
     writeLifeYears,

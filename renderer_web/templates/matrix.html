@@ -17,12 +17,12 @@
   .quadrant-name, .axis-end, .axis-name, .item { z-index: 1; }   /* the texts go on top of the quadrants, whatever the order they were made in */
   /* every size is multiplied by the scene's text size (`text_size`: Small, Normal, Large), which page_kit.js puts on #stage */
   .quadrant-tint { position: absolute; inset: 0; pointer-events: none; }     /* a corner's own colour, laid over its fill */
-  .quadrant-name { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-  .axis-end { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-  .axis-name { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 700; color: var(--text); white-space: nowrap; }
-  .item { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .quadrant-name { position: absolute; font-size: calc(32px * var(--text-scale, 1)); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .axis-end { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .axis-name { position: absolute; font-size: calc(32px * var(--text-scale, 1)); font-weight: 700; color: var(--text); white-space: nowrap; }
+  .item { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; }
   .dot { width: var(--dot-size, 22px); height: var(--dot-size, 22px); border-radius: 50%; background: var(--accent); flex: none; }
-  .item-text { font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text); }
+  .item-text { font-size: calc(36px * var(--text-scale, 1)); line-height: 1.1; font-weight: 600; color: var(--text); white-space: nowrap; }
   .is-tall .quadrant-name, .is-tall .axis-end { font-size: calc(44px * var(--text-scale, 1)); }
   .is-tall .axis-name, .is-tall .item-text { font-size: calc(46px * var(--text-scale, 1)); }
   .is-tall .dot { width: var(--dot-size, 30px); height: var(--dot-size, 30px); }
@@ -46,7 +46,7 @@
   //         move       targets: [item id, x, y] the item slides to its new place
   //         highlight  targets: quadrant names (top_left, top_right, bottom_left, bottom_right) or item ids lit;
   //                    the ones lit before go back
-  // The grid is as large as the frame allows, but never wider than tall in a wide frame: in a tall frame it grows
+  // The grid is as large as the frame allows: a wide frame's whole width, or the part a presenter leaves free; in a tall frame it grows
   // taller than it is wide (up to MAX_ASPECT times), so the extra height is used.
   const CONTENT_SIDE = 99;               // the content region of page_kit.css keeps this far in from each side
   const MIN_TOP = 190;                   // the grid's top edge, or lower when the grid leaves room: the header's room and 48 px more
@@ -57,6 +57,33 @@
   const Y_LABEL_GAP = 24;                // between the y axis' labels and the grid
   const MAX_ASPECT = 1.6;              // the grid's height is at most this many times its width
   const QUADRANT_NAMES = ["top_left", "top_right", "bottom_left", "bottom_right"];
+  const MAX_ITEMS = 8;                   // as many as the contract takes
+  const ONE_LINE_LETTERS = 16;           // a longer item name stands on two lines
+  const NAME_GAP = 10;                   // between a dot and its name
+  const FAR_GAP = 26;                    // the same for a name that stands past a neighbour's
+  const CLEAR_PX = 6;                   // names and dots of two items keep this far apart
+  const DOT_CLEAR_PX = 16;               // a dropped dot stands this far from the one that is there
+  const KEPT_CHOICES = 60;               // sets of name places kept while the names are chosen
+  const NEAR_RINGS = 6;
+  const NEAR_TURNS = 16;
+
+  // Give me the width in which the element's words stand on two lines as even as they can be, or 0 for one word.
+  function findTwoLineWidth(element, text) {
+    const wordList = text.trim().split(/\s+/);
+    const pen = document.createElement("canvas").getContext("2d");
+    const style = getComputedStyle(element);
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const widthOf = (from, to) => pen.measureText(wordList.slice(from, to).join(" ")).width;
+    const splitList = wordList.slice(1).map((_, at) => Math.max(widthOf(0, at + 1), widthOf(at + 1)));
+    return splitList.length === 0 ? 0 : Math.ceil(Math.min(...splitList)) + 4;
+  }
+
+  // Give me the size of the part two boxes share, 0 when they keep `CLEAR_PX` apart.
+  function measureOverlap(first, second) {
+    const across = Math.min(first.right, second.right) - Math.max(first.left, second.left) + CLEAR_PX;
+    const down = Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) + CLEAR_PX;
+    return across > 0 && down > 0 ? across * down : 0;
+  }
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -73,7 +100,6 @@
       stage.classList.add("is-tall");
     }
     kit.applyTextScale(data.text_size ?? "normal");
-    const dotHalf = (data.dot_size ?? 22) / 2;          // the dot's half size the item's text keeps clear of
     if (data.dot_size) {
       stage.style.setProperty("--dot-size", `${data.dot_size}px`);
     }
@@ -112,21 +138,22 @@
     // 2. The grid: GRID_W x GRID_H at (LEFT, TOP), its left labels and its right edge inside the content region; tall,
     //    inside the free part above the presenter.
     const room = isTall ? {left: free.left, right: free.right, top: free.top + 20, bottom: free.bottom}
-                        : {left: CONTENT_SIDE, right: frame.width - CONTENT_SIDE, top: MIN_TOP, bottom: frame.height};
+                        : {left: Math.max(CONTENT_SIDE, free.left), right: Math.min(frame.width - CONTENT_SIDE, free.right), top: MIN_TOP, bottom: frame.height};
     const axisStrip = isTall ? TALL_AXIS_STRIP : AXIS_STRIP;
     const bottomMargin = isTall ? TALL_BOTTOM_MARGIN : BOTTOM_MARGIN;
     const gridHeightMax = room.bottom - room.top - axisStrip - bottomMargin;
-    const GRID_W = Math.min(room.right - room.left - yLabelRoom, gridHeightMax);
+    const GRID_W = room.right - room.left - yLabelRoom;
     const GRID_H = Math.min(gridHeightMax, GRID_W * MAX_ASPECT);
     const TOP = room.top + (gridHeightMax - GRID_H) / 2;    // the grid centred in the room it has, when it leaves some
-    const middleLeft = (room.left + room.right - GRID_W) / 2 - 10;
-    const LEFT = Math.max(room.left + yLabelRoom, Math.min(middleLeft, room.right - GRID_W));
+    const LEFT = room.left + yLabelRoom;
     const halfW = GRID_W / 2;
     const halfH = GRID_H / 2;
 
     // 3. The quadrants and their names (in each quadrant's outer corner, clear of the middle where items gather).
     const quadrants = new Map();
     const shownAtStart = [];
+    const nameBoxList = [];                        // where the corners' names stand, which an item's name keeps clear of
+    const firstText = stage.querySelector(".quadrant-name, .axis-end");
     QUADRANT_NAMES.forEach((name, index) => {
       const column = index % 2;
       const row = Math.floor(index / 2);
@@ -145,7 +172,8 @@
         box.appendChild(tint);
       }
       gsap.set(box, {x: LEFT + column * halfW, y: TOP + row * halfH, opacity: 0});
-      stage.appendChild(box);
+      kit.markGround(box, `quadrants.${name}`);
+      stage.insertBefore(box, firstText);           // before its name, so a pick of the ground is outlined round the ground
       shownAtStart.push(box);
       quadrants.set(name, box);
       const text = quadrantTexts.get(name);
@@ -155,6 +183,7 @@
         gsap.set(text, {x: 0, y: 0, opacity: 0});
         text.style.left = `${x}px`;
         text.style.top = `${y}px`;
+        nameBoxList.push({left: x, top: y, right: x + text.offsetWidth, bottom: y + text.offsetHeight});
         shownAtStart.push(text);
       }
     });
@@ -177,7 +206,7 @@
     }
     shownAtStart.forEach((element) => gsap.set(element, {opacity: 0}));
 
-    // 3. The items: a dot at the item's place and its text beside it, on the side with more room.
+    // 5. The items: a dot at the item's place and its text on a free side of it.
     const items = new Map();
     const placeOf = (x, y) => [LEFT + x * GRID_W, TOP + (1 - y) * GRID_H];
     for (const [itemIndex, item] of (data.items || []).entries()) {
@@ -199,6 +228,30 @@
     let shownTime = 0;
     kit.onSeek((time) => { shownTime = time; });
     kit.setDragFilter(/^items\.\d+$/);
+    const share = (value, low, high) => Math.round(Math.max(low, Math.min(high, value)) * 100) / 100;
+    // the slide that took the item where it stands at the moment shown, and that place on the two axes
+    const findSlide = (item) => timeline.events.filter((event) => event.action === "move" && (event.targets || [])[0] === item.id
+                                                                  && kit.findEventStart(timeline, event) <= shownTime)
+      .sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second)).pop();
+    const readShownPlace = (item, slide = findSlide(item)) => (slide ? slide.targets.slice(1).map(Number) : [item.x, item.y]);
+    // the place itself, or the nearest one beside the items that stand there: {x, y, beside: the item it would have hidden}
+    const findClearPlace = (x, y, ownId) => {
+      const gap = (stage.querySelector(".dot")?.offsetWidth ?? 0) + DOT_CLEAR_PX;
+      const otherList = (data.items || []).filter((other) => other.id !== ownId).map((other) => ({other, place: readShownPlace(other)}));
+      const findNear = (place) => otherList.find(({place: taken}) => Math.hypot((place[0] - taken[0]) * GRID_W, (place[1] - taken[1]) * GRID_H) < gap);
+      const near = findNear([x, y]);
+      if (!near) {
+        return {x, y, beside: null};
+      }
+      const start = Math.atan2((y - near.place[1]) * GRID_H, (x - near.place[0]) * GRID_W);
+      const ringList = Array.from({length: NEAR_RINGS * NEAR_TURNS}, (_, count) => {
+        const reach = gap * (1.1 + Math.floor(count / NEAR_TURNS) / 2);
+        const angle = start + (2 * Math.PI * (count % NEAR_TURNS)) / NEAR_TURNS;
+        return [share(near.place[0] + Math.cos(angle) * reach / GRID_W, 0.05, 0.95), share(near.place[1] + Math.sin(angle) * reach / GRID_H, 0.08, 0.92)];
+      });
+      const free = ringList.find((place) => !findNear(place)) ?? [x, y];
+      return {x: free[0], y: free[1], beside: near.other};
+    };
     kit.onDrag((field, move) => {
       const found = /^items\.(\d+)$/.exec(field);
       const item = found ? data.items[Number(found[1])] : null;
@@ -206,37 +259,109 @@
         return null;
       }
       const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
-      const share = (value, low, high) => Math.round(Math.max(low, Math.min(high, value)) * 100) / 100;
-      const slide = timeline.events.filter((event) => event.action === "move" && (event.targets || [])[0] === item.id
-                                                      && kit.findEventStart(timeline, event) <= shownTime)
-        .sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second)).pop();
-      const [fromX, fromY] = slide ? slide.targets.slice(1).map(Number) : [item.x, item.y];
-      const x = fromX + move.dx / (GRID_W * zoom);
-      const y = fromY - move.dy / (GRID_H * zoom);
+      const slide = findSlide(item);
+      const [fromX, fromY] = readShownPlace(item, slide);
       // a move's place keeps the range its two boxes take
-      return slide ? {[`${kit.findEventPath(timeline, slide)}.targets`]: [item.id, share(x, 0.05, 0.95), share(y, 0.08, 0.92)]}
-                   : {[`${field}.x`]: share(x, 0, 1), [`${field}.y`]: share(y, 0, 1)};
+      const [low, high] = slide ? [[0.05, 0.08], [0.95, 0.92]] : [[0, 0], [1, 1]];
+      const {x, y, beside} = findClearPlace(share(fromX + move.dx / (GRID_W * zoom), low[0], high[0]), share(fromY - move.dy / (GRID_H * zoom), low[1], high[1]), item.id);
+      return {...(slide ? {[`${kit.findEventPath(timeline, slide)}.targets`]: [item.id, x, y]} : {[`${field}.x`]: x, [`${field}.y`]: y}),
+              ...(beside ? {note: `It stands beside ${beside.text}`} : {})};
     });
-    const positionFor = (element, x, y) => {
-      const [px, py] = placeOf(x, y);
-      // the text goes on the side of the dot with more room inside the dot's own quadrant, so it never crosses into
-      // the next quadrant or out of the grid
-      const quadrantLeft = x < 0.5 ? 0 : 0.5;
-      const roomLeft = (x - quadrantLeft) * GRID_W;
-      const roomRight = (quadrantLeft + 0.5 - x) * GRID_W;
-      const needed = element.offsetWidth - dotHalf;
-      const fitsLeft = needed <= roomLeft;
-      const fitsRight = needed <= roomRight;
-      // fits on one side only: that side; on both: the roomier; on neither: centred under the dot
-      if (!fitsLeft && !fitsRight) {
-        element.style.flexDirection = "column";
-        element.style.gap = "4px";
-        return {x: px - element.offsetWidth / 2, y: py - dotHalf};
+    // a double-click on the ground of a corner puts a new item there
+    kit.setEmptyPlace((point) => {
+      const [first, last] = [quadrants.get("top_left"), quadrants.get("bottom_right")].map((box) => box.getBoundingClientRect());
+      const [across, up] = [(point.x - first.left) / (last.right - first.left), (last.bottom - point.y) / (last.bottom - first.top)];
+      const itemList = data.items || [];
+      if (across < 0 || across > 1 || up < 0 || up > 1 || itemList.length >= MAX_ITEMS) {
+        return null;
       }
-      const isTextLeft = fitsLeft !== fitsRight ? fitsLeft : roomLeft > roomRight;
-      element.style.flexDirection = isTextLeft ? "row-reverse" : "row";
-      return {x: isTextLeft ? px + dotHalf - element.offsetWidth : px - dotHalf, y: py - element.offsetHeight / 2};
+      const {x, y} = findClearPlace(share(across, 0.05, 0.95), share(up, 0.08, 0.92), null);
+      const makeFree = (word, joint, heldList) => [word, ...Array.from({length: MAX_ITEMS + 1}, (_, at) => `${word}${joint}${at + 2}`)].find((name) => !heldList.includes(name));
+      const item = {id: makeFree("item", "", itemList.map(({id}) => id)), text: makeFree("New", " ", itemList.map(({text}) => text)), x, y};
+      const corner = `${y >= 0.5 ? "top" : "bottom"}_${x < 0.5 ? "left" : "right"}`;
+      return {values: data.items ? {[`items.${itemList.length}`]: item} : {items: [item]}, picks: `items.${itemList.length}`,
+              label: `New item in ${data.quadrants?.[corner] || `the ${corner.replace("_", " ")} corner`}`};
+    }, "Double-click an empty spot of the table to put an item there.");
+
+    // The ways an item can be drawn, each {side, lineWidth, size, dot}: its name right of, left of, under or over its dot, on one line, or on two
+    // (`lineWidth`) when it is long; `dot`: the dot's middle in the item's own box.
+    const waysOf = new Map();
+    const SIDE_DICT = {right: "row", left: "row-reverse", under: "column", over: "column-reverse"};
+    const lookOf = (way) => ({flexDirection: SIDE_DICT[way.side], gap: way.gap});
+    // a name under or over its dot stands close to it, or further off where a neighbour's name runs past the dot
+    const LAYOUT_LIST = [["right", NAME_GAP], ["left", NAME_GAP], ["under", 4], ["over", 4], ["under", FAR_GAP], ["over", FAR_GAP]];
+    const wrapOf = (way) => ({position: "relative", left: way.shift ?? 0, whiteSpace: way.lineWidth ? "normal" : "nowrap", width: way.lineWidth ? way.lineWidth : "auto",
+                              textAlign: way.side === "left" ? "right" : way.side === "right" ? "left" : "center"});
+    const listWays = (itemId) => {
+      if (!waysOf.has(itemId)) {
+        const element = items.get(itemId);
+        const words = element.lastChild;
+        const twoLines = findTwoLineWidth(words, words.textContent);
+        const isLong = words.textContent.length > ONE_LINE_LETTERS;
+        const widthList = twoLines === 0 ? [0] : isLong ? [twoLines] : [0, twoLines];
+        const dotHalf = element.firstChild.offsetWidth / 2;
+        waysOf.set(itemId, widthList.flatMap((lineWidth) => LAYOUT_LIST.map(([side, gap]) => {
+          const way = {side, lineWidth, gap};
+          gsap.set(element, lookOf(way));
+          gsap.set(words, wrapOf(way));
+          const size = {width: element.offsetWidth, height: element.offsetHeight};
+          const dot = {x: side === "right" ? dotHalf : side === "left" ? size.width - dotHalf : size.width / 2,
+                       y: side === "under" ? dotHalf : side === "over" ? size.height - dotHalf : size.height / 2};
+          return {...way, size, dot, dotHalf, words: {width: words.offsetWidth, height: words.offsetHeight}};
+        })));
+      }
+      return waysOf.get(itemId);
     };
+    // Every way to draw an item at this place, each with its place, the boxes of its dot and its words, and what is wrong with it (`cost`): words on one
+    // of `otherList`, out of the grid, out of the dot's own corner, not beside the dot on its roomier side.
+    const costCover = (wordsBox, boxList) => {
+      const covered = boxList.reduce((sum, box) => sum + measureOverlap(wordsBox, box), 0);
+      return covered > 0 ? 2000 + covered : 0;
+    };
+    const listPlaced = (itemId, x, y, otherList) => {
+      const [px, py] = placeOf(x, y);
+      const [cornerLeft, cornerTop] = [x < 0.5 ? LEFT : LEFT + halfW, y >= 0.5 ? TOP : TOP + halfH];
+      const isRightRoomier = cornerLeft + halfW - px >= px - cornerLeft;
+      return listWays(itemId).map((way) => {
+        const corner = {x: px - way.dot.x, y: py - way.dot.y};
+        // a name under or over a dot near the edge of its corner moves sideways to stay in it
+        const middle = px - way.words.width / 2;
+        const inCorner = Math.max(cornerLeft + NAME_GAP, Math.min(middle, cornerLeft + halfW - NAME_GAP - way.words.width));
+        const left = way.side === "right" ? corner.x + way.size.width - way.words.width : way.side === "left" ? corner.x : inCorner;
+        const shift = ["left", "right"].includes(way.side) ? 0 : inCorner - middle;
+        const top = way.side === "under" ? corner.y + way.size.height - way.words.height : way.side === "over" ? corner.y : py - way.words.height / 2;
+        const wordsBox = {left, top, right: left + way.words.width, bottom: top + way.words.height};
+        const passOver = (box) => Math.max(0, box.left - left) + Math.max(0, wordsBox.right - box.right) + Math.max(0, box.top - top) + Math.max(0, wordsBox.bottom - box.bottom);
+        const outOfGrid = passOver({left: LEFT, top: TOP, right: LEFT + GRID_W, bottom: TOP + GRID_H});
+        const outOfCorner = passOver({left: cornerLeft, top: cornerTop, right: cornerLeft + halfW, bottom: cornerTop + halfH});
+        const isBeside = ["left", "right"].includes(way.side);
+        const cost = costCover(wordsBox, otherList) + (outOfGrid > 0 ? 2000 + outOfGrid : 0) + (outOfCorner > 0 ? 200 : 0)
+          + (isBeside ? ((way.side === "right") === isRightRoomier ? 0 : 5) : way.gap === FAR_GAP ? 40 : 20) + (way.lineWidth ? 10 : 0);
+        return {way: {...way, shift}, x: corner.x, y: corner.y, wordsBox, cost, dotBox: {left: px - way.dotHalf, top: py - way.dotHalf, right: px + way.dotHalf, bottom: py + way.dotHalf}};
+      });
+    };
+    // The names of all items are chosen together, so the first one makes room for the later ones: item after item, the KEPT_CHOICES best sets so far go on.
+    const dotBoxDict = Object.fromEntries((data.items || []).map((item) => [item.id, listPlaced(item.id, item.x, item.y, [])[0].dotBox]));
+    const chosenList = (data.items || []).reduce((setList, item) => {
+      const otherDots = Object.entries(dotBoxDict).filter(([id]) => id !== String(item.id)).map(([, box]) => box);
+      const placedList = listPlaced(item.id, item.x, item.y, [...nameBoxList, ...otherDots]);
+      return setList.flatMap(({cost, placeList}) => placedList.map((placed) => (
+        {cost: cost + placed.cost + costCover(placed.wordsBox, placeList.map(({wordsBox}) => wordsBox)), placeList: [...placeList, placed]})))
+        .sort((first, second) => first.cost - second.cost).slice(0, KEPT_CHOICES);
+    }, [{cost: 0, placeList: []}])[0].placeList;
+    const startPlaces = new Map((data.items || []).map((item, at) => [item.id, chosenList[at]]));
+    const standing = new Map(startPlaces);         // item id -> its place, as the events have moved it so far
+    // the best way for an item that slides to this place, among the others as they stand then
+    const moveTo = (itemId, x, y) => {
+      const otherList = [...standing].filter(([id]) => id !== itemId).flatMap(([, {dotBox, wordsBox}]) => [dotBox, wordsBox]);
+      const best = listPlaced(itemId, x, y, [...nameBoxList, ...otherList]).reduce((least, placed) => (placed.cost < least.cost ? placed : least));
+      standing.set(itemId, best);
+      return best;
+    };
+    startPlaces.forEach(({way}, itemId) => {
+      gsap.set(items.get(itemId), lookOf(way));
+      gsap.set(items.get(itemId).lastChild, wrapOf(way));
+    });
     const itemAt = (itemId) => {
       if (!items.has(itemId)) {
         throw new Error(`event names item ${itemId}, which the data does not have`);
@@ -244,7 +369,7 @@
       return items.get(itemId);
     };
 
-    // 4. The events.
+    // 6. The events.
     let lit = [];
     const highlightScale = data.highlight_scale ?? 1.25;
     const unlight = (at, seconds) => lit.forEach((element) => masterTimeline.to(element, element.classList.contains("quadrant")
@@ -262,8 +387,7 @@
         const ids = targets.length > 0 ? targets : (data.items || []).map((item) => item.id);
         ids.forEach((itemId, order) => {
           const element = itemAt(itemId);
-          const item = (data.items || []).find((candidate) => candidate.id === itemId);
-          const place = positionFor(element, item.x, item.y);
+          const place = startPlaces.get(itemId);
           masterTimeline.fromTo(element, {opacity: 0, x: place.x, y: place.y - 30},
                                 {opacity: 1, x: place.x, y: place.y, duration: kit.readEventSeconds(event, 0.4), ease: "back.out(1.6)"},
                                 start + order * kit.readEventStep(event, 0.35));
@@ -271,7 +395,11 @@
       } else if (event.action === "move") {
         const [itemId, x, y] = targets;
         const element = itemAt(itemId);
-        const place = positionFor(element, Number(x), Number(y));
+        const {dotBox} = standing.get(itemId);
+        const place = moveTo(itemId, Number(x), Number(y));
+        // the name takes its new side as the slide starts, the dot staying where it is
+        masterTimeline.set(element, {...lookOf(place.way), x: (dotBox.left + dotBox.right) / 2 - place.way.dot.x, y: (dotBox.top + dotBox.bottom) / 2 - place.way.dot.y}, start);
+        masterTimeline.set(element.lastChild, wrapOf(place.way), start);
         masterTimeline.to(element, {x: place.x, y: place.y, duration: kit.readEventSeconds(event, 1.0), ease: "power2.inOut"}, start);
       } else if (event.action === "highlight") {
         const lightSeconds = kit.readEventSeconds(event, 0.3);

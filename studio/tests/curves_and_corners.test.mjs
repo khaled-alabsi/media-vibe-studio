@@ -5,6 +5,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {addBeside, sayNothingMoved, sayPullHint} from "../web/src/field_pick.js";
+import {buildListItem} from "../web/src/new_item.js";
 import {removeStep, sayStep} from "../web/src/picked_step.js";
 import {changeSceneContent} from "../web/src/project_model.js";
 import {listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
@@ -92,6 +93,34 @@ test("what an action draws on a curve has a name and a bin defect", () => {
   const scene = makeScene(plot, bellCard);
   assert.equal(sayStep(plot.dataSchema, scene, "animations.1.events.0", plot.actions), "Shading under people");
   assert.equal(removeStep(scene, "animations.1.events.0", plot.actions).animations.flatMap((animation) => animation.events).some((event) => event.action === "area"), false);
+});
+
+const corners = readEntry("matrix");
+
+test("all four corners have a name box that stands open, and any of them is lit from its bar defect", () => {
+  // Defect: the two lower corners had no name, their boxes were folded away, and the bar of a corner could not light it.
+  const fieldDict = corners.dataSchema.properties.quadrants.properties;
+  assert.deepEqual(Object.keys(corners.example.data.quadrants).sort(), Object.keys(fieldDict).sort());
+  assert.ok(Object.values(fieldDict).every((field) => field.stands_open === true));
+  const scene = makeScene(corners);
+  for (const corner of ["top_right", "bottom_left", "bottom_right"]) {
+    const light = listThingActions(corners, scene, 2, `quadrants.${corner}`).find((each) => each.action === "highlight");
+    assert.equal(light?.isOn, false, corner);
+    assert.ok(toggleThingAction(corners, scene, 2, `quadrants.${corner}`, "highlight").animations[2].events.some((event) => event.targets?.includes(corner)), corner);
+  }
+  assert.equal(listThingActions(corners, scene, 2, "quadrants.top_left").find((each) => each.action === "highlight").isOn, true);
+});
+
+test("a new item is called New by the form as by the bar defect", () => {
+  // Defect: the form's Add brought the example's "Add a cache" back into a table the person had made their own.
+  const {items: listSchema} = corners.dataSchema.properties;
+  const add = (itemList) => buildListItem({listSchema, itemList, exampleList: corners.example.data.items, idWord: "item", record: {items: itemList},
+                                           dataSchema: corners.dataSchema, data: {...corners.example.data, items: itemList}});
+  const own = {id: "cache", text: "Call the bank", x: 0.2, y: 0.8};
+  assert.equal(add([own]).text, "New");
+  assert.equal(add([]).text, "New");
+  assert.equal(add([own, {id: "item", text: "New", x: 0.5, y: 0.5}]).text, "New 2");
+  assert.equal(addBeside({...corners.example.data, items: [own]}, "items.0", "text", corners.dataSchema).data.items[1].text, "New");
 });
 
 test("a thing with nothing to type is not said to be typed defect", () => {

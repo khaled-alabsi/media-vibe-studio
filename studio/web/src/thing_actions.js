@@ -35,6 +35,12 @@ function markThing(data, field) {
 
 // Give me the targets that name the thing at `field`, as {id, idKind}: the ids the content's id paths make of it ("cook", "start->check").
 function listThingIds(entry, data, field) {
+  // a part known by the name of its place ("quadrants{}" for "quadrants.top_left"): that name is its id, once it has words
+  const [, holder, key] = /^(\w+)\.(\w+)$/.exec(field) || [];
+  const namedKinds = Object.entries(entry.ids || {}).filter(([, idPath]) => idPath === `${holder}{}`).map(([idKind]) => idKind);
+  if (namedKinds.length > 0) {
+    return data[holder]?.[key] ? namedKinds.map((idKind) => ({id: key, idKind})) : [];
+  }
   const {marked, unmark} = markThing(data, field);
   const ownList = collectTargetChoices(entry, marked).filter((choice) => choice.id.includes(MARK));
   // an arrow that starts at a picked box is a thing of its own: only an id made of the picked thing's words alone is its name

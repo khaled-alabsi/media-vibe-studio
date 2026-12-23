@@ -228,7 +228,8 @@ test("the names a box knows are matched with their case only where the list keep
 test("the quadrants of a matrix read by the name the content gives them and the corner, and the move offers the items defect", () => {
   // Defect: the quadrant buttons read top_left. Fix: a button reads "Quick wins (top left corner)": its text, then its corner's title.
   const choiceList = model.collectTargetChoices(matrix, matrix.example.data);
-  assert.deepEqual(choiceList.filter((choice) => choice.idKind === "quadrant").map((choice) => choice.label), ["Quick wins (top left corner)", "Big bets (top right corner)"]);
+  assert.deepEqual(choiceList.filter((choice) => choice.idKind === "quadrant").map((choice) => choice.label), 
+                   ["Quick wins (top left corner)", "Big bets (top right corner)", "Fill-ins (bottom left corner)", "Money pits (bottom right corner)"]);
   assert.deepEqual(model.collectTargetChoices(matrix, {...matrix.example.data, quadrants: {top_left: ""}}).filter((choice) => choice.idKind === "quadrant").map((choice) => choice.label),
                    ["Top left corner"], "a corner with no name reads by its corner alone");
   assert.deepEqual(model.collectTargetChoices(matrix, {...matrix.example.data, quadrants: undefined}).filter((choice) => choice.idKind === "quadrant"), [], "no quadrants");

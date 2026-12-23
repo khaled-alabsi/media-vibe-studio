@@ -316,6 +316,17 @@ export function buildListItem({faceList, ...options}) {
   return faceList === undefined ? made : placeOnFreeFace(options.listSchema.items, {...made, name: "New"}, options.itemList, faceList);
 }
 
+// Give me the new item called "New", as the bar over the picture calls it, where its name would be the example's: "Add a cache" came back in a table the
+// person had made their own. An item of a kind (a server) keeps its kind's word, and a name chosen from a list or of a set form stays.
+function callItNew(item, listSchema, itemSchema) {
+  const nameKey = listSchema.shown_text;
+  const nameField = itemSchema.properties?.[nameKey];
+  const hasKind = Object.entries(itemSchema.properties || {}).some(([key, field]) => Array.isArray(field.enum) && typeof item?.[key] === "string");
+  const isFreeText = isRecord(item) && typeof item[nameKey] === "string" && item[nameKey] !== "" && nameField?.choose_from === undefined
+    && nameField?.names_from === undefined && !Array.isArray(nameField?.enum) && nameField?.pattern === undefined;
+  return isFreeText && !hasKind ? {...item, [nameKey]: NEW_WORD} : item;
+}
+
 function buildPlainItem({listSchema, itemList, exampleList, idWord, record, dataSchema, data}) {
   const itemSchema = listSchema.items || {};
   const freeChoiceList = listFreeItemChoices(listSchema, itemList, dataSchema, data);
@@ -333,7 +344,7 @@ function buildPlainItem({listSchema, itemList, exampleList, idWord, record, data
   // items shown by their picture's file have no words of their own: "Photo 1" would be read as a file
   const isShownByFile = Array.isArray(itemSchema.properties?.[listSchema.shown_text]?.prefix_choices);
   const named = isShownByFile ? filled
-    : fillNewShownName(chooseNewShownText(filled, listSchema, itemSchema, exampleItem, itemList), listSchema, itemSchema, idWord, itemList);
+    : fillNewShownName(chooseNewShownText(callItNew(filled, listSchema, itemSchema), listSchema, itemSchema, exampleItem, itemList), listSchema, itemSchema, idWord, itemList);
   const joined = chooseNewItemIds(named, itemSchema, dataSchema, data, listTakenLinks(listSchema, itemList), listSchema.no_loops);
   const worded = fillNewPlainText(fillNewPairText(joined, itemSchema, itemList), itemSchema, itemList);
   const made = finishNewItem({made: worded, listSchema, itemList, besideIndex: itemList.length - 1, dataSchema, data});

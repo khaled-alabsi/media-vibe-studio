@@ -49,12 +49,19 @@ export function listTextsAt(pageDocument, x, y) {
 // it, the marked line or thing nearest the tap within a finger's reach (a curve is a few pixels wide), measured in screen pixels
 // at `scale` screen pixels per page pixel.
 // A thing the page has not shown yet, or hid again, answers no tap: the person cannot see it, so the tap meant something else.
+// A ground the page marked as one (a corner things stand on) is the answer only with no thing in reach, and says so (`isGround`).
 export function findFieldAt(pageDocument, x, y, scale = 1) {
   const fieldOf = (marked) => ({field: marked.getAttribute("data-field"), textField: marked.getAttribute("data-field-text") || ""});
+  const isGround = (marked) => marked.getAttribute("data-field-ground") === "yes";
+  let ground = null;
   for (const element of pageDocument.elementsFromPoint(x, y)) {
     const marked = element.closest("[data-field]");
     if (marked && isShown(marked) && isShown(element)) {      // an unseen part of a thing (a light not lit yet) lies over what the person sees
-      return fieldOf(marked);
+      if (!isGround(marked)) {
+        return fieldOf(marked);
+      }
+      ground = marked;
+      break;
     }
   }
   const studioWindow = typeof window === "undefined" ? null : window;
@@ -63,7 +70,7 @@ export function findFieldAt(pageDocument, x, y, scale = 1) {
   let nearest = null;
   for (const marked of pageDocument.querySelectorAll("[data-field]")) {
     const box = marked.getBoundingClientRect();
-    if ((box.width === 0 && box.height === 0) || measureBoxDistance(box, x, y) > reach || !isShown(marked)) {
+    if (isGround(marked) || (box.width === 0 && box.height === 0) || measureBoxDistance(box, x, y) > reach || !isShown(marked)) {
       continue;
     }
     const pathList = marked.tagName.toLowerCase() === "path" ? [marked] : [...marked.querySelectorAll("path, line, polyline")];
@@ -72,7 +79,7 @@ export function findFieldAt(pageDocument, x, y, scale = 1) {
       nearest = {marked, distance};
     }
   }
-  return nearest ? fieldOf(nearest.marked) : null;
+  return nearest ? fieldOf(nearest.marked) : ground ? {...fieldOf(ground), isGround: true} : null;
 }
 
 // Give me the boxes under `root` a person can type in whose value is the longest of the drawn texts that any box holds (a letter of

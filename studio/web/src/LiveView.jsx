@@ -503,7 +503,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     const fieldPick = isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale);
     onEditText(textList, isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage, fieldPick);
     // a thing that changes by a click alone (a bit turns over) changes once no second click has made it a double-click, which types
-    const emptyPlace = fieldPick || isPhone ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    const emptyPlace = (fieldPick && !fieldPick.isGround) || isPhone ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
     if (emptyPlace) {
       setTypeNote(emptyPlace.hint);
     }
@@ -544,8 +544,9 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       fieldPick.picture.onChoose();
       return;
     }
-    const made = findFieldAt(pageDocument, point.left, point.top, scale) ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
-    if (made && onFieldDragged) {      // an empty spot of a plot: a new dot stands there
+    const under = findFieldAt(pageDocument, point.left, point.top, scale);
+    const made = under && !under.isGround ? null : pageDocument.defaultView?.D2V?.readEmptyPlace?.({x: point.left, y: point.top});
+    if (made && onFieldDragged) {      // an empty spot of a plot or of a corner: a new thing stands there
       setTypeNote("");
       onFieldDragged({field: made.picks, textField: ""}, made.values, made.label, made.picks);
       return;
@@ -859,7 +860,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
     for (const element of pageDocument.elementsFromPoint(left, top)) {
       const marked = element.closest("[data-field]");
       const other = marked ? marked.getAttribute("data-field") : "";
-      if (other && other !== field && !other.startsWith(`${field}.`)) {
+      if (other && other !== field && !other.startsWith(`${field}.`) && !marked.hasAttribute("data-field-ground")) {
         const rect = marked.getBoundingClientRect();
         return {left: rect.left, top: rect.top, width: rect.width, height: rect.height};
       }

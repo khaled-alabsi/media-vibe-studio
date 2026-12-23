@@ -11,9 +11,10 @@ function buildPage(specList) {
   const elementList = specList.map((spec) => {
     const element = {
       nodeType: 1, tagName: "DIV", ownerDocument: pageDocument, parentElement: null,
-      getAttribute: (name) => (name === "data-field" ? spec.field : name === "data-field-text" ? `${spec.field}.text` : null),
+      getAttribute: (name) => (name === "data-field" ? spec.field : name === "data-field-ground" ? (spec.isGround ? "yes" : null)
+        : name === "data-field-text" && !spec.isGround ? `${spec.field}.text` : null),
       closest() { return this; },
-      getBoundingClientRect: () => ({left: 0, top: 0, right: 20, bottom: 20, width: 20, height: 20}),
+      getBoundingClientRect: () => spec.box ?? {left: 0, top: 0, right: 20, bottom: 20, width: 20, height: 20},
       querySelectorAll: () => [],
     };
     styleOf.set(element, {opacity: String(spec.opacity ?? 1), display: spec.display || "block", visibility: "visible"});
@@ -44,6 +45,16 @@ test("an unseen part of a thing lets the tap through to what lies under it defec
   const [light, , row] = elementList;
   light.closest = () => row;
   assert.equal(findFieldAt(pageDocument, 10, 10).field, "rows.0.cells.1");
+});
+
+test("the ground things stand on is picked where nothing stands, and says it is the ground defect", () => {
+  // Defect: a tap on the body of a corner of the four corners did nothing. Fix: the ground is picked, after a small thing within a finger's reach.
+  const ground = {field: "quadrants.top_left", isGround: true, box: {left: 0, top: 0, right: 500, bottom: 500, width: 500, height: 500}};
+  const {pageDocument} = buildPage([ground]);
+  assert.deepEqual(findFieldAt(pageDocument, 10, 10), {field: "quadrants.top_left", textField: "", isGround: true});
+  const near = buildPage([ground, {field: "items.0", box: {left: 12, top: 5, right: 30, bottom: 20, width: 18, height: 15}}]);
+  near.pageDocument.elementsFromPoint = () => [near.elementList[0]];
+  assert.equal(findFieldAt(near.pageDocument, 10, 10).field, "items.0", "a dot missed by two pixels is meant");
 });
 
 test("a parent's fading counts, and display none hides", () => {
