@@ -24,10 +24,6 @@
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
                     "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Multiplies the size of the words on the bodies",
                     "description": "multiplies the size of the words on the bodies: `large` for a lesson watched on a phone"},
-      "tall_view": {"title": "Part shown in a tall video", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
-                    "prefixItems": [{"title": "From, left to right", "type": "number", "minimum": 0, "maximum": 1920}, {"title": "To, left to right", "type": "number", "minimum": 0, "maximum": 1920}],
-                    "hint": "Left empty, it fits what stands in the world; a pull keeps it as it is",
-                    "description": "the left and right side of the part of the world a tall video shows, in the world's pixels; leave it out: the page fits it to the bodies, ramps and pendulums"},
       "bodies": {"title": "Balls and boxes", "type": "array", "minItems": 1, "maxItems": 12, "shown_text": "label", "distinct": {"keys": ["x", "y"], "step": [120, 120]},
                  "item_name": {"word": "Body", "boxes": ["label"], "word_by": {"shape": {"ball": "Ball", "box": "Box"}}}, "starts_with": {"held": true, "label": null},
                  "pull_hint": "Pull it to where it starts; lifted, it stays there.",
@@ -50,7 +46,7 @@
                                                     "description": "true draws a faint dotted path of where the body has been; for a projectile, a roll down a ramp or a swing"},
                                           "held": {"title": "Held until released", "type": "boolean", "hint": "It stays where it is until Let it fall or Push names it"}}}},
       "ramps": {"title": "Ramps", "type": "array", "maxItems": 4, "distinct": {"keys": ["x", "y"], "step": [500, 150]},
-                "item_name": {"word": "Ramp"}, "pull_hint": "Pull an end to tilt or stretch it, its middle to move it.",
+                "item_name": {"word": "Ramp"}, "pull_hint": "Pull an end to tilt it, its middle to move it.",
                 "items": {"type": "object", "additionalProperties": false, "required": ["x", "y", "length", "angle"],
                           "properties": {"x": {"title": "Middle from the left", "type": "number", "minimum": 100, "maximum": 1820}, "y": {"title": "Middle from the top", "type": "number", "minimum": 140, "maximum": 950},
                                          "length": {"title": "Length of the ramp", "type": "number", "minimum": 100, "maximum": 1600},
@@ -68,7 +64,11 @@
                                              "pivot": {"title": "Point it hangs from", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
                                                        "prefixItems": [{"title": "Hangs from, left to right", "type": "number", "minimum": 0, "maximum": 1920, "default": 960},
                                                                        {"title": "Hangs from, top to bottom", "type": "number", "minimum": 0, "maximum": 1080, "default": 140}]},
-                                             "body": {"title": "Ball or box that swings", "type": "string", "choose_from": "bodies[].id"}}}}
+                                             "body": {"title": "Ball or box that swings", "type": "string", "choose_from": "bodies[].id"}}}},
+      "tall_view": {"title": "Part shown in a tall video", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
+                    "prefixItems": [{"title": "From, left to right", "type": "number", "minimum": 0, "maximum": 1920}, {"title": "To, left to right", "type": "number", "minimum": 0, "maximum": 1920}],
+                    "hint": "Left empty, it fits what stands in the world; a pull keeps it as it is",
+                    "description": "the left and right side of the part of the world a tall video shows, in the world's pixels; leave it out: the page fits it to the bodies, ramps and pendulums"}
     }
   },
   "ids": {"body": "bodies[].id"},

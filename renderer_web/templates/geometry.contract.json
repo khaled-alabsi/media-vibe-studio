@@ -57,6 +57,7 @@
         "type": "array",
         "maxItems": 24,
         "shown_text": "id",
+        "pull_hint": "",
         "kind_names": {"segment": ["Line {from}{to}"], "ray": ["Ray {from}{to}"], "line": ["Line through {from} and {to}"], "circle": ["Circle round {centre}", "Circle through {through_three}"],
                        "arc": ["Arc {from}{to}"], "angle": ["Angle at {at}"], "polygon": ["Triangle {points:3}", "Shape {points}"], "square": ["Square on {on}"],
                        "perpendicular": ["Perpendicular from {from}"], "bisector": ["Angle bisector at {at}"], "perp_bisector": ["Perpendicular bisector of {from}{to}"],

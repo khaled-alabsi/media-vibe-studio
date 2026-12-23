@@ -347,10 +347,11 @@
       const own = isLeft ? left : right;
       const pulled = {x: Math.max(view.left, Math.min(view.right, own.x + end.x - start.x)), y: own.y + end.y - start.y};
       const [across, down] = isLeft ? [still.x - pulled.x, still.y - pulled.y] : [pulled.x - still.x, pulled.y - still.y];
-      const angle = clampTo(Math.atan2(down, Math.max(across, 1)) * 180 / Math.PI, -STEEPEST_RAMP, STEEPEST_RAMP);
-      const length = clampTo(Math.hypot(Math.max(across, 1), down), ...RAMP_LENGTHS);
+      const angle = Math.max(-STEEPEST_RAMP, Math.min(STEEPEST_RAMP, Math.atan2(down, Math.max(across, 1)) * 180 / Math.PI));
+      const length = Math.max(RAMP_LENGTHS[0], Math.min(RAMP_LENGTHS[1], Math.hypot(Math.max(across, 1), down)));
       const half = (isLeft ? -1 : 1) * length / 2;
-      return write({...inside({x: still.x + Math.cos(angle * Math.PI / 180) * half, y: still.y + Math.sin(angle * Math.PI / 180) * half}), length, angle});
+      const middle = {x: still.x + Math.cos(angle * Math.PI / 180) * half, y: still.y + Math.sin(angle * Math.PI / 180) * half};
+      return write({...inside(middle), length: Math.round(length), angle: Math.round(angle)});
     };
     // a pull of a pendulum moves the point it hangs from; its body stays where it starts
     const readPivotPull = (index, move) => {
