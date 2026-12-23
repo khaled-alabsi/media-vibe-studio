@@ -1,0 +1,1049 @@
+{
+ "name": "Who is place, horror: Pripyat",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "pripyat-dread-ukrainian",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "A whole city was told to pack for about three days, and trees now grow between its homes.",
+ "people": [
+  {
+   "name": "Alexander Sirota",
+   "pictures": [
+    "alexander-2007.jpg"
+   ]
+  },
+  {
+   "name": "Mikhail Gorbachev",
+   "pictures": [
+    "gorbachev-2007.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Pripyat",
+  "Belarus",
+  "Chernobyl",
+  "Kyiv",
+  "Minsk",
+  "Soviet"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the city of Pripyat as it looked when people lived there, said with its name and with what its people were told, then the same city empty.",
+   "turn": "from a short trip to an empty city",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "before",
+      "kind": "photo",
+      "src": "resource:city-before.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.45
+     },
+     {
+      "id": "square",
+      "kind": "photo",
+      "src": "resource:square-2021.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Pripyat",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "One spring afternoon, the people of Pripyat were told to leave for about three days.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "before"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Today their whole city still stands empty.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "for about three days"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "square"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the city's name and that nobody lives there today: now where it lies, and what stood three kilometres away.",
+   "turn": "from an unknown name to a city beside a reactor",
+   "template": "place_dive",
+   "data": {
+    "name": "Pripyat",
+    "lat": 51.4061,
+    "lon": 30.0572,
+    "city": {
+     "name": "Minsk",
+     "lat": 53.9,
+     "lon": 27.559
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:space-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w11",
+      "src": "resource:space-11km.jpg",
+      "width_km": 11
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Pripyat lies in northern Ukraine, close to Belarus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "their whole city"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "Minsk, the capital of Belarus, is about three hundred and twenty-five kilometres away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "close to Belarus"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.03,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.86,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "But the Chernobyl nuclear plant is only about three kilometres from Pripyat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "kilometres away"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w11"
+       ],
+       "at": 0.4,
+       "seconds": 1.4
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.82
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-the-city-and-the-day",
+   "title": "The city, and the day nobody warned it",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen how close the nuclear plant stands: now who lived beside it, what had already reached them once, and how the day after the explosion began like any other.",
+   "turn": "from a young city to a child playing outside after an explosion",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:blocks-before.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:children.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:plant.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:reactor.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:classroom-2011.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:slide-2009.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "plant",
+      "x": 0.45,
+      "y": 0.28,
+      "w": 0.5,
+      "h": 0.3,
+      "note": "1970"
+     },
+     {
+      "id": "boys",
+      "x": 0.08,
+      "y": 0.1,
+      "w": 0.85,
+      "h": 0.45,
+      "person": true
+     },
+     {
+      "id": "chimney",
+      "x": 0.45,
+      "y": 0.06,
+      "w": 0.4,
+      "h": 0.25,
+      "note": "1982"
+     },
+     {
+      "id": "hole",
+      "x": 0.25,
+      "y": 0.35,
+      "w": 0.45,
+      "h": 0.3,
+      "note": "April 1986"
+     },
+     {
+      "id": "desk",
+      "x": 0.1,
+      "y": 0.4,
+      "w": 0.7,
+      "h": 0.3
+     },
+     {
+      "id": "slide",
+      "x": 0.2,
+      "y": 0.35,
+      "w": 0.6,
+      "h": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The city was founded in nineteen seventy for the plant's workers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the Chernobyl nuclear plant"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "plant"
+       ],
+       "at": 0.42,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "The city's average age was about twenty-six, and it was full of children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the plant's workers"
+     },
+     "events": []
+    },
+    {
+     "words": "In nineteen eighty-two, contaminated steam from the plant reached the city, and nobody was told.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "full of children"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "chimney"
+       ],
+       "at": 0.08,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Far worse came in April nineteen eighty-six, when a reactor exploded at night.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "contaminated steam from the plant"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Again nobody warned the city, and in the morning its children went to school.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a reactor exploded at night"
+     },
+     "events": []
+    },
+    {
+     "words": "After school, a boy of nine played by a stream almost until nightfall.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "its children went to school"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-the-message-and-the-buses",
+   "title": "The message, and the buses",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen a boy play outside after the explosion: now what was in the streets, who argued about it, and the radio message that sent the whole city away.",
+   "turn": "from a city that waits to a city that leaves",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "hospital",
+      "kind": "photo",
+      "src": "resource:hospital-2017.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "expert",
+      "kind": "photo",
+      "src": "resource:experts.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.45
+     },
+     {
+      "id": "check",
+      "kind": "photo",
+      "src": "resource:medical-check.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "aerial",
+      "kind": "photo",
+      "src": "resource:aerial-2019.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:panorama-2009.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "soldier",
+      "kind": "photo",
+      "src": "resource:soldier.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     },
+     {
+      "id": "evacuees",
+      "kind": "photo",
+      "src": "resource:evacuees.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "balcony",
+      "kind": "photo",
+      "src": "resource:balcony-2018.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "wire",
+      "kind": "photo",
+      "src": "resource:wire-1986.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "But some streets had radiation, and dozens of people fell ill with headaches.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "played by a stream"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That evening government experts wanted everybody out, but the doctors' rules forbade it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "dozens of people fell ill"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "expert"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The doctors agreed the next day, and a woman on the radio told people to leave.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the doctors' rules forbade it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "check"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "В связи с аварией на Чернобыльской атомной электростанции в городе Припяти складывается неблагоприятная радиационная обстановка.",
+     "subtitle": "Because of the accident at the Chernobyl nuclear power plant, an unfavourable radiation situation is developing in the city of Pripyat.",
+     "mood": "neutral",
+     "recording": "resource:radio-message-1986.wav@20.3-33.0",
+     "link": {
+      "kind": "question",
+      "picksUp": "a woman on the radio"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "She called the evacuation temporary, and never named the radiation as a danger to life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "неблагоприятная радиационная обстановка"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "soldier"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "So people packed little, and buses took them to nearby districts and Kyiv.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "called the evacuation temporary"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "evacuees"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "One woman remembers what she told her home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "buses took them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "balcony"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "\"Goodbye little house, we'll be back soon.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what she told her home"
+     },
+     "events": []
+    },
+    {
+     "words": "But one of the experts later said on tape he knew they were leaving for ever.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "we'll be back soon"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wire"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-what-came-of-them",
+   "title": "What came of them",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the people were leaving for ever: now what came of the firefighters, of the region's children, of the boy by the stream, of the country, and of the empty city.",
+   "turn": "from the dead and the sick to a city shut to everybody",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:unit4.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:train-1990.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:alexander-2007.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:gorbachev-2007.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:hall-2009.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:ride-2016.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "unit",
+      "x": 0.2,
+      "y": 0.35,
+      "w": 0.6,
+      "h": 0.4
+     },
+     {
+      "id": "baby",
+      "x": 0.35,
+      "y": 0.4,
+      "w": 0.4,
+      "h": 0.35,
+      "person": true
+     },
+     {
+      "id": "son",
+      "x": 0.3,
+      "y": 0.17,
+      "w": 0.6,
+      "h": 0.42,
+      "person": true
+     },
+     {
+      "id": "leader",
+      "x": 0.06,
+      "y": 0.09,
+      "w": 0.88,
+      "h": 0.66,
+      "person": true
+     },
+     {
+      "id": "ride",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "2022"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The city's firefighters lost more than homes. They had rushed to the reactor, and radiation sickness killed several within weeks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "leaving for ever"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Radiation also reached the region's children, and thousands later got thyroid cancer. Fifteen died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "radiation sickness"
+     },
+     "events": []
+    },
+    {
+     "words": "The boy by the stream, Alexander Sirota, grew up and went back to film the ruins. But the harm went far beyond this one city.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Fifteen died"
+     },
+     "events": []
+    },
+    {
+     "words": "Twenty years on, former Soviet leader Mikhail Gorbachev wrote about Chernobyl.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the harm went far beyond this one city"
+     },
+     "events": []
+    },
+    {
+     "words": "He called it perhaps the main cause of his country's collapse.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Mikhail Gorbachev wrote about Chernobyl"
+     },
+     "events": []
+    },
+    {
+     "words": "After that country fell, tourists visited Pripyat, until Russia's invasion of twenty twenty-two stopped them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his country's collapse"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "ride"
+       ],
+       "at": 0.72,
+       "place": "top_left"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that even the tourists are gone: the camera rises from the city back up to the earth, while one sentence goes back to the three days of the opening.",
+   "turn": "from three days to a forest",
+   "template": "place_dive",
+   "data": {
+    "name": "Pripyat",
+    "lat": 51.4061,
+    "lon": 30.0572,
+    "pictures": [
+     {
+      "id": "w20",
+      "src": "resource:space-20km.jpg",
+      "width_km": 20
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Pripyat's people expected to be gone about three days, and now trees grow between their homes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "tourists visited Pripyat"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "city-before.jpg",
+   "prompt": "",
+   "credit": "Pripyat before the accident (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790026_(5613123694).jpg"
+  },
+  {
+   "file": "square-2021.jpg",
+   "prompt": "",
+   "credit": "The central square of Pripyat from the air, XEvansGambitx, 14 November 2021 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Plac_centralny_Prype%C4%87.jpg"
+  },
+  {
+   "file": "space-40km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the land around it from space, 18 August 2022, contains modified Copernicus Sentinel data 2022, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-22km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the plant from space, 18 August 2022, contains modified Copernicus Sentinel data 2022, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-11km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the plant from space, closer, 18 August 2022, contains modified Copernicus Sentinel data 2022, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-20km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the plant from space, 2016 (lightened), Sentinel-2 cloudless by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016, CC BY 4.0, https://tiles.maps.eox.at"
+  },
+  {
+   "file": "blocks-before.jpg",
+   "prompt": "",
+   "credit": "Pripyat before the accident (cut to its right part), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790026_(5613123694).jpg"
+  },
+  {
+   "file": "plant.jpg",
+   "prompt": "",
+   "credit": "The Chernobyl nuclear power plant behind young trees, 1980s (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790022_(5612542985).jpg"
+  },
+  {
+   "file": "children.jpg",
+   "prompt": "",
+   "credit": "Children of Pripyat on May Day, before the accident (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790029_(5612545925).jpg"
+  },
+  {
+   "file": "roofs-2005.jpg",
+   "prompt": "",
+   "credit": "Pripyat with the plant behind it, 2 August 2005 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:A_bird%27s_eye_view_of_the_town_of_Pripyat_(02710022).jpg"
+  },
+  {
+   "file": "reactor.jpg",
+   "prompt": "",
+   "credit": "The destroyed reactor from a helicopter, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790015_(5613115146).jpg"
+  },
+  {
+   "file": "classroom-2011.jpg",
+   "prompt": "",
+   "credit": "Abandoned classroom in Pripyat, Shanomag, 23 May 2011 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pripyat_Abandoned_School.jpg"
+  },
+  {
+   "file": "slide-2009.jpg",
+   "prompt": "",
+   "credit": "A playground slide in Pripyat, Timm Suess, 26 March 2009 (cut), CC BY 4.0, https://archive.org/details/chernobyl_prypiat_streets"
+  },
+  {
+   "file": "hospital-2017.jpg",
+   "prompt": "",
+   "credit": "Medicine bottles in Pripyat's hospital, Jorge Franganillo, 4 November 2017 (cut), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Pripyat_Hospital_N%C2%BA_126_(51144097326).jpg"
+  },
+  {
+   "file": "experts.jpg",
+   "prompt": "",
+   "credit": "At the clean-up of the Chernobyl accident, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790038_(5612539449).jpg"
+  },
+  {
+   "file": "medical-check.jpg",
+   "prompt": "",
+   "credit": "A medical check after a shift, 15 May 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790011_(5613120994).jpg"
+  },
+  {
+   "file": "aerial-2019.jpg",
+   "prompt": "",
+   "credit": "Pripyat from the air, Omar David Sandoval Sida, 22 August 2019 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aerial_view_of_Pripyat.jpg"
+  },
+  {
+   "file": "panorama-2009.jpg",
+   "prompt": "",
+   "credit": "Pripyat from a roof, Matti Paavonen, 13 May 2009 (cut), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Pripyat_panorama_2009-001.jpg"
+  },
+  {
+   "file": "radio-message-1986.wav",
+   "prompt": "",
+   "credit": "The evacuation message on Pripyat's radio, 27 April 1986, read by Nina Melnik (cut), public domain, https://commons.wikimedia.org/wiki/File:Pripyat_1986.ogg"
+  },
+  {
+   "file": "soldier.jpg",
+   "prompt": "",
+   "credit": "A soldier at the clean-up of the Chernobyl accident, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790030_(5613125186).jpg"
+  },
+  {
+   "file": "evacuees.jpg",
+   "prompt": "",
+   "credit": "A new village for evacuated people near Kyiv, late 1980s (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790016_(5612536305).jpg"
+  },
+  {
+   "file": "hall-2009.jpg",
+   "prompt": "",
+   "credit": "The ruined hall of Pripyat's palace of culture, Timm Suess, 26 March 2009 (cut), CC BY 4.0, https://archive.org/details/chernobyl_prypiat_palace_of_culture"
+  },
+  {
+   "file": "balcony-2018.jpg",
+   "prompt": "",
+   "credit": "A ruined balcony of the hotel in Pripyat, Bas Meijer, 10 June 2018 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chernobyl_Hotel_with_reactor_in_background.jpg"
+  },
+  {
+   "file": "wire-1986.jpg",
+   "prompt": "",
+   "credit": "Pripyat behind barbed wire after the accident (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790027_(5612545017).jpg"
+  },
+  {
+   "file": "unit4.jpg",
+   "prompt": "",
+   "credit": "Unit 4 as the first clean-up force saw it, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790024_(5612544127).jpg"
+  },
+  {
+   "file": "train-1990.jpg",
+   "prompt": "",
+   "credit": "Children from contaminated areas leaving for treatment abroad, 1990 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790020_(5612542129).jpg"
+  },
+  {
+   "file": "alexander-2007.jpg",
+   "prompt": "",
+   "credit": "Alexander Sirota in Pripyat, Orantas, 2007 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Alexander_Sirota_Pripyat_2007.JPG"
+  },
+  {
+   "file": "gorbachev-2007.jpg",
+   "prompt": "",
+   "credit": "Mikhail Gorbachev in Berlin, Bernd vdB, 15 May 2007 (cut, enlarged), CC SA 1.0, https://commons.wikimedia.org/wiki/File:Gorbatschow_DR-Forum_129_b2.jpg"
+  },
+  {
+   "file": "ride-2016.jpg",
+   "prompt": "",
+   "credit": "A ride in Pripyat's amusement park, Kirill578, 12 August 2016 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pripyat_amusement_park_Paratrooper.jpg"
+  }
+ ]
+}
