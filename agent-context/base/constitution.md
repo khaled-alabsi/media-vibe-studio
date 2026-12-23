@@ -321,21 +321,15 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     photos in scene after scene: "one photo can be maximal used two times ... it's the same closes, the same
     background, so it is one photo", and "You can do search in any step for more information on the Internet."
 
-37. **Use max 1 brush circle in video.** The owner's rule, in his words. A ring painted by the brush round a face or
-    a thing appears in one animation of the whole video at most; every other mark is a note, an underline or a camera
-    move. Circle a face only when the view shows more than one face, so the circle says which one is meant. The
-    owner: "never circle a face if it's the only face in the view". Never write on a face: the owner's rule, in his
-    words: "Never write on people's faces. So when people's face [is the] background image, you don't write on top of
-    it, not with brush, not with anything." No one tool is used too much in one video: the owner, in his words: "do
-    not use the brush too much. I see the video like brush everywhere, this brush effect and this brush writing. I
-    mean, as it's the only tool that we have. So, the rule in the constitution: never use the tool, one specific tool,
-    too much in one video." The brush is one option, never a must-have: it takes at most ten percent of a video's time,
-    and two brush scenes never follow each other. The owner, in his words: "I don't want the brush to be the must-have
-    in these videos. As I say, it's option, it's not the only option. And you use it two times after each other. So
-    reduce the usage of it of ten percent of the time of the videos." In numbers, which the program checks and refuses
-    a project over: one tool builds at most 2 scenes of a video (one more for every 8 scenes of a long video), two
-    scenes in a row never share a tool, and the brush paints one circle in a whole video. Many events of one kind go on
-    one scene of their tool (a life's events on one reel), never on several scenes of it.
+37. **Never use the brush, and no other tool too much.** The owner: "Dont ever use the fucking bruch". No ring, line,
+    word or painted-in photo made by a brush stands in any video (`brush_photo`); the build refuses an agent's project
+    that holds one, and only a person picks it by hand in the Studio. Point at a part of a photo with a camera move.
+    Never write on a face: the owner's rule, in his words: "Never write on people's faces. So when people's face [is the]
+    background image, you don't write on top of it, not with brush, not with anything." No one tool is used too much in
+    one video: "never use the tool, one specific tool, too much in one video." In numbers, which the program checks and
+    refuses a project over: one tool builds at most 2 scenes of a video (one more for every 8 scenes of a long video),
+    and two scenes in a row never share a tool. Many events of one kind go on one scene of their tool (a life's events
+    on one reel), never on several scenes of it.
     **The wind effect comes at most once in a whole video.** It is the fast, blurred sideways sweep to the next photo: each
     `stop` of `tour_photos` after the first is one, so a tour of three photos has one too many. Only `who-is-singer`'s life
     scene may have more; the program refuses the rest.

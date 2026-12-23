@@ -5,7 +5,7 @@ when it is relevant to your work. The constitution's opening says what this file
 
 - A drawing for a mood or a season (a Christmas window for a death at Christmas) passes the picture critics and is still the
   filler below. The owner: "remove this generated Christmas image". Show a real photo.
-- A rule that names one tool (the brush) does not make you count another tool's effect (four blurred sweeps in a row). Before
+- A rule that names one tool does not make you count another tool's effect (four blurred sweeps in a row). Before
   the build, count each effect over the whole video.
 - A picture a model drew fills a gap and becomes the filler the owner refuses: a drawn figure in a hospital gown, used
   once for a plastic surgeon and once for a illness, brought the words "Where this shitty image about plastic surgery
@@ -30,10 +30,7 @@ when it is relevant to your work. The constitution's opening says what this file
   of one more box.
 - A tall frame shows only the middle part of a wide photo (about 42% of a 4:3 photo's width, and three quarters of a
   3:4 photo's), so words printed near a photo's sides (a shrine's name sign, a box's lettering) are cut through: cut a
-  tall copy that holds each such word whole, or leaves it wholly out, before the build. The brush's ring reaches past
-  its box and must also stay 120 px in from each side, where a phone cuts: a place Short's circle round a lake was
-  refused twice as "cut by the frame's edge", each time only at the drawing, after the voice, and another's ran from
-  51 px to 1028 px. On a wide photo, give a ring box inside the middle fifth of the width.
+  tall copy that holds each such word whole, or leaves it wholly out, before the build.
 - A Short's narration must stay under 180 seconds: the build refuses a longer one, so a script near the limit is cut
   before the voice is made, not after.
 - A who-is video always has background music. A session read the owner's words against an emotional voice mood
@@ -193,8 +190,7 @@ when it is relevant to your work. The constitution's opening says what this file
 - A script note that says no picture of an event was found is a stop sign: the sentence about that event leaves
   the video. A draft told an earthquake over a windmill with such a note in its script, and the owner sent it
   back.
-- The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`, `brush_photo`,
-  `clipping_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
+- The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
   check its size before you plan it. Never drop a small free photo for it: send it to the model server's photo enlarger
   first (`curl -F image=@photo.jpg <server>/v1/images/upscale | jq -r '.data[0].b64_json' | base64 -D -o
   photo-4x.png`, 4xNomos8kDAT: it answers JSON with the picture in base64, never the picture itself), which gives it
@@ -290,11 +286,10 @@ when it is relevant to your work. The constitution's opening says what this file
   with another picture of the same land by its colours (a 2002 and a 2021 picture of one sea), and a crop to another
   part of it passes. A long sentence that needs a second change often has it already: a new photo at its
   start is one change, a move on it is the second.
-- The brush came back in video after video and was sent back each time: too much of it, a circle round the only face,
-  and at last a ring round a far shore with notes on open water ("What is this circle around what? ... Don't use it
-  again"). A style can name it in its workflow's `tools_left_out`, and the long place style does. Where a style still
-  allows it, write beside each mark the thing it rings and the word of the voice that names that thing; with no such
-  word, leave the mark out.
+- The brush came back in video after video, each time under a smaller allowance (a tenth of the video, one circle), until
+  the owner: "Dont ever use the fucking bruch". An allowance does not carry a "no": when he sends a tool back a second
+  time, take it out of the styles, their templates and the build. A project copied from an older video still holds its
+  brush scenes, and the build now refuses them.
 - A line's last soft sound (the "m" of "home") was cut off when the voice's take was quiet, and it sounded like a hard
   cut at a scene's end. The line is now brought to its loudness before its ends are cut. After a change to how a line
   is cut or levelled, listen to the last word of three lines that end on a soft sound in the built video.

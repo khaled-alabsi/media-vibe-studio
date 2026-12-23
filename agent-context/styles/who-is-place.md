@@ -403,11 +403,10 @@ Anti-patterns, never in any video of this style:
     trace was filmed (the dug-out town, the ruin, the dam) is told over that clip in the scene of "The turning
     point" or "What you see there" when its words belong there. All events of the walk go on this one scene, never
     on several scenes of the tool.
-  - **The turning point**: the one picture of that event held, with `brush_photo`: it is painted in, and the video's
-    one circle may ring the thing the voice names (the brush takes at most ten percent of the video, constitution
-    rule 37). The brush writes no year: a year is the style's tag, top left, and only where the voice says it. A
-    Lake Nyos draft had the brush scribble "1986" in the middle of a lake no sentence dated, and the final critic
-    sent it back.
+  - **The turning point**: the one picture of that event in a tool the scenes beside it do not use: `year_ruler` with a
+    second picture of what the event left, or `footage_mix` while the video has one of its two scenes free, the camera
+    moving in (`focus`) on the thing the voice names. Never the brush (constitution rule 37). In `footage_mix` a year is the
+    style's tag, top left, and only where the voice says it.
   - **Facts**: a number is a `stat_blocks` scene, the number beside the same measure of a thing the viewer knows. A
     fact a source printed is said by the voice, with who printed it ("the BBC reported"), over the picture of the
     thing, never as a clipping or a card laid over the photo: that is a picture on a picture (constitution rule 4),
@@ -424,8 +423,7 @@ Anti-patterns, never in any video of this style:
     you see there" this is the tool's third scene, which the build allows only in a video of 24 scenes or more (one
     tool builds 2 scenes, or one for every 8 scenes); in a shorter video the ending is a `spotlight_photo` with
     `light` set to `none`.
-  - **The closing line**: never `brush_photo`. The owner, of a closing painted in by the brush: "I want a new
-    design. I think we can do better." Its picture is one no earlier scene showed, from another shoot, and plainly
+  - **The closing line**: its picture is one no earlier scene showed, from another shoot, and plainly
     different from the picture the scene before ends on. Until the owner picks a design: `place_dive` with only the widest
     picture of "Where it is" (the closer ones are cuts of one shoot, and the build counts each place they show) and
     one `rise` step at the pause, so the camera rises from the place back out to the
@@ -530,7 +528,7 @@ Anti-patterns, never in any video of this style:
 - Refuse as `major` a closing scene that opens on a picture like the one the scene before ended on, and a third photo
   of one visit in the video: put the two stills of each cut side by side, and list every photo's source and day.
   Pictures from space of one shoot count as one picture too: they come in the fall and the closing rise only.
-- Refuse as `major` a clipping, a card or a quote box laid over a photo, and a year the brush writes on a picture.
+- Refuse as `major` a clipping, a card or a quote box laid over a photo, and anything a brush draws on a picture.
 
 ## Assembly
 

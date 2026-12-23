@@ -531,24 +531,23 @@
       "id": "s05-turning-point",
       "title": "The turning point",
       "context": "After the story's events: the one event that made the place what it is today.",
-      "template": "brush_photo",
+      "template": "footage_mix",
       "data": {
-        "src": "resource:template-s05-turning-point-1.jpg",
-        "spots": [
+        "footage": [
           {
-            "id": "thing",
-            "x": 0.25,
-            "y": 0.32,
-            "w": 0.5,
-            "h": 0.22
-          },
-          {
-            "id": "year",
-            "x": 0.1,
-            "y": 0.58,
-            "w": 0.35,
-            "h": 0.06,
-            "note": "YEAR"
+            "id": "event",
+            "kind": "photo",
+            "src": "resource:template-s05-turning-point-1.jpg",
+            "move": "push_in",
+            "boxes": [
+              {
+                "id": "thing",
+                "x": 0.25,
+                "y": 0.32,
+                "w": 0.5,
+                "h": 0.22
+              }
+            ]
           }
         ]
       },
@@ -558,16 +557,11 @@
           "mood": "neutral",
           "events": [
             {
-              "action": "paint_in",
-              "targets": [],
-              "at": 0.0
-            },
-            {
-              "action": "circle",
+              "action": "show",
               "targets": [
-                "thing"
+                "event"
               ],
-              "at": 0.12
+              "at": 0.0
             }
           ]
         },
@@ -576,9 +570,9 @@
           "mood": "neutral",
           "events": [
             {
-              "action": "scribble_note",
+              "action": "focus",
               "targets": [
-                "year"
+                "thing"
               ],
               "at": 0.09
             }

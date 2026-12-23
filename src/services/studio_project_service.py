@@ -119,6 +119,8 @@ WORKER_TOOL_ADVICE_DICT = {                                    # what an agent d
     "title": "say the title over the first scene's picture and take the card out",
     "clipping_photo": "a clipping on a photo is a picture on a picture (constitution rule 4). Show the person's photo in a `year_ruler`, "
                       "`footage_mix` or `spotlight_photo` scene, its caption the paper and the year, and let the subtitles carry the words",
+    "brush_photo": "the brush is never used (constitution rule 37). Move the camera to the part the words name with `spotlight_photo` or "
+                   "`footage_mix`, show the events on a `year_ruler`, or bring the person forward with `depth_photo`",
 }
 GOODBYE_SETTING = "goodbye_line"                             # a style's design setting: false, the video ends on its story with no thanks and no goodbye
 GOODBYE_PHRASES = ("goodbye", "good bye", "thank you for watching", "thanks for watching", "see you next time",

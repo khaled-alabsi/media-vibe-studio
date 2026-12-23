@@ -103,14 +103,11 @@ country name and no border is "a grey shape with no country name", not a country
   a face it left, and a name card that says a film or a role ("The Dark Knight") instead of the person's own name, are
   `mismatch` and `major` (constitution rule 32). A place, person or year written twice in one still, on the picture and
   again in a list or caption beside it, is `clutter` and `major` (rule 34).
-  In a held photo drawn on by a brush (`brush_photo`), a circle that rings a wall, a neighbour or empty ground where the words name a
-  person or a thing, and an underline that lies across the letters or under a different line than the one the words name, are
-  `mismatch` and `major`: the mark points at something the voice does not say. A ring that crosses a face, or is cut off by the
-  frame's edge or the photo's edge, is `clutter` and `major`. A photo is never drawn larger than it stays sharp (1.25 screen
+  A photo drawn on or painted in by a brush (`brush_photo`) is `clutter` and `major`, whatever the mark points at (constitution
+  rule 37). A photo is never drawn larger than it stays sharp (1.25 screen
   pixels per photo pixel), so a small or wide photo shows with blurred bands above and below: a sharp photo smaller than
   the frame is `clutter` and `minor`, never `major`, and a blurry or pixelated photo is `major`. The owner: "if it will be
-  pixelated we do not zoom too much or we don't zoom at all". A hand-written word that repeats the words the
-  voice says at that moment (the subtitles already show them) is `clutter` and `minor`, and `major` when it covers a face.
+  pixelated we do not zoom too much or we don't zoom at all".
 - `clutter`: the eye does not land on the part the narration talks about. Look at each still as if blurred, for one
   second: when the eye lands first on another part (much bigger, brighter or more central), or finds no part among
   many of equal weight, the animation's part cannot be found.

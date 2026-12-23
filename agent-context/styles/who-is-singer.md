@@ -50,7 +50,7 @@ The parts every video of this style keeps, in this order:
    of Dolly Parton's wall that showed "I Will Always Love You" and "9 to 5" as gold records with no such award in her
    research: "if it's [an Emmy], you should show an [Emmy]. If it's a film reward, you should show film reward. If it's
    got no reward, you should just show it as a normal, let's say, CD player or a tape."
-4. **The death, `memorial_photo`**, when the singer died, and **the closing question, `brush_photo`**, in its own
+4. **The death, `memorial_photo`**, when the singer died, and **the closing question, `depth_photo`**, in its own
    scene over a new photo.
 
 Between them, general tools fit the other parts: `spotlight_photo` (a place, a statue, an honour), and

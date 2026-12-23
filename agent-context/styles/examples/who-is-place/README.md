@@ -20,7 +20,7 @@ other scene is guidance and can be redesigned, extended or left out when the pla
 | 2 Where it is | `place_dive` | the earth turns to the country at its word, the camera falls into the map, then on through two pictures from space, the wide one and the close one (each closer one shows at least half the ground of the one before), and the place's name comes in as the top-left tag (kept) |
 | 3 What you see there | `screen_recording` (layout `full`) | four clips of the place in the order a visitor sees it, one to a sentence; with no free clip of the place, a `picture` scene: a real photo with up to three points beside it |
 | 4 The story walk | `spotlight_photo` with `photos` | a photo of its time for each event, in time order, the light on what the sentence names and the year as its caption (kept) |
-| 5 The turning point | `brush_photo` | the one picture of that event painted in, the video's one brush circle on the thing, its year written beside it |
+| 5 The turning point | `footage_mix` | the one picture of that event filling the frame, the camera moving in on the thing the voice names |
 | 6 Fact: a number | `stat_blocks` | the number beside the same measure of a thing the viewer knows |
 | 7 Fact: a thing in the picture | `clipping_photo` | a photo of the thing, and what a source printed about it on a clipping that keeps clear of it |
 | 8 Going there | `map` | whether a visitor may go, and the way from the nearest city; a price, the hours or the season said in words, never as a chart of numbers (kept) |
@@ -29,7 +29,7 @@ other scene is guidance and can be redesigned, extended or left out when the pla
 
 Since no tool builds more than two scenes of a video and two scenes in a row never share a tool (constitution rule 37),
 the hook and the story walk keep the spotlight, the fall from space and the closing take the dive, the other parts take
-the clip, the clipping and the brush, and the brush stays under a tenth of the video. A closing scene of the dive lasts
+the clip, the clipping and the footage mix. A closing scene of the dive lasts
 6 seconds or more: the tool refuses a rise with less time.
 
 What each taste's template changes:

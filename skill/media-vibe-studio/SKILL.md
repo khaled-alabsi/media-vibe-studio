@@ -243,8 +243,8 @@ film goes out; the owner refused a light that sat on the forehead and the nose.
 When a scene holds one photo (a portrait of the person, a place, a thing) for more words than the photo can say, you
 design it as the scene designer does: read the card "One photo that stays while the voice keeps talking" in
 `agent-context/base/motion-recipes.md`, the scene designer step's recipe page, and pick one of its techniques (the
-brush, the spotlight, the face tour, the memorial, the newspaper clipping, the depth pop), a different one for the next
-such scene. When you build a new technique as a tool, add it to that card, never here.
+spotlight, the face tour, the memorial, the depth pop), a different one for the next such scene. Never the brush and
+never a newspaper clipping: an agent's build refuses both. When you build a new technique as a tool, add it to that card, never here.
 
 #### Draw a design simply as a web page, then let a picture model refine it
 

@@ -1,12 +1,14 @@
 """A quotation video whose maker skipped a step of the workflow is refused before the build: each step leaves its file beside the
 project, and the words check ends on no broken rule."""
 
+import json
 import tempfile
 from pathlib import Path
 
 from support import harness
 
 import cli
+import config
 from services import studio_project_service
 
 PROJECT = {"concept": "who-is", "videoStyle": "quotation"}
@@ -121,6 +123,27 @@ def test_an_agents_video_with_a_newspaper_clipping_is_refused_defect():
     harness.check("the refusal says what to use", "year_ruler" in "".join(refusal_list), str(refusal_list))
     plain_project = {**PROJECT, "scenes": project["scenes"][:1]}
     harness.check("a video without it passes", studio_project_service.list_worker_tool_refusals(plain_project) == [])
+
+
+def test_an_agents_video_with_the_brush_is_refused_defect():
+    # Defect: a quotation Short circled things with the brush though the owner had sent the brush back in earlier videos; the rule still
+    # allowed it for a tenth of a video.
+    # Fix: the brush is a tool only a person picks: an agent's build names its scene and says what to use in its place.
+    project = {**PROJECT, "scenes": [{"id": "s01-words", "template": "transcript_quote"}, {"id": "s06-years", "template": "brush_photo"}]}
+    refusal_list = studio_project_service.list_worker_tool_refusals(project)
+    harness.check("the brush's scene is refused by name", len(refusal_list) == 1 and "s06-years" in refusal_list[0]
+                  and "brush_photo" in refusal_list[0], str(refusal_list))
+    harness.check("the refusal says what to use", "spotlight_photo" in "".join(refusal_list), str(refusal_list))
+
+
+def test_no_style_template_holds_a_brush_scene_defect():
+    # Defect: six templates a new video starts from held a brush scene, so each new video of the style took the brush along.
+    template_file_list = sorted((config.AGENT_CONTEXT_DIR / "styles" / "examples").rglob("template/project.json"))
+    harness.check("the templates are found", len(template_file_list) >= 6, str(len(template_file_list)))
+    for template_file in template_file_list:
+        scene_list = json.loads(template_file.read_text(encoding="utf-8"))["scenes"]
+        harness.check(f"no brush in {template_file.relative_to(config.AGENT_CONTEXT_DIR)}",
+                      [scene["id"] for scene in scene_list if scene["template"] == "brush_photo"] == [])
 
 
 def test_other_concepts_and_the_page_ask_for_no_step_files():
