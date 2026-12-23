@@ -1,0 +1,1042 @@
+{
+ "name": "Keanu Reeves: fighting for my life (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "keanu-reeves-deep-water-pulse",
+ "thread": "A film with a changed script had made him cautious, so he refused a big one against everybody, paid for it with ten years, and would do it again.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from going under, to a fight",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-tiff-looks-at-us-tall.jpg",
+    "face": {
+     "x": 0.3237,
+     "y": 0.1308,
+     "w": 0.3394,
+     "h": 0.2811
+    },
+    "words": "... to the bottom of the ocean and I will not make it back up again. I really felt like I was fighting for my life."
+   },
+   "animations": [
+    {
+     "words": "\"... to the bottom of the ocean and I will not make it back up again. I really felt like I was fighting for my life.\"",
+     "subtitle": "„... auf den Grund des Ozeans, und ich werde es nicht wieder nach oben schaffen. Ich hatte wirklich das Gefühl, um mein Leben zu kämpfen.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and about what",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, and that they were about a film he had refused.",
+   "turn": "from a star, to the film that made him one",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "speaks",
+      "kind": "photo",
+      "src": "resource:2013-festival-034-thinks-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "said",
+      "kind": "photo",
+      "src": "resource:2019-sao-paulo-flag-106-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:2013-seabourn-legend-stern-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bus",
+      "kind": "photo",
+      "src": "resource:2026-gm-new-look-bus-marysville-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "paper",
+      "text": "The Telegraph, 2015",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The Canadian actor Keanu Reeves said these words to the Telegraph in two thousand fifteen.",
+     "subtitle": "Der kanadische Schauspieler Keanu Reeves sagte diese Worte 2015 der Zeitung The Telegraph.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "fighting for my life"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "said"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "text",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "He was speaking of a film he had turned down, the sequel to his hit Speed.",
+     "subtitle": "Er sprach von einem Film, den er abgelehnt hatte, der Fortsetzung seines Hits Speed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "To see why he said no to it, we go back to the first Speed.",
+     "subtitle": "Um zu sehen, warum er Nein sagte, gehen wir zum ersten Speed zurück.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a film he had turned down"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bus"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-speed",
+   "title": "Speed",
+   "titleIsDefault": true,
+   "context": "The video goes back to the first Speed; now what it is about, and what it made of him.",
+   "turn": "from an actor, to an action hero",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1970s-santa-monica-bus-pico-boulevard-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:los-angeles-harbor-freeway-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2014-film-projector-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2019-sao-paulo-corridor-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "front",
+      "x": 0.02,
+      "y": 0.18,
+      "w": 0.94,
+      "h": 0.6
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In Speed, there is a bomb on a city bus, and it explodes if the bus slows down.",
+     "subtitle": "In Speed ist eine Bombe in einem Stadtbus, und sie explodiert, wenn der Bus langsamer wird.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the first Speed"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "front"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Keanu played the police officer who has to keep it moving.",
+     "subtitle": "Keanu spielte den Polizisten, der ihn in Fahrt halten muss.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the bus slows down"
+     },
+     "events": []
+    },
+    {
+     "words": "In nineteen ninety-four, Speed brought in more than ten times its cost.",
+     "subtitle": "1994 spielte Speed mehr als das Zehnfache seiner Kosten ein.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "keep it moving"
+     },
+     "events": []
+    },
+    {
+     "words": "The film turned Keanu into an action hero.",
+     "subtitle": "Der Film machte Keanu zum Actionhelden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Speed brought in"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-changed-script",
+   "title": "The changed script",
+   "titleIsDefault": true,
+   "context": "Speed made him an action hero; now the next action film, whose script was not the one he had agreed to.",
+   "turn": "from trust, to caution",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "next",
+      "src": "resource:1995-chicago-canal-street-tall.jpg",
+      "year": 1996,
+      "caption": "Chain Reaction"
+     },
+     {
+      "id": "reads",
+      "src": "resource:2019-sao-paulo-table-listens-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "script",
+      "src": "resource:1970s-typed-script-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "machinist",
+      "src": "resource:1963-machinist-calgary-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "cautious",
+      "src": "resource:2013-festival-073-waits-bw-tall.jpg",
+      "year": 1996
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Two years later came another action film with him, Chain Reaction.",
+     "subtitle": "Zwei Jahre später kam ein weiterer Actionfilm mit ihm, Chain Reaction.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an action hero"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "next"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "next"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "The script he had said yes to was about a married man with a child.",
+     "subtitle": "Das Drehbuch, dem er zugesagt hatte, handelte von einem verheirateten Mann mit Kind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Chain Reaction"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reads"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "But the script that showed up was a different one.",
+     "subtitle": "Doch das Drehbuch, das dann kam, war ein anderes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The script he had said yes to"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "script"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In it, his part was a machinist of twenty-four.",
+     "subtitle": "Darin war seine Rolle ein 24-jähriger Maschinenschlosser.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a different one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "machinist"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "This change made him cautious, the Telegraph wrote.",
+     "subtitle": "Diese Änderung machte ihn vorsichtig, schrieb The Telegraph.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "his part was"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cautious"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-the-visit",
+   "title": "The visit",
+   "titleIsDefault": true,
+   "context": "The changed script made him cautious; now Fox wants him for the sequel, two people he knows come to win him over, and the studio offers him a fortune.",
+   "turn": "from their wish and the money, to his no",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "wanted",
+      "kind": "photo",
+      "src": "resource:los-angeles-fox-plaza-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "director",
+      "kind": "photo",
+      "src": "resource:1975-jan-de-bont-premiere-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "sandra",
+      "kind": "photo",
+      "src": "resource:2013-sandra-bullock-comic-con-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "answers",
+      "kind": "photo",
+      "src": "resource:2013-festival-043-smiles-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "ship",
+      "kind": "photo",
+      "src": "resource:2013-seabourn-legend-stern-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "stern",
+        "x": 0.1,
+        "y": 0.42,
+        "w": 0.8,
+        "h": 0.42
+       }
+      ]
+     },
+     {
+      "id": "offered",
+      "kind": "photo",
+      "src": "resource:stack-of-dollar-bills-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "water",
+      "kind": "photo",
+      "src": "resource:2021-bubbles-rising-under-water-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "jan",
+      "text": "Jan de Bont",
+      "place": "bottom"
+     },
+     {
+      "id": "star",
+      "text": "Sandra Bullock",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But later in nineteen ninety-six, the studio Fox wanted him in Speed Two.",
+     "subtitle": "Doch später im Jahr 1996 wollte das Studio Fox ihn für Speed 2.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "made him cautious"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wanted"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The director and Sandra Bullock, the other star of Speed, came to talk him into it. \"You've got to do this.\"",
+     "subtitle": "Der Regisseur und Sandra Bullock, der andere Star aus Speed, kamen, um ihn zu überreden. „Du musst das machen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "wanted him in Speed Two"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "jan"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sandra"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "text",
+       "targets": [
+        "star"
+       ],
+       "at": 0.27
+      }
+     ]
+    },
+    {
+     "words": "But Keanu gave them his answer.",
+     "subtitle": "Doch Keanu gab ihnen seine Antwort.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "You've got to do this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "answers"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I read the script and I can't. It's called Speed, and it's on a cruise ship.\"",
+     "subtitle": "„Ich habe das Drehbuch gelesen, und ich kann nicht. Es heißt Speed, und es spielt auf einem Kreuzfahrtschiff.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his answer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "Even so, the studio's head offered him twelve million dollars to do it.",
+     "subtitle": "Trotzdem bot ihm der Chef des Studios zwölf Millionen Dollar dafür.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I can't"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "offered"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Keanu replied with the words about the ocean. And he said no to the money.",
+     "subtitle": "Keanu antwortete mit den Worten über den Ozean. Und er sagte Nein zu dem Geld.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the studio's head offered him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "water"
+       ],
+       "at": 0.15
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-speed-two",
+   "title": "Speed Two without him",
+   "titleIsDefault": true,
+   "context": "He turned the money down; now what became of the film without him, and what the refusal cost him.",
+   "turn": "from the studio's loss, to his own",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "patric",
+      "src": "resource:2016-jason-patric-wondercon-tall.jpg",
+      "year": 1997,
+      "caption": "Jason Patric"
+     },
+     {
+      "id": "studio",
+      "src": "resource:los-angeles-fox-plaza-street-tall.jpg",
+      "year": 1997
+     },
+     {
+      "id": "paid",
+      "src": "resource:2019-sao-paulo-table-reaches-tall.jpg",
+      "year": 1997
+     },
+     {
+      "id": "matrix",
+      "src": "resource:warner-water-tower-tall.jpg",
+      "year": 1999,
+      "caption": "The Matrix"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "So Fox made Speed Two with another actor.",
+     "subtitle": "Also drehte Fox Speed 2 mit einem anderen Schauspieler.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he said no to the money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "patric"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "patric"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "By one estimate, the studio lost at least forty million dollars on it.",
+     "subtitle": "Nach einer Schätzung verlor das Studio damit mindestens 40 Millionen Dollar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Fox made Speed Two"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "studio"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But Keanu paid a price too, because Fox did not work with him for more than ten years.",
+     "subtitle": "Doch auch Keanu zahlte einen Preis, denn Fox arbeitete mehr als zehn Jahre lang nicht mit ihm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the studio lost at least forty million dollars"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "paid"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Still, he made The Matrix, with a different studio.",
+     "subtitle": "Trotzdem drehte er Matrix, mit einem anderen Studio.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Fox did not work with him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "The refusal cost him ten years with one studio; now whether he would do it again, and why he said the words.",
+   "turn": "from the price, to a laugh",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2013-festival-031-listens-bw-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2024-sdcc-5-laughs-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2021-bubbles-rising-under-water-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2013-festival-048-hand-up-bw-tall.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "The Telegraph asked whether, knowing all this, he would turn down Speed Two again.",
+     "subtitle": "The Telegraph fragte, ob er Speed 2 mit all diesem Wissen wieder ablehnen würde.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "with a different studio"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He said yes, and then he laughed.",
+     "subtitle": "Er sagte Ja, und dann lachte er.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "would turn down Speed Two again"
+     },
+     "events": []
+    },
+    {
+     "words": "He had felt that this film would be the end of him, and no money changed that.",
+     "subtitle": "Er hatte gespürt, dass dieser Film sein Ende wäre, und kein Geld änderte das.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He said yes"
+     },
+     "events": []
+    },
+    {
+     "words": "That is why he said the words at the start of this video.",
+     "subtitle": "Darum sagte er die Worte am Anfang dieses Videos.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "this film would be the end of him"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-tiff-looks-at-us-tall.jpg",
+    "face": {
+     "x": 0.3237,
+     "y": 0.1308,
+     "w": 0.3394,
+     "h": 0.2811
+    },
+    "words": "... to the bottom of the ocean and I will not make it back up again. I really felt like I was fighting for my life.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "He refused a fortune and would do it again; a last new photo of him, a pause, then one question about the viewer's own refusal.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2019-sao-paulo-profile-tall.jpg",
+    "cutout": {
+     "src": "resource:2019-sao-paulo-profile-tall-cutout.png"
+    },
+    "face": {
+     "x": 0.2,
+     "y": 0.2293,
+     "w": 0.5672,
+     "h": 0.4687
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you turn down because it felt wrong?",
+     "subtitle": "Was hast du abgelehnt, weil es sich falsch anfühlte?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2013-tiff-looks-at-us-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_05_(9780436676).jpg"
+  },
+  {
+   "file": "2013-festival-034-thinks-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_(10615170755).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-flag-106-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564286133).jpg"
+  },
+  {
+   "file": "2013-seabourn-legend-stern-tall.jpg",
+   "credit": "The cruise ship Seabourn Legend, 2013 (cut), Piergiuliano Chesi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Seabourn_Legend_02.JPG"
+  },
+  {
+   "file": "2026-gm-new-look-bus-marysville-tall.jpg",
+   "credit": "GM New Look bus in Marysville, 2026 (cut), SounderBruce, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Community_Transit_historic_GM_New_Look_bus_at_Marysville_Opera_House.jpg"
+  },
+  {
+   "file": "1970s-santa-monica-bus-pico-boulevard-tall.jpg",
+   "credit": "Bus of the Santa Monica Municipal Bus Lines (cut), Scott Page/Dorothy Peyton Gray collection, public domain, https://commons.wikimedia.org/wiki/File:GMC_New_Look_Santa_Monica_Municipal_Bus_Lines.jpg"
+  },
+  {
+   "file": "los-angeles-harbor-freeway-tall.jpg",
+   "credit": "Los Angeles skyline from the Harbor Freeway (cut), Dreamyshade, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Los_Angeles_skyline_from_the_Harbor_Freeway.jpg"
+  },
+  {
+   "file": "2014-film-projector-tall.jpg",
+   "credit": "A film projector in a cinema in Ferrara, 2014 (cut), Lungoleno, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:30_Sala_Boldini_Ferrara.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-corridor-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47477523712).jpg"
+  },
+  {
+   "file": "1995-chicago-canal-street-tall.jpg",
+   "credit": "Canal Street in Chicago, September 1995 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), David Wilson, CC BY 2.0, https://commons.wikimedia.org/wiki/File:19950904_11_Canal_St._near_Randolph_St._(5376811928).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-table-listens-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564291163).jpg"
+  },
+  {
+   "file": "1970s-typed-script-tall.jpg",
+   "credit": "A typed script of the Brazilian series Roque Santeiro (cut), public domain, https://commons.wikimedia.org/wiki/File:Censura_Roque_Santeiro_p4_6.jpg"
+  },
+  {
+   "file": "1963-machinist-calgary-tall.jpg",
+   "credit": "Machinist at Canada Oil Tool Manufacturing, Calgary, 1963 (cut), Provincial Archives of Alberta, no known copyright restrictions, https://commons.wikimedia.org/wiki/File:Machinist_at_Canada_Oil_Tool_Manufacturing,_Calgary,_Alberta_(35058440755).jpg"
+  },
+  {
+   "file": "2013-festival-073-waits-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615525774).jpg"
+  },
+  {
+   "file": "los-angeles-fox-plaza-tall.jpg",
+   "credit": "Fox Plaza, Los Angeles (cut), Veldin963, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Fox_Plaza_HD.jpg"
+  },
+  {
+   "file": "1975-jan-de-bont-premiere-tall.jpg",
+   "credit": "Jan de Bont, 1975 (cut), Rob Bogaerts for Anefo, CC0, https://commons.wikimedia.org/wiki/File:Jan_de_Bont_Katie_Tippel_Premiere_1975.jpg"
+  },
+  {
+   "file": "2013-sandra-bullock-comic-con-tall.jpg",
+   "credit": "Sandra Bullock at San Diego Comic-Con 2013 (cut), Gage Skidmore, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Sandra_Bullock_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "2013-festival-043-smiles-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10615526433).jpg"
+  },
+  {
+   "file": "stack-of-dollar-bills-tall.jpg",
+   "credit": "A stack of dollar bills (cut), Dodsonhalloween, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Stack_of_2s.jpg"
+  },
+  {
+   "file": "2021-bubbles-rising-under-water-tall.jpg",
+   "credit": "Bubbles made by divers, 2021 (cut), Filippo antinori1223, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bubbles_made_by_divers.jpg"
+  },
+  {
+   "file": "2016-jason-patric-wondercon-tall.jpg",
+   "credit": "Jason Patric at WonderCon 2016 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Jason_Patric_(25525400254)_(cropped).jpg"
+  },
+  {
+   "file": "los-angeles-fox-plaza-street-tall.jpg",
+   "credit": "Fox Plaza, Los Angeles, 2019 (cut), Steven Lek, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Fox_Plaza_Los_Angeles_2019.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-table-reaches-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47530289561).jpg"
+  },
+  {
+   "file": "warner-water-tower-tall.jpg",
+   "credit": "The water tower of Warner Bros. Studios (cut), Chris Yarzab, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Warner_Bros_Studios_(51212906920).jpg"
+  },
+  {
+   "file": "2013-festival-031-listens-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615427193).jpg"
+  },
+  {
+   "file": "2024-sdcc-5-laughs-tall.jpg",
+   "credit": "Keanu Reeves at San Diego Comic-Con 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_5.jpg"
+  },
+  {
+   "file": "2013-festival-048-hand-up-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615306476).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-profile-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47477524302).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-profile-tall-cutout.png",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut out), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(47477524302).jpg"
+  }
+ ]
+}
