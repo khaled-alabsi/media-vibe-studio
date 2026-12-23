@@ -443,6 +443,15 @@ when it is relevant to your work. The constitution's opening says what this file
   the Mac sat idle for 2 hours. Before the build, test that the first line of `flow/version-of.md` is a file
   (`test -f <project>/<that line>`), and watch the build by its status (`GET .../full-video`: any `status` but
   `running` ends the wait), never by words in its log.
+- A long place video's drawing takes about an hour and refuses its held pictures and its frames only at the end: a
+  14-minute Arabic video lost one hour to a close portrait that no film reel frame could hold (the frame showed 614 px of
+  a 637 px face) and one more to four scenes whose second sentence only changed a caption over the same photo
+  (`PICTURE_HELD`). A film reel takes at most 30 frames and a `spotlight_photo` at most 6 photos and 6 spots, and the
+  scene-data check reports a surplus only after you add the fix. Before the drawing, list for every `film_reel` and
+  `spotlight_photo` scene the seconds between two changes of picture, a new frame, a new photo or a `focus` (a caption
+  or a label is no change), from `03_timing.json`, and mend each stretch over about 8 s; a spot used only for a label
+  can carry a `focus` box too, so a scene full of spots takes no new one. Take a close portrait only where the frame
+  can hold the face: choose a photo of the person at a desk or on a stage, not a head and shoulders.
 - A `wide` step after a `focus` on a large spot (wider than about a third of the photo) does not read as a pull-back:
   the focus moved the camera mostly sideways with almost no zoom, and the wide moves it back over the same ground, so
   the viewer sees one glide left and one glide right on the same photo (the constitution's "on one picture the camera
