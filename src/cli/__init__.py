@@ -28,6 +28,7 @@ from cli import assets_command
 from cli import build_command
 from cli import draw_command
 from cli import drawing_look_command
+from cli import face_find_command
 from cli import make_music_command
 from cli import music_video_command
 from cli import picture_check_command
@@ -61,7 +62,8 @@ HANDLERS = {
     "render-scene": render_scene_command.cmd_render_scene,  # one scene rendered again from its spec, no model call
     "new-request": request_command.cmd_new_request,  # a request folder to fill: request.md and resources/
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
-    "draw": draw_command.cmd_draw,            # a video's list of drawings, each from a real photo of its person, timed
+    "find-faces": face_find_command.cmd_find_faces,  # where the faces of each photo stand, as JSON
+    "draw": draw_command.cmd_draw,           # a video's list of drawings, each from a real photo of its person, timed
     "pick-drawing-look": drawing_look_command.cmd_pick_drawing_look,  # the look of a video's drawings, drawn at random once for the video
     "paint-drawings": drawing_look_command.cmd_paint_drawings,  # flat drawings made by code, painted by hand in that look
     "make-music": make_music_command.cmd_make_music,  # a new track that follows a story's feeling, put into the sound library
@@ -261,6 +263,10 @@ def build_parser() -> argparse.ArgumentParser:
                                        help="say whether each video or picture is a 9:16 screen whose picture fills "
                                             "its height, read from its pixels; exit 1 when one is not")
     tall_check_command.add_tall_check_arguments(check_tall)
+    find_faces = subparsers.add_parser("find-faces", parents=[COMMON],
+                                       help="print where the faces of each photo stand, the largest first, as one JSON "
+                                            "object of boxes in shares of the photo's width and height; no model server is needed")
+    face_find_command.add_face_find_arguments(find_faces)
     check_story = subparsers.add_parser("check-story", parents=[COMMON],
                                         help="read a script's or a Studio project's words as their viewer hears them: "
                                              "which sentences nothing leads to, a flat welcome, no one to follow, a "
