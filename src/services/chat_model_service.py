@@ -20,6 +20,7 @@ from langchain_core.language_models import BaseChatModel
 
 import config
 from services import harness_chat_client
+from services import model_endpoint_client
 from services import model_retry_service
 from services.retrying_chat_client import RetryingOpenAICompatibleChatModel
 from config import ModelSettings
@@ -252,7 +253,7 @@ def probe_hosts() -> list[dict[str, Any]]:
     for base, provider in sorted(endpoints.items()):
         url = f"{base.rstrip('/')}/models"
         try:
-            with urllib.request.urlopen(url, timeout=5) as response:
+            with urllib.request.urlopen(url, timeout=5, context=model_endpoint_client.build_certificate_context()) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             available = [m["id"] for m in payload.get("data", [])]
             results.append({"host": base, "provider": provider, "reachable": True,

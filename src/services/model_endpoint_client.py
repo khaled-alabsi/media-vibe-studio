@@ -63,6 +63,16 @@ def _read_refusal(refused: urllib.error.HTTPError) -> str:
     return str(error.get("message", error) if isinstance(error, dict) else error)[:ERROR_DETAIL_CHARS]
 
 
+def build_certificate_context() -> ssl.SSLContext:
+    """Give me the certificates an https server is checked against: the machine's own and certifi's."""
+
+    # a python.org Python on macOS has none of its own, so without certifi's it refuses every https server
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+
+    return context
+
+
 def _send(endpoint: ModelEndpointSpec,
           path: str,
           body: bytes | None,
@@ -78,11 +88,8 @@ def _send(endpoint: ModelEndpointSpec,
         header_dict["Authorization"] = f"{FAL_KEY_SCHEME if endpoint.style == 'fal' else 'Bearer'} {key}"
     method = "GET" if body is None else "POST"
     request = urllib.request.Request(url=url, data=body, headers=header_dict, method=method)
-    # certifi's bundle beside the machine's own certificates: a python.org Python on macOS has none and refuses every HTTPS server
-    context = ssl.create_default_context()
-    context.load_verify_locations(cafile=certifi.where())
     try:
-        with urllib.request.urlopen(url=request, timeout=endpoint.timeout_s, context=context) as response:
+        with urllib.request.urlopen(url=request, timeout=endpoint.timeout_s, context=build_certificate_context()) as response:
             return response.read()
     except urllib.error.HTTPError as refused:
         raise ModelEndpointError(url=url, status=refused.code, detail=_read_refusal(refused)) from refused
