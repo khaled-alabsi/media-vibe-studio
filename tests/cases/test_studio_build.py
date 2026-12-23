@@ -4,6 +4,7 @@ worker. The projects are made with the studio's own `project_store`, so the file
 import copy
 import json
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -1607,6 +1608,24 @@ def test_a_scene_whose_data_breaks_its_tool_shape_is_refused_before_the_voice_de
         refused_text = str(error)
     harness.check("the build's project check, which runs before the voice, refuses the 7 spots",
                   "at most 6" in refused_text, refused_text[:300])
+
+
+def test_a_scene_of_films_gets_the_time_it_needs_to_be_drawn_defect():
+    # The defect: a Short's scene of four films took 278 s to draw on a busy Mac, and the same scene of the next build was
+    # stopped at 300 s while it was still being drawn, so the whole video was refused after its voice was made. The fix:
+    # the build's settings give one scene as long as the Full video's settings do.
+    saved_settings, saved_name = config.settings, config.PROFILE_NAME
+    try:
+        config.load_profile("studio-full")
+        full_limit = config.settings.render.timeout_s
+        config.settings = saved_settings
+        config.load_profile("studio-build")
+        build_limit = config.settings.render.timeout_s
+    finally:
+        config.settings, config.PROFILE_NAME = saved_settings, saved_name
+        os.environ.pop(config.PROFILE_ENV_VAR, None)
+    harness.check("a build gives one scene as long as the Full video does, over twice the 278 s measured",
+                  build_limit == full_limit and build_limit > 2 * 278, f"build {build_limit} s, full {full_limit} s")
 
 
 def test_a_photo_that_starts_at_an_animation_the_scene_lacks_is_refused_before_the_voice_defect():

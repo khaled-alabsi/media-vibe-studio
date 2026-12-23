@@ -1,4 +1,5 @@
 {
-  "_comment": "The settings `mvs build` runs with (a Media Vibe Studio project, no worker): English is spoken by Kokoro, the fast local voice, which needs no GPU; no role names a model, because no model is called, except that a project with a voice personality asks the mood director (the `mood` role, the default model) for each line's mood and keeps the mood of the line's kind when it gives none. Kept in git.",
+  "_comment": "The settings `mvs build` runs with (a Media Vibe Studio project, no worker): English is spoken by Kokoro, the fast local voice, which needs no GPU; no role names a model, because no model is called, except that a project with a voice personality asks the mood director (the `mood` role, the default model) for each line's mood and keeps the mood of the line's kind when it gives none. `render.timeout_s` is raised from 300 to 1200 s, as in the studio-full settings: a scene of four films, 13.6 s long, took 278 s to draw on a busy Mac, and in the next build it passed 300 s and was refused although it was still being drawn. Kept in git.",
+  "render": {"timeout_s": 1200},
   "narration": {"engines": {"en": "kokoro"}, "voices": {"en": "af_heart"}}
 }
