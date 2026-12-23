@@ -168,13 +168,24 @@ def test_a_failed_download_ends_with_1_and_says_why():
                   str((exit_code, line_list[-1:])))
 
 
+def test_a_model_that_lacks_its_package_is_named_with_the_package_defect():
+    # Defect: the setup called the photo enlarger installed while the package that loads it, spandrel, was missing.
+    # Fix: the setup says which package the model still needs, and does not call it installed.
+    installer = _StandInInstaller(held_name_list=[], unrunnable_name_list=("4x-nomos8k-dat",))
+    exit_code, line_list, _questions = _run_setup(word_list=["--models", "4x-nomos8k-dat", "--yes"], installer=installer)
+    harness.check("it ends with 0", exit_code == 0, "\n".join(line_list))
+    harness.check("the last line names the package, and nothing is called installed",
+                  line_list[-1] == "4x-nomos8k-dat: its files are here, but it still cannot run on this machine: it also "
+                                   "needs spandrel and torchvision, installed as requirements-host.txt says.", line_list[-1])
+
+
 def test_a_model_whose_files_came_but_which_still_cannot_run_is_named_and_not_called_installed():
     installer = _StandInInstaller(held_name_list=[], unrunnable_name_list=(NAME_LIST[0],))
     exit_code, line_list, _questions = _run_setup(word_list=["--models", f"{NAME_LIST[0]},ben3", "--yes"],
                                                   installer=installer)
     harness.check("it ends with 0", exit_code == 0, "\n".join(line_list))
     harness.check("the model that still cannot run is named with what it lacks",
-                  f"{NAME_LIST[0]}: its files are here, but it still cannot run on this machine: an mflux model also "
-                  f"needs mflux itself, installed as requirements-host.txt says." in line_list, "\n".join(line_list))
+                  f"{NAME_LIST[0]}: its files are here, but it still cannot run on this machine: it also needs mflux "
+                  f"itself, installed as requirements-host.txt says." in line_list, "\n".join(line_list))
     harness.check("only BEN3 is called installed",
                   line_list[-1] == "Installed: ben3. `mvs serve-models` serves them from its next start.", line_list[-1])

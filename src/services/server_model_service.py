@@ -95,17 +95,31 @@ def _is_model_on_disk(model: ServerModelSpec) -> bool:
     return is_every_repository_held and all((config.MODELS_DIR / path).is_file() for _, path in model.helper_file_list)
 
 
+def _is_package_installed(package_name: str) -> bool:
+    return importlib.util.find_spec(package_name) is not None
+
+
 def list_missing_models(model_list: list[ServerModelSpec],
                         is_model_on_disk: Callable[[ServerModelSpec], bool] = _is_model_on_disk,
                         list_installed_image_names: Callable[[], frozenset[str]]
-                        = image_generation_service.list_installed_model_names) -> list[ServerModelSpec]:
+                        = image_generation_service.list_installed_model_names,
+                        is_package_installed: Callable[[str], bool] = _is_package_installed) -> list[ServerModelSpec]:
     """Give me the models of `model_list` this machine has not installed. An image model counts as installed the way the
-    picture side counts it (an mflux model also needs its command), every other model when its files are on disk."""
+    picture side counts it (an mflux model also needs its command), every other model when its files are on disk and the
+    packages it is loaded with are installed."""
 
     installed_image_name_set = list_installed_image_names()
+    missing_model_list = []
+    for model in model_list:
+        if model.kind == "image":
+            is_installed = model.name in installed_image_name_set
+        else:
+            is_installed = is_model_on_disk(model) and all(is_package_installed(name)
+                                                           for name in model.required_package_list)
+        if not is_installed:
+            missing_model_list.append(model)
 
-    return [model for model in model_list
-            if (model.name not in installed_image_name_set if model.kind == "image" else not is_model_on_disk(model))]
+    return missing_model_list
 
 
 def find_download_size_bytes(model: ServerModelSpec) -> int | None:
