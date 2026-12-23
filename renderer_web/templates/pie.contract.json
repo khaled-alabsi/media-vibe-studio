@@ -38,7 +38,7 @@
         "title": "Slices of the pie",
         "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "label", "picked_choice": "style", "typed_beside": "value",
         "look_of_place": {"style": ["primary", "secondary", "success", "warning", "muted", "danger"]},
-        "pull_hint": "Pull it out of the pie, or pull the line between two slices to change both.",
+        "pull_hint": "Pull it out of the pie, or pull the line beside it.",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "label", "value"],
           "properties": {

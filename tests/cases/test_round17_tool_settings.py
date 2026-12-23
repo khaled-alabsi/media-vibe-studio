@@ -342,7 +342,7 @@ CASE_LIST = [
           extra={"items": [{"id": "purr", "text": "Purr", "in": ["cats"], "style": RED}, {"id": "bark", "text": "Bark", "in": ["dogs"]}]}),
     # C9 unit chart: the chart
     _case("C9", "a named group has a legend entry, with its count when asked", "unit_chart", _unit_chart, UNIT_EVENTS,
-          _texts_of(".unit-legend-entry span:last-child"), lambda value, base: value == ["In (12)", "Out (8)"] and base == ["In", "Out"],
+          _texts_of(".unit-legend-entry > span:last-child"), lambda value, base: value == ["In (12)", "Out (8)"] and base == ["In", "Out"],
           extra={"show_counts": True}),
     _case("C9", "show_legend false leaves the legend out", "unit_chart", _unit_chart, UNIT_EVENTS, _count_of(".unit-legend"),
           lambda value, base: value == 0 and base == 1, extra={"show_legend": False}),

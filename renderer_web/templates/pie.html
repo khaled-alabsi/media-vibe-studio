@@ -27,7 +27,9 @@
     font-weight: 700;
     color: var(--text);
   }
-  .centre-text small { display: block; font-weight: 600; color: var(--text-muted); }
+  .centre-text small { display: block; width: fit-content; margin: 0 auto; font-weight: 600; color: var(--text-muted); }
+  .centre-text { pointer-events: none; }                          /* its room reaches over the ring: only the words take a click */
+  .centre-text > * { pointer-events: auto; }
 </style>
 </head>
 <body>

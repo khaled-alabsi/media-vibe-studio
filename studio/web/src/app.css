@@ -214,7 +214,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .stage-pick-buttons .mantine-Button-root { min-height: 40px; }   /* a finger's target */
 .stage-text-box { padding: 0 12px 6px; }
 /* a thing's words and the number that goes with them (a slice and its size), side by side */
-.stage-text-pair { display: flex; align-items: flex-end; }
+.stage-text-pair { display: flex; align-items: flex-start; }     /* a message under one box leaves the other where it is */
 .stage-text-pair > .stage-text-box { flex: 3 1 0; min-width: 0; }
 .stage-text-pair > .stage-text-box + .stage-text-box { flex: 2 1 0; padding-left: 0; }
 /* on a phone the picked item's bar stands under the picture and wraps */

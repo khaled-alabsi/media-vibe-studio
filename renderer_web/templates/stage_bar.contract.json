@@ -62,7 +62,7 @@
               "additionalProperties": false,
               "required": ["x", "y"],
               "description": "the point of the stage photo the window's camera starts on, in shares of its width and height",
-              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
             },
             "to": {
               "title": "The camera ends on",
@@ -70,7 +70,7 @@
               "additionalProperties": false,
               "required": ["x", "y"],
               "description": "the point the window's camera travels to; end on the singer's face or hands",
-              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
             }
           }
         }

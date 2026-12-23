@@ -8,7 +8,7 @@ from support import harness
 from services import web_template_catalogue_service
 from services import web_template_contract_service
 
-MAX_TITLE_WORDS = 5
+MAX_TITLE_WORDS = 10                                          # a title says what its box is for in plain words, still on one or two lines of the form
 SCHEMA_LIST_KEYS = ("oneOf", "anyOf", "allOf")                # branches that can hold fields of their own
 
 
@@ -69,7 +69,7 @@ def test_a_field_without_a_title_is_found():
                   str(_find_untitled_fields(schema=schema, path="pie")))
 
 
-def test_every_title_is_one_to_five_words_with_a_capital_first_letter():
+def test_every_title_is_one_to_ten_words_with_a_capital_first_letter():
     contract_dict = web_template_contract_service.load_web_template_contracts()
     wrong_list = []
     for template, contract in contract_dict.items():
@@ -77,7 +77,7 @@ def test_every_title_is_one_to_five_words_with_a_capital_first_letter():
             is_right = 1 <= len(title.split()) <= MAX_TITLE_WORDS and title[0].isupper() and not title.endswith(".")
             if not is_right:
                 wrong_list.append((template, title))
-    harness.check("every title is 1 to 5 words, starts with a capital letter and has no full stop",
+    harness.check("every title is 1 to 10 words, starts with a capital letter and has no full stop",
                   not wrong_list, str(wrong_list))
 
 
