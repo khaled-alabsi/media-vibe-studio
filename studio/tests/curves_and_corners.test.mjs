@@ -5,6 +5,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {addBeside, sayNothingMoved, sayPullHint} from "../web/src/field_pick.js";
+import {removeStep, sayStep} from "../web/src/picked_step.js";
 import {changeSceneContent} from "../web/src/project_model.js";
 import {listThingActions, toggleThingAction} from "../web/src/thing_actions.js";
 import {followRules, sayRuleChange} from "../web/src/tool_rules.js";
@@ -84,6 +85,13 @@ test("a picked curve offers a point, its tangent and its area defect", () => {
   const [id, from, to] = event.targets;
   assert.ok(id === "g" && from > -2.6 && to < 2.6 && from < to, JSON.stringify(event));
   assert.equal(toggleThingAction(plot, scene, 4, "curves.0", "tangent").animations[4].events.some((each) => each.action === "tangent"), false);
+});
+
+test("what an action draws on a curve has a name and a bin defect", () => {
+  // Defect: the bar over the shading under a curve said "This item" and could not take it away.
+  const scene = makeScene(plot, bellCard);
+  assert.equal(sayStep(plot.dataSchema, scene, "animations.1.events.0", plot.actions), "Shading under people");
+  assert.equal(removeStep(scene, "animations.1.events.0", plot.actions).animations.flatMap((animation) => animation.events).some((event) => event.action === "area"), false);
 });
 
 test("a thing with nothing to type is not said to be typed defect", () => {
