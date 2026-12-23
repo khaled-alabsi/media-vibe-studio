@@ -56,7 +56,7 @@ before(async () => {
 after(async () => {
   await browser?.close();
   serverProcess?.kill();
-  rmSync(projectsDir, {recursive: true, force: true});
+  rmSync(projectsDir, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});      // the ending server may still write its last file
 });
 
 // Log in, make a project, add a chalkboard scene, and wait until the live view has drawn it.
