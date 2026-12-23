@@ -1,0 +1,1079 @@
+{
+ "name": "Keanu Reeves: There are no plans (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "keanu-reeves-open-question-synth",
+ "thread": "He had no plan for the biggest film of his life, only a wish for stories he loved, and he held on to it when his own body stood in the way.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from a plan, to a wish",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2019-sao-paulo-smiles-tall.jpg",
+    "face": {
+     "x": 0.37,
+     "y": 0.0864,
+     "w": 0.2628,
+     "h": 0.2056
+    },
+    "words": "There are no plans. ... You can have a wish or a desire or a want or a hope."
+   },
+   "animations": [
+    {
+     "words": "\"There are no plans. ... You can have a wish or a desire or a want or a hope.\"",
+     "subtitle": "„Es gibt keine Pläne. ... Du kannst einen Wunsch haben oder ein Verlangen, ein Wollen oder eine Hoffnung.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, what plans they were about, and the year the story goes back to.",
+   "turn": "from his words, to the film behind them",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stands",
+      "kind": "photo",
+      "src": "resource:2019-sao-paulo-flag-111-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "asked",
+      "kind": "photo",
+      "src": "resource:2014-festival-signs-bw-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "cinema",
+      "kind": "photo",
+      "src": "resource:2006-chinese-theatre-hall-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:2013-street-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "matrix",
+      "text": "The Matrix",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves was talking to Empire magazine, in nineteen ninety-nine.",
+     "subtitle": "Keanu Reeves sprach 1999 mit der Zeitschrift Empire.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "You can have a wish"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stands"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "The magazine wanted to know whether he had chosen his films by a plan.",
+     "subtitle": "Die Zeitschrift wollte wissen, ob er seine Filme nach einem Plan ausgesucht hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "talking to Empire magazine"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "asked"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And now The Matrix, his latest film, had reached number one in America.",
+     "subtitle": "Und nun stand Matrix, sein neuester Film, in Amerika auf Platz eins.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "chosen his films"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cinema"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "The way it reached him was no plan either, and it starts in nineteen ninety-six.",
+     "subtitle": "Auch wie er zu ihm kam, war kein Plan, und es beginnt 1996.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The Matrix"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-part",
+   "title": "The part",
+   "titleIsDefault": true,
+   "context": "The video goes back to 1996; now who was looking for a hero, who said no, and how the part came to him.",
+   "turn": "from a part for two other stars, to a story he loved",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "lilly",
+      "src": "resource:2012-lilly-wachowski-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "lana",
+      "src": "resource:2012-lana-wachowski-tall.jpg",
+      "year": 1996,
+      "caption": "The Wachowskis"
+     },
+     {
+      "id": "neo",
+      "src": "resource:2019-e3-xbox-2-tall.jpg",
+      "year": 1996,
+      "caption": "Neo"
+     },
+     {
+      "id": "smith",
+      "src": "resource:2016-will-smith-comic-con-tall.jpg",
+      "year": 1996,
+      "caption": "Will Smith"
+     },
+     {
+      "id": "dicaprio",
+      "src": "resource:2008-leonardo-dicaprio-tall.jpg",
+      "year": 1996,
+      "caption": "Leonardo DiCaprio"
+     },
+     {
+      "id": "wins",
+      "src": "resource:2013-festival-075-explains-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "script",
+      "src": "resource:typewriter-sholes-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "loved",
+      "src": "resource:2013-festival-068-bw-tall.jpg",
+      "year": 1996
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That year, its directors, the Wachowskis, were looking for their hero, Neo.",
+     "subtitle": "In dem Jahr suchten die Wachowskis, die Regie führten, ihren Helden, Neo.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "nineteen ninety-six"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lilly"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lana"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "lana"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "Neo, a hacker, discovers that the world he lives in is not real.",
+     "subtitle": "Neo, ein Hacker, entdeckt, dass die Welt, in der er lebt, nicht echt ist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Neo"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "neo"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "neo"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Will Smith did not fully grasp the idea, and said no to it.",
+     "subtitle": "Will Smith verstand die Idee nicht ganz und sagte Nein.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the world he lives in is not real"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smith"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "smith"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Leonardo DiCaprio said yes, but so soon after Titanic, all those effects put him off.",
+     "subtitle": "Leonardo DiCaprio sagte Ja, doch so kurz nach Titanic schreckten ihn die vielen Effekte ab.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "said no"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dicaprio"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "dicaprio"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "So he dropped out, the studio spoke up for Keanu, and Keanu got the part.",
+     "subtitle": "Also stieg er aus, das Studio setzte sich für Keanu ein, und Keanu bekam die Rolle.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "put him off"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wins"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "What had won him over, he said to Empire, was the script.",
+     "subtitle": "Gewonnen hatte ihn das Drehbuch, sagte er Empire.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Keanu got the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "script"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I loved the dialogue and the ideas in the piece.\"",
+     "subtitle": "„Ich liebte die Dialoge und die Ideen darin.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "was the script"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "loved"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-training",
+   "title": "Four months of training",
+   "titleIsDefault": true,
+   "context": "He won the part for its story; now what the directors asked of him, and what he would rather do.",
+   "turn": "from a wish for the theatre, to months of fights",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:wushu-fighter-sword-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2013-tiger-chen-tiff-pose-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2013-festival-054-hand-at-brow-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2013-festival-062-tired-bw-tall.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1889-anton-chekhov-tall.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "teacher",
+      "x": 0.05,
+      "y": 0.08,
+      "w": 0.7,
+      "h": 0.4,
+      "person": true,
+      "note": "Tiger Chen, his teacher"
+     },
+     {
+      "id": "chekhov",
+      "x": 0.1,
+      "y": 0.18,
+      "w": 0.8,
+      "h": 0.5,
+      "person": true,
+      "note": "Anton Chekhov"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But there was more than dialogue: the Wachowskis wanted the actors to fight in person.",
+     "subtitle": "Doch es ging nicht nur um Dialoge: Die Wachowskis wollten, dass die Schauspieler selbst kämpfen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the dialogue and the ideas"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So from October nineteen ninety-seven, there would be kung fu lessons for four months.",
+     "subtitle": "Ab Oktober 1997 hieß das: vier Monate Kung-Fu-Unterricht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "fight in person"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "teacher"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Keanu needed time to think it over, and he gave them the reason.",
+     "subtitle": "Keanu musste darüber nachdenken, und er nannte ihnen den Grund.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "kung fu lessons for four months"
+     },
+     "events": []
+    },
+    {
+     "words": "\"I'm tired and I just want to do Chekhov.\"",
+     "subtitle": "„Ich bin müde, und ich will einfach nur Tschechow spielen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he gave them the reason"
+     },
+     "events": []
+    },
+    {
+     "words": "Anton Chekhov, a Russian, wrote plays for the stage.",
+     "subtitle": "Anton Tschechow, ein Russe, schrieb Stücke für die Bühne.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Chekhov"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "chekhov"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "The Wachowskis answered, \"You can do Chekhov when you're older.\"",
+     "subtitle": "Die Wachowskis antworteten: „Tschechow kannst du spielen, wenn du älter bist.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Chekhov"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "chekhov"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-neck",
+   "title": "The neck",
+   "titleIsDefault": true,
+   "context": "The directors send him to the training; now what his own body said to that plan.",
+   "turn": "from a body that fails, to a man who asks for more",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "bones",
+      "kind": "photo",
+      "src": "resource:neck-bones-engraving-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "support",
+      "kind": "photo",
+      "src": "resource:neck-support-drawing-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "collar",
+      "kind": "photo",
+      "src": "resource:neck-collar-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "fist",
+      "kind": "photo",
+      "src": "resource:closed-fist-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "more",
+      "kind": "photo",
+      "src": "resource:2016-empty-boxing-hall-tall.jpg",
+      "move": "push_in"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Then came something no one plans: before the training, he needed surgery on his neck.",
+     "subtitle": "Dann kam etwas, das niemand plant: Vor dem Training musste er am Hals operiert werden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "when you're older"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bones"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Trouble with the discs there was costing him his balance.",
+     "subtitle": "Probleme mit den Bandscheiben dort kosteten ihn das Gleichgewicht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "surgery on his neck"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "support"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When the training started, he had not healed, but he would not stay away.",
+     "subtitle": "Als das Training begann, war er nicht geheilt, doch er wollte nicht fehlen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "costing him his balance"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "collar"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Punches were allowed, but kicks were impossible for two months.",
+     "subtitle": "Schläge waren erlaubt, doch Tritte waren zwei Monate lang nicht möglich.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he would not stay away"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fist"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Even so, he wanted to train on the free days too.",
+     "subtitle": "Trotzdem wollte er auch an den freien Tagen trainieren.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "kicks were impossible"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "more"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-hit",
+   "title": "The hit",
+   "titleIsDefault": true,
+   "context": "He trained on his days off too; now what became of the film, and what he had known of it before.",
+   "turn": "from hard work, to a surprise",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2022-warner-water-tower-roofs-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2024-sdcc-11-smiles-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2013-festival-055-looks-up-tall.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "front",
+      "x": 0.05,
+      "y": 0.28,
+      "w": 0.9,
+      "h": 0.36,
+      "note": "The Matrix, 1999"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In March nineteen ninety-nine, all that training reached the cinemas.",
+     "subtitle": "Im März 1999 kam all das Training in die Kinos.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he wanted to train"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "front"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "The Matrix brought in about seven times its cost.",
+     "subtitle": "Matrix spielte etwa das Siebenfache seiner Kosten ein.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "reached the cinemas"
+     },
+     "events": []
+    },
+    {
+     "words": "Empire wanted to hear whether he had seen that success coming.",
+     "subtitle": "Ob er diesen Erfolg hatte kommen sehen, wollte Empire wissen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "seven times its cost"
+     },
+     "events": []
+    },
+    {
+     "words": "No, he had not, so the magazine asked whether anybody can.",
+     "subtitle": "Nein, hatte er nicht. Also fragte die Zeitschrift, ob das überhaupt jemand kann.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he had seen that success coming"
+     },
+     "events": []
+    },
+    {
+     "words": "Keanu's answer was, \"No one knows. No one can tell ...\"",
+     "subtitle": "Keanus Antwort war: „Niemand weiß es. Niemand kann es sagen ...“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked whether anybody can"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "Nobody could tell that the film would be a hit; now why he said the words.",
+   "turn": "from a hit nobody planned, to a wish that was enough",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "films",
+      "src": "resource:2019-hollywood-cinema-hall-tall.jpg",
+      "year": 1999
+     },
+     {
+      "id": "calm",
+      "src": "resource:2013-fantastic-fest-hand-face-tall.jpg",
+      "year": 1999
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "So he could not plan a success, but he could wish for varied films.",
+     "subtitle": "Einen Erfolg konnte er also nicht planen, aber er konnte sich verschiedenartige Filme wünschen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "No one can tell"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "films"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "A wish like that is what he had in place of a plan.",
+     "subtitle": "Ein solcher Wunsch war das, was er anstelle eines Plans hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he could wish"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "calm"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2019-sao-paulo-smiles-tall.jpg",
+    "face": {
+     "x": 0.37,
+     "y": 0.0864,
+     "w": 0.2628,
+     "h": 0.2056
+    },
+    "words": "There are no plans. ... You can have a wish or a desire or a want or a hope.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "A wish was enough for him; a last new photo of him, a pause, then one question about the viewer's own wish.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2009-berlin-raises-hand-tall.jpg",
+    "cutout": {
+     "src": "resource:2009-berlin-raises-hand-tall-cutout.png"
+    },
+    "face": {
+     "x": 0.1475,
+     "y": 0.1556,
+     "w": 0.4355,
+     "h": 0.3641
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What do you hope for that no plan could bring you?",
+     "subtitle": "Was erhoffst du dir, das kein Plan dir bringen könnte?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2019-sao-paulo-smiles-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806576944).jpg"
+  },
+  {
+   "file": "2019-sao-paulo-flag-111-tall.jpg",
+   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(40564283923).jpg"
+  },
+  {
+   "file": "2014-festival-signs-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21113457562/"
+  },
+  {
+   "file": "2006-chinese-theatre-hall-tall.jpg",
+   "credit": "The hall of the Chinese Theatre in Hollywood (cut), Bobak Ha'Eri, CC BY 3.0, https://commons.wikimedia.org/wiki/File:060807-001-ChineseTheater-INT.jpg"
+  },
+  {
+   "file": "2022-warner-water-tower-roofs-tall.jpg",
+   "credit": "The water tower of the Warner Bros. studio, July 2022 (cut), Benoît Prieur, CC0, https://commons.wikimedia.org/wiki/File:Warner_Boulevard,_Hollywood_and_Warner_Bros._Water_Tower_July_2022.jpg"
+  },
+  {
+   "file": "2013-street-tall.jpg",
+   "credit": "Keanu Reeves, 2013 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Gordon Correll, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(25448963336)_(2).jpg"
+  },
+  {
+   "file": "2012-lilly-wachowski-tall.jpg",
+   "credit": "Lilly Wachowski, 2012 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Lana_and_Lilly_Wachowski.jpg"
+  },
+  {
+   "file": "2012-lana-wachowski-tall.jpg",
+   "credit": "Lana Wachowski, 2012 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Lana_and_Lilly_Wachowski.jpg"
+  },
+  {
+   "file": "2019-e3-xbox-2-tall.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(2).jpg"
+  },
+  {
+   "file": "2016-will-smith-comic-con-tall.jpg",
+   "credit": "Will Smith at San Diego Comic-Con 2016 (cut), Gage Skidmore, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Will_Smith_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "2008-leonardo-dicaprio-tall.jpg",
+   "credit": "Leonardo DiCaprio, 2008 (cut), Colin Chou, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:LeonardoDiCaprioNov08.jpg"
+  },
+  {
+   "file": "2013-festival-075-explains-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615519335).jpg"
+  },
+  {
+   "file": "typewriter-sholes-tall.jpg",
+   "credit": "Typewriter, Wisconsin Historical Museum (cut), Daderot, CC0, https://commons.wikimedia.org/wiki/File:Typewriter,_Meiselback-Sholes_Typewriter_Company,_Kenosha,_Wisconsin,_c._1901-1909_-_Wisconsin_Historical_Museum_-_DSC03410.JPG"
+  },
+  {
+   "file": "2013-festival-068-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_(10615489704).jpg"
+  },
+  {
+   "file": "wushu-fighter-sword-tall.jpg",
+   "credit": "A wushu fighter (cut), Mostafameraji, CC0, https://commons.wikimedia.org/wiki/File:Wushu.jpg"
+  },
+  {
+   "file": "2013-tiger-chen-tiff-pose-tall.jpg",
+   "credit": "Tiger Chen at the premiere of Man of Tai Chi, TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_02_(9780497483)_(2).jpg"
+  },
+  {
+   "file": "2013-festival-054-hand-at-brow-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615608093).jpg"
+  },
+  {
+   "file": "2013-festival-062-tired-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615705873).jpg"
+  },
+  {
+   "file": "1889-anton-chekhov-tall.jpg",
+   "credit": "Anton Chekhov, 1889 (cut), V. Chekhovskii, public domain, https://commons.wikimedia.org/wiki/File:Anton_Chekhov_1889.jpg"
+  },
+  {
+   "file": "neck-bones-engraving-tall.jpg",
+   "credit": "Bones of the neck and back, an old engraving (cut), Wellcome Collection V0007769, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Cervical,_thoracic_and_lumbar_vertebrae._Engraving_after_G._Wellcome_V0007769.jpg"
+  },
+  {
+   "file": "neck-support-drawing-tall.jpg",
+   "credit": "A drawing of a neck in a collar (cut), BruceBlaus, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cervical_Collar.png"
+  },
+  {
+   "file": "neck-collar-tall.jpg",
+   "credit": "A collar for the neck (cut), James Heilman, MD, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:APCollar.JPG"
+  },
+  {
+   "file": "closed-fist-tall.jpg",
+   "credit": "A closed fist (cut), Cedar Tree, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Closed_fist.jpg"
+  },
+  {
+   "file": "2016-empty-boxing-hall-tall.jpg",
+   "credit": "An empty boxing hall in Visaginas, Lithuania, 2016 (cut), VartotojasVikipedijos (baltlokis.lt), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Boxing_gym_with_heavy_bags_in_Visaginas,_Lithuania_(2016).jpg"
+  },
+  {
+   "file": "2024-sdcc-11-smiles-tall.jpg",
+   "credit": "Keanu Reeves at San Diego Comic-Con 2024 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Chris Roth, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_SDCC_2024_11.jpg"
+  },
+  {
+   "file": "2013-festival-055-looks-up-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Keanu_Reeves_%26_Tiger_Chen_Fantastic_Fest_(10615385664).jpg"
+  },
+  {
+   "file": "2019-hollywood-cinema-hall-tall.jpg",
+   "credit": "The hall of a cinema in Hollywood, July 2019 (cut), BriefEdits, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Arclight_Hollywood,_interior,_Los_Angeles_(July_2019)_1.jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-hand-face-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(10614692035).jpg"
+  },
+  {
+   "file": "2009-berlin-raises-hand-tall.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009 (cut), Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009)_2.jpg"
+  },
+  {
+   "file": "2009-berlin-raises-hand-tall-cutout.png",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009 (cut out), Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009)_2.jpg"
+  }
+ ]
+}
