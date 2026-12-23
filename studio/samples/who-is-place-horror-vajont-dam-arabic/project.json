@@ -1,0 +1,1069 @@
+{
+ "name": "Who is place, horror: Vajont Dam (Arabic)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "vajont-dark-alps",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "أراد أهل الوادي أن يسمع أحد تحذيرهم من البحيرة، فحوكمت الصحفية التي كتبت عنه وملأت الشركة البحيرة، ودفع نحو ألف وتسعمئة شخص حياتهم ثمنا لذلك.",
+ "people": [
+  {
+   "name": "Tina Merlin",
+   "pictures": [
+    "merlin-4x.png"
+   ]
+  },
+  {
+   "name": "Alberico Biadene",
+   "pictures": [
+    "biadene-1968-4x.png",
+    "defendants-1968-4x.png"
+   ]
+  },
+  {
+   "name": "Giovanni Leone",
+   "pictures": [
+    "leone-4x.png"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Vajont Dam"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the film camera closes in on the dam that still stands in its gorge, then the ground its water swept and the houses it tore open, said with the dam's name and the number of the dead.",
+   "turn": "من سد صمد إلى بلدة قتلتها مياهه",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "dam",
+      "kind": "clip",
+      "src": "resource:film-dam-gorge.mp4",
+      "clip_start": 4,
+      "clip_end": 9.8
+     },
+     {
+      "id": "path",
+      "kind": "photo",
+      "src": "resource:wave-path-1963-4x.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.5
+     },
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:ruins-1963-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "سد فايونت",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "صَمَدَ سَدُّ فَايُونْتْ، لَكِنَّ مِيَاهَهُ قَتَلَتْ نَحْوَ أَلْفٍ وَتِسْعِمِئَةِ شَخْصْ.",
+     "mood": "neutral",
+     "hold": 1.5,
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dam"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "show",
+       "targets": [
+        "path"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.74,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "صمد سد فايونت، لكن مياهه قتلت نحو ألف وتسعمئة شخص."
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the dam held and its water killed: now where it stands, which town lies below it, and how far it is from a city a viewer knows.",
+   "turn": "من اسم مجهول إلى جدار ماء فوق بلدة",
+   "template": "place_dive",
+   "data": {
+    "name": "سد فايونت",
+    "country": "إيطاليا",
+    "lat": 46.2673,
+    "lon": 12.3293,
+    "city": {
+     "name": "ميلانو",
+     "lat": 45.4642,
+     "lon": 9.19
+    },
+    "pictures": [
+     {
+      "id": "w70",
+      "src": "resource:dive-70km.jpg",
+      "width_km": 70
+     },
+     {
+      "id": "w30",
+      "src": "resource:dive-30km.jpg",
+      "width_km": 30
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "يُغْلِقُ السَّدُّ وَادِيًا ضَيِّقًا فِي شَمَالِ إِيطَالِيَا، فَوْقَ بَلْدَةِ لُونْغَارُونِي.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سد فايونت"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 2
+      }
+     ],
+     "subtitle": "يغلق السد واديا ضيقا في شمال إيطاليا، فوق بلدة لونغاروني."
+    },
+    {
+     "words": "وَتَبْعُدُ عَنْهُ مَدِينَةُ مِيلَانُو نَحْوَ مِئَتَيْنِ وَسِتِّينَ كِيلُومِتْرًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "واديا ضيقا في شمال إيطاليا"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w70"
+       ],
+       "at": 0.75,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "وتبعد عنه مدينة ميلانو نحو مئتين وستين كيلومترا."
+    },
+    {
+     "words": "",
+     "seconds": 3.5,
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w30"
+       ],
+       "at": 0.1,
+       "seconds": 1.3
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.15
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.5,
+       "seconds": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-warning",
+   "title": "The warning",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the gorge and the town below it: now who saw the danger first, what the company did to the journalist who wrote about it, and how the mountain proved her right.",
+   "turn": "من خوف يسمى خبرا كاذبا إلى محكمة لا تجد فيه كذبا",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:erto-1960-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:merlin-4x.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:company-1953-4x.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:slide-1960-4x.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:merlin-4x.png",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "erto",
+      "x": 0.44,
+      "y": 0.42,
+      "w": 0.3,
+      "h": 0.16,
+      "named_by": "قَرْيَةِ إِرْتُو"
+     },
+     {
+      "id": "merlin",
+      "x": 0.35,
+      "y": 0.2,
+      "w": 0.3,
+      "h": 0.3,
+      "note": "1959",
+      "person": true
+     },
+     {
+      "id": "scar",
+      "x": 0.36,
+      "y": 0.28,
+      "w": 0.24,
+      "h": 0.28,
+      "note": "1960",
+      "named_by": "جُزْءٌ مِنَ الْجَبَلِ"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَفِي قَرْيَةِ إِرْتُو فَوْقَ الْوَادِي، خَافَتِ الْعَائِلَاتُ مِنْ بُحَيْرَةٍ يُخَطَّطُ لَهَا خَلْفَ السَّدّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وتبعد عنه"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "erto"
+       ],
+       "at": 0.15,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وفي قرية إرتو فوق الوادي، خافت العائلات من بحيرة يخطط لها خلف السد."
+    },
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَتِسْعَةٍ وَخَمْسِينَ، كَتَبَتِ الصَّحَفِيَّةُ تِينَا مِيرْلِينْ عَنْ خَوْفِهِمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "خافت العائلات"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "merlin"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وفي عام ألف وتسعمئة وتسعة وخمسين، كتبت الصحفية تينا ميرلين عن خوفهم."
+    },
+    {
+     "words": "فَاشْتَكَتْ شَرِكَةُ الْكَهْرَبَاءِ، وَحُوكِمَتِ الصَّحَفِيَّةُ بِتُهْمَةِ نَشْرِ أَخْبَارٍ كَاذِبَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "كتبت الصحفية"
+     },
+     "events": [],
+     "subtitle": "فاشتكت شركة الكهرباء، وحوكمت الصحفية بتهمة نشر أخبار كاذبة."
+    },
+    {
+     "words": "لَكِنْ فِي نُوفَمْبِرَ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَسِتِّينَ، سَقَطَ جُزْءٌ مِنَ الْجَبَلِ فِي الْبُحَيْرَةِ الْجَدِيدَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أخبار كاذبة"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "scar"
+       ],
+       "at": 0.12,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "scar"
+       ],
+       "at": 0.45,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "لكن في نوفمبر عام ألف وتسعمئة وستين، سقط جزء من الجبل في البحيرة الجديدة."
+    },
+    {
+     "words": "وَبَعْدَ هَذَا الِانْهِيَارِ، بَرَّأَتِ الْمَحْكَمَةُ مِيرْلِينْ، وَلَمْ تَجِدْ فِي مَقَالِهَا شَيْئًا كَاذِبًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سقط جزء من الجبل"
+     },
+     "events": [],
+     "subtitle": "وبعد هذا الانهيار، برأت المحكمة ميرلين، ولم تجد في مقالها شيئا كاذبا."
+    }
+   ]
+  },
+  {
+   "id": "s04-last-day",
+   "title": "The last day",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has just heard that the court found nothing false in the warning: now why the company filled the lake all the same, the last day, what the director wrote and said, and what the wave did to the town.",
+   "turn": "من بحيرة يصفها الخبراء بالآمنة إلى بلدة اختفت",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "model",
+      "kind": "photo",
+      "src": "resource:model-1961.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45,
+      "boxes": [
+       {
+        "id": "water",
+        "x": 0.62,
+        "y": 0.3,
+        "w": 0.24,
+        "h": 0.3,
+        "named_by": "بُحَيْرَةً أَكْثَرَ امْتِلَاءً"
+       }
+      ]
+     },
+     {
+      "id": "lake",
+      "kind": "photo",
+      "src": "resource:lake-1963-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "director",
+      "kind": "photo",
+      "src": "resource:biadene-1968-4x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "dam",
+      "kind": "photo",
+      "src": "resource:dam-colour-1963-4x.png",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     },
+     {
+      "id": "town",
+      "kind": "photo",
+      "src": "resource:longarone-before-4x.png",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.6,
+      "boxes": [
+       {
+        "id": "houses",
+        "x": 0.72,
+        "y": 0.5,
+        "w": 0.24,
+        "h": 0.24,
+        "named_by": "لُونْغَارُونِي"
+       }
+      ]
+     },
+     {
+      "id": "slide",
+      "kind": "photo",
+      "src": "resource:landslide-1963-4x.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "swept",
+      "kind": "photo",
+      "src": "resource:longarone-gone-4x.png",
+      "move": "push_in",
+      "x": 0.85,
+      "y": 0.6
+     },
+     {
+      "id": "tower",
+      "kind": "photo",
+      "src": "resource:tower-1963-4x.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "october",
+      "text": "أكتوبر 1963",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَمَعَ ذَلِكَ، اخْتَبَرَ خُبَرَاءُ تَدْفَعُ لَهُمُ الشَّرِكَةُ انْهِيَارَاتٍ عَلَى نَمُوذَجٍ لِلْبُحَيْرَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ولم تجد في مقالها شيئا كاذبا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "model"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "ومع ذلك، اختبر خبراء تدفع لهم الشركة انهيارات على نموذج للبحيرة."
+    },
+    {
+     "words": "وَقَالُوا إِنَّ بُحَيْرَةً أَكْثَرَ امْتِلَاءً آمِنَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "نموذج للبحيرة"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "water"
+       ],
+       "at": 0.12,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وقالوا إن بحيرة أكثر امتلاء آمنة."
+    },
+    {
+     "words": "لَكِنْ فِي أُكْتُوبَرَ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَثَلَاثَةٍ وَسِتِّينَ، كَانَتِ الْبُحَيْرَةُ مُرْتَفِعَةً وَالْجَبَلُ يَتَحَرَّكُ أَسْرَعْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "آمنة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lake"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "october"
+       ],
+       "at": 0.08
+      }
+     ],
+     "subtitle": "لكن في أكتوبر عام ألف وتسعمئة وثلاثة وستين، كانت البحيرة مرتفعة والجبل يتحرك أسرع."
+    },
+    {
+     "words": "وَفِي التَّاسِعِ مِنْهُ، كَتَبَ أَلْبِيرِيكُو بِيَادِينِي، مُدِيرُ الشَّرِكَةِ، إِلَى زَمِيلٍ هَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "والجبل يتحرك أسرع"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.12,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وفي التاسع منه، كتب ألبيريكو بياديني، مدير الشركة، إلى زميل هذه الكلمات."
+    },
+    {
+     "words": "لِيَكُنِ اللَّهُ فِي عَوْنِنَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "هذه الكلمات"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dam"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ليكن الله في عوننا."
+    },
+    {
+     "words": "وَلَمْ تُخْلَ لُونْغَارُونِي، وَفِي تِلْكَ اللَّيْلَةِ سَأَلَتْ عَامِلَةُ الْهَاتِفِ فِيهَا الْمُدِيرَ عَنِ الْخَطَرْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ليكن الله في عوننا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "town"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "houses"
+       ],
+       "at": 0.08,
+       "seconds": 5
+      }
+     ],
+     "subtitle": "ولم تخل لونغاروني، وفي تلك الليلة سألت عاملة الهاتف فيها المدير عن الخطر."
+    },
+    {
+     "words": "وَيُرْوَى أَنَّهُ قَالَ لَهَا أَنْ تَنَامَ مُطْمَئِنَّةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "سألت عاملة الهاتف فيها المدير عن الخطر"
+     },
+     "events": [],
+     "subtitle": "ويروى أنه قال لها أن تنام مطمئنة."
+    },
+    {
+     "words": "وَخِلَالَ سَاعَةٍ، سَقَطَ سَفْحُ الْجَبَلِ فِي الْبُحَيْرَةِ، وَقَذَفَ مَوْجَةً فَوْقَ السَّدّْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أن تنام مطمئنة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "slide"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وخلال ساعة، سقط سفح الجبل في البحيرة، وقذف موجة فوق السد."
+    },
+    {
+     "words": "وَدَمَّرَتِ الْمَوْجَةُ لُونْغَارُونِي فِي نَحْوِ أَرْبَعِ دَقَائِقْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "موجة فوق السد"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "swept"
+       ],
+       "at": 0.1,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ودمرت الموجة لونغاروني في نحو أربع دقائق."
+    },
+    {
+     "words": "وَكَانَ بَيْنَ الْقَتْلَى مِئَاتُ الْأَطْفَالِ وَالْمُرَاهِقِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ودمرت الموجة لونغاروني"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وكان بين القتلى مئات الأطفال والمراهقين."
+    }
+   ]
+  },
+  {
+   "id": "s05-after",
+   "title": "What came after",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard how many of the dead were young: now who promised justice, and what the survivors got.",
+   "turn": "من وعد بالعدالة إلى حكم ألغي معظمه",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:leone-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:courtroom-1968-4x.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:defendants-1968-4x.png",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "biadene",
+      "x": 0.17,
+      "y": 0.34,
+      "w": 0.2,
+      "h": 0.28,
+      "note": "1971",
+      "person": true,
+      "named_by": "بِيَادِينِي بِالسِّجْنِ"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَأَمَامَ الْأَنْقَاضِ، وَعَدَ رَئِيسُ الْوُزَرَاءِ جِيُوفَانِي لِيُونِي النَّاسَ بِالْعَدَالَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "القتلى"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وأمام الأنقاض، وعد رئيس الوزراء جيوفاني ليوني الناس بالعدالة."
+    },
+    {
+     "words": "وَبَعْدَ أَشْهُرٍ، وَقَدْ تَرَكَ مَنْصِبَهُ، قَادَ مُحَامِي الشَّرِكَةِ الَّذِينَ خَفَّضُوا تَعْوِيضَاتِ النَّاجِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "بالعدالة"
+     },
+     "events": [],
+     "subtitle": "وبعد أشهر، وقد ترك منصبه، قاد محامي الشركة الذين خفضوا تعويضات الناجين."
+    },
+    {
+     "words": "وَانْتَظَرَ النَّاجُونَ حَتَّى عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَوَاحِدٍ وَسَبْعِينَ لِيُحْكَمَ عَلَى بِيَادِينِي بِالسِّجْنِ، ثُمَّ أُلْغِيَ مُعْظَمُ الْحُكْمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الناجين"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "biadene"
+       ],
+       "at": 0.18,
+       "place": "top_left"
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "biadene"
+       ],
+       "at": 0.56,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "وانتظر الناجون حتى عام ألف وتسعمئة وواحد وسبعين ليحكم على بياديني بالسجن، ثم ألغي معظم الحكم."
+    }
+   ]
+  },
+  {
+   "id": "s06-today",
+   "title": "The place today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has just heard that most of the director's sentence was cancelled: now, over film of the sixtieth anniversary, what the state says of the guilt today.",
+   "turn": "من قانون يقول إهمال إلى دولة ترى الكلمة ضعيفة",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:film-victims-stone.mp4",
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0,
+    "clip_end": 8.4,
+    "clips": [
+     {
+      "id": "flags",
+      "src": "resource:film-flags.mp4",
+      "clip_start": 0
+     }
+    ],
+    "texts": [
+     {
+      "id": "year",
+      "text": "2024",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَفِي عَامِ أَلْفَيْنِ وَأَرْبَعَةٍ وَعِشْرِينَ، صَوَّتَ مَجْلِسُ الشُّيُوخِ لِحَذْفِ كَلِمَةِ الْإِهْمَالِ مِنْ قَانُونِ ذِكْرَى الْقَتْلَى، لِأَنَّهَا كَلِمَةٌ ضَعِيفَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ثم ألغي معظم الحكم"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "year"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "next",
+       "targets": [
+        "flags"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "وفي عام ألفين وأربعة وعشرين، صوت مجلس الشيوخ لحذف كلمة الإهمال من قانون ذكرى القتلى، لأنها كلمة ضعيفة."
+    }
+   ]
+  },
+  {
+   "id": "s07-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard how the law remembers the dead: the camera rises from the valley back up to the earth, while one sentence goes back to the dam that held and says what lies behind it now.",
+   "turn": "من سد يحبس بحيرة إلى سد يحبس جبلا ساقطا",
+   "template": "place_dive",
+   "data": {
+    "name": "سد فايونت",
+    "country": "إيطاليا",
+    "lat": 46.2673,
+    "lon": 12.3293,
+    "pictures": [
+     {
+      "id": "w70",
+      "src": "resource:dive-70km.jpg",
+      "width_km": 70
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "وَالسَّدُّ مَا زَالَ قَائِمًا، وَالْجَبَلُ السَّاقِطُ يَمْلَأُ مُعْظَمَ مَكَانِ الْبُحَيْرَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ذكرى القتلى"
+     },
+     "events": [],
+     "subtitle": "والسد ما زال قائما، والجبل الساقط يملأ معظم مكان البحيرة."
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "film-dam-gorge.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "film-victims-stone.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "film-flags.mp4",
+   "prompt": "",
+   "credit": "Film of the 60th anniversary of the Vajont disaster, October 2023 (cut), SFC Brandon Rickert, US Army, AFN Vicenza, public domain, https://www.dvidshub.net/video/899982"
+  },
+  {
+   "file": "defendants-1968-4x.png",
+   "prompt": "",
+   "credit": "Alberico Biadene and other defendants, 25 November 1968, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Imputati_al_processo_del_Vajont_(1968).jpg"
+  },
+  {
+   "file": "wave-path-1963-4x.png",
+   "prompt": "",
+   "credit": "The valley at Longarone after the wave, October 1963 (cut), US Army, public domain, https://commons.wikimedia.org/wiki/File:Vajont1963usarmy.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "ruins-1963-4x.png",
+   "prompt": "",
+   "credit": "Ruins in Longarone, October 1963, Ispettorato Vigili del Fuoco, public domain, https://commons.wikimedia.org/wiki/File:DisastroVajont10.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-70km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "dive-30km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "erto-1960-4x.png",
+   "prompt": "",
+   "credit": "The Vajont lake and the dam's road, 1960 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Vajont_Diga_1960.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "merlin-4x.png",
+   "prompt": "",
+   "credit": "Tina Merlin in Venice, about 1960 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Tina_Merlin_(1926-1991).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "company-1953-4x.png",
+   "prompt": "",
+   "credit": "Vittorio Cini and Carlo Semenza, 23 July 1953 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Vittorio_Cini,_Carlo_Semenza,_Mario_Mainardis_e_Antonio_Rossi.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "slide-1960-4x.png",
+   "prompt": "",
+   "credit": "The slide of 4 November 1960, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Frana_4-11-1960.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "model-1961.jpg",
+   "prompt": "",
+   "credit": "The model of the Vajont slide at Nove, between 1961 and 1963 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Simulazione_frana_Vajont.jpg"
+  },
+  {
+   "file": "lake-1963-4x.png",
+   "prompt": "",
+   "credit": "The Vajont lake, summer 1963 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Invaso_Vajont_estate_1963.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "biadene-1968-4x.png",
+   "prompt": "",
+   "credit": "Alberico Biadene and other defendants, 25 November 1968 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Imputati_al_processo_del_Vajont_(1968).jpg"
+  },
+  {
+   "file": "dam-colour-1963-4x.png",
+   "prompt": "",
+   "credit": "Vajont Dam in colour, 1963 (cut), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Diga_Vajont_colori_(bromocolor).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "longarone-before-4x.png",
+   "prompt": "",
+   "credit": "Longarone in 1960 (cut from a pair), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Longarone_disastro.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "landslide-1963-4x.png",
+   "prompt": "",
+   "credit": "The landslide at the Vajont Dam, 10 October 1963, unknown author, public domain, https://commons.wikimedia.org/wiki/File:Vajont_Dam_1963.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "longarone-gone-4x.png",
+   "prompt": "",
+   "credit": "Longarone after the wave, 1963 (cut from a pair), US Army, public domain, https://commons.wikimedia.org/wiki/File:Longarone_disastro.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "tower-1963-4x.png",
+   "prompt": "",
+   "credit": "The bell tower of Pirago, 10 October 1963 (cut), unknown author, public domain, https://commons.wikimedia.org/wiki/File:Campanile_Pirago.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "leone-4x.png",
+   "prompt": "",
+   "credit": "Giovanni Leone, 16 May 1963, Chamber of Deputies, public domain, https://commons.wikimedia.org/wiki/File:Giovanni_Leone_daticamera_1963.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "courtroom-1968-4x.png",
+   "prompt": "",
+   "credit": "The Vajont trial in L'Aquila, 27 November 1968, unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Primo_processo_sul_Vajont_(1968).jpg"
+  }
+ ],
+ "burnSubtitles": true
+}
