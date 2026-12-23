@@ -353,6 +353,25 @@ def test_words_in_the_side_band_a_phone_cuts_off_a_tall_frame_are_refused_defect
                   len(details) == 2 and "1981" in details[0] and "Burbank" in details[1], str(details))
 
 
+def test_words_that_lie_on_a_face_are_refused_defect():
+    # Defect: a Short wrote the names of two people across their own faces, since a name stands at the top left when the
+    # scene does not say where, and every check passed. Fix: the page tells where the photo's faces stand, and words that
+    # lie on one are refused as TEXT_ON_FACE, each once; words below the chin, words whose edge only touches the face's box
+    # and words over a face far smaller than they are pass.
+    paths = _build_scene_folder()
+    frame = {"width": 1080, "height": 1920, "phoneSideBandPx": 120}
+    face_list = [{"box": [150, 100, 900, 1000]}, {"box": [500, 1410, 530, 1445]}]
+    name = {"id": "text:a", "text": "Tiger Chen", "box": [120, 120, 520, 200], "lineHeightPx": 64}
+    below = {"id": "text:b", "text": "Below the chin", "box": [120, 1200, 520, 1280], "lineHeightPx": 64}
+    touching = {"id": "text:c", "text": "Touching", "box": [120, 995, 520, 1075], "lineHeightPx": 64}
+    crowd = {"id": "text:d", "text": "Over a crowd", "box": [300, 1400, 800, 1480], "lineHeightPx": 64}
+    _write(paths.output_root / output_contract.SCENES_DIR_NAME / SLUG / scene_validator.LAYOUT_REPORT_FILE,
+           {"snapshots": [{"animation": 1, "frame": frame, "texts": [below, touching, crowd], "faces": face_list}],
+            "eventSnapshots": [{"animation": 1, "time": time, "frame": frame, "texts": [name], "faces": face_list} for time in (1.0, 2.0)]})
+    details = [finding.detail for finding in _check(paths).findings if finding.code == "TEXT_ON_FACE"]
+    harness.check("only the name on the large face is refused, once", len(details) == 1 and "Tiger Chen" in details[0], str(details))
+
+
 def test_a_major_fault_the_reviewer_sees_again_refuses_the_scene_again_defect():
     # Defect: a tall video's scene was refused once for a woman floating in the air, and the repair's major fault after
     # it was only "kept on record", so the scene went into the video with it. Fix: every major fault refuses the attempt.

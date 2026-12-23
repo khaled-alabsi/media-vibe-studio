@@ -90,7 +90,7 @@
             "place": {"title": "Where", "enum": ["top_left", "bottom", "top"], "default": "top_left",
                       "enum_titles": {"top_left": "Top left corner", "bottom": "Low, above the subtitles", "top": "High, under the top"},
                       "hint": "Later words at the same place take the place of the earlier ones",
-                      "description": "`top_left` (the default) puts the words in the top left corner, where a year, a date or a name blocks no view; `bottom` and `top` put them at the left of a band low or high in the picture"}
+                      "description": "`top_left` (the default) puts the words in the top left corner, where a year, a date or a name blocks no view; `bottom` and `top` put them at the left of a band low or high in the picture. On a close portrait the top left corner lies on the face: choose `bottom`, under the chin. The build refuses words that lie on a face"}
           }
         }
       }

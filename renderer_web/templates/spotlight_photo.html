@@ -481,6 +481,12 @@
                                spotBoxList, frame: {width: FRAME_W, height: FRAME_H}, cardWindow};
     };
     kit.onSeek(drawMoment);
+    // the faces of the photo on the screen, for the check that no words lie on one; a photo coming up over another counts from its half
+    kit.setFaceBoxProvider(() => {
+      const {photoNumber, photoRect, crossShare} = window.spotlightState;
+      return crossShare < 0.5 ? [] : kit.placeFaceBoxes(segmentList[photoNumber - 1].foundFaceList, photoRect);
+    });
+    kit.registerText("card", card);          // the caption card is read by the layout check like the corner tag and the quotes
     drawMoment(0);
     // In the studio the light is pulled to another place of the photo; the camera stays where it is until the light is let go.
     const spotOfField = (field) => [...spotById.values()].find((spot) => pathOfSpot(spot) === field);
