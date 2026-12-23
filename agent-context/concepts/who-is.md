@@ -291,8 +291,9 @@ how you build a fact into the story.
   above on how it happened. Never "committed suicide" or a softer word, never how it was done or who found the person, never one
   thing (money, work, a parting) as the reason or told right before it so that it sounds like the reason, never a way out or a
   surprise twist, and never in the opening or the closing question. Lead to it with the last good thing the person did or with
-  what the family said, and say after it what the person left behind for others. A critic asks for no more cause than this and
-  refuses as `major` a script that says more.
+  what the family said, and say after it what the person left behind for others. Leave out what the family or friends think they
+  should have done or seen, and which help was offered or refused. A critic asks for no more cause than this and refuses as
+  `major` a script that says more.
 - Lead over a change of scene with two sentences: the last one ends on a thing that is still open, and the first one of the
   next scene names that thing. ❌ "He never sent the letter. In nineteen eighty he moved to Rome." ✅ "He never sent the
   letter. It was still in his coat when he moved to Rome in nineteen eighty."

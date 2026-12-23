@@ -171,6 +171,52 @@ def test_a_memorial_whose_paper_hides_the_mouth_is_refused_before_the_voice_defe
     harness.check("a tool with no paper is not looked at", other_list == [], str(other_list))
 
 
+def _list_quote_paper_refusals(crop_share: float,
+                               resolution: list[int] = TALL) -> list[str]:
+    """Give me the check's refusals of a quote card whose photo is the upper `crop_share` of a real tall portrait, so a smaller
+    share shows a larger face that stands lower in the photo."""
+
+    digest_dict = json.loads((PORTRAIT_SAMPLE_DIR / "media.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        with Image.open(PORTRAIT_SAMPLE_DIR.parent / "_media" / digest_dict[PORTRAIT_NAME]) as portrait:
+            width, height = portrait.size
+            left = round(width * (1 - crop_share) / 2)
+            box = (left, 0, width - left, round(height * crop_share))
+            portrait.convert("RGB").crop(box).save(media_dir / "speaker.jpg")
+        project = {"resolution": resolution, "scenes": [_build_quote_scene(face={"src": "resource:speaker.jpg"})]}
+
+        return studio_project_service.list_papered_face_refusals(project=project, media_dir=media_dir)
+
+
+def test_a_quote_card_whose_paper_hides_the_mouth_is_refused_before_the_voice_defect():
+    # The defect: a quote card's photo was cut closer round the face, so the paper that comes up under the words hid the
+    # speaker's mouth and chin, and half a face stood over the quote. The check looked at the memorial's paper only.
+    # The fix: the build finds the chin on the quote card's photo too, and refuses a photo whose chin lies in the paper.
+    close_list = _list_quote_paper_refusals(crop_share=0.55)
+    harness.check("a face that reaches into the paper is refused, naming its scene and photo",
+                  len(close_list) == 1 and "'s04-his-words'" in close_list[0] and "'speaker.jpg'" in close_list[0], str(close_list))
+    far_list = _list_quote_paper_refusals(crop_share=1.0)
+    harness.check("a face that ends above the paper passes", far_list == [], str(far_list))
+    wide_list = _list_quote_paper_refusals(crop_share=0.55, resolution=WIDE)
+    harness.check("a wide frame's card has its words beside the photo, so nothing covers the chin", wide_list == [], str(wide_list))
+
+
+def test_the_quote_paper_check_measures_with_the_cards_own_numbers():
+    # The check works out where the chin comes to rest as the card does, so both must hold the same numbers.
+    card_text = (config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "text_card.html").read_text(encoding="utf-8")
+    soft_edge = int(re.search(r"const PHOTO_SOFT_EDGE_PX = (\d+);", card_text).group(1))
+    growth = float(re.search(r"const PHOTO_GROWTH = ([\d.]+);", card_text).group(1))
+    focus = int(re.search(r"objectPosition = `50% \$\{data\.face\.focus \?\? (\d+)\}%`", card_text).group(1))
+
+    harness.check("the melting edge is the card's", quote_face_service.QUOTE_SOFT_EDGE_PX == soft_edge,
+                  f"{quote_face_service.QUOTE_SOFT_EDGE_PX} against {soft_edge}")
+    harness.check("the photo's growth is the card's", quote_face_service.QUOTE_PHOTO_GROWTH == growth,
+                  f"{quote_face_service.QUOTE_PHOTO_GROWTH} against {growth}")
+    harness.check("the place a photo with no `focus` rests at is the card's", quote_face_service.QUOTE_DEFAULT_FOCUS == focus,
+                  f"{quote_face_service.QUOTE_DEFAULT_FOCUS} against {focus}")
+
+
 def test_the_memorial_check_measures_with_the_tools_own_numbers():
     # The check works out the photo's place as the tool does, so both must hold the same numbers.
     page_text = (config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "memorial_fade.html").read_text(encoding="utf-8")
