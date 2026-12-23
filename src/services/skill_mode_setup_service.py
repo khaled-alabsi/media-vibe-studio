@@ -1,25 +1,21 @@
 """The models skill mode needs (a voice, a picture model, a presenter model), the setups that combine them, and what each
 setup takes to download: read from `skill-mode-setups.json`, which holds every size measured from Hugging Face's file
-listings, and fetched through the same download code as `fetch-assets`."""
+listings. The models are installed on the model server, mvs-sp, by the command `render_install_command` writes."""
 
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
-from typing import Callable
 
 import config
 from models.skill_mode_setup_spec import DownloadSpec
-from models.skill_mode_setup_spec import SetupFetchHandles
 from models.skill_mode_setup_spec import SetupPartSpec
 from models.skill_mode_setup_spec import SetupSpec
 from models.skill_mode_setup_spec import SkillModeCatalogueSpec
 from services import image_model_catalogue_service
 
 __all__ = ["CATALOGUE_FILE", "load_catalogue", "find_setup", "list_setup_parts", "calculate_download_size_bytes",
-           "calculate_missing_size_bytes", "calculate_needed_gpu_memory_gb", "find_free_disk_bytes",
-           "format_size", "render_narration_settings", "fetch_setup"]
+           "calculate_needed_gpu_memory_gb", "format_size", "render_install_command", "render_narration_settings"]
 
 CATALOGUE_FILE = config.SETTINGS_DIR / "skill-mode-setups.json"
 BYTES_PER_GB = 1_000_000_000                                  # the sizes are written in decimal gigabytes everywhere
@@ -27,13 +23,11 @@ BYTES_PER_GB = 1_000_000_000                                  # the sizes are wr
 
 def _build_download_list(part_name: str,
                          entry: dict) -> tuple[DownloadSpec, ...]:
-    """Give me the downloads of one part: those it lists, or for a picture part the repository and files its image
-    model has in `image-models.json`."""
+    """Give me the downloads of one part: those it lists, or for a picture part the repository its image model has in
+    `image-models.json`."""
 
     if "imageModel" not in entry:
-        download_list = [DownloadSpec(repository=download["repository"],
-                                      file_patterns=tuple(download["filePatterns"]),
-                                      size_bytes=download["sizeBytes"])
+        download_list = [DownloadSpec(repository=download["repository"], size_bytes=download["sizeBytes"])
                          for download in entry["downloads"]]
 
         return tuple(download_list)
@@ -42,11 +36,8 @@ def _build_download_list(part_name: str,
     if not image_spec_list or len(entry.get("downloads", [])) != 1:
         raise ValueError(f"part `{part_name}` in {CATALOGUE_FILE.name} names the image model `{entry['imageModel']}`, "
                          f"which image-models.json does not list, or gives its size more than once")
-    image_spec = image_spec_list[0]
 
-    return (DownloadSpec(repository=image_spec.repository,
-                         file_patterns=image_spec.file_patterns,
-                         size_bytes=entry["downloads"][0]["sizeBytes"]),)
+    return (DownloadSpec(repository=image_spec_list[0].repository, size_bytes=entry["downloads"][0]["sizeBytes"]),)
 
 
 def _build_part(name: str,
@@ -54,6 +45,7 @@ def _build_part(name: str,
     return SetupPartSpec(name=name,
                          title=entry["title"],
                          does=entry["does"],
+                         server_model=entry["serverModel"],
                          download_list=_build_download_list(part_name=name, entry=entry),
                          gpu_memory_gb=entry["gpuMemoryGb"],
                          gpu_memory_source=entry["gpuMemorySource"],
@@ -128,22 +120,6 @@ def calculate_download_size_bytes(catalogue: SkillModeCatalogueSpec,
     return base_kit_bytes + sum(part.size_bytes for part in list_setup_parts(catalogue=catalogue, setup=setup))
 
 
-def calculate_missing_size_bytes(catalogue: SkillModeCatalogueSpec,
-                                 setup: SetupSpec,
-                                 handles: SetupFetchHandles) -> int:
-    """Give me what a setup still has to download in bytes: the files this machine already holds are left out."""
-
-    missing_bytes = 0
-    if setup.has_base_kit and not handles.is_base_kit_on_disk():
-        missing_bytes += catalogue.base_kit_size_bytes
-    for part in list_setup_parts(catalogue=catalogue, setup=setup):
-        for download in part.download_list:
-            if not handles.is_on_disk(repository=download.repository, file_patterns=download.file_patterns):
-                missing_bytes += download.size_bytes
-
-    return missing_bytes
-
-
 def calculate_needed_gpu_memory_gb(catalogue: SkillModeCatalogueSpec,
                                    setup: SetupSpec) -> float:
     """Give me the graphics memory a setup needs: the largest of its models, since they run one after another; 0 when
@@ -154,16 +130,15 @@ def calculate_needed_gpu_memory_gb(catalogue: SkillModeCatalogueSpec,
     return max(gpu_memory_list, default=0.0)
 
 
-def find_free_disk_bytes(folder: Path) -> int:
-    """Give me the bytes free on the disk `folder` lies on (its nearest folder that exists, when it is not made yet)."""
+def render_install_command(catalogue: SkillModeCatalogueSpec,
+                           setup: SetupSpec) -> str:
+    """Give me the mvs-sp command that installs a setup's models; an empty text when mvs-sp offers none of them."""
 
-    existing = folder
-    while not existing.exists():
-        if existing.parent == existing:
-            raise ValueError(f"no part of {folder} exists on this machine")
-        existing = existing.parent
+    server_model_list = [part.server_model for part in list_setup_parts(catalogue=catalogue, setup=setup) if part.server_model]
+    if not server_model_list:
+        return ""
 
-    return shutil.disk_usage(existing).free
+    return f"mvs-sp setup-model-server --models {','.join(server_model_list)}"
 
 
 def format_size(size_bytes: int) -> str:
@@ -180,31 +155,3 @@ def render_narration_settings(setup: SetupSpec) -> str:
         return ""
 
     return json.dumps(setup.narration_settings, indent=2)
-
-
-def fetch_setup(catalogue: SkillModeCatalogueSpec,
-                setup: SetupSpec,
-                handles: SetupFetchHandles,
-                report: Callable[[str], None]) -> int:
-    """Download what a setup needs and this machine lacks, and give me how many downloads were made; `report` takes one
-    line."""
-
-    downloaded = 0
-    if setup.has_base_kit:
-        if handles.is_base_kit_on_disk():
-            report("  base kit: already on disk")
-        else:
-            report(f"  base kit: fetching ({format_size(catalogue.base_kit_size_bytes)}) ...")
-            handles.fetch_base_kit(report=report)
-            downloaded += 1
-    for part in list_setup_parts(catalogue=catalogue, setup=setup):
-        for download in part.download_list:
-            if handles.is_on_disk(repository=download.repository, file_patterns=download.file_patterns):
-                report(f"  {part.title}: {download.repository} already on disk")
-                continue
-            report(f"  {part.title}: fetching {download.repository} ({format_size(download.size_bytes)}) ...")
-            folder = handles.download_files(repository=download.repository, file_patterns=download.file_patterns)
-            report(f"  {part.title}: fetched into {folder}")
-            downloaded += 1
-
-    return downloaded

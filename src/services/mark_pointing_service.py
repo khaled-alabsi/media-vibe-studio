@@ -67,7 +67,7 @@ def _add_finding(report: ValidationReport,
     report.add("MARK_PLACE_NOT_FOUND",
                f"{template}: mark `{mark.get('id', '(no id)')}` says to point at \"{mark['find']}\", and no place was found for "
                f"it: {cause}",
-               fix=f"{other_way}, or set `providers.pointing.url` to a model server that has molmo3 (`mvs "
+               fix=f"{other_way}, or set `providers.pointing.url` to a model server that has molmo3 (`mvs-sp "
                    f"setup-model-server` installs it)")
 
 

@@ -58,8 +58,8 @@ def _make_project(animation_list: list[dict]) -> dict:
 def _speak_scene(script_scene: dict,
                  tone_voice: _ToneVoice,
                  next_scene_list: tuple[dict, ...] = ()) -> dict:
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = tone_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = tone_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()
@@ -69,7 +69,7 @@ def _speak_scene(script_scene: dict,
                                                   language="en", output_root=output_root)
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
     timing["outputRoot"] = output_root
 
     return timing

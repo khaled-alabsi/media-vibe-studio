@@ -1,6 +1,6 @@
-"""`setup-skill-mode` lists the setups of skill mode with their measured download size, graphics memory and the free disk,
-and fetches the one chosen. No test here downloads anything: the fetching functions are fakes that record what they were
-asked for."""
+"""`setup-skill-mode` lists the setups of skill mode with their measured download size and graphics memory, fetches the program's
+own files, and prints the command that installs the chosen setup's models on the model server. No test here downloads anything:
+the fetching functions are fakes that record what they were asked for."""
 
 import argparse
 import json
@@ -20,15 +20,23 @@ from services import skill_mode_setup_service
 
 CATALOGUE = skill_mode_setup_service.load_catalogue()
 EXPECTED_SETUP_BYTES = {                       # the sizes the documentation and the wizard print, read from Hugging Face
-    "least": 209_535_483,
-    "voice": 3_418_487_231,
-    "voice-pictures": 8_894_413_493,
-    "standard": 33_560_114_557,
-    "small-nvidia": 29_850_855_800,
+    "least": 211_873_731,
+    "voice": 3_420_825_479,
+    "voice-pictures": 8_896_751_741,
+    "standard": 33_562_452_805,
+    "small-nvidia": 29_853_194_048,
     "second-machine": 30_141_627_326,
 }
 EXPECTED_GPU_GB = {"least": 0.0, "voice": 3.5, "voice-pictures": 8.4, "standard": 8.4, "small-nvidia": 7.96,
                    "second-machine": 8.4}
+EXPECTED_MODEL_NAMES = {                       # what each setup's command installs on the model server
+    "least": "kokoro",
+    "voice": "kokoro,chatterbox",
+    "voice-pictures": "kokoro,chatterbox,klein",
+    "standard": "kokoro,chatterbox,klein",
+    "small-nvidia": "kokoro,chatterbox,sdxs",
+    "second-machine": "klein",
+}
 
 
 class RecordingHandler(logging.Handler):
@@ -43,24 +51,17 @@ class RecordingHandler(logging.Handler):
 
 
 class FakeFetcher:
-    """Stands in for the downloads: records what was asked and writes nothing."""
+    """Stands in for the base kit's download: counts how often it was asked and writes nothing."""
 
-    def __init__(self, held_repository_list=(), is_base_kit_held=False):
-        self.held_repository_list = list(held_repository_list)
+    def __init__(self, is_base_kit_held=False, failure=None):
         self.is_base_kit_held = is_base_kit_held
-        self.downloaded_repository_list = []
+        self.failure = failure
         self.base_kit_fetch_count = 0
-
-    def download_files(self, repository, file_patterns):
-        self.downloaded_repository_list.append(repository)
-
-        return f"fake-folder/{repository}"
-
-    def is_on_disk(self, repository, file_patterns):
-        return repository in self.held_repository_list
 
     def fetch_base_kit(self, report):
         self.base_kit_fetch_count += 1
+        if self.failure is not None:
+            raise self.failure
 
         return 1
 
@@ -68,10 +69,7 @@ class FakeFetcher:
         return self.is_base_kit_held
 
     def build_handles(self):
-        return SetupFetchHandles(download_files=self.download_files,
-                                 is_on_disk=self.is_on_disk,
-                                 fetch_base_kit=self.fetch_base_kit,
-                                 is_base_kit_on_disk=self.is_base_kit_on_disk)
+        return SetupFetchHandles(fetch_base_kit=self.fetch_base_kit, is_base_kit_on_disk=self.is_base_kit_on_disk)
 
 
 class FakeAnswers:
@@ -101,14 +99,7 @@ def _run_wizard(setup, is_listing, is_confirmed, fetcher, answers):
     return code, handler.line_list
 
 
-def _list_repositories(setup_name):
-    setup = skill_mode_setup_service.find_setup(catalogue=CATALOGUE, name=setup_name)
-    part_list = skill_mode_setup_service.list_setup_parts(catalogue=CATALOGUE, setup=setup)
-
-    return [download.repository for part in part_list for download in part.download_list]
-
-
-def test_every_setup_has_its_measured_download_size_and_graphics_memory():
+def test_every_setup_has_its_measured_download_size_its_graphics_memory_and_its_install_command():
     harness.check("the wizard offers the six setups in order",
                   [setup.name for setup in CATALOGUE.setup_list] == list(EXPECTED_SETUP_BYTES),
                   str([setup.name for setup in CATALOGUE.setup_list]))
@@ -119,9 +110,11 @@ def test_every_setup_has_its_measured_download_size_and_graphics_memory():
         gpu = skill_mode_setup_service.calculate_needed_gpu_memory_gb(catalogue=CATALOGUE, setup=setup)
         harness.check(f"{setup.name} needs {EXPECTED_GPU_GB[setup.name]} GB of graphics memory",
                       gpu == EXPECTED_GPU_GB[setup.name], str(gpu))
-    harness.check("the three standard models add up to 33.35 GB with the base kit's 0.21 GB making 33.56 GB",
-                  skill_mode_setup_service.format_size(33_350_579_074) == "33.35 GB"
-                  and skill_mode_setup_service.format_size(EXPECTED_SETUP_BYTES["standard"]) == "33.56 GB")
+        command = skill_mode_setup_service.render_install_command(catalogue=CATALOGUE, setup=setup)
+        harness.check(f"{setup.name} installs {EXPECTED_MODEL_NAMES[setup.name]} on the model server",
+                      command == f"mvs-sp setup-model-server --models {EXPECTED_MODEL_NAMES[setup.name]}", command)
+    harness.check("the standard setup is written 33.56 GB",
+                  skill_mode_setup_service.format_size(EXPECTED_SETUP_BYTES["standard"]) == "33.56 GB")
     lip_sync = CATALOGUE.part_dict["lip-sync"]
     harness.check("AnyTalker's three repositories add up to 24.67 GB",
                   lip_sync.size_bytes == 24_665_701_064
@@ -131,13 +124,12 @@ def test_every_setup_has_its_measured_download_size_and_graphics_memory():
                   and "4 days" in lip_sync.speed_note)
 
 
-def test_a_picture_part_downloads_what_its_image_model_lists():
+def test_a_picture_part_downloads_from_the_repository_its_image_model_lists():
     image_spec_dict = {spec.name: spec for spec in image_model_catalogue_service.load_catalogue()}
     for part_name, image_name in (("picture", "klein"), ("picture-small", "sdxs")):
         download = CATALOGUE.part_dict[part_name].download_list[0]
-        harness.check(f"{part_name} fetches {image_name}'s repository and files from image-models.json",
-                      download.repository == image_spec_dict[image_name].repository
-                      and download.file_patterns == image_spec_dict[image_name].file_patterns)
+        harness.check(f"{part_name} names {image_name}'s repository from image-models.json",
+                      download.repository == image_spec_dict[image_name].repository, download.repository)
 
 
 def test_a_setup_naming_something_the_file_lacks_is_refused_by_name():
@@ -177,21 +169,17 @@ def test_the_settings_a_voice_setup_asks_for_make_chatterbox_speak_every_languag
     local = folder / "least.json"
     local.write_text(skill_mode_setup_service.render_narration_settings(setup=least), encoding="utf-8")
     settings = config.Settings(**config.read_settings_files(config.DEFAULT_CONFIG_FILE, local))
-    harness.check("the least setup speaks English with Kokoro, which its base kit holds",
+    harness.check("the least setup speaks English with Kokoro, which its command installs",
                   settings.narration.engines["en"] == "kokoro" and settings.narration.voices["en"] == "af_heart")
     second = skill_mode_setup_service.find_setup(catalogue=CATALOGUE, name="second-machine")
     harness.check("the second machine asks for no narration settings",
                   skill_mode_setup_service.render_narration_settings(setup=second) == "")
 
 
-def test_the_base_kit_is_every_downloaded_file_but_the_german_and_turkish_voices():
-    kept = [asset.target for asset in asset_fetch_service.ASSET_FILES
-            if asset.target.startswith(asset_fetch_service.BASE_KIT_TARGET_PREFIXES)]
-    left = [asset.target for asset in asset_fetch_service.ASSET_FILES if asset.target not in kept]
-    harness.check("only Piper's German and Turkish voices stay out of the base kit",
-                  left and all(target.startswith("piper/") for target in left), str(left))
-    harness.check("Kokoro, the fonts, the rivers and the cut-out model are in it",
-                  {target.split("/")[0] for target in kept} == {"kokoro", "fonts", "geo", "cutout"}, str(kept))
+def test_the_base_kit_holds_the_programs_own_files_and_no_voice():
+    folder_set = {asset.target.split("/")[0] for asset in asset_fetch_service.ASSET_FILES}
+    harness.check("the fonts, the rivers and the cut-out model are in it, and no voice", folder_set == {"fonts", "geo", "cutout"},
+                  str(folder_set))
 
 
 def test_the_wizard_lists_the_setups_and_fetches_nothing():
@@ -201,82 +189,64 @@ def test_the_wizard_lists_the_setups_and_fetches_nothing():
     harness.check("--list exits 0", code == 0)
     harness.check("it names every setup with its size", all(name in text for name in EXPECTED_SETUP_BYTES)
                   and "33.56 GB" in text and "0.21 GB" in text, text[:400])
-    harness.check("it shows the free disk", "Free disk where the models go" in text)
-    harness.check("it asked nothing and downloaded nothing",
-                  answers.question_list == [] and fetcher.downloaded_repository_list == []
-                  and fetcher.base_kit_fetch_count == 0)
+    harness.check("it asked nothing and downloaded nothing", answers.question_list == [] and fetcher.base_kit_fetch_count == 0)
 
 
-def test_the_wizard_asks_which_setup_then_whether_to_download_and_fetches_the_three_models():
+def test_the_wizard_asks_which_setup_fetches_the_base_kit_and_prints_how_the_models_are_installed():
     fetcher, answers = FakeFetcher(), FakeAnswers(["4", "y"])
     code, line_list = _run_wizard(setup=None, is_listing=False, is_confirmed=False, fetcher=fetcher, answers=answers)
     text = "\n".join(line_list)
     harness.check("choosing 4 (standard) and answering y exits 0", code == 0, text[-300:])
-    harness.check("the wizard asked which setup, then whether to download 33.56 GB",
+    harness.check("the wizard asked which setup, then whether to download the base kit's 0.09 GB",
                   len(answers.question_list) == 2 and "Which setup" in answers.question_list[0]
-                  and "33.56 GB" in answers.question_list[1], str(answers.question_list))
-    harness.check("the base kit and the voice, picture and AnyTalker repositories were fetched, each once",
-                  fetcher.base_kit_fetch_count == 1
-                  and fetcher.downloaded_repository_list == _list_repositories("standard"),
-                  str(fetcher.downloaded_repository_list))
+                  and "0.09 GB" in answers.question_list[1], str(answers.question_list))
+    harness.check("the base kit was fetched once", fetcher.base_kit_fetch_count == 1, str(fetcher.base_kit_fetch_count))
+    harness.check("it prints the command for the model server and where that program is",
+                  "  mvs-sp setup-model-server --models kokoro,chatterbox,klein" in line_list
+                  and "https://github.com/khaled-alabsi/mvs-sp" in text, text[-900:])
+    harness.check("it says AnyTalker is downloaded by hand, from its three repositories",
+                  any("by hand" in line and "zzz66/AnyTalker-1.3B" in line and "Wan2.1-Fun" in line for line in line_list), text[-900:])
     harness.check("it prints the lines to add to playbook.local.json and the time AnyTalker takes",
-                  '"de": "chatterbox"' in text and "3 hours" in text and "Setup standard is ready." in text)
+                  '"de": "chatterbox"' in text and "3 hours" in text)
 
 
 def test_the_wizard_downloads_nothing_unless_the_answer_is_yes():
-    fetcher, answers = FakeFetcher(), FakeAnswers(["n"])
-    code, line_list = _run_wizard(setup="standard", is_listing=False, is_confirmed=False, fetcher=fetcher, answers=answers)
-    harness.check("an answer of n downloads nothing and exits 0",
-                  code == 0 and fetcher.downloaded_repository_list == [] and fetcher.base_kit_fetch_count == 0
-                  and "Nothing was downloaded." in line_list, str(line_list[-2:]))
-    fetcher, answers = FakeFetcher(), FakeAnswers([])
-    code, _ = _run_wizard(setup="standard", is_listing=False, is_confirmed=False, fetcher=fetcher, answers=answers)
-    harness.check("no answer at all (no terminal) downloads nothing either",
-                  code == 0 and fetcher.downloaded_repository_list == [])
+    for answer_list in (["n"], []):                         # no, and nobody at the terminal
+        fetcher, answers = FakeFetcher(), FakeAnswers(answer_list)
+        code, line_list = _run_wizard(setup="standard", is_listing=False, is_confirmed=False, fetcher=fetcher, answers=answers)
+        harness.check(f"the answers {answer_list} download nothing and exit 0",
+                      code == 0 and fetcher.base_kit_fetch_count == 0 and "Nothing was downloaded." in line_list, str(line_list[-2:]))
 
 
-def test_the_wizard_skips_what_the_machine_already_holds():
-    held = _list_repositories("standard")
-    fetcher, answers = FakeFetcher(held_repository_list=held, is_base_kit_held=True), FakeAnswers([])
-    code, line_list = _run_wizard(setup="standard", is_listing=False, is_confirmed=False, fetcher=fetcher, answers=answers)
-    harness.check("with everything on disk it fetches nothing, asks nothing and exits 0",
-                  code == 0 and fetcher.downloaded_repository_list == [] and fetcher.base_kit_fetch_count == 0
-                  and answers.question_list == [], str(answers.question_list))
-    only_voice_missing = [repository for repository in held if repository != "ResembleAI/chatterbox"]
-    fetcher = FakeFetcher(held_repository_list=only_voice_missing, is_base_kit_held=True)
-    _run_wizard(setup="standard", is_listing=False, is_confirmed=True, fetcher=fetcher, answers=FakeAnswers([]))
-    harness.check("with the voice missing only the voice is fetched", fetcher.downloaded_repository_list == ["ResembleAI/chatterbox"],
-                  str(fetcher.downloaded_repository_list))
+def test_with_the_base_kit_on_disk_or_none_in_the_setup_the_wizard_asks_nothing_and_prints_the_command():
+    for setup_name, is_held in (("standard", True), ("second-machine", False)):
+        fetcher, answers = FakeFetcher(is_base_kit_held=is_held), FakeAnswers([])
+        code, line_list = _run_wizard(setup=setup_name, is_listing=False, is_confirmed=False, fetcher=fetcher, answers=answers)
+        harness.check(f"{setup_name}: nothing is fetched or asked, and the install command is printed",
+                      code == 0 and fetcher.base_kit_fetch_count == 0 and answers.question_list == []
+                      and f"  mvs-sp setup-model-server --models {EXPECTED_MODEL_NAMES[setup_name]}" in line_list, str(line_list[-4:]))
+
+
+def test_a_download_that_fails_exits_1_with_its_reason():
+    fetcher = FakeFetcher(failure=RuntimeError("fonts/Inter-Bold.ttf does not match its SHA-256"))
+    code, line_list = _run_wizard(setup="voice", is_listing=False, is_confirmed=True, fetcher=fetcher, answers=FakeAnswers([]))
+    harness.check("it exits 1 and says why", code == 1 and "does not match its SHA-256" in line_list[-1], str(line_list[-1:]))
 
 
 def test_the_wizard_names_the_setup_by_number_or_name_and_refuses_an_unknown_one():
     for choice in ("2", "voice"):
         fetcher = FakeFetcher()
-        code, _ = _run_wizard(setup=choice, is_listing=False, is_confirmed=True, fetcher=fetcher, answers=FakeAnswers([]))
-        harness.check(f"`{choice}` is the voice setup: its repository and the base kit are fetched",
-                      code == 0 and fetcher.downloaded_repository_list == ["ResembleAI/chatterbox"]
-                      and fetcher.base_kit_fetch_count == 1, str(fetcher.downloaded_repository_list))
+        code, line_list = _run_wizard(setup=choice, is_listing=False, is_confirmed=True, fetcher=fetcher, answers=FakeAnswers([]))
+        harness.check(f"`{choice}` is the voice setup: the base kit is fetched and its command printed",
+                      code == 0 and fetcher.base_kit_fetch_count == 1
+                      and "  mvs-sp setup-model-server --models kokoro,chatterbox" in line_list, str(line_list[-3:]))
     fetcher = FakeFetcher()
     code, line_list = _run_wizard(setup="huge", is_listing=False, is_confirmed=True, fetcher=fetcher, answers=FakeAnswers([]))
     harness.check("an unknown name exits 2, names the setups and fetches nothing",
-                  code == 2 and fetcher.downloaded_repository_list == [] and "standard" in line_list[-1], str(line_list[-1:]))
+                  code == 2 and fetcher.base_kit_fetch_count == 0 and "standard" in line_list[-1], str(line_list[-1:]))
     code, line_list = _run_wizard(setup=None, is_listing=False, is_confirmed=False, fetcher=FakeFetcher(), answers=FakeAnswers([]))
     harness.check("no setup named and nobody to ask exits 2 and says to give --setup", code == 2 and "--setup" in line_list[-1],
                   str(line_list[-1:]))
-
-
-def test_the_wizard_warns_when_the_free_disk_is_smaller_than_the_download_and_still_asks():
-    real_find_free_disk_bytes = skill_mode_setup_service.find_free_disk_bytes
-    skill_mode_setup_service.find_free_disk_bytes = lambda folder: 1_000_000_000
-    try:
-        answers = FakeAnswers(["n"])
-        code, line_list = _run_wizard(setup="standard", is_listing=False, is_confirmed=False, fetcher=FakeFetcher(),
-                                      answers=answers)
-    finally:
-        skill_mode_setup_service.find_free_disk_bytes = real_find_free_disk_bytes
-    text = "\n".join(line_list)
-    harness.check("one line says 1.00 GB is free and 33.56 GB is to fetch, and the question is still asked",
-                  "Only 1.00 GB is free and 33.56 GB is still to fetch." in text and len(answers.question_list) == 1, text[-300:])
 
 
 def test_the_command_is_on_the_command_line():

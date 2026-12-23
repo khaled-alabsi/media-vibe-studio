@@ -143,7 +143,7 @@ def test_the_image_model_is_told_the_description_in_place_of_the_few_words_defec
     # program's own background words after it.
     prompt_list = []
 
-    def draw(spec, device, prompt):
+    def draw(spec, prompt):
         prompt_list.append(prompt)
         picture = Image.new("RGB", (512, 512), (250, 250, 250))
         ImageDraw.Draw(picture).ellipse((110, 110, 400, 400), fill="#884422")

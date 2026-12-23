@@ -3,8 +3,7 @@
 
 Usage: .venv/bin/python scripts/tag_music_tempo.py [track-id ...]   (every music track when none is named)
 
-It needs librosa, which the program that makes videos does not (it is in requirements-host.txt): install it once with
-`.venv/bin/pip install librosa==1.0.0`. The numbers it writes are read by services/music_bed_service.py."""
+The numbers it writes are read by services/music_bed_service.py."""
 
 from __future__ import annotations
 
@@ -13,12 +12,8 @@ import os
 import sys
 from pathlib import Path
 
+import librosa
 import numpy as np
-
-try:
-    import librosa
-except ImportError:
-    sys.exit("tag_music_tempo.py needs librosa: run `.venv/bin/pip install librosa==1.0.0` and start it again")
 
 SOURCE_ROOT = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(SOURCE_ROOT))

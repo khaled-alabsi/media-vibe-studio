@@ -1,9 +1,5 @@
 """The talking presenter `--presenter` asks for: a face that speaks each scene's narration and is laid in a corner of
-the screen by the assembly. The clip is made by the first model server of `providers.presenter.urls` that makes it. The
-host side, what `mvs serve-models` runs for a request (`make_clip_here`), is the model the request names, in its own
-process: FlashHead-Lite, as the Apple-GPU port (`presenter/flashhead_entry.py`) on a Mac or upstream FlashHead in its own
-environment (`presenter/flashhead_cuda_entry.py`) on a computer with an NVIDIA card; or Vidu S3 Avatar in Wan2GP
-(`vidu_avatar_service`) on a computer with an NVIDIA card.
+the screen by the assembly. The clip is made by the first model server of `providers.presenter.urls` that makes it.
 
 A face whose credits carry a `crop` box is made the crop-and-paste-back way (`face_crop_service`): the server is given the
 square of the picture where the head fills about 60% of the width, and the talking frames are pasted back into the whole
@@ -18,9 +14,7 @@ import dataclasses
 import hashlib
 import json
 import subprocess
-import sys
 import time
-from collections.abc import Callable
 from pathlib import Path
 
 import soundfile
@@ -36,28 +30,19 @@ from models.run_errors import BadTarget
 from services import face_crop_service
 from services import model_endpoint_client
 from services import presenter_wire_service
-from services import vidu_avatar_service
 from utils import json_store_utils
 
 FACES_DIR = config.PLAYBOOK_ROOT / "assets" / "presenters"     # the faces a presenter is named by
 LOCAL_FACES_FOLDER = "local"                                   # under FACES_DIR: the faces of this machine's owner, with their own credits.json; the repository's .gitignore keeps it out of git
 FACE_SUFFIXES = (".png", ".jpg", ".jpeg")                      # the picture files a face may be
-ENTRY = config.PLAYBOOK_ROOT / "presenter" / "flashhead_entry.py"            # the Apple-GPU port, on a Mac
-NVIDIA_ENTRY = config.PLAYBOOK_ROOT / "presenter" / "flashhead_cuda_entry.py"  # upstream FlashHead, on an NVIDIA card
-APPLE_MODEL_FOLDER = "avatar"                                  # under `models/` of the Apple port's folder
-NVIDIA_MODEL_FOLDER = "SoulX-FlashHead-1_3B"                   # under `models/` of the upstream folder
-CLIP_TIMEOUT_S = 3600                                          # about 15 s of work a second of narration
 STILL_FPS = 25                                                 # the draft's still clip, as the talking clips
 STILL_SIDE = 512                                               # its width, as the talking clips
 STILL_CLIP_TIMEOUT_S = 120
 STILL_LISTENING_SUFFIX = "-listening.mp4"                      # a face kept only as its listening clip: its first frame
-# the presenter models a model server can run, the first one when a request names none
-PRESENTER_MODEL_NAME_LIST = [presenter_wire_service.PRESENTER_MODEL, vidu_avatar_service.VIDU_AVATAR_MODEL.name]
 
 __all__ = ["find_face", "find_face_crop", "list_face_names", "list_face_menu", "list_character_face_menu",
            "find_face_voice_id", "find_face_sex", "choose_video_face",
-           "read_video_face", "build_scene_clip", "build_still_clip", "find_draft_face", "make_clip_here", "set_clip_maker",
-           "build_flashhead_command", "find_flashhead_unavailable_reason", "PresenterNotMade", "PRESENTER_MODEL_NAME_LIST"]
+           "read_video_face", "build_scene_clip", "build_still_clip", "find_draft_face", "PresenterNotMade"]
 
 
 def _list_face_dirs() -> list[Path]:
@@ -207,72 +192,6 @@ def find_face_crop(face_path: Path) -> FaceCropSpec | None:
     return face_crop_service.read_face_crop(credit=_read_face_credit(face_path.stem))
 
 
-def find_flashhead_unavailable_reason() -> str | None:
-    """Give me, in plain words, why FlashHead cannot make a clip on this machine with the settings the clip maker reads
-    (`presenter.flashheadDir`, and `presenter.flashheadPython` for the NVIDIA folder), or None when it can."""
-
-    presenter = config.settings.presenter
-    if not presenter.flashhead_dir:
-        return "FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json"
-    flashhead_dir = Path(presenter.flashhead_dir).expanduser()
-    if (flashhead_dir / "models" / APPLE_MODEL_FOLDER).is_dir():
-        return None
-    if (flashhead_dir / "models" / NVIDIA_MODEL_FOLDER).is_dir():
-        if presenter.flashhead_python:
-            return None
-
-        return (f"FlashHead for NVIDIA is at {flashhead_dir}, but presenter.flashheadPython does not name the Python of "
-                f"its own environment")
-
-    return (f"FlashHead-Lite is not at {flashhead_dir}: set presenter.flashheadDir to the Apple port's folder "
-            f"(models/{APPLE_MODEL_FOLDER}) or the upstream SoulX-FlashHead folder (models/{NVIDIA_MODEL_FOLDER})")
-
-
-def build_flashhead_command(face_path: Path,
-                            audio_path: Path,
-                            output_path: Path) -> list[str]:
-    """Give me the command that makes the clip, chosen by what `presenter.flashheadDir` holds: the Apple port runs in
-    the program's own Python, the upstream NVIDIA folder in the Python of its own environment. PresenterNotMade saying
-    which setting is missing."""
-
-    unavailable_reason = find_flashhead_unavailable_reason()
-    if unavailable_reason is not None:
-        raise PresenterNotMade(unavailable_reason)
-    presenter = config.settings.presenter
-    flashhead_dir = Path(presenter.flashhead_dir).expanduser()
-    if (flashhead_dir / "models" / APPLE_MODEL_FOLDER).is_dir():
-        program = [sys.executable, str(ENTRY)]
-    else:
-        program = [presenter.flashhead_python, str(NVIDIA_ENTRY)]
-
-    return [*program, "--flashhead-dir", str(flashhead_dir), "--face", str(face_path), "--audio", str(audio_path),
-            "--output", str(output_path)]
-
-
-def _run_flashhead(face_path: Path,
-                   audio_path: Path,
-                   output_path: Path) -> None:
-    """Make the clip in FlashHead's own process."""
-
-    command = build_flashhead_command(face_path=face_path, audio_path=audio_path, output_path=output_path)
-    finished = subprocess.run(command, capture_output=True, text=True, timeout=CLIP_TIMEOUT_S)
-    if finished.returncode != 0 or not output_path.is_file():
-        raise PresenterNotMade(f"FlashHead-Lite failed: {(finished.stderr or finished.stdout).strip()[-300:]}")
-
-
-_clip_maker: Callable[[Path, Path, Path], None] = _run_flashhead
-
-
-def set_clip_maker(maker: Callable[[Path, Path, Path], None]) -> Callable[[Path, Path, Path], None]:
-    """Make clips with `maker(face_path, audio_path, output_path)` from now on (a test's fake); give me the one it
-    replaces."""
-
-    global _clip_maker
-    previous, _clip_maker = _clip_maker, maker
-
-    return previous
-
-
 def _build_fingerprint(face_path: Path,
                        audio_path: Path) -> str:
     """Give me what names a clip: the face picture's bytes, the voice's bytes and, for a face with a crop box, the box and
@@ -285,25 +204,6 @@ def _build_fingerprint(face_path: Path,
         digest.update(json.dumps(dataclasses.asdict(face_crop), sort_keys=True).encode("utf-8"))
 
     return digest.hexdigest()[:20]
-
-
-def make_clip_here(model: str,
-                   face_path: Path,
-                   audio_path: Path,
-                   clip_path: Path,
-                   prompt: str) -> None:
-    """Make the face speaking the narration into `clip_path` on this machine with the presenter model `model`, never
-    through a server: what a model server that answers the presenter's request runs. `prompt` says what the face does
-    (Vidu S3 Avatar reads it, to sing for example; FlashHead has none; empty: the model's own words). PresenterNotMade
-    saying why it cannot be made here."""
-
-    if model == vidu_avatar_service.VIDU_AVATAR_MODEL.name:
-        vidu_avatar_service.make_clip(face_path=face_path, audio_path=audio_path, clip_path=clip_path, prompt=prompt)
-        return
-    if model == presenter_wire_service.PRESENTER_MODEL:
-        _clip_maker(face_path, audio_path, clip_path)
-        return
-    raise PresenterNotMade(f"no presenter model {model!r}: the presenter models are {PRESENTER_MODEL_NAME_LIST}")
 
 
 def _make_clip_through_servers(face_path: Path,

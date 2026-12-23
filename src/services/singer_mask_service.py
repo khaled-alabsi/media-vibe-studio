@@ -1,7 +1,7 @@
 """The mask of a singer: white where she is, black elsewhere, cut from the cut-out of the picture her singing clip was made
 from, so a page shows only her and not the black behind her (a full body clip stands in the open on a grid or a rooftop).
 
-The cut-out comes from the background remover (BEN3 on `mvs serve-models`, `POST /v1/images/background-removal`, whose form
+The cut-out comes from the background remover (BEN3 on `mvs-sp serve-models`, `POST /v1/images/background-removal`, whose form
 field `output=mask` gives this mask). The mask is grown by a few pixels, so her small head moves stay inside it, and softened
 at its edge, so no hard cut-out line shows."""
 

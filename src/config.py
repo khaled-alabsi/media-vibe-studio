@@ -229,7 +229,7 @@ class PresenterSettings(_Overlayable):
     """The talking presenter `--presenter` adds: a person who speaks each scene's narration in a corner of the screen,
     made by SoulX-FlashHead-Lite on a model server (`providers.presenter.urls`)."""
 
-    # FlashHead with its weights, set in the playbook.local.json of the computer that runs `mvs serve-models`; without
+    # FlashHead with its weights, set in the playbook.local.json of the computer that runs `mvs-sp serve-models`; without
     # it that server makes no clip and says so. On a Mac it is the Apple-GPU port (its `models/avatar`, about 8 GB); on
     # a computer with an NVIDIA card it is the upstream SoulX-FlashHead folder (its `models/SoulX-FlashHead-1_3B`)
     flashhead_dir: str = ""
@@ -237,7 +237,7 @@ class PresenterSettings(_Overlayable):
     # runs in it, never in the program's own environment
     flashhead_python: str = ""
     # Wan2GP's folder (its `wgp.py`), which runs Vidu S3 Avatar, and the Python of its own environment, which holds its
-    # CUDA packages; set on the computer that runs `mvs serve-models`, whose models folder holds Vidu's weights
+    # CUDA packages; set on the computer that runs `mvs-sp serve-models`, whose models folder holds Vidu's weights
     wan2gp_dir: str = ""
     wan2gp_python: str = ""
     # the presenter's square as a share of the screen's width: in a wide video beside the diagram, and in a tall one in
@@ -327,10 +327,8 @@ class Zonos3SteerSettings(BaseModel):
 
 
 class Zonos3Settings(_Overlayable):
-    """Zyphra's ZONOS3-Mini (Apache-2.0): a server of its own, started by the voice server as a child process the first time
-    a line is spoken with it (Zyphra's MLX server on a Mac with Apple silicon, the program's `model_server/zonos3_cuda_server.py`
-    on a computer with an NVIDIA card): where its files are, how a voice is copied from a sound, and the emotion numbers each
-    mood is asked for with."""
+    """Zyphra's ZONOS3-Mini (Apache-2.0), spoken by mvs-sp: the emotion numbers each mood is asked for with, and each voice's own
+    seed, mood and pace. Where its files are and how a voice is copied is read by mvs-sp, from the same settings file."""
 
     # the folder of the model's GGUF files (`backbone-ptq`, `zac-keep2`, `spk-encoder`, `steer`) that the Mac's server reads;
     # empty: `assets/downloaded/models/zonos3-mini/gguf`, where the first line spoken fetches them (1.2 GB) from `repository`
@@ -338,8 +336,8 @@ class Zonos3Settings(_Overlayable):
     # an NVIDIA card's server reads the model's PyTorch files (10.3 GB) from a Hugging Face cache folder (its `HF_HOME`);
     # empty: `assets/downloaded/models/zonos3-mini/hf`, where the first line spoken fetches them from `repository`
     cuda_model_dir: str = ""
-    # the Python that holds ZONOS3's packages for an NVIDIA card (`scripts/setup_zonos3_cuda.py` makes one); empty: the one
-    # that script makes in `assets/downloaded/models/zonos3-mini/venv`
+    # the Python that holds ZONOS3's packages for an NVIDIA card (mvs-sp's `scripts/setup_zonos3_cuda.py` makes one); empty:
+    # the one that script makes in `assets/downloaded/models/zonos3-mini/venv`
     cuda_python: str = ""
     # Zyphra's server code and its 27 stock voices, a GitHub archive of one commit unpacked here; empty:
     # `assets/downloaded/models/zonos3-mini/src`
@@ -392,7 +390,7 @@ class NarrationSettings(_Overlayable):
     # Kokoro has no German and no Turkish. Turkish: Pocket TTS's bright female voice with an emotion per animation, which the
     # was chosen over Chatterbox and Piper's male voice. English: playbook.default.json sets
     # Chatterbox copying Kokoro's bf_emma as the default; these bare values are the Kokoro voice a machine without that file speaks in
-    # Arabic: Higgs TTS 3 copying the Arabic reference recording (`mvs serve-higgs`), the owner's choice of 2026-12-22
+    # Arabic: Higgs TTS 3 copying the Arabic reference recording (`mvs-sp serve-higgs`), the owner's choice of 2026-12-22
     engines: dict[str, str] = Field(default_factory=lambda: {"en": "kokoro", "de": "piper", "tr": "pocket", "ar": "higgs"})
     voices: dict[str, str] = Field(default_factory=lambda: {"en": "af_heart", "de": "de_DE-thorsten-medium",
                                                             "tr": "female_1", "ar": "arabic-thaddeus"})
@@ -427,7 +425,7 @@ class NarrationSettings(_Overlayable):
     pocket_english: PocketEnglishSettings = Field(default_factory=PocketEnglishSettings)
     zonos3: Zonos3Settings = Field(default_factory=Zonos3Settings)
     # the folder the sounds a person uploaded to copy a voice from are saved in, on the computer that runs the voice server
-    # (`mvs serve-models`); empty: `voices/` of this program, which git ignores. A saved sound is a person's voice
+    # (`mvs-sp serve-models`); empty: `voices/` of this program, which git ignores. A saved sound is a person's voice
     saved_voices_dir: str = ""
     voice_line_check: VoiceLineCheckSettings = Field(default_factory=VoiceLineCheckSettings)
     # the pauses: at 0.25 s between animations, 0.6 s between scenes and none before the first word, the owner could not
@@ -523,7 +521,7 @@ class RenderSettings(_Overlayable):
 
 
 class ImageSettings(_Overlayable):
-    """Which image models of `image-models.json` the model server of this machine (`mvs serve-models`) draws with."""
+    """Which image models of `image-models.json` the model server of this machine (`mvs-sp serve-models`) draws with."""
 
     # the names of the models this machine may use, in `image-models.json`; empty: every listed model it holds
     models: list[str] = Field(default_factory=list)
@@ -554,7 +552,7 @@ class PresenterProviderSettings(_EndpointSettings):
     makes it."""
 
     urls: list[str] = Field(default_factory=list)             # empty: the presenter's clip is refused by the setting's name
-    # How a URL is asked: "openai" is the /v1/videos job (`mvs serve-models`, or any server with that shape: POST create with
+    # How a URL is asked: "openai" is the /v1/videos job (`mvs-sp serve-models`, or any server with that shape: POST create with
     # the portrait and the speech file, GET the job until done, GET its content). "fal" is fal.ai's queue API: each URL is
     # `https://queue.fal.run/<model-id>`, `api_key_env` names the variable holding the key (`FAL_KEY`).
     style: Literal["openai", "fal"] = "openai"
@@ -569,21 +567,21 @@ class ProvidersSettings(_Overlayable):
     speech: ProviderSettings = Field(default_factory=ProviderSettings)
     transcription: ProviderSettings = Field(default_factory=ProviderSettings)
     image: ProviderSettings = Field(default_factory=ProviderSettings)
-    # A photo's cut-out (`POST /v1/images/background-removal`, BEN3 on `mvs serve-models`). Empty: the program's own small
+    # A photo's cut-out (`POST /v1/images/background-removal`, BEN3 on `mvs-sp serve-models`). Empty: the program's own small
     # model (silueta) cuts the photo out; a server named here that does not answer leaves the cut-out to silueta too.
     background_removal: ProviderSettings = Field(default_factory=ProviderSettings)
-    # Where a place on a screen recording is found from words (`POST /v1/images/points`, Molmo 3 on `mvs serve-models`): a
+    # Where a place on a screen recording is found from words (`POST /v1/images/points`, Molmo 3 on `mvs-sp serve-models`): a
     # `screen_recording` mark that gives `find` ("the Save button") instead of x, y, width and height. Empty: such a mark is
     # refused by this setting's name, and the program never guesses a place.
     pointing: ProviderSettings = Field(default_factory=ProviderSettings)
-    # Where a picture is redrawn as a drawing in named parts (`POST /v1/images/svg`, Unlimited SVG on `mvs serve-models`):
+    # Where a picture is redrawn as a drawing in named parts (`POST /v1/images/svg`, Unlimited SVG on `mvs-sp serve-models`):
     # an `svg_drawing` scene's picture. A drawing once made is kept in `assets/drawings-made/`, so a kept one needs no
     # server. Empty: a picture with no kept drawing is refused by this setting's name.
     svg_drawing: ProviderSettings = Field(default_factory=ProviderSettings)
     # Where a shot is made from words and a reference picture (`POST /v1/videos` with a video model's name, Wan 2.1 on
-    # `mvs serve-models`): a music video's shots. Empty: a shot is refused by this setting's name.
+    # `mvs-sp serve-models`): a music video's shots. Empty: a shot is refused by this setting's name.
     video: ProviderSettings = Field(default_factory=ProviderSettings)
-    # Where a song's voice is split from its music (`POST /v1/audio/separations`, Demucs on `mvs serve-models`): a music
+    # Where a song's voice is split from its music (`POST /v1/audio/separations`, Demucs on `mvs-sp serve-models`): a music
     # video's singer is made from the voice alone. Empty: the split is refused by this setting's name.
     voice_split: ProviderSettings = Field(default_factory=ProviderSettings)
     presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
@@ -593,7 +591,7 @@ class MusicProgramSettings(_Overlayable):
     """Where the program of one music model has its code and its own Python environment on this machine."""
 
     # a music model runs in its own environment, so its pinned packages never meet this program's; both are this machine's
-    # paths and belong in playbook.local.json. The weights are not here: `mvs setup-model-server` installs them into the
+    # paths and belong in playbook.local.json. The weights are not here: `mvs-sp setup-model-server` installs them into the
     # models folder, and a piece of music is made from those.
     directory: str = ""                                       # the program's folder, which holds its code and its `.venv`
     python: str = ""                                          # the Python of its environment; empty: `<directory>/.venv/bin/python`
@@ -615,7 +613,7 @@ class VideoModelSettings(_Overlayable):
     """Where the harness of the video models (`POST /v1/videos` with a video model's name) is on this machine."""
 
     # Wan2GP's folder (its `wgp.py`) and the Python of its own environment, which holds its CUDA packages; set in the
-    # playbook.local.json of the computer that runs `mvs serve-models`. A shot is made by `wgp.py --process <settings>
+    # playbook.local.json of the computer that runs `mvs-sp serve-models`. A shot is made by `wgp.py --process <settings>
     # --output-dir <folder>`, with the weights of the models folder (or the model path a request names).
     # their keys are written `wan2gpDir` and `wan2gpPython` (the generated camel case would write `wan2GpDir`)
     wan2gp_dir: str = Field(default="", alias="wan2gpDir")
@@ -670,7 +668,7 @@ class Settings(BaseSettings):
     video_models: VideoModelSettings = Field(default_factory=VideoModelSettings)
     voice_split: VoiceSplitSettings = Field(default_factory=VoiceSplitSettings)
     # the folder every downloaded model lives in, on this machine: set in playbook.local.json (not in git), so
-    # `mvs serve-models` needs no MVS_MODELS_DIR; empty for the repository's own assets/downloaded/models
+    # `mvs-sp serve-models` needs no MVS_MODELS_DIR; empty for the repository's own assets/downloaded/models
     models_dir: str = ""
     # more models folders on this machine, searched after `models_dir` for a model already downloaded (the Hugging Face
     # models, in each folder's `huggingface` folder); downloads go to `models_dir` only. Set in playbook.local.json.
@@ -832,18 +830,14 @@ PROFILE_NAME = ""
 LOCAL_OVERRIDES = read_settings_files(DEFAULT_CONFIG_FILE, LOCAL_CONFIG_FILE)
 settings = Settings(**LOCAL_OVERRIDES)
 
-# Every model the program downloads through Hugging Face (the Turkish voice, Chatterbox) lives in the repository's own
-# folder, ignored by git, never in the user's Hugging Face cache: the owner cleared that cache to free the disk, and
-# both voices were gone. `modelsDir` in playbook.local.json points it elsewhere on this machine, and `MVS_MODELS_DIR`
-# overrides that for one run; `mvs fetch-assets` fills it on a new machine. Set before any library reads it:
-# huggingface_hub reads the variable when it is first imported.
+# The folder of the downloaded models, for the model server mvs-sp when it reads this settings file: the program itself loads
+# no model from it. `modelsDir` in playbook.local.json names it, and `MVS_MODELS_DIR` overrides that for one run.
 MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or settings.models_dir
                   or PLAYBOOK_ROOT / "assets" / "downloaded" / "models").expanduser()
 os.environ.setdefault("HF_HUB_CACHE", str(MODELS_DIR / "huggingface"))
 
-# More folders that hold downloaded models on this machine, from `extraModelsDirs` in playbook.local.json: a model that
-# is not in MODELS_DIR is looked for in each of these, in this order (`services/models_folder_service.py`). A download
-# always goes to MODELS_DIR, never to one of these. A folder repeated, or equal to MODELS_DIR, counts once.
+# More folders that hold downloaded models on this machine, from `extraModelsDirs` in playbook.local.json, read by mvs-sp in
+# this order after MODELS_DIR. A folder repeated, or equal to MODELS_DIR, counts once.
 extra_models_dir_candidate_list = [Path(entry).expanduser() for entry in settings.extra_models_dirs]
 EXTRA_MODELS_DIRS = tuple(folder for index, folder in enumerate(extra_models_dir_candidate_list)
                           if folder != MODELS_DIR and folder not in extra_models_dir_candidate_list[:index])

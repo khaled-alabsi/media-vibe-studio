@@ -74,10 +74,10 @@ def test_a_word_said_alone_comes_from_the_native_speakers_recording_defect():
     fake_commons, fake_piper = _FakeCommons(), _FakePiper()
     old_reader = word_recording_service.set_url_reader(fake_commons)
     old_words_dir, old_cache_dir = word_recording_service.WORDS_DIR, tts_service.CACHE_DIR
-    old_piper = tts_service.ENGINES["piper"]
+    old_piper = model_server_fakes.SPEAKER_DICT["piper"]
     word_recording_service.WORDS_DIR = Path(tempfile.mkdtemp())
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
-    tts_service.ENGINES["piper"] = fake_piper
+    model_server_fakes.SPEAKER_DICT["piper"] = fake_piper
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()                                 # the voice is a model server's; it speaks the stand-in
     try:
@@ -114,7 +114,7 @@ def test_a_word_said_alone_comes_from_the_native_speakers_recording_defect():
         speech_server.__exit__(None, None, None)
         word_recording_service.set_url_reader(old_reader)
         word_recording_service.WORDS_DIR, tts_service.CACHE_DIR = old_words_dir, old_cache_dir
-        tts_service.ENGINES["piper"] = old_piper
+        model_server_fakes.SPEAKER_DICT["piper"] = old_piper
 
 
 def test_a_word_is_spoken_by_the_voice_when_commons_cannot_be_reached():

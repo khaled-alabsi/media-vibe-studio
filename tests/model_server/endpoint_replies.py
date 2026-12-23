@@ -22,6 +22,7 @@ import soundfile
 from PIL import Image
 
 from model_server import idle_unloader
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
 from model_server.model_residency import OTHER_PROGRAM_CONTROL
 from model_server.model_residency import SERVER_CONTROL
@@ -34,7 +35,6 @@ from model_server.video_job_registry import COMPLETED
 from model_server.video_job_registry import FAILED
 from model_server.video_job_registry import VideoJobRegistry
 from model_server.video_job_registry import VideoJobState
-from models.host_device import HostDeviceSpec
 from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 from models.speech_request import SpeechRequest
@@ -50,7 +50,7 @@ JSON_TYPE = "application/json"
 MODELS_PATH = "/v1/models"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
 VIDEOS_PREFIX = "/v1/videos/"                                 # the path of one job: `/v1/videos/<id>`, `/v1/videos/<id>/content`
-SETUP_COMMAND = "mvs setup-model-server"                      # the command that installs a model this machine lacks
+SETUP_COMMAND = "mvs-sp setup-model-server"                   # the command that installs a model this machine lacks
 CUTOUT_OUTPUT = "cutout"                                      # the background remover's answer: the picture with its background clear
 MASK_OUTPUT = "mask"                                          # or the singer's mask, white where she is
 

@@ -22,7 +22,6 @@ from models.scene_speaker_spec import SceneSpeakerSpec
 from models.voice_line_check_result import VoiceCheckRunState
 from models.voice_line_check_result import VoiceLineCheckResult
 from services import announcer_opening_service
-from services import chatterbox_speech_service
 from services import tts_service
 from services import voice_line_check_service
 from utils import spoken_term_utils
@@ -533,15 +532,11 @@ def narrate_script(script: dict,
     speakers = SceneSpeakerSpec(voices=speaker_voices, languages=speaker_languages, personality=personality)
     # one state for every scene of the pass: a server that did not answer for the first line is not asked again
     run_state = VoiceCheckRunState()
-    try:
-        silent_rate = _find_silent_rate(script=script, language=language, narrator_voice=speaker_voices.get("narrator"))
-        scenes = [_narrate_checked_scene(scene=scene, language=language, output_root=output_root, speakers=speakers,
-                                         lead_in_s=lead_in_s if number == 0 else 0.0, run_state=run_state,
-                                         silent_rate=silent_rate)
-                  for number, scene in enumerate(script["scenes"])]
-    finally:
-        # the rest of the run draws scenes and speaks nothing, so a voice that holds GPU memory lets it go, also after a fault
-        chatterbox_speech_service.release_chatterbox()
+    silent_rate = _find_silent_rate(script=script, language=language, narrator_voice=speaker_voices.get("narrator"))
+    scenes = [_narrate_checked_scene(scene=scene, language=language, output_root=output_root, speakers=speakers,
+                                     lead_in_s=lead_in_s if number == 0 else 0.0, run_state=run_state,
+                                     silent_rate=silent_rate)
+              for number, scene in enumerate(script["scenes"])]
     total = round(sum(scene["duration"] for scene in scenes), 3)
 
     return {"schemaVersion": 1, "language": language, "totalSeconds": total, "scenes": scenes}

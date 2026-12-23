@@ -1,7 +1,7 @@
 """The speech models and voices the studio's voice menu offers, and the sounds a person uploaded to copy a voice from.
 
 The stock voices of each model are listed in the program's own file (`assets/voices/stock-voices.json`). The uploaded sounds
-are kept by the computer that runs the voice server (`mvs serve-models`, the host `providers.speech.url` names), in one local
+are kept by the computer that runs the voice server (`mvs-sp serve-models`, the host `providers.speech.url` names), in one local
 folder git ignores, so the same sound is never uploaded twice: the studio lists them from the server and passes an upload on to
 it. A server that does not answer lists no saved sounds; it is not an error of the page."""
 

@@ -28,20 +28,19 @@ python3.12 scripts/setup_environment.py       # Windows: py -3.12 scripts\setup_
 ```
 
 The script makes the `.venv/`, runs `pip install -e .`, installs the Node libraries, Chromium (and Google Chrome,
-which the studio's preview test needs to play an H.264 video), and the fonts, voices and icons of `mvs fetch-assets`.
+which the studio's preview test needs to play an H.264 video), and the fonts, icons and map data of `mvs fetch-assets`.
 It names each system tool that is still missing. When your change needs a new dependency (a package, a browser, a
 downloaded file, a system tool), add it to this script and to the `Containerfile` in the same change, so the next
 developer and the container get it without asking.
 
 `pip install -e .` installs the packages of `requirements.txt` and the `mvs` command, which runs the code in this
-checkout, so a change you make is used at once. `pip install -e ".[host]"` adds the model packages of
-`requirements/requirements-host.txt`, which only a computer running `mvs serve-models` needs.
+checkout, so a change you make is used at once. The models run in
+[mvs-sp](https://github.com/khaled-alabsi/mvs-sp), a repository of its own that installs their packages.
 
 Use one virtual environment, the `.venv/` at the repository root. When a change needs a new package, add it with an
-exact version to `requirements.txt`, or to `requirements/requirements-host.txt` when it is a model package that only
-`mvs serve-models` loads (the program itself and the container image never import one, except `onnxruntime`, which runs
-the 4 MB cut-out on the processor; `tests/cases/test_no_model_packages.py`
-checks it). Do not create a second environment inside a folder.
+exact version to `requirements.txt`. A package that runs a model goes into mvs-sp instead. The one exception is
+`onnxruntime`, which runs the 4 MB cut-out on the processor, and `tests/cases/test_no_model_packages.py` checks that the
+program imports no other. Do not create a second environment inside a folder.
 
 Settings you change for your own machine go in `settings/playbook.local.json` (start from
 `settings/playbook.local.example.json`), which git ignores. A secret never goes in a settings file: the settings name an environment variable (`apiKeyEnv`) that holds the key.

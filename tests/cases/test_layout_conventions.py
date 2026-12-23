@@ -317,6 +317,7 @@ def test_no_import_sits_inside_a_function_body():
 
 
 ENTRY_POINT = SRC.parent / "main.py"
+STUDIO_SERVER = SRC.parent / "studio" / "server"               # the page's server, started on its own, runs on `src/` too
 
 
 def _imported_module_paths(path: Path,
@@ -371,8 +372,10 @@ def test_every_module_is_reachable_from_the_entry_point():
     """A module no import chain reaches is dead weight that still reads as a layer in use."""
 
     reachable = _modules_reachable_from_entry_point(SRC, ENTRY_POINT)
+    for studio_module in sorted(STUDIO_SERVER.glob("*.py")):
+        reachable |= _modules_reachable_from_entry_point(SRC, studio_module)
     for path in sorted(SRC.rglob("*.py")):
-        harness.check(f"{path.relative_to(SRC)} is reachable from {ENTRY_POINT.name}", path in reachable,
+        harness.check(f"{path.relative_to(SRC)} is reachable from {ENTRY_POINT.name} or the Studio's server", path in reachable,
               "nothing imports it - wire it up, or delete it")
 
 

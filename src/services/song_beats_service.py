@@ -1,7 +1,6 @@
 """Read a song's beats, its loudness and its drops, so every move and every cut of a music video lands on the music.
 
-`read_song` listens to the song with librosa (a model-server package, found only when a song is read, so the program starts
-without it) and gives its tempo, every beat's second, the strong beats (the first of each group of four) and the loudness
+`read_song` listens to the song with librosa (imported only when a song is read, since its import is slow) and gives its tempo, every beat's second, the strong beats (the first of each group of four) and the loudness
 every tenth of a second, from 0 (quiet) to 1 (the loudest moment). `find_drops` and `build_drop_effects` read that loudness
 without librosa: a drop is a place where the next 2 seconds are much louder than the last 2, and each drop gets an effect
 drawn over the scene (lightning, a full-screen breaking glass, fire)."""
@@ -31,7 +30,7 @@ def read_song(song_path: Path) -> dict:
     """Give me the tempo, the beat seconds, the strong beats and the loudness curve of the song at `song_path`:
     `{"song", "seconds", "tempo", "beats", "strong_beats", "loudness_step_seconds", "loudness"}`."""
 
-    # a model-server package: the program that makes videos starts without it
+    # its import is slow, and most commands never read a song
     librosa = importlib.import_module("librosa")
     samples, rate = librosa.load(song_path, sr=None, mono=True)
     tempo, beat_array = librosa.beat.beat_track(y=samples, sr=rate, units="time")

@@ -15,7 +15,7 @@ def _settings_with_no_voice_server(transcription_url: str = ""):
 
 def test_a_studio_with_no_voice_server_named_starts_one_and_speaks_through_it_defect(tmp_path, monkeypatch):
     # Defect: the fast preview failed at its first word with "no model server is named for speech: set
-    # `providers.speech.url` in playbook.local.json"; the person had to start `mvs serve-models` by hand and edit a file.
+    # `providers.speech.url` in playbook.local.json"; the person had to start the voice server by hand and edit a file.
     # Fix: the studio starts the voice server beside itself and sends its voices there.
     started = []
 

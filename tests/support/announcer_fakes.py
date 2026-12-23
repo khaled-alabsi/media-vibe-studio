@@ -13,8 +13,8 @@ from support import model_server_fakes
 
 import config
 from model_server import http_server
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
-from models.host_device import HostDeviceSpec
 from models.speech_request import SpeechRequest
 from services import announcer_mix_service
 from services import announcer_opening_service

@@ -10,7 +10,7 @@ are mounted into the container, so the image stays small and a new model needs n
 | `settings/playbook.local.json` | `/app/settings/playbook.local.json` | your settings: the model servers' addresses |
 | `output/` | `/app/output` | finished videos and their run folders |
 | `models/` | `/models` | image, voice and presenter model weights (`MVS_MODELS_DIR`) |
-| `assets/downloaded/` | `/app/assets/downloaded` | fonts, voices and pictures `mvs fetch-assets` downloads; the studio's start fills it the first time (about 800 MB) |
+| `assets/downloaded/` | `/app/assets/downloaded` | fonts, icons, map data and the photo cut-out `mvs fetch-assets` downloads; the studio's start fills it the first time (91 MB of downloads) |
 | `projects/` | `/data/projects` | the studio's saved projects |
 
 ## Before you start
@@ -121,18 +121,18 @@ The models other than the language model fall into three groups, each with its o
 
 | Group | Models | Where it runs | What you set |
 | --- | --- | --- | --- |
-| Replaceable models | voices, voice-to-text, pictures | A server named by URL: `mvs serve-models` on your machine, or any hosted or local provider that answers the same request. They need a graphics card or a large download, so they stay out of the image. | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` (and `providers.background_removal.url`, see the next row; `providers.pointing.url` for marks named in words on a screen recording or a picture, and `providers.svg_drawing.url` for an `svg_drawing` scene's drawing, both on a Mac, see below) |
+| Replaceable models | voices, voice-to-text, pictures | A server named by URL: `mvs-sp serve-models` on your machine, or any hosted or local provider that answers the same request. They need a graphics card or a large download, so they stay out of the image. | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` (and `providers.background_removal.url`, see the next row; `providers.pointing.url` for marks named in words on a screen recording or a picture, and `providers.svg_drawing.url` for an `svg_drawing` scene's drawing, both on a Mac, see below) |
 | Cut-out of a photo | BEN3 on the model server, asked first; U^2-Net `silueta`, about 4 MB, when no server is set or it does not answer | BEN3 on the server of `providers.background_removal.url`. `silueta` inside the container, on the processor, with `onnxruntime` from `requirements.txt`: it is small and needs no card, so the container always has a way to cut a photo out. | `providers.background_removal.url` for BEN3's cleaner edges; with none the container uses `silueta`, whose weights are in the base kit (`mvs fetch-assets`), in the `/app/assets/downloaded` volume. Without them and without a server a photo stays framed. |
 | Presenter | a talking-face video model | A video server on a computer with a graphics card, or fal.ai. The image cannot hold it, and it is optional: with no URL the video has no presenter clips. | `providers.presenter.urls`, and `providers.presenter.style` for fal.ai |
 
-`mvs serve-models` runs on your machine and serves the voices, voice-to-text, pictures, background removal, photo
+[mvs-sp](https://github.com/khaled-alabsi/mvs-sp) runs on your machine and serves the voices, voice-to-text, pictures, background removal, photo
 enlarging, pointing and drawings (both on a Mac) and the presenter, through the same kind of requests a hosted provider
 takes (`/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/images/generations`, `/v1/images/background-removal`,
 `/v1/images/upscale`, `/v1/images/points`, `/v1/images/svg`, `/v1/videos`; `GET /v1/models` lists what it serves). The
 container's settings then name it, one URL per kind:
 
 ```bash
-mvs serve-models --host 0.0.0.0 --port 8791
+mvs-sp serve-models --host 0.0.0.0 --port 8791
 docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
@@ -142,7 +142,7 @@ docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
 
-Choose the server's models once with `mvs setup-model-server` on the machine that runs it. It lists the image models,
+Choose the server's models once with `mvs-sp setup-model-server` on the machine that runs it. It lists the image models,
 BEN3's background removal, 4xNomos8kDAT's photo enlarging and, on a Mac, Molmo 3's pointing with what each does, its download size and whether it is installed, and downloads only
 the ones you name (`--list` shows them and downloads nothing). The server starts with whatever is installed, names each
 missing model in a warning line, and answers a request for one with HTTP 503 and the command that installs it.
@@ -172,7 +172,7 @@ for an id the server does not serve):
 
 ```bash
 curl -s http://127.0.0.1:8791/v1/models/kokoro
-# {"id": "kokoro", "object": "model", "owned_by": "media-vibe-studio", "kind": "speech", "device": "mlx",
+# {"id": "kokoro", "object": "model", "owned_by": "mvs-sp", "kind": "speech", "device": "mlx",
 #  "installed": true, "available": true, "unavailable_reason": null, "loaded": false, "memory_control": "server",
 #  "name": "Kokoro-82M", "maker": "hexgrad",
 #  "repository": "hexgrad/Kokoro-82M", "huggingface_url": "https://huggingface.co/hexgrad/Kokoro-82M",
@@ -188,7 +188,7 @@ holds what only one kind has: an image model's `side_px`, `steps`, `guidance`, `
 `credit_line`, and any other model whose licence asks something its `conditions` and `credit_line`.
 
 `available` is `false` when the model cannot be used on this machine, and `unavailable_reason` says why in plain words:
-`not installed: run \`mvs setup-model-server\` on the machine that runs the server.` (with `Its licence must be accepted
+`not installed: run \`mvs-sp setup-model-server\` on the machine that runs the server.` (with `Its licence must be accepted
 on Hugging Face first, with a token that accepted it.` for a model whose files are gated), or what this machine lacks
 (`needs an NVIDIA graphics card`, or for a presenter `FlashHead-Lite is not set up: name its folder in presenter.flashheadDir in playbook.local.json` or `Wan2GP is not set up: name its folder in presenter.wan2gpDir in playbook.local.json`, for Pocket TTS Turkish that its model is not downloaded (a request never downloads it), for Ming that `narration.ming.python` and `narration.ming.repositoryDir` are not set, and for Nano that its server does not answer at its address). The server shows such a model as not available and starts without it; a request for it
 is HTTP 503, `model_not_installed` when the model is not installed and `model_not_available` when this machine cannot run it.
@@ -245,7 +245,7 @@ presenter models, FlashHead when the request names none. The program picks the m
 - **Vidu S3 Avatar's licence:** you may not use it at all, free use included, in the European Union, the United Kingdom,
   the United States or South Korea without a written authorization from its maker. Elsewhere commercial use is free
   until a product's yearly revenue passes USD 1,000,000, and a commercial product shows "Vidu S3" on its interface.
-- **Its weights:** `mvs setup-model-server` installs about 24 GB from `DeepBeepMeep/Vidu-S3`, `DeepBeepMeep/Wan2.1` and
+- **Its weights:** `mvs-sp setup-model-server` installs about 24 GB from `DeepBeepMeep/Vidu-S3`, `DeepBeepMeep/Wan2.1` and
   `DeepBeepMeep/Wan2.2` into the models folder, and Wan2GP reads them there without downloading anything.
 - **Its speed:** on an RTX 3070 Ti 8 GB it made a 7.6 second clip in 4 minutes 9 seconds, model load included.
 - **Singing:** the request's `prompt` says what the face does and Vidu S3 Avatar reads it: `She sings into the camera with
@@ -267,7 +267,7 @@ The server runs a model directly or through a harness, from the weights the requ
 names a file or folder of weights on the server's machine, and the model reads that folder first, then the models folder
 (a model not installed from the setup runs from a `model_path` alone). Both video models run in Wan2GP, a harness with its
 own Python environment: `wgp.py --process <settings> --output-dir <folder>`, started for each shot, so the model's memory is
-free again when the shot is done. Name Wan2GP's folder and Python in the settings of the machine that runs `mvs serve-models`,
+free again when the shot is done. Name Wan2GP's folder and Python in the settings of the machine that runs `mvs-sp serve-models`,
 never in the code:
 
 ```json
@@ -289,7 +289,7 @@ The licences were read from the models' cards (`Wan-AI/Wan2.1-VACE-1.3B`, `Wan-A
 `vocals` (the default), `drums`, `bass` or `other`, and `model` is `htdemucs` (Demucs, Meta, MIT). It runs as a program of its
 own on the processor, so the graphics card and the server's packages are left alone; a 3-minute song took under 2 minutes on
 the owner's PC. Name the Python of an environment that holds `demucs` in the settings of the machine that runs the server:
-`"voiceSplit": {"python": "C:/demucs-env/Scripts/python.exe"}`. `mvs setup-model-server` installs the one checkpoint file (84
+`"voiceSplit": {"python": "C:/demucs-env/Scripts/python.exe"}`. `mvs-sp setup-model-server` installs the one checkpoint file (84
 MB, `955717e8-8726e21a.th`, from Meta's file server) into the `demucs` folder of the models folder, and Demucs reads it there
 without reaching the network. The program asks for the split with `providers.voice_split.url` (`mvs music-video split-voice`).
 
@@ -309,11 +309,10 @@ and no Hive screening, so nothing leaves the machine.
 
 - **Weights.** The fp8 build (`ideogram-ai/Ideogram-4.6-dev-fp8`, 21 GB with an adapter the server does not fetch) on a Mac, the
   nf4 build (`ideogram-ai/Ideogram-4.6-dev-nf4`, 14 GB, NVIDIA cards only) on every other machine. Both are gated: accept the
-  licence on each model page on Hugging Face, then run `mvs setup-model-server --models ideogram` with `HF_TOKEN` set or after
-  `hf auth login`. `mvs fetch-assets` fetches it only when `--image-models ideogram` names it. The files go to the models
-  folder (`modelsDir` in `playbook.local.json`, or `MVS_MODELS_DIR`); a build already in a folder listed in
+  licence on each model page on Hugging Face, then run `mvs-sp setup-model-server --models ideogram` with `HF_TOKEN` set or after
+  `hf auth login`. The files go to the models folder (`modelsDir` in `playbook.local.json`, or `MVS_MODELS_DIR`); a build already in a folder listed in
   `extraModelsDirs` is found there.
-- **Program.** `pip install -e ".[host]"` installs Ideogram's `ideogram4` package. A machine with no NVIDIA card and no Apple
+- **Program.** mvs-sp's `pip install -e ".[models]"` installs Ideogram's `ideogram4` package. A machine with no NVIDIA card and no Apple
   chip, or without the package, lists the model as `available: false` and answers HTTP 503 `model_not_available`.
 - **Small cards.** On an NVIDIA card with under 12 GiB the text model waits in main memory and comes onto the card only to
   read a prompt; measured on an RTX 3070 Ti with 8 GB at 1376 by 768 pixels: 59.5 to 75.1 s a picture, 62.8 s to load.
@@ -357,7 +356,7 @@ second, the first picture when it gives none; cropped to the scene's `crop` when
 "Point to the Save button." to the server `providers.pointing.url` names, and puts a square box centred on the first point
 as the mark's place (12 % of the picture's shorter side, kept inside the recording). With no URL set, when the server
 fails or finds nothing, or when no picture can be cut, the scene is refused, naming the mark, its words and the cause;
-the program never guesses a place. The server must have Molmo 3 installed (`mvs setup-model-server`).
+the program never guesses a place. The server must have Molmo 3 installed (`mvs-sp setup-model-server`).
 
 A hosted provider takes the same place. fal.ai makes the presenter's clip from the portrait and the narration, with the
 key in an environment variable of the container, never in a file:
@@ -378,10 +377,9 @@ only on a network you trust. A kind with no URL stops the step that needs it and
 (for example `providers.speech.url`). The presenter takes several URLs and tries them in order.
 
 The image installs `requirements.txt` only: the program's packages and `onnxruntime`, which the cut-out needs. The
-model packages of a model server (Torch, Diffusers, Kokoro, Piper, Whisper and the rest) are in
-`requirements/requirements-host.txt`, the `host` extra of `pyproject.toml`, and are installed on the computer that
-runs `mvs serve-models`: `pip install -e ".[host]"`. A test (`tests/cases/test_no_model_packages.py`) imports every module of
-the program with those packages blocked, `onnxruntime` excepted, so the image starts without them.
+model packages (Torch, Diffusers, Kokoro, Piper, Whisper and the rest) belong to mvs-sp, on the computer that runs it.
+A test (`tests/cases/test_no_model_packages.py`) imports every module of the program with those packages blocked,
+`onnxruntime` excepted, so the image starts without them.
 
 ## Graphics card
 

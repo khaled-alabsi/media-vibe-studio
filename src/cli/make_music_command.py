@@ -17,7 +17,7 @@ from services import model_server_process_service
 from services import music_library_service
 
 DEFAULT_SECONDS = 120.0                                       # the concept's shortest track: no short loop repeats under a whole Short
-MUSIC_TIMEOUT_S = 1800                                        # the model server's own limit for one piece (music_generation_service)
+MUSIC_TIMEOUT_S = 1800                                        # the model server's own limit for one piece
 TEMPO_SCRIPT = config.PLAYBOOK_ROOT / "scripts" / "tag_music_tempo.py"
 
 

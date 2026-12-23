@@ -2,8 +2,6 @@
 .git
 .venv
 node_modules
-model-server-ui/node_modules
-model-server-ui/dist
 internal
 temp
 output

@@ -1,6 +1,6 @@
 """Draft for me: the plan request takes context and a scene count and names the scenes the video has, a drafted card of words comes with
-its own content, and push to talk writes a recording down as text. The language model is the fake model host and Whisper is a stand-in,
-so no real model runs."""
+its own content, and push to talk writes a recording down as text. The language model and the transcription server are fake hosts, so no
+real model runs."""
 
 import io
 import json
@@ -166,22 +166,6 @@ def test_a_scene_count_beyond_the_limit_is_refused_in_plain_words(settings):  # 
 
 # ---- push to talk: the recording becomes text ----------------------------------------------------------------------
 
-class _Segment:
-    def __init__(self, text):
-        self.text = text
-
-
-class _StandInWhisper:
-    """Whisper's stand-in: it records what it was given and answers two segments."""
-
-    def __init__(self):
-        self.call_list = []
-
-    def transcribe(self, audio, language, beam_size, vad_filter):
-        self.call_list.append({"sound": audio, "language": language})
-        return iter([_Segment(" Show the four chambers. "), _Segment(""), _Segment("Then the valves.")]), None
-
-
 def _make_wav(seconds: float, rate: int = 44100) -> bytes:
     """Give me a recording of a tone as a WAV file, the form a browser may also make: stereo, 44.1 kHz, 16-bit."""
 
@@ -197,28 +181,11 @@ def _make_wav(seconds: float, rate: int = 44100) -> bytes:
     return buffer.getvalue()
 
 
-def test_a_recording_is_written_down_as_one_line_in_the_projects_language(monkeypatch):
-    whisper = _StandInWhisper()
-    monkeypatch.setattr(transcription_service, "load_model", lambda: whisper)
-    recording = _make_wav(seconds=1.0)
-
-    assert transcription_service.transcribe_audio_here(audio_bytes=recording, language="de") == "Show the four chambers. Then the valves."
-    transcription_service.transcribe_audio_here(audio_bytes=recording, language="xx")
-    assert [call["language"] for call in whisper.call_list] == ["de", None], "a language the studio lacks lets Whisper find it out"
-    sound = whisper.call_list[0]["sound"]
-    assert sound.dtype == np.float32 and abs(len(sound) - transcription_service.SAMPLE_RATE) < 400, "one second of mono sound at 16 kHz"
-    assert 0.2 < float(np.abs(sound).max()) < 0.5, "the tone's loudness is kept"
-
-
-def test_an_empty_too_large_or_unreadable_recording_is_refused_in_plain_words(monkeypatch):
-    monkeypatch.setattr(transcription_service, "load_model", lambda: _StandInWhisper())
-
+def test_an_empty_or_too_large_recording_is_refused_before_it_is_sent(transcription_host):
     with pytest.raises(TranscriptionRefusedError, match="recording is empty"):
-        transcription_service.transcribe_audio_here(audio_bytes=b"", language="en")
+        transcription_service.transcribe_audio(audio_bytes=b"", language="en")
     with pytest.raises(TranscriptionRefusedError, match="too long"):
-        transcription_service.transcribe_audio_here(audio_bytes=b"0" * (transcription_service.MAX_AUDIO_BYTES + 1), language="en")
-    with pytest.raises(TranscriptionRefusedError, match="could not read this recording"):
-        transcription_service.transcribe_audio_here(audio_bytes=b"not sound", language="en")
+        transcription_service.transcribe_audio(audio_bytes=b"0" * (transcription_service.MAX_AUDIO_BYTES + 1), language="en")
 
 
 def test_no_transcription_server_named_says_which_setting_is_missing():

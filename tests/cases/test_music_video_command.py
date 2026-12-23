@@ -88,8 +88,6 @@ def test_each_action_names_what_it_needs_and_exits_1_and_the_parser_takes_every_
 
 
 def test_beats_writes_the_songs_beats_loudness_and_planned_drops_and_plan_writes_a_spec_beside_them():
-    if not harness.has_model_packages("librosa"):
-        return
     folder = Path(tempfile.mkdtemp())
     song_path = _build_click_song(path=folder / "song.wav", seconds=16)
     code, text = _run(["beats", "--song", str(song_path), "--output", str(folder / "beats.json")])
@@ -197,10 +195,10 @@ def test_shot_and_split_voice_and_sing_reach_their_servers_with_the_words_and_fi
 def test_a_narrated_videos_presenter_prompt_is_vidus_own_default_so_its_clip_is_the_same_as_before_defect():
     # Defect risk: the server now hands the request's prompt to Vidu S3 Avatar, and the narrated video's client sent a prompt
     # ("The face speaks the audio") that Vidu never read, so every narrated video's clip would have changed.
-    # Fix: the client's default prompt is the words Vidu used before, written in its entry script.
-    entry_text = (config.PLAYBOOK_ROOT / "presenter" / "vidu_avatar_entry.py").read_text(encoding="utf-8")
-    harness.check("the client's default prompt is the one in Vidu's entry script",
-                  f'PROMPT = "{presenter_wire_service.PROMPT}"' in entry_text, presenter_wire_service.PROMPT)
+    # Fix: the client's default prompt is the words Vidu used before, written in its entry script in mvs-sp.
+    harness.check("the client's default prompt is the one in Vidu's entry script", presenter_wire_service.PROMPT
+                  == "The person looks into the camera and talks with lively expressions, with small natural nods.",
+                  presenter_wire_service.PROMPT)
 
 
 def test_make_closes_the_mouths_plans_nothing_when_given_a_spec_and_renders_the_clip_under_the_song():
@@ -212,8 +210,6 @@ def test_make_closes_the_mouths_plans_nothing_when_given_a_spec_and_renders_the_
     for name, colour in (("singing", "red"), ("listening", "blue")):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c={colour}:s=128x128:r=25:d=4", "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", str(folder / f"{name}.mp4")], check=True)
-    if not harness.has_model_packages("librosa"):
-        return
     (folder / "spec.json").write_text(json.dumps({
         "song": "song.wav", "beats_file": "beats.json", "start": 0, "duration": 4, "fps": 10, "resolution": [270, 480],
         "scenes": [{"kind": "show", "start": 0, "face": 0}],

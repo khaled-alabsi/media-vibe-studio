@@ -97,7 +97,7 @@ source .venv/bin/activate
 ```
 
 `scripts/setup_environment.py` makes the `.venv/`, installs the program and its `mvs` command, the Node libraries,
-the browsers, and the fonts, voices and icons `mvs fetch-assets` downloads. It names any system tool still missing,
+the browsers, and the fonts, icons and map data `mvs fetch-assets` downloads. It names any system tool still missing,
 with the line that installs it. Run it again after a pull that changes what the program needs.
 
 ## Install (Linux)
@@ -119,19 +119,18 @@ source .venv/bin/activate
 The models come in three groups:
 
 - **Replaceable, one URL each.** The language model comes from LM Studio, llama.cpp, Ollama's OpenAI-style URL or a
-  hosted API. Voices, pictures and voice-to-text come from `mvs serve-models` on the computer that holds those models
-  (install their packages there with `.venv/bin/pip install -e ".[host]"`, and choose its models with
-  `mvs setup-model-server`), or from any provider that answers the same request. They are large, so the container
-  image never has them.
-- **The cut-out of a photo.** It asks `mvs serve-models`' BEN3 first (`providers.background_removal.url`), and uses a
+  hosted API. Voices, pictures and voice-to-text come from [mvs-sp](https://github.com/khaled-alabsi/mvs-sp), a server of
+  its own that you install and start (`mvs-sp serve-models`) on the computer that holds those models, or from any provider
+  that answers the same request.
+- **The cut-out of a photo.** It asks mvs-sp's BEN3 first (`providers.background_removal.url`), and uses a
   4 MB model that runs on the processor, in the program and in the image, when no server is set or it does not answer.
   The small model's weights come with `mvs fetch-assets`.
 - **Places named in words, and drawings made from a picture, on a Mac.** A mark that names its place in words ("the
   left engine") is placed by Molmo 3 (`providers.pointing.url`), and an `svg_drawing` scene gets its drawing from
-  Unlimited SVG (`providers.svg_drawing.url`). Both run on `mvs serve-models` on a Mac, and a scene that needs one is
+  Unlimited SVG (`providers.svg_drawing.url`). Both run on mvs-sp on a Mac, and a scene that needs one is
   refused while its URL is not set.
 - **The presenter, optional.** A video model that turns a portrait and the narration into a talking clip. It needs a
-  graphics card: `mvs serve-models` answers it on such a computer, or `providers.presenter.style = "fal"` sends it to
+  graphics card: mvs-sp answers it on such a computer, or `providers.presenter.style = "fal"` sends it to
   fal.ai.
 
 The [settings page](site/pages/settings.md) lists, for each kind, the providers that answer it and a settings example.

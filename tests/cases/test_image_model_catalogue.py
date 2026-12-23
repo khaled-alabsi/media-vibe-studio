@@ -1,10 +1,7 @@
 """The image models are read from `image-models.json` with what each can draw; a machine keeps the ones its settings
-allow; a picture is drawn by the best model that can draw what it needs; an mflux model draws through its own command.
-No test loads an image model: the mflux command is a small script that writes a picture."""
+allow; a picture is drawn by the best model that can draw what it needs. No test loads an image model."""
 
 import json
-import stat
-import sys
 import tempfile
 from pathlib import Path
 
@@ -13,36 +10,16 @@ from support import model_server_fakes
 
 from models.image_generation_errors import PictureNotMadeError
 from models.image_model_spec import PictureNeedRequest
-from services import asset_fetch_service
 from services import image_generation_service
 from services import image_model_catalogue_service
 from services import model_endpoint_client
 
 CATALOGUE = image_model_catalogue_service.load_catalogue()
-# writes a 64 x 64 red PNG to the path after --output, as an mflux command writes its picture
-FAKE_MFLUX_SCRIPT = f"""#!{sys.executable}
-import sys
-from PIL import Image
-Image.new("RGB", (64, 64), "red").save(sys.argv[sys.argv.index("--output") + 1])
-"""
-FAILING_MFLUX_SCRIPT = f"""#!{sys.executable}
-import sys
-print("model not found", file=sys.stderr)
-sys.exit(3)
-"""
 
 
 def _write_catalogue(entry_list: list[dict]) -> Path:
     path = Path(tempfile.mkdtemp()) / "image-models.json"
     path.write_text(json.dumps({"models": entry_list}), encoding="utf-8")
-
-    return path
-
-
-def _write_command(script: str) -> Path:
-    path = Path(tempfile.mkdtemp()) / "fake-mflux"
-    path.write_text(script, encoding="utf-8")
-    path.chmod(path.stat().st_mode | stat.S_IXUSR)
 
     return path
 
@@ -101,26 +78,6 @@ def test_settings_keep_only_the_named_models():
                       "sdxl" in str(error) and "klein" in str(error), str(error))
 
 
-def test_fetch_assets_off_macos_leaves_out_the_models_only_apples_mlx_runs_defect():
-    # Defect: on Windows, `fetch-assets` with no model named downloaded Iris-3B (7.5 GB), which runs on Apple's MLX
-    # only and can never draw there. Fix: off macOS an mflux model is fetched only when its name is given.
-    mflux_repositories = {spec.repository for spec in CATALOGUE if spec.runner == "mflux"}
-    on_windows = {repository for repository, _patterns
-                  in asset_fetch_service._list_models_to_fetch(image_model_names=None, platform_name="win32")}
-    on_macos = {repository for repository, _patterns
-                in asset_fetch_service._list_models_to_fetch(image_model_names=None, platform_name="darwin")}
-    named_on_windows = {repository for repository, _patterns
-                        in asset_fetch_service._list_models_to_fetch(image_model_names=["iris"], platform_name="win32")}
-    harness.check("the catalogue holds an mflux model to leave out", bool(mflux_repositories))
-    harness.check("off macOS no mflux model is fetched unasked", not on_windows & mflux_repositories, str(on_windows))
-    harness.check("off macOS the diffusers models are still fetched",
-                  {spec.repository for spec in CATALOGUE if spec.runner == "diffusers"} <= on_windows, str(on_windows))
-    harness.check("on macOS every mflux model is fetched", mflux_repositories <= on_macos, str(on_macos))
-    harness.check("off macOS an mflux model named by the user is fetched",
-                  image_generation_service.find_model(name="iris").repository in named_on_windows,
-                  str(named_on_windows))
-
-
 def _choose_listed(model_names: list[str],
                    need: PictureNeedRequest) -> str | None:
     """Give me the name of the model the program picks from an image server that lists `model_names`; None when the
@@ -150,23 +107,3 @@ def test_the_model_is_chosen_by_what_the_server_lists_and_the_picture_needs():
                   _choose_listed(model_names=["sdxs"], need=scene) is None)
     harness.check("a server without Iris-3B and Z-Image draws one thing with klein",
                   _choose_listed(model_names=["klein", "sdxs"], need=one_thing) == "klein")
-
-
-def test_an_mflux_model_draws_through_its_command():
-    if sys.platform != "darwin":
-        return                                  # mflux runs on Apple's MLX only, and the fake command is a `#!` script
-    iris = image_generation_service.find_model(name="iris")
-    working = image_model_catalogue_service._build_spec(
-        entry={**_find_listed_entry(name="iris"), "mfluxCommand": str(_write_command(script=FAKE_MFLUX_SCRIPT))})
-    picture = image_generation_service._draw_picture(spec=working, device="mps", prompt="a red ball")
-    harness.check("the command's picture comes back", picture.size == (64, 64) and picture.getpixel((0, 0))[:3]
-                  == (255, 0, 0), str(picture.size))
-    failing = image_model_catalogue_service._build_spec(
-        entry={**_find_listed_entry(name="iris"), "mfluxCommand": str(_write_command(script=FAILING_MFLUX_SCRIPT))})
-    try:
-        image_generation_service._draw_picture(spec=failing, device="mps", prompt="a red ball")
-        harness.check("a failing command is refused", False)
-    except PictureNotMadeError as error:
-        harness.check("a failing command is refused with its exit code and last line",
-                      "code 3" in error.detail and "model not found" in error.detail, error.detail)
-    harness.check("the listed Iris-3B is drawn at its own size", iris.side_px == 1024)

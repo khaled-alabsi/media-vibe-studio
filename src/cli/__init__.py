@@ -28,7 +28,6 @@ from cli import assets_command
 from cli import build_command
 from cli import draw_command
 from cli import make_music_command
-from cli import model_server_setup_command
 from cli import music_video_command
 from cli import picture_check_command
 from cli import render_scene_command
@@ -38,9 +37,6 @@ from cli import research_check_command
 from cli import reset_command
 from cli import run_command
 from cli import script_check_command
-from cli import serve_models_command
-from cli import serve_higgs_command
-from cli import serve_nano_command
 from cli import setup_commands
 from cli import skill_mode_setup_command
 from cli import step_command
@@ -58,7 +54,7 @@ HANDLERS = {
     "models": setup_commands.cmd_models,      # what each role resolved to
     "probe": setup_commands.cmd_probe,        # are the configured model hosts reachable
     "reset-to": reset_command.cmd_reset_to,   # remove every phase after N from a run folder, as if it never ran
-    "fetch-assets": assets_command.cmd_fetch_assets,  # download voices, TTS model and font once
+    "fetch-assets": assets_command.cmd_fetch_assets,  # download the fonts, the icons, the rivers and the photo cut-out once
     "export-schemas": assets_command.cmd_export_schemas,  # write the answer schemas into schemas/
     "answer": answer_command.cmd_answer,      # hand a run waiting on the harness host its answer
     "render-scene": render_scene_command.cmd_render_scene,  # one scene rendered again from its spec, no model call
@@ -71,12 +67,8 @@ HANDLERS = {
     "check-research": research_check_command.cmd_check_research,  # what a finished research misses: a source, a file, a description
     "check-pictures": picture_check_command.cmd_check_pictures,  # which pictures of a built scene do not belong to their sentences
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
-    "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
+    "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and get the command that installs its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
-    "serve-models": serve_models_command.cmd_serve_models,  # the host's models served by URL for the container
-    "setup-model-server": model_server_setup_command.cmd_setup_model_server,  # choose and install serve-models' models
-    "serve-higgs": serve_higgs_command.cmd_serve_higgs,  # the Higgs TTS 3 Arabic voice on port 8794
-    "serve-nano": serve_nano_command.cmd_serve_nano,  # the MOSS-TTS Nano voice (the owner's) on port 8793
     "voice-from-recording": voice_sample_command.cmd_voice_from_recording,  # a saved voice made from a long recording of one voice
     "import-recording": recording_import_command.cmd_import_recording,  # the owner's game recording: cut to the game, with its words
     "workflow": workflow_command.cmd_workflow,  # the steps a video in a concept, style and taste is made by
@@ -223,12 +215,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("models", parents=[COMMON], help="what each role resolved to")
     subparsers.add_parser("probe", parents=[COMMON], help="are the configured model hosts reachable")
-    fetch = subparsers.add_parser("fetch-assets", parents=[COMMON],
-                                  help="download the voices, the speech and image models and the font once, so runs "
-                                       "work offline")
-    fetch.add_argument("--image-models", default=None,
-                       help="the image models of image-models.json to download, by name and comma-separated "
-                            "(`iris,klein`), or `none`; every one this machine may use when left out")
+    subparsers.add_parser("fetch-assets", parents=[COMMON],
+                          help="download the fonts, the icons, the rivers and the photo cut-out once, so runs work offline; "
+                               "the voices and picture models are installed on the model server, mvs-sp")
     subparsers.add_parser("export-schemas", parents=[COMMON],
                           help="write the JSON Schema of every model answer into schemas/")
     reset = subparsers.add_parser("reset-to", parents=[COMMON],
@@ -287,35 +276,14 @@ def build_parser() -> argparse.ArgumentParser:
     step_command.add_step_arguments(step)
     skill_setup = subparsers.add_parser("setup-skill-mode", parents=[COMMON],
                                         help="choose a setup for skill mode (the voice, the picture model and the "
-                                             "presenter model), see each one's download size and the free disk, and "
-                                             "fetch what it needs")
+                                             "presenter model), see each one's download size, fetch the program's own "
+                                             "files and get the command that installs the models on the model server")
     skill_mode_setup_command.add_skill_mode_setup_arguments(skill_setup)
     build = subparsers.add_parser("build", parents=[_build_common_parser(build_command.BUILD_PROFILE)],
                                   help="make the video of a Media Vibe Studio project with no worker: the owner chose "
                                        "every scene, so the voice is spoken, the scenes are rendered from their specs "
                                        "and the clips, the voice and the avatars are joined; no model is called")
     build_command.add_build_arguments(build)
-    serve_models = subparsers.add_parser("serve-models", parents=[COMMON],
-                                         help="serve this machine's models to the program in a container: the known "
-                                              "providers' REST endpoints (`/v1/models`, `/v1/audio/speech`), put as a "
-                                              "URL in the container's settings (`providers.speech.url`)")
-    serve_models_command.add_serve_models_arguments(serve_models)
-    model_server_setup = subparsers.add_parser("setup-model-server", parents=[COMMON],
-                                               help="choose the models `serve-models` has on this machine (the image "
-                                                    "models and BEN3's background removal): see what each does, its "
-                                                    "download size and whether it is installed, and install the ones "
-                                                    "you name")
-    model_server_setup_command.add_model_server_setup_arguments(model_server_setup)
-    serve_higgs = subparsers.add_parser("serve-higgs", parents=[COMMON],
-                                        help="serve the Higgs TTS 3 Arabic voice on port 8794, in the Higgs "
-                                             "environment's Python; `serve-models` asks it for the voice "
-                                             "`higgs:arabic-thaddeus`")
-    serve_higgs_command.add_serve_higgs_arguments(serve_higgs)
-    serve_nano = subparsers.add_parser("serve-nano", parents=[COMMON],
-                                       help="serve the MOSS-TTS Nano voice that copies the owner's voice on port 8793, "
-                                            "in the Nano environment's Python; `serve-models` asks it for the voice "
-                                            "`owner-nano`")
-    serve_nano_command.add_serve_nano_arguments(serve_nano)
     voice_from_recording = subparsers.add_parser("voice-from-recording", parents=[COMMON],
                                                  help="save the cleanest part of a long recording of one voice as a voice "
                                                       "the voice server can copy (`clone:NAME`): the speech is found, "

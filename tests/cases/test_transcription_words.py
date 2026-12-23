@@ -9,11 +9,10 @@ import json
 from support import harness
 from support import model_server_fakes
 
-from cli import serve_models_command
 from model_server import http_server
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
 from model_server.multipart_form import read_multipart_form
-from models.host_device import HostDeviceSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
@@ -143,13 +142,6 @@ def test_a_long_words_request_waits_as_long_as_a_recording_of_that_length_needs(
                   seen_timeout_list == [transcription_wire_service.WORDS_TIMEOUT_S], str(seen_timeout_list))
     harness.check("the words timeout is at least 30 minutes", transcription_wire_service.WORDS_TIMEOUT_S >= 1800,
                   str(transcription_wire_service.WORDS_TIMEOUT_S))
-
-
-def test_the_serve_models_command_serves_word_times_beside_the_plain_text():
-    handles = serve_models_command.build_host_handles(device=CPU, missing_model_list=[])
-    harness.check("the command's server has both the plain and the word-time function",
-                  handles.transcribe is not None and handles.transcribe_words is not None,
-                  str((handles.transcribe, handles.transcribe_words)))
 
 
 def test_the_replies_json_has_the_documents_fields_unchanged():

@@ -22,9 +22,7 @@ from services import model_endpoint_client
 from services import speech_wire_service
 from services import tts_service
 from services import voice_personality_service
-from services import zonos3_speech_service
 
-STEER_KEYS = {"steer_hold", "steer_onset_seconds", "steer_ramp_seconds"}
 CALM_STEER = Zonos3SteerSettings(hold=0.35, onset_seconds=0.5, ramp_seconds=0.7)
 PERSONALITY_STEER = Zonos3SteerSettings(hold=0.5, onset_seconds=1.0, ramp_seconds=2.0)
 LINE_STEER = Zonos3SteerSettings(hold=0.2, onset_seconds=0.25, ramp_seconds=0.5)
@@ -70,45 +68,21 @@ def _build_request(**fields) -> SpeechRequest:
                          **{"mood": "happy", **fields})
 
 
-def test_no_steer_anywhere_sends_none_and_the_request_is_the_one_it_always_was():
-    body = zonos3_speech_service.build_request_body(request=_build_request())
-    harness.check("the body has no steer field", not STEER_KEYS & set(body), str(body))
-    harness.check("the program's default table has no steer", config.settings.narration.zonos3.steer is None,
-                  str(config.settings.narration.zonos3.steer))
-
-
-def test_the_programs_default_steer_is_sent_with_each_of_its_three_numbers_defect():
-    # Defect: a strong mood was pushed at full strength over the whole line and the voice climbed towards shouting, since the
-    # program could not send Zyphra's `steer_hold`, `steer_onset_seconds` and `steer_ramp_seconds`.
-    # Fix: `narration.zonos3.steer` is sent as those three fields.
-    with _zonos3_settings_with(steer=CALM_STEER):
-        body = zonos3_speech_service.build_request_body(request=_build_request())
-    harness.check("the body carries the hold, the onset and the ramp",
-                  (body.get("steer_hold"), body.get("steer_onset_seconds"), body.get("steer_ramp_seconds")) == (0.35, 0.5, 0.7),
-                  str(body))
-    with _zonos3_settings_with(steer=Zonos3SteerSettings(hold=0.4)):
-        only_hold = zonos3_speech_service.build_request_body(request=_build_request())
-    harness.check("a number left out is not sent, so Zyphra's own default for it holds",
-                  only_hold.get("steer_hold") == 0.4 and not {"steer_onset_seconds", "steer_ramp_seconds"} & set(only_hold),
-                  str(only_hold))
+def _find_steer(personality: str) -> Zonos3SteerSettings | None:
+    return voice_personality_service.find_zonos3_steer(personality=personality)
 
 
 def test_a_personalitys_steer_wins_over_the_programs_default_and_a_personality_without_one_uses_the_default():
+    harness.check("the program's default table has no steer", config.settings.narration.zonos3.steer is None,
+                  str(config.settings.narration.zonos3.steer))
     with _personality_folder_with_steer(steer_dict={"hold": 0.5, "onsetSeconds": 1.0, "rampSeconds": 2.0}):
         with _zonos3_settings_with(steer=CALM_STEER):
-            own = zonos3_speech_service.build_request_body(request=_build_request(personality="stepper"))
-            plain = zonos3_speech_service.build_request_body(request=_build_request(personality="plain"))
-            custom = zonos3_speech_service.build_request_body(request=_build_request(personality="custom"))
-        none_set = zonos3_speech_service.build_request_body(request=_build_request(personality="plain"))
-    harness.check("the personality's own three numbers are sent",
-                  (own.get("steer_hold"), own.get("steer_onset_seconds"), own.get("steer_ramp_seconds")) == (0.5, 1.0, 2.0),
-                  str(own))
-    harness.check("a personality with none set sends the program's default",
-                  (plain.get("steer_hold"), plain.get("steer_onset_seconds"), plain.get("steer_ramp_seconds"))
-                  == (0.35, 0.5, 0.7) and plain["controls"] == own["controls"], str(plain))
-    harness.check("`custom` is no personality, so it sends the program's default",
-                  custom.get("steer_hold") == 0.35, str(custom))
-    harness.check("with neither set no steer is sent", not STEER_KEYS & set(none_set), str(none_set))
+            own, plain, custom = _find_steer("stepper"), _find_steer("plain"), _find_steer("custom")
+        none_set = _find_steer("plain")
+    harness.check("the personality's own three numbers win", own == PERSONALITY_STEER, str(own))
+    harness.check("a personality with none set gets the program's default", plain == CALM_STEER, str(plain))
+    harness.check("`custom` is no personality, so it gets the program's default", custom == CALM_STEER, str(custom))
+    harness.check("with neither set there is no steer", none_set is None, str(none_set))
 
 
 def test_a_personality_file_with_a_steer_number_out_of_range_is_refused():
@@ -119,16 +93,6 @@ def test_a_personality_file_with_a_steer_number_out_of_range_is_refused():
                 harness.check(f"{steer_dict} is refused", False, "it was read")
             except ValueError as refused:
                 harness.check(f"{steer_dict} is refused", True, str(refused)[:120])
-
-
-def test_a_controlled_lines_own_steer_wins_over_the_personality_and_the_default():
-    with _personality_folder_with_steer(steer_dict={"hold": 0.5, "onsetSeconds": 1.0, "rampSeconds": 2.0}):
-        with _zonos3_settings_with(steer=CALM_STEER):
-            body = zonos3_speech_service.build_request_body(
-                request=_build_request(mood="", controls={"delivery.loud": 4.0}, seed=52, personality="stepper", steer=LINE_STEER))
-    harness.check("the line's own hold, onset and ramp are sent",
-                  (body.get("steer_hold"), body.get("steer_onset_seconds"), body.get("steer_ramp_seconds")) == (0.2, 0.25, 0.5),
-                  str(body))
 
 
 def test_the_steer_travels_through_the_wire_and_back_and_a_request_without_one_carries_none():
@@ -190,15 +154,3 @@ def test_a_controlled_line_is_sent_with_its_own_steer_or_the_programs_default():
         model_endpoint_client.find_endpoints, tts_service._speak_animation_through_server = saved_finder, saved_sender
     harness.check("the line's own steer is sent, else the program's default, else none",
                   [request.steer for request in sent_list] == [LINE_STEER, CALM_STEER, None], str([r.steer for r in sent_list]))
-
-
-def test_the_voice_server_hands_the_steer_to_zonos3_for_a_line_with_a_steer_and_no_numbers():
-    call_list: list[SpeechRequest] = []
-    saved_speaker = zonos3_speech_service.speak_zonos3
-    zonos3_speech_service.speak_zonos3 = lambda request: call_list.append(request) or ([0.0], 24000)
-    try:
-        tts_service.synthesize_speech(request=_build_request(personality="", steer=PERSONALITY_STEER))
-    finally:
-        zonos3_speech_service.speak_zonos3 = saved_speaker
-    harness.check("zonos3 got the request with its steer", len(call_list) == 1 and call_list[0].steer == PERSONALITY_STEER,
-                  str(call_list))

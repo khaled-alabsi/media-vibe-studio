@@ -8,13 +8,18 @@ from pathlib import Path
 
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
+from models.server_model_spec import ServerModelSpec
 from services import model_endpoint_client
 
-__all__ = ["split_voice"]
+__all__ = ["DEMUCS_MODEL", "split_voice"]
 
 VOICE_SPLIT_KIND = "voice_split"                              # the kind of `providers.voice_split`
 SEPARATIONS_PATH = "audio/separations"                        # where a model server is asked, under its `/v1`
 VOCALS = "vocals"                                             # the part that holds the singing voice
+DEMUCS_MODEL = ServerModelSpec(                               # the model mvs-sp splits with, as the studio shows it
+    kind="audio-separation", name="htdemucs", repository="", file_patterns=(),
+    does="Splits a song into its voice, drums, bass and the rest, on the processor; a 3-minute song takes under 2 minutes",
+    full_name="Hybrid Transformer Demucs (htdemucs)", maker="Meta (Facebook Research)", licence="MIT")
 
 
 def split_voice(song_path: Path,

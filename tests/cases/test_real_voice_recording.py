@@ -79,8 +79,8 @@ def test_a_sound_file_reaches_the_scriptwriter_alone_with_its_length():
 
 def test_a_line_with_a_recording_plays_that_cut_and_the_voice_speaks_the_others():
     tone_voice = _ToneVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = tone_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = tone_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     output_root = Path(tempfile.mkdtemp())
     _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
@@ -94,7 +94,7 @@ def test_a_line_with_a_recording_plays_that_cut_and_the_voice_speaks_the_others(
         timing = narration_service.narrate_scene(scene=scene, language="en", output_root=output_root)
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
     harness.check("the voice never spoke the recorded words", "I was never a fighter." not in tone_voice.text_list,
                   str(tone_voice.text_list))
     recorded = timing["animations"][1]
@@ -107,8 +107,8 @@ def test_a_line_with_a_recording_plays_that_cut_and_the_voice_speaks_the_others(
 
 def test_a_line_with_a_subtitle_of_its_own_shows_it_while_the_voice_speaks_the_line():
     tone_voice = _ToneVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = tone_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = tone_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     output_root = Path(tempfile.mkdtemp())
     scene = {"id": "s01-a", "animations": [
@@ -119,7 +119,7 @@ def test_a_line_with_a_subtitle_of_its_own_shows_it_while_the_voice_speaks_the_l
         timing = narration_service.narrate_scene(scene=scene, language="en", output_root=output_root)
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
     harness.check("the voice spoke the line, never the subtitle", set(tone_voice.text_list) == {"He said it himself."},
                   str(tone_voice.text_list))
     cue_text_list = [cue["text"] for cue in srt_utils.build_cues(timing["animations"], 0.0)]
@@ -146,8 +146,8 @@ def test_a_recording_goes_on_after_its_words_and_fades_out_under_the_next_line_d
     # football" cut before "and I played football in many other countries"). Fix: the recording plays on after its
     # words, at full sound at the last word, and fades out under the narrator's next line.
     tone_voice = _ToneVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = tone_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = tone_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     output_root = Path(tempfile.mkdtemp())
     _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
@@ -161,7 +161,7 @@ def test_a_recording_goes_on_after_its_words_and_fades_out_under_the_next_line_d
         timing = narration_service.narrate_scene(scene=scene, language="en", output_root=output_root)
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
     recorded, next_line = timing["animations"]
     harness.check("the recorded line still lasts only its chosen words", abs(recorded["seconds"] - 1.5) < 0.05,
                   str(recorded))
@@ -190,8 +190,8 @@ def test_a_recording_that_ends_its_scene_goes_on_and_fades_out_instead_of_stoppi
     # him out from the first moment over 2 s, faded twice, so he was barely heard: "The embedded video has a hard cut I
     # said let it speak a little bit ... fade it out by reduce the sound". Fix: he speaks on at full sound for a moment,
     # then fades, and the scene lasts the whole 3 s of what he says after the words.
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = _ToneVoice()
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = _ToneVoice()
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     output_root = Path(tempfile.mkdtemp())
     _write_interview(output_root / request_sections.RUN_RESOURCES_DIR / "interview.wav")
@@ -203,7 +203,7 @@ def test_a_recording_that_ends_its_scene_goes_on_and_fades_out_instead_of_stoppi
         timing = narration_service.narrate_scene(scene=scene, language="en", output_root=output_root)
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
     recorded = timing["animations"][0]
     scene_audio, scene_rate = soundfile.read(output_root / timing["audio"], dtype="float32")
     after_s = timing["duration"] - recorded["end"]

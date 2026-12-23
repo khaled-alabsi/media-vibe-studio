@@ -68,38 +68,23 @@ A small English voice that runs on the processor (about 2.4 times faster than re
 - **No voice effect on the owner's voice.** Choosing "Your voice (female-me)" sets the project's voice effect to "Natural voice" (the page and the agent tool both do it); the effect menu still lets a person add one afterwards.
 - **Agent tools.** `set_project_settings` takes `voice` (`pocket-jean`, `pocket-copy`) and `voice_speed` (a number); `get_options` lists them.
 - **Settings.** Put the recording's path in `playbook.local.json`: `{"narration": {"pocketEnglish": {"cloneRecording": "<path of the WAV>"}}}` (it is a person's voice: keep the file in the private notes, never in this repository). The environment variable `MVS_POCKET_CLONE_WAV` on the voice server's computer sets it too. To make English narration use Pocket TTS in every video, set `narration.engines.en` to `pocket_en` and `narration.voices.en` to `jean`.
-- **Copying needs a token.** Pocket TTS keeps the weights that copy a voice locked on Hugging Face (https://huggingface.co/kyutai/pocket-tts): accept its terms there, then start the voice server (`mvs serve-models`) with `HF_TOKEN` in its environment. Without it the built-in voices still speak, and a copy answers with one sentence: "This voice copies a recording; its model is locked on Hugging Face until your token may read gated models". A recording that changes under the same path is not re-spoken from the cache: delete the files in `.cache/tts/`.
-- **Install.** `pip install pocket-tts` (it is in `requirements/requirements-host.txt`); the first line it speaks downloads the weights: 0.42 GB for the model that copies a voice, and 0.48 GB for the one without cloning when the first is locked.
+- **Copying needs a token.** Pocket TTS keeps the weights that copy a voice locked on Hugging Face (https://huggingface.co/kyutai/pocket-tts): accept its terms there, then start the voice server (`mvs-sp serve-models`) with `HF_TOKEN` in its environment. Without it the built-in voices still speak, and a copy answers with one sentence: "This voice copies a recording; its model is locked on Hugging Face until your token may read gated models". A recording that changes under the same path is not re-spoken from the cache: delete the files in `.cache/tts/`.
+- **Install.** The package `pocket-tts` is installed with the other model packages of [mvs-sp](https://github.com/khaled-alabsi/mvs-sp); the first line it speaks downloads the weights: 0.42 GB for the model that copies a voice, and 0.48 GB for the one without cloning when the first is locked.
 - **Rejected voices.** The page never offers Pocket TTS's Alba or Marius (table above).
 
 ## ZONOS3-Mini on the model server
 
 **Qwen3-TTS is not recommended and is never used, so it was removed from the program. Never add it back.**
 
-`mvs serve-models` speaks with ZONOS3-Mini on a Mac with Apple silicon, and it takes a mood. `GET /v1/models` lists it as `zonos3`, and the Studio's speech model menu offers it.
+`mvs-sp serve-models` speaks with ZONOS3-Mini on a Mac with Apple silicon and on a computer with an NVIDIA card, and it takes a mood. `GET /v1/models` lists it as `zonos3`, and the Studio's speech model menu offers it. How to install it, on either computer, is in the README of [mvs-sp](https://github.com/khaled-alabsi/mvs-sp), "The voice ZONOS3-Mini".
 
 | | ZONOS3-Mini |
 |---|---|
-| Model | Zyphra's ZONOS3-Mini (Apache-2.0), `Zyphra/ZONOS3-Mini`, run by Zyphra's own MLX server |
+| Model | Zyphra's ZONOS3-Mini (Apache-2.0), `Zyphra/ZONOS3-Mini` |
 | Voices | 27 stock voices, and a copy of any sound you upload |
 | Languages | the model's own list; `en` is spoken as `en_us`, `fr` as `fr_fr`, `pt` as `pt_br` and `zh` as `cmn` |
 | Mood | emotion numbers |
-| First use downloads | 1.2 GB of model files and 58 MB of Zyphra's server code |
-| Work for 1 second of speech | about 0.32 s on an M1 Pro |
-
-ZONOS3-Mini fetches its files from Hugging Face the first time a line is asked for, with the token in `HF_TOKEN` when it is set, and a stalled download resumes. It runs as a second process that the voice server starts with the first line and ends when it ends; its log is `.cache/zonos3-server.log`. It needs the packages of `pip install -e ".[host]"`.
-
-Set `narration.zonos3.modelDir` and `narration.zonos3.sourceDir` in `playbook.local.json` to keep the files on another disk. They default to folders under `assets/downloaded/models/`.
-
-### ZONOS3-Mini on a computer with an NVIDIA card
-
-Zyphra's MLX server runs on Apple silicon only. On a computer with an NVIDIA card (CUDA), the voice server starts the program's own `model_server/zonos3_cuda_server.py` instead, as the same kind of second process, and sends it the same request. The mood handling, the line's own numbers, seed and word spans work the same. The stock voices speak from their reference codes; a copied sound is read by the model's speaker encoder.
-
-1. Run `python scripts/setup_zonos3_cuda.py` once, with Python 3.12. It makes `assets/downloaded/models/zonos3-mini/venv` and installs `requirements/requirements-zonos3-cuda.txt` into it (about 3 GB with torch for CUDA 12.8). ZONOS3's code asks for other versions of torch and transformers than the rest of the model server, so it gets its own environment. A Python made elsewhere is named in `narration.zonos3.cudaPython`.
-2. The first line spoken fetches the model's PyTorch files (10.3 GB, a stalled download resumes) into `narration.zonos3.cudaModelDir`, default `assets/downloaded/models/zonos3-mini/hf`, laid out as a Hugging Face cache, and Zyphra's server code and stock voices into `narration.zonos3.sourceDir`. Set `cudaModelDir` to a cache that already holds them and nothing is downloaded.
-3. A missing Python is said before anything is downloaded. The log is `.cache/zonos3-server.log`.
-
-On a 4 GB card (an RTX A2000) the server holds about 3.1 GB once it has spoken a line (the card's peak while speaking was 2.6 GB), so no second large voice model fits beside it on that card. The first line takes about 48 s (the model's parts load from disk the first time); after that a line takes 0.66 to 0.9 s of work for each second of speech.
+| Work for 1 second of speech | about 0.32 s on an M1 Pro, 0.66 to 0.9 s on an RTX A2000 |
 
 ### Ask for a line
 

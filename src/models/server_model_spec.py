@@ -1,9 +1,7 @@
-"""One model `mvs serve-models` can install on this machine: the kind it serves, where it comes from and what it does;
-and the functions `mvs setup-model-server` checks, sizes and installs models with."""
+"""One model of the model server (mvs-sp): the kind it serves, where it comes from, what it does and what its licence asks."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
 
 
@@ -12,7 +10,7 @@ class ServerModelSpec:
     kind: str                                                 # the kind `GET /v1/models` lists it as: `image`, `background-removal`
     name: str                                                 # its name in a request's `model` field
     repository: str                                           # its Hugging Face repository
-    file_patterns: tuple[str, ...]                            # the files it loads, fetched by `mvs setup-model-server`
+    file_patterns: tuple[str, ...]                            # the files it loads, fetched by `mvs-sp setup-model-server`
     does: str                                                 # one line on what it does, shown when the setup asks what to install
     # other models it loads, fetched with it: (Hugging Face repository, its files), and (address of a file outside Hugging
     # Face, where it goes under the models folder)
@@ -28,10 +26,3 @@ class ServerModelSpec:
     credit_line: str = ""                                     # the line a published video's description carries for it
     memory_gb: float | None = None                            # its measured memory, when one is written down
     seconds_per_item: float | None = None                     # its measured time for one item, when one is written down
-
-
-@dataclass(frozen=True)
-class ServerModelSetupHandles:
-    list_missing_models: Callable[[list[ServerModelSpec]], list[ServerModelSpec]]  # the ones this machine lacks
-    find_download_size_bytes: Callable[[ServerModelSpec], int | None]              # None: the size is unknown
-    install_model: Callable[[ServerModelSpec], None]                               # ModelInstallFailedError when it fails

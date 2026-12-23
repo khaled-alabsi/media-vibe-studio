@@ -128,8 +128,6 @@ def test_a_beat_at_the_very_start_of_a_track_keeps_one_chord_change_for_each_bea
     # Defect: a track whose first beat fell on its first instant was left untagged ("shapes (229,) (228,)"): nothing sounds
     # before that beat, so the list of chord changes came out one short of the list of beats.
     # Fix: such a beat gets a chord change of 0, and every later beat keeps its own.
-    if not harness.has_model_packages("librosa"):
-        return
     rate = 22050
     second_array = np.arange(rate * 4) / rate
     # the note changes once, at 2 s: from A (440 Hz) to E flat (622 Hz)

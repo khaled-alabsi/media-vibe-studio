@@ -27,8 +27,8 @@ def _with_fakes(run,
 
     drawn: list = []
 
-    def maker(spec, device, prompt):
-        drawn.append((spec.name, device, prompt))
+    def maker(spec, prompt):
+        drawn.append((spec.name, prompt))
 
         return Image.new("RGB", (64, 64), "#3366aa")
 
@@ -50,9 +50,7 @@ def test_a_scene_is_drawn_by_the_best_scene_model_the_server_lists():
     results, drawn = _with_fakes(lambda: image_generation_service.build_generated_scene(
         "a person at a window looking at a letter box, thinking"), model_names=IRIS_ONLY)
     picture = results[0]
-    harness.check("the best scene model the server lists drew it, on the server",
-                  len(drawn) == 1 and drawn[0][0] == "iris" and drawn[0][1] == image_generation_service.SERVER_DEVICE,
-                  str(drawn))
+    harness.check("the best scene model the server lists drew it", [call[0] for call in drawn] == ["iris"], str(drawn))
     harness.check("the picture is a file with Iris's credit", Path(picture.path).is_file() and "Iris" in picture.credit,
                   str(picture))
 
@@ -87,7 +85,7 @@ def test_a_scene_a_lower_model_drew_is_drawn_again_by_the_best_model_defect():
     words = "a hand holding a crisp banknote in a shop"
     drawn: list = []
 
-    def maker(spec, device, prompt):
+    def maker(spec, prompt):
         drawn.append(spec.name)
 
         return Image.new("RGB", (64, 64), "#3366aa")
@@ -123,7 +121,7 @@ def test_a_scene_drawn_before_is_served_again_without_drawing():
 
 def test_a_failed_drawing_reaches_the_caller_with_its_reason():
     def run():
-        image_generation_service.set_picture_maker(lambda spec, device, prompt: (_ for _ in ()).throw(
+        image_generation_service.set_picture_maker(lambda spec, prompt: (_ for _ in ()).throw(
             RuntimeError("no memory")))
         try:
             image_generation_service.build_generated_scene("a thing")

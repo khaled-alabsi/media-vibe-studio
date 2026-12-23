@@ -27,14 +27,6 @@ what the program needs.
 python3.12 scripts/setup_environment.py
 ```
 
-On the computer that serves the models (`mvs serve-models`), install their packages as well.
-Chatterbox and mflux pin older packages than the other models need, and therefore come without their own dependencies.
-
-```bash
-.venv/bin/pip install -e ".[host]"
-.venv/bin/pip install --no-deps chatterbox-tts==0.1.7 mflux==0.24.0
-```
-
 If `pycairo` fails to build because pkg-config cannot find `bzip2`, write this file as
 `.venv/pkgconfig/bzip2.pc` and install again with `PKG_CONFIG_PATH=$PWD/.venv/pkgconfig`.
 
@@ -67,13 +59,6 @@ Then run the same setup script as on macOS, which also installs the libraries Ch
 
 ```bash
 python3.12 scripts/setup_environment.py
-```
-
-On the computer that serves the models, install their packages as on macOS, without mflux.
-
-```bash
-.venv/bin/pip install -e ".[host]"
-.venv/bin/pip install --no-deps chatterbox-tts==0.1.7
 ```
 
 ## Install on Windows
@@ -113,14 +98,6 @@ voices.
 py -3.12 scripts\setup_environment.py
 ```
 
-On the computer that serves the models, install their packages as well, from PyTorch's CUDA index so that torch
-runs on the NVIDIA card. Since mflux runs only on macOS, Windows installs Chatterbox alone without its dependencies.
-
-```powershell
-.venv\Scripts\python.exe -m pip install -e ".[host]" --extra-index-url https://download.pytorch.org/whl/cu132
-.venv\Scripts\python.exe -m pip install --no-deps chatterbox-tts==0.1.7
-```
-
 ## What depends on your machine
 
 - **macOS only:** custom scene code, the MLX image models, and the Apple-GPU presenter.
@@ -148,49 +125,39 @@ cd SoulX-FlashHead-main
 ..\venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download as d; d('Soul-AILab/SoulX-FlashHead-1_3B', local_dir='models/SoulX-FlashHead-1_3B', allow_patterns=['Model_Lite/*', 'VAE_LTX/*', '*.json']); d('facebook/wav2vec2-base-960h', local_dir='models/wav2vec2-base-960h')"
 ```
 
-Then point the model server at both folders in `settings/playbook.local.json`:
+Then point mvs-sp, the model server, at both folders in its own `settings/playbook.local.json`:
 
 ```json
 {"presenter": {"flashheadDir": "C:\\flashhead\\SoulX-FlashHead-main",
                "flashheadPython": "C:\\flashhead\\venv\\Scripts\\python.exe"}}
 ```
 
-## Download the models and fonts
+## Download the fonts and icons
 
-The setup script ran `fetch-assets --image-models none`. Run `fetch-assets` yourself to add the image models;
-it downloads the voices, the speech models, the cut-out model, the font, and the image models once. After it, a run needs the network only to reach the model host.
+The setup script ran `fetch-assets`, which downloads the fonts, the icon library, the rivers the map draws, and the
+photo cut-out into `assets/downloaded/`, 91 MB in all. Run it again when a file is missing; it fetches only that file.
 
 ```bash
 mvs fetch-assets
 ```
 
-To make videos through the [agent skill](~/agent-skill/), run `setup-skill-mode` in place of
-`fetch-assets`, which shows the download size of each setup first (see
+The voices and the picture models are not among them, since the model server holds those (next part). To make videos
+through the [agent skill](~/agent-skill/), run `setup-skill-mode`, which shows what each setup installs there (see
 [Setting up skill mode](~/skill-mode-setup/)).
-
-The downloads go to `assets/downloaded/`. To keep the models in another folder, such as an external drive, set
-`modelsDir` in `settings/playbook.local.json`, which stays on this machine and out of git. A model already downloaded
-into another folder is found there when that folder is listed in `extraModelsDirs`.
-
-The image models are many gigabytes. Name the ones you want, like `--image-models iris,klein`,
-or pass `--image-models none` to fetch none, which is the sensible choice on Windows.
-
-```powershell
-mvs fetch-assets --image-models none
-```
 
 ## Point the program at the model servers
 
 Voices, pictures, voice-to-text, and the presenter are not part of the program, and each is a model server named
 by a URL in `playbook.local.json`. A kind with no URL stops the step that needs it, and the message names the
-setting to fill. `mvs serve-models` serves all four from the computer that holds the models,
-once you installed their packages there as shown above.
+setting to fill. [mvs-sp](https://github.com/khaled-alabsi/mvs-sp) serves all four from the computer that holds the
+models. Install it there as its page shows, choose its models, and start it from its folder.
 
 ```bash
-mvs serve-models
+.venv/bin/mvs-sp setup-model-server
+.venv/bin/mvs-sp serve-models
 ```
 
-Leave it running, and copy the example settings in a second terminal.
+Leave it running, and copy the example settings in a second terminal, in this program's folder.
 The copy names the server on `localhost`, port 8791, for every kind.
 
 ```bash
@@ -198,8 +165,9 @@ cp settings/playbook.local.example.json settings/playbook.local.json
 ```
 
 On a computer without a large graphics card, English narration needs only Kokoro, which runs on the processor:
-install its one package instead of the `host` extra, and name Kokoro for English in `playbook.local.json`. The
-server then serves the voices and lists no image model, and a scene picture comes from the libraries and photo search.
+install its one package in mvs-sp's environment instead of all the model packages, and name Kokoro for English in
+`playbook.local.json`. The server then serves the voices and lists no image model, and a scene picture comes from the
+libraries and photo search.
 
 ```bash
 .venv/bin/pip install kokoro-onnx==0.6.1      # Windows: .venv\Scripts\python.exe -m pip install kokoro-onnx==0.6.1

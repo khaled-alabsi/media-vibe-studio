@@ -139,7 +139,7 @@ place on Wikimedia Commons first, and it can cut one thing out of its background
 Four image models draw the pictures no library holds: Iris-3B, FLUX.2 klein 4B, Z-Image Turbo, and
 SDXS-512. The best one that fits the free GPU draws, only SDXS runs on the CPU, and a model waits
 while another language model holds the GPU. A second worker checks the description before the model
-draws it. Run `mvs fetch-assets` once to download the models, the voices, and the font.
+draws it. The model server draws them, so install the ones you want there with `mvs-sp setup-model-server`.
 
 ## What does a video sound like?
 
