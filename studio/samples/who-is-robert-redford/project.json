@@ -1,0 +1,1335 @@
+{
+ "name": "Who was Robert Redford (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "robert-redford-wistful",
+ "thread": "People kept turning him away, until Paul Newman spoke up for him; he lost that friend, and left behind a place for films that others turn away.",
+ "pictures": [
+  {
+   "file": "role-1-mountain-man.png",
+   "drawn": true,
+   "prompt": "A brown log cabin with a snowy roof, two lit windows and a smoking stone chimney stands in deep snow before blue mountains with white peaks, dark green pines on both sides, a pale sun. In front on the left a pair of wooden snowshoes on the snow. In the middle an axe is stuck in a tree stump. On the right a long old rifle leans on a rail fence. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "of the first version: a snowy log cabin below mountains, with snowshoes, a rifle and a fur hat; a mountain man or fur trapper",
+    "accepted": true,
+    "prompt_passes": [
+     "A log cabin in the snow of the mountains with a trapper's things in front.",
+     "A log cabin with a smoking chimney deep in mountain snow, in front an axe in a stump, an old rifle and a pair of snowshoes.",
+     "A brown log cabin with a snowy roof, two lit windows and a smoking stone chimney stands in deep snow before blue mountains with white peaks, dark green pines on both sides, a pale sun. In front on the left a pair of wooden snowshoes on the snow. In the middle an axe is stuck in a tree stump. On the right a long old rifle leans on a rail fence. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a lone log cabin in mountain snow with snowshoes, an axe in a stump and a rifle",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, every part is there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the axe reads at once, its handle crosses the cabin door but stays clear",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a lone cabin with snowshoes, axe and old rifle says a mountain man",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-grifter.png",
+   "drawn": true,
+   "prompt": "A round table with green cloth in a wood-panelled train compartment, a luggage rack with two brown suitcases at the top, a green lamp above the table, a window with red curtains, behind it a night with a moon and hills. On the table a fan of five playing cards, a bundle of green banknotes, stacks of red, white and blue chips, and in front a grey flat cap. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a night-time card table with cards, chips, banknotes and a flat cap; a gambler or card sharp",
+    "accepted": true,
+    "prompt_passes": [
+     "A card game on a night train.",
+     "A card game on a train at night in the 1930s: cards, chips and money on a green table, a flat cap beside them.",
+     "A round table with green cloth in a wood-panelled train compartment, a luggage rack with two brown suitcases at the top, a green lamp above the table, a window with red curtains, behind it a night with a moon and hills. On the table a fan of five playing cards, a bundle of green banknotes, stacks of red, white and blue chips, and in front a grey flat cap. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a card game at night with money, chips and a flat cap",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters; the cards carry signs alone",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, the suitcases are on the rack",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "everything can be named",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a card game on a night train, the role reads as a gambler",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-reporter.png",
+   "drawn": true,
+   "prompt": "A blue typewriter with a blank white sheet stands on a brown wooden desk, a red telephone with a dial on the right, a notebook with a pencil at the lower left, a green desk lamp on the left. In the window behind, the white Capitol with its dome under a dark blue night sky with a moon. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a typewriter, desk lamp, red phone and notepad by a night view of the US Capitol; a political reporter in Washington",
+    "accepted": true,
+    "prompt_passes": [
+     "A reporter's desk in Washington at night.",
+     "A typewriter with a blank sheet, a telephone and a notebook on a desk, the Capitol in the window behind.",
+     "A blue typewriter with a blank white sheet stands on a brown wooden desk, a red telephone with a dial on the right, a notebook with a pencil at the lower left, a green desk lamp on the left. In the window behind, the white Capitol with its dome under a dark blue night sky with a moon. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a reporter's desk at night before the Capitol",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters; keys and sheet are blank",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every named thing is there in its place and colour",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "all can be named, the window bars cross the dome",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a journalist's desk in Washington",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-ballplayer.png",
+   "drawn": true,
+   "prompt": "A baseball field at night with a dark blue sky. A white baseball with red seams smashes into the lamps of the left light tower: four lamps are dark and broken, pointed golden sparks burst from the ball, bits of glass fall. A second tower with whole yellow lamps on the right. Below, dark empty stands with rows of seats, a green field with one brown diamond whose lower corner is the white home plate, and in front a wooden bat. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "of the first version: a baseball field at night, a ball flying and floodlights bursting into sparks; a star baseball slugger",
+    "accepted": true,
+    "prompt_passes": [
+     "A baseball flies into the lights of a stadium.",
+     "A baseball park at night, the ball flies up to the light towers, whose lamps burst into sparks, a bat lies at home plate.",
+     "A baseball field at night with a dark blue sky. A white baseball with red seams smashes into the lamps of the left light tower: four lamps are dark and broken, pointed golden sparks burst from the ball, bits of glass fall. A second tower with whole yellow lamps on the right. Below, dark empty stands with rows of seats, a green field with one brown diamond whose lower corner is the white home plate, and in front a wooden bat. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a baseball smashes the lights of a stadium at night",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, every part is there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the dark lamps read as burst, sooty holes, their edges a bit neat",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a baseball smashing the stadium lights",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-pilot.png",
+   "drawn": true,
+   "prompt": "A yellow biplane with a wooden propeller flies to the right in a blue sky with white clouds. Below, a yellow plain with an acacia tree on the left, two giraffes, and far behind a violet mountain with snow on its top. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a yellow biplane over an African savanna with giraffes, an acacia and a snow-capped mountain; a bush pilot or safari adventurer",
+    "accepted": true,
+    "prompt_passes": [
+     "A biplane over the plains of Africa.",
+     "A yellow biplane flies over the plain of East Africa, giraffes and an acacia tree below.",
+     "A yellow biplane with a wooden propeller flies to the right in a blue sky with white clouds. Below, a yellow plain with an acacia tree on the left, two giraffes, and far behind a violet mountain with snow on its top. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a biplane over the plain of East Africa",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters; two whole giraffes",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, both giraffes are whole, the cockpits are empty",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "plane, propeller, giraffes, tree and mountain can all be named",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a biplane over East Africa",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-sailor.png",
+   "drawn": true,
+   "prompt": "A white yacht with a blue stripe leans over in dark blue-green waves, its white sails torn, a dark jagged hole in its side. At the hole a red shipping container drifts in the water. Dark clouds, rain and a yellow flash of lightning in a grey sky. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a damaged sailboat with torn sails and a holed hull in a storm, beside a red shipping container; a lone sailor fighting to survive",
+    "accepted": true,
+    "prompt_passes": [
+     "A sinking yacht in a storm.",
+     "A white yacht with a hole in its side and torn sails leans over in a storm, a red shipping container drifts beside it.",
+     "A white yacht with a blue stripe leans over in dark blue-green waves, its white sails torn, a dark jagged hole in its side. At the hole a red shipping container drifts in the water. Dark clouds, rain and a yellow flash of lightning in a grey sky. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a holed yacht in a storm beside a container",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "yacht, stripe, torn sails, hole, container, clouds, rain and lightning are all there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the sea behind is one round hump, the rails are thin wire frames",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a holed sailboat in a storm, with something red rammed into it",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-outlaws.png",
+   "drawn": true,
+   "prompt": "Two cowboy hats, a dark one with a yellow band above and a light one with a red-brown band below, fall through a deep canyon with red-brown walls towards a wild blue river with white waves and rocks; short white lines above each hat show the fall. Paler walls draw together far behind, where the river comes from. Grass on the edges of both cliffs. A blue sky with a sun. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "two cowboy hats, one dark and one light, falling into a river in a red canyon; an outlaw in a western duo",
+    "accepted": true,
+    "prompt_passes": [
+     "Two cowboy hats fall into a canyon.",
+     "Two cowboy hats fall between the walls of a canyon towards a river far below.",
+     "Two cowboy hats, a dark one with a yellow band above and a light one with a red-brown band below, fall through a deep canyon with red-brown walls towards a wild blue river with white waves and rocks; short white lines above each hat show the fall. Paler walls draw together far behind, where the river comes from. Grass on the edges of both cliffs. A blue sky with a sun. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two cowboy hats fall into a canyon river",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, both hats, the fall lines, the far walls, grass, river and sun are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "hats and canyon read clearly, the far walls are a little flat",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "two cowboy hats dropping into a canyon river say two western outlaws jumping",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "1969-close.jpg",
+   "credit": "Robert Redford in Tell Them Willie Boy Is Here, press photo (cut), NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Tell_Them_Willie_Boy_Is_Here_–_Robert_Redford_photo.jpg"
+  },
+  {
+   "file": "1997-portrait.jpg",
+   "credit": "Robert Redford in Washington, 1997 (cut), John Mathew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Robert_Redford_1.jpg"
+  },
+  {
+   "file": "santa-monica.jpg",
+   "credit": "Santa Monica from the air, 1923 (cut), Capt. A. W. Stevens, US National Archives, public domain, https://commons.wikimedia.org/wiki/File:California_-_Santa_Monica_-_NARA_-_23935313.jpg"
+  },
+  {
+   "file": "colorado.jpg",
+   "credit": "University of Colorado, Boulder, 1901 (cut), J. E. Stimson, public domain, Digital Public Library of America, item e2dc434c"
+  },
+  {
+   "file": "paris.jpg",
+   "credit": "The Champs-Elysees in Paris, 1959 (cut), author unknown (Wim Zevenhek or Johanna Deus), CC0, https://commons.wikimedia.org/wiki/File:Champs_Elisee,_Parijs_1959.jpg"
+  },
+  {
+   "file": "pratt.jpg",
+   "credit": "The Pratt Institute, New York (cut), Bmzuckerman, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Richardsonian_Romanesque_-_Brooklyn,_NY_-_Pratt_Institute_(Main_Building)_(1).jpg"
+  },
+  {
+   "file": "theater-1959.jpg",
+   "credit": "Loew's State Theatre on Broadway, New York, 1959 (cut, enlarged), Gottscho-Schleisner Collection, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Loew's_State_Theatre_Broadway_New_York_City.jpg"
+  },
+  {
+   "file": "times-square-crowd.jpg",
+   "credit": "Times Square, 1952 (cut), Angelo Rizzuto, Library of Congress, no known restrictions, https://commons.wikimedia.org/wiki/File:(Times_Square_street_scene)_(LOC).jpg"
+  },
+  {
+   "file": "2015-unesco.jpg",
+   "credit": "Robert Redford at UNESCO in Paris, 2015 (cut), UNclimatechange, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Robert_Redford_at_UNESCO_Headquarters_Paris_(23561791386).jpg"
+  },
+  {
+   "file": "1964-virginian.jpg",
+   "credit": "Robert Redford and Patricia Blair in The Virginian, 1964 (cut), NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Robert_Redford_Patricia_Blair_The_Virginian_1964.jpg"
+  },
+  {
+   "file": "newman-1970.jpg",
+   "credit": "Paul Newman, 1970, press photo (cut), author unknown, Maron Films, public domain, https://commons.wikimedia.org/wiki/File:Paul_Newman_1970.jpg"
+  },
+  {
+   "file": "1969-star.jpg",
+   "credit": "Robert Redford in Tell Them Willie Boy Is Here, stills (cut), NBC Television, public domain, https://commons.wikimedia.org/wiki/File:Tell_Them_Willie_Boy_Is_Here_–_Katharine_Ross_and_Robert_Redford_stills.jpg"
+  },
+  {
+   "file": "2015-un-interview.mp4",
+   "credit": "Robert Redford at the United Nations, 2015 (cut), UN News Centre, published by ONU Brasil, CC BY 3.0, https://www.youtube.com/watch?v=TES8_hYzFtQ"
+  },
+  {
+   "file": "slopes.jpg",
+   "credit": "Sundance Resort below Mount Timpanogos, 2014 (cut), PunkToad, CC BY 2.0, https://commons.wikimedia.org/wiki/File:The_Slopes_(12097505736).jpg"
+  },
+  {
+   "file": "1973-pier.jpg",
+   "credit": "Robert Redford on the Santa Monica pier, 1973 (cut), Ken Dare, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Robert_Redford_1973-2.jpg"
+  },
+  {
+   "file": "1988-cannes.jpg",
+   "credit": "Robert Redford in Cannes, 1988 (cut), Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Redford_Milagro_Cannes_1988.jpg"
+  },
+  {
+   "file": "oscar-statuette.jpg",
+   "credit": "An Oscar statuette, 2025 (cut), CC0, https://commons.wikimedia.org/wiki/File:2025_Ukraine_WOW_(photo_7).jpg"
+  },
+  {
+   "file": "2006-cap.jpg",
+   "credit": "Robert Redford, 2006 (cut), ddelan, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bob_Redford_2006.JPG"
+  },
+  {
+   "file": "2009-coat.jpg",
+   "credit": "Robert Redford, 2009 (cut), Majora Carter Group, CC BY-SA 2.0, https://www.flickr.com/photos/majoracartergroup/3950784176"
+  },
+  {
+   "file": "newman-1984.jpg",
+   "credit": "Paul Newman, 1984 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Paul_Newman,_gtfy.02961.jpg"
+  },
+  {
+   "file": "2015-bowed.jpg",
+   "credit": "Robert Redford at the Sundance Film Festival, 2015 (cut), PunkToad, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Robert_Redford_at_Sundance_2015.jpg"
+  },
+  {
+   "file": "2017-james-lectern.jpg",
+   "credit": "James Redford at the Sundance Film Festival, 2017 (cut), PunkToad, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dr._David_Suzuki,_Robert_Redford_and_James_Redford_(31963699343).jpg"
+  },
+  {
+   "file": "2012-memorial.jpg",
+   "credit": "Robert Redford in London, 2012 (cut), JP Evans, US Embassy London, public domain, https://commons.wikimedia.org/wiki/File:Mrs_Sibylle_Szaggars_Redford_and_Robert_Redford.jpg"
+  },
+  {
+   "file": "2010-toronto-close.jpg",
+   "credit": "Robert Redford at the Toronto International Film Festival, 2010 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Robert_Redford_@_Toronto_International_Film_Festival_2010.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: seven of his roles pass before his face, the two outlaws last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "mountain_man",
+      "src": "resource:role-1-mountain-man.png"
+     },
+     {
+      "id": "grifter",
+      "src": "resource:role-2-grifter.png"
+     },
+     {
+      "id": "reporter",
+      "src": "resource:role-3-reporter.png"
+     },
+     {
+      "id": "ballplayer",
+      "src": "resource:role-4-ballplayer.png"
+     },
+     {
+      "id": "pilot",
+      "src": "resource:role-5-pilot.png"
+     },
+     {
+      "id": "sailor",
+      "src": "resource:role-6-sailor.png"
+     },
+     {
+      "id": "outlaws",
+      "src": "resource:role-7-outlaws.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the Sundance Kid's face",
+   "context": "After the roles: his face as he was in the year of the last drawing's outlaws, then the actor behind the Kid and his name.",
+   "turn": "from a famous outlaw to an actor whom the studio did not want",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "kid",
+      "kind": "photo",
+      "src": "resource:1969-close.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "person",
+      "kind": "photo",
+      "src": "resource:1997-portrait.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Robert Redford",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as the Kid in Butch Cassidy and the Sundance Kid.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kid"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The studio did not want this actor. His name was Robert Redford.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the Sundance Kid"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "person"
+       ],
+       "at": 0.52
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.74
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening ended on the name of an actor whom the studio did not want; the life now says who had turned him away before, and how he got the part.",
+   "turn": "from a young man who is turned away to a star",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:santa-monica.jpg",
+      "year": 1936
+     },
+     {
+      "id": "college",
+      "src": "resource:colorado.jpg",
+      "year": 1955
+     },
+     {
+      "id": "away",
+      "src": "resource:paris.jpg",
+      "year": 1956
+     },
+     {
+      "id": "art",
+      "src": "resource:pratt.jpg",
+      "year": 1958
+     },
+     {
+      "id": "theater",
+      "src": "resource:theater-1959.jpg",
+      "year": 1959
+     },
+     {
+      "id": "street",
+      "src": "resource:times-square-crowd.jpg",
+      "year": 1959
+     },
+     {
+      "id": "later",
+      "src": "resource:2015-unesco.jpg",
+      "year": 2011
+     },
+     {
+      "id": "acting",
+      "src": "resource:1964-virginian.jpg",
+      "year": 1964
+     },
+     {
+      "id": "newman",
+      "src": "resource:newman-1970.jpg",
+      "year": 1968,
+      "caption": "Paul Newman"
+     },
+     {
+      "id": "star",
+      "src": "resource:1969-star.jpg",
+      "year": 1969
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Redford, born in nineteen thirty-six in Santa Monica, had been turned away before. He lost his baseball scholarship, reportedly through drinking.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Robert Redford"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "birth"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "college"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "He lost his mother too. She died of bleeding from a blood disorder. He later said her death oddly freed him to leave. He studied art in New York.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He lost his baseball scholarship"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "away"
+       ],
+       "at": 0.47
+      },
+      {
+       "action": "show",
+       "targets": [
+        "art"
+       ],
+       "at": 0.79
+      }
+     ]
+    },
+    {
+     "words": "On a teacher's advice, he went to drama school. His first theater job paid little. He had married Lola, and they had a son, Scott.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He studied art in New York"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "theater"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.63
+      }
+     ]
+    },
+    {
+     "words": "Scott died of sudden infant death, and Redford blamed himself. Decades later, he said that blame probably leaves a lasting scar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a son, Scott"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "later"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "He kept acting, and wanted to play the Sundance Kid. Paul Newman, playing Butch, said he would act with Redford. The film made Redford a star in nineteen sixty-nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a lasting scar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "acting"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "newman"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "newman"
+       ],
+       "at": 0.33
+      },
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.69
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02b-voice",
+   "title": "In his own words: why he left Los Angeles",
+   "context": "The film has made him a star, and a star lives in Los Angeles; he now says himself why he no longer wanted that city.",
+   "turn": "from a star of Los Angeles to a man who had left that city behind",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2015-un-interview.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 0,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "But the new star no longer loved Los Angeles. In twenty fifteen, at the United Nations, he said why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "made Redford a star"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So I saw a city that I really loved sort of disappear under my feet, and it no longer felt like home to me. So I moved away and I moved into the mountains.",
+     "mood": "neutral",
+     "recording": "resource:2015-un-interview.mp4@0.0-6.8",
+     "link": {
+      "kind": "question",
+      "picksUp": "he said why"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-work",
+   "title": "His land, his films, his Oscar",
+   "context": "He has just said that he moved into the mountains; now the video says what he bought there and what he made of his fame.",
+   "turn": "from an actor who takes parts to a director who helps others",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "mountain",
+      "kind": "photo",
+      "src": "resource:slopes.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "producer",
+      "kind": "photo",
+      "src": "resource:1973-pier.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "director",
+      "kind": "photo",
+      "src": "resource:1988-cannes.jpg",
+      "move": "push_in",
+      "y": 0.45
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:oscar-statuette.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "institute",
+      "kind": "photo",
+      "src": "resource:2006-cap.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "With film money, he had bought a ski area in Utah. He named it Sundance. Besides land, he developed the film All the President's Men. He played Bob Woodward, the Watergate reporter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I moved into the mountains"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mountain"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "producer"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "Then he directed Ordinary People, about a family after a son's death. It won him the Oscar for best director in nineteen eighty-one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he developed the film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "He set up the Sundance Institute to help small films that Hollywood left behind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "best director"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "institute"
+       ],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-quote",
+   "title": "What he thought of success",
+   "context": "He has won the Oscar and helps others make films; now he says in his own words how he looked at success.",
+   "turn": "from a winner to a man who keeps success at a distance",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "If you were fortunate enough to have success, you should shadow box with it but never embrace it, because it has a demon side.",
+    "author": "Robert Redford, 2011",
+    "face": {
+     "src": "resource:2009-coat.jpg",
+     "focus": 20
+    }
+   },
+   "animations": [
+    {
+     "words": "Yet Redford was wary of success. He told a magazine these words in twenty eleven. \"If you were fortunate enough to have success, you should shadow box with it but never embrace it, because it has a demon side.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to help small films"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.36
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-losses",
+   "title": "The friend and the son he lost",
+   "context": "He has just said that success has a demon side; the video now says what success had given him, and whom he lost.",
+   "turn": "from a man who loses a friend to a father who loses a second son",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:newman-1984.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2015-bowed.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2017-james-lectern.jpg",
+      "from_animation": 3
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "friend",
+      "x": 0.16,
+      "y": 0.12,
+      "w": 0.52,
+      "h": 0.42,
+      "person": true
+     },
+     {
+      "id": "james",
+      "x": 0.18,
+      "y": 0.19,
+      "w": 0.38,
+      "h": 0.24,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Success had also given him Newman. When Newman died, Redford said he had lost a real friend.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "have success"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "friend"
+       ],
+       "at": 0.0,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "He lost a second son. His four children were Scott, Shauna, James and Amy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "lost a real friend"
+     },
+     "events": []
+    },
+    {
+     "words": "James died of cancer in his liver in twenty twenty.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "James and Amy"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "james"
+       ],
+       "at": 0.0,
+       "seconds": 4
+      }
+     ],
+     "hold": 0.2
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "context": "His son James has died; five years later he dies himself, the last event of the time line, and the festival stays.",
+   "turn": "from a loss to what he left behind",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2012-memorial.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.13,
+     "w": 0.5,
+     "h": 0.35
+    },
+    "name": "Robert Redford",
+    "born": 1936,
+    "died": 2025,
+    "place": "Sundance"
+   },
+   "animations": [
+    {
+     "words": "Redford himself died in twenty twenty-five, in his sleep, at Sundance. Meryl Streep then called him one of the lions. He left behind the Sundance Film Festival.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "James died"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.12
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him not shown before, a pause, then the closing question alone.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:2010-toronto-close.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.05,
+      "y": 0.1,
+      "w": 0.66,
+      "h": 0.55,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Robert Redford film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ],
+ "drawingLook": "watercolour"
+}
