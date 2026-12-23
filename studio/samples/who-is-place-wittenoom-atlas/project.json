@@ -1,0 +1,1139 @@
+{
+ "name": "Who is place, horror: Wittenoom (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "wittenoom-dark-outback",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "Families came to Wittenoom for a living and were never told its dust could kill; the warnings were ignored, and in the end the town was erased while the dust stayed.",
+ "people": [
+  {
+   "name": "Robin Chapple",
+   "pictures": [
+    "chapple.png"
+   ]
+  },
+  {
+   "name": "Roger Cook",
+   "pictures": [
+    "cook-2025.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Midnight Oil",
+  "Western Australia",
+  "Aboriginal Banjima"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the abandoned town, then the heap of its waste and the fibres in it, said with the town's name and its school playground.",
+   "turn": "from a school playground to a deadly one",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "town",
+      "kind": "photo",
+      "src": "resource:building-2019-4x.png",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.4
+     },
+     {
+      "id": "waste",
+      "kind": "photo",
+      "src": "resource:tailings-gorge-4x.png",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.35
+     },
+     {
+      "id": "fibres",
+      "kind": "photo",
+      "src": "resource:fibres-2007-4x.png",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Wittenoom",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "At Wittenoom, the playground of the school was spread with asbestos waste that can kill.",
+     "subtitle": "In Wittenoom war der Schulhof mit Asbestabfall bestreut, der töten kann.",
+     "mood": "neutral",
+     "hold": 1.5,
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "town"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "waste"
+       ],
+       "at": 0.52,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "fibres"
+       ],
+       "at": 0.8,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name and its deadly waste: now where it lay, what was mined beside it, and how far it is from a city a viewer knows.",
+   "turn": "from an unknown name to a mining town far from any city",
+   "template": "place_dive",
+   "data": {
+    "name": "Wittenoom",
+    "country": "Australia",
+    "lat": -22.2397,
+    "lon": 118.3347,
+    "city": {
+     "name": "Perth",
+     "lat": -31.9523,
+     "lon": 115.8613
+    },
+    "pictures": [
+     {
+      "id": "w70",
+      "src": "resource:dive-70km.jpg",
+      "width_km": 70
+     },
+     {
+      "id": "w30",
+      "src": "resource:dive-30km.jpg",
+      "width_km": 30
+     },
+     {
+      "id": "w12",
+      "src": "resource:dive-12km.jpg",
+      "width_km": 12
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "This town stood in Western Australia, next to a gorge where blue asbestos was mined.",
+     "subtitle": "Diese Stadt lag in Westaustralien, neben einer Schlucht, in der blauer Asbest abgebaut wurde.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "asbestos waste"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.2,
+       "seconds": 2
+      }
+     ]
+    },
+    {
+     "words": "Perth, the capital of the state, is about eleven hundred kilometres away.",
+     "subtitle": "Perth, die Hauptstadt des Bundesstaates, ist etwa elfhundert Kilometer entfernt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Western Australia"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w70"
+       ],
+       "at": 0.75,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "",
+     "seconds": 3.5,
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w30"
+       ],
+       "at": 0.1,
+       "seconds": 1.3
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.15
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w12"
+       ],
+       "at": 0.5,
+       "seconds": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-families",
+   "title": "The families and the warning",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows how far from any city the town lay: now who came to live there, what nobody told them, who had been warned, and what the waste did to two boys who chewed it.",
+   "turn": "from families who find work to a boy dead of the dust",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:houses-2019-4x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:convent-2010.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:mill-1966.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:visitors-1969.jpg",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:seam-2012-4x.png",
+      "from_animation": 8
+     },
+     {
+      "src": "resource:chest-x-ray-3x.png",
+      "from_animation": 9
+     }
+    ],
+    "spots": [
+     {
+      "id": "works",
+      "x": 0.5,
+      "y": 0.6,
+      "w": 0.23,
+      "h": 0.3,
+      "note": "1948",
+      "named_by": "the mine's owners"
+     },
+     {
+      "id": "track",
+      "x": 0.14,
+      "y": 0.56,
+      "w": 0.28,
+      "h": 0.28,
+      "named_by": "roads"
+     },
+     {
+      "id": "chest",
+      "x": 0.6,
+      "y": 0.22,
+      "w": 0.4,
+      "h": 0.3,
+      "named_by": "mesothelioma"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Families still moved that far, because the mine gave them work.",
+     "subtitle": "Trotzdem zogen Familien so weit hinaus, weil die Mine ihnen Arbeit gab.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "eleven hundred kilometres away"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty, a mother came with her husband and children.",
+     "subtitle": "Neunzehnhundertfünfzig kam eine Mutter mit ihrem Mann und ihren Kindern.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Families"
+     },
+     "events": []
+    },
+    {
+     "words": "At the age of ninety-four, she spoke about the danger in these words.",
+     "subtitle": "Mit vierundneunzig Jahren sprach sie über die Gefahr mit diesen Worten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a mother"
+     },
+     "events": []
+    },
+    {
+     "words": "\"We were never told; we would not have gone there.\"",
+     "subtitle": "„Man hat es uns nie gesagt, wir wären nicht dorthin gegangen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "in these words"
+     },
+     "events": []
+    },
+    {
+     "words": "But the state government and the mine's owners had already been warned in nineteen forty-eight.",
+     "subtitle": "Doch die Landesregierung und die Besitzer der Mine waren schon neunzehnhundertachtundvierzig gewarnt worden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "We were never told"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "works"
+       ],
+       "at": 0.32,
+       "seconds": 3
+      },
+      {
+       "action": "label",
+       "targets": [
+        "works"
+       ],
+       "at": 0.74,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "A health officer of the state predicted the world's deadliest outbreak of asbestos lung disease.",
+     "subtitle": "Ein Gesundheitsbeamter des Staates sagte den tödlichsten Ausbruch der Asbest-Lungenkrankheit weltweit voraus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had already been warned"
+     },
+     "events": []
+    },
+    {
+     "words": "Nobody listened to him, and asbestos waste was spread on roads and the racecourse.",
+     "subtitle": "Niemand hörte auf ihn, und Asbestabfall wurde auf Straßen und auf der Rennbahn verteilt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "predicted the world's deadliest outbreak"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "track"
+       ],
+       "at": 0.5,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "Two boys chewed that asbestos like chewing gum.",
+     "subtitle": "Zwei Jungen kauten diesen Asbest wie Kaugummi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "asbestos waste was spread"
+     },
+     "events": []
+    },
+    {
+     "words": "One of them later died of mesothelioma, a cancer caused by asbestos.",
+     "subtitle": "Einer von ihnen starb später an einem Mesotheliom, einem Krebs, den Asbest verursacht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "chewed that asbestos"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "chest"
+       ],
+       "at": 0.42,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "The other still did not have that disease in twenty nineteen.",
+     "subtitle": "Der andere hatte diese Krankheit zweitausendneunzehn noch nicht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "One of them later died"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-doctor",
+   "title": "The doctor and the dead",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard what the waste did to two boys: now the doctor who saw it in the miners, what the bosses answered him, why the mine closed, who sang of it, whom its dust hurt and killed, and why the town left the map.",
+   "turn": "from a doctor who tries to stop the dust to a town taken off the map",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "lung",
+      "kind": "photo",
+      "src": "resource:lung-asbestos-294-3x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "mill",
+      "kind": "photo",
+      "src": "resource:mill-1966.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.55,
+      "boxes": [
+       {
+        "id": "dust",
+        "x": 0.72,
+        "y": 0.6,
+        "w": 0.24,
+        "h": 0.32,
+        "named_by": "dust"
+       }
+      ]
+     },
+     {
+      "id": "ruin",
+      "kind": "photo",
+      "src": "resource:mill-ruin-1969.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.4
+     },
+     {
+      "id": "band",
+      "kind": "photo",
+      "src": "resource:midnight-oil-1990-3x.png",
+      "move": "push_in",
+      "x": 0.54,
+      "y": 0.5
+     },
+     {
+      "id": "chapple",
+      "kind": "photo",
+      "src": "resource:chapple.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "fibre",
+      "kind": "photo",
+      "src": "resource:lung-asbestos-body-3x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "sign",
+      "kind": "photo",
+      "src": "resource:road-sign-2010.jpg",
+      "move": "push_in",
+      "x": 0.46,
+      "y": 0.4,
+      "boxes": [
+       {
+        "id": "blanked",
+        "x": 0.3,
+        "y": 0.16,
+        "w": 0.32,
+        "h": 0.27,
+        "named_by": "took Wittenoom off the map"
+       }
+      ]
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1957",
+      "text": "1957",
+      "place": "top_left"
+     },
+     {
+      "id": "y1966",
+      "text": "1966",
+      "place": "top_left"
+     },
+     {
+      "id": "y1990",
+      "text": "1990",
+      "place": "top_left"
+     },
+     {
+      "id": "y2007",
+      "text": "2007",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "One doctor found damaged lungs in miners after just two years of work.",
+     "subtitle": "Ein Arzt fand bei Bergleuten schon nach zwei Jahren Arbeit geschädigte Lungen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that disease"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lung"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "From nineteen fifty-seven, he warned the mine's manager again and again.",
+     "subtitle": "Ab neunzehnhundertsiebenundfünfzig warnte er den Leiter der Mine immer wieder.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "damaged lungs"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mill"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1957"
+       ],
+       "at": 0.08
+      }
+     ]
+    },
+    {
+     "words": "The bosses of the company told him the fuss about dust was \"bull dust\".",
+     "subtitle": "Die Chefs der Firma sagten ihm, die Aufregung um den Staub sei „Humbug“.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "warned the mine's manager"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "dust"
+       ],
+       "at": 0.55,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "The mine did close in nineteen sixty-six, but because of money and not for safety.",
+     "subtitle": "Die Mine schloss zwar neunzehnhundertsechsundsechzig, aber wegen des Geldes und nicht aus Sicherheit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the fuss about dust"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruin"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1966"
+       ],
+       "at": 0.28
+      }
+     ]
+    },
+    {
+     "words": "The rock group Midnight Oil sang about that mine in nineteen ninety.",
+     "subtitle": "Die Rockband Midnight Oil sang neunzehnhundertneunzig über diese Mine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The mine did close"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "band"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1990"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "The mine's dust cost Robin Chapple, a worker who became a politician, part of a lung.",
+     "subtitle": "Der Staub der Mine kostete Robin Chapple, einen Arbeiter, der Politiker wurde, einen Teil der Lunge.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that mine"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "chapple"
+       ],
+       "at": 0.12,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "That dust has killed more than two thousand workers and residents, according to the state.",
+     "subtitle": "Dieser Staub hat nach Angaben des Staates mehr als zweitausend Arbeiter und Bewohner getötet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The mine's dust"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fibre"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "So in two thousand seven, the state took Wittenoom off the map to keep visitors away.",
+     "subtitle": "Deshalb nahm der Staat Wittenoom zweitausendsieben von der Landkarte, um Besucher fernzuhalten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "has killed more than two thousand"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2007"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "blanked"
+       ],
+       "at": 0.42,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-erased",
+   "title": "The town is erased",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the state took the town off the map: now what became of its last resident and its buildings, whether anyone may go there, and what the land's own people want.",
+   "turn": "from a town with one resident left to closed land its owners cannot use",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:guest-house-2007-2x.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:street-2x.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:banjima-circle-1.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:banjima-circle-2.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:tailings-2011.jpg",
+      "from_animation": 7
+     },
+     {
+      "src": "resource:cook-2025.jpg",
+      "from_animation": 8
+     }
+    ],
+    "spots": [
+     {
+      "id": "guesthouse",
+      "x": 0.18,
+      "y": 0.39,
+      "w": 0.5,
+      "h": 0.24,
+      "note": "2022"
+     },
+     {
+      "id": "notice",
+      "x": 0.5,
+      "y": 0.37,
+      "w": 0.18,
+      "h": 0.2,
+      "named_by": "Nobody may visit"
+     },
+     {
+      "id": "heap",
+      "x": 0.43,
+      "y": 0.28,
+      "w": 0.24,
+      "h": 0.22,
+      "named_by": "clean-up"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Still, the last resident stayed until officials in protective suits removed her in twenty twenty-two.",
+     "subtitle": "Die letzte Bewohnerin blieb trotzdem, bis Beamte in Schutzanzügen sie zweitausendzweiundzwanzig wegbrachten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "took Wittenoom off the map"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "guesthouse"
+       ],
+       "at": 0.78,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "With her gone, the state pulled down every building in Wittenoom and buried the rubble.",
+     "subtitle": "Als sie fort war, riss der Staat jedes Gebäude in Wittenoom ab und vergrub den Schutt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "removed her"
+     },
+     "events": []
+    },
+    {
+     "words": "Nobody may visit the place, the state says.",
+     "subtitle": "Niemand darf den Ort besuchen, sagt der Staat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "buried the rubble"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "notice"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "But this closed land is the country of the Aboriginal Banjima people.",
+     "subtitle": "Doch dieses gesperrte Land ist die Heimat der Banjima, eines Volkes der Aborigines.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Nobody may visit"
+     },
+     "events": []
+    },
+    {
+     "words": "In twenty twenty-two, an elder of the Banjima wrote these words.",
+     "subtitle": "Zweitausendzweiundzwanzig schrieb ein Ältester der Banjima diese Worte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Banjima people"
+     },
+     "events": []
+    },
+    {
+     "words": "\"We want our country back.\"",
+     "subtitle": "„Wir wollen unser Land zurück.“",
+     "mood": "neutral",
+     "take": 43,
+     "link": {
+      "kind": "question",
+      "picksUp": "wrote these words"
+     },
+     "events": []
+    },
+    {
+     "words": "He died of mesothelioma in twenty twenty-four. Today his people are suing the state for a clean-up.",
+     "subtitle": "Er starb zweitausendvierundzwanzig an einem Mesotheliom. Heute verklagt sein Volk den Staat, damit er das Land säubert.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "We want our country back"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "heap"
+       ],
+       "at": 0.72,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Premier Roger Cook answered that he would prefer to negotiate.",
+     "subtitle": "Premierminister Roger Cook antwortete, er würde lieber verhandeln.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "suing the state"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the land's people are suing for a clean-up: the camera rises from the place back up to the earth, while one sentence goes back to the school of the opening and says how much waste is left.",
+   "turn": "from a waste-covered playground to a school gone and the waste still there",
+   "template": "place_dive",
+   "data": {
+    "name": "Wittenoom",
+    "country": "Australia",
+    "lat": -22.2397,
+    "lon": 118.3347,
+    "pictures": [
+     {
+      "id": "w70",
+      "src": "resource:dive-70km.jpg",
+      "width_km": 70
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The school is gone, but about three million tonnes of waste are still in the gorge.",
+     "subtitle": "Die Schule ist fort, aber etwa drei Millionen Tonnen Abfall liegen noch in der Schlucht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "prefer to negotiate"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "building-2019-4x.png",
+   "prompt": "",
+   "credit": "Wittenoom, Western Australia, 5 October 2019 (cut), Ian Cochrane, CC BY 2.0, https://www.flickr.com/photos/62177177@N08/48859282992/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "tailings-gorge-4x.png",
+   "prompt": "",
+   "credit": "Asbestos tailings, Wittenoom Gorge (cut), public-domain-image.com, public domain, https://commons.wikimedia.org/wiki/File:Asbestos_tailings_wittenoom_gorge.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "fibres-2007-4x.png",
+   "prompt": "",
+   "credit": "Blue asbestos, teased, 2007 (cut), John Hayman, public domain, https://commons.wikimedia.org/wiki/File:Blue_asbestos_(teased).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "dive-70km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "dive-30km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "dive-12km.jpg",
+   "prompt": "",
+   "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
+  },
+  {
+   "file": "houses-2019-4x.png",
+   "prompt": "",
+   "credit": "Houses in Wittenoom, 5 October 2019 (cut), Ian Cochrane, CC BY 2.0, https://www.flickr.com/photos/62177177@N08/48858743398/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "convent-2010.jpg",
+   "prompt": "",
+   "credit": "Old convent, Wittenoom, September 2010, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Wittenoom_WA_-_Old_Convent.JPG"
+  },
+  {
+   "file": "seam-2012-4x.png",
+   "prompt": "",
+   "credit": "Blue asbestos, Pilbara, 2012 (cut), Russell Bond, CC BY 2.0, https://www.flickr.com/photos/113398317@N03/50928907378/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "visitors-1969.jpg",
+   "prompt": "",
+   "credit": "Wittenoom Gorge, July 1969 (325), wilford peloquin, CC BY 2.0, https://commons.wikimedia.org/wiki/File:69-07_Centralian_Tours_325_Wittenoom_Gorge,_Australia_1969_(51238698977).jpg"
+  },
+  {
+   "file": "chest-x-ray-3x.png",
+   "prompt": "",
+   "credit": "Chest X-ray of a patient with mesothelioma, 12 December 2010 (cut and enlarged), James Heilman, MD, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:MesotheliomaCXR.png"
+  },
+  {
+   "file": "lung-asbestos-294-3x.png",
+   "prompt": "",
+   "credit": "Asbestosis, case 294: asbestos bodies in lung tissue (scaled), Yale Rosen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Asbestosis_-_Case_294_(15533323571).jpg"
+  },
+  {
+   "file": "mill-1966.jpg",
+   "prompt": "",
+   "credit": "Wittenoom, 30 September 1966, lindsaybridge, CC BY 2.0, https://commons.wikimedia.org/wiki/File:1966_WITTENOOM_(3371782555).jpg"
+  },
+  {
+   "file": "mill-ruin-1969.jpg",
+   "prompt": "",
+   "credit": "Wittenoom Gorge, July 1969 (328), wilford peloquin, CC BY 2.0, https://commons.wikimedia.org/wiki/File:69-07_Centralian_Tours_328_Wittenoom_Gorge,_Australia_1969_(51240464100).jpg"
+  },
+  {
+   "file": "midnight-oil-1990-3x.png",
+   "prompt": "",
+   "credit": "Midnight Oil at Ruisrock, 30 June 1990 (scaled), Lax, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:MidnightOilRuisrock1990.jpg"
+  },
+  {
+   "file": "chapple.png",
+   "prompt": "",
+   "credit": "Robin Chapple MLC (scaled), WA Greens website, CC BY-SA 2.5 AU, https://commons.wikimedia.org/wiki/File:Robin_Chapple_MLC.jpg"
+  },
+  {
+   "file": "lung-asbestos-body-3x.png",
+   "prompt": "",
+   "credit": "Asbestos body in lung tissue (cut and scaled), Dr. Roshan Nasimudeen, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Asbestosis.jpg"
+  },
+  {
+   "file": "road-sign-2010.jpg",
+   "prompt": "",
+   "credit": "Road sign with Wittenoom blanked out, September 2010, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Wittenoom_WA_-_Road_Sign.JPG"
+  },
+  {
+   "file": "guest-house-2007-2x.png",
+   "prompt": "",
+   "credit": "Wittenoom town, 17 May 2007 (cut and enlarged), Whinging Pom, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Wittenoom_town.jpg"
+  },
+  {
+   "file": "street-2x.png",
+   "prompt": "",
+   "credit": "Deserted traffic island, Wittenoom (scaled), public-domain-image.com, public domain, https://commons.wikimedia.org/wiki/File:Deserted_traffic_island_wittenoom.jpg"
+  },
+  {
+   "file": "banjima-circle-1.jpg",
+   "prompt": "",
+   "credit": "Yarning circle in the Pilbara, 12 January 2024 (cut), Calistemon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yarning_circle_in_the_Pilbara,_Western_Australia,_January_2024_01.jpg"
+  },
+  {
+   "file": "banjima-circle-2.jpg",
+   "prompt": "",
+   "credit": "Yarning circle in the Pilbara, 12 January 2024 (cut), Calistemon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yarning_circle_in_the_Pilbara,_Western_Australia,_January_2024_05.jpg"
+  },
+  {
+   "file": "tailings-2011.jpg",
+   "prompt": "",
+   "credit": "Mine tailings, Wittenoom, 10 January 2011, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mine_Tailings_-_Wittenoom_WA.JPG"
+  },
+  {
+   "file": "cook-2025.jpg",
+   "prompt": "",
+   "credit": "Roger Cook, 1 July 2025, U.S. Consulate Perth, public domain, https://commons.wikimedia.org/wiki/File:Roger_Cook_2025_02.jpg"
+  }
+ ]
+}
