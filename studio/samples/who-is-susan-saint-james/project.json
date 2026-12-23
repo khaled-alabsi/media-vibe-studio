@@ -20,15 +20,15 @@
   {
    "file": "role-1-thief.png",
    "drawn": true,
-   "prompt": "An open black wall safe in a red panelled wall, its white and black door swung to the left with a red hub and eight white spokes. A big white cut diamond on the shelf. Below it a closed string of white pearls lies in the safe and hangs down over its edge, with a black pendant at its lowest point. In front on a white table lies a black eye mask with red ribbons. Nobody is there.",
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "An open blue wall safe in a brown wooden wall, its blue door swung to the left with a golden wheel. A big pale blue cut diamond on the shelf. Below it a closed string of white pearls lies in the safe and hangs down over its edge, with a green pendant at its lowest point. In front on a sand-coloured table lies a black eye mask with red ribbons. Nobody is there.",
+   "credit": "Illustration made by code, painted as a watercolour by the program",
    "review": {
     "critic_saw": "open safe with a diamond and pearls, and a burglar's mask, a jewel-thief caper",
     "accepted": true,
     "prompt_passes": [
      "An open wall safe with a necklace hanging out, a thief's mask in front.",
      "A wall safe stands open, a big cut diamond on its shelf and a string of pearls hanging out over its edge. A thief's eye mask lies on the table in front.",
-     "An open black wall safe in a red panelled wall, its white and black door swung to the left with a red hub and eight white spokes. A big white cut diamond on the shelf. Below it a closed string of white pearls lies in the safe and hangs down over its edge, with a black pendant at its lowest point. In front on a white table lies a black eye mask with red ribbons. Nobody is there."
+     "An open blue wall safe in a brown wooden wall, its blue door swung to the left with a golden wheel. A big pale blue cut diamond on the shelf. Below it a closed string of white pearls lies in the safe and hangs down over its edge, with a green pendant at its lowest point. In front on a sand-coloured table lies a black eye mask with red ribbons. Nobody is there."
     ],
     "self_check": [
      {
@@ -48,7 +48,7 @@
      },
      {
       "question": "look",
-      "answer": "flat white, red and black screen print",
+      "answer": "a loose watercolour in natural colours with dark pen lines on paper grain",
       "passed": true
      },
      {
@@ -88,15 +88,15 @@
   {
    "file": "role-2-bus.png",
    "drawn": true,
-   "prompt": "A red bus of the 1960s seen from the front, a red cross on the white board over its two white windows, a black grille, two round white lamps and a white bumper, on a straight black desert road with a white middle line. Black flat-topped mountains and a white sun under a red sky, one black cactus on each side on white ground. Nobody is there.",
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A yellow bus of the 1960s seen from the front, a red cross on the white board over its two pale blue windows, a dark grille, two round pale lamps and a white bumper, on a straight grey desert road with a white middle line. Red-brown flat-topped mountains and a yellow sun under a blue sky, one green cactus on each side on sand. Nobody is there.",
+   "credit": "Illustration made by code, painted as a watercolour by the program",
    "review": {
-    "critic_saw": "red bus on a desert road, a church bus",
+    "critic_saw": "yellow bus on a desert road, a church bus",
     "accepted": true,
     "prompt_passes": [
      "A church school's bus on a desert road.",
      "The old bus of a church school, a cross over its windows, comes towards us on a desert road between two cactuses.",
-     "A red bus of the 1960s seen from the front, a red cross on the white board over its two white windows, a black grille, two round white lamps and a white bumper, on a straight black desert road with a white middle line. Black flat-topped mountains and a white sun under a red sky, one black cactus on each side on white ground. Nobody is there."
+     "A yellow bus of the 1960s seen from the front, a red cross on the white board over its two pale blue windows, a dark grille, two round pale lamps and a white bumper, on a straight grey desert road with a white middle line. Red-brown flat-topped mountains and a yellow sun under a blue sky, one green cactus on each side on sand. Nobody is there."
     ],
     "self_check": [
      {
@@ -116,7 +116,7 @@
      },
      {
       "question": "look",
-      "answer": "flat white, red and black screen print",
+      "answer": "a loose watercolour in natural colours with dark pen lines on paper grain",
       "passed": true
      },
      {
@@ -156,15 +156,15 @@
   {
    "file": "role-3-magazine.png",
    "drawn": true,
-   "prompt": "A big magazine stands on a white desk, its cover red with a black lady's hat with a red band in a white circle under an empty black bar. Behind it on the right a pile of eight magazines in white, red and black. Above, a window with four black office towers in a red wall. Nobody is there.",
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A big magazine stands on a sand-coloured desk, its cover coral red with a black lady's hat with a red band in a cream circle under an empty blue bar. Behind it on the right a pile of magazines in white, green, yellow, blue and red. Above, a window with four blue and violet office towers in a green wall. Nobody is there.",
+   "credit": "Illustration made by code, painted as a watercolour by the program",
    "review": {
     "critic_saw": "a magazine with a hat on the cover, a stack of copies, a publishing story",
     "accepted": true,
     "prompt_passes": [
      "A magazine and a pile of magazines in a city office.",
      "A magazine with a lady's hat on its cover leans against a pile of magazines on a desk, a window with office towers behind.",
-     "A big magazine stands on a white desk, its cover red with a black lady's hat with a red band in a white circle under an empty black bar. Behind it on the right a pile of eight magazines in white, red and black. Above, a window with four black office towers in a red wall. Nobody is there."
+     "A big magazine stands on a sand-coloured desk, its cover coral red with a black lady's hat with a red band in a cream circle under an empty blue bar. Behind it on the right a pile of magazines in white, green, yellow, blue and red. Above, a window with four blue and violet office towers in a green wall. Nobody is there."
     ],
     "self_check": [
      {
@@ -184,7 +184,7 @@
      },
      {
       "question": "look",
-      "answer": "flat white, red and black screen print",
+      "answer": "a loose watercolour in natural colours with dark pen lines on paper grain",
       "passed": true
      },
      {
@@ -224,15 +224,15 @@
   {
    "file": "role-4-dracula.png",
    "drawn": true,
-   "prompt": "A big black bat with red eyes and a white mouth with two fangs spreads its wings before a huge white full moon on a red sky. Below it, clear of the moon, the black towers of New York with white windows, the tallest with a pointed roof in the middle. In front a red and black coffin with a white cross lies on white ground. Nobody is there.",
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A big black bat with red eyes and a white mouth with two fangs spreads its wings before a huge pale yellow full moon on a violet-blue night sky. Below it, clear of the moon, the dark blue towers of New York with yellow windows, the tallest with a pointed roof in the middle. In front a brown coffin with a golden cross lies on pale violet ground. Nobody is there.",
+   "credit": "Illustration made by code, painted as a watercolour by the program",
    "review": {
     "critic_saw": "vampire bat over a city, with a coffin",
     "accepted": true,
     "prompt_passes": [
      "A bat before a full moon over New York, a coffin below.",
      "A big bat with fangs flies before the full moon over the towers of New York, a closed coffin lies in front.",
-     "A big black bat with red eyes and a white mouth with two fangs spreads its wings before a huge white full moon on a red sky. Below it, clear of the moon, the black towers of New York with white windows, the tallest with a pointed roof in the middle. In front a red and black coffin with a white cross lies on white ground. Nobody is there."
+     "A big black bat with red eyes and a white mouth with two fangs spreads its wings before a huge pale yellow full moon on a violet-blue night sky. Below it, clear of the moon, the dark blue towers of New York with yellow windows, the tallest with a pointed roof in the middle. In front a brown coffin with a golden cross lies on pale violet ground. Nobody is there."
     ],
     "self_check": [
      {
@@ -252,7 +252,7 @@
      },
      {
       "question": "look",
-      "answer": "flat white, red and black screen print",
+      "answer": "a loose watercolour in natural colours with dark pen lines on paper grain",
       "passed": true
      },
      {
@@ -292,15 +292,15 @@
   {
    "file": "role-5-money-ball.png",
    "drawn": true,
-   "prompt": "A huge clear ball with a black outline, half full of white and red banknotes with a black spot and no print, stands on a red base on a white tiled floor. Behind it on each side a shop with a black window under a red and white striped awning, four round white lamps in a black ceiling, a red wall. Nobody is there.",
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "A huge clear ball with a dark outline, half full of green banknotes with a green spot and no print, stands on a red base on a white tiled floor. Behind it on each side a shop with a blue window, a red and white striped awning on the left and a green and white one on the right, four round yellow lamps in a blue ceiling, a sand-coloured wall. Nobody is there.",
+   "credit": "Illustration made by code, painted as a watercolour by the program",
    "review": {
     "critic_saw": "a giant glass globe full of banknotes in front of shops, a big-money scheme",
     "accepted": true,
     "prompt_passes": [
      "A huge clear ball full of banknotes in a shopping mall.",
      "A huge clear ball half full of banknotes stands on a red base in the hall of a shopping mall, a shop with a striped awning on each side.",
-     "A huge clear ball with a black outline, half full of white and red banknotes with a black spot and no print, stands on a red base on a white tiled floor. Behind it on each side a shop with a black window under a red and white striped awning, four round white lamps in a black ceiling, a red wall. Nobody is there."
+     "A huge clear ball with a dark outline, half full of green banknotes with a green spot and no print, stands on a red base on a white tiled floor. Behind it on each side a shop with a blue window, a red and white striped awning on the left and a green and white one on the right, four round yellow lamps in a blue ceiling, a sand-coloured wall. Nobody is there."
     ],
     "self_check": [
      {
@@ -320,7 +320,7 @@
      },
      {
       "question": "look",
-      "answer": "flat white, red and black screen print",
+      "answer": "a loose watercolour in natural colours with dark pen lines on paper grain",
       "passed": true
      },
      {
@@ -360,15 +360,15 @@
   {
    "file": "role-6-house.png",
    "drawn": true,
-   "prompt": "The red brick front of a New York town house, a black door with a red window under a white gable at the top of six white steps with black rails, a white window with red tulips on each side. On the white pavement in front a small red bicycle on the left and two suitcases side by side on the right, one black and one red. Nobody is there.",
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "The red-brown brick front of a New York town house, a green door with a blue window under a white gable at the top of six white steps with black rails, a white window with red tulips on each side. On the grey pavement in front a small red bicycle on the left and two suitcases side by side on the right, one brown and one blue. Nobody is there.",
+   "credit": "Illustration made by code, painted as a watercolour by the program",
    "review": {
     "critic_saw": "brick townhouse front door with steps, a bike and two suitcases, a flat-share story",
     "accepted": true,
     "prompt_passes": [
      "The front steps of a New York house with two suitcases and a child's bicycle.",
      "The brick front of a New York town house with one door at the top of its steps, a child's bicycle and two suitcases on the pavement.",
-     "The red brick front of a New York town house, a black door with a red window under a white gable at the top of six white steps with black rails, a white window with red tulips on each side. On the white pavement in front a small red bicycle on the left and two suitcases side by side on the right, one black and one red. Nobody is there."
+     "The red-brown brick front of a New York town house, a green door with a blue window under a white gable at the top of six white steps with black rails, a white window with red tulips on each side. On the grey pavement in front a small red bicycle on the left and two suitcases side by side on the right, one brown and one blue. Nobody is there."
     ],
     "self_check": [
      {
@@ -388,7 +388,7 @@
      },
      {
       "question": "look",
-      "answer": "flat white, red and black screen print",
+      "answer": "a loose watercolour in natural colours with dark pen lines on paper grain",
       "passed": true
      },
      {
@@ -428,15 +428,15 @@
   {
    "file": "role-7-san-francisco.png",
    "drawn": true,
-   "prompt": "The red Golden Gate Bridge with two equal towers and hanging cables crosses the bay before black hills, a red sun between the towers on a white sky. In front on a black road with white dashes stands a red and white police car of the 1970s, seen from the side, with a red lamp on the roof and a black shield on the door. Nobody is there.",
-   "credit": "Illustration made by code with Code2Image Master, style screenprint",
+   "prompt": "The orange-red Golden Gate Bridge with two equal towers and hanging cables crosses the blue bay before green hills, an orange sun between the towers on a pale blue sky. In front on a grey road with white dashes stands a black and white police car of the 1970s, seen from the side, with a red lamp on the roof and a golden shield on the door. Nobody is there.",
+   "credit": "Illustration made by code, painted as a watercolour by the program",
    "review": {
     "critic_saw": "Golden Gate Bridge and a police car, a San Francisco police series",
     "accepted": true,
     "prompt_passes": [
      "The Golden Gate Bridge with a police car in front.",
      "The Golden Gate Bridge crosses the bay, a police car of the 1970s stands on the road in front.",
-     "The red Golden Gate Bridge with two equal towers and hanging cables crosses the bay before black hills, a red sun between the towers on a white sky. In front on a black road with white dashes stands a red and white police car of the 1970s, seen from the side, with a red lamp on the roof and a black shield on the door. Nobody is there."
+     "The orange-red Golden Gate Bridge with two equal towers and hanging cables crosses the blue bay before green hills, an orange sun between the towers on a pale blue sky. In front on a grey road with white dashes stands a black and white police car of the 1970s, seen from the side, with a red lamp on the roof and a golden shield on the door. Nobody is there."
     ],
     "self_check": [
      {
@@ -456,7 +456,7 @@
      },
      {
       "question": "look",
-      "answer": "flat white, red and black screen print",
+      "answer": "a loose watercolour in natural colours with dark pen lines on paper grain",
       "passed": true
      },
      {
@@ -575,7 +575,11 @@
   },
   {
    "file": "1971-portrait-cut.jpg",
-   "credit": "Susan Saint James, 1971 (cut),Universal Television, public domain, https://commons.wikimedia.org/wiki/File:Susan_Saint_James_1971.jpg"
+   "credit": "Susan Saint James, 1971 (cut), Universal Television, public domain, https://commons.wikimedia.org/wiki/File:Susan_Saint_James_1971.jpg"
+  },
+  {
+   "file": "1955-rock-hudson.jpg",
+   "credit": "Rock Hudson, about 1955, Ray Jones, public domain, https://commons.wikimedia.org/wiki/File:Rock_Hudson_by_Ray_Jones,_c._1955_(cropped).jpg"
   },
   {
    "file": "1966-fame-is-the-name-of-the-game-portrait.jpg",
@@ -644,28 +648,30 @@
   {
    "id": "s01-opening",
    "title": "Opening: Sally's face",
-   "context": "After the roles: her face in the year she became Sally, the girl who had queued to see the man beside her, and her name.",
+   "context": "After the roles: her face in the year she became Sally, the star she had queued to see as a girl, and her name.",
    "turn": "from a famous wife on television to the girl who had queued to see the husband",
-   "template": "set_take",
+   "template": "footage_mix",
    "data": {
-    "src": "resource:1971-portrait-cut.jpg",
-    "face": {
-     "x": 0.25,
-     "y": 0.14,
-     "w": 0.43,
-     "h": 0.45
-    },
-    "rows": [
+    "footage": [
      {
-      "id": "girl",
-      "label": "As a girl",
-      "text": "queued to see Rock Hudson"
+      "id": "person",
+      "kind": "photo",
+      "src": "resource:1971-portrait-cut.jpg",
+      "move": "push_in"
      },
      {
+      "id": "hudson",
+      "kind": "photo",
+      "src": "resource:1955-rock-hudson.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
       "id": "name",
-      "label": "Name",
       "text": "Susan Saint James",
-      "big": true
+      "place": "bottom"
      }
     ]
    },
@@ -675,19 +681,22 @@
      "mood": "neutral",
      "events": [
       {
-       "action": "slate",
-       "targets": [],
-       "at": 0.4
-      },
-      {
-       "action": "write",
+       "action": "show",
        "targets": [
-        "girl"
+        "person"
        ],
-       "at": 0.66
+       "at": 0.0
       },
       {
-       "action": "write",
+       "action": "insert",
+       "targets": [
+        "hudson"
+       ],
+       "at": 0.4,
+       "seconds": 6
+      },
+      {
+       "action": "text",
        "targets": [
         "name"
        ],
@@ -1362,5 +1371,6 @@
    },
    "titleIsDefault": true
   }
- ]
+ ],
+ "drawingLook": "watercolour"
 }
