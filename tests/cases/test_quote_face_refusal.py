@@ -117,6 +117,34 @@ def test_a_face_box_that_ends_above_the_chin_is_refused_before_the_voice_defect(
     harness.check("a tool that lays nothing under the chin is not looked at", other_list == [], str(other_list))
 
 
+def _list_board_refusals(face: dict,
+                         template: str = "set_take") -> list[str]:
+    """Give me the check's refusals of a clapperboard opening on a photo of 2304 x 3456 pixels with this face box."""
+
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        _write_photo(path=media_dir / "portrait.jpg", size=(2304, 3456))
+        project = {"resolution": TALL,
+                   "scenes": [{"id": "s01-face", "template": template, "data": {"src": "resource:portrait.jpg", "face": face}}]}
+
+        return studio_project_service.list_board_room_refusals(project=project, media_dir=media_dir)
+
+
+def test_an_opening_face_too_large_for_the_clapperboard_is_refused_before_the_voice_defect():
+    # The defect: an opening on a close portrait was refused by its page at the drawing ("no room under the face for the
+    # clapperboard"), after the voice was made. The fix: the build works out where the page puts the chin and refuses it first.
+    large_list = _list_board_refusals(face={"x": 0.2, "y": 0.15, "w": 0.64, "h": 0.5})
+    harness.check("a face whose chin stands too low is refused, naming its scene and photo",
+                  len(large_list) == 1 and "'s01-face'" in large_list[0] and "'portrait.jpg'" in large_list[0], str(large_list))
+    high_list = _list_board_refusals(face={"x": 0.34, "y": 0.15, "w": 0.4, "h": 0.39})
+    harness.check("a face whose chin stands above the board passes", high_list == [], str(high_list))
+    lifted_list = _list_board_refusals(face={"x": 0.35, "y": 0.42, "w": 0.24, "h": 0.22})
+    harness.check("a small face that stands low passes, since the page draws the photo closer and lifts it", lifted_list == [],
+                  str(lifted_list))
+    other_list = _list_board_refusals(face={"x": 0.2, "y": 0.15, "w": 0.64, "h": 0.5}, template="spotlight_photo")
+    harness.check("a tool with no board is not looked at", other_list == [], str(other_list))
+
+
 def _list_memorial_refusals(face_height: float,
                             template: str = "memorial_fade") -> list[str]:
     """Give me the check's refusals of a memorial scene whose face starts at a tenth of a tall photo and is this high."""
