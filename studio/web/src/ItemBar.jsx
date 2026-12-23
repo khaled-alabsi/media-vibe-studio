@@ -160,7 +160,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
                         : {maxWidth: Number.isFinite(roomWidth) ? roomWidth - STAGE_EDGE_PX : undefined,
                            ...(spot.top === undefined ? {top: "auto", bottom: "calc(8px * var(--inverse-scale))", transformOrigin: "bottom center"}
                                                       : {top: `calc(${spot.top}px + 8px * var(--inverse-scale))`})}}>
-      {!isUnder && !isNameChosen && <span className="picture-item-name" style={{minWidth: `${Math.min(fieldPick.name.length, LEAST_NAME_LETTERS) * 0.8}ch`}} title={fieldPick.name}>{fieldPick.name}</span>}
+      {!isUnder && !isNameChosen && <span className="picture-item-name" style={{minWidth: `max(40px, ${Math.min(fieldPick.name.length, LEAST_NAME_LETTERS) * 0.8}ch)`}} title={fieldPick.name}>{fieldPick.name}</span>}
       {fieldPick.here && (fieldPick.here.actionList.length > 0 || fieldPick.here.speaker || fieldPick.here.stepList.length > 0) && <HereMenu name={fieldPick.name} here={fieldPick.here} level={level} />}
       {place && fieldPick.isPair && <Button size="compact-md" variant="default" onClick={() => move(fieldPick.isFirst ? 1 : -1)}>Swap sides</Button>}
       {fieldPick.choiceList.map((choice) => <ChoiceMenu key={choice.path} choice={choice} isAlone={isUnder && choice.path === fieldPick.field} />)}

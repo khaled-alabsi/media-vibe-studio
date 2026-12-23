@@ -219,6 +219,20 @@ test("the bar of a station stands in one row at 1100 px defect", async () => {
   assert.ok(box.height < 60, `the bar is one row high: ${box.height}`);
 });
 
+// The defect: the bar of a thing with a short name ("New", just added) put its last button in a second row, however wide the stage was: the name
+// counted for less in the bar's width than the room it took in the row. The fix: the name counts for the 40 px it takes.
+test("the bar of a thing just added stands in one row at 1440 px defect", async () => {
+  const {page, clickText, saveAfter} = await openToolScene("pie", "Item bar short name");
+  await clickText("Direct");
+  await saveAfter(() => page.getByRole("toolbar", {name: "Direct picked"}).getByRole("button", {name: "Add"}).click({timeout: SEEN_LIMIT_MS}));
+  const bar = page.getByRole("toolbar", {name: "New picked"});
+  await bar.waitFor({timeout: SEEN_LIMIT_MS});
+  await page.waitForTimeout(700);
+  const box = await bar.boundingBox();
+  assert.ok(box.height < 60, `the bar is one row high: ${box.height}`);
+  assert.equal(await bar.getByText("Done", {exact: true}).count(), 1, "with so much room its buttons keep their words");
+});
+
 // The defect: a memory with more in it than it holds was refused with the page's own words ("gpu adds up to 61.6 GB"), and nothing led to the box.
 // The fix: the red line under the picture names the memory by its title, stands alone, and its button puts the cursor into the box.
 test("a memory that is too full is named in one red line that opens its box defect", async () => {
