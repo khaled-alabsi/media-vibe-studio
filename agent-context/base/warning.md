@@ -228,7 +228,9 @@ when it is relevant to your work. The constitution's opening says what this file
   newspaper column came back with words nobody printed. Fetch the page's full scan instead (the Internet Archive gives it
   through its picture address, `.../full/max/0/default.jpg`), and cut the column from that. A photo scanned from a printed page or taken off a screen carries a
   pattern of dots or a mesh, and the enlarger draws it sharper: smooth the small photo first (`ffmpeg -i <photo> -vf
-  "gblur=sigma=1.2" <smoothed>`), enlarge that one, and look at it at full size.
+  "gblur=sigma=1.2" <smoothed>`), enlarge that one, and look at it at full size. In a cut under about 200 px wide the
+  enlarger can invent such a mesh itself, over grass or seats, where the small photo has none: then enlarge it plainly
+  (`ffmpeg -i <photo> -vf "scale=1080:-2:flags=bicubic,gblur=sigma=1.6,unsharp=11:11:0.7,noise=alls=5:allf=t" <large>`).
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of
   height, and about 1000 px (562 x 999) when the camera moves over it. A cut that takes marks or labels off a picture
   shrinks it: count the cut's pixels against 562 x 999 before the build, and cut a taller window when it falls short.
@@ -263,7 +265,9 @@ when it is relevant to your work. The constitution's opening says what this file
   a sixth time over a small island with other islands and a continent near it: about 2 s of flat light blue with one
   island, in the fall and in the closing rise. The tool now also tests for open sea where its map takes over. It came
   back a seventh time over a larger island, as a crude beige outline in flat blue, in the fall and in the closing rise.
-  The tool now leaves its map out wherever land fills under 15% of it.
+  The tool now leaves its map out wherever land fills under 15% of it. It came back an eighth time beside a mainland's
+  rugged coast, with enough land in view: the coast was a crude beige kite, since the map's coast had one point every few
+  kilometres. The tool now draws its map from finer coast data near the ground.
 - A script cut to fit a Short keeps the event and drops its outcome: ash fell on a boat's crew, islanders were
   measured and taken away, and the video never said what it did to them. The owner had called a draft "missing a lot
   of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence

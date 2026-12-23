@@ -15,6 +15,7 @@ from pathlib import Path
 
 import config
 from models.story_check_errors import StoryCheckAnswerError, StoryCheckInputError
+from services import model_endpoint_client
 from steps import story_check_service
 
 PROJECT_FILE = "project.json"                             # a Studio project's file: the reading is kept beside it for the build
@@ -44,6 +45,18 @@ def _read_scene_list(file: Path) -> list[dict]:
     return scene_list
 
 
+def _fetch_answer(url: str,
+                  body: dict) -> dict:
+    """Give me the language host's whole answer to the chat request `body`."""
+
+    request = urllib.request.Request(f"{url}/chat/completions", data=json.dumps(body).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=TIMEOUT_S, context=model_endpoint_client.build_certificate_context()) as response:
+        answer = json.loads(response.read())
+
+    return answer
+
+
 def _print_reading(result: dict,
                    seconds: float) -> None:
     print(f"{result['thrownFacts']} sentences have nothing before them that leads to them; "
@@ -70,12 +83,9 @@ def cmd_check_story(args: argparse.Namespace) -> int:
     except StoryCheckInputError as error:
         print(error)
         return 2
-    request = urllib.request.Request(f"{url}/chat/completions", data=json.dumps(body).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"})
     started = time.time()
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
-            answer = json.loads(response.read())
+        answer = _fetch_answer(url=url, body=body)
         if answer["choices"][0].get("finish_reason") == "length":
             print(f"The model's reading was cut off at its length limit of {body['max_tokens']} tokens; nothing was read.")
             return 2

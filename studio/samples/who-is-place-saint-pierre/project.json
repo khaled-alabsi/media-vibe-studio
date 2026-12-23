@@ -1,0 +1,1063 @@
+{
+ "name": "Who is place, horror: Saint-Pierre",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "saint-pierre-dread-creole",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "A town under a waking volcano was told that it was safe, and the one who could not leave his cell survived what killed almost everybody else.",
+ "people": [
+  {
+   "name": "Louis Mouttet",
+   "pictures": [
+    "mouttet-1902.jpg"
+   ]
+  },
+  {
+   "name": "Ludger Sylbaris",
+   "pictures": [
+    "sylbaris.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Mount Pelée",
+  "San Juan",
+  "Puerto Rico"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the stone cell of the prisoner who lived, said with the town's name, then the burnt shore of the town whose people did not.",
+   "turn": "from a punishment to a rescue",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cell",
+      "kind": "photo",
+      "src": "resource:cell-2018.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.65
+     },
+     {
+      "id": "burnt",
+      "kind": "photo",
+      "src": "resource:ruins-12-may.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Saint-Pierre",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "A prisoner of Saint-Pierre survived because he was locked in a stone cell.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cell"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.17
+      }
+     ]
+    },
+    {
+     "words": "Outside his cell, a volcano killed about twenty-eight thousand people.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a stone cell"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burnt"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the town's name and how many the volcano killed: now which volcano it was, where it lies, and how near the town stood to it.",
+   "turn": "from an unknown name to a town under a volcano",
+   "template": "place_dive",
+   "data": {
+    "name": "Saint-Pierre",
+    "lat": 14.742,
+    "lon": -61.176,
+    "city": {
+     "name": "San Juan",
+     "lat": 18.4655,
+     "lon": -66.1057
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:2021-sentinel2-saint-pierre-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w20",
+      "src": "resource:2021-sentinel2-saint-pierre-20km.jpg",
+      "width_km": 20
+     }
+    ],
+    "photo": {
+     "src": "resource:bay-1905.jpg",
+     "x": 0.72,
+     "y": 0.5
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "That volcano is Mount Pelée, on Martinique, a French island in the Caribbean.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a volcano"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.35,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "San Juan, in Puerto Rico, is about six hundred and seventy kilometres away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "island in the Caribbean"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.78,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "But Saint-Pierre stood only about seven kilometres from the volcano's top.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "kilometres away"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w20"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.12
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-town-and-ash",
+   "title": "The town and the ash",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the town at the foot of the volcano: now what a town it was, how the ash and the mud came, and who fled into it and out of it.",
+   "turn": "from a rich town to people who ask whether they are in danger",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:theatre-1902.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:street-1902.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:washing-1902.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:mountain-1902.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:refugees-1902.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:mouttet-1902.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "theatre",
+      "x": 0.3,
+      "y": 0.1,
+      "w": 0.4,
+      "h": 0.3
+     },
+     {
+      "id": "street",
+      "x": 0.6,
+      "y": 0.45,
+      "w": 0.35,
+      "h": 0.4,
+      "note": "1902"
+     },
+     {
+      "id": "washing",
+      "x": 0.55,
+      "y": 0.5,
+      "w": 0.4,
+      "h": 0.25
+     },
+     {
+      "id": "smoke",
+      "x": 0.2,
+      "y": 0.4,
+      "w": 0.4,
+      "h": 0.25
+     },
+     {
+      "id": "families",
+      "x": 0.3,
+      "y": 0.25,
+      "w": 0.4,
+      "h": 0.4
+     },
+     {
+      "id": "governor",
+      "x": 0.2,
+      "y": 0.08,
+      "w": 0.5,
+      "h": 0.42,
+      "person": true
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "It was a rich town, called the little Paris.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Saint-Pierre"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But in May nineteen oh two, volcanic ash turned its streets white.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a rich town"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "street"
+       ],
+       "at": 0.22,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "A teacher wrote on May third that everyone might be swallowed at any moment.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "volcanic ash"
+     },
+     "events": []
+    },
+    {
+     "words": "Two days later, boiling mud swallowed a sugar works and at least twenty-three people.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "swallowed at any moment"
+     },
+     "events": []
+    },
+    {
+     "words": "Some townspeople left by boat, but frightened villagers were pouring in.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "boiling mud"
+     },
+     "events": []
+    },
+    {
+     "words": "Governor Louis Mouttet asked a commission whether Saint-Pierre was in danger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "frightened villagers"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s04-told-it-is-safe",
+   "title": "Told that it is safe",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the governor ask whether the town is in danger: now the answer, what the paper and the governor made of it, and the morning that proved them wrong.",
+   "turn": "from a town told that it is safe to a town destroyed within minutes",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "roofs",
+      "kind": "photo",
+      "src": "resource:roofs-1902.jpg",
+      "move": "push_in",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "paper",
+      "kind": "photo",
+      "src": "resource:newspaper-1902.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:rue-1905.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "crowd",
+      "kind": "photo",
+      "src": "resource:mass-1902.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.75
+     },
+     {
+      "id": "ships",
+      "kind": "photo",
+      "src": "resource:seaside-1905.jpg",
+      "move": "push_in",
+      "x": 0.35,
+      "y": 0.6
+     },
+     {
+      "id": "feast",
+      "kind": "photo",
+      "src": "resource:festival-1900.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "cloud",
+      "kind": "photo",
+      "src": "resource:cloud-1902.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "burning",
+      "kind": "photo",
+      "src": "resource:burning-1902.jpg",
+      "move": "push_in",
+      "x": 0.72,
+      "y": 0.6
+     },
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:ruins-11-may.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "palace",
+      "kind": "photo",
+      "src": "resource:palace-1903.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.55
+     },
+     {
+      "id": "prisoner",
+      "kind": "photo",
+      "src": "resource:sylbaris.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "It answered on May seventh that the town's safety was absolutely assured.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked a commission"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "roofs"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That day, the town's paper asked this about people leaving.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "on May seventh"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.12,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "\"Where could one be better than at Saint-Pierre?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The governor came to town with his wife, to reassure people.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "at Saint-Pierre"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowd"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "At dawn on May eighth, a candidate in the coming election fled with his family.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to reassure people"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ships"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "He later blamed the governor for not emptying the town.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a candidate"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "feast"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The town was still full when a black cloud ran down the volcano that morning.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "not emptying the town"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cloud"
+       ],
+       "at": 0.36,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "It was hot gas and ash, and within minutes the town was destroyed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a black cloud"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "burning"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Most people died within seconds of breathing that gas.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "hot gas and ash"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The governor, his wife, the teacher and his family were among them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Most people died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "palace"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "But the prisoner from that stone cell, Ludger Sylbaris, was still alive.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "were among them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prisoner"
+       ],
+       "at": 0.02,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-prisoner-and-today",
+   "title": "The prisoner, and the place today",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the prisoner was still alive: now what the ash did to him, who found him, what became of him, and where his cell can be seen today.",
+   "turn": "from a man nobody answers to a cell that visitors come to see",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:cell-window-2011.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:ruins-tall-1905.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:sylbaris.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:north-1902.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:town-2019.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:cell-gate-2020.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "grating",
+      "x": 0.21,
+      "y": 0.32,
+      "w": 0.17,
+      "h": 0.2,
+      "named_by": "a grating"
+     },
+     {
+      "id": "volcano",
+      "x": 0.42,
+      "y": 0.18,
+      "w": 0.26,
+      "h": 0.28,
+      "named_by": "The volcano"
+     },
+     {
+      "id": "cell",
+      "x": 0.36,
+      "y": 0.33,
+      "w": 0.42,
+      "h": 0.32,
+      "named_by": "the prisoner's cell"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Hot ash had burned him through a grating, and nobody answered his cries.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "still alive"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "grating"
+       ],
+       "at": 0.38,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Three days later, two men searching the ruins heard him and freed him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "nobody answered his cries"
+     },
+     "events": []
+    },
+    {
+     "words": "He was later pardoned, and an American circus showed him as the only survivor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "freed him"
+     },
+     "events": []
+    },
+    {
+     "words": "But a shoemaker at the town's edge had survived too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the only survivor"
+     },
+     "events": []
+    },
+    {
+     "words": "The volcano they survived is on yellow alert today, but an eruption soon is unlikely.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had survived too"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "volcano"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "From the capital, Fort-de-France, you can drive to the prisoner's cell in forty-five minutes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "an eruption soon is unlikely"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "cell"
+       ],
+       "at": 0.55,
+       "seconds": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the prisoner's cell as it stands today: the camera rises from the island back up to the earth, while one sentence goes back to the dead of the opening.",
+   "turn": "from the one who was found to the thousands who were not",
+   "template": "place_dive",
+   "data": {
+    "name": "Saint-Pierre",
+    "lat": 14.742,
+    "lon": -61.176,
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:2021-sentinel2-saint-pierre-40km.jpg",
+      "width_km": 40
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It stands in a town of about four thousand, built over thousands never found.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the prisoner's cell"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "cell-2018.jpg",
+   "prompt": "",
+   "credit": "Cell of Ludger Sylbaris, Patrice78500, 2018, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cachot_de_Cyparis.jpg"
+  },
+  {
+   "file": "ruins-12-may.jpg",
+   "prompt": "",
+   "credit": "Ruins of Saint-Pierre, 12 May 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "2021-sentinel2-saint-pierre-40km.jpg",
+   "prompt": "",
+   "credit": "Martinique, 1 January 2021, the east from 27 January 2025 (tiles joined, cut and lightened), contains modified Copernicus Sentinel data 2021 and 2025, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "2021-sentinel2-saint-pierre-20km.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre and Mount Pelée, 1 January 2021, the east from 27 January 2025 (tiles joined, cut and lightened), contains modified Copernicus Sentinel data 2021 and 2025, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "bay-1905.jpg",
+   "prompt": "",
+   "credit": "Bay and town before 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "theatre-1902.jpg",
+   "prompt": "",
+   "credit": "Theatre before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "street-1902.jpg",
+   "prompt": "",
+   "credit": "Rue Victor Hugo before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "washing-1902.jpg",
+   "prompt": "",
+   "credit": "Washing in the river Roxelane before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "mountain-1902.jpg",
+   "prompt": "",
+   "credit": "Mount Pelée opposite the Rivière Sèche, 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "refugees-1902.jpg",
+   "prompt": "",
+   "credit": "Refugees on the road, 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "mouttet-1902.jpg",
+   "prompt": "",
+   "credit": "Louis Mouttet, La Dépêche coloniale illustrée, 31 January 1902 (cut), public domain, https://commons.wikimedia.org/wiki/File:Mouttet,_Louis_(Dépêche_coloniale_illustrée,_1902-01-31).jpeg"
+  },
+  {
+   "file": "roofs-1902.jpg",
+   "prompt": "",
+   "credit": "Roofs and roadstead before 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "newspaper-1902.jpg",
+   "prompt": "",
+   "credit": "Les Colonies, 7 May 1902 (one column), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "rue-1905.jpg",
+   "prompt": "",
+   "credit": "Rue Victor Hugo before 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "mass-1902.jpg",
+   "prompt": "",
+   "credit": "Cathedral of Saint-Pierre, 4 May 1902 (cut), Henry Cunge, public domain, https://commons.wikimedia.org/wiki/File:Saint-Pierre_de_la_Martinique_La_Cathédrale,_vue_prise_le_dimanche_avant_la_catastrophe.jpg"
+  },
+  {
+   "file": "seaside-1905.jpg",
+   "prompt": "",
+   "credit": "The town from the sea side before 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "festival-1900.jpg",
+   "prompt": "",
+   "credit": "Water festival of 14 July, about 1900 (cut), K. Le Deley, public domain, https://commons.wikimedia.org/wiki/File:Saint-Pierre,_Fête_nautique_du_14_juillet.png"
+  },
+  {
+   "file": "cloud-1902.jpg",
+   "prompt": "",
+   "credit": "Ash cloud of Mount Pelée, 16 December 1902 (cut), Alfred Lacroix, public domain, https://commons.wikimedia.org/wiki/File:Photographie_du_nuage_noir_du_16_décembre_1902_lors_de_l'éruption_de_la_Montagne_Pelée_en_Martinique.jpg"
+  },
+  {
+   "file": "burning-1902.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre burning, May 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "ruins-11-may.jpg",
+   "prompt": "",
+   "credit": "Rue Victor Hugo, 11 May 1902 (cut), in Angelo Heilprin, Mont Pelée and the Tragedy of Martinique, 1903, public domain, https://archive.org/details/montpeletraged00heiluoft"
+  },
+  {
+   "file": "palace-1903.jpg",
+   "prompt": "",
+   "credit": "Where the governor's palace stood, 1903 (half of a stereo card, cut), Keystone View Company, public domain, https://archive.org/details/loc-stereograph-cards-2002698048-here-is-where-the-governor-s-palace-stoo"
+  },
+  {
+   "file": "sylbaris.jpg",
+   "prompt": "",
+   "credit": "Ludger Sylbaris, postcard, about 1902 (cut, the lower part darkened), public domain, https://commons.wikimedia.org/wiki/File:Cyparis.jpg"
+  },
+  {
+   "file": "cell-window-2011.jpg",
+   "prompt": "",
+   "credit": "Front of the cell, Thérèse Gaigé, 2011, CC0, https://commons.wikimedia.org/wiki/File:Ruines_de_la_prison_(Saint-Pierre,_Martinique)_-_06.jpg"
+  },
+  {
+   "file": "ruins-tall-1905.jpg",
+   "prompt": "",
+   "credit": "Ruins in the Rue Victor Hugo, 1902 (cut), in C. Lambolez, Saint-Pierre-Martinique 1635-1902, 1905, public domain, https://archive.org/details/saintpierremart00crgoog"
+  },
+  {
+   "file": "north-1902.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre in ruins, looking north, 1902 (cut from a stereo card), Library of Congress, public domain, https://archive.org/details/loc-stereograph-cards-2006688499-martinique-st-pierre-volcanic-eruption-1"
+  },
+  {
+   "file": "town-2019.jpg",
+   "prompt": "",
+   "credit": "Saint-Pierre and Mount Pelée, Rehcral, 2019, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ville_de_Saint-Pierre.jpg"
+  },
+  {
+   "file": "cell-gate-2020.jpg",
+   "prompt": "",
+   "credit": "Cell through the prison's gateway, Larry Syverson, 2020, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Martinique_-_St._Pierre_-_The_Prison_-_Sylbaris_Crypt.jpg"
+  }
+ ]
+}

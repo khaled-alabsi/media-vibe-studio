@@ -1,0 +1,1346 @@
+{
+ "name": "Who was Gene Hackman (film set, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "gene-hackman-small-gesture",
+ "thread": "A wave of his father's hand told a boy that he was left; it taught him how much a small gesture can mean, he became an actor, was away from his own children for work, and to them he was in the end just Dad.",
+ "drawingLook": "screen-print",
+ "pictures": [
+  {
+   "file": "role-1-bank-robbers-car.png",
+   "drawn": true,
+   "prompt": "A bank with a gable and five tall black columns under a red sky. Before it stands a black car of the 1930s seen from the side, with spoked wheels, a round headlamp and three windows. In front of the car stand two full black sacks tied at the top. Banknotes with a black dot and no print fly through the air and lie on the ground. Nobody is there.",
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "review": {
+    "critic_saw": "Depression-era bank robbery",
+    "accepted": true,
+    "prompt_passes": [
+     "A black car of the 1930s and sacks of money before a bank.",
+     "A black car of the 1930s stands before a bank with tall columns; two full sacks stand in front of it and banknotes fly through the air.",
+     "A bank with a gable and five tall black columns under a red sky. Before it stands a black car of the 1930s seen from the side, with spoked wheels, a round headlamp and three windows. In front of the car stand two full black sacks tied at the top. Banknotes with a black dot and no print fly through the air and lie on the ground. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the car of bank robbers before a bank, money in the air",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand and hang as they should",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a bank robbery of the 1930s",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-wiretapper.png",
+   "drawn": true,
+   "prompt": "A red wall with a white window blind of ten slats and its cord. On a black table stands a black tape recorder with two reels, two dials with needles, two knobs and a row of buttons. A pair of headphones hangs from the table on a cable. On the right a black saxophone with white keys and a wide bell stands upright on a small stand on the floor. Nobody is there.",
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "review": {
+    "critic_saw": "the wiretapper's room",
+    "accepted": true,
+    "prompt_passes": [
+     "A big tape recorder, headphones and a saxophone in a room with the blind down.",
+     "A tape recorder with two reels stands on a table, headphones hang from it, a saxophone stands beside it, and the window blind is down.",
+     "A red wall with a white window blind of ten slats and its cord. On a black table stands a black tape recorder with two reels, two dials with needles, two knobs and a row of buttons. A pair of headphones hangs from the table on a cable. On the right a black saxophone with white keys and a wide bell stands upright on a small stand on the floor. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the room of a man who listens to others, with his saxophone",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand and hang as they should",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a listening room with a saxophone",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-missile-over-the-fault.png",
+   "drawn": true,
+   "prompt": "A black missile with a pointed top, three white marks and two fins rises on a big white cloud of smoke into a red sky. Behind it are black hills with flat tops. The white desert ground is split by a wide black crack with corners that runs down to the lower edge, and thin cracks run from it. A cactus stands on each side. Nobody is there.",
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "review": {
+    "critic_saw": "a missile launch that splits the desert",
+    "accepted": true,
+    "prompt_passes": [
+     "A missile rises over a desert that is split by a crack.",
+     "A black missile rises on a cloud of smoke into a red sky; the desert ground below it is split by a wide crack.",
+     "A black missile with a pointed top, three white marks and two fins rises on a big white cloud of smoke into a red sky. Behind it are black hills with flat tops. The white desert ground is split by a wide black crack with corners that runs down to the lower edge, and thin cracks run from it. A cactus stands on each side. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a missile over a desert that breaks apart",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand and rise as they should",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a missile that splits the desert",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-country-basketball.png",
+   "drawn": true,
+   "prompt": "The red wall of a wooden barn with a black roof fills the picture. On it hangs a white board with a black frame, a ring and a white net. A black basketball with white lines is in the air above the board. Two tall maize plants stand on each side. In front stands a long black bench, and on it lies a whistle on a string. Nobody is there.",
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "review": {
+    "critic_saw": "small-town farm basketball and its coach",
+    "accepted": true,
+    "prompt_passes": [
+     "A basketball hoop on a barn, with a coach's whistle on a bench.",
+     "A basketball flies to a hoop on the wall of a red barn between maize plants; a whistle lies on the bench in front.",
+     "The red wall of a wooden barn with a black roof fills the picture. On it hangs a white board with a black frame, a ring and a white net. A black basketball with white lines is in the air above the board. Two tall maize plants stand on each side. In front stands a long black bench, and on it lies a whistle on a string. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "basketball in the country, with the coach's whistle",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand and hang as they should",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "small-town basketball and its coach",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-western-sheriff.png",
+   "drawn": true,
+   "prompt": "The empty main street of a western town with black wooden houses on both sides and black hills at its end, a red sky and a big white sun. In front stands a black rail on two posts. Over it hangs a black gun belt with cartridges, a buckle and a holster that holds a revolver. On the left post is a round white badge with a black star of five points. Nobody is there.",
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "review": {
+    "critic_saw": "the western sheriff",
+    "accepted": true,
+    "prompt_passes": [
+     "A sheriff's star and gun belt in the empty street of a western town.",
+     "A gun belt with a revolver hangs over a rail in the empty street of a western town, and a sheriff's star is on its post.",
+     "The empty main street of a western town with black wooden houses on both sides and black hills at its end, a red sky and a big white sun. In front stands a black rail on two posts. Over it hangs a black gun belt with cartridges, a buckle and a holster that holds a revolver. On the left post is a round white badge with a black star of five points. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a sheriff's star and gun in a western street",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand and hang as they should",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the sheriff of a western town",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-car-under-the-train.png",
+   "drawn": true,
+   "prompt": "White city houses with black windows under a red sky. In front of them a black train with white windows and a red stripe runs on a black steel bridge with crossed bars on three pillars. Under the bridge a long black car of about 1970 races to the right, with speed lines and a small cloud of dust behind it. Black marks divide the white street. Nobody is seen.",
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "review": {
+    "critic_saw": "the car chase under the elevated train",
+    "accepted": true,
+    "prompt_passes": [
+     "A car races under an elevated train.",
+     "A car of about 1970 races along a city street under a train that runs on a steel bridge above it.",
+     "White city houses with black windows under a red sky. In front of them a black train with white windows and a red stripe runs on a black steel bridge with crossed bars on three pillars. Under the bridge a long black car of about 1970 races to the right, with speed lines and a small cloud of dust behind it. Black marks divide the white street. Nobody is seen."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a car that chases a train on a steel bridge",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the parts of the description are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the things stand and drive as they should",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a car chase under an elevated train",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "him-1972.jpg",
+   "credit": "Gene Hackman, 1972 (cut, enlarged), Chicago Daily News, public domain, https://commons.wikimedia.org/wiki/File:Gene_Hackman_-_1972.jpg"
+  },
+  {
+   "file": "him-1951.jpg",
+   "credit": "Gene Hackman in the Marine Corps, about 1951 (cut, enlarged), USMC, public domain, https://commons.wikimedia.org/wiki/File:Gene_Hackman_in_the_USMC.jpg"
+  },
+  {
+   "file": "him-1987.jpg",
+   "credit": "Gene Hackman, 1987 (cut, enlarged), White House Photographic Office, public domain, https://commons.wikimedia.org/wiki/File:Gene_Hackman_1987.jpg"
+  },
+  {
+   "file": "chicago-1940.jpg",
+   "credit": "Under the elevated railway, Chicago, Illinois, 1940 (cut, enlarged), John Vachon, Farm Security Administration, public domain, https://commons.wikimedia.org/wiki/File:Under_the_elevated_railway,_Chicago,_Illinois_fsa8a06711u.jpg"
+  },
+  {
+   "file": "street-1943.jpg",
+   "credit": "A street corner in New Iberia, Louisiana, 1943 (cut, enlarged), John Vachon, public domain, https://commons.wikimedia.org/wiki/File:NewIberiaStreetcornerVachon.jpg"
+  },
+  {
+   "file": "cinema-1938.jpg",
+   "credit": "A movie theatre in Romney, West Virginia, 1938 (cut, enlarged), John Vachon, Farm Security Administration, public domain, https://commons.wikimedia.org/wiki/File:MovieTheatreRomneyWV.jpg"
+  },
+  {
+   "file": "fire-1961.jpg",
+   "credit": "Warehouse fire at Merrill Field, 1961 (cut, enlarged), City of Anchorage, public domain, https://commons.wikimedia.org/wiki/File:Warehouse_fire_at_Merrill_Field_1961.jpg"
+  },
+  {
+   "file": "friedkin-1973.jpg",
+   "credit": "William Friedkin in Georgetown, 1973 (cut, enlarged), Warner Bros., public domain, https://commons.wikimedia.org/wiki/File:William_Friedkin,_Owen_Roizman_and_William_Peter_Blatty_making_The_Exorcist_in_the_streets_of_Georgetown.jpg"
+  },
+  {
+   "file": "el-1973.jpg",
+   "credit": "125th Street elevated train platform, New York, 1973 (cut, enlarged), National Archives, public domain, https://commons.wikimedia.org/wiki/File:125TH_STREET_ELEVATED_TRAIN_PLATFORM_-_NARA_-_548254.jpg"
+  },
+  {
+   "file": "him-rifle-1967.jpg",
+   "credit": "Gene Hackman with the cast of Bonnie and Clyde, 1967 (cut, enlarged), Warner Bros.-Seven Arts, public domain, https://commons.wikimedia.org/wiki/File:Bonnie_and_Clyde_(1967_cast_photo).jpg"
+  },
+  {
+   "file": "him-oscar-1972.jpg",
+   "credit": "Gene Hackman at the Oscars cake of The Poseidon Adventure, 1972 (cut, enlarged), Bruce H. Cox, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Actors_on_the_set_of_The_Poseidon_Adventure_celebrating_their_Oscar_wins.jpg"
+  },
+  {
+   "file": "oscars-1972.jpg",
+   "credit": "Two Oscar statuettes, 1972 (cut, enlarged), Bruce H. Cox, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Actors_on_the_set_of_The_Poseidon_Adventure_celebrating_their_Oscar_wins.jpg"
+  },
+  {
+   "file": "eastwood-1992.jpg",
+   "credit": "Clint Eastwood, 1992 (cut, enlarged), Roland Godefroy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Clint-eastwood-06b_(Eastwood_crop).jpg"
+  },
+  {
+   "file": "penn-1972.jpg",
+   "credit": "Arthur Penn, 1972 (cut, enlarged), PBS, public domain, https://commons.wikimedia.org/wiki/File:PBS_photo_of_Arthur_Penn_1972.jpg"
+  },
+  {
+   "file": "him-close-2008.jpg",
+   "credit": "Gene Hackman at a book signing in Albuquerque, 2008 (cut, enlarged), Bill Chodubski, public domain, https://commons.wikimedia.org/wiki/File:Gene_hackman.jpg"
+  },
+  {
+   "file": "him-white-house-1987.jpg",
+   "credit": "Gene Hackman at the White House, 1987 (cut), White House Photographic Office, public domain, https://commons.wikimedia.org/wiki/File:Photo_Op._with_Gene_Hackman_in_Oval_Office_-_DPLA_-_b29b68c0cb4d9d45ddef37756a190f9a.jpg"
+  },
+  {
+   "file": "him-coat-1986.jpg",
+   "credit": "Gene Hackman during the filming of Superman IV, 1986 (cut, enlarged), PSParrot, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_and_Gene_Hackman_During_filming_of_Superman_IV_in_1986_(10953600886).jpg"
+  },
+  {
+   "file": "1989-island-of-hope-island-of-tears-small.mp4",
+   "credit": "Island of Hope, Island of Tears, 1989, narrated by Gene Hackman, Charles Guggenheim for the National Park Service, public domain, https://archive.org/details/gov.ntis.ava15996vnb1"
+  },
+  {
+   "file": "manhattan-1973.jpg",
+   "credit": "Lower Manhattan, New York, 1973 (cut), National Archives, public domain, https://commons.wikimedia.org/wiki/File:LOWER_MANHATTAN_-_NARA_-_548408.jpg"
+  },
+  {
+   "file": "him-pointing-1986.jpg",
+   "credit": "Gene Hackman during the filming of Superman IV, 1986 (cut, enlarged), PSParrot, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Gene_Hackman_Christopher_Reeve_-_Filming_Superman_in_1986_(6511988189).jpg"
+  },
+  {
+   "file": "him-sober-1967.jpg",
+   "credit": "Gene Hackman with the cast of Bonnie and Clyde, 1967 (cut, enlarged), Warner Bros.-Seven Arts, public domain, https://commons.wikimedia.org/wiki/File:Bonnie_and_Clyde_(1967_cast_photo).jpg"
+  },
+  {
+   "file": "him-chair-2008.jpg",
+   "credit": "Gene Hackman at a book signing in Albuquerque, 2008 (cut), Bill Chodubski, public domain, https://commons.wikimedia.org/wiki/File:Gene_hackman.jpg"
+  },
+  {
+   "file": "him-june-2008.jpg",
+   "credit": "Gene Hackman, June 2008 (cut), Christopher Michael Little, CC BY 2.0, https://commons.wikimedia.org/wiki/File:GeneHackmanJun08.jpg"
+  },
+  {
+   "file": "him-red-2008.jpg",
+   "credit": "Gene Hackman, June 2008 (cut, enlarged, letters on the wall removed), Trish Overton, CC BY 2.0, https://commons.wikimedia.org/wiki/File:GeneHackmanJun2108.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the car under the train of The French Connection last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "bank_robber",
+      "src": "resource:role-1-bank-robbers-car.png"
+     },
+     {
+      "id": "wiretapper",
+      "src": "resource:role-2-wiretapper.png"
+     },
+     {
+      "id": "villain",
+      "src": "resource:role-4-missile-over-the-fault.png"
+     },
+     {
+      "id": "coach",
+      "src": "resource:role-5-country-basketball.png"
+     },
+     {
+      "id": "sheriff",
+      "src": "resource:role-6-western-sheriff.png"
+     },
+     {
+      "id": "popeye",
+      "src": "resource:role-7-car-under-the-train.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Popeye's face",
+   "context": "After the roles: his face from the years of the last drawing's role, then what his acting class thought of him, and his name.",
+   "turn": "from a famous cop to a student nobody believed in",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "popeye",
+      "kind": "photo",
+      "src": "resource:him-1972.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:him-1951.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "person",
+      "kind": "photo",
+      "src": "resource:him-1987.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Gene Hackman",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him from The French Connection, as the cop Popeye Doyle.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "popeye"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Du kennst ihn aus „French Connection“ als den Polizisten Popeye Doyle."
+    },
+    {
+     "words": "His acting class voted him least likely to succeed. He was called Gene Hackman.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "You know him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "person"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.82
+      }
+     ],
+     "subtitle": "Seine Schauspielklasse wählte ihn zu dem, der es am wenigsten schaffen würde. Er hieß Gene Hackman."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "context": "The opening said that nobody believed in him and gave his name; the life now starts with the boy he was, whose father leaves.",
+   "turn": "from a boy who is left to an actor with two Oscars",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "illinois",
+      "src": "resource:chicago-1940.jpg",
+      "year": 1930
+     },
+     {
+      "id": "wave",
+      "src": "resource:street-1943.jpg",
+      "year": 1943
+     },
+     {
+      "id": "cinema",
+      "src": "resource:cinema-1938.jpg",
+      "year": 1943
+     },
+     {
+      "id": "fire",
+      "src": "resource:fire-1961.jpg",
+      "year": 1962
+     },
+     {
+      "id": "friedkin",
+      "src": "resource:friedkin-1973.jpg",
+      "year": 1971,
+      "caption": "William Friedkin"
+     },
+     {
+      "id": "new_york",
+      "src": "resource:el-1973.jpg",
+      "year": 1971
+     },
+     {
+      "id": "violent",
+      "src": "resource:him-rifle-1967.jpg",
+      "year": 1971
+     },
+     {
+      "id": "first_oscar",
+      "src": "resource:him-oscar-1972.jpg",
+      "year": 1972
+     },
+     {
+      "id": "second_oscar",
+      "src": "resource:oscars-1972.jpg",
+      "year": 1993
+     },
+     {
+      "id": "killer",
+      "src": "resource:eastwood-1992.jpg",
+      "year": 1992,
+      "caption": "Clint Eastwood"
+     },
+     {
+      "id": "sheriff",
+      "src": "resource:role-6-western-sheriff.png",
+      "year": 1992
+     },
+     {
+      "id": "penn",
+      "src": "resource:penn-1972.jpg",
+      "year": 1988,
+      "caption": "Arthur Penn"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Hackman was born in nineteen thirty and raised in Illinois.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Gene Hackman"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "illinois"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Hackman wurde 1930 geboren und wuchs in Illinois auf."
+    },
+    {
+     "words": "When he was thirteen, his father drove by and waved. That wave told him that his father was not coming back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "raised in Illinois"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wave"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Als er dreizehn war, fuhr sein Vater vorbei und winkte. An diesem Winken erkannte er, dass sein Vater nicht zurückkommen würde."
+    },
+    {
+     "words": "His mother had told him after a film that she wanted to see him act someday.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his father was not coming back"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cinema"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Seine Mutter hatte ihm nach einem Film gesagt, sie wolle ihn eines Tages spielen sehen."
+    },
+    {
+     "words": "She died in a fire before he made good. He said later that he was sorry she never saw him act.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "see him act someday"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fire"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Sie starb bei einem Brand, bevor er es geschafft hatte. Später sagte er, es tue ihm leid, dass sie ihn nie spielen sah."
+    },
+    {
+     "words": "He was around forty when director William Friedkin cast him in The French Connection.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never saw him act"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "friedkin"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "friedkin"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Er war etwa vierzig, als der Regisseur William Friedkin ihn für „French Connection“ besetzte."
+    },
+    {
+     "words": "In it, two New York detectives hunt a heroin smuggler.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The French Connection"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "new_york"
+       ],
+       "at": 0.15
+      }
+     ],
+     "subtitle": "Darin jagen zwei New Yorker Ermittler einen Heroinschmuggler."
+    },
+    {
+     "words": "As Popeye, he had to be violent. That was so hard for him that he told Friedkin to think of replacing him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "two New York detectives"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "violent"
+       ],
+       "at": 0.03
+      }
+     ],
+     "subtitle": "Als Popeye musste er gewalttätig sein. Das fiel ihm so schwer, dass er Friedkin sagte, er solle über einen Ersatz für ihn nachdenken."
+    },
+    {
+     "words": "He stayed, and won the Oscar for best actor with it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "replacing him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first_oscar"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Er blieb und gewann damit den Oscar als bester Hauptdarsteller."
+    },
+    {
+     "words": "Unforgiven brought him his second Oscar, for a part he had not wanted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "second_oscar"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "„Erbarmungslos“ brachte ihm den zweiten Oscar, für eine Rolle, die er nicht gewollt hatte."
+    },
+    {
+     "words": "Unforgiven tells of an old killer. Hackman is a sheriff who beats armed strangers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Unforgiven"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "killer"
+       ],
+       "at": 0.01
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "killer"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sheriff"
+       ],
+       "at": 0.41
+      }
+     ],
+     "subtitle": "Der Film erzählt von einem alten Killer. Hackman ist ein Sheriff, der bewaffnete Fremde verprügelt."
+    },
+    {
+     "words": "Director Arthur Penn called him an extraordinarily truthful actor in nineteen eighty-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hackman is"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "penn"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "penn"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "Der Regisseur Arthur Penn nannte ihn 1988 einen außerordentlich wahrhaftigen Schauspieler."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-quote",
+   "title": "What the wave gave him",
+   "context": "A director has just called him a truthful actor; now he says in his own words where that came from: his father's wave.",
+   "turn": "from a hurt boy to an actor who knows what the hurt gave him",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I doubt I would have become so sensitive to human behavior if that hadn't happened to me as a child, if I hadn't realized how much one small gesture can mean.",
+    "author": "Gene Hackman, 2004",
+    "face": {
+     "src": "resource:him-close-2008.jpg",
+     "focus": 22
+    }
+   },
+   "animations": [
+    {
+     "words": "At seventy-four, Hackman said this about his father's wave. \"I doubt I would have become so sensitive to human behavior if that hadn't happened to me as a child, if I hadn't realized how much one small gesture can mean.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "truthful"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.25
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8,
+     "subtitle": "Mit 74 sagte Hackman über das Winken seines Vaters: „Ich bezweifle, dass ich so empfänglich für menschliches Verhalten geworden wäre, wäre mir das nicht als Kind passiert, hätte ich nicht begriffen, wie viel eine kleine Geste bedeuten kann.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-family",
+   "title": "His own family",
+   "context": "He has just said what it meant to him as a child to be left; now he is a father himself.",
+   "turn": "from a son who was left to a father who is away",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "father",
+      "kind": "photo",
+      "src": "resource:him-white-house-1987.jpg",
+      "move": "push_in",
+      "y": 0.2
+     },
+     {
+      "id": "away",
+      "kind": "photo",
+      "src": "resource:him-coat-1986.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Hackman himself had three children, Christopher, Elizabeth and Leslie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "as a child"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "father"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Hackman hatte selbst drei Kinder: Christopher, Elizabeth und Leslie."
+    },
+    {
+     "words": "His jobs kept him away for months. He and Faye, their mother, divorced after thirty years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "three children"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "away"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Seine Arbeit hielt ihn monatelang fern. Er und Faye, die Mutter der drei, ließen sich nach dreißig Jahren scheiden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-his-voice",
+   "title": "His voice for other families",
+   "context": "He was away from his own family for work; one of those jobs was to lend his voice to other families, and the viewer now hears it.",
+   "turn": "from his own family to the families he speaks for",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1989-island-of-hope-island-of-tears-small.mp4",
+    "recording_width": 480,
+    "recording_height": 360,
+    "layout": "tv",
+    "clip_start": 24.6,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "In a film about immigrants at Ellis Island, he gave his voice to other families.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "their mother"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "In einem Film über Einwanderer auf Ellis Island lieh er anderen Familien seine Stimme."
+    },
+    {
+     "words": "Over twelve million men, women, and children passed this way.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his voice"
+     },
+     "recording": "resource:1989-island-of-hope-island-of-tears-small.mp4@24.6-28.2",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Über zwölf Millionen Männer, Frauen und Kinder kamen hier durch.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-the-father-he-played",
+   "title": "The father he played",
+   "context": "His voice has just spoken of children on their way; the next film gives him a father who left his own.",
+   "turn": "from a father he plays to the father he was",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:manhattan-1973.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:him-pointing-1986.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:him-sober-1967.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:him-june-2008.jpg",
+      "from_animation": 4
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "city",
+      "x": 0.05,
+      "y": 0.4,
+      "w": 0.9,
+      "h": 0.25,
+      "note": "The Royal Tenenbaums"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The Royal Tenenbaums is about a father who left his children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "children"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "city"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "„Die Royal Tenenbaums“ handelt von einem Vater, der seine Kinder verlassen hat."
+    },
+    {
+     "words": "Hackman is that father, who fakes an illness to win them back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "left his children"
+     },
+     "events": [],
+     "subtitle": "Hackman ist dieser Vater, der eine Krankheit vortäuscht, um sie zurückzugewinnen."
+    },
+    {
+     "words": "Hackman said that he, too, had at times been insensitive with his children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that father"
+     },
+     "events": [],
+     "subtitle": "Hackman sagte, auch er sei zu seinen Kindern manchmal unsensibel gewesen."
+    },
+    {
+     "words": "He wrote novels by hand. His second wife, Betsy, typed them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Hackman said"
+     },
+     "events": [],
+     "subtitle": "Er schrieb Romane mit der Hand. Seine zweite Frau, Betsy, tippte sie ab."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-death",
+   "title": "His death",
+   "context": "Betsy has just typed his novels; now both of them die in the same month, and his daughters and granddaughter say what he was to them.",
+   "turn": "from the death of both to the word that stays",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:him-chair-2008.jpg",
+    "face": {
+     "x": 0.35,
+     "y": 0.04,
+     "w": 0.34,
+     "h": 0.24
+    },
+    "name": "Gene Hackman",
+    "born": 1930,
+    "died": 2025
+   },
+   "animations": [
+    {
+     "words": "Betsy died of a virus in February twenty twenty-five. Gene Hackman, who had Alzheimer's, died of heart disease that same month, at ninety-five.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Betsy"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.64,
+       "seconds": 4.8
+      }
+     ],
+     "subtitle": "Betsy starb im Februar 2025 an einem Virus. Gene Hackman, der Alzheimer hatte, starb im selben Monat mit 95 an einer Herzkrankheit."
+    },
+    {
+     "words": "His daughters and granddaughter wrote these words in their farewell. \"To us he was always just Dad and Grandpa.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Gene Hackman"
+     },
+     "events": [],
+     "subtitle": "Seine Töchter und seine Enkelin schrieben zum Abschied: „Für uns war er immer einfach Papa und Opa.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him smiling in a red shirt, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:him-red-2008.jpg",
+    "face": {
+     "x": 0.16,
+     "y": 0.04,
+     "w": 0.75,
+     "h": 0.56
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Gene Hackman film do you like best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6,
+     "subtitle": "Welcher Film mit Gene Hackman gefällt dir am besten?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ],
+ "burnSubtitles": true
+}
