@@ -905,6 +905,13 @@ function findIdPath(node, id, path) {
   return "";
 }
 
+// Give me the path of the words of a picked thing after it moved from `field` to `newField`: they go with it when they are its own (one of its
+// boxes, or the thing itself in a list of plain words); a text of another part of the content (a racer's value in a period) keeps its place.
+export function followTextField(textField, field, newField) {
+  const isOwn = textField === field || String(textField ?? "").startsWith(`${field}.`);
+  return isOwn ? newField + textField.slice(field.length) : textField ?? "";
+}
+
 // A thing was pulled on the picture and its page gave new data. Give me the path the thing at `path` has there: its new
 // place in its list or under another item, or the same path when it only changed its own values.
 export function findMovedField(oldData, newData, path) {

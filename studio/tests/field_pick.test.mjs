@@ -4,11 +4,21 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {findPictureBox, writePicture, readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
+import {findPictureBox, followTextField, writePicture, readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths, findMovedField, joinFieldItems, sayDrop,
         sayActionNumber, sayNothingMoved, sayOrderUnseen, sayPickedName, sayPull} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
+
+test("the words of a pulled thing go with it, also in a list of plain words defect", () => {
+  // Defect: a cell of an array or a column of a heat map, pulled to another place, stayed picked there while its typing box and its name were
+  // those of the thing that took its old place, so typing overwrote the wrong one. Fix: such a thing's words are the thing itself and move with it.
+  assert.equal(followTextField("values.1", "values.1", "values.5"), "values.5");
+  assert.equal(followTextField("nodes.1.label", "nodes.1", "nodes.3"), "nodes.3.label");
+  assert.equal(followTextField("periods.0.values.a", "items.1", "items.2"), "periods.0.values.a", "a text of another part of the content keeps its place");
+  assert.equal(followTextField("values.12", "values.1", "values.5"), "values.12", "another place that starts with the same figures");
+  assert.equal(followTextField(undefined, "nodes.1", "nodes.3"), "");
+});
 
 test("the bar names a picked photo and a picked number in words a person reads defect", () => {
   // Defect: the bar called a photo "resource:picture-9bd8374238298542.jpg" and a record's year "This item".

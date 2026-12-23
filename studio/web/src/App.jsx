@@ -760,10 +760,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   // the pulled thing stays the picked one, at its new place: a press on Delete takes it and not the one that moved aside
   const keepPulledPicked = (pick, field) => {
-    // a text of another part of the content (a racer's value in the shown period) keeps its own place
-    const textField = pick.textField?.startsWith(`${pick.field}.`) ? field + pick.textField.slice(pick.field.length) : pick.textField;
     pulledPickRef.current = {field: pick.field, textField: pick.textField || "", sceneId: scene.id};
-    setPickedField({field, textField: textField || "", sceneId: scene.id});
+    setPickedField({field, textField: fieldPicking.followTextField(pick.textField, pick.field, field), sceneId: scene.id});
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
@@ -1007,7 +1005,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
                     onFieldMoved={(field) => {
                       setMovedThing({before: scene, field: fieldItem.field, newField: field});
-                      setPickedField((old) => (old ? {...old, field, textField: old.textField && old.textField.replace(old.field, field)} : old));
+                      setPickedField((old) => (old ? {...old, field, textField: fieldPicking.followTextField(old.textField, old.field, field)} : old));
                     }}
                     onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place;
                       const unseen = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field);
