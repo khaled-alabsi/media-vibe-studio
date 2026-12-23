@@ -54,10 +54,10 @@ else the style says of that scene still holds (what it tells, when things come i
 - The death: `memorial_fade`, which takes the place of `memorial_photo`. The photo fills the frame, its colour drains
   while the camera draws back, its lower part pales into paper of the photo's own tone, and the name, a red line, the
   years and the place rise on the paper. Choose a late photo with the face in its upper third.
-- The closing question: a new photo of the actor that fills the frame, as the style says, in a tool that keeps the
-  photo light (`spotlight_photo` darkens it; do not use it here).
-- The style's rule that every video has a `spotlight_photo` scene does not hold in this taste: that tool darkens the
-  photo.
+- The closing question: a new photo of the actor that fills the frame, as the style says, in `spotlight_photo` with
+  `light` set to `none`, which keeps the photo light.
+- Set `light` to `none` in every `spotlight_photo` scene, since the tool darkens the photo without it. The style's rule
+  that every video has a scene with the dark photo and the light on the face does not hold in this taste.
 
 ## Draw sketches
 
