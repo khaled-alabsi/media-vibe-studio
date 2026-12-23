@@ -274,6 +274,7 @@
         picture.style.filter = "saturate(0.55) sepia(0.3) contrast(0.95) brightness(1.03)";
       }
       document.getElementById("sceneries").appendChild(picture);
+      kit.markGround(picture, `sceneries.${data.sceneries.indexOf(scenery)}`);      // a double-click on the bare place chooses another picture for it
       const from = order === 0 ? 0 : animationOf(scenery.animation).start;
       const until = order + 1 < sceneryList.length ? animationOf(sceneryList[order + 1].animation).start + SCENERY_FADE_S : sceneEnd;
       masterTimeline.to(picture, {opacity: 1, duration: order === 0 ? 0.4 : SCENERY_FADE_S}, from);
@@ -576,6 +577,9 @@
         kit.addLayoutMoment(animation.index, Math.max(0, at - REST_BEFORE_MOVE_S));
         kit.addLayoutMoment(animation.index, Math.min(sceneEnd, at + seconds));
         const element = object.element;
+        if (kind === "say" || kind === "think") {      // its bubble is gone again by the animation's end: the studio shows this moment while it is edited
+          kit.addFieldMoment(`moves.${data.moves.indexOf(move)}`, animation.index, Math.min(sceneEnd, at + Math.max(0.6, seconds) / 2));
+        }
         if (kind === "move" || kind === "hop") {
           const target = move.to || object.place;
           if (!isInside(target)) {
@@ -640,6 +644,7 @@
           const bubble = document.createElement("div");
           bubble.className = "bubble";
           bubble.textContent = move.text || "";
+          kit.markField(bubble, `moves.${data.moves.indexOf(move)}`, `moves.${data.moves.indexOf(move)}.text`);
           element.appendChild(bubble);
           const bubbleSlide = keepInsideFrame(bubble, object.place[0], [() => {
             bubble.style.boxSizing = "border-box";
@@ -691,6 +696,7 @@
             cloud.appendChild(words);
           }
           thought.appendChild(cloud);
+          kit.markField(cloud, `moves.${data.moves.indexOf(move)}`, `moves.${data.moves.indexOf(move)}.text`);
           for (const size of THOUGHT_DOT_PX) {
             const dot = document.createElement("div");
             dot.className = "think-dot";

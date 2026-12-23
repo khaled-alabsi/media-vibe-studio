@@ -188,7 +188,7 @@ test("a move's picture, object and kind each have their own control: a choice of
   assert.ok(shownKeyList("move").length < Object.keys(moveSchema.properties).length, "not every box for a move");
   assert.deepEqual(rules.isShownForRecord(moveSchema.properties.to, moveSchema, {}), true, "a move with no kind is a move");
   assert.deepEqual(moveSchema.properties.src.prefix_choices.map((kind) => kind.value), ["object:", "photo:", "make:", "resource:"]);
-  assert.equal(motion.dataSchema.properties.sceneries.items.properties.src.value_prefix, "scenery:");
+  assert.deepEqual(motion.dataSchema.properties.sceneries.items.properties.src.prefix_choices.map((kind) => kind.value), ["scenery:", "resource:"]);
 });
 
 test("the live view says a picture outside the frame without the tool's name and the code marks defect", () => {

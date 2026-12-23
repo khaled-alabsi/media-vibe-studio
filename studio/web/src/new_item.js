@@ -6,7 +6,7 @@ import {placeOnPlot} from "./curve_things.js";
 import {placeOnPlane} from "./figure_things.js";
 import {placeOnLine} from "./line_things.js";
 import {placeOnFreeFace} from "./photo_place.js";
-import {continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
+import {WIDE_FRAME, continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices, readFrameRange} from "./schema_rules.js";
 
 // The key a schema's `anyOf` of `{required: [key]}` offers, one for each way to fill the object (a cell holds a word, a
 // formula, a diagram: one of them); empty when the `anyOf` is something else.
@@ -241,6 +241,27 @@ function followListsBeside(made, itemSchema, beside) {
   return {...made, ...Object.fromEntries(ruledList.map(([key, field]) => [key, beside[key].map((part) => blank(part, field.like_beside))]))};
 }
 
+const FRAME_STEP_SHARE = 0.25;     // the places tried for a new picture lie this share of its size apart ...
+const FRAME_REACH = 24;            // ... this many of them to each side of the picture beside it
+const NAME_ROOM_SHARE = 0.25;      // the room under a picture for its name, as a share of its height
+
+// Give me the place {x, y} of a new picture of a frame (`distinct: {"keys": ["x", "y"], "in_frame": true}`: its middle in pixels, beside a width and a
+// height): the nearest one to the picture beside it where it stands whole in the frame and covers no other, else the one that covers the least.
+function findRoomyPlace(made, beside, itemList, itemSchema, frame) {
+  const [across, down] = ["x", "y"].map((key) => readFrameRange(itemSchema.properties[key], frame, made));
+  const keepIn = (value, {minimum, maximum}) => (maximum < minimum ? (minimum + maximum) / 2 : Math.max(minimum, Math.min(maximum, value)));
+  const measureCover = (spot) => itemList.reduce((sum, other) => {
+    const wide = Math.min(spot.x + made.width / 2, other.x + other.width / 2) - Math.max(spot.x - made.width / 2, other.x - other.width / 2);
+    const high = Math.min(spot.y + made.height * (0.5 + NAME_ROOM_SHARE), other.y + other.height * (0.5 + NAME_ROOM_SHARE)) - Math.max(spot.y - made.height / 2, other.y - other.height / 2);
+    return sum + Math.max(0, wide) * Math.max(0, high);
+  }, 0);
+  const countList = Array.from({length: 2 * FRAME_REACH + 1}, (_, at) => at - FRAME_REACH);
+  const spotList = countList.flatMap((column) => countList.map((row) => ({
+    x: Math.round(keepIn(beside.x + column * FRAME_STEP_SHARE * made.width, across)), y: Math.round(keepIn(beside.y + row * FRAME_STEP_SHARE * made.height, down))})));
+  const measured = spotList.map((spot) => ({spot, cover: measureCover(spot), away: Math.hypot(spot.x - beside.x, spot.y - beside.y)}));
+  return measured.reduce((best, each) => (each.cover < best.cover || (each.cover === best.cover && each.away < best.away) ? each : best)).spot;
+}
+
 // Give me the new thing as the picture can draw it at once, whoever made it: with values its boxes take, at a free place, not joining two
 // things that are joined already, and in a list that says so (`starts_like_last`: a figure's parts, whose needs depend on their kind) with the
 // parts of the thing beside it, or with the boxes it names (`copies_beside`: a contender's score). `besideIndex` is the place of the thing it was added beside.
@@ -250,7 +271,7 @@ export function finishNewItem(options) {
   return isRecord(rule) && isRecord(placed) ? Object.fromEntries(Object.entries({...placed, ...rule}).filter(([key, value]) => !(key in rule) || value !== null)) : placed;
 }
 
-function placeNewItem({made, listSchema, itemList, besideIndex, dataSchema, data}) {
+function placeNewItem({made, listSchema, itemList, besideIndex, dataSchema, data, frame}) {
   const itemSchema = listSchema.items || {};
   const beside = itemList[besideIndex];
   const freeChoiceList = listFreeItemChoices(listSchema, itemList, dataSchema, data);
@@ -308,6 +329,9 @@ function placeNewItem({made, listSchema, itemList, besideIndex, dataSchema, data
   const roomDict = Object.fromEntries((listSchema.distinct.sizes || []).filter((sizeKey) => typeof joined[sizeKey] === "number")
     .map((sizeKey) => keyList[listSchema.distinct.sizes.indexOf(sizeKey)])
     .map((key) => [key, {...itemSchema.properties[key], maximum: 1 - joined[listSchema.distinct.sizes[keyList.indexOf(key)]]}]));
+  if (listSchema.distinct.in_frame === true && isRecord(beside)) {
+    return {...joined, ...findRoomyPlace(joined, beside, itemList, itemSchema, frame ?? WIDE_FRAME)};
+  }
   const roomySchema = {...itemSchema, properties: {...itemSchema.properties, ...roomDict}};
   // each item keeps its number here, since one with no place of its own stands at the place of its number
   const freePlace = findFreePlace([...nearList, ...listCrossedPlaces(listSchema, itemList, data)], roomySchema, listSchema.distinct);
@@ -337,7 +361,7 @@ function callItNew(item, listSchema, itemSchema) {
   return isFreeText && !hasKind ? {...item, [nameKey]: NEW_WORD} : item;
 }
 
-function buildPlainItem({listSchema, itemList, exampleList, idWord, record, dataSchema, data}) {
+function buildPlainItem({listSchema, itemList, exampleList, idWord, record, dataSchema, data, frame}) {
   const itemSchema = listSchema.items || {};
   const freeChoiceList = listFreeItemChoices(listSchema, itemList, dataSchema, data);
   if (freeChoiceList !== undefined) {
@@ -357,7 +381,7 @@ function buildPlainItem({listSchema, itemList, exampleList, idWord, record, data
     : fillNewShownName(chooseNewShownText(callItNew(filled, listSchema, itemSchema), listSchema, itemSchema, exampleItem, itemList), listSchema, itemSchema, idWord, itemList);
   const joined = chooseNewItemIds(named, itemSchema, dataSchema, data, listTakenLinks(listSchema, itemList), listSchema.no_loops);
   const worded = fillNewPlainText(fillNewPairText(joined, itemSchema, itemList), itemSchema, itemList);
-  const made = finishNewItem({made: worded, listSchema, itemList, besideIndex: itemList.length - 1, dataSchema, data});
+  const made = finishNewItem({made: worded, listSchema, itemList, besideIndex: itemList.length - 1, dataSchema, data, frame});
   if (!Array.isArray(itemSchema.required) || !itemSchema.required.includes("id")) {
     return made;
   }

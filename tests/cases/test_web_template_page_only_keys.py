@@ -22,7 +22,7 @@ FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enu
                           "stands_open", "there_from_start", "copies_beside", "comes_with", "first_comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind",
                           "kept_for_old", "finds_place", "made_from", "said_by", "look_of_place", "picked_choice", "runs_across", "are_speakers", "steps_of", "word_sizes", "add_title",
                           "adds_inside", "adds_between", "rejoins", "order_among", "passes_on", "marks_item", "pull_hint", "picked_name", "takes_free", "named_in", "marks_most", "adds_line",
-                          "item_name", "goes_with", "on_face", "linked_like_beside", "colours_in", "schedule", "starts_as", "free_in", "matrix_by", "typed_beside", "on_line", "on_plot", "like_beside", "on_plane", "joins", "kind_names", "starts_with")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "item_name", "goes_with", "on_face", "linked_like_beside", "colours_in", "schedule", "starts_as", "free_in", "matrix_by", "typed_beside", "on_line", "on_plot", "like_beside", "on_plane", "joins", "kind_names", "starts_with", "sized_by", "data_steps")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -818,6 +818,10 @@ def test_distinct_names_the_keys_of_a_place_and_the_example_shares_none():
             # `clear_of`: the list whose links run over the grid, so a new item stands on none of them
             is_whole = (set(distinct) - {"clear_of"} == {"keys", "unset"} and len(distinct["unset"]) == key_count >= 2
                         and all(item_properties.get(key, {}).get("type") == "integer" for key in distinct["keys"]))
+        elif "in_frame" in distinct:      # the middle of a picture in the frame's pixels: its size says how far a new one stands away
+            is_whole = (distinct == {"keys": ["x", "y"], "in_frame": True}
+                        and all("frame_range" in item_properties.get(key, {}) for key in distinct["keys"])
+                        and all(item_properties.get(key, {}).get("type") == "number" for key in ("width", "height")))
         else:                        # number places a new item starts a step from the last one (a matrix item's x and y)
             # `sizes`: the keys of a box's width and height, so a new box ends inside its photo
             is_whole = (set(distinct) - {"sizes"} == {"keys", "step"} and len(distinct["step"]) == key_count >= 2
@@ -931,8 +935,8 @@ def test_names_from_names_a_list_of_names_and_value_prefix_and_start_between_nam
                                if field["names_from"]["is_checked"] else "unknown" not in field["names_from"]))]
     harness.check("each names_from is on a text box, says whether a name outside the list is wrong, and then says it in 1 to 40 characters", not wrong_list, str(wrong_list))
     prefix_list = _find_fields_with(key="value_prefix")
-    harness.check("the map's src hides its `object:` start and the motion's scenery its `scenery:` start",
-                  sorted((template, name, field["value_prefix"]) for template, _, name, field in prefix_list) == [("map", "src", "object:"), ("motion", "src", "scenery:")],
+    harness.check("the map's src hides its `object:` start",
+                  sorted((template, name, field["value_prefix"]) for template, _, name, field in prefix_list) == [("map", "src", "object:")],
                   str(prefix_list))
     between_list = _find_fields_with(key="start_between")
     contract_dict = web_template_contract_service.load_web_template_contracts()

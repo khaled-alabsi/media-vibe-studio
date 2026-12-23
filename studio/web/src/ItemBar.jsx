@@ -144,7 +144,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
   });
   const barHeight = (ownHeight + ROOM_AROUND_PX) * pixelSize;
   const isNarrow = level > 0;
-  const isNameChosen = fieldPick.choiceList.some((choice) => choice.path === fieldPick.field && !choice.isNamed);      // a host's list says its name already
+  const isNameChosen = fieldPick.choiceList.some((choice) => (choice.path === fieldPick.field && !choice.isNamed)
+    || choice.optionList.some(({value, label}) => value === choice.value && label === fieldPick.name));      // a host's list says its name already, and so does the kind of a bench
   const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : fieldPick.isUpwards ? ["Move down", "Move up"]
     : fieldPick.isDownwards ? ["Move up", "Move down"] : ["Move earlier", "Move later"];
   const [backIcon, onIcon] = fieldPick.isAcross ? ["left", "right"] : fieldPick.isUpwards ? ["down", "up"] : ["up", "down"];

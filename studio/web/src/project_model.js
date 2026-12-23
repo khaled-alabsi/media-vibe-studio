@@ -2,6 +2,7 @@
 // back a new one, never changing what it was given, so the page can save and show each version.
 import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, pickFieldsForValue, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
 import {stripMoodTags} from "./mood_tags.js";
+import {hasDataStep, listLostDataSteps} from "./data_steps.js";
 import {carryContent} from "./look_content.js";
 import {carryKind} from "./kind_change.js";
 import {followJoinedLinks, replaceLinkTargets, sayRejoined} from "./joined_links.js";
@@ -1699,15 +1700,17 @@ function followLinkedItems(schema, oldData, data) {
 }
 
 // Give me the words for the animations that had actions before a change and have none after it ("Animation 2 now does
-// nothing"), or "" for none. A removal takes the actions that named what went, which would otherwise pass unsaid.
+// nothing"), or "" for none. A removal takes the actions that named what went, which would otherwise pass unsaid. A tool may keep its steps in
+// its content (a picture's hop in animation 2): such an animation does something as long as one of them is left.
 export function sayEmptiedAnimations(before, after) {
+  const doesSomething = (scene, at) => (scene.animations[at]?.events || []).length > 0 || hasDataStep(scene.data, at + 1);
   const oldScenes = new Map(before.scenes.map((scene) => [scene.id, scene]));
   const places = [];
   for (const scene of after.scenes) {
     const old = oldScenes.get(scene.id);
     if (old && old.template === scene.template && old.animations.length === scene.animations.length) {     // with another count, the same place is another animation
-      scene.animations.forEach((animation, at) => {
-        if ((old.animations[at]?.events || []).length > 0 && (animation.events || []).length === 0) {
+      scene.animations.forEach((_, at) => {
+        if (doesSomething(old, at) && !doesSomething(scene, at)) {
           places.push(at + 1);
         }
       });
@@ -1857,6 +1860,7 @@ export function sayLostActions(before, after, templateList = []) {
     }
     goneList.push(...listItemsGoneAlong(entry?.dataSchema, old.data, scene.data));
     joinedList.push(...sayRejoined(entry?.dataSchema, old.data, scene.data));
+    lostList.push(...listLostDataSteps(entry?.dataSchema, old.data, scene.data).map(({label, animation}) => `"${label}" in animation ${animation}`));
     if (old.animations.length !== scene.animations.length) {
       goneWords = sayGoneAnimations(old, scene);
       continue;
@@ -2510,9 +2514,13 @@ function describeItemChoice(item, idKey, shownKey) {
 
 // Give me the name of an item that has no words of its own, by its list's `item_name` ({"word": "Event", "boxes": ["year", "caption"]}): what stands in those
 // boxes ("1958, Lisbon"), else the word with its place in the list ("Event 2"). `word_by` gives each choice of a box a word of its own ({"shape": {"box": "Box"}}).
-export function sayNumberedItem({word, boxes = [], word_by: wordBy = {}}, item, place) {
-  const ownWord = Object.entries(wordBy).map(([key, wordDict]) => wordDict[item?.[key]]).find((found) => found !== undefined);
-  return boxes.map((key) => String(item?.[key] ?? "").trim()).filter(Boolean).join(", ") || `${ownWord ?? word} ${place + 1}`;
+// `counts_alike`: only things of one word are counted, so the one bench of a park is "Bench", and two are "Bench 1" and "Bench 2".
+export function sayNumberedItem({word, boxes = [], word_by: wordBy = {}, counts_alike: isCountedAlike = false}, item, place, itemList = []) {
+  const readWord = (one) => Object.entries(wordBy).map(([key, wordDict]) => wordDict[one?.[key]]).find((found) => found !== undefined) ?? word;
+  const readBoxes = (one) => boxes.map((key) => String(one?.[key] ?? "").trim()).filter(Boolean).join(", ");
+  const isAlike = (one) => readBoxes(one) === "" && readWord(one) === readWord(item);
+  const [count, number] = isCountedAlike ? [itemList.filter(isAlike).length, itemList.slice(0, place).filter(isAlike).length + 1] : [Infinity, place + 1];
+  return readBoxes(item) || (count < 2 ? readWord(item) : `${readWord(item)} ${number}`);
 }
 
 // Give me the name of an item by what it is and where, from its list's `kind_names` ({"angle": ["Angle at {at}"], "polygon": ["Triangle {points:3}", "Shape
@@ -2609,7 +2617,7 @@ export function collectTargetChoices(entry, data) {
     const itemList = named ? (data || {})[named[1]] : undefined;
     if (Array.isArray(itemList)) {
       const {shown_text: shownKey, item_name: itemName, kind_names: kindNames} = (((entry.dataSchema || {}).properties || {})[named[1]]) || {};
-      const describe = (item) => (sayKindName(kindNames, item) ? {id: String(item[named[2]]), itemKind: item.kind, label: sayKindName(kindNames, item), title: String(item[named[2]])} : itemName ? {id: String(item[named[2]]), itemKind: undefined, label: shortenTargetText(sayNumberedItem(itemName, item, itemList.indexOf(item))), title: undefined}
+      const describe = (item) => (sayKindName(kindNames, item) ? {id: String(item[named[2]]), itemKind: item.kind, label: sayKindName(kindNames, item), title: String(item[named[2]])} : itemName ? {id: String(item[named[2]]), itemKind: undefined, label: shortenTargetText(sayNumberedItem(itemName, item, itemList.indexOf(item), itemList)), title: undefined}
         : nameByTwoEnds(describeItemChoice(item, named[2], shownKey), item, entry.dataSchema, data, named[1]));
       itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]])).forEach((item) => choiceList.push({...describe(item), idKind, photo: readPhotoOf(item)}));
     } else if (/\.\w+$/.test(idPath) && !/->|\||:|\{\}/.test(idPath)) {      // ids of the items of lists inside lists, or of every part below one: each by its own text

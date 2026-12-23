@@ -1179,7 +1179,8 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                   style={{width: PHONE_SIDE_BAND_PX}} />
           ))}
           {typing && <PictureTyping target={typing} onClose={(note) => { setTyping(null); setCutNote(note); }} onNote={setTypeNote} />}
-          {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} textField={fieldPick.textField} />}
+          {fieldPick && !typing && !isPlaying && <PickedOutline frameRef={frameRef} field={fieldPick.field} textField={fieldPick.textField}
+                                                                          name={fieldPick.name} onResize={fieldPick.onResize} />}
           {!isPhone && fieldPick && !typing && !isPlaying && <ItemBar fieldPick={fieldPick} onMoved={onFieldMoved}
                                                                   titleBottom={frameRef.current?.contentDocument?.querySelector(".d2v-header")?.getBoundingClientRect().bottom || 0}
                                                                   {...measureItem(frameRef.current?.contentDocument, fieldPick.field)}

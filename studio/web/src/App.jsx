@@ -27,8 +27,10 @@ import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber, sayNotNumber} from "./picture_typing.js";
+import {canResize, resizePicture} from "./picture_size.js";
 import {removeStep, sayPointer, sayStep} from "./picked_step.js";
 import {settleSchedule} from "./schedule_follow.js";
+import {findDataStepWords, isDataStep, listDataSteps, sayDataStep, toggleDataStep} from "./data_steps.js";
 import {drawJoin, isMadeByJoining, listJoins} from "./figure_things.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
 import {findWrittenPath} from "./written_words.js";
@@ -900,8 +902,22 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        ...listLimits,
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
-         number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, isThereFromStart: isThereFromStart(sceneEntry, fieldItem.field), movedFrom: otherAnimations && otherAnimations.from + 1, actionList: listThingActions(sceneEntry, scene, shownPlace, fieldItem.field),
+         number: shownPlace + 1, comesIn: comingIn && comingIn.place + 1, isThereFromStart: isThereFromStart(sceneEntry, fieldItem.field), movedFrom: otherAnimations && otherAnimations.from + 1, actionList: [...listThingActions(sceneEntry, scene, shownPlace, fieldItem.field), ...listDataSteps(sceneEntry, scene, shownPlace, fieldItem.field)],
          onToggle: (action) => {
+           if (isDataStep(action)) {      // a step the tool keeps in its content (a picture's hop): its words are typed at once
+             const isOn = listDataSteps(sceneEntry, scene, shownPlace, fieldItem.field).some((each) => each.action === action && each.isOn);
+             const stepped = toggleDataStep(sceneEntry, scene, shownPlace, fieldItem.field, action, project.resolution);
+             const wordsPath = isOn ? "" : findDataStepWords(sceneEntry, stepped, shownPlace, fieldItem.field, action);
+             markUndo(sayDataStep(sceneEntry, scene, shownPlace, fieldItem.field, action, fieldName));
+             changeScene(stepped);
+             if (wordsPath) {
+               const stepField = wordsPath.slice(0, wordsPath.lastIndexOf("."));
+               setPickedField({field: stepField, textField: wordsPath, sceneId: scene.id});
+               requestShow(stepField, true);      // a bubble is gone again at the end of its animation: the picture goes to where it stands
+               requestFocus({field: stepField, textField: wordsPath, isRevealOnly: isPhoneLayout()});
+             }
+             return;
+           }
            markUndo(sayToggled(sceneEntry, scene, shownPlace, fieldItem.field, action, fieldName));
            const toggled = toggleThingAction(sceneEntry, scene, shownPlace, fieldItem.field, action);
            changeScene(toggled);
@@ -953,6 +969,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            changeScene(settled.scene);
          }
        }})),
+       // the corner of a picked picture pulled: `factor` times as large
+       onResize: canResize(sceneEntry.dataSchema, scene.data, fieldItem.field) ? (factor) => {
+         const resized = resizePicture(sceneEntry.dataSchema, scene.data, fieldItem.field, factor, project.resolution);
+         if (Object.entries(resized).some(([path, value]) => fieldPicking.readFieldValue(scene.data, path) !== value)) {
+           markUndo(`${fieldName} made ${factor > 1 ? "larger" : "smaller"}`);
+           changeScene(writePicked(resized));
+         }
+       } : null,
        // an arrow changes places with another one out of the same box, which may not be its neighbour in the list
        onMoveTo: (place) => {
          const targetField = `${fieldItem.field.slice(0, fieldItem.field.lastIndexOf("."))}.${place}`;
@@ -968,7 +992,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.value}));
        }},
        picture: pictureBox && {path: pictureBox.path, words: pictureBox.words, onChoose: () => setChoosingPath(pictureBox.path)},
-       onAdd: () => addNeighbour((...given) => fieldPicking.addBeside(...given, readKnownFaces(scene.data?.src, project.folder)), "beside"),
+       onAdd: () => addNeighbour((...given) => fieldPicking.addBeside(...given, readKnownFaces(scene.data?.src, project.folder), project.resolution), "beside"),
        isMadeByJoining: isMadeByJoining(sceneEntry.dataSchema, String(fieldItem.field).split(".")[0]),
        joins: joinList.length > 0 ? {optionList: joinList, onChoose: (value) => {
          const drawn = drawJoin(sceneEntry.dataSchema, scene.data, fieldItem.field, value);

@@ -174,7 +174,7 @@ def _is_word_of_the_studios_form(
         return all(isinstance(line, dict) and {"words", "box"} <= set(line) <= {"words", "box", "start"} and isinstance(line["words"], str) and isinstance(line["box"], str)
                    for line in (child if isinstance(child, list) and child else [child]))
     if key == "item_name":                  # what an item without words of its own is called: a word with its number, or what stands in its boxes
-        has_known_parts = isinstance(child, dict) and isinstance(child.get("word"), str) and set(child) <= {"word", "boxes", "word_by"}
+        has_known_parts = isinstance(child, dict) and isinstance(child.get("word"), str) and set(child) <= {"word", "boxes", "word_by", "counts_alike"}
         return has_known_parts and isinstance(child.get("boxes", []), list) and isinstance(child.get("word_by", {}), dict)     # `word_by`: a box, and the word of each of its choices
     if key == "starts_with":                # the boxes every new thing of the list starts with (null: that box is left empty)
         return isinstance(child, dict) and bool(child) and all(value is None or isinstance(value, (bool, int, float, str)) for value in child.values())
@@ -224,8 +224,12 @@ def _is_word_of_the_studios_form(
     if key == "grid_of":
         return isinstance(child, dict) and set(child) == {"rows", "columns"} and all(isinstance(name, str) for name in child.values())
     if key == "distinct":
-        return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes", "clear_of"} and isinstance(child["keys"], list)
-                and ("unset" in child or "step" in child))
+        return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes", "clear_of", "in_frame"} and isinstance(child["keys"], list)
+                and bool({"unset", "step", "in_frame"} & set(child)))      # `in_frame`: the keys are the middle of a picture in the frame's pixels
+    if key == "sized_by":                   # the boxes that hold a picture's size, changed by a pull of its corner
+        return isinstance(child, dict) and set(child) == {"width", "height"} and all(isinstance(name, str) for name in child.values())
+    if key == "data_steps":                 # the steps a list of the content holds: the boxes that name the thing and what it does, and what the bar offers for the things of each list
+        return isinstance(child, dict) and {"thing", "kind", "kinds"} <= set(child) <= {"thing", "kind", "kinds", "only_if", "goes", "words", "one_at_a_time"} and isinstance(child["kinds"], dict)
     if key == "splits_beside":              # items that run one after another: a new one takes half of the one before it
         return isinstance(child, dict) and set(child) == {"end", "from"} and all(isinstance(name, str) for name in child.values())
     if key == "kind_choices":
