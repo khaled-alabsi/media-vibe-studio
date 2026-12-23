@@ -888,7 +888,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        field: fieldItem.field,
        textField: fieldItem.textField,
        isAlone: fieldPicking.isLoneItem(sceneEntry.dataSchema, fieldItem.field),
-       sayPull: (isMovable) => fieldPicking.sayPullHint(sceneEntry.dataSchema, scene.data, fieldItem.field, isMovable),
+       // a step drawn on the picture (the shading under a curve) says what its pull does on its action
+       sayPull: (isMovable) => (isMovable && sceneEntry.actions?.[fieldPicking.readFieldValue(scene, fieldItem.field)?.action]?.pull_hint)
+         || fieldPicking.sayPullHint(sceneEntry.dataSchema, scene.data, fieldItem.field, isMovable),
        ...listLimits,
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
@@ -1102,7 +1104,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       requestFocus({field: path.includes(".") ? path.slice(0, path.lastIndexOf(".")) : path, textField: path});
                     } : null}
                     onDroppedNowhere={sceneEntry ? (pick, isMovable, reason = "") => {      // a pull that changed nothing says so, with the page's own reason when it gave one
-                      setNotice({label: reason || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, isMovable), isUndone: true});
+                      setNotice({label: reason || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, isMovable, Boolean(pick.textField)), isUndone: true});
                     } : null}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab !== "scenes"}
                     pickSheet={isPhone && picked && boardAdd

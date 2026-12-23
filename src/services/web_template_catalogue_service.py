@@ -158,6 +158,7 @@ def _is_word_of_the_studios_form(
                "comes_with", "first_comes_with", "makes_room", "made_from", "valued_by", "said_by", "picked_choice", "add_title", "adds_between", "linked_like_beside", "order_among",
                "marks_item", "pull_hint", "picked_name", "takes_free", "named_in", "colours_in",       # `colours_in`: the list beside a list of plain values that holds each one's colour
                "on_line",                    # `on_line`: what the things of a list are on a line of numbers (a point, a jump, a span), so a new one finds a free place there
+               "on_plot",                    # `on_plot`: "curve" for a plot's curves, so a new one is moved off the one it is made like
                "typed_beside"):             # `typed_beside`: the number of an item that a phone lets a person type beside its name
         return isinstance(child, str)
     if key == "adds_inside":                # the bar's button that puts a new thing inside the picked one: its words, the list it goes to and the box that names its owner

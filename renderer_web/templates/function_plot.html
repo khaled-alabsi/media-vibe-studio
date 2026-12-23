@@ -30,7 +30,8 @@
   //                show_numbers, show_curve_names, axis_colour, grid_colour, text_colour, trace_colour, tangent_colour,
   //                mark_colour, area_colour},
   //        curves: [{id, label?, formula, formula_text?, style?, width?, dashed?, domain?,
-  //                  pieces?: [{formula, from?, to?, from_open?, to_open?}]}]}   (pieces replace `formula`)
+  //                  pieces?: [{formula, from?, to?, from_open?, to_open?}]}]}   (pieces replace `formula`),
+  //                  bell?: {middle, width, total?}}]}   (a bell curve in place of a formula)
   // events (each may carry `seconds`, how long it takes, and `step`, the gap between the parts it brings in one by one):
   //         draw        targets: curve ids (none: every curve); each curve is drawn from left to right, then its name shows
   //         formula     targets: curve ids; the name grows into "name = formula"
@@ -308,6 +309,12 @@
     }
     const sampleCount = Math.round(plotWidth * SAMPLES_PER_PIXEL);
 
+    // a number as the video writes it: with a real minus sign
+    const writeNumber = (value, decimals) => {
+      const rounded = Math.abs(value) < 0.5 * Math.pow(10, -(decimals ?? 2)) ? 0 : value;
+      return kit.formatNumber(rounded, decimals).replace(/^-/, "−");
+    };
+
     // 2.2 curves: each has pieces (one for a plain formula), a colour and the state the timeline moves
     // A formula the page cannot read stops the scene with a sentence that names the curve by its short name, so the studio
     // shows which curve to open and keeps the last picture that was drawn.
@@ -326,17 +333,23 @@
         throw error;
       }
     };
+    // a bell curve: how `total` things spread round their middle, 68 in 100 of them within one width of it
+    const makeBell = (bell) => {
+      const [middle, width, total] = [Number(bell.middle), Number(bell.width), Number(bell.total ?? 100)];
+      return (x) => total * Math.exp(-(((x - middle) / width) ** 2) / 2) / (width * Math.sqrt(2 * Math.PI));
+    };
     const curveList = data.curves.map((spec, index) => {
       const defaultStyle = STYLE_ORDER[index % STYLE_ORDER.length];
       const pieceSpecList = spec.pieces || [{formula: spec.formula}];
       const domain = spec.domain || [-Infinity, Infinity];
       const pieceList = pieceSpecList.map((piece, pieceIndex) => ({
-        function: compilePieceFormula(spec, piece, pieceIndex), from: Math.max(piece.from ?? -Infinity, domain[0]),
+        function: spec.bell ? makeBell(spec.bell) : compilePieceFormula(spec, piece, pieceIndex), from: Math.max(piece.from ?? -Infinity, domain[0]),
         to: Math.min(piece.to ?? Infinity, domain[1]), isFromOpen: Boolean(piece.from_open), isToOpen: Boolean(piece.to_open)}));
       return {id: spec.id, label: spec.label || "y", pieceList, width: spec.width !== undefined ? spec.width * lineFactor : SIZE.curve,
               isDashed: Boolean(spec.dashed),
               colour: kit.resolveColour(spec.style,css.getPropertyValue(`--stroke-${defaultStyle}`).trim()),
-              formulaText: spec.formula_text || (spec.formula ? writeFormulaForBoard(spec.formula) : "piecewise"),
+              formulaText: spec.formula_text || (spec.bell ? `middle ${writeNumber(spec.bell.middle)}, width ${writeNumber(spec.bell.width)}`
+                                                 : spec.formula ? writeFormulaForBoard(spec.formula) : "piecewise"),
               state: {reveal: 0, labelOpacity: 0, formulaShare: 0, labelX: 0}};
     });
     const curveById = new Map(curveList.map((curve) => [curve.id, curve]));
@@ -384,18 +397,15 @@
       return [low - pad, high + pad];
     };
     const HOME = {x0: data.x_range[0], x1: data.x_range[1], y0: 0, y1: 1};
-    [HOME.y0, HOME.y1] = data.y_range || fitYToCurves(HOME.x0, HOME.x1, curveList);
+    const areAllBells = data.curves.every((spec) => spec.bell);            // bells stand on the axis: nothing is under 0
+    [HOME.y0, HOME.y1] = data.y_range || fitYToCurves(HOME.x0, HOME.x1, curveList).map((value, end) => (areAllBells && end === 0 ? 0 : value));
     const view = {...HOME};
     const isPiMode = (data.x_ticks ?? "auto") === "pi";
     const viewMapper = (someView) => ({
       toX: (x) => PLOT.left + (x - someView.x0) / (someView.x1 - someView.x0) * plotWidth,
       toY: (y) => PLOT.bottom - (y - someView.y0) / (someView.y1 - someView.y0) * plotHeight});
 
-    // 2.4 numbers as the video writes them: a real minus sign, pi where x is a multiple of pi/2
-    const writeNumber = (value, decimals) => {
-      const rounded = Math.abs(value) < 0.5 * Math.pow(10, -(decimals ?? 2)) ? 0 : value;
-      return kit.formatNumber(rounded, decimals).replace(/^-/, "−");
-    };
+    // 2.4 numbers as the video writes them (`writeNumber`, above the curves): pi where x is a multiple of pi/2
     const writeAsPi = (x) => {
       const halves = Math.round(x / (Math.PI / 2));
       if (Math.abs(x - halves * Math.PI / 2) > 1e-6) {
@@ -588,7 +598,15 @@
       if (spec.label) {
         kit.markField(curve.tag.name, `curves.${curveIndex}`, `curves.${curveIndex}.label`);
       }
-      if (spec.formula_text || spec.formula) {              // a piecewise curve has no formula text of its own to show
+      if (spec.bell && !spec.formula_text) {                // each number of a bell is typed by itself
+        curve.tag.extra.textContent = "";
+        for (const [before, key] of [[" = middle ", "middle"], [", width ", "width"]]) {
+          const number = document.createElement("span");
+          number.textContent = writeNumber(spec.bell[key]);
+          curve.tag.extra.append(before, number);
+          kit.markField(number, `curves.${curveIndex}`, `curves.${curveIndex}.bell.${key}`);
+        }
+      } else if (spec.formula_text || spec.formula) {       // a piecewise curve has no formula text of its own to show
         kit.markField(curve.tag.extra, `curves.${curveIndex}`, `curves.${curveIndex}.${spec.formula_text ? "formula_text" : "formula"}`);
       }
       // the pieces' ends where the curve jumps or stops: a closed end is a filled dot, an open end a ring
@@ -1244,6 +1262,7 @@
     // path a tap or a drag on what the step drew names
     const stepPathByEvent = new Map(timeline.events.map((event) => [event, kit.findEventPath(timeline, event)]));
     const draggedPathByStep = new Map();       // a trace's or a tangent's step path -> the path of the x its point stands at
+    const areaByStep = new Map();             // a shading's step path -> {curveId, from, to}
     const sortedEventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
     for (const event of sortedEventList) {
       const stepPath = stepPathByEvent.get(event);
@@ -1290,7 +1309,8 @@
       } else if (event.action === "area") {
         const curve = findCurve(targets[0]);
         const item = makeAreaDrawing(curve, Number(targets[1]), Number(targets[2]));
-        kit.markField(item.fill, stepPath, `${stepPath}.targets.1`);
+        kit.markField(item.fill, stepPath);
+        areaByStep.set(stepPath, {curveId: targets[0], from: Number(targets[1]), to: Number(targets[2])});
         addDrawing(item);
         tweenFrom(item.state, {opacity: 0}, {opacity: 1, duration: 0.25}, start);
         tweenFrom(item.state, {reveal: 0}, {reveal: 1, duration: kit.readEventSeconds(event, Math.max(0.5, Math.min(2, span * 0.8))),
@@ -1334,20 +1354,49 @@
 
     // A trace's or a tangent's point dropped on the plot takes the x under the drop, rounded to about a hundredth of the
     // shown range (0.1 on a range 6 wide); a drop outside the plot, and a drag of anything else, writes nothing.
-    kit.setDragFilter((field) => draggedPathByStep.has(field));
+    // A bell curve is pulled to another middle; a shading by the edge under the pointer, or whole by its middle.
+    const EDGE_SHARE = 0.25;                  // an edge of a shading is taken within this share of its width ...
+    const EDGE_REACH_PX = 40;                 // ... or this near to it, whichever is less
+    const findBell = (field) => data.curves[Number(/^curves\.(\d+)$/.exec(field)?.[1])]?.bell;
+    const roundToPlot = (x) => {
+      const unit = Math.pow(10, Math.round(Math.log10((view.x1 - view.x0) / 100)));
+      return Number((Math.round(x / unit) * unit).toFixed(10));
+    };
+    const keepInView = (x) => Math.min(view.x1, Math.max(view.x0, x));
+    const pullArea = (field, startX, x) => {
+      const {curveId, from, to} = areaByStep.get(field);
+      const [low, high] = [Math.min(from, to), Math.max(from, to)];
+      const reach = Math.min((high - low) * EDGE_SHARE, EDGE_REACH_PX / plotWidth * (view.x1 - view.x0));
+      const shift = Math.min(view.x1 - high, Math.max(view.x0 - low, x - startX));
+      const ends = startX > high - reach ? [low, keepInView(x)] : startX < low + reach ? [keepInView(x), high] : [low + shift, high + shift];
+      // an end that is not pulled keeps its number as it was typed
+      const written = ends.map((end) => (end === low || end === high ? end : roundToPlot(end))).sort((first, second) => first - second);
+      return written[0] === written[1] ? {note: "A shading goes from one number to another"}
+        : {[`${field}.targets`]: [curveId, ...written], note: `The shading goes from ${writeNumber(written[0])} to ${writeNumber(written[1])}`};
+    };
+    kit.setDragFilter((field) => draggedPathByStep.has(field) || areaByStep.has(field) || findBell(field) !== undefined);
     kit.onDrag((field, move) => {
       const xPath = draggedPathByStep.get(field);
+      const bell = findBell(field);
       const toPicture = svg.getScreenCTM();
-      if (!xPath || !toPicture) {
+      if (!(xPath || bell || areaByStep.has(field)) || !toPicture) {
         return null;
+      }
+      const readX = (x, y) => view.x0 + (new DOMPoint(x, y).matrixTransform(toPicture.inverse()).x - PLOT.left) / plotWidth * (view.x1 - view.x0);
+      const x = readX(move.x, move.y);
+      const startX = readX(move.x - move.dx, move.y - move.dy);
+      if (areaByStep.has(field)) {
+        return pullArea(field, startX, x);
+      }
+      if (bell) {
+        const middle = roundToPlot(keepInView(bell.middle + x - startX));
+        return {[`${field}.bell.middle`]: middle, note: `The middle is ${writeNumber(middle)}`};
       }
       const point = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
       if (point.x < PLOT.left || point.x > PLOT.right || point.y < PLOT.top || point.y > PLOT.bottom) {
         return null;
       }
-      const x = view.x0 + (point.x - PLOT.left) / plotWidth * (view.x1 - view.x0);
-      const unit = Math.pow(10, Math.round(Math.log10((view.x1 - view.x0) / 100)));
-      return {[xPath]: Number((Math.round(x / unit) * unit).toFixed(10))};
+      return {[xPath]: roundToPlot(x)};
     });
   });
 </script>

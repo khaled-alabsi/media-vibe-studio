@@ -749,8 +749,9 @@ export function findNamePath(schema, path) {
   return shownText ? `${path}.${shownText}` : "";
 }
 
-// Give me why a pull of the thing at the path changed nothing. `isMovable`: the page moves this thing, but not to where it was let go.
-export function sayNothingMoved(schema, data, path, isMovable) {
+// Give me why a pull of the thing at the path changed nothing. `isMovable`: the page moves this thing, but not to where it was let go. `canType`: the
+// thing shows words or a number, which a double-click types.
+export function sayNothingMoved(schema, data, path, isMovable, canType = true) {
   const unseen = sayOrderUnseen(schema, path);
   if (unseen) {
     return `Nothing moved. ${unseen}`;
@@ -767,7 +768,7 @@ export function sayNothingMoved(schema, data, path, isMovable) {
     return `${name} stays where it is`;
   }
   return Array.isArray(list) && list.length > 1 ? `${name || "It"} stays where it was: let it go on another one to take its place`
-    : `${name || "This"} does not move: double-click it to type another`;
+    : `${name || "This"} does not move${canType ? ": double-click it to type another" : ""}`;
 }
 
 // Is the box at the path one that takes a picture or a recording? Its value names a file, which no person types or reads.

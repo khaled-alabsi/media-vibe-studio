@@ -1,5 +1,6 @@
 // A tool that shows a rule at work follows the rule by itself: a hash table puts each key where its rule sends it, a graph search walks the
 // graph from its start. The page calls `followRules` after every change of a scene, since a rule reads the content and the actions.
+import {followCurves, sayCurveChange} from "./curve_things.js";
 import {followDive, followPins, sayDiveChange} from "./place_names.js";
 import {followSteps} from "./played_list.js";
 import {followWrittenWords} from "./written_words.js";
@@ -276,7 +277,7 @@ function numberFrames(before, scene) {
 export const PLACE_TOOLS = ["globe", "map", "place_dive"];      // the tools whose names find a place on earth
 
 const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followValues, data_structure: followValues, globe: followPins, map: followPins, place_dive: followDive,
-               laptop_xray: followNumberScreen, lobby_wall: numberFrames};
+               laptop_xray: followNumberScreen, lobby_wall: numberFrames, function_plot: followCurves};
 
 // Give me the words for a hash table whose rule went when a person moved a key against it, or "".
 function sayKeysByHand(before, scene) {
@@ -294,7 +295,7 @@ function sayTagMoved(before, scene) {
   return isNumberChanged && isThereStill && block && oldId !== newId ? `The BEST tag went to “${block.label || newId}”: its number is the best now.` : "";
 }
 
-const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange, hash_table: sayKeysByHand, stat_blocks: sayTagMoved};
+const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange, hash_table: sayKeysByHand, stat_blocks: sayTagMoved, function_plot: sayCurveChange};
 
 // Give me the words for what the tool's rule changed by itself between the two versions of a scene, or "".
 export function sayRuleChange(before, scene) {

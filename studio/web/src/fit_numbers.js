@@ -74,7 +74,7 @@ function fitAxes(before, data) {
 // ---- a curve's vertical axis: the page fits it when the content gives none ----
 
 function fitCurves(before, data, entry) {
-  const readFormulas = (content) => (content.curves || []).map((curve) => [curve.formula, curve.pieces, curve.domain]);
+  const readFormulas = (content) => (content.curves || []).map((curve) => [curve.formula, curve.pieces, curve.bell, curve.domain]);
   const exampleList = [entry.example?.data, ...(entry.example?.other_cards || []).map((card) => card.data)];
   const isOfExample = exampleList.some((example) => example?.y_range && isSame(example.y_range, data.y_range));
   if (isSame(readFormulas(before), readFormulas(data)) || !isOfExample || !isSame(before.y_range, data.y_range)) {

@@ -155,6 +155,13 @@ function listStepActions(entry, scene, place, field) {
     if (listKey === undefined || rule?.list !== listKey) {
       return [];
     }
+    if (rule.at_shares) {        // a step that names the thing and places on an axis (a curve's tangent at x): the places start at shares of the axis
+      const thing = startList[Number(index)];
+      const [from, to] = thing.domain ?? scene.data[rule.range] ?? [0, 1];
+      const eventPlace = events.findIndex((event) => event.action === name && event.targets?.[0] === thing.id);
+      const targets = [thing.id, ...rule.at_shares.map((share) => Number((from + share * (to - from)).toPrecision(2)))];
+      return [{action: name, label: rule.words, isOn: eventPlace >= 0, ...(eventPlace >= 0 ? {eventPlace} : {targets})}];
+    }
     const placeSlots = listPlaceSlots(action.target_slots || [], listKey);
     const isAtEnd = ({at, values}) => rule.only === undefined || at === (rule.only === "last" ? values.length - 1 : 0);
     const say = (targets, {at, values}) => rule.words.replace("{other}", values[placeSlots.map((slotAt) => targets[slotAt]).find((target) => target !== at)] ?? "nothing")
@@ -218,7 +225,7 @@ export function listOtherAnimations(entry, scene, place, field) {
 export function findComingIn(entry, scene, field) {
   for (const [place, animation] of scene.animations.entries()) {
     const found = (animation.events || []).length > 0
-      && listThingActions(entry, scene, place, field).find((each) => each.isOn && !entry.actions[each.action].on_picked?.at_numbers);      // a dot is there before its note
+      && listThingActions(entry, scene, place, field).find((each) => each.isOn && !entry.actions[each.action].on_picked?.at_numbers && !entry.actions[each.action].on_picked?.at_shares);      // a dot is there before its note, a curve before its tangent
     if (found) {
       const other = listOtherAnimations(entry, scene, place, field);
       return {action: found.action, place, placeList: other?.action === found.action ? other.placeList : []};

@@ -2,6 +2,7 @@
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText, findStartBetween, listChoicesFrom, makeFreeId,
 } from "./project_model.js";
+import {placeOnPlot} from "./curve_things.js";
 import {placeOnLine} from "./line_things.js";
 import {placeOnFreeFace} from "./photo_place.js";
 import {continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
@@ -259,7 +260,7 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
     collectIdFields(data, takenSet);
     return {...ready, id: makeFreeId([...takenSet], ready.id)};
   }
-  const wordKeyList = ["id", "text", "label", listSchema.shown_text];
+  const wordKeyList = ["id", "text", "label", listSchema.shown_text, ...Object.keys(listSchema.look_of_place || {})];      // the look its place gives is its own too
   const begun = listSchema.starts_like_last === true && isRecord(beside)
     ? {...structuredClone(Object.fromEntries(Object.entries(beside).filter(([key]) => !wordKeyList.includes(key)))),
        ...Object.fromEntries(Object.entries(made).filter(([key]) => wordKeyList.includes(key)))}
@@ -285,6 +286,9 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
   const nearList = isRecord(beside) ? [...itemList.filter((_, place) => place !== besideIndex), beside] : itemList;
   if (listSchema.on_line !== undefined && isRecord(beside)) {
     return placeOnLine(listSchema.on_line, joined, itemList, besideIndex, data);
+  }
+  if (listSchema.on_plot === "curve") {
+    return placeOnPlot(joined, data);
   }
   if (!isRecord(listSchema.distinct)) {
     return followListsBeside(takeWhatIsLeft(joined, itemSchema, itemList, data), itemSchema, beside);

@@ -113,7 +113,8 @@ STEP_SCRIPT = """
 def test_a_step_s_point_on_the_plot_is_marked_and_moves_by_drag_defect():
     # Defect (function_plot F1b, F5): the point of a trace, the tangent's point and the area could not be tapped, and their
     # x was typed into a box far down the form. Fix: each is marked with its step's place in the animations, a tap opens
-    # that step's x box, and the trace's or the tangent's point dragged along the plot takes the x under the drop.
+    # that step's x box, and the trace's or the tangent's point dragged along the plot takes the x under the drop. The area shows none of its
+    # numbers, so no box is typed there: it is pulled by its edges (`test_curve_and_corner_pages`).
     for frame in (page_probe.WIDE, page_probe.TALL):
         (found,) = page_probe.probe([page_probe.make_case("function_plot", STEP_DATA, STEP_EVENTS, STEP_SCRIPT, resolution=frame)])
         if not found:
@@ -122,10 +123,10 @@ def test_a_step_s_point_on_the_plot_is_marked_and_moves_by_drag_defect():
         harness.check(f"the trace, the tangent and the area are marked by their step and open its x box, {frame[0]} wide frame",
                       fields == [("animations.1.events.0", "animations.1.events.0.targets.2"),
                                  ("animations.1.events.1", "animations.1.events.1.targets.1"),
-                                 ("animations.2.events.0", "animations.2.events.0.targets.1")], str(fields))
+                                 ("animations.2.events.0", None)], str(fields))
         harness.check(f"the trace's point dropped at about -0.5 ends the trace at -0.5, {frame[0]} wide frame",
                       found["traceTo"] == {"animations.1.events.0.targets.2": -0.5}, str(found["traceTo"]))
         harness.check(f"the tangent's point dropped at about 2.5 moves the tangent to 2.5, {frame[0]} wide frame",
                       found["tangentTo"] == {"animations.1.events.1.targets.1": 2.5}, str(found["tangentTo"]))
         harness.check(f"a drop outside the plot writes nothing, {frame[0]} wide frame", found["outside"] is None, str(found["outside"]))
-        harness.check(f"the area is not dragged, {frame[0]} wide frame", found["area"] is None, str(found["area"]))
+        harness.check(f"the area is dragged too, {frame[0]} wide frame", (found["area"] or {}).get("animations.2.events.0.targets", [""])[0] == "f", str(found["area"]))

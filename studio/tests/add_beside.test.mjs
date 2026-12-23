@@ -38,12 +38,12 @@ test("a new funnel level keeps the picked level's number, so the pour still draw
   assert.equal(made.data.levels[1].value, 1000);
 });
 
-test("a new curve of a function plot copies the picked curve's formula, so the picture still draws defect", () => {
+test("a new curve of a function plot is made like the picked curve, so the picture still draws defect", () => {
   // Defect: Add on a curve made a curve with no formula and the picture went dim with "Formula in x of curve item is empty".
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/function_plot.contract.json", import.meta.url), "utf8")).data_schema;
   const data = {x_range: [-2, 2], curves: [{id: "f", label: "f(x)", formula: "x^2"}]};
   const made = addBeside(data, "curves.0", "label", schema);
-  assert.equal(made.data.curves[1].formula, "x^2");
+  assert.equal(made.data.curves[1].formula, "x^2 + 0.8", "the same curve, seen beside the old one");
   assert.equal(made.data.curves[1].label, "New");
 });
 
