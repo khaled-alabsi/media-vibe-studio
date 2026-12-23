@@ -265,7 +265,9 @@ when it is relevant to your work. The constitution's opening says what this file
   a sixth time over a small island with other islands and a continent near it: about 2 s of flat light blue with one
   island, in the fall and in the closing rise. The tool now also tests for open sea where its map takes over. It came
   back a seventh time over a larger island, as a crude beige outline in flat blue, in the fall and in the closing rise.
-  The tool now leaves its map out wherever land fills under 15% of it.
+  The tool now leaves its map out wherever land fills under 15% of it. It came back an eighth time beside a mainland's
+  rugged coast, with enough land in view: the coast was a crude beige kite, since the map's coast had one point every few
+  kilometres. The tool now draws its map from finer coast data near the ground.
 - A script cut to fit a Short keeps the event and drops its outcome: ash fell on a boat's crew, islanders were
   measured and taken away, and the video never said what it did to them. The owner had called a draft "missing a lot
   of information" before and asked again: "Was it harmful? In which way?" Before the voice is made, read each sentence
