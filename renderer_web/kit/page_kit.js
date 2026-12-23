@@ -285,6 +285,38 @@
     };
   }
 
+  const PHONE_WORD_PX = 44;               // the smallest words a phone reads in a tall video
+  const FIT_SHARE = 0.97;                 // a line too wide shrinks to this share of the room, so rounding never leaves it a pixel over
+  // Make a line of words fit `width`: it is written smaller, and one that would fall under the size a phone reads breaks into two rows instead,
+  // as large as they fit. Gives true when it takes two rows. A row too long for even that (one long word) is written smaller still.
+  function fitLine(element, width) {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const startPx = parseFloat(getComputedStyle(element).fontSize);
+    element.style.whiteSpace = "nowrap";
+    const wordsWidth = range.getBoundingClientRect().width;
+    if (wordsWidth <= width) {
+      return false;
+    }
+    const fitPx = Math.floor(startPx * width / wordsWidth * FIT_SHARE);
+    element.style.fontSize = `${fitPx}px`;
+    if (fitPx >= PHONE_WORD_PX) {
+      return false;
+    }
+    const rowHeight = range.getBoundingClientRect().height / fitPx;           // of one row, for each pixel of the letters
+    Object.assign(element.style, {whiteSpace: "normal", textWrap: "balance", maxWidth: `${width}px`});
+    for (let size = startPx; size > fitPx; size -= 2) {
+      element.style.fontSize = `${size}px`;
+      const box = range.getBoundingClientRect();
+      if (box.width <= width && box.height < rowHeight * size * 2.5) {
+        return true;
+      }
+    }
+    element.style.whiteSpace = "nowrap";
+    element.style.fontSize = `${fitPx}px`;
+    return false;
+  }
+
   // Write the years of a life into the element, "1931 – 2019", or the one year that is given, each marked with its own box (`born`, `died`).
   function writeLifeYears(element, {born, died}) {
     element.textContent = "";
@@ -1226,7 +1258,7 @@
     if (scale > maxScale) {
       throw new Error(`${name} is ${photoWidth} x ${photoHeight}, too small to fill the ${areaWidth} x ${areaHeight} frame and stay sharp: it would be `
                       + `enlarged ${scale.toFixed(2)} times, at most ${maxScale}. Choose a photo of at least ${Math.ceil(areaWidth / maxScale)} x `
-                      + `${Math.ceil(areaHeight / maxScale)}, or show it in a frame of a film_reel.`);
+                      + `${Math.ceil(areaHeight / maxScale)}, or show it in a frame of the film reel.`);
     }
 
     return scale;
@@ -1439,6 +1471,7 @@
     findSideInk,
     applyTextScale,
     readEventSeconds,
+    MAX_FILL_SCALE,
     findCoverScale,
     findPhotoPart,
     drawPrintEdge,
@@ -1463,6 +1496,7 @@
     markField,
     makeMarkLayer,
     writeLifeYears,
+    fitLine,
     onDrag,
     readDrag,
     drawDrag,

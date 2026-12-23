@@ -62,8 +62,8 @@ export function JsonField({label, value, isRequired = true, onChange}) {
 // A number typed into a box: what is being typed stays as typed ("-", "2.") until it is a number, and the value only
 // changes when it is one. A box with a least or a greatest number turns red outside them; `range` ("1 to 36") is the words
 // for them, shown beside the label. `exclusiveMin` is a number the box's value must be more than, `isOver` that the value runs
-// past the place it stands in (a task past the end of the timeline).
-export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin, isOver = false, range = "", placeholder = "", onChange}) {
+// past the place it stands in (a task past the end of the timeline), `mayBeEmpty` that the number may be left out.
+export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin, isOver = false, mayBeEmpty = false, range = "", placeholder = "", onChange}) {
   const [typed, setTyped] = useState(value === undefined || value === null ? "" : String(value));
   const shown = value === undefined || value === null ? "" : String(value);
   const [lastValue, setLastValue] = useState(value);
@@ -82,7 +82,7 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
   );
   return (
     <TextInput type="number" inputMode="decimal" label={labelNode} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={typed} step={step} min={min} max={max}
-               placeholder={placeholder === "" ? undefined : placeholder} error={isOutside ? true : undefined}
+               placeholder={placeholder === "" ? undefined : placeholder} error={isOutside ? true : undefined} data-may-be-empty={mayBeEmpty ? "yes" : undefined}
                onFocus={(event) => event.currentTarget.select()}    // a number typed replaces the old one ("-12" then 5.5 is 5.5, not -125.5)
                onChange={(event) => {
                  const text = event.currentTarget.value;
@@ -206,7 +206,7 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     return (
       <>
         <NumberBox label={name} ariaLabel={label} value={value} step={schema.type === "integer" ? 1 : "any"}
-                   min={limited.minimum} max={limited.maximum} exclusiveMin={limited.exclusiveMinimum} isOver={isOver}
+                   min={limited.minimum} max={limited.maximum} exclusiveMin={limited.exclusiveMinimum} isOver={isOver} mayBeEmpty={!isRequired}
                    range={describeNumberRange(limited)} placeholder={readDefaultOf(schema)} onChange={onChange} />
         {hint}
       </>

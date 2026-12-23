@@ -174,7 +174,7 @@
 ## `memorial_fade`
 
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
-- Choose a photo of the person late in life with the face in its upper third: the paper covers the frame from about its middle down, so a face low in the photo would be covered. Cut a wide photo tall around the person first.
+- Choose a photo of the person late in life. The paper covers the frame from about its middle down, and the photo is drawn smaller until the whole head stands above it: a photo with room around the head keeps filling the frame.
 - Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
 - Use it once in a video, for the death of the video's own person, in a light look. A sentence spoken before `remember` (what the person left, how the last years went) is heard over the photo in colour.
 

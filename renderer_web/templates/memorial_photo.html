@@ -15,7 +15,7 @@
   #words .name { font: 400 76px/1.15 "Georgia", "Times New Roman", serif; letter-spacing: 0.14em; text-transform: uppercase; }
   #words .rule { width: 120px; height: 2px; margin: 34px auto 30px; background: rgba(244, 241, 234, 0.7); transform-origin: center; }
   #words .years { font: 300 62px/1.15 "Georgia", "Times New Roman", serif; letter-spacing: 0.06em; }
-  #words .place { font: 500 36px/1.2 "Inter", system-ui, sans-serif; letter-spacing: 0.34em; text-transform: uppercase;
+  #words .place { font: 500 44px/1.2 "Inter", system-ui, sans-serif; letter-spacing: 0.2em; text-transform: uppercase;
                   color: rgba(244, 241, 234, 0.7); margin-top: 22px; }
 </style>
 </head>
@@ -35,7 +35,8 @@
   const HEAD_DROP = 0.04;                  // the portrait's middle lies this share of the face's height under the face's: a found face starts at the brow, so its hair needs half a face above it
   const MAT_PX = 16;                       // the light paper edge around the print
   const WORDS_GAP_PX = 80;                 // between the portrait and the name
-  const FIT_SHARE = 0.97;                  // a line too wide for the content area shrinks to this share of it, so rounding never leaves it a pixel over
+  const SMALL_PORTRAIT_SHARE = 0.9;        // a portrait narrower than this share of its place is said to the person who makes the video
+  const TWO_ROWS_GAP_PX = 40;             // and a name of two rows stands nearer, so the last line stays clear of a phone's buttons
   const SHRINK_SHARE = 0.62;              // the share of `remember`'s time the photo takes to draw back; the words rise after it
   const WORD_SECONDS = 0.7;                // each line of words rises this long
   const WORD_STAGGER = 0.35;               // and starts this long after the line before
@@ -67,7 +68,7 @@
     const photoW = image.naturalWidth;
     const photoH = image.naturalHeight;
     const coverScale = Math.max(FRAME_W / photoW, FRAME_H / photoH);
-    const isPrintFromStart = kit.findPhotoPart(photoW, photoH).isPrint;
+    const isPrintFromStart = coverScale > kit.MAX_FILL_SCALE;
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
@@ -106,6 +107,9 @@
       return {x: rect.x + (rect.w - w) / 2, y: rect.y + (rect.h - h) / 2, w, h};
     };
     Object.assign(endRect, keepSharp(endRect, endSource));
+    if (endRect.w < portraitW * SMALL_PORTRAIT_SHARE) {
+      kit.sayNote(`This photo is ${photoW} x ${photoH} pixels, too small for the whole frame, so its portrait is drawn smaller to stay sharp.`);
+    }
 
     // 3. The words under the portrait: the name, a thin line, the years, the place; each rises out of its own mask.
     const words = document.getElementById("words");
@@ -132,19 +136,11 @@
       words.append(line);
       lineList.push(inner);
     }
-    // a long name in capitals ("JAMES VAN DER BEEK" at 76 px is 1020 px wide) outgrows the tall frame: each line shrinks
-    // until its words fit the content area, which keeps clear the side band a phone cuts off (constitution rule 8)
+    // a long name in capitals ("JAMES VAN DER BEEK" at 76 px is 1020 px wide) outgrows the tall frame: each line fits the content
+    // area, which keeps clear the side band a phone cuts off (constitution rule 8)
     const area = kit.contentArea();
-    for (const element of lineList.filter((one) => one.textContent)) {
-      const textRange = document.createRange();
-      textRange.selectNodeContents(element);
-      const textWidth = textRange.getBoundingClientRect().width;
-      if (textWidth > area.width) {
-        const fontPx = parseFloat(getComputedStyle(element).fontSize);
-        element.style.fontSize = `${Math.floor(fontPx * area.width / textWidth * FIT_SHARE)}px`;
-      }
-    }
-    words.style.top = `${endRect.y + endRect.h + MAT_PX + WORDS_GAP_PX}px`;
+    const isTwoRows = lineList.filter((one) => one.textContent).map((element) => kit.fitLine(element, area.width)).includes(true);
+    words.style.top = `${endRect.y + endRect.h + MAT_PX + (isTwoRows ? TWO_ROWS_GAP_PX : WORDS_GAP_PX)}px`;
 
     const readDuration = (event) => clamp(kit.readEventSeconds(event, SECONDS[event.action]), MIN_SECONDS[event.action], MAX_SECONDS[event.action]);
     const remember = timeline.events.filter((event) => event.action === "remember")

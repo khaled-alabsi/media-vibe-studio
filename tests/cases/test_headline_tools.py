@@ -13,6 +13,9 @@ from support import page_probe
 
 import config
 import scene_preview_service
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+from services import web_template_contract_service
 
 HEADLINE_LIST = ["bdbd bdbd", "dbdb dbdb"]                       # the same letters in another order: as wide, and drawn otherwise
 HEADLINE_SCRIPT = """() => {
@@ -65,6 +68,23 @@ def _find_headline_tools(item_list: list[dict],
                     shown_set.add(tool)
 
     return shown_set, error_dict
+
+
+def test_a_picture_that_fills_the_frame_gets_no_headline_defect():
+    # Defect: a title typed for a face tour, a lobby wall or a memorial was written over the person's face, the frame or the sleeve.
+    # Fix: the tools whose picture fills the whole frame are named as tools with no headline, and their page is given none.
+    contract_dict = web_template_contract_service.load_web_template_contracts()
+    for tool in ("face_tour", "lobby_wall", "memorial_photo", "record_crate", "pie"):
+        example = contract_dict[tool].example
+        event_list = [{key: value for key, value in event.items() if key != "animation"} for event in example["events"] if event["animation"] == 1]
+        spec = VisualSpec(template=tool, header="Years ago", header_line="Told by a friend", web_data=example["data"],
+                          animations=[{"animation": 1, "events": event_list}])
+        scene = {"slug": "s01-headline", "duration": 9.0, "animations": [{"index": 1, "start": 0.0, "end": 8.0}]}
+        timeline, report = timeline_compile_service.compile_timeline(spec, scene, page_probe.TALL, 15)
+        wanted = ("Years ago", "Told by a friend") if tool == "pie" else ("", "")
+        harness.check(f"{tool}: its page is given {'the' if tool == 'pie' else 'no'} headline",
+                      timeline is not None and (timeline["title"], timeline["titleLine"]) == wanted,
+                      report.render_summary() if timeline is None else str((timeline["title"], timeline["titleLine"])))
 
 
 def test_only_the_tools_that_show_the_headline_offer_its_line_defect():

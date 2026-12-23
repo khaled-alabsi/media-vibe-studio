@@ -37,8 +37,8 @@
           "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
         }
       },
-      "name": {"title": "The name", "type": "string", "maxLength": 26, "hint": "For example Anna Berg", "description": "the person's name as the video calls them"},
-      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person was born; give it only when the voice says that year in this scene (a year on the screen is a year the voice says over it)"},
+      "name": {"title": "The name", "type": "string", "maxLength": 40, "hint": "For example Anna Berg", "description": "the person's name as the video calls them"},
+      "born": {"title": "Year of birth", "type": "integer", "minimum": 1000, "maximum": 2100, "less_than": "died","description": "the year the person was born; give it only when the voice says that year in this scene (a year on the screen is a year the voice says over it)"},
       "died": {"title": "Year of death", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the person died, as the voice says it in this scene"},
       "place": {"title": "Place", "type": "string", "maxLength": 28, "hint": "For example Hamburg", "description": "where the person died, when the voice says it"}
     }
