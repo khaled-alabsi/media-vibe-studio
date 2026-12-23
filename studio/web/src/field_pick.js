@@ -879,6 +879,9 @@ export function isTimeAt(schema, scene, path, actionDict = {}) {
 // Give me what a text typed into the box at the path means where the box takes a number or a word (a cell, the value an action brings in): 12 or
 // "Frankfurt"; undefined for a box that does not take both.
 export function readNumberOrWord(schema, scene, textField, actionDict, text) {
+  if (isTimeAt(schema, scene, textField, actionDict)) {      // a countdown's start takes a time only, whatever another kind of clock takes
+    return undefined;
+  }
   const boxSchema = findActionBox(scene, textField, actionDict)?.value === true ? {type: ["string", "number"]} : readFieldSchema(schema, textField);
   return isNumberOrTextSchema(boxSchema) ? readNumberOrText(text, boxSchema.type.includes("number")) : undefined;
 }

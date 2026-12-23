@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {addBeside, findListLimits, listPickedChoices, moveFieldItem, removeFieldItem, sayActionNumber, sayPickedName, sayPull, sayPullHint, sayWhyStuck, writePickedChoice} from "../web/src/field_pick.js";
+import {addBeside, findListLimits, listPickedChoices, moveFieldItem, readNumberOrWord, removeFieldItem, sayActionNumber, sayPickedName, sayPull, sayPullHint, sayWhyStuck, writePickedChoice} from "../web/src/field_pick.js";
 import {isTimeBox, readTime, sayTime} from "../web/src/clock_times.js";
 import {listFollowedIds, listShownFollowed, listUnfollowable} from "../web/src/followed_items.js";
 import {listExampleWordsLeft} from "../web/src/experience_model.js";
@@ -43,6 +43,9 @@ test("a time typed on the picture goes into its box, a text that is none is said
   assert.deepEqual(["5", "5:", "5:3", "5:30"].map(type), ["", "", "", ""]);
   assert.deepEqual(writtenList, ["5", "5:3", "5:30"]);
   assert.match(type("five"), /“five” is no time.*It stays 05:00/);
+  // under a phone's picture "2:15" was saved as a text, which stopped the scene
+  const readTyped = (mode) => readNumberOrWord(clock.dataSchema, {data: {mode, start: 30}, animations: []}, "start", clock.actions, "2:15");
+  assert.deepEqual(["clock", "countdown"].map(readTyped), ["2:15", undefined]);
 });
 
 test("the note of a pull and the name of a picked time say it as the picture does defect", () => {
