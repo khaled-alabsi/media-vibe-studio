@@ -396,6 +396,29 @@
 
     return {x: point.x, y: point.y};
   }
+  const ARROW_REACH_PX = 220;      // an arrow stands above or beside the thing it points at, never on it
+  // Which of the elements lies nearest to a point of the page, or null when each is further than `reachPx` from it: an arrow let go above a node points at it.
+  function findNearestPart(elementList, {x, y}, reachPx) {
+    const awayOf = (element) => {
+      const rect = element.getBoundingClientRect();
+      return Math.hypot(Math.max(rect.left - x, x - rect.right, 0), Math.max(rect.top - y, y - rect.bottom, 0));
+    };
+    const nearest = elementList.reduce((best, element) => (best === null || awayOf(element) < awayOf(best) ? element : best), null);
+
+    return nearest !== null && awayOf(nearest) <= reachPx ? nearest : null;
+  }
+  // What a pull of a named arrow writes (its action's targets are [name, place]): the place of the nearest of the things as they stand in their order then,
+  // with the note that says so; null when none is near. `sayPart` gives a thing's own words.
+  function readArrowPull(timeline, field, move, orderList, sayPart) {
+    const place = orderList.indexOf(findNearestPart(orderList, move, ARROW_REACH_PX));
+    if (place < 0) {
+      return null;
+    }
+    const [name, oldPlace] = timeline.events.find((event) => findEventPath(timeline, event) === field).targets;
+    const words = sayPart(orderList[place]);
+
+    return place === oldPlace ? {note: `“${name}” still points at ${words}`} : {[`${field}.targets.1`]: place, note: `“${name}” points at ${words}`};
+  }
   // How far round `centre` a point of a drawing lies, in degrees clockwise from the top, from 0 to under 360.
   function findTurn(centre, point) {
     return (Math.atan2(point.x - centre.x, centre.y - point.y) * 180 / Math.PI + 360) % 360;
@@ -1578,6 +1601,7 @@
     findLastEvent,
     canDrag() { return dragHandler !== null; },
     setDragFilter,
+    readArrowPull,
     canDragField,
     setNewPlaceField,
     makesNewPlace,

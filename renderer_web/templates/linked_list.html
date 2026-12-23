@@ -571,16 +571,10 @@
       }
       return null;
     };
-    // An arrow pulled onto a node points there: its action takes the place the node has when the action plays.
-    const findPointedPlace = (field, move) => {
-      const node = document.elementsFromPoint(move.x, move.y).map((element) => element.closest(".node")).find(Boolean);
-      const place = node ? orderByStep.get(field).indexOf(node) : -1;
-      return place < 0 ? null : {[`${field}.targets.1`]: place};
-    };
     kit.setDragFilter((field) => /^values\.\d+$/.test(field) || orderByStep.has(field));
     kit.onDrag((field, move) => {
       if (orderByStep.has(field)) {
-        return findPointedPlace(field, move);
+        return kit.readArrowPull(timeline, field, move, orderByStep.get(field), (node) => node.querySelector(".node-value").textContent);
       }
       const from = findValuePlace(field);
       const to = findDropPlace(move);

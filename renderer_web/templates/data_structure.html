@@ -637,15 +637,10 @@
         kit.markField(pointer, event ? kit.findEventPath(timeline, event) : null, null);
       }
     });
-    const findPointedPlace = (field, move) => {
-      const cell = document.elementsFromPoint(move.x, move.y).map((element) => element.closest(".cell")).find(Boolean);
-      const place = cell ? orderByStep.get(field).indexOf(cell) : -1;
-      return place < 0 ? null : {[`${field}.targets.1`]: place};
-    };
     kit.setDragFilter((field) => /^values\.\d+$/.test(field) || orderByStep.has(field));
     kit.onDrag((field, move) => {
       if (orderByStep.has(field)) {
-        return findPointedPlace(field, move);
+        return kit.readArrowPull(timeline, field, move, orderByStep.get(field), (cell) => cell.textContent);
       }
       const from = findValuePlace(field);
       const to = findDropPlace(move);
