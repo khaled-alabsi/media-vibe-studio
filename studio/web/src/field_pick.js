@@ -3,7 +3,7 @@
 
 // Give me the parts of a dotted path, list places as numbers: "nodes.2.label" is ["nodes", 2, "label"].
 import {splitLink} from "./joined_links.js";
-import {buildEmptyValue, finishNewItem} from "./new_item.js";
+import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
 import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followTypedNumbers, isCopiedList, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
@@ -413,8 +413,8 @@ export function removeFieldItem(data, path, schema) {
   return followIndexes(schema, followPlaces(schema, without, partList[0], {kind: "remove", index: place}), partList[0], place);
 }
 
-// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, fewest, isPair},
-// `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
+// Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, whyFull, fewest, isPair},
+// `whyFull` why the list takes no more ("" while it does), `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
 // `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `orderUnseen`: why a move would change nothing seen (`order_unseen`).
 // `backPlace` and `onPlace`: the places it changes with; in a list where only the items with the same `order_among` box have an order that is seen (the
 // arrows out of one box), those of such items. `frame` ([width, height]) is the project's: some lists stand side by side in a wide one only.
@@ -423,16 +423,18 @@ export function findListLimits(schema, data, path, frame) {
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
+    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
   }
-  const {maxItems, minItems = 0, runs_across: across, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = readFieldSchema(schema, partList.join("."));
+  const listSchema = readFieldSchema(schema, partList.join("."));
+  const {maxItems, minItems = 0, runs_across: across, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
   const isBetweenFull = typeof between === "string" && isListFull(readFieldSchema(schema, between), readFieldValue(data, between));      // a box put into an arrow needs room among the boxes too
   const isAcross = across === true || (across === "wide" && (frame === undefined || frame[0] > frame[1]));
   const placeList = list.map((_, at) => at).filter((at) => amongKey === undefined || list[at]?.[amongKey] === list[place]?.[amongKey]);
   const [backPlace, onPlace] = [placeList.filter((at) => at < place).pop(), placeList.find((at) => at > place)];
-  const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : unseen;
+  const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : list.length < 2 ? "It is the only one" : unseen;
+  const whyFull = isBetweenFull ? "list full" : sayWhyFull(listSchema, list, schema, data);
   return {isAcross, orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
-          isFull: isBetweenFull || (maxItems !== undefined && list.length >= maxItems),
+          isFull: whyFull !== "", whyFull,
           fewest: list.length <= minItems ? minItems : 0};
 }
 

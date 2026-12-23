@@ -136,6 +136,17 @@ export function isEveryPairJoined(listSchema, itemList, dataSchema, data) {
   return pairSet.size >= count * (count - 1) / 2;
 }
 
+// Give me why the list takes no more, in the words its Add shows, or "" while it does: the form and the bar over the picture both ask here.
+export function sayWhyFull(listSchema, itemList, dataSchema, data) {
+  if (isEveryPairJoined(listSchema, itemList, dataSchema, data)) {
+    return "every two are joined";
+  }
+  if (listFreeItemChoices(listSchema, itemList, dataSchema, data)?.length === 0) {
+    return "every choice is in";
+  }
+  return listSchema.maxItems !== undefined && itemList.length >= listSchema.maxItems ? "list full" : "";
+}
+
 const CROSSED_WITHIN = 0.5;      // a link that comes nearer than half a step to the middle of a place runs over the thing standing there
 
 // Give me the places of a grid the links between its things run over, as items that hold them: a new thing there would stand on a link.

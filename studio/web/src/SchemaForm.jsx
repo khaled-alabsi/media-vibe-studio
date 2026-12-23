@@ -17,7 +17,7 @@ import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {SizedWordsBox} from "./SizedWords.jsx";
 import {TextCount} from "./TextCount.jsx";
-import {buildEmptyValue, buildListItem, findOneOfKeys, isEveryPairJoined, listFreeItemChoices} from "./new_item.js";
+import {buildEmptyValue, buildListItem, findOneOfKeys, listFreeItemChoices, sayWhyFull} from "./new_item.js";
 import {findStartBetween, listChoicesFrom, listHeldChoices, makeHintLine, sayIdWordOfKey, sayItemByChoices} from "./project_model.js";
 import {
   applyMatchingRules, changePairPlace, describeNumberRange, findLoopFlows, findPlaceNames, findSharedPlaces, fitListsToRules, followPlaces, followItemPlace, followTypedNumbers, listItemChoices,
@@ -448,8 +448,8 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const buildNewItem = () => (newItem ? newItem()
     : buildListItem({listSchema: schema, itemList, exampleList, idWord: idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), record,
                      dataSchema: contentContext.schema, data: contentContext.data}));
-  const isAllJoined = isEveryPairJoined(schema, itemList, contentContext.schema, contentContext.data);
-  const canAdd = (schema.maxItems === undefined || itemList.length < schema.maxItems) && (freeChoiceList === undefined || freeChoiceList.length > 0) && !isAllJoined;
+  const whyFull = sayWhyFull(schema, itemList, contentContext.schema, contentContext.data);
+  const canAdd = whyFull === "";
   const canRemove = itemList.length > (schema.minItems || 0) || Array.isArray(schema.takes_over);      // one photo left goes back to the box it came from
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
   const changeItem = (index, item) => onChange(itemList.map((old, place) => (place === index ? item : old)));
@@ -550,7 +550,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
       {/* a full list keeps its Add in sight, greyed, and says why nothing more can be added */}
       {!canAdd && !isPlaceList && (
         <Button size="compact-md" variant="default" disabled aria-label={`${label}: no more can be added`}>
-          {isAllJoined ? "+ Add (every two are joined)" : freeChoiceList !== undefined && freeChoiceList.length === 0 ? "+ Add (every choice is in)" : `+ Add (${schema.maxItems} at most)`}
+          {`+ Add (${whyFull === "list full" ? `${schema.maxItems} at most` : whyFull})`}
         </Button>
       )}
     </fieldset>

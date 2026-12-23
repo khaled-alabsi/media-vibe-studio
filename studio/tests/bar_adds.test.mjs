@@ -138,6 +138,20 @@ test("an arrow takes no box when the boxes or the arrows are full", () => {
   assert.equal(findListLimits(flowchart.dataSchema, flowchart.example.data, "edges.0").isFull, false);
 });
 
+test("the bar's Add says why a link takes no second one, and a thing alone in its list has no move defect", () => {
+  // Defect: with the only two devices joined, Add on their link looked usable, did nothing and said nothing; two greyed move buttons stood beside it.
+  // Fix: the bar and the form ask one rule why a list takes no more (`sayWhyFull`), and one thing alone is offered no move.
+  const devices = readEntry("isometric");
+  const {data} = devices.example;
+  const linked = findListLimits(devices.dataSchema, data, "links.0");
+  assert.deepEqual([linked.isFull, linked.whyFull], [true, "every two are joined"]);
+  assert.notEqual(linked.orderUnseen, "");
+  const third = {...data.tiles[0], id: "third", label: "Phone", column: 0, row: 3};
+  assert.equal(findListLimits(devices.dataSchema, {...data, tiles: [...data.tiles, third]}, "links.0").isFull, false);
+  const nodes = Array.from({length: 10}, (_, place) => ({id: `n${place}`, label: `N${place}`}));
+  assert.equal(findListLimits(flowchart.dataSchema, {nodes, edges: [{from: "n0", to: "n1"}]}, "nodes.0").whyFull, "list full");
+});
+
 test("a state added after the end is the end, and the old one no longer defect", () => {
   // Defect: Add on the end state copied its double border, so the chart had two ends, one with an arrow out of it.
   // Fix: the mark of the end passes on to the state added after it (`passes_on`); the mark of the start stays where it is.
