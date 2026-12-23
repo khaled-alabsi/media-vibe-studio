@@ -711,6 +711,9 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
+  if (typeof boxSchema.picked_name === "string") {      // the thing whose number the box holds: "The globe", never "Starting longitude 10"
+    return boxSchema.picked_name;
+  }
   if (Array.isArray(boxSchema.enum) && value !== undefined) {
     return sayChoice(boxSchema, value);
   }

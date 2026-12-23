@@ -441,10 +441,13 @@
       const routePath = routeLayer.append("path").attr("d", path(arc)).attr("fill", "none").attr("stroke", accent)
         .attr("stroke-width", 5).attr("stroke-linecap", "round").node();
       kit.markField(routePath, `routes.${routeIndex}`);
+      const grip = kit.makeLineGrip(routePath);
+      kit.markField(grip, `routes.${routeIndex}`);
+      gsap.set(grip, {autoAlpha: 0});
       const length = routePath.getTotalLength();
       // hidden until it is drawn: its round line end showed as a red dot at Berlin from the first frame
       gsap.set(routePath, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
-      routes.set(route.id, {routePath, length, pathData: path(arc), rider: route.src || ""});
+      routes.set(route.id, {routePath, grip, length, pathData: path(arc), rider: route.src || ""});
     }
 
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
@@ -485,6 +488,7 @@
         }
         const seconds = kit.readEventSeconds(event, Math.min(2.2, span * 0.75));
         masterTimeline.set(route.routePath, {opacity: 1}, start);
+        masterTimeline.set(route.grip, {autoAlpha: 1}, start + seconds);
         masterTimeline.to(route.routePath, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
         // what travels: the route's picture (a ship, a lorry, a plane) centred on the line, or a plain dot
         const dot = route.rider

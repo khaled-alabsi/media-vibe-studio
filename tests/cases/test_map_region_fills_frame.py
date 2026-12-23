@@ -170,8 +170,8 @@ def test_the_map_marks_each_place_and_each_route():
         harness.check(f"each pin names the field of its words, {frame_name} frame",
                       all(entry["text"] == f"{entry['field']}.label" for entry in found["marks"] if entry["field"].startswith("places.")),
                       str(found["marks"]))
-        routes = sorted(entry["field"] for entry in found["marks"] if entry["tag"] == "path")
-        harness.check(f"the route drawn is marked by its number in the data, {frame_name} frame", routes == ["routes.0"], str(routes))
+        routes = sorted(entry["field"] for entry in found["marks"] if entry["tag"] == "path")       # its thin line, and the wide see-through one a click meets
+        harness.check(f"the route drawn is marked by its number in the data, {frame_name} frame", routes == ["routes.0", "routes.0"], str(routes))
         harness.check(f"the map page does not use data-piece, {frame_name} frame", found["pieces"] == 0, str(found["pieces"]))
 
 

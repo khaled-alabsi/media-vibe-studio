@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from support import harness
-from support.page_probe import WIDE, make_case, probe
+from support.page_probe import TALL, WIDE, make_case, probe
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "renderer_web" / "templates"
 # `size` is what one whole step of the tool's numbers measures on the page: the grid, the recording, or one pixel
@@ -202,6 +202,28 @@ def test_a_click_turns_the_bit_that_is_seen_in_the_cell_defect():
                   shifted[0] == {"note": "An action puts this 0 here. Change that action in the form."}, str(shifted))
     harness.check("after the shift the third cell holds the second bit, turned to 1 by the flip",
                   shifted[1] == {"values": {"bits": "00101111"}, "label": "Bit turned to 0"}, str(shifted))
+
+
+def test_a_pulled_device_follows_the_pointer_and_goes_back_when_the_pull_changes_nothing_defect():
+    # Defect: a pulled device of the isometric scene stood still until the pointer was over another place of the grid, only its name moved.
+    # Fix: the page draws the device under the pointer at every step, also where the pull has no answer yet, and puts it back at the end.
+    example = json.loads((TEMPLATES / "isometric.contract.json").read_text(encoding="utf-8"))["example"]
+    events = [(event["animation"], {key: value for key, value in event.items() if key != "animation"}) for event in example["events"]]
+    script = """
+      const label = () => { const box = document.querySelector(".tile-label").getBoundingClientRect(); return {x: box.left, y: box.top}; };
+      const start = label();
+      const values = window.D2V.readDrag("tiles.0", {dx: 40, dy: 25, x: 0, y: 0});
+      const drawn = window.D2V.drawDrag("tiles.0", values);
+      const pulled = label();
+      window.D2V.drawDrag("tiles.0", null, true);
+      const back = label();
+      return {values, drawn, right: Math.round(pulled.x - start.x), down: Math.round(pulled.y - start.y), isBack: Math.hypot(back.x - start.x, back.y - start.y) < 1};"""
+    for resolution in (WIDE, TALL):
+        found = probe([make_case("isometric", example["data"], events, script, time=8.7, resolution=resolution)])[0]
+        if found:
+            harness.check(f"{resolution}: a short pull changes no place", found["values"] is None, str(found))
+            harness.check(f"{resolution}: the device is drawn under the pointer", found["drawn"] is True and abs(found["right"] - 40) <= 2 and abs(found["down"] - 25) <= 2, str(found))
+            harness.check(f"{resolution}: it goes back when nothing changed", found["isBack"], str(found))
 
 
 def test_a_thing_dragged_after_it_was_moved_changes_that_move_and_not_its_unseen_start_defect():

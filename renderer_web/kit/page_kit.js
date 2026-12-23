@@ -285,7 +285,18 @@
     };
   }
 
-  const PHONE_WORD_PX = 44;               // the smallest words a phone reads in a tall video
+  const LINE_GRIP_PX = 30;                // a click this near a thin line, on both sides together, is a click on it
+  // A see-through copy of a thin line (an SVG path), right after it, wide enough for a click; the page marks it as the line's own thing.
+  function makeLineGrip(line) {
+    const grip = line.cloneNode(false);
+    Object.assign(grip.style, {fill: "none", stroke: "transparent", strokeWidth: `${LINE_GRIP_PX}px`, pointerEvents: "stroke"});
+    grip.setAttribute("class", "line-grip");
+    line.after(grip);
+
+    return grip;
+  }
+
+  const PHONE_WORD_PX = 44;              // the smallest words a phone reads in a tall video
   const FIT_SHARE = 0.97;                 // a line too wide shrinks to this share of the room, so rounding never leaves it a pixel over
   // Make a line of words fit `width`: it is written smaller, and one that would fall under the size a phone reads breaks into two rows instead,
   // as large as they fit. Gives true when it takes two rows. A row too long for even that (one long word) is written smaller still.
@@ -348,8 +359,9 @@
   }
   // What the studio calls at each step of a pull: `true` when the page has drawn these values itself, "target" when it has marked where the
   // pulled thing will belong and the thing still follows the pointer, else false.
-  function drawDrag(field, values) {
-    const drawn = dragDrawer === null ? false : dragDrawer(field, values);
+  // `isLetGo` is true at the end of a pull that changed nothing: a page whose thing follows the pointer puts it back only then.
+  function drawDrag(field, values, isLetGo = false) {
+    const drawn = dragDrawer === null ? false : dragDrawer(field, values, isLetGo);
     return drawn === true || drawn === "target" ? drawn : false;
   }
   // A page that chooses its view from its things (a map fitted to its pins, a globe that keeps them in sight) would show a pulled thing
@@ -1505,6 +1517,7 @@
     registerText,
     markField,
     makeMarkLayer,
+    makeLineGrip,
     writeLifeYears,
     fitLine,
     onDrag,

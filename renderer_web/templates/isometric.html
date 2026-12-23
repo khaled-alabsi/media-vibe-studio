@@ -292,7 +292,7 @@
       camera.updateProjectionMatrix();
     }
 
-    // A device dragged on the picture moves its tile to the nearest free column and row, and is drawn there while it is pulled;
+    // A device dragged on the picture follows the pointer over the floor, and moves its tile to the nearest free column and row;
     // let go on another device, the studio joins the two by a link (`joined_by`). The first drag writes a column and a row for
     // every tile that had none, so the others stay put.
     const onScreen = (position) => {
@@ -311,8 +311,9 @@
       const [dx, dy] = [move.dx / zoom, move.dy / zoom];
       const area = right.x * down.y - right.y * down.x;
       const old = places[index];
-      const next = {column: clampPlace(old.column + Math.round((dx * down.y - dy * down.x) / area), 5),
-                    row: clampPlace(old.row + Math.round((right.x * dy - right.y * dx) / area), 3)};
+      const [columnShare, rowShare] = [(dx * down.y - dy * down.x) / area, (right.x * dy - right.y * dx) / area];
+      pulledShift = placeOnGrid(columnShare, rowShare).sub(placeOnGrid(0, 0));
+      const next = {column: clampPlace(old.column + Math.round(columnShare), 5), row: clampPlace(old.row + Math.round(rowShare), 3)};
       if (places.some((place) => place.column === next.column && place.row === next.row)) {      // its own place, or another device's
         return null;
       }
@@ -323,18 +324,16 @@
 
       return Object.fromEntries([...changed].sort((a, b) => a - b).flatMap((number) => [
         [`tiles.${number}.column`, places[number].column], [`tiles.${number}.row`, places[number].row]]));
-    }, (field, values) => {
-      tileRestList.forEach(({part, place}) => part.holder.position.setX(place.x).setZ(place.z));
-      if (values) {
-        const index = Number(field.split(".")[1]);
-        const place = placeOnGrid(values[`tiles.${index}.column`], values[`tiles.${index}.row`]);
-        tileRestList[index].part.holder.position.setX(place.x).setZ(place.z);
-      }
+    }, (field, values, isLetGo) => {
+      const {part, place} = tileRestList[Number(field.split(".")[1])];
+      const shift = isLetGo ? new THREE.Vector3() : pulledShift;
+      part.holder.position.setX(place.x + shift.x).setZ(place.z + shift.z);
       links.forEach(placeLink);
       drawFrame();
 
-      return values !== null;
+      return true;
     });
+    let pulledShift = new THREE.Vector3();      // how far over the floor the pull has carried the device
     const tileRestList = [...tiles.values()].map((part) => ({part, place: part.holder.position.clone()}));
 
     // 3. Links as glowing tubes along the floor between two tiles, drawn by growing their length.

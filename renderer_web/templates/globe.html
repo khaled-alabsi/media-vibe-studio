@@ -292,14 +292,16 @@
       arcCountByPair.set(pairKey, earlierCount + 1);
       const arcPath = arcLayer.append("path").attr("fill", "none").attr("stroke", read("--accent"))
         .attr("stroke-width", 5).attr("stroke-linecap", "round").node();
+      const grip = kit.makeLineGrip(arcPath);
       // a small soft head at the arc's end (a rounded triangle, no big arrow) and a dot riding it while it draws: they show
       // which way the arc goes
       const head = arcLayer.append("path").attr("class", "arc-head").attr("fill", read("--accent")).attr("stroke", read("--accent"))
         .attr("stroke-width", 4).attr("stroke-linejoin", "round").attr("opacity", 0).node();
       const dot = arcLayer.append("circle").attr("r", 9).attr("fill", read("--text")).node();
       kit.markField(arcPath, `arcs.${arcIndex}`);
+      kit.markField(grip, `arcs.${arcIndex}`);
       kit.markField(head, `arcs.${arcIndex}`);
-      arcs.set(arc.id, {fromSpot: from.spot, toSpot: to.spot, bowSign: earlierCount % 2 === 0 ? 1 : -1, arcPath, head, dot,
+      arcs.set(arc.id, {fromSpot: from.spot, toSpot: to.spot, bowSign: earlierCount % 2 === 0 ? 1 : -1, arcPath, grip, head, dot,
                         progress: {share: 0}});
     }
 
@@ -519,7 +521,7 @@
         const drawnList = fullList.slice(0, Math.round(ARC_STEPS * arc.progress.share) + 1);
         const drawnRunList = splitIntoRuns(drawnList);
         drawnLineList.push(...drawnRunList);
-        arc.arcPath.setAttribute("d", drawnRunList.map((run) => d3.line()(run)).join(""));
+        [arc.arcPath, arc.grip].forEach((line) => line.setAttribute("d", drawnRunList.map((run) => d3.line()(run)).join("")));
         const last = drawnList[drawnList.length - 1];
         arc.dot.setAttribute("cx", last.x);
         arc.dot.setAttribute("cy", last.y);
@@ -671,10 +673,10 @@
       const lat = Math.max(-START_LAT_MAX, Math.min(START_LAT_MAX, facingNow[1] + down * degreesPerPx));
       const lon = facingNow[0] - across * degreesPerPx / Math.cos(facingNow[1] * Math.PI / 180);
 
-      return {start_lon: round(((lon + 180) % 360 + 360) % 360 - 180), start_lat: round(lat), show_animation: 1};
+      return {start_lon: round(((lon + 180) % 360 + 360) % 360 - 180), start_lat: round(lat), show_animation: 1, note: "The globe is turned"};
     }
     function drawGlobePull(field, values) {
-      if (field !== "start_lon" || values?.note) {
+      if (field !== "start_lon" || (values && values.start_lon === undefined)) {
         return false;
       }
       pulledFacing = values ? [values.start_lon, values.start_lat] : null;

@@ -1002,7 +1002,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       const {show_animation: shownAnimation, note, picks: madeField, holds_view: view, ...values} = answer || {};
       const isChanged = Object.keys(values).length > 0;
       if (!isChanged) {
-        pageKit?.drawDrag?.(drag.fieldPick.field, null);      // nothing changed: the page draws the thing where it stood
+        pageKit?.drawDrag?.(drag.fieldPick.field, null, true);    // nothing changed: the page draws the thing where it stood
       }
       if (answer && !isChanged) {
         onDroppedNowhere?.(drag.fieldPick, true, note);

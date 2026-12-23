@@ -120,6 +120,45 @@ function fitPart(value, schema, key, besideValue, dataSchema, data) {
   return [schema.type].flat().includes("string") || Array.isArray(schema.enum) ? fitText(value, schema, key, besideValue, dataSchema, data) : value;
 }
 
+// Give me the items of a list of links as a new one must not repeat them: a link with no direction (`has_no_direction`) is the same drawn back.
+function listTakenLinks(listSchema, itemList) {
+  return listSchema.has_no_direction === true ? itemList.flatMap((link) => [link, {...link, from: link?.to, to: link?.from}]) : itemList;
+}
+
+// Does a link with no direction join every two things already, so that a new one would only lie on another?
+export function isEveryPairJoined(listSchema, itemList, dataSchema, data) {
+  const idPath = listSchema.items?.properties?.from?.choose_from;
+  if (listSchema.has_no_direction !== true || idPath === undefined) {
+    return false;
+  }
+  const count = listChoicesFrom(dataSchema, data, idPath).length;
+  const pairSet = new Set(itemList.filter((link) => link?.from !== link?.to).map((link) => [link?.from, link?.to].map(String).sort().join("\n")));
+  return pairSet.size >= count * (count - 1) / 2;
+}
+
+const CROSSED_WITHIN = 0.5;      // a link that comes nearer than half a step to the middle of a place runs over the thing standing there
+
+// Give me the places of a grid the links between its things run over, as items that hold them: a new thing there would stand on a link.
+function listCrossedPlaces(listSchema, itemList, data) {
+  const {keys, clear_of: linkKey} = listSchema.distinct;
+  const linkList = Array.isArray(data?.[linkKey]) ? data[linkKey] : [];
+  if (linkKey === undefined || !itemList.some((item) => item?.[keys[0]] !== undefined)) {
+    return [];
+  }
+  const placeById = new Map(itemList.map((item, index) => [String(item?.id), [item?.[keys[0]] ?? index, item?.[keys[1]] ?? 0]]));
+  return linkList.flatMap(({from, to}) => {
+    const [start, end] = [placeById.get(String(from)), placeById.get(String(to))];
+    if (!start || !end) {
+      return [];
+    }
+    const [across, down] = [end[0] - start[0], end[1] - start[1]];
+    const [columnList, rowList] = [0, 1].map((axis) => Array.from({length: Math.abs(end[axis] - start[axis]) + 1}, (_, step) => Math.min(start[axis], end[axis]) + step));
+    return columnList.flatMap((column) => rowList.map((row) => [column, row]))
+      .filter(([column, row]) => Math.abs(across * (row - start[1]) - down * (column - start[0])) / (Math.hypot(across, down) || 1) < CROSSED_WITHIN)
+      .map((place) => ({[keys[0]]: place[0], [keys[1]]: place[1]}));
+  });
+}
+
 // Give me the new thing as the picture can draw it at once, whoever made it: with values its boxes take, at a free place, not joining two
 // things that are joined already, and in a list that says so (`starts_like_last`: a figure's parts, whose needs depend on their kind) with the
 // parts of the thing beside it, or with the boxes it names (`copies_beside`: a contender's score). `besideIndex` is the place of the thing it was added beside.
@@ -152,9 +191,9 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
   const fitted = fitPart(named, itemSchema, "", beside, dataSchema, data);
   // the ends of a new line are chosen anew when another line has them; the ends a person sees free stay
   const endKeyList = Object.entries(itemSchema.properties || {}).filter(([key, field]) => field.choose_from !== undefined && fitted[key] !== undefined).map(([key]) => key);
-  const isSameEnds = listSchema.starts_like_last !== true && endKeyList.length > 1 &&itemList.some((item) => isRecord(item) && endKeyList.every((key) => item[key] === fitted[key]));
+  const isSameEnds = listSchema.starts_like_last !== true && endKeyList.length > 1 && listTakenLinks(listSchema, itemList).some((item) => isRecord(item) && endKeyList.every((key) => item[key] === fitted[key]));
   const joined = isSameEnds
-    ? chooseNewItemIds({...fitted, ...Object.fromEntries(endKeyList.map((key) => [key, ""]))}, itemSchema, dataSchema, data, itemList, listSchema.no_loops) : fitted;
+    ? chooseNewItemIds({...fitted, ...Object.fromEntries(endKeyList.map((key) => [key, ""]))}, itemSchema, dataSchema, data, listTakenLinks(listSchema, itemList), listSchema.no_loops) : fitted;
   // the free place nearest to the thing beside it
   const nearList = isRecord(beside) ? [...itemList.filter((_, place) => place !== besideIndex), beside] : itemList;
   if (!isRecord(listSchema.distinct)) {
@@ -166,7 +205,9 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
     .map((sizeKey) => keyList[listSchema.distinct.sizes.indexOf(sizeKey)])
     .map((key) => [key, {...itemSchema.properties[key], maximum: 1 - joined[listSchema.distinct.sizes[keyList.indexOf(key)]]}]));
   const roomySchema = {...itemSchema, properties: {...itemSchema.properties, ...roomDict}};
-  return {...joined, ...findFreePlace(nearList, roomySchema, listSchema.distinct)};
+  // each item keeps its number here, since one with no place of its own stands at the place of its number
+  const freePlace = findFreePlace([...nearList, ...listCrossedPlaces(listSchema, itemList, data)], roomySchema, listSchema.distinct);
+  return {...joined, ...(Object.keys(freePlace).length > 0 ? freePlace : findFreePlace(nearList, roomySchema, listSchema.distinct))};
 }
 
 // Give me the new item of a list. An item with an id gets a free one, so the writer does not type it and two items never share one; the id
@@ -193,7 +234,7 @@ export function buildListItem({listSchema, itemList, exampleList, idWord, record
   const isShownByFile = Array.isArray(itemSchema.properties?.[listSchema.shown_text]?.prefix_choices);
   const named = isShownByFile ? filled
     : fillNewShownName(chooseNewShownText(filled, listSchema, itemSchema, exampleItem, itemList), listSchema, itemSchema, idWord, itemList);
-  const joined = chooseNewItemIds(named, itemSchema, dataSchema, data, itemList, listSchema.no_loops);
+  const joined = chooseNewItemIds(named, itemSchema, dataSchema, data, listTakenLinks(listSchema, itemList), listSchema.no_loops);
   const worded = fillNewPlainText(fillNewPairText(joined, itemSchema, itemList), itemSchema, itemList);
   const made = finishNewItem({made: worded, listSchema, itemList, besideIndex: itemList.length - 1, dataSchema, data});
   if (!Array.isArray(itemSchema.required) || !itemSchema.required.includes("id")) {
