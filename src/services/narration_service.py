@@ -265,17 +265,40 @@ def _find_silent_seconds(animation: dict) -> float:
     return min(MAX_SILENT_S, max(0.0, float(animation.get("silentSeconds") or 0.0)))
 
 
+def _read_narrator_rate(spoken_list: list[dict],
+                        language: str,
+                        narrator_voice: str | None,
+                        personality: str) -> int:
+    """Give me the sample rate of the narrator's voice, read off a line of `spoken_list` spoken exactly as the video speaks it (its
+    mood, take and speed), so the line is asked of the voice once and comes from the cache the second time. A line the
+    narrator speaks is taken before one of a character or a recording, which the narrator never speaks."""
+
+    narrator_list = [animation for animation in spoken_list
+                     if not animation.get("recording") and (animation.get("speaker") or "narrator") == "narrator"]
+    animation = (narrator_list or spoken_list)[0]
+    mood = animation.get("mood") or "calm"
+
+    return soundfile.info(tts_service.speak_animation(text=build_voice_text(text=animation["text"], mood=mood),
+                                                      language=language,
+                                                      mood=mood,
+                                                      voice=narrator_voice,
+                                                      speed_factor=float(animation.get("speed") or 1.0),
+                                                      personality=personality,
+                                                      seed=animation.get("take"))).samplerate
+
+
 def _find_scene_rate(animation_list: list[dict],
                      language: str,
                      narrator_voice: str | None,
-                     silent_rate: int | None) -> int:
-    """Give me the sample rate every animation of a scene is brought to: the narrator's voice speaking the first animation that
-    has words; `silent_rate` when the scene has no word at all (a scene of silent animations is at the rate the other scenes
+                     silent_rate: int | None,
+                     personality: str) -> int:
+    """Give me the sample rate every animation of a scene is brought to: the narrator's voice speaking an animation that has
+    words; `silent_rate` when the scene has no word at all (a scene of silent animations is at the rate the other scenes
     are at)."""
 
-    text_list = [animation["text"] for animation in animation_list if animation["text"].strip()]
-    if text_list:
-        return soundfile.info(tts_service.speak_animation(text=text_list[0], language=language, voice=narrator_voice)).samplerate
+    spoken_list = [animation for animation in animation_list if animation["text"].strip()]
+    if spoken_list:
+        return _read_narrator_rate(spoken_list=spoken_list, language=language, narrator_voice=narrator_voice, personality=personality)
     if silent_rate is None:
         raise tts_service.NarrationUnavailable("a scene has no word and the script has no other: the voice has no sample rate to lay "
                                                "its silence at")
@@ -285,17 +308,18 @@ def _find_scene_rate(animation_list: list[dict],
 
 def _find_silent_rate(script: dict,
                       language: str,
-                      narrator_voice: str | None) -> int | None:
-    """Give me the rate of the narrator's voice speaking the first animation of the script that has words, for a scene of silent
+                      narrator_voice: str | None,
+                      personality: str) -> int | None:
+    """Give me the rate of the narrator's voice speaking an animation of the script that has words, for a scene of silent
     animations only; None when no scene of the script is only silent, or the script has no word."""
 
     animation_list = [animation for scene in script["scenes"] for animation in scene["animations"]]
     is_scene_silent = any(not any(animation["text"].strip() for animation in scene["animations"]) for scene in script["scenes"])
-    text_list = [animation["text"] for animation in animation_list if animation["text"].strip()]
-    if not is_scene_silent or not text_list:
+    spoken_list = [animation for animation in animation_list if animation["text"].strip()]
+    if not is_scene_silent or not spoken_list:
         return None
 
-    return soundfile.info(tts_service.speak_animation(text=text_list[0], language=language, voice=narrator_voice)).samplerate
+    return _read_narrator_rate(spoken_list=spoken_list, language=language, narrator_voice=narrator_voice, personality=personality)
 
 
 def build_pace(language: str) -> NarrationPaceSettings:
@@ -391,7 +415,8 @@ def _narrate_checked_scene(scene: dict,
     # every scene is at the narrator's rate, whoever speaks first: a scene that opened on a character's line took that
     # voice's 16000 Hz, and the video could not be joined with the other scenes at 22050 Hz
     narrator_voice = speakers.voices.get("narrator")
-    rate = _find_scene_rate(animation_list=animations, language=language, narrator_voice=narrator_voice, silent_rate=silent_rate)
+    rate = _find_scene_rate(animation_list=animations, language=language, narrator_voice=narrator_voice, silent_rate=silent_rate,
+                            personality=speakers.personality)
     gap_s = narration.animation_gap_s
     tail_list: list[tuple[float, np.ndarray]] = []           # (second the person's words end, what they say after, fading)
     for index, animation in enumerate(animations, start=1):
@@ -532,7 +557,8 @@ def narrate_script(script: dict,
     speakers = SceneSpeakerSpec(voices=speaker_voices, languages=speaker_languages, personality=personality)
     # one state for every scene of the pass: a server that did not answer for the first line is not asked again
     run_state = VoiceCheckRunState()
-    silent_rate = _find_silent_rate(script=script, language=language, narrator_voice=speaker_voices.get("narrator"))
+    silent_rate = _find_silent_rate(script=script, language=language, narrator_voice=speaker_voices.get("narrator"),
+                                    personality=personality)
     scenes = [_narrate_checked_scene(scene=scene, language=language, output_root=output_root, speakers=speakers,
                                      lead_in_s=lead_in_s if number == 0 else 0.0, run_state=run_state,
                                      silent_rate=silent_rate)
