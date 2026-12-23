@@ -1,0 +1,1182 @@
+{
+ "name": "Who is Glen Hansard",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "glen-hansard-quiet-irish-folk",
+ "thread": "A boy left a hard home with a guitar and looked for a place where he belonged; the street, a band and a film took him in, he sang for people who had no home, and at fifty-two he had a family of his own.",
+ "pictures": [
+  {
+   "file": "2005-hansard-young-4x.jpg",
+   "prompt": "Glen Hansard in 2005, head and shoulders, looking at the camera",
+   "credit": "simulacra.cz | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:GlenHansard.jpg"
+  },
+  {
+   "file": "2015-hansard-vicar-street.jpg",
+   "prompt": "Glen Hansard singing at Vicar Street in Dublin, 2015",
+   "credit": "Paul Bowman | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Glen_Hansard_-_Live_at_Vicar_Street.jpg"
+  },
+  {
+   "file": "2012-hansard-stage-4x.jpg",
+   "prompt": "Glen Hansard alone on a dark stage with his guitar, 2012",
+   "credit": "ღ ℂℏ℟ḯʂ ღ | CC BY 2.0 | https://www.flickr.com/photos/33971404@N08/8202281632/"
+  },
+  {
+   "file": "1988-ballymun-tower.jpg",
+   "prompt": "One of the Ballymun towers in Dublin, 1988",
+   "credit": "David Douglas | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ballymun_towers,_1988_-_geograph.org.uk_-_4434031.jpg"
+  },
+  {
+   "file": "2015-hansard-guitar.jpg",
+   "prompt": "Glen Hansard's worn guitar with the holes in its top, 2015",
+   "credit": "Niccolò Caranti | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Glen_Hansard%27s_guitar_-_Lucca_Comics_%26_Games_2015.JPG"
+  },
+  {
+   "file": "2006-hansard-southpaw-4x.jpg",
+   "prompt": "Glen Hansard at a microphone in red light with his guitar, 2006",
+   "credit": "Adam Lerner | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:The_swell_season_glenn.jpg"
+  },
+  {
+   "file": "1989-grafton-street.jpg",
+   "prompt": "Grafton Street in Dublin seen from Bewley's cafe, 1989",
+   "credit": "Gerd Eichmann | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dublin-37b-Grafton_Street-aus_Bewley%27s_Oriental_Cafe-1989-gje.jpg"
+  },
+  {
+   "file": "2015-frames.jpg",
+   "prompt": "The Frames on stage, 2015",
+   "credit": "Paul Bowman | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:The_Frames_2015.jpg"
+  },
+  {
+   "file": "2005-hansard-sasquatch-4x.jpg",
+   "prompt": "Glen Hansard singing with an electric guitar, 2005",
+   "credit": "Shawn Anderson | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Glen_Hansard_of_The_Frames.jpg"
+  },
+  {
+   "file": "2005-hansard-blue-stage-4x.jpg",
+   "prompt": "Glen Hansard alone under blue stage lights, 2005",
+   "credit": "Paul Bowman | CC BY 2.0 | https://www.flickr.com/photos/63964206@N00/3274276970/"
+  },
+  {
+   "file": "2014-hansard-profile-4x.jpg",
+   "prompt": "Glen Hansard from the side, black and white, 2014",
+   "credit": "Abby Gillardi | CC BY 2.0 | https://www.flickr.com/photos/63602780@N04/23743197630/"
+  },
+  {
+   "file": "2014-georges-street-arcade-4x.jpg",
+   "prompt": "Inside George's Street Arcade in Dublin, near the music shop of the film Once, 2014",
+   "credit": "Tony Webster | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:George%27s_Street_Arcade,_Dublin_(12893361005).jpg"
+  },
+  {
+   "file": "2006-hansard-derry-4x.jpg",
+   "prompt": "Glen Hansard sitting on the floor in Derry, 2006",
+   "credit": "Aaronsc | public domain | https://commons.wikimedia.org/wiki/File:Glen_marketa_derry_2006.jpg"
+  },
+  {
+   "file": "2006-irglova-derry-4x.jpg",
+   "prompt": "Markéta Irglová playing the guitar in Derry, 2006",
+   "credit": "Aaronsc | public domain | https://commons.wikimedia.org/wiki/File:Glen_marketa_derry_2006.jpg"
+  },
+  {
+   "file": "2010-hansard-irglova-4x.jpg",
+   "prompt": "Markéta Irglová and Glen Hansard close together on stage, 2010",
+   "credit": "Robin Dua | CC BY-SA 2.0 | https://www.flickr.com/photos/7836560@N03/4389966855/"
+  },
+  {
+   "file": "2009-hansard-dallas-4x.jpg",
+   "prompt": "Glen Hansard alone on a dark stage in Dallas, 2009",
+   "credit": "gisele13 | CC BY 2.0 | https://www.flickr.com/photos/37191714@N00/4126481622/"
+  },
+  {
+   "file": "2012-hansard-blue-light-4x.jpg",
+   "prompt": "Glen Hansard singing in blue light, 2012",
+   "credit": "dakin.hardwick | CC BY 2.0 | https://www.flickr.com/photos/76244830@N05/6995791763/"
+  },
+  {
+   "file": "2010-hansard-close-4x.jpg",
+   "prompt": "Glen Hansard singing with his eyes closed, black and white, 2010",
+   "credit": "Robin Dua | CC BY-SA 2.0 | https://www.flickr.com/photos/7836560@N03/4390715424/"
+  },
+  {
+   "file": "2014-hansard-bowed-4x.jpg",
+   "prompt": "Glen Hansard on stage with his head bowed, 2014",
+   "credit": "Abby Gillardi | CC BY 2.0 | https://www.flickr.com/photos/63602780@N04/24038846965/"
+  },
+  {
+   "file": "2013-hansard-among-people-4x.jpg",
+   "prompt": "Glen Hansard smiling among people, 2013",
+   "credit": "Bruce Baker | CC BY 2.0 | https://www.flickr.com/photos/26090888@N04/8599048347/"
+  },
+  {
+   "file": "2016-hansard-offenbach.jpg",
+   "prompt": "Glen Hansard singing with his guitar in Offenbach, 2016",
+   "credit": "Sven-Sebastian Sajak | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:WP2016_GlenHansard_FFM.jpg"
+  },
+  {
+   "file": "2015-hansard-portrait.jpg",
+   "prompt": "Glen Hansard looking down, close, 2015",
+   "credit": "Niccolò Caranti | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Glen_Hansard_-_Lucca_Comics_%26_Games_2015_1.JPG"
+  },
+  {
+   "file": "2018-hansard-smiling-4x.jpg",
+   "prompt": "Glen Hansard laughing on stage, 2018",
+   "credit": "Andy Witchger | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Glen_Hansard_-_Palace_Theatre_St._Paul_-_The_Frames_-_Swell_Season_(26014138847).jpg"
+  },
+  {
+   "file": "2025-hansard-minneapolis-4x.jpg",
+   "prompt": "Glen Hansard on stage in Minneapolis, 2025",
+   "credit": "Andy Witchger | CC BY 4.0 | https://www.flickr.com/photos/42878734@N06/55428219987/"
+  },
+  {
+   "file": "2010-hansard-daylight-4x.jpg",
+   "prompt": "Glen Hansard singing with his guitar on an outdoor stage, 2010",
+   "credit": "Jess Hodge, digboston | CC BY 2.0 | https://www.flickr.com/photos/51458030@N08/4854412464/"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Glen Hansard's face",
+   "context": "The first seconds: his face, the song and the film he is known for, the surprising thing his headmaster told him, and his name.",
+   "turn": "from the singer of a famous song, to a boy told to leave school and play guitar",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:2005-hansard-young-4x.jpg",
+    "face": {
+     "x": 0.15,
+     "y": 0.0,
+     "w": 0.66,
+     "h": 0.51
+    },
+    "genre": "rock",
+    "kicker": "Known for",
+    "song": "Falling Slowly",
+    "name": "Glen Hansard",
+    "shots": [
+     {
+      "src": "resource:2015-hansard-vicar-street.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.4
+      }
+     },
+     {
+      "src": "resource:2012-hansard-stage-4x.jpg",
+      "from": {
+       "x": 0.35,
+       "y": 0.45
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know his song Falling Slowly, from the film Once.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "His headmaster told him to leave school at thirteen and play guitar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his song"
+     },
+     "events": []
+    },
+    {
+     "words": "His name was Glen Hansard.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "told him"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-home",
+   "title": "The home he left",
+   "context": "The opening left open where this boy came from; now his home in the towers of Ballymun, the guitar left there, and the headmaster's advice.",
+   "turn": "from a boy in trouble, to a boy with a guitar and a promise",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1988-ballymun-tower.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2015-hansard-guitar.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2006-hansard-southpaw-4x.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "tower-windows",
+      "x": 0.28,
+      "y": 0.6,
+      "w": 0.36,
+      "h": 0.26
+     },
+     {
+      "id": "guitar-hole",
+      "x": 0.3,
+      "y": 0.34,
+      "w": 0.42,
+      "h": 0.26
+     },
+     {
+      "id": "glen-face",
+      "x": 0.2,
+      "y": 0.04,
+      "w": 0.46,
+      "h": 0.36,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Glen was born in nineteen seventy, into a crowded Dublin home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Glen Hansard"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His father drank, and Glen later said he'd taken drugs and stolen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a crowded Dublin home"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "tower-windows"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "But then his uncle went to prison, and left his guitar behind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "taken drugs and stolen"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "guitar-hole"
+       ],
+       "at": 0.45,
+       "seconds": 2.5
+      }
+     ]
+    },
+    {
+     "words": "The headmaster saw Glen could play, and gave him this advice.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "his guitar"
+     },
+     "events": []
+    },
+    {
+     "words": "\"If you start now, then you'll always be able to live from your guitar.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "this advice"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "glen-face"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-band",
+   "title": "The street and the band",
+   "context": "The headmaster promised he would live from his guitar; now the street where he tried it, and the band he found there.",
+   "turn": "from a boy alone in the street, to a band leader who has nothing left",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "street",
+      "src": "resource:1989-grafton-street.jpg",
+      "place": "Grafton Street",
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.65,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "frames",
+      "src": "resource:2015-frames.jpg",
+      "year": 1990,
+      "from": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.45,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "actor",
+      "src": "resource:2005-hansard-sasquatch-4x.jpg",
+      "from": {
+       "x": 0.55,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.6,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "record",
+      "src": "resource:2005-hansard-blue-stage-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.35
+      },
+      "to": {
+       "x": 0.48,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "poor",
+      "src": "resource:2014-hansard-profile-4x.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "So Glen played on Dublin's Grafton Street.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "If you start now"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "With musicians he met there, he started a band, the Frames, in nineteen ninety.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Dublin's Grafton Street"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "frames"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "He acted in the film The Commitments, but put his band first.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a band, the Frames"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "actor"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "A record company signed the Frames, but dropped them when their album failed abroad.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his band"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "record"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Glen was so poor, he looked under bushes for lost money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "dropped them"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "poor"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-film",
+   "title": "The film",
+   "context": "The band had nothing left, and the viewer wonders whether it ended; it played on, and its first bass player now makes the film that changes his life.",
+   "turn": "from the man who only writes the songs, to the man in front of the camera, who finds a love and loses it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "arcade",
+      "kind": "photo",
+      "src": "resource:2014-georges-street-arcade-4x.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4,
+      "boxes": [
+       {
+        "id": "lamps",
+        "x": 0.06,
+        "y": 0.44,
+        "w": 0.52,
+        "h": 0.32
+       }
+      ]
+     },
+     {
+      "id": "glen",
+      "kind": "photo",
+      "src": "resource:2006-hansard-derry-4x.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.45
+     },
+     {
+      "id": "marketa",
+      "kind": "photo",
+      "src": "resource:2006-irglova-derry-4x.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.3
+     },
+     {
+      "id": "both",
+      "kind": "photo",
+      "src": "resource:2010-hansard-irglova-4x.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "alone",
+      "kind": "photo",
+      "src": "resource:2009-hansard-dallas-4x.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "once",
+      "text": "Once, 2006"
+     },
+     {
+      "id": "her",
+      "text": "Markéta Irglová",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the band played on, and its first bass player, John Carney, made films.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "so poor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "arcade"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "For his film Once, made in two thousand six, he wanted Glen's songs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "made films"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "lamps"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      },
+      {
+       "action": "text",
+       "targets": [
+        "once"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "The main actor left, and Carney gave Glen the part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his film Once"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "glen"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Glen played it beside the Czech musician Markéta Irglová.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "marketa"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "text",
+       "targets": [
+        "her"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "The two then became a couple.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "beside the Czech musician"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "both"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "They had been on and off, and parted as friends.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a couple"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-songs",
+   "title": "The songs",
+   "context": "The two had parted, and the viewer wonders what stayed; their song did, and then a death brings another one.",
+   "turn": "from an Oscar winner, to a son who writes a song about his dead father",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "rock",
+    "artist": "Glen Hansard",
+    "records": [
+     {
+      "id": "falling",
+      "title": "Falling Slowly",
+      "year": 2007,
+      "certified": "none"
+     },
+     {
+      "id": "ramble",
+      "title": "Didn't He Ramble",
+      "year": 2015,
+      "certified": "none"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Their song Falling Slowly won an Oscar in two thousand eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "parted as friends"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "falling"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "But the next year, Glen's father died of lung cancer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won an Oscar"
+     },
+     "events": []
+    },
+    {
+     "words": "Glen wrote the song Didn't He Ramble about him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Glen's father died"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "ramble"
+       ],
+       "at": 0.15
+      }
+     ],
+     "hold": 1.5
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-darkness",
+   "title": "The darkness",
+   "context": "His song about his dead father left open what that father had been to him; now his own words about it, and what he knew of it himself.",
+   "turn": "from a son who speaks of his father's darkness, to a man who knows it himself",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2012-hansard-blue-light-4x.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2010-hansard-close-4x.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2014-hansard-bowed-4x.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "strings",
+      "x": 0.05,
+      "y": 0.58,
+      "w": 0.4,
+      "h": 0.24
+     },
+     {
+      "id": "bowed-head",
+      "x": 0.28,
+      "y": 0.24,
+      "w": 0.34,
+      "h": 0.26,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Glen said this about his father in a film then.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "about him"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "strings"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "\"Whatever darkness he carried inside him, he carried it always.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said this"
+     },
+     "events": []
+    },
+    {
+     "words": "Glen later said he had fallen into drink too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "darkness"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "bowed-head"
+       ],
+       "at": 0.3,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-home",
+   "title": "Home",
+   "context": "He knew his father's darkness himself, and the viewer wonders what he held on to: the street, the people without a home, and then a family of his own.",
+   "turn": "from a man who loses his first home, to a man with a family of his own",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "people",
+      "kind": "photo",
+      "src": "resource:2013-hansard-among-people-4x.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.25
+     },
+     {
+      "id": "singing",
+      "kind": "photo",
+      "src": "resource:2010-hansard-daylight-4x.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4,
+      "boxes": [
+       {
+        "id": "guitar",
+        "x": 0.12,
+        "y": 0.72,
+        "w": 0.4,
+        "h": 0.2
+       }
+      ]
+     },
+     {
+      "id": "thinking",
+      "kind": "photo",
+      "src": "resource:2015-hansard-portrait.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "laughing",
+      "kind": "photo",
+      "src": "resource:2018-hansard-smiling-4x.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "eve",
+      "text": "Christmas Eve",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "From twenty ten, Glen went back to the street every Christmas Eve.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Glen later said"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "people"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "eve"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "He sang to raise money for people without a home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "went back to the street"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "singing"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "In twenty twenty he lost his own, when his mother died of a heart attack.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "without a home"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "guitar"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "He later said this about her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his mother died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "thinking"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "\"When your mom goes, your home is really gone.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said this"
+     },
+     "events": []
+    },
+    {
+     "words": "But at fifty-two he had his own family, wife Maire and son Christy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "your home is really gone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughing"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08-death",
+   "title": "His death",
+   "context": "He had a wife and a small son at last, and the viewer wonders how long they had him; now his death, and his own song sung at his funeral.",
+   "turn": "from a new father, to a man whose own song is sung over him",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2025-hansard-minneapolis-4x.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.04,
+     "w": 0.32,
+     "h": 0.34
+    },
+    "name": "Glen Hansard",
+    "born": 1970,
+    "died": 2026,
+    "place": "Dublin"
+   },
+   "animations": [
+    {
+     "words": "Christy was three when Glen died in a motorcycle crash.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "son Christy"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.55,
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "words": "Over eleven thousand people came to his wake.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Glen died"
+     },
+     "events": []
+    },
+    {
+     "words": "At his funeral in twenty twenty-six, Markéta sang his Song of Good Hope.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his wake"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s09-question",
+   "title": "The question",
+   "context": "The viewer has seen what came of leaving school at thirteen with a guitar; after a pause over a last photo of him, the video asks what they would do.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2016-hansard-offenbach.jpg",
+    "face": {
+     "x": 0.4,
+     "y": 0.03,
+     "w": 0.37,
+     "h": 0.33
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Would you let a child of thirteen leave school to play music?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 3.4
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
