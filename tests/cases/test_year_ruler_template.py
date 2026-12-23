@@ -94,6 +94,25 @@ def test_the_year_ruler_contract_and_example_hold_together():
     harness.check("the page has a branch for each action of the contract", all(f'"{action}"' in page_text for action in contract.actions), str(contract.actions))
 
 
+def _check_frame_count(frame_count: int) -> ValidationReport:
+    """Give me the contract's report on a life scene of `frame_count` photos, each with its own year and `show`."""
+
+    frame_list = [{"id": f"event{number}", "src": "resource:early.png", "year": 1936 + number} for number in range(frame_count)]
+    event_list = [{"animation": number + 1, "action": "show", "targets": [f"event{number}"]} for number in range(frame_count)]
+    report = ValidationReport(subject="year_ruler")
+    web_template_contract_service.check_scene(template="year_ruler", scene_data={"frames": frame_list}, events=event_list, report=report)
+
+    return report
+
+
+def test_a_long_life_gets_a_photo_for_each_of_sixteen_moments_defect():
+    # Defect: the tool took 12 photos at most, so a life of ten sentences had none left for a second photo and held one
+    # picture 9 to 10 seconds (constitution rule 18). Fix: it takes 16.
+    full_report = _check_frame_count(frame_count=16)
+    harness.check("sixteen photos pass the contract", full_report.ok, str([finding.as_dict() for finding in full_report.findings]))
+    harness.check("seventeen photos are refused", not _check_frame_count(frame_count=17).ok, "17 photos passed")
+
+
 def test_the_year_is_whole_and_readable_in_a_wide_frame_and_a_dark_style_defect():
     # Defect: the band was a tenth of the frame's height, 113 px in a wide one, so the frame's edge cut the year's upper half off; and in a
     # dark style the year was dark on a dark photo, since the page took the style's text colour for the dark one. Fix: a wide band is

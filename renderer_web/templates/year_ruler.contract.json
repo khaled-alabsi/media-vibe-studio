@@ -1,7 +1,7 @@
 {
   "template": "year_ruler",
   "hint": "A life in time order: a ruler of years at the top, and the photo of each event below it",
-  "use_for": "the events of a life in time order, one photo to an event: a low band at the top of the frame holds the year in large numerals and a ruler of year ticks under a needle in the accent colour; the photo of the event fills the frame below it. At each `show` the ruler runs to the event's year and its photo pushes the one before out to the side; a white tab with a bar in the accent colour slides in at `caption` with a place or a name. The band is never white: it takes the colour of the top edge of the photo on screen and runs softly into it, so the photo seems to go on behind the year. Needs two to twelve photos as the request's pictures (`resource:<file>`), each with the year the voice says over it. Stay in this one scene for the whole life: enter it once and leave it only when the life is told",
+  "use_for": "the events of a life in time order, one photo to an event: a low band at the top of the frame holds the year in large numerals and a ruler of year ticks under a needle in the accent colour; the photo of the event fills the frame below it. At each `show` the ruler runs to the event's year and its photo pushes the one before out to the side; a white tab with a bar in the accent colour slides in at `caption` with a place or a name. The band is never white: it takes the colour of the top edge of the photo on screen and runs softly into it, so the photo seems to go on behind the year. Needs two to sixteen photos as the request's pictures (`resource:<file>`), each with the year the voice says over it. Stay in this one scene for the whole life: enter it once and leave it only when the life is told",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -14,7 +14,7 @@
         "adds_line": {"words": "Add a place", "box": "caption"},
         "type": "array",
         "minItems": 2,
-        "maxItems": 12,
+        "maxItems": 16,
         "shown_text": "id",
         "description": "the photos in time order, one to an event; the first is on screen from the scene's start",
         "items": {
