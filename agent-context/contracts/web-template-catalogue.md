@@ -754,7 +754,7 @@ Use for: a schedule (Gantt chart): tasks as bars over days or weeks, arrows from
 `web_data` shape:
 
 ```json
-{"required":["span","tasks"],"properties":{"span":{"type":"integer","minimum":3,"maximum":60},"unit":{"type":"string","maxLength":8},"tasks":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","name","start","length"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":18},"start":{"type":"number","minimum":0},"length":{"type":"number","exclusiveMinimum":0},"after":{"type":"array","items":{"type":"string"}}}}}}}
+{"required":["span","tasks"],"properties":{"span":{"type":"integer","minimum":3,"maximum":60},"unit":{"type":"string","maxLength":8},"tasks":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","name","start","length"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":18},"start":{"type":"number","minimum":0},"length":{"type":"number","exclusiveMinimum":0},"after":{"type":"array","items":{"type":"string"}},"colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"}}}}}}
 ```
 
 Ids:

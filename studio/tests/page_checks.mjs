@@ -5,6 +5,33 @@ import "./no_local_settings.mjs";
 
 const PURPLE_RANGE = [250, 335];        // indigo, violet, purple and the pink next to it, in degrees of hue
 
+const QUIET_MS = 500;                   // no request open for this long: the page asks for nothing more by itself
+const LOOK_EVERY_MS = 100;
+
+// Follow the page's requests from now on, and give me a function that waits until the server has answered every one. When it has not in time, the
+// error names the requests still open. (Playwright's own "networkidle" names none, so a page that never settled could not be explained.)
+export function followRequests(page) {
+  const openSet = new Set();
+  let lastChange = Date.now();
+  const note = (change) => (request) => {
+    change(request);
+    lastChange = Date.now();
+  };
+  page.on("request", note((request) => openSet.add(request)));
+  page.on("requestfinished", note((request) => openSet.delete(request)));
+  page.on("requestfailed", note((request) => openSet.delete(request)));
+
+  return async function waitUntilAnswered(limitMs = 120000) {
+    const end = Date.now() + limitMs;
+    while (openSet.size > 0 || Date.now() - lastChange < QUIET_MS) {
+      if (Date.now() > end) {
+        throw new Error(`after ${limitMs / 1000} s the page still waits for: ${[...openSet].map((request) => `${request.method()} ${request.url()}`).join(", ") || "nothing, but it keeps asking"}`);
+      }
+      await page.waitForTimeout(LOOK_EVERY_MS);
+    }
+  };
+}
+
 // Give the thing at the path ("nodes.1") another name in the content's JSON: the form asks for no name of a thing that has words of its own.
 export async function renameInJson(details, path, name) {
   await details.getByRole("button", {name: "Edit as JSON"}).click();

@@ -1102,7 +1102,14 @@ function followChangedArrowIds(entry, scene, data) {
 
 // Give me the ids a nested list's first items appear beside: the old items as deep as its own (its cousins), or, when there
 // is none, the id of the item that holds the list.
+// The lists of an id path with two levels ("columns[].cards[].id": the cards of a column) go by the holder first: a column's first card comes in with it.
 function listNestedAnchors(data, idPath, itemList, oldSet) {
+  const twoLevels = /^(\w+)\[\]\.(\w+)\[\]\.(\w+)$/.exec(idPath);
+  if (twoLevels) {
+    const [, outerKey, innerKey, idKey] = twoLevels;
+    const holder = (data?.[outerKey] || []).find((item) => item?.[innerKey] === itemList);
+    return isIdValue(holder?.id) ? [String(holder.id)] : (data?.[outerKey] || []).flatMap((item) => (item?.[innerKey] || []).map((inner) => String(inner?.[idKey]))).filter((id) => oldSet.has(id));
+  }
   const [startPath, key] = idPath.split("..");
   const found = [];     // {list, holder, depth}
   const walk = (value, holder, depth) => {
@@ -1350,7 +1357,8 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
       const addedList = idList.filter((id) => !oldSet.has(id));
       const siblingList = idList.filter((id) => oldSet.has(id));
       // the first items of a nested list have no sibling: they go where its cousins appear, or else its parent
-      const anchorList = siblingList.length > 0 || addedList.length === 0 || !idPath.includes("..")
+      const isNestedPath = idPath.includes("..") || (idPath.match(/\[\]\./g) || []).length > 1;
+      const anchorList = siblingList.length > 0 || addedList.length === 0 || !isNestedPath
         ? siblingList : listNestedAnchors(scene.data, idPath, itemList, oldSet);
       const isFirstLine = siblingList.length === 0 && Boolean(key?.includes("->"));
       if (addedList.length === 0 || (anchorList.length === 0 && !isFirstLine)) {

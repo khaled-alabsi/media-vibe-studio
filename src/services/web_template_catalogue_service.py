@@ -173,8 +173,10 @@ def _is_word_of_the_studios_form(
         return isinstance(child, dict) and set(child) == {"action", "by"} and all(isinstance(name, str) for name in child.values())
     if key == "passes_on":                  # the choices of a box that belong to the last thing of the list, so a new one after it takes them over
         return isinstance(child, list) and bool(child) and all(isinstance(name, str) for name in child)
-    if key == "runs_across":                # true: the items stand side by side; "wide": in a wide frame only; "up": the first at the bottom; or one of these for each kind of the content
-        return child is True or child in ("wide", "up") or (isinstance(child, dict) and bool(child) and all(way in (True, "wide", "up") for way in child.values()))
+    if key == "runs_across":                # true: the items stand side by side; "wide": in a wide frame only; "up": the first at the bottom; "down": rows, the first at the top; or one of these for each kind of the content
+        return child is True or child in ("wide", "up", "down") or (isinstance(child, dict) and bool(child) and all(way in (True, "wide", "up", "down") for way in child.values()))
+    if key == "schedule":                   # a list of tasks that wait for each other: the boxes and the action the studio keeps true together when one is pulled
+        return isinstance(child, dict) and {"start", "length", "after", "inside"} <= set(child) and all(isinstance(name, str) for name in child.values())
     if key == "look_of_place":              # what an item left empty takes from its place in the list, box by box: the first item, the second
         return isinstance(child, dict) and bool(child) and all(isinstance(value_list, list) for value_list in child.values())
     if key in ("takes_over", "copies_beside"):

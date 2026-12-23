@@ -9,6 +9,7 @@ import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followS
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
 import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayNumberedItem} from "./project_model.js";
+import {listWaitingIds} from "./schedule_follow.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followFileKind, sayBoxKind} from "./picture_choice.js";
 
@@ -428,7 +429,7 @@ export function removeFieldItem(data, path, schema) {
 
 // Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, whyFull, fewest, isPair},
 // `whyFull` why the list takes no more ("" while it does), `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
-// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `isUpwards`: the first stands at the bottom; `orderUnseen`: why a move would change nothing seen (`order_unseen`).
+// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `isUpwards`: the first stands at the bottom; `isDownwards`: rows, the first at the top; `orderUnseen`: why a move would change nothing seen (`order_unseen`).
 // `backPlace` and `onPlace`: the places it changes with; in a list where only the items with the same `order_among` box have an order that is seen (the
 // arrows out of one box), those of such items. `frame` ([width, height]) is the project's: some lists stand side by side in a wide one only.
 export function findListLimits(schema, data, path, frame) {
@@ -436,7 +437,7 @@ export function findListLimits(schema, data, path, frame) {
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, isUpwards: false, orderUnseen: ""};
+    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, isUpwards: false, isDownwards: false, orderUnseen: ""};
   }
   const listSchema = readFieldSchema(schema, partList.join("."));
   const {maxItems, minItems = 0, runs_across: run, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
@@ -447,7 +448,7 @@ export function findListLimits(schema, data, path, frame) {
   const [backPlace, onPlace] = [placeList.filter((at) => at < place).pop(), placeList.find((at) => at > place)];
   const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : list.length < 2 ? "It is the only one" : unseen;
   const whyFull = isBetweenFull ? "list full" : sayWhyFull(listSchema, list, schema, data);
-  return {isAcross, isUpwards: across === "up", orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
+  return {isAcross, isUpwards: across === "up", isDownwards: across === "down" || (across === "wide" && !isAcross), orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
           isFull: whyFull !== "", whyFull,
           fewest: list.length <= minItems ? minItems : 0};
 }
@@ -494,6 +495,11 @@ export function listPickedChoices(schema, data, path) {
       if (box.type === "boolean") {      // a tick (a row's red mark): left out while it is off
         return {path: `${path}.${key}`, title: box.title, value: thing?.[key] === true ? true : "", optionList: ["", true].map((value) => ({value, label: box.enum_titles?.[value === true] ?? (value === true ? "Yes" : "No")}))};
       }
+      if (box.type === "array" && box.items?.choose_from) {      // several of the other items (the tasks a task waits for), without those that hold this one already
+        const holdingIds = listWaitingIds(Array.isArray(itemList) ? itemList : [], key, thing?.id);
+        return {path: `${path}.${key}`, title: box.title, value: thing?.[key] ?? [], isMany: true,
+                optionList: listChoicesFrom(schema, data, box.items.choose_from).filter(({id}) => id !== thing?.id && !holdingIds.has(id)).map(({id, label}) => ({value: id, label}))};
+      }
       const optionList = Array.isArray(box.enum) ? box.enum.map((name) => ({value: name, label: sayChoice(box, name)}))
         : listChoicesFrom(schema, data, box.choose_from).map(({id, label}) => ({value: id, label}));
       return {path: `${path}.${key}`, title: box.title, value: thing?.[key] ?? box.default, optionList};
@@ -518,7 +524,12 @@ export function listPickedChoices(schema, data, path) {
 
 // Give me the content with one choice of `listPickedChoices` changed to `value`, "" for none. A list of colours beside a list of values is filled up
 // to the picked one, and goes when no colour is left in it.
+// One of several (`isMany`) is put in, or taken out when it is there.
 export function writePickedChoice(data, choice, value) {
+  if (choice.isMany) {
+    const chosen = choice.value.includes(value) ? choice.value.filter((held) => held !== value) : [...choice.value, value];
+    return writeFieldValue(data, choice.path, chosen.length === 0 ? undefined : chosen);
+  }
   const found = /^(\w+)\.(\d+)$/.exec(choice.path);
   if (!choice.isColour || !found) {
     return writeFieldValue(data, choice.path, value === "" ? undefined : value);

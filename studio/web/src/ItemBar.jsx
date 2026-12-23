@@ -68,9 +68,12 @@ function HereMenu({name, here, level}) {
 
 // The picked thing changed to another of a list: who stands there, who says the bubble.
 // `isAlone`: no name stands before it (a phone's row under the picture), so a colour that is the picked thing itself says whose it is.
+// A choice of several (`isMany`: the tasks a task waits for) ticks each one it holds, and a press puts one in or takes it out.
 function ChoiceMenu({choice, isAlone}) {
-  const chosen = choice.optionList.find((option) => option.value === choice.value);
-  const shownWords = choice.isColour ? `${isAlone ? choice.title : "Colour"}${choice.value === "" ? "" : `: ${chosen?.label ?? choice.value}`}`
+  const isChosen = (option) => (choice.isMany ? choice.value.includes(option.value) : option.value === choice.value);
+  const chosenList = choice.optionList.filter(isChosen);
+  const [chosen] = choice.isMany ? [{label: chosenList.map(({label}) => label).join(", ") || "nothing"}] : chosenList;
+  const shownWords = choice.isMany ? `${choice.title}${chosenList.length === 0 ? "…" : ` ${chosenList.length === 1 ? chosen.label : chosenList.length}`}` : choice.isColour ? `${isAlone ? choice.title : "Colour"}${choice.value === "" ? "" : `: ${chosen?.label ?? choice.value}`}`
     : chosen?.label ?? String(choice.value ?? (isAlone ? choice.title : choice.title.replace(/ of the .+$/, "")));      // the thing's name stands beside it
   return (
     <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
@@ -80,8 +83,9 @@ function ChoiceMenu({choice, isAlone}) {
       </Menu.Target>
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
         <Menu.Label>{choice.title}</Menu.Label>
+        {choice.optionList.length === 0 && <Menu.Label>There is nothing to choose yet</Menu.Label>}
         {choice.optionList.map(({value, label}) => (
-          <Menu.Item key={value} leftSection={value === choice.value ? <Icon name="check" /> : <span className="menu-no-tick" />} onClick={() => choice.onChoose(value, label)}>{label}</Menu.Item>
+          <Menu.Item key={value} leftSection={isChosen({value}) ? <Icon name="check" /> : <span className="menu-no-tick" />} onClick={() => choice.onChoose(value, label)}>{label}</Menu.Item>
         ))}
       </Menu.Dropdown>
     </Menu>
@@ -126,7 +130,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
   const barHeight = (ownHeight + ROOM_AROUND_PX) * pixelSize;
   const isNarrow = level > 0;
   const isNameChosen = fieldPick.choiceList.some((choice) => choice.path === fieldPick.field && !choice.isNamed);      // a host's list says its name already
-  const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : fieldPick.isUpwards ? ["Move down", "Move up"] : ["Move earlier", "Move later"];
+  const [backWords, onWords] = fieldPick.isAcross ? ["Move left", "Move right"] : fieldPick.isUpwards ? ["Move down", "Move up"]
+    : fieldPick.isDownwards ? ["Move up", "Move down"] : ["Move earlier", "Move later"];
   const [backIcon, onIcon] = fieldPick.isAcross ? ["left", "right"] : fieldPick.isUpwards ? ["down", "up"] : ["up", "down"];
   const spot = placeBar({titleBottom, itemTop, itemBottom, barHeight, frameHeight, roomBelow, drawnList});
   const place = fieldPick.isAlone ? null : findPlace(fieldPick.field);

@@ -9,7 +9,7 @@
     "properties": {
       "columns": {
         "title": "Columns of the board",
-        "type": "array", "minItems": 2, "maxItems": 4, "shown_text": "title",
+        "type": "array", "minItems": 2, "maxItems": 4, "shown_text": "title", "runs_across": "wide", "adds_inside": {"words": "Add a card", "list": "cards"},
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "title"],
           "properties": {
@@ -19,7 +19,7 @@
                        "enum_titles": {"primary": "Main colour", "success": "Green", "warning": "Orange", "danger": "Red"}},
             "cards": {
               "title": "Cards in the column",
-              "type": "array", "maxItems": 4, "shown_text": "title",
+              "type": "array", "maxItems": 4, "shown_text": "title", "runs_across": "down", "adds_line": {"words": "Add a small line", "box": "note"},
               "items": {
                 "type": "object", "additionalProperties": false, "required": ["id", "title"],
                 "properties": {
@@ -47,7 +47,7 @@
     "drag": {"targets": "a card id, then the column id it is dropped into", "target_slots": [{"title": "Card", "ids": "card"}, {"title": "Dropped into", "ids": "column"}],
              "does": "a pointer picks up the card, carries it to the column and drops it there; the cards left behind close the gap",
              "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.2, "maximum": 6, "default": 1.6}}},
-    "note": {"targets": "a card id or a column id", "max_targets": 1,
+    "note": {"targets": "a card id or a column id", "max_targets": 1, "picked_as": "Note on {0}",
              "does": "a tag with the given words points at the card or the column; the tag before goes",
              "event_fields": {"text": {"title": "Words on the tag", "type": "string", "maxLength": 40, "required": true},
                               "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}

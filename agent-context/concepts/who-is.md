@@ -492,6 +492,8 @@ you found: the scene, the old words, what was wrong, the new words.
   eighty" as a new close portrait of the singer comes in and the light closes on her face. ✅ The same words over the
   stage photo already shown, with no face marked. The owner: "Here dead mother look exactly like her, or you used wrong
   image".
+- At a death, choose a photo the family could put on the funeral card: a calm face and plain clothes. ❌ A laughing party photo, a
+  low-cut evening dress. ✅ A quiet portrait with the eyes lowered. When no such photo is left, swap it in from the scene that uses it.
 - A photo with a stranger in it, beside the subject or alone (a visitor in front of a wall, a passer-by), is not shown at words
   that speak of somebody, by name or not ("a friend said"): a viewer takes the stranger for that person. Cut the stranger out of
   the photo, or take another.
@@ -903,6 +905,7 @@ touches, look at those scenes, and send the video.
   the photo.
 - Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
   stills of the whole video.
+- Refuse as `major` a photo at a death that a family would not put on the funeral card (a party, a laugh, revealing clothes).
 - Refuse as `major` a line spoken with a feeling the lines round it do not have. Read the build's "sounds acted" notes, and listen
   to each line named, to every quoted outburst and to the line before and after it.
 - Refuse as `major` a face cut by the edge of any picture's frame, a small window inside a scene too (constitution rule

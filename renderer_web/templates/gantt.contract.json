@@ -9,13 +9,19 @@
     "properties": {
       "span": {"title": "Length of the timeline", "type": "integer", "minimum": 3, "maximum": 60},
       "unit": {"title": "Unit of time", "type": "string", "maxLength": 8, "names_from": {"list": "time_units", "is_checked": false}},
-      "tasks": {"title": "Tasks of the plan", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "name",
+      "tasks": {"title": "Tasks of the plan", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "name", "runs_across": "down", "picked_choice": "after, colour",
+                "schedule": {"start": "start", "length": "length", "after": "after", "inside": "span", "unit": "unit", "late": "delay"},
+                "look_of_place": {"colour": ["secondary", "success", "warning", "primary"]},
+                "pull_hint": "Pull it to another day, or pull its right end to make it longer.",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "start", "length"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the task", "type": "string", "minLength": 1, "maxLength": 18},
-                                         "start": {"title": "When it starts", "type": "number", "minimum": 0},
+                                         "start": {"title": "When it starts", "type": "number", "minimum": 0,
+                                                   "hint": "0 is the first day, and the task must end by the last day", "fits_in": {"with": "length", "inside": "span"}},
                                          "length": {"title": "How long it takes", "type": "number", "exclusiveMinimum": 0,
                                                     "hint": "In the timeline's unit, and the task must end by the last day", "fits_in": {"with": "start", "inside": "span"}},
-                                         "after": {"title": "Tasks it waits for", "type": "array", "items": {"type": "string", "choose_from": "tasks[].id"}}}}}
+                                         "after": {"title": "Waits for", "type": "array", "items": {"type": "string", "choose_from": "tasks[].id"}},
+                                         "colour": {"title": "Colour of the bar", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                    "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"}}}}}
     }
   },
   "ids": {"task": "tasks[].id"},
@@ -28,9 +34,9 @@
                               "step": {"title": "Gap between the bars", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}},
     "highlight": {"menu_title": "Light some tasks", "hint": "Lights the named bars and dims the others; name none to light the critical path, the longest chain of tasks", "targets": "task ids, or none for the critical path", "does": "lights the named bars and dims the others. With no task named it lights the critical path, which the page works out from `after` and `length`: every task of the longest chain, start to finish (plan, build, ship in the example). Name tasks only to light some other set",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
-    "today": {"menu_title": "Show the today line", "targets": "[day]", "target_kinds": [], "target_hint": "The day to put the line on", "target_slots": [{"title": "Day", "number": {"minimum": 0}, "default": 0}], "does": "the today line appears at that day, or moves to it",
+    "today": {"menu_title": "Show the today line", "picked_as": "The today line","targets": "[day]", "target_kinds": [], "target_hint": "The day to put the line on", "target_slots": [{"title": "Day", "number": {"minimum": 0}, "default": 0}], "does": "the today line appears at that day, or moves to it",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1}}},
-    "progress": {"menu_title": "Show how much is done", "targets": "[task id, share from 0 to 1]", "target_kinds": [], "target_hint": "A task, then the share done from 0 to 1", "target_slots": [{"title": "Task", "ids": "task"}, {"title": "Share done", "number": {"minimum": 0, "maximum": 1}, "default": 0}], "does": "that share of the bar darkens: done",
+    "progress": {"menu_title": "Show how much is done", "picked_as": "Done part of {0}","targets": "[task id, share from 0 to 1]", "target_kinds": [], "target_hint": "A task, then the share done from 0 to 1", "target_slots": [{"title": "Task", "ids": "task"}, {"title": "Share done", "number": {"minimum": 0, "maximum": 1}, "default": 0}], "does": "that share of the bar darkens: done",
                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8}}},
     "delay": {"menu_title": "Run a task late", "hint": "The task runs that many days longer, and every task waiting on it slides later by as much", "targets": "[task id, days]", "target_kinds": [], "target_hint": "A task, then the days it runs longer", "target_slots": [{"title": "Task", "ids": "task"}, {"title": "Days longer", "number": {"minimum": 0}, "default": 1}], "does": "the task runs that many days longer and every task waiting on it, directly or through others, slides later by as much, with its arrows: one late task on the critical path moving the launch. Leave room for it in `span`",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8}}}

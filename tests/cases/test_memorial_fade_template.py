@@ -121,6 +121,56 @@ def test_the_paper_never_hides_the_face_of_an_ordinary_portrait_defect():
         harness.check(f"{name}: no hard edge of the photo stands over the paper", not is_bare, str(photo_rect))
 
 
+def test_a_photo_a_little_narrower_than_the_frame_has_no_hard_side_edge_defect():
+    # Defect: each side of the photo faded only as wide as the paper beside it, so a photo that ended 4 px beside the frame's edge
+    # showed a hard line there. Fix: once the photo is narrower than the frame, both its sides fade over the same share of its width.
+    folder = Path(tempfile.mkdtemp())
+    photo = folder / "photo-dark.png"
+    Image.new(mode="RGB", size=(1200, 2000), color=(20, 20, 20)).save(photo)
+    # the head is 1.35 times the face box; at this height the photo rests 1076 px wide in the 1080 px frame
+    face_height = 0.34895
+    face_dict = {"left": {"x": 0.25, "y": 0.15, "w": 0.3, "h": face_height}, "middle": {"x": 0.35, "y": 0.15, "w": 0.3, "h": face_height}}
+    script = ("const canvas = document.getElementById('photoCanvas');"
+              "const row = canvas.getContext('2d').getImageData(0, 300, canvas.width, 1).data;"
+              "let largestStep = 0;"
+              "for (let x = 1; x < canvas.width; x += 1) { largestStep = Math.max(largestStep, Math.abs(row[4 * x] - row[4 * x - 4])); }"
+              "return {largestStep, middleGrey: row[4 * 540], width: window.memorialFadeState.photoRect.w, frame: canvas.width};")
+    case_list = [page_probe.make_case(template="memorial_fade",
+                                      data=dict(DATA, src=str(photo), face=face),
+                                      event_list=[(1, {"action": "remember", "targets": []})],
+                                      script=script,
+                                      time=page_probe.LATE,
+                                      resolution=page_probe.TALL)
+                 for face in face_dict.values()]
+    for name, state in zip(face_dict, page_probe.probe(case_list)):
+        harness.check(f"{name} face: the page draws", state is not None, str(state))
+        harness.check(f"{name} face: the photo rests a little narrower than the frame",
+                      0 < state["frame"] - state["width"] < 10, str(state))
+        harness.check(f"{name} face: the photo is still dark in its middle", state["middleGrey"] < 40, str(state))
+        harness.check(f"{name} face: no step between two neighbouring columns is a visible line", state["largestStep"] <= 8, str(state))
+
+
+def test_a_photo_as_wide_as_the_frame_keeps_its_sides():
+    # the counterpart of the test above: a photo that rests exactly as wide as the frame has no side to fade, also where its width
+    # comes out a rounding error under the frame's
+    folder = Path(tempfile.mkdtemp())
+    width_list = [1100, 1177, 1234, 1301, 1399]
+    case_list = []
+    for width in width_list:
+        photo = folder / f"photo-{width}.png"
+        Image.new(mode="RGB", size=(width, width * 2), color=(20, 20, 20)).save(photo)
+        case_list.append(page_probe.make_case(template="memorial_fade",
+                                              data=dict(DATA, src=str(photo), face={"x": 0.4, "y": 0.15, "w": 0.2, "h": 0.12}),
+                                              event_list=[(1, {"action": "remember", "targets": []})],
+                                              script=("const row = document.getElementById('photoCanvas').getContext('2d').getImageData(0, 300, 1080, 1).data;"
+                                                      "return {left: row[4 * 2], right: row[4 * 1077], width: window.memorialFadeState.photoRect.w};"),
+                                              time=page_probe.LATE,
+                                              resolution=page_probe.TALL))
+    for width, state in zip(width_list, page_probe.probe(case_list)):
+        harness.check(f"{width} px photo: it rests as wide as the frame", state is not None and abs(state["width"] - 1080) < 0.01, str(state))
+        harness.check(f"{width} px photo: both sides stay dark", state is not None and max(state["left"], state["right"]) < 40, str(state))
+
+
 def test_a_long_name_stays_out_of_the_side_bands_a_phone_cuts_off_defect():
     # Defect: the name was set at one fixed size, so "Christopher Reeve" in capitals ran from x 38 to 1042 of the
     # 1080 px tall frame, and a Short's death scene was refused as standing in the band a phone cuts off. Fix: each line
