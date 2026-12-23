@@ -30,7 +30,9 @@ const LIST_TRIES = 3;                                              // our choice
 const CAPTION_START_LETTERS = 40;                                  // our choice: enough of a caption to know its post by
 const LETTER_PAUSE_MS = 60;                                       // our choice: a tag is typed at a person's pace
 const CAPTION_TRIES = 3;                                           // TikTok's editor once dropped a line that went in whole on the next try
-const COVER_TRIES = 3;                                             // our choice: one of three tries once showed a black cover
+const LINE_WAIT_MS = 5000;                                         // our choice: a line showed in the editor well within it
+const LINE_PAUSE_MS = 300;                                         // our choice: the time the editor gets round each line
+const COVER_TRIES = 3;                                            // our choice: one of three tries once showed a black cover
 const COVER_WAIT_MS = 4000;                                        // our choice: the right cover showed at once
 const COVER_PAUSE_MS = 500;                                        // our choice: the time between two looks at the cover
 const COVER_COLUMNS = 12;                                          // our choice: a small copy, 3 wide to 4 tall as TikTok's box
@@ -71,6 +73,11 @@ async function closeHints(page) {
   }
 }
 
+/** Go on when a wait ran out, since the whole caption is compared afterwards; every other error rises. */
+function ignoreTimeout(error) {
+  if (error.name !== "TimeoutError") throw error;
+}
+
 /** Write the caption in place of the file's name. Tags are typed letter by letter, as TikTok reads them while typing.
  *  TikTok's editor sometimes drops a line it was given; the caption is then cleared and written again. */
 async function writeCaption(page, caption) {
@@ -85,7 +92,11 @@ async function writeCaption(page, caption) {
     for (const [index, line] of lineList.entries()) {
       if (line.startsWith("#")) await page.keyboard.type(`${line} `, { delay: LETTER_PAUSE_MS });
       else await page.keyboard.insertText(line);
+      // the editor takes a line a moment later than the keyboard sends it, and an Enter before that loses the line
+      await box.filter({ hasText: line }).waitFor({ timeout: LINE_WAIT_MS }).catch(ignoreTimeout);
+      await page.waitForTimeout(LINE_PAUSE_MS);
       if (index < lineList.length - 1) await page.keyboard.press("Enter");
+      await page.waitForTimeout(LINE_PAUSE_MS);
     }
     written = squeeze(await box.innerText());
     if (written === squeeze(caption)) break;
