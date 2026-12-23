@@ -288,13 +288,14 @@
   // pixels, a later one above an earlier one. A page calls it at each moment it draws; a thing left out of the list is not marked.
   // A slanted thing gives `pointList` in place of `box`, the points its corners are drawn at ([{x, y}]): only what lies inside
   // their outline is clicked, so two things standing close are told apart.
+  // `words` are the words the canvas draws in that box: they stand see-through in it, so typing on the picture starts with them.
   function makeMarkLayer(canvas) {
     const layer = document.createElement("div");
     Object.assign(layer.style, {position: "absolute", inset: "0", pointerEvents: "none"});
     canvas.after(layer);
 
     return (areaList) => {
-      layer.replaceChildren(...areaList.map(({field, textField, box: givenBox, pointList}) => {
+      layer.replaceChildren(...areaList.map(({field, textField, box: givenBox, pointList, words}) => {
         const area = document.createElement("div");
         const outline = pointList ? findOutline(pointList) : null;
         const box = givenBox ?? measurePoints(outline);
@@ -302,6 +303,11 @@
                                    width: `${box.width}px`, height: `${box.height}px`});
         if (outline) {
           area.style.clipPath = `polygon(${outline.map(({x, y}) => `${x - box.left}px ${y - box.top}px`).join(", ")})`;
+        }
+        if (words) {
+          area.textContent = words;
+          Object.assign(area.style, {color: "transparent", overflow: "hidden", whiteSpace: "nowrap", textAlign: "center", textShadow: "none",
+                                     userSelect: "none", fontSize: `${box.height}px`, lineHeight: `${box.height}px`});
         }
         markField(area, field, textField);
 

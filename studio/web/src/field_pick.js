@@ -5,7 +5,7 @@
 import {splitLink} from "./joined_links.js";
 import {placeOnFreeFace} from "./photo_place.js";
 import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
-import {continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readNumberOrText} from "./schema_rules.js";
+import {applyMatchingRules, continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readNumberOrText} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
 import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayKindName, sayNumberedItem} from "./project_model.js";
@@ -35,6 +35,13 @@ export function readFieldSchema(schema, path) {
   const resolve = (node) => (node?.$ref ? schema.$defs?.[String(node.$ref).replace("#/$defs/", "")] : node);
   return splitPath(path).reduce((node, part) => resolve(typeof part === "number" ? node?.items : node?.properties?.[part]) || {},
                                 schema || {});
+}
+
+// Give me the schema of the box at the path as the thing that holds it makes it: a coin's number is "How many coins" (`words_for`).
+export function readBoxSchema(schema, data, path) {
+  const [, holder, key] = /^(.*)\.([^.]+)$/.exec(String(path)) ?? [];
+  const held = holder === undefined ? undefined : readFieldValue(data, holder);
+  return (isRecord(held) ? applyMatchingRules(readFieldSchema(schema, holder), held).properties?.[key] : undefined) ?? readFieldSchema(schema, path);
 }
 
 // Give me the place of the box that takes words typed where the number at the path stands (`words_into`: a stat's "Words instead of a

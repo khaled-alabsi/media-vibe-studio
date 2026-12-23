@@ -6,7 +6,7 @@ import {placeOnPlot} from "./curve_things.js";
 import {placeOnPlane} from "./figure_things.js";
 import {placeOnLine} from "./line_things.js";
 import {placeOnFreeFace} from "./photo_place.js";
-import {WIDE_FRAME, continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices, readFrameRange} from "./schema_rules.js";
+import {WIDE_FRAME, continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, isShownForRecord, listFreeChoices, readFrameRange} from "./schema_rules.js";
 
 // The key a schema's `anyOf` of `{required: [key]}` offers, one for each way to fill the object (a cell holds a word, a
 // formula, a diagram: one of them); empty when the `anyOf` is something else.
@@ -326,6 +326,9 @@ function placeNewItem({made, listSchema, itemList, besideIndex, dataSchema, data
   }
   // a box on a photo (`sizes`: the keys of its width and height, as shares) stays inside the photo with its whole size
   const keyList = listSchema.distinct.keys;
+  if (keyList.some((key) => itemSchema.properties?.[key] && !isShownForRecord(itemSchema.properties[key], itemSchema, joined))) {      // its kind has no place (a change of the whole screen)
+    return joined;
+  }
   const roomDict = Object.fromEntries((listSchema.distinct.sizes || []).filter((sizeKey) => typeof joined[sizeKey] === "number")
     .map((sizeKey) => keyList[listSchema.distinct.sizes.indexOf(sizeKey)])
     .map((key) => [key, {...itemSchema.properties[key], maximum: 1 - joined[listSchema.distinct.sizes[keyList.indexOf(key)]]}]));

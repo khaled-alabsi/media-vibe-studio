@@ -224,9 +224,11 @@ def _is_word_of_the_studios_form(
     if key == "grid_of":
         return isinstance(child, dict) and set(child) == {"rows", "columns"} and all(isinstance(name, str) for name in child.values())
     if key == "distinct":
-        return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes", "clear_of", "in_frame"} and isinstance(child["keys"], list)
+        return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step", "sizes", "clear_of", "in_frame", "within"} and isinstance(child["keys"], list)
                 and bool({"unset", "step", "in_frame"} & set(child)))      # `in_frame`: the keys are the middle of a picture in the frame's pixels
-    if key == "sized_by":                   # the boxes that hold a picture's size, changed by a pull of its corner
+    if key == "words_for":                  # a box's title and hint for each choice of another box: {"effect": {"countdown": ["The number it starts at", "1 to 3"]}}
+        return isinstance(child, dict) and bool(child) and all(isinstance(words, dict) for words in child.values())
+    if key == "sized_by":                 # the boxes that hold a picture's size, changed by a pull of its corner
         return isinstance(child, dict) and set(child) == {"width", "height"} and all(isinstance(name, str) for name in child.values())
     if key == "data_steps":                 # the steps a list of the content holds: the boxes that name the thing and what it does, and what the bar offers for the things of each list
         return isinstance(child, dict) and {"thing", "kind", "kinds"} <= set(child) <= {"thing", "kind", "kinds", "only_if", "goes", "words", "one_at_a_time"} and isinstance(child["kinds"], dict)

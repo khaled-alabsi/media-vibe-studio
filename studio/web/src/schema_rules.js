@@ -672,7 +672,8 @@ export function listItemChoices(itemList, itemWord) {
 // Give me the schema with the `then.properties` of every `allOf` pair the record matches laid over its properties (the `else.properties`
 // of one it does not match): a pair `if kind is "stack" then values may hold 10 items` makes the list of cells of a stack at most 10,
 // and a pair for each kind of clock gives its start the kind of value that kind takes. A record with no value yet takes the field's
-// first choice, as the form's choice box shows it; a schema none of whose pairs lay anything over is given back as it is.
+// first choice, as the form's choice box shows it; a schema none of whose pairs lay anything over, and none of whose boxes have words for the
+// record's kind (`words_for`), is given back as it is.
 export function applyMatchingRules(schema, record) {
   const merged = {...(schema.properties || {})};
   let isChanged = false;
@@ -692,6 +693,14 @@ export function applyMatchingRules(schema, record) {
       merged[name] = {...merged[name], ...overlay};
     }
     isChanged = true;
+  }
+  // a box may have words of its own for each kind (`words_for: {"effect": {"countdown": [title, hint]}}`: a countdown's number is where it starts, a coin's how many)
+  for (const [name, {words_for: wordsFor}] of Object.entries(merged).filter(([, field]) => isRecord(field?.words_for))) {
+    const words = Object.entries(wordsFor).map(([key, wordsDict]) => wordsDict[record?.[key] ?? schema.properties[key]?.enum?.[0]]).find(Boolean);
+    if (words) {
+      merged[name] = {...merged[name], title: words[0], hint: words[1]};
+      isChanged = true;
+    }
   }
   return isChanged ? {...schema, properties: merged} : schema;
 }
@@ -764,10 +773,11 @@ export function changePairPlace({held, emptiedList, index, next, emptyValueList}
 // value of each key, or the value an unset key stands for ("index": the item's own place in the list). Nothing for an item that holds
 // none of the keys (a tile that stands on the line): it has no place of its own to share.
 function readPlaceOf(item, index, distinct) {
-  if (!isRecord(item) || !distinct.keys.some((key) => item[key] !== undefined)) {
+  const unsetList = distinct.unset || [];
+  const hasOwnPlace = Array.isArray(distinct.step) && unsetList.length > 0;      // a thing with no numbers stands somewhere all the same (an effect in the middle)
+  if (!isRecord(item) || (!hasOwnPlace && !distinct.keys.some((key) => item[key] !== undefined))) {
     return undefined;
   }
-  const unsetList = distinct.unset || [];
   const isNumberList = (value) => typeof value === "number" || (Array.isArray(value) && value.length > 0 && value.every((part) => typeof part === "number"));
   if (unsetList.length === 0 && distinct.keys.some((key) => !isNumberList(item[key]))) {
     return undefined;                // numbers with decimals and no value for an empty one (a matrix's x and y): a part missing is no place yet
@@ -802,7 +812,8 @@ function writePlaceRanges(rangeList, place) {
   return written;
 }
 
-const PLACE_DECIMALS = 4;      // a place's number is kept to this many decimals, so 0.2 + 0.15 is 0.35 and not 0.35000000000000003
+const APART_SHARE = 0.7;       // of a step: two large things nearer than this cover each other
+const PLACE_DECIMALS = 4;     // a place's number is kept to this many decimals, so 0.2 + 0.15 is 0.35 and not 0.35000000000000003
 
 function roundPlaceNumber(number) {
   return Number(number.toFixed(PLACE_DECIMALS));
@@ -811,7 +822,9 @@ function roundPlaceNumber(number) {
 // Give me the place a new item takes in a list whose `distinct` has a `step` (a number for each key: 0.15 on a matrix's x, 10 degrees on
 // a map's longitude): the free place nearest to the last item's place, the near ones first (a step up, down, left or right of it, then
 // the corners, then two steps away), inside each key's range. Nothing when no place is free in range.
-function findFreeStepPlace(takenList, rangeList, stepList) {
+// `within` ([from, to], as shares): large things keep off the frame's edges, and a place is taken as soon as another stands within APART_SHARE of a step of it.
+function findFreeStepPlace(takenList, givenRangeList, stepList, within) {
+  const rangeList = within === undefined ? givenRangeList : givenRangeList.map((range) => ({...range, from: within[0], to: within[1]}));
   const anchor = takenList[takenList.length - 1];
   const reachList = rangeList.map((range, place) => Math.ceil((range.to - range.from) / stepList[place]));
   const offsetList = [[]];
@@ -832,19 +845,18 @@ function findFreeStepPlace(takenList, rangeList, stepList) {
     return leftFar - rightFar || leftSum - rightSum || order(left).localeCompare(order(right));
   });
   const takenSet = new Set(takenList.map((place) => place.map(roundPlaceNumber).join()));
-  for (const offset of sorted) {
-    const place = offset.map((move, at) => roundPlaceNumber(anchor[at] + move * stepList[at]));
-    const isInRange = place.every((value, at) => value >= rangeList[at].from && value <= rangeList[at].to);
-    if (isInRange && !takenSet.has(place.join())) {
-      return place;
-    }
-  }
-  return null;
+  const placeList = sorted.map((offset) => offset.map((move, at) => roundPlaceNumber(anchor[at] + move * stepList[at])))
+    .filter((place) => place.every((value, at) => value >= rangeList[at].from && value <= rangeList[at].to) && !takenSet.has(place.join()));
+  const isApart = (place) => takenList.every((taken) => place.some((value, at) => Math.abs(value - taken[at]) >= APART_SHARE * stepList[at]));
+  return (within === undefined ? undefined : placeList.find(isApart)) ?? placeList[0] ?? null;
 }
 
 // Give me the items of a list that stand where an earlier item stands, as [{index, otherIndex}]: the items of a list whose `distinct` keys
 // are the place no two items may share (a tile's column and row).
 export function findSharedPlaces(itemList, distinct) {
+  if (distinct.within !== undefined) {      // things that come and go (effects) may stand on one place, each in its own animation
+    return [];
+  }
   const placeList = itemList.map((item, index) => readPlaceOf(item, index, distinct));
   const sharedList = [];
   placeList.forEach((place, index) => {
@@ -867,7 +879,7 @@ export function findFreePlace(itemList, itemSchema, distinct) {
   }
   const rangeList = readPlaceRanges(itemSchema, distinct);
   if (Array.isArray(distinct.step)) {      // numbers with decimals (a matrix's x and y, a map's longitude and latitude): a step from the last item
-    const stepPlace = findFreeStepPlace(takenList, rangeList, distinct.step);
+    const stepPlace = findFreeStepPlace(takenList, rangeList, distinct.step, distinct.within);
     return stepPlace ? writePlaceRanges(rangeList, stepPlace) : {};
   }
   const tryFrom = (place, chosen) => {

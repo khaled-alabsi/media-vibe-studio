@@ -825,7 +825,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     && !fieldPicking.isChoiceField(sceneEntry.dataSchema, fieldItem.textField)      // one of a list: the bar offers the list
     ? {key: fieldItem.textField, beside: besideBox, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked && readNumberOrWord("") === undefined,
-       title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.sayMatrixPlace(sceneEntry.dataSchema, fieldItem.textField) ||fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
+       title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.sayMatrixPlace(sceneEntry.dataSchema, fieldItem.textField) || fieldPicking.readBoxSchema(sceneEntry.dataSchema, scene.data, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        sizeDict: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).word_sizes,   // words the tool draws large or small
        problem: isNumberPicked && readNumberOrWord("") === undefined && fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) === "" ? sayNotNumber(readShownNumber(), fieldWords) : "",
