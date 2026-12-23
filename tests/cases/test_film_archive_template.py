@@ -25,6 +25,16 @@ def _read_wide_page(time: float) -> dict:
     return page_probe.probe([case])[0]
 
 
+def test_a_wide_frame_has_no_dark_block_over_its_lower_left_part_defect():
+    # Defect: the dark ground under the tall shelf, 1080 pixels wide, lay over the lower left of a wide picture as a black rectangle.
+    # Fix: a wide frame has no such ground.
+    case = page_probe.make_case(template="film_archive", data={"cans": CAN_LIST}, event_list=[(1, {"action": "visit", "targets": ["tng"]})],
+                                script="return {ground: document.getElementById('bottom') !== null, cans: document.querySelectorAll('.can').length};",
+                                time=2.9, resolution=page_probe.WIDE)
+    result = page_probe.probe([case])[0]
+    harness.check("the shelf is drawn without the tall frame's dark ground", result == {"ground": False, "cans": 3}, str(result))
+
+
 def test_a_wide_frame_shows_the_shelf_across_the_whole_frame_not_as_a_tall_column_defect():
     # Defect: the shelf is a tall page of 1080 x 1920; in a wide video it was shrunk to the frame's height and stood as a column
     # 607 pixels wide in the middle of a black frame (constitution rule 4), in a long actor video's closing scene.
