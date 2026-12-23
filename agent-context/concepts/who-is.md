@@ -522,6 +522,18 @@ you found: the scene, the old words, what was wrong, the new words.
   the sentence names, is never planned as if it were the right one. **Why:** a line about 1966 was planned over a
   newspaper photo of 1976, and a line about a father over a stock photo of paratroopers, because the plan named no
   picture and nobody compared the words with it.
+- List each thing and place the story is about (a coat, a house, a school, a car), and choose for each the one real object or
+  building whose picture is closest to the true one. Write its look beside it (colours, shape), and use only pictures with that
+  look at every sentence that speaks of it. When the free pictures show several copies, take the one the person or the family made
+  or owned, and leave out every other copy, however bright its photo is (constitution rule 40). ❌ One patchwork coat shown as a
+  purple one, then a grey and yellow one, then a film costume. ✅ The one her mother sewed again for the museum, each time.
+- When the words say a place is the person's own ("wore it to school", "at home"), show that very place, or something else the
+  sentence names: the thing she carried, the road there. Never show another school, house or church of the region as if it were
+  the person's, with a caption or without one. The owner, of another school's children under such words: "School of her image look
+  wrong".
+- Look at every object in a photo for one that did not exist in the year the words tell (a plastic bottle on a table of the
+  nineteen fifties, a new car, a road sign), and ask whether the thing shown is of the kind the words name (a burned car park is no
+  family's home). Cut the object out, or take another photo.
 - A photo of the person also says what the person does and wears in it. Write that beside each one ("plays guitar", "wears a
   stage headphone", "in a racing suit"), and plan the photo only at words that speak of it. At every other sentence take a
   photo in which nothing asks for a reason: a plain portrait, a calm look, a talk. ❌ "The studio wanted him for the sequel"
@@ -824,7 +836,10 @@ you found: the scene, the old words, what was wrong, the new words.
 - You do this step for one scene at a time, in the scene plan's order, and the same worker does both parts for a
   scene. Read the scene's sentences with their start seconds, the scene plan, the usable media lines and the gap list.
 - **Part 1, find the issue.** Go through the sentences in order. For each one write what it names (a person, place,
-  year, thing, number or action), what is on screen while it is spoken, and what changes. Mark every one of these:
+  year, thing, number or action), what is on screen while it is spoken, and what changes. Before that, lay all pictures of each
+  thing of the story side by side, over every scene, and ask whether a stranger would call them the same thing. Mark every one of these:
+  one thing of the story with two looks; another school, house or church shown where the words mean the person's own; an object that
+  did not exist in the year the words tell;
   a thing the words name that is not shown, an award above all (an Oscar said over a record or a portrait); a person named
   over a landscape, a building or a thing; a camera move to a thing no word of the sentence names (write the move and the
   word side by side); people or
@@ -956,6 +971,9 @@ you found: the scene, the old words, what was wrong, the new words.
   refuses as `major` a script with fewer than three of them, or with a part of one that is empty, is not
   in the spoken words, or does not do its job: it reads only the spoken words and says in its own words what each work is
   about, what the person did in it and one detail of it. A work it cannot tell this of is only named.
+  It lists every person who does something for, to or with the video's person (sends, gives, buys, refuses, calls, visits), and
+  writes beside each, from the spoken words alone, who it was and why they did it. It refuses as `major` one with an empty place
+  while the note holds the answer, a "somebody" or "someone" above all.
   It refuses as `major` a death told in a word a listener may not know, or in a softer word, or with a circumstance in the place
   of the reason: it says in its own words what a listener who hears the line once believes happened, and why.
 - It tests the script validation's answers, never trusts them: it covers each line's `link`, reads the line and the one before
@@ -994,6 +1012,9 @@ touches, look at those scenes, and send the video.
   sentence spoke of what it shows.
 - Judge each rendered scene against its words. Cut a still of every second of the built video, each named by its second
   (`t036.jpg` is second 36), and read each beside the words spoken then.
+- Refuse as `major` one thing of the story shown with two looks: put the stills of every scene that shows it side by side, and ask
+  whether a stranger would call it the same coat, house or car. Refuse as `major` a place shown as the person's own that is not
+  theirs, and an object on a still that did not exist in the year of the words.
 - Mark a sentence when its picture shows another person, place or year than the words, shows nothing of what the
   words name, or has not changed for more than about 6 seconds.
 - Refuse as `major` a photo in which the person does or wears something the words of that second do not speak of: write beside each

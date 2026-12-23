@@ -89,7 +89,11 @@ You have no tools. Everything you need is in the message.
   yourself beside each sentence before you return: what is the thing it names, what is it about, and why does this
   happen now? A sentence whose "what" the viewer was never told, or whose "why" is only "it happened next", is
   rewritten. An act, a choice or an obstacle you name (someone phoned, someone refused, a project had no money) gets its reason:
-  say what the call was about, and why it ended the way it did.
+  say what the call was about, and why it ended the way it did. A gift or a help is such an act: say who gave it, why, and
+  what the thing was meant for, before you say what came of it. ❌ "But somebody sent the family a box of old sails. From
+  them, her father made a tent." ✅ "The family had lost its roof, so the fishermen of the harbour gave them old sails to
+  cover it. From one of them, her father made a tent." The owner, of such a "somebody": "Why someone will send someone a
+  box?"
 - **Tell a story the viewer wants to follow, never a list of true facts.** A video of a person, a place or a thing
   keeps the viewer by people they follow: name them, say what they want or have, and what stands in the way. Tell each
   scene as a moment with a place, a time and people in it, and end it on what is still open for them, so the next scene

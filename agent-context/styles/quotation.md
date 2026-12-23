@@ -339,6 +339,10 @@ outside the card; when the sentence is only what happened, take the sentence the
 - Refuse as `major` a picture that could stand for the story's thing in anyone's story: a hospital, a centre's building or
   a street with nothing of this person in it. The owner, of a building photo standing for a cancer centre: "It looks very
   generic and random, I don't want it." Show the person's own photo there instead.
+- Refuse as `major` the thing the words come from (a coat, a letter, a car) shown with more than one look: this style tells one
+  thing's story, and a museum, a film and a theme park each show a copy of their own. ❌ A singer's childhood coat as three
+  different coats, and a school of other children as hers. ✅ The coat her mother sewed again, in both scenes that speak of it, and
+  the hills of her own village at "she wore it to school".
 - Refuse as `major` a story of part 5 whose spoken words do not say what it has to do with the quotation: write that link
   in one sentence from the words alone, and refuse the scene when you cannot.
 - Refuse as `major` an opening whose quotation a viewer cannot read on the picture itself: look at the

@@ -251,7 +251,11 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     sentence's time, showing a common modern scene with nothing of that time or of the person, is never used: show the
     person at that age, or the place in that time, or leave the place out. **Why:** for "His story began in nineteen
     forty, in a small town in the north of England", the video showed a 2006 photo of a pub street in Mirfield with
-    cars, and the owner sent it back with "What is this", then on its cause: "Make also rule". A drawing made for the
+    cars, and the owner sent it back with "What is this", then on its cause: "Make also rule".
+    **One thing of the story has one look in the whole video.** When the story is about one coat, one house or one car, every
+    picture of it shows the same one, from the first picture to the last: copies, film costumes and others of its kind are other
+    things. The owner, of one coat shown as three different ones: "Multiple images look different for same coat?" A place the
+    words call the person's own ("her school") is shown by that very place or not at all. A drawing made for the
     video shows an interesting moment, never an everyday one (someone walking, two people talking); the concept's
     drawing step gives the details.
 42. **A drawn picture goes into a video only after a fresh critic accepts it.** The owner's words: "generated photos

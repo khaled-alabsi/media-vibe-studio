@@ -42,6 +42,9 @@ when it is relevant to your work. The constitution's opening says what this file
 - "Most pictures show the person" fills an actor's video with photos from his other life (his band, a motor race). Count a photo
   only when what he does in it fits the words.
 
+- A thing a famous story is about (a coat, a guitar, a cabin) has several copies in museums, parks and films, and each free photo is
+  named after the true one. A plan that takes "a photo of the coat" for each sentence ends with three different coats, and every
+  check of one sentence and its picture passes. Lay all pictures of the thing side by side before the build.
 - A spotlight scene takes at most 6 boxes for all its photos together, and the build refuses a 7th only at the
   drawing, after the voice is spoken: a place Short was refused for it twice in one morning, once after a third photo
   was added to a scene. Count the boxes of every spotlight scene before each build, and give a sentence `wide` instead

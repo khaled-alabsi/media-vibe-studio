@@ -41,7 +41,8 @@ tickets"). A small word of the paragraphs that the animation drops ("partly", "a
   this happen now? A refusal or an obstacle with no reason ("he said no", "it had no money") has no "why". A viewer
   who cannot answer one of them cannot follow: "one call, and the next day she was on the team" leaves what the
   team is and why she called. It is a `missing_step` and `major`; the `fix` gives the sentence with both answers, from
-  the sources. Stop at every meeting, meal, call and visit: when nothing before it says what the person was doing that
+  the sources. Stop at every "somebody" and "someone", and at every gift and help: when the words do not say who gave it, why, and
+  what it was meant for ("somebody sent the family a box of old sails"), it is the same fault. Stop at every meeting, meal, call and visit: when nothing before it says what the person was doing that
   led there ("she had dinner with nine nurses"), it is the same fault. A place the sources give for something else, not
   for that event, is a `wrong_fact` and `major`. An offer answered with "said yes" or "said no" instead of "accepted"
   or "rejected" is `other` and `major`.
