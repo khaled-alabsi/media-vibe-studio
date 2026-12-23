@@ -1,6 +1,7 @@
 // What a content says that cannot be: a part larger than the memory it sits in, a box that gives more than it gets, dots past the end of their
 // axis. The picture would draw it with no word, so the form says it in red at the box, and the line under the picture says it too.
 
+import {findLineRemedy, sayLine} from "./line_things.js";
 import {EXAMPLE_PLACE, isExamplePicture} from "./place_names.js";
 
 const SIZE_SLACK = 0.05;           // sizes are measured with one decimal, so parts may pass a block by the rounding of one
@@ -90,6 +91,9 @@ function sayCounted(data) {
 
 // Give me the one press that makes such a content right, as {label, values: {path: value}}, or null where the person has to choose.
 export function findRemedy(toolName, data, animationList = []) {
+  if (toolName === "number_line" && data) {
+    return findLineRemedy(data);
+  }
   if (toolName === "unit_chart" && data && Object.keys(sayCounted(data)).length > 0) {
     const sum = sumGroups(data);
     return sum <= MOST_COUNTED ? {label: `Raise the number in all to ${writeNumber(sum)}`, values: {total: sum}} : null;
@@ -166,7 +170,7 @@ function sayDive(data, animationList) {
 const sayChapter = (data) => (String(data.title ?? "").trim() === "" ? {title: "The card has no title yet"} : {});
 
 const SAYERS = {chapter: sayChapter, place_dive: sayDive, hardware_stack: sayFullBlocks, pc_build: sayFullBlocks, laptop_xray: sayLaptop, sankey: sayFlow, funnel: sayFunnel, gauge: sayGauge, scatter: sayScatter,
-                function_plot: sayPlot, unit_chart: sayCounted};
+                function_plot: sayPlot, unit_chart: sayCounted, number_line: sayLine};
 
 // Give me what the content of a scene says that cannot be, by the path of its box: {"parts.0.place.0.gb": "RTX 3060 holds 12 GB, and this makes 30 GB"}.
 export function listImpossible(toolName, data, animationList = []) {

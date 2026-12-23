@@ -2,6 +2,7 @@
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText, findStartBetween, listChoicesFrom, makeFreeId,
 } from "./project_model.js";
+import {placeOnLine} from "./line_things.js";
 import {placeOnFreeFace} from "./photo_place.js";
 import {continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
 
@@ -230,6 +231,14 @@ function takeWhatIsLeft(made, itemSchema, itemList, data) {
   }, made);
 }
 
+// Give me the new thing with the lists that follow its neighbour's (`like_beside: {"value": 0, "text": null}` on the list: a new block has the same units
+// as the one beside it, each number 0 and no words of its own): what the neighbour measured is never copied as if it were measured again.
+function followListsBeside(made, itemSchema, beside) {
+  const ruledList = Object.entries(itemSchema.properties || {}).filter(([key, field]) => isRecord(field.like_beside) && Array.isArray(beside?.[key]));
+  const blank = (part, rule) => Object.fromEntries(Object.entries({...structuredClone(part), ...rule}).filter(([, value]) => value !== null));
+  return {...made, ...Object.fromEntries(ruledList.map(([key, field]) => [key, beside[key].map((part) => blank(part, field.like_beside))]))};
+}
+
 // Give me the new thing as the picture can draw it at once, whoever made it: with values its boxes take, at a free place, not joining two
 // things that are joined already, and in a list that says so (`starts_like_last`: a figure's parts, whose needs depend on their kind) with the
 // parts of the thing beside it, or with the boxes it names (`copies_beside`: a contender's score). `besideIndex` is the place of the thing it was added beside.
@@ -274,8 +283,11 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
     ? chooseNewItemIds({...fitted, ...Object.fromEntries(endKeyList.map((key) => [key, ""]))}, itemSchema, dataSchema, data, listTakenLinks(listSchema, itemList), listSchema.no_loops) : fitted;
   // the free place nearest to the thing beside it
   const nearList = isRecord(beside) ? [...itemList.filter((_, place) => place !== besideIndex), beside] : itemList;
+  if (listSchema.on_line !== undefined && isRecord(beside)) {
+    return placeOnLine(listSchema.on_line, joined, itemList, besideIndex, data);
+  }
   if (!isRecord(listSchema.distinct)) {
-    return takeWhatIsLeft(joined, itemSchema, itemList, data);
+    return followListsBeside(takeWhatIsLeft(joined, itemSchema, itemList, data), itemSchema, beside);
   }
   // a box on a photo (`sizes`: the keys of its width and height, as shares) stays inside the photo with its whole size
   const keyList = listSchema.distinct.keys;

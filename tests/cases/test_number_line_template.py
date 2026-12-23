@@ -13,7 +13,7 @@ from support import page_probe
 
 import config
 
-TALL_FILL_SHARE = 0.55                                        # the line of a tall frame covers this much of the screen's height (the prototype's was 46% and across)
+TALL_FILL_SHARE = 0.7                                         # the line of a tall frame covers this much of the height a player leaves free, title and caption beside it (the prototype's was across)
 MIN_TALL_WORD_PX = 44.0                                       # a word in the 1080 x 1920 frame is at least this high
 CLEAR_PX = 3                                                  # a name keeps this far from a shape
 
@@ -64,8 +64,9 @@ def test_a_tall_number_line_stands_upright_and_fills_the_frame_defect():
                        resolution=page_probe.TALL)
     left, top, right, bottom = value["line"]
     harness.check("the line of a tall frame stands upright", bottom - top > right - left, str(value["line"]))
-    harness.check(f"the line fills at least {TALL_FILL_SHARE:.0%} of the screen's height", (bottom - top) / value["frame"]["height"] >= TALL_FILL_SHARE,
-                  f"{(bottom - top) / value['frame']['height']:.0%}; {value['line']}")
+    free_height = value["frame"]["height"] - config.settings.video.shorts_safe_top_px - config.settings.video.shorts_safe_bottom_px
+    harness.check(f"the line fills at least {TALL_FILL_SHARE:.0%} of the free height", (bottom - top) / free_height >= TALL_FILL_SHARE,
+                  f"{(bottom - top) / free_height:.0%}; {value['line']}")
 
 
 def test_a_named_point_never_stands_on_a_jumps_arrow_head_defect():

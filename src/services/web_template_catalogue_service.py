@@ -157,6 +157,7 @@ def _is_word_of_the_studios_form(
     if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of", "follows_places", "sets_number", "joined_by", "held_by", "order_unseen", "words_into",
                "comes_with", "first_comes_with", "makes_room", "made_from", "valued_by", "said_by", "picked_choice", "add_title", "adds_between", "linked_like_beside", "order_among",
                "marks_item", "pull_hint", "picked_name", "takes_free", "named_in", "colours_in",       # `colours_in`: the list beside a list of plain values that holds each one's colour
+               "on_line",                    # `on_line`: what the things of a list are on a line of numbers (a point, a jump, a span), so a new one finds a free place there
                "typed_beside"):             # `typed_beside`: the number of an item that a phone lets a person type beside its name
         return isinstance(child, str)
     if key == "adds_inside":                # the bar's button that puts a new thing inside the picked one: its words, the list it goes to and the box that names its owner
@@ -182,6 +183,8 @@ def _is_word_of_the_studios_form(
         return isinstance(child, dict) and bool(child) and all(isinstance(ready_list, list) for ready_list in child.values())
     if key == "free_in":                    # where a new dot finds a free place: the boxes that hold the two axes' from and to, and the dots it keeps clear of
         return isinstance(child, dict) and set(child) == {"ranges", "among"}
+    if key == "like_beside":                # a list a new thing takes over from its neighbour, with what each part of it starts as instead (null: that box is left out)
+        return isinstance(child, dict) and bool(child) and all(value is None or isinstance(value, (int, float, str)) for value in child.values())
     if key == "schedule":                 # a list of tasks that wait for each other: the boxes and the action the studio keeps true together when one is pulled
         return isinstance(child, dict) and {"start", "length", "after", "inside"} <= set(child) and all(isinstance(name, str) for name in child.values())
     if key == "look_of_place":              # what an item left empty takes from its place in the list, box by box: the first item, the second

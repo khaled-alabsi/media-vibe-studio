@@ -54,6 +54,10 @@
   #stage:not(.is-tall) .sb-block { padding: 28px 70px; }
   /* five columns are 384 px wide: narrower sides, still wider than the frame round a number reaches */
   #stage.has-five:not(.is-tall) .sb-block { padding: 28px 40px; }
+  /* columns too narrow for two numbers beside each other: they stand under each other, each as wide as the column */
+  #stage.is-narrow .sb-numbers { flex-flow: column nowrap; align-items: stretch; gap: 34px; }
+  #stage.is-narrow .sb-numbers .sb-number, #stage.is-narrow .sb-numbers.has-three .sb-number:first-child { flex: 0 0 auto; }
+  #stage.is-narrow .sb-value { line-height: 1.05; }
 </style>
 </head>
 <body>
@@ -85,6 +89,9 @@
   const DIM_ALPHA = 0.5;                  // a number not spoken about dims to this while another is framed
   const DIM_STEP = 0.05;
   const MOST_TYPED_DECIMALS = 3;          // a number with no "Decimals" keeps the digits it was typed with, up to so many
+  const NARROW_COLUMN_PX = 500;           // a wide frame's column under this has no room for two numbers side by side
+  const ONE_NUMBER_TEXT = /^(\D*)(\d[\d,]*(?:\.\d+)?)(\D*)$/;      // a text that holds one number, with what stands before and after it
+  const countTypedDecimals = (digits) => Math.min(MOST_TYPED_DECIMALS, (digits.split(".")[1] || "").length);
   const readRgb = (text) => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
   const paintOver = (paint, ground, alpha) => paint.map((value, channel) => value * alpha + ground[channel] * (1 - alpha));
   const findLuminance = (rgb) => {
@@ -144,7 +151,20 @@
     stage.classList.toggle("is-cramped", isTall && size < 330);
     stage.classList.toggle("is-packed", isTall && size < 250);
     stage.classList.toggle("has-five", count >= 5);
-    const format = (value, decimals) => Number(value).toLocaleString("en-US", {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
+    const isNarrow = !isTall && size < NARROW_COLUMN_PX && data.blocks.some((block) => block.numbers.length > 1);
+    stage.classList.toggle("is-narrow", isNarrow);
+    const format = (value, decimals, useGrouping = true) => Number(value).toLocaleString("en-US", {minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping});
+    // Give me how a number is written while it counts, as {goal, write(value)}: with its sign when it was typed with one ("45%", "€1.5M"); null for words,
+    // which stand still ("5 h 35 min" holds two numbers).
+    const readCounter = (number) => {
+      if (number.text === undefined) {
+        const decimals = number.decimals ?? countTypedDecimals(String(number.value ?? 0));      // as it was typed: 3.5 is 3.5
+        return {goal: number.value ?? 0, write: (value) => format(value, decimals)};
+      }
+      const [, before, digits, after] = ONE_NUMBER_TEXT.exec(number.text) ?? [];
+      return digits === undefined ? null
+        : {goal: Number(digits.replaceAll(",", "")), write: (value) => `${before}${format(value, countTypedDecimals(digits), digits.includes(","))}${after}`};
+    };
     const blocks = data.blocks.map((block, index) => {
       const element = make(stage, "div", "sb-block");
       element.style.background = block.colour ? kit.resolveColour(block.colour, colour) : colour;
@@ -177,8 +197,9 @@
       row.classList.toggle("has-three", block.numbers.length === 3);
       const numbers = block.numbers.map((number, numberIndex) => {
         const holder = make(row, "div", `sb-number${numberIndex > 0 && block.numbers.length > 2 ? " is-small" : ""}`);
-        const decimals = number.decimals ?? Math.min(MOST_TYPED_DECIMALS, (String(number.value ?? 0).split(".")[1] || "").length);      // as it was typed: 3.5 is 3.5
-        const value = make(holder, "div", "sb-value", number.text !== undefined ? number.text : format(number.value ?? 0, decimals));
+        const counter = readCounter(number);
+        const finalWords = number.text ?? counter.write(counter.goal);
+        const value = make(holder, "div", "sb-value", finalWords);
         const unit = make(holder, "div", "sb-unit", number.unit);
         // a number's words stay inside its own column: the scene check reports them when they still run past it
         kit.registerText(`value:${block.id}:${numberIndex}`, value, holder);
@@ -186,7 +207,7 @@
         const place = `blocks.${index}.numbers.${numberIndex}`;
         kit.markField(holder, place, `${place}.${number.text !== undefined ? "text" : "value"}`);
         kit.markField(unit, place, `${place}.unit`);
-        return {number, value, unit, decimals, shown: {value: number.value ?? 0}};
+        return {number, value, unit, counter, finalWords, shown: {value: 0}};
       });
       const star = make(element, "div", "sb-star", "BEST");
       star.style.color = block.colour ? kit.resolveColour(block.colour, colour) : colour;
@@ -225,12 +246,8 @@
     }
 
     // every number of a block takes the largest size at which its final text fits its column (a count that grows to
-    // 1,286 must not run into the next number); measured with the final text, then the starting text goes back
+    // 1,286 must not run into the next number); it stands here with its final text
     for (const place of blocks) {
-      const saved = place.numbers.map((entry) => entry.value.textContent);
-      place.numbers.forEach((entry) => {
-        entry.value.textContent = entry.number.text !== undefined ? entry.number.text : format(entry.number.value ?? 0, entry.decimals);
-      });
       let size = Math.max(...place.numbers.map((entry) => parseFloat(getComputedStyle(entry.value).fontSize)));
       const fits = () => place.numbers.every((entry) => entry.value.scrollWidth <= entry.value.parentElement.clientWidth);
       place.numbers.forEach((entry) => { entry.value.style.fontSize = `${size}px`; });
@@ -238,7 +255,6 @@
         size -= 4;
         place.numbers.forEach((entry) => { entry.value.style.fontSize = `${size}px`; });
       }
-      place.numbers.forEach((entry, index) => { entry.value.textContent = saved[index]; });
     }
 
     // every unit's words wrap inside its number's column: one whose longest word is still wider than the column shrinks until
@@ -254,10 +270,10 @@
       }
     }
 
-    // a tall block's label, numbers and units must fit its height: a unit that wraps to two lines would otherwise run into the next
-    // block's label, so the big numbers shrink (never under the least size a phone reads) until the block holds its words
+    // a tall block's label, numbers and units must fit its height, and so must numbers under each other in a narrow column: a unit that wraps to two
+    // lines would otherwise run into the next block's label, so the big numbers shrink (never under the least size a phone reads) until the block holds its words
     const VALUE_LEAST_TALL_PX = 72;
-    for (const place of blocks.filter(() => isTall)) {
+    for (const place of blocks.filter(() => isTall || isNarrow)) {
       const style = getComputedStyle(place.element);
       const label = place.element.querySelector(".sb-label");
       const row = place.element.querySelector(".sb-numbers");
@@ -297,6 +313,7 @@
       }
     }
 
+    const isCounted = (entry) => entry.counter !== null && (entry.number.value !== undefined || entry.number.text !== undefined);
     const frame = make(stage, "div", "sb-focus");
     // the frame stands this far outside the words it marks, its 8 px border included, so the words never touch it
     const FRAME_SIDE_PX = 26;
@@ -347,11 +364,10 @@
         const seconds = kit.readEventSeconds(event, 1.2);
         const wanted = event.targets && event.targets.length ? event.targets : blocks.map((place) => place.block.id);
         for (const place of blocks.filter((one) => wanted.includes(one.block.id))) {
-          for (const entry of place.numbers.filter((one) => one.number.value !== undefined && one.number.text === undefined)) {
-            entry.shown.value = 0;
+          for (const entry of place.numbers.filter(isCounted)) {
             masterTimeline.fromTo(entry.value.parentElement, {opacity: 0}, {opacity: 1, duration: 0.2}, at);
-            masterTimeline.fromTo(entry.shown, {value: 0}, {value: entry.number.value, duration: seconds, ease: "power1.out", onUpdate: () => {
-              entry.value.textContent = format(entry.shown.value, entry.decimals);
+            masterTimeline.fromTo(entry.shown, {value: 0}, {value: entry.counter.goal, duration: seconds, ease: "power1.out", onUpdate: () => {
+              entry.value.textContent = entry.shown.value === entry.counter.goal ? entry.finalWords : entry.counter.write(entry.shown.value);
             }}, at);
           }
         }
@@ -388,8 +404,8 @@
     // a scene with a count event starts its numbers at 0; one without shows the numbers from its first frame
     for (const place of blocks) {
       for (const entry of place.numbers) {
-        if (timeline.events.some((event) => event.action === "count") && entry.number.value !== undefined && entry.number.text === undefined) {
-          entry.value.textContent = format(0, entry.decimals);
+        if (timeline.events.some((event) => event.action === "count") && isCounted(entry)) {
+          entry.value.textContent = entry.counter.write(0);
           entry.value.parentElement.style.opacity = "0";
         }
       }

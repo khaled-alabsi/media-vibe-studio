@@ -284,7 +284,17 @@ function sayKeysByHand(before, scene) {
     ? "You now pick each key's bucket yourself, so the rule is no longer written" : "";
 }
 
-const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange, hash_table: sayKeysByHand};
+// The BEST tag that followed a changed number to another block (`followScores`).
+function sayTagMoved(before, scene) {
+  const findTagged = ({animations}) => (animations || []).flatMap((animation) => animation.events || []).find((event) => event.action === "highlight")?.targets?.[0];
+  const [oldId, newId] = [findTagged(before), findTagged(scene)];
+  const isNumberChanged = JSON.stringify(before.data) !== JSON.stringify(scene.data);
+  const block = (scene.data?.blocks || []).find(({id}) => id === newId);
+  const isThereStill = (scene.data?.blocks || []).some(({id}) => id === oldId);
+  return isNumberChanged && isThereStill && block && oldId !== newId ? `The BEST tag went to “${block.label || newId}”: its number is the best now.` : "";
+}
+
+const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange, hash_table: sayKeysByHand, stat_blocks: sayTagMoved};
 
 // Give me the words for what the tool's rule changed by itself between the two versions of a scene, or "".
 export function sayRuleChange(before, scene) {

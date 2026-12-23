@@ -8,7 +8,7 @@ import {ActionIcon, Button, Menu, NativeSelect} from "@mantine/core";
 import {placeBar} from "./bar_place.js";
 import {Icon} from "./icons.jsx";
 import {MOTION_MS} from "./theme.js";
-import {sayMoment} from "./thing_actions.js";
+import {sayMenuTitle, sayMoment} from "./thing_actions.js";
 
 // An item of a list ("slices.2") has its list ("slices") and its place in it.
 function findPlace(field) {
@@ -41,7 +41,7 @@ function HereMenu({name, here, level}) {
                 aria-label={shortWords === words ? undefined : words} title={`What ${name} does in animation ${here.number}`}>{shortWords}</Button>
       </Menu.Target>
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
-        <Menu.Label>What “{name}” does in animation {here.number}</Menu.Label>
+        <Menu.Label>{sayMenuTitle(name, {...here, doesSomething})}</Menu.Label>
         {here.actionList.map(({action, label, isOn}) => (
           <Menu.Item key={action} aria-label={isOn ? `${label} (on)` : label} leftSection={isOn ? <Icon name="check" /> : <span className="menu-no-tick" />}
                      onClick={() => here.onToggle(action)}>{label}</Menu.Item>

@@ -334,6 +334,26 @@
     // 5. The notes under a line (an interval's inequality, a comparison): made now to know their size, so two that
     // would touch go into rows of their own.
     const noteList = [];
+    // An interval's words, or the inequality made of its ends: there each part (the letter, a number) is typed by itself in its own box, and a
+    // press on a sign between them says where the words come from.
+    const buildIntervalWords = (interval, axis) => {
+      const field = `intervals.${intervalList.indexOf(interval)}`;
+      if (interval.label) {
+        return buildSentence([interval.label]);
+      }
+      const markPart = (key, node) => {
+        kit.markField(node, field, `${field}.${key}`);
+        return node;
+      };
+      const letter = () => markPart("variable", makeWords(interval.variable || "x"));
+      const end = (key) => markPart(key, buildNumber(interval[key], axis, false));
+      const [hasFrom, hasTo] = ["from", "to"].map((key) => interval[key] !== null && interval[key] !== undefined);
+      const closed = interval.closed || [false, false];
+      if (hasFrom && hasTo) {
+        return buildSentence([end("from"), closed[0] ? "≤" : "<", letter(), closed[1] ? "≤" : "<", end("to")]);
+      }
+      return hasFrom ? buildSentence([letter(), closed[0] ? "≥" : ">", end("from")]) : buildSentence([letter(), closed[1] ? "≤" : "<", end("to")]);
+    };
     const intervalRecordList = intervalList.map((interval) => {
       const axis = findAxis(interval.on, `interval ${interval.id}`);
       const hasFrom = interval.from !== null && interval.from !== undefined;
@@ -342,20 +362,11 @@
         throw new Error(`interval ${interval.id} has neither a from nor a to`);
       }
       const closed = interval.closed || [false, false];
-      const letter = interval.variable || "x";
-      const partList = [];
-      if (interval.label) {
-        partList.push(interval.label);
-      } else if (hasFrom && hasTo) {
-        partList.push(buildNumber(interval.from, axis, false), closed[0] ? "≤" : "<", letter,
-                      closed[1] ? "≤" : "<", buildNumber(interval.to, axis, false));
-      } else if (hasFrom) {
-        partList.push(letter, closed[0] ? "≥" : ">", buildNumber(interval.from, axis, false));
-      } else {
-        partList.push(letter, closed[1] ? "≤" : "<", buildNumber(interval.to, axis, false));
-      }
       const colour = pickColour(interval.style,"success");
-      const el = makeText(`note:${interval.id}`, buildSentence(partList), size.noteFont, colour);
+      const el = makeText(`note:${interval.id}`, buildIntervalWords(interval, axis), size.noteFont, colour);
+      if (!interval.label) {
+        el.dataset.typingNote = "The signs follow the two ends of the shaded part. Double-click a number or the letter to type it.";
+      }
       const record = {interval, axis, hasFrom, hasTo, closed, colour, noteEl: el};
       const shadeEvent = timeline.events.find((event) => event.action === "shade" && (event.targets || []).includes(interval.id));
       noteList.push({axis, el, record, ownerIdList: [interval.id], shownAt: shadeEvent ? shadeEvent.start : 0});
@@ -682,6 +693,10 @@
           placeText(tick.labelEl, tick.x, axis.y + size.tickMajor / 2 + size.labelDrop, -50, 0);
           tick.labelEl.style.fontSize = `${axis.labelFont}px`;
           kit.registerText(`tick:${axis.id}:${tick.index}`, tick.labelEl);
+          // the line's first and last number are its ends and are typed there; the others follow from them
+          const endPlace = axis.id !== "main" ? -1 : [axis.from, axis.to].findIndex((end) => Math.abs(end - tick.value) < FLOAT_EPSILON);
+          kit.markField(tick.labelEl, endPlace < 0 ? null : "range", `range.${endPlace}`);
+          tick.labelEl.dataset.typingNote = "This number follows from the two ends of the line. Double-click one of those, or change “Distance between ticks” in the form.";
         } else {
           tick.labelEl.remove();
           tick.labelEl = null;
@@ -781,6 +796,7 @@
       masterTimeline.fromTo(pathEl, {strokeDashoffset: 1}, {strokeDashoffset: 0, duration, ease: "power1.inOut",
                                                             immediateRender: false}, start);
     };
+    const namedAtMap = new Map();          // axis id and number -> how far the names on it reach away from the line, so the next one stands clear of them
     const markedPointMap = new Map();      // point id -> true once its mark ran
     const dimmedList = [];                 // the numbers a zoom dimmed, brought back by `clear`
 
@@ -811,14 +827,16 @@
         kit.registerText(`point:${pointId}`, nameEl);
         const dotU = axis.x(point.at);
         const ringRoom = comparedPointSet.has(pointId) ? size.dot * (RING_GROWTH - 1) + 8 : 0;   // a compared point's ring is wider than its dot
+        const taken = namedAtMap.get(keyOf(axis.id, point.at)) ?? 0;                             // the names of other points on the same number
+        namedAtMap.set(keyOf(axis.id, point.at), taken + acrossOf(nameEl) + (isUpright ? POINT_SIDE_GAP_PX * 2 : 0));
         if (arcSideSet.size === 0) {
-          placeText(nameEl, dotU, axis.y - size.dot - 14 - ringRoom, -50, -100);          // centred above the dot
+          placeText(nameEl, dotU, axis.y - size.dot - 14 - ringRoom - taken, -50, -100);          // centred above the dot
         } else if (arcSideSet.size === 1) {
           // an arc leaves or lands here: the name stands beside the dot, on the side the arc does not go to
           const side = arcSideSet.has(1) ? -1 : 1;
-          placeText(nameEl, dotU + side * (size.dot + POINT_SIDE_GAP_PX), axis.y - size.dot - 8, side === 1 ? 0 : -100, -100);
+          placeText(nameEl, dotU + side * (size.dot + POINT_SIDE_GAP_PX), axis.y - size.dot - 8 - taken, side === 1 ? 0 : -100, -100);
         } else {
-          placeText(nameEl, dotU, axis.y - size.dot - size.headLength - 24, -50, -100);   // arcs on both sides: above the heads
+          placeText(nameEl, dotU, axis.y - size.dot - size.headLength - 24 - taken, -50, -100);   // arcs on both sides: above the heads
         }
         noteElement(pointId, nameEl);
         reveal([nameEl], start + 0.3, 0.4, {y: 14});
@@ -826,25 +844,112 @@
       lightTick(axis, point.at, colour, start + 0.3, pointId);
     };
 
-    // A point dragged in the studio's live view takes the number under the drop, snapped to its line's tick step; a drop off
-    // the line's range or on the number it already stands on, and a drag of anything but a point, write nothing.
-    kit.setDragFilter(/^points\.\d+$/);
+    // What is dragged in the studio's live view takes the number under the pointer, snapped to its line's tick step: a point; the end of a jump or of a
+    // shaded part, when the pull starts near it; or all of a jump or a shaded part, when it starts at the middle.
+    const END_SHARE = 0.3;                  // so near an end, as a share of the whole length, a pull takes that end
+    const EMPTY_REACH_PX = 60;              // a double-click this near the line is one on it
+    const MOST_POINTS = 12;                 // as many as the contract takes
+    const tidy = (value) => Math.round(value * 1e9) / 1e9;
+    const writeValue = (value) => `${value < 0 ? MINUS : ""}${kit.formatNumber(Math.abs(value), countDecimals(Math.abs(value)))}`;
+    const readWorld = ({x, y}) => new DOMPoint(x, y).matrixTransform(world.getScreenCTM().inverse());
+    const readRaw = (axis, along) => axis.from + (along - axis.tickStart) / (axis.tickEnd - axis.tickStart) * (axis.to - axis.from);
+    const snapTo = (axis, raw) => Math.min(tidy(axis.from + Math.round((raw - axis.from) / axis.step) * axis.step), axis.to);
+    const isOnTicks = (axis, along) => along >= axis.tickStart && along <= axis.tickEnd;
+    // the two numbers after a pull of the thing between `from` and `to` (one of them null where it runs on), or null when nothing changes
+    const pullEnds = (axis, from, to, move) => {
+      const [start, end] = [{x: move.x - move.dx, y: move.y - move.dy}, move].map((point) => readRaw(axis, readWorld(point).x));
+      const target = snapTo(axis, clamp(end, axis.from, axis.to));
+      if (from === null || to === null) {
+        return from === null ? [null, target] : [target, null];
+      }
+      const share = (start - from) / (to - from);
+      if (share < END_SHARE) {
+        return [target, to];
+      }
+      if (share > 1 - END_SHARE) {
+        return [from, target];
+      }
+      const steps = Math.round((end - start) / axis.step) * axis.step;
+      const shift = clamp(steps, axis.from - Math.min(from, to), axis.to - Math.max(from, to));
+      return [tidy(from + shift), tidy(to + shift)];
+    };
+    const jumpFieldValues = (field, record, [from, to]) => {
+      const {jump} = record;
+      if (Math.abs(to - from) < FLOAT_EPSILON) {
+        return {note: "A jump goes from one number to another"};
+      }
+      const isFromMoved = Math.abs(from - record.from) > FLOAT_EPSILON;
+      const isToMoved = Math.abs(to - record.to) > FLOAT_EPSILON;
+      const isSizeMoved = Math.abs(to - from - record.by) > FLOAT_EPSILON;
+      return !isFromMoved && !isToMoved ? null
+        : {...(isFromMoved ? {[`${field}.from`]: from} : {}), ...(jump.to !== undefined && isToMoved ? {[`${field}.to`]: to} : {}),
+           ...(jump.by !== undefined && isSizeMoved ? {[`${field}.by`]: tidy(to - from)} : {}), note: `The jump goes from ${writeValue(from)} to ${writeValue(to)}`};
+    };
+    const partFieldValues = (field, {interval, hasFrom, hasTo}, [from, to]) => {
+      const isMoved = (key, value) => value !== null && Math.abs(value - interval[key]) > FLOAT_EPSILON;
+      if (hasFrom && hasTo && to - from < FLOAT_EPSILON) {
+        return {note: "The left end of a shaded part stays left of its right end"};
+      }
+      return !isMoved("from", from) && !isMoved("to", to) ? null
+        : {...(isMoved("from", from) ? {[`${field}.from`]: from} : {}), ...(isMoved("to", to) ? {[`${field}.to`]: to} : {}),
+           note: hasFrom && hasTo ? `The shaded part goes from ${writeValue(from)} to ${writeValue(to)}` : `The shaded part ends at ${writeValue(from ?? to)}`};
+    };
+    kit.setDragFilter(/^(points|jumps|intervals)\.\d+$/);
     kit.onDrag((field, move) => {
-      const found = /^points\.(\d+)$/.exec(field);
-      const record = found ? pointRecordList[Number(found[1])] : null;
-      const toWorld = world.getScreenCTM();
-      if (!record || !toWorld) {
+      const [, listKey, place] = /^(\w+)\.(\d+)$/.exec(field);
+      if (listKey === "jumps") {
+        const record = jumpRecordList[Number(place)];
+        return jumpFieldValues(field, record, pullEnds(record.axis, record.from, record.to, move));
+      }
+      if (listKey === "intervals") {
+        const record = intervalRecordList[Number(place)];
+        const {interval, hasFrom, hasTo} = record;
+        return partFieldValues(field, record, pullEnds(record.axis, hasFrom ? interval.from : null, hasTo ? interval.to : null, move));
+      }
+      const {axis, point} = pointRecordList[Number(place)];
+      const along = readWorld(move).x;
+      if (!isOnTicks(axis, along)) {
         return null;
       }
-      const {axis, point} = record;
-      const along = new DOMPoint(move.x, move.y).matrixTransform(toWorld.inverse()).x;
-      if (along < axis.tickStart || along > axis.tickEnd) {
-        return null;
-      }
-      const raw = axis.from + (along - axis.tickStart) / (axis.tickEnd - axis.tickStart) * (axis.to - axis.from);
-      const snapped = Math.min(Math.round((axis.from + Math.round((raw - axis.from) / axis.step) * axis.step) * 1e9) / 1e9, axis.to);
+      const snapped = snapTo(axis, readRaw(axis, along));
       return Math.abs(snapped - point.at) < FLOAT_EPSILON ? null : {[`${field}.at`]: snapped};
+    }, (field, values) => {
+      const [, listKey, place] = /^(\w+)\.(\d+)$/.exec(field);
+      if (listKey === "points") {
+        return false;                      // the studio moves the dot and its name along itself
+      }
+      const read = (key, held) => values?.[`${field}.${key}`] ?? held;
+      if (listKey === "jumps") {
+        const record = jumpRecordList[Number(place)];
+        const from = read("from", record.from);
+        record.redraw?.(from, record.jump.by !== undefined ? from + read("by", record.by) : read("to", record.to));
+      } else {
+        const record = intervalRecordList[Number(place)];
+        record.redraw?.({...record.interval, from: read("from", record.interval.from), to: read("to", record.interval.to)});
+      }
+      return true;
     });
+    // a double-click on the bare line puts a point on the number there, called by the next letter nobody has
+    kit.setEmptyPlace((pointer) => {
+      const place = readWorld(pointer);
+      const axis = axisList.filter((one) => shownAxisSet.has(one.id) && Math.abs(one.y - place.y) <= EMPTY_REACH_PX && isOnTicks(one, place.x))[0];
+      const takenSet = new Set([...pointList, ...jumpList, ...intervalList, ...splitList, ...zoomList].map(({id}) => id));
+      const id = [..."abcdefghijklmnopqrstuvwxyz"].find((letter) => !takenSet.has(letter));
+      if (!axis || !id || pointList.length >= MOST_POINTS) {
+        return null;
+      }
+      const at = snapTo(axis, readRaw(axis, place.x));
+      const made = {id, at, label: id, ...(axis.id === "main" ? {} : {on: axis.id})};
+      const field = `points.${pointList.length}`;
+      return {values: pointList.length > 0 ? {[field]: made} : {points: [made]}, picks: field, label: `Point ${id} put on ${writeValue(at)}`};
+    }, "Double-click the line to put a point on that number.");
+    // the dot an item alone stands on, moved to another number while the item is pulled; one it shares with another item stays
+    const moveOwnDot = (entry, value, axis) => {
+      const ownerCount = [...itemElementMap.values()].filter((elementList) => elementList.includes(entry.el)).length;
+      if (ownerCount < 2) {
+        entry.el.setAttribute("cx", String(axis.x(value)));
+      }
+    };
 
     const arcPath = (axis, record) => {
       const startX = axis.x(record.from);
@@ -873,7 +978,7 @@
       for (const element of [band, bar]) {
         kit.markField(element, intervalField);
       }
-      kit.markField(record.noteEl, intervalField, `${intervalField}.label`);
+      kit.markField(record.noteEl, intervalField, interval.label ? `${intervalField}.label` : null);
       masterTimeline.fromTo(band, {attr: {width: 0}, opacity: 0}, {attr: {width}, opacity: bandOpacity, duration,
                                                                   ease: "power2.inOut", immediateRender: false}, start);
       masterTimeline.fromTo(bar, {attr: {width: 0}, opacity: 0}, {attr: {width}, opacity: 1, duration, ease: "power2.inOut",
@@ -888,8 +993,19 @@
       for (const end of endList) {
         const ring = makeDot(axis, end.value, colour, end.isOpen, topGroup);   // over the shading's bar, not under it
         popDot(ring, start + Math.max(end.at - 0.2, 0), id);
+        kit.markField(ring.el, intervalField);
+        end.ring = ring;
         lightTick(axis, end.value, colour, start + end.at, id);
       }
+      record.redraw = (pulled) => {
+        const [left, right] = [hasFrom ? axis.x(pulled.from) : record.leftEnd, hasTo ? axis.x(pulled.to) : record.rightEnd];
+        for (const shape of [band, bar]) {
+          shape.setAttribute("x", String(left));
+          shape.setAttribute("width", String(Math.max(right - left, 0)));
+        }
+        endList.forEach((end) => moveOwnDot(end.ring, end.at === 0 ? pulled.from : pulled.to, axis));
+        record.noteEl.replaceChildren(buildIntervalWords({...pulled, id}, axis));
+      };
       if (!hasFrom || !hasTo) {
         // an end that runs on: an arrow head at the line's end, over the line's own
         const head = hasFrom ? makeHead(topGroup, axis.lineEnd, axis.y, 1, 0, colour)
@@ -1114,15 +1230,15 @@
           const {axis, colour} = record;
           const begin = start + index * stepSeconds;
           const duration = fit(0.9, event, 0.8 / Math.max(targetList.length, 1));
-          popDot(makeDot(axis, record.from, colour, false), begin, jumpId);
+          const startDot = makeDot(axis, record.from, colour, false);
+          popDot(startDot, begin, jumpId);
           const path = makeShape(markGroup, "path", {d: arcPath(axis, record), fill: "none", stroke: colour,
                                                       "stroke-width": size.lineWidth * 0.9, "stroke-linecap": "round"});
           noteElement(jumpId, path);
           kit.markField(path, `jumps.${jumpList.indexOf(record.jump)}`);
           drawPath(path, begin + 0.2, duration);
-          const endX = axis.x(record.to);
-          const head = makeShape(topGroup, "polygon", {points: `${endX},${axis.y - size.dot - 1} ${endX - size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85} ${endX + size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85}`,
-                                                       fill: colour});
+          const headPoints = (endX) => `${endX},${axis.y - size.dot - 1} ${endX - size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85} ${endX + size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85}`;
+          const head = makeShape(topGroup, "polygon", {points: headPoints(axis.x(record.to)), fill: colour});
           noteElement(jumpId, head);
           masterTimeline.to(head, {opacity: 1, duration: HEAD_FADE_SECONDS}, begin + 0.2 + duration * 0.85);
           placeText(record.labelEl, record.labelU, axis.y + record.labelV, -50, -100);
@@ -1131,7 +1247,20 @@
           const jumpField = `jumps.${jumpList.indexOf(record.jump)}`;
           kit.markField(record.labelEl, jumpField, record.jump.label ? `${jumpField}.label` : record.jump.by !== undefined ? `${jumpField}.by` : "");
           reveal([record.labelEl], begin + 0.2 + duration * 0.45, 0.4, {y: 12});
-          popDot(makeDot(axis, record.to, colour, false), begin + 0.2 + duration * 0.8, jumpId);
+          const endDot = makeDot(axis, record.to, colour, false);
+          popDot(endDot, begin + 0.2 + duration * 0.8, jumpId);
+          [startDot, endDot].filter(({el}) => !el.dataset.field).forEach(({el}) => kit.markField(el, jumpField));      // a point's dot on the same number stays the point's
+          record.redraw = (from, to) => {
+            path.setAttribute("d", arcPath(axis, {...record, from, to}));
+            head.setAttribute("points", headPoints(axis.x(to)));
+            moveOwnDot(startDot, from, axis);
+            moveOwnDot(endDot, to, axis);
+            const middleMove = (axis.x(from) + axis.x(to) - axis.x(record.from) - axis.x(record.to)) / 2;
+            placeText(record.labelEl, record.labelU + middleMove, axis.y + record.labelV, -50, -100);
+            if (!record.jump.label) {
+              record.labelEl.replaceChildren(buildNumber(tidy(to - from), axis, true));
+            }
+          };
           lightTick(axis, record.to, colour, begin + 0.2 + duration * 0.85, jumpId);
         });
       } else if (event.action === "shade") {

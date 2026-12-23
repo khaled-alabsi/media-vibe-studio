@@ -70,8 +70,8 @@ def test_the_number_line_marks_its_points_jumps_intervals_and_splits():
         if not found:
             continue
         paths = {entry["path"] for entry in found["fields"]}
-        harness.check(f"the points, the jump, the interval and the split are marked, {frame_name} frame",
-                      paths == {"points.0", "points.1", "jumps.0", "intervals.0", "splits.0"}, str(sorted(paths)))
+        harness.check(f"the line's ends, the points, the jump, the interval and the split are marked, {frame_name} frame",
+                      paths == {"range", "points.0", "points.1", "jumps.0", "intervals.0", "splits.0"}, str(sorted(paths)))
         for index in (0, 1):
             tags = sorted(entry["tag"] for entry in found["fields"] if entry["path"] == f"points.{index}")
             harness.check(f"points.{index} is marked on its dot and on its name, {frame_name} frame", tags == ["circle", "div"], str(tags))
@@ -85,7 +85,7 @@ def test_the_number_line_marks_its_points_jumps_intervals_and_splits():
 
 def test_a_point_dragged_along_the_line_takes_the_number_under_the_drop():
     # Defect: a point moved only by typing its number in the form. Fix: a point dropped on the line takes the number under the
-    # drop, snapped to the tick step; a drop off the line's range, on its own number, or a drag of an arc or an interval writes nothing.
+    # drop, snapped to the tick step; a drop off the line's range, on its own number, or a pull that ends where it began writes nothing.
     for frame_name, found in zip(("wide", "tall"), probe([make_case("number_line", LINE, SHOW_ALL, DROP_SCRIPT, resolution=frame)
                                                           for frame in (WIDE, TALL)])):
         if not found:
@@ -96,8 +96,8 @@ def test_a_point_dragged_along_the_line_takes_the_number_under_the_drop():
                       found["pointOnItsOwnNumber"] is None, str(found["pointOnItsOwnNumber"]))
         harness.check(f"a point dropped off the line's range writes nothing, {frame_name} frame",
                       found["pointOffTheRange"] is None, str(found["pointOffTheRange"]))
-        harness.check(f"a jump is not dragged, {frame_name} frame", found["jumpDragged"] is None, str(found["jumpDragged"]))
-        harness.check(f"an interval is not dragged, {frame_name} frame", found["intervalDragged"] is None, str(found["intervalDragged"]))
+        harness.check(f"a jump let go where it was taken writes nothing, {frame_name} frame", found["jumpDragged"] is None, str(found["jumpDragged"]))
+        harness.check(f"an interval let go where it was taken writes nothing, {frame_name} frame", found["intervalDragged"] is None, str(found["intervalDragged"]))
 
 
 def test_a_dropped_point_snaps_to_the_tick_step_of_its_line():

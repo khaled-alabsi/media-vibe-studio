@@ -249,6 +249,16 @@ export function sayMoment({number, comesIn, doesSomething, isThereFromStart}) {
   return comesIn < number ? `Here since animation ${comesIn}` : `Comes in animation ${comesIn}`;
 }
 
+// Give me the first line of the menu under that button: whose actions it offers and in which animation, which is the one on the screen and not always
+// the one the button names.
+export function sayMenuTitle(name, {number, comesIn, doesSomething, isThereFromStart}) {
+  if (doesSomething || !comesIn || comesIn === number) {
+    return `What “${name}” does in animation ${number}`;
+  }
+  const moment = isThereFromStart ? "has its turn in" : comesIn < number ? "is here since" : "comes in with";
+  return `“${name}” ${moment} animation ${comesIn}. In animation ${number} it can:`;
+}
+
 // Do the things of the list the path belongs to stand on the picture without an action of their own: from the start (`there_from_start` on the
 // list), or since the one `show` that brings everything in (a flow's boxes, the bars of a race)?
 export function isThereFromStart(entry, field) {

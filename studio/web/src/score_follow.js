@@ -178,7 +178,15 @@ function followScreen(entry, scene, data) {
 
 // The BEST tag follows the number it was given for: the changed number, when the tagged block held the best of it before.
 function followBlocks(entry, scene, data) {
-  const readColumn = (blockList, place) => blockList.map((block) => (block.numbers?.[place]?.text === undefined ? block.numbers?.[place]?.value : undefined));
+  // numbers written with a unit ("45%") are compared where every block has the same one: 900K and 45% have no order
+  const readColumn = (blockList, place) => {
+    const numberList = blockList.map((block) => block.numbers?.[place]);
+    const unitSet = new Set(numberList.map((number) => (number?.text ?? "").replace(/[\d.,\s]+/g, "")));
+    return numberList.map((number) => {
+      const written = number?.text === undefined ? number?.value : readTypedNumber(number.text);
+      return unitSet.size > 1 || written === null || written === undefined ? undefined : Number(written);
+    });
+  };
   const isSameList = isSame(scene.data.blocks.map((block) => block.id), data.blocks.map((block) => block.id));
   const columnCount = Math.max(0, ...data.blocks.map((block) => block.numbers?.length ?? 0));
   let animations = scene.animations;

@@ -18,10 +18,20 @@ from services import timeline_compile_service
 from services import web_template_contract_service
 
 HEADLINE_LIST = ["bdbd bdbd", "dbdb dbdb"]                       # the same letters in another order: as wide, and drawn otherwise
+OWN_HEADINGS = {"stat_blocks": "heading"}                        # the box of a tool's content that takes the headline's place, left out here: its example fills it
 HEADLINE_SCRIPT = """() => {
   const headline = document.querySelector(".d2v-header");
   return headline !== null && getComputedStyle(headline).display !== "none";
 }"""                                                             # is the page's own headline drawn at all, covered or not
+
+
+def _drop_own_heading(item: dict) -> dict:
+    """Give me the scene without the heading its content may hold in the headline's place."""
+
+    scene = item["scene"]
+    data = {key: value for key, value in scene["data"].items() if key != OWN_HEADINGS.get(item["tool"])}
+
+    return {**item, "scene": {**scene, "data": data}}
 
 
 def _find_headline_tools(item_list: list[dict],
@@ -91,7 +101,7 @@ def test_only_the_tools_that_show_the_headline_offer_its_line_defect():
     # Defect: the split title covers the headline with its two halves, and its first box "Line under the title" said it had changed something
     # nobody can see. Fix: the tools that show no headline are named, and the Studio shows no box for its line there.
     hidden_set = set(config.settings.render.no_headline_templates)
-    item_list = test_new_scenes_draw._make_new_scenes()
+    item_list = [_drop_own_heading(item) for item in test_new_scenes_draw._make_new_scenes()]
     main_list = [item for item in item_list
                  if (tuple(item["resolution"]) == page_probe.WIDE) != (item["tool"] in config.settings.render.tall_only_templates)]
     shown_set, error_dict = _find_headline_tools(item_list=main_list, is_every_animation=False)

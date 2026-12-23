@@ -372,6 +372,7 @@ function TupleField({label, schema, value, onChange}) {
 // A pair the content may leave out (`isRequired` false) is left out once both its boxes are emptied.
 function PairField({label, schema, value, isRequired, isStarred, onChange}) {
   const [emptiedList, setEmptiedList] = useState([]);
+  const pairPath = useContext(FieldPathContext);
   const placeList = schema.prefixItems;
   const held = Array.isArray(value) ? value : [];
   const changePlace = (index, next) => {
@@ -385,8 +386,10 @@ function PairField({label, schema, value, isRequired, isStarred, onChange}) {
       <legend>{label}</legend>
       <div className="tuple-row">
         {placeList.map((place, index) => (
-          <SchemaField key={index} label={`${label} ${place.title || index + 1}`} shownLabel={place.title || String(index + 1)} schema={place}
-                       value={held[index]} isRequired={true} isStarred={isStarred} onChange={(next) => changePlace(index, next)} />
+          <div className="field-slot" key={index} data-field-path={joinFieldPath(pairPath, String(index))}>
+            <SchemaField label={`${label} ${place.title || index + 1}`} shownLabel={place.title || String(index + 1)} schema={place}
+                         value={held[index]} isRequired={true} isStarred={isStarred} onChange={(next) => changePlace(index, next)} />
+          </div>
         ))}
       </div>
       {typeof schema.hint === "string" && <FieldHint description={schema.hint} />}

@@ -83,6 +83,12 @@ export function isSameDrawnText(drawn, written) {
   return squash(drawn) === squash(written);
 }
 
+// Do the drawn words write what the box holds? A number is told by its value ("1,286" for 1286, "−3" for -3), words by their letters.
+export function isValueDrawn(drawn, held, isNumberBox) {
+  const number = isNumberBox && held !== "" && /^[-+−]?[\d.,\s]+$/.test(String(drawn).trim()) ? readTypedNumber(String(drawn).replace("−", "-")) : null;
+  return isSameDrawnText(drawn, held) || (number !== null && Number(number) === Number(held));
+}
+
 // Is the thing an arrow (a marked line that is not closed to a shape)? Give me {line, word}: its path and the element that writes its word, or null.
 function findArrowOf(pageDocument, fieldPick, isOwnBox) {
   if (!isOwnBox || !fieldPick?.textField) {
@@ -140,13 +146,14 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const clickedWord = readOwnText(element ?? {}) || element?.textContent?.trim() || "";
   const ownWords = findToolsOwnWords({box, words: clickedWord, isMarked: Boolean(pressed?.closest("[data-field-text]")), isMade: Boolean(pressed?.closest("[data-field-made]"))});
   const wanted = box.value || ownWords;
-  while (element && element !== pageDocument.body && !isSameDrawnText(element.textContent, wanted) && !isSameDrawnText(readOwnText(element), wanted)) {
+  const isNumberBox = box.type === "number";
+  while (element && element !== pageDocument.body && !isValueDrawn(element.textContent, wanted, isNumberBox) && !isValueDrawn(readOwnText(element), wanted, isNumberBox)) {
     element = element.parentElement;
   }
   // an arrow is a line with its word beside it: the box stands over that word, or at the line's middle when it has none yet
   const arrow = findArrowOf(pageDocument, fieldPick, box === (fieldPick?.textField ? findFormBox(panel, fieldPick) : null));
   let found = arrow ? findArrowWordPlace(arrow) : element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
-  const ownWordsNode = found && !arrow && !isSameDrawnText(element.textContent, wanted) ? [...element.childNodes].find((node) => node.nodeType === 3) : undefined;
+  const ownWordsNode = found && !arrow && !isValueDrawn(element.textContent, wanted, isNumberBox) ? [...element.childNodes].find((node) => node.nodeType === 3) : undefined;
   if (ownWordsNode) {      // the element's own words, not the box round its parts
     const range = pageDocument.createRange();
     range.selectNodeContents(ownWordsNode);

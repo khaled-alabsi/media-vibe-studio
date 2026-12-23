@@ -72,12 +72,12 @@ test("a new contender of a score screen gets a value in every row, and a new row
   assert.ok(row.data.rows[1].values.every((value) => typeof value.text === "string" && value.text !== ""));
 });
 
-test("a new stat block comes with one number to type, so the scene still draws defect", () => {
-  // Defect: Add on a block made a block with no numbers, and the whole picture went dim with "The numbers is needed".
+test("a new stat block comes with numbers to type, so the scene still draws defect", () => {
+  // Defect: Add on a block made a block with no numbers, and the whole picture went dim with "The numbers is needed". It has the neighbour's units, each number 0.
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/stat_blocks.contract.json", import.meta.url), "utf8")).data_schema;
   const data = {blocks: [{id: "short", label: "1,000 tokens", numbers: [{value: 715, decimals: 1, unit: "tokens a second"}, {value: 3, unit: "x"}]}]};
   const made = addBeside(data, "blocks.0", "label", schema);
-  assert.deepEqual(made.data.blocks[1], {id: "item", label: "New", numbers: [{value: 715, decimals: 1, unit: "New"}]});
+  assert.deepEqual(made.data.blocks[1], {id: "item", label: "New", numbers: [{value: 0, decimals: 1, unit: "tokens a second"}, {value: 0, unit: "x"}]});
 });
 
 test("a new table row has one cell for each column, its first cell New, so the scene still draws defect", () => {

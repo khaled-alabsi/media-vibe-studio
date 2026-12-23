@@ -21,15 +21,16 @@
                              "colour": {"title": "Colour of this block", "type": "string", "maxLength": 9,
                                         "colour": {"primary": "Main colour", "success": "Green", "warning": "Orange", "danger": "Red"},
                                         "hint": "Left empty, the colour of the blocks"},
-                             "numbers": {"title": "The numbers", "type": "array", "minItems": 1, "maxItems": 3,
+                             "numbers": {"title": "The numbers", "type": "array", "minItems": 1, "maxItems": 3, "like_beside": {"value": 0, "text": null},
                                          "items": {"type": "object", "additionalProperties": false, "required": ["unit"],
                                                    "properties": {
                                                      "value": {"title": "Value", "type": "number",
                                                                "hint": "The number; it counts up from 0", "words_into": "text"},
                                                      "decimals": {"title": "Decimals", "type": "integer", "minimum": 0, "maximum": 3,
                                                                   "hint": "How many digits after the point; left empty, as many as you typed"},
-                                                     "text": {"title": "Words instead of a number", "type": "string", "maxLength": 14,
-                                                              "hint": "For a time: 5 h 35 min. It does not count up"},
+                                                     "text": {"title": "Number with its sign, or words", "type": "string", "maxLength": 14, "sets_number": "value",
+                                                              "hint": "Written in place of the value: 45%, €5M or 5 h 35 min",
+                                                              "description": "written in place of `value`: a number with its sign or unit (`45%`, `€5M`) counts up as `value` does, a text with no number or more than one (`5 h 35 min`) stands still"},
                                                      "unit": {"title": "What it counts", "type": "string", "minLength": 1, "maxLength": 34,
                                                               "hint": "For example visitors a day"}
                                                    }}}
@@ -47,7 +48,7 @@
     "focus": {"targets": "block ids", "target_ids": "block",
               "does": "a frame in the scene's word colour (white, or near black when the scene's lightest block is too pale for white words) moves to the number being spoken about (or the block's whole row of numbers) and the other numbers dim",
               "event_fields": {"number": {"title": "Which number", "type": "integer", "minimum": 1, "maximum": 3, "hint": "1 is the first number of the block; left empty, all its numbers"}}},
-    "highlight": {"targets": "block ids", "target_ids": "block",
+    "highlight": {"targets": "one block id", "target_ids": "block", "max_targets": 1,
                   "does": "the named block gets a BEST tag and the other blocks dim; a block lit before goes back"}
   },
   "example": {

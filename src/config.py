@@ -517,7 +517,7 @@ class RenderSettings(_Overlayable):
     # the templates whose picture fills the whole frame: their page is given no headline, which would lie over a face or a frame, and the
     # Studio offers no line under it there. `test_headline_tools --integration` draws every template and compares.
     no_headline_templates: list[str] = Field(default_factory=lambda: [
-        "split_title", "face_off", "footage_mix", "stat_blocks", "laptop_xray", "arcade_machine", "face_tour", "depth_photo", "spotlight_photo",
+        "split_title", "face_off", "footage_mix", "laptop_xray", "arcade_machine", "face_tour", "depth_photo", "spotlight_photo",
         "tour_photos", "set_take", "year_ruler", "memorial_photo", "memorial_fade", "lobby_wall", "record_crate", "gold_disc_wall", "film_cans",
         "film_archive", "video_shelf", "role_run", "sketch_strip", "stage_bar", "transcript_quote", "place_dive"])
 
