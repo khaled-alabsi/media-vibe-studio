@@ -363,7 +363,7 @@
      {
       "id": "director",
       "text": "Gus Van Sant",
-      "place": "bottom"
+      "place": "top_left"
      },
      {
       "id": "city",
