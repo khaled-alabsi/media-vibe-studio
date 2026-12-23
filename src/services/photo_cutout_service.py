@@ -16,13 +16,16 @@ from PIL import ImageOps
 import config
 from services import image_cutout_service
 
-__all__ = ["CUTOUT_DIR", "CUTOUT_TOOLS", "UNANSWERED_KEY_SET", "add_person_cutout"]
+__all__ = ["CUTOUT_DIR", "CUTOUT_TOOLS", "UNANSWERED_KEY_SET", "add_person_cutout", "list_floating_head_refusals"]
 
 CUTOUT_DIR = config.PLAYBOOK_ROOT / ".cache" / "cutouts"      # one PNG for each photo and remover, named by the photo's content
 CUTOUT_TOOLS = ("depth_photo",)                                # the tools whose page draws the person over the photo it was cut out of
 SHAPE_TOLERANCE = 0.02                                         # a cut-out has its photo's shape, but for a pixel lost in rounding
 SUBJECT_ALPHA = 127                                            # an alpha over this is the person, as `image_cutout_service` reads it
-KEY_CHARS = 20                                                 # of the content's hash: enough that no two photos share a name
+RESOURCE_PREFIX = "resource:"                                  # a photo of the project, which can be cut out before the build
+LEAST_BODY_SHARE = 0.35                                        # of 14 closing photos, the 12 with a body held 0.62 or more, the two floating heads 0.09 or less
+LEAST_ROOM_SHARE = 0.25                                        # a photo that ends sooner than this share of the face's height under it shows no body
+KEY_CHARS = 20                                                # of the content's hash: enough that no two photos share a name
 UNANSWERED_KEY_SET: set[str] = set()                           # photos the server gave nothing for: this process does not ask it again at each drawing
 
 
@@ -95,3 +98,45 @@ def add_person_cutout(template: str,
     data_without_cutout = {key: value for key, value in template_data.items() if key != "cutout"}
 
     return data_without_cutout if cutout_file is None else {**data_without_cutout, "cutout": {"src": str(cutout_file)}}
+
+
+def _calculate_body_share(cutout: Path,
+                          face: dict) -> float | None:
+    """Give me how much of the place right under the face, as wide and as high as the face, the cut-out holds, from 0 to 1; None when the photo
+    ends too soon under the face to show a body."""
+
+    with Image.open(cutout) as cutout_image:
+        is_person_array = np.asarray(cutout_image.getchannel("A")) > SUBJECT_ALPHA
+    height, width = is_person_array.shape
+    chin = round((face["y"] + face["h"]) * height)
+    face_height = round(face["h"] * height)
+    left, right = max(0, round(face["x"] * width)), round((face["x"] + face["w"]) * width)
+    body_array = is_person_array[chin:chin + face_height, left:right]
+    if body_array.size == 0 or len(body_array) < LEAST_ROOM_SHARE * face_height:
+        return None
+
+    return float(body_array.mean())
+
+
+def list_floating_head_refusals(scene_list: list[dict],
+                                media_dir: Path) -> list[str]:
+    """Give me every scene whose person is cut out of the photo in `media_dir` as a head with no body under it, one sentence each."""
+
+    refusal_list = []
+    for scene in scene_list:
+        data = scene.get("data") or {}
+        source, face = str(data.get("src") or ""), data.get("face")
+        name = source.removeprefix(RESOURCE_PREFIX)
+        if scene.get("template") not in CUTOUT_TOOLS or not face or not source.startswith(RESOURCE_PREFIX) or data.get("cutout"):
+            continue                                          # a cut-out the scene names is its maker's own choice
+        photo = media_dir / name
+        if not photo.is_file():
+            continue                                          # the check that names missing files refuses it
+        cutout = _find_person_cutout(photo=photo)
+        body_share = None if cutout is None else _calculate_body_share(cutout=cutout, face=face)
+        if body_share is not None and body_share < LEAST_BODY_SHARE:
+            refusal_list.append(f"the scene {scene.get('id')!r}: only the head is cut out of {name!r}, so it would float over the photo "
+                                f"with no body (the cut-out {cutout} holds {body_share:.0%} of the place under the face, and needs "
+                                f"{LEAST_BODY_SHARE:.0%}): choose a photo whose clothes stand out from the background")
+
+    return refusal_list

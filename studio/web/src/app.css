@@ -473,7 +473,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .details .mantine-InputWrapper-label::first-letter { text-transform: uppercase; }
 .item-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 .field-tuple, .field-union, .optional-field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
-.tuple-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: 6px; align-items: end; }
+.matrix-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; align-items: end; }
+.tuple-row { display: grid;grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: 6px; align-items: end; }
 .field-union { border-left: 2px solid var(--mantine-color-default-border); padding-left: 10px; }
 .chalkboard-form, .diagram-editor, .target-groups, .target-group { display: grid; gap: 8px; min-width: 0; }
 .board-group { border-top: 1px solid var(--mantine-color-default-border); min-width: 0; }

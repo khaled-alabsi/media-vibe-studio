@@ -34,6 +34,7 @@ from services import announcer_opening_service
 from services import avatar_look_service
 from services import clip_band_service
 from services import music_bed_service
+from services import photo_cutout_service
 from services import photo_repeat_service
 from services import quote_face_service
 from services import narration_service
@@ -1247,6 +1248,15 @@ def list_board_room_refusals(project: dict,
                                                        media_dir=media_dir,
                                                        frame_width=width,
                                                        frame_height=height)
+
+
+def list_floating_head_refusals(project: dict,
+                                media_dir: Path) -> list[str]:
+    """Give me every scene whose person would be cut out of the photo as a head with no body, one sentence each; `media_dir`
+    holds the project's pictures."""
+
+    return photo_cutout_service.list_floating_head_refusals(scene_list=project["scenes"],
+                                                            media_dir=media_dir)
 
 
 def list_repeated_quotation_refusals(project: dict) -> list[str]:

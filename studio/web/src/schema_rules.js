@@ -868,6 +868,11 @@ export function findFreePlace(itemList, itemSchema, distinct) {
   return free ? writePlaceRanges(rangeList, free) : {};
 }
 
+// Give me a matrix of `size` rows and columns with the numbers held, the places it lacks as the unmoved matrix has them: 1 on the diagonal, else 0.
+export function fillMatrix(matrix, size) {
+  return Array.from({length: size}, (_, row) => Array.from({length: size}, (__, column) => matrix?.[row]?.[column] ?? (row === column ? 1 : 0)));
+}
+
 // Give me the grid of numbers (a list of rows, each a list of numbers) after one change of its rows' or its columns' list: `axis` is
 // "row" or "column", `edit` is {kind: "add"} (a new last one, its numbers zeros), {kind: "remove", index} or {kind: "move", index,
 // direction} (the one at `index` swapped with its neighbour). `columnCount` is the number of columns the grid has after the change.

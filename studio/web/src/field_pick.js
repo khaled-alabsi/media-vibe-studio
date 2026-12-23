@@ -616,7 +616,14 @@ export function joinFieldItems(data, path, targetPath, schema) {
 function isGridCell(schema, path) {
   const partList = splitPath(path);
   const isUnderAnother = typeof partList[partList.length - 1] === "number" && typeof readFieldSchema(schema, partList.slice(0, -1).join(".")).follows_places === "string";
-  return isUnderAnother || (partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of));
+  const isOfMatrix = isRecord(schema?.properties?.[partList[0]]?.matrix_by) && partList.length > 1;      // a matrix keeps the rows its kind has
+  return isUnderAnother || isOfMatrix || (partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of));
+}
+
+// Give me the name of a number of a matrix as the form writes it ("Row 1, column 2" for "start_matrix.0.1"), or undefined for any other box.
+export function sayMatrixPlace(schema, path) {
+  const [key, row, column] = splitPath(path);
+  return typeof column === "number" && isRecord(schema?.properties?.[key]?.matrix_by) ? `Row ${row + 1}, column ${column + 1}` : undefined;
 }
 
 // Does the thing at the path stand alone: a number of a grid, or a value an action sets (a gauge's reading)? The bar over the picture
@@ -641,12 +648,34 @@ function sayPictureName(source) {
   return found ? found[1] : "";
 }
 
+// Is the value a place on two axes, [across, up]?
+export const isNumberPair = (value) => Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "number");
+
+// Give me the two numbers typed as "50, 60" (a comma, a semicolon or a space between them), or null while they are no two numbers.
+export function readNumberPair(text) {
+  const partList = String(text).trim().split(/\s*[,;]\s*|\s+/);
+  return partList.length === 2 && partList.every((part) => /^-?(\d+(\.\d*)?|\.\d+)$/.test(part)) ? partList.map(Number) : null;
+}
+
+// Give me what the box of a picked dot shows, as {title, value, problem}: `held` are its two numbers, `typed` what the person typed last, which stays
+// while it says the same pair ("50.0, 60") or is no pair yet ("50,"); `problem` says so once it is more than a pair on its way.
+export function showTypedPair(schema, path, held, typed) {
+  const title = (readFieldSchema(schema, path).prefixItems || []).map((part) => part.title).join(", ") || undefined;
+  const pair = typed === undefined ? held : readNumberPair(typed);
+  const isOnItsWay = /^\s*-?[\d.]*\s*[,;]?\s*-?[\d.]*\s*$/.test(typed ?? "");
+  return {title, value: pair === null || (typed !== undefined && pair.join() === held.join()) ? typed : held.join(", "),
+          problem: pair === null && !isOnItsWay ? `Two numbers are needed here, such as ${held.join(", ")}` : ""};
+}
+
 // Give me the words a person knows the item at the path by: the text its list shows for it, or its own text, or its picture's name, or "".
 export function sayItemName(schema, data, path) {
   const item = readFieldValue(data, path);
   const listSchema = readFieldSchema(schema, String(path).slice(0, String(path).lastIndexOf(".")));
   if (listSchema.item_name && isRecord(item)) {
     return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()));
+  }
+  if (isNumberPair(item)) {                          // a dot is known by where it stands
+    return item.join(", ");
   }
   const shownText = listSchema.shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
@@ -726,6 +755,9 @@ export function sayNothingMoved(schema, data, path, isMovable) {
   }
   const found = /^(.+)\.\d+$/.exec(path);
   const list = found && !isAnimation ? readFieldValue(data, found[1]) : undefined;
+  if (list?.length === 1 && isRecord(list[0]) && readFieldSchema(schema, found[1]).shown_text === "id") {      // a thing drawn without words of its own (a fan of arrows)
+    return `${name} stays where it is`;
+  }
   return Array.isArray(list) && list.length > 1 ? `${name || "It"} stays where it was: let it go on another one to take its place`
     : `${name || "This"} does not move: double-click it to type another`;
 }
@@ -832,7 +864,7 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   const item = readScenePath(scene, field);
   const ownWords = [item?.title, item?.text].find((words) => typeof words === "string" && words.trim() !== "");
   const isNumbered = /\.\d+$/.test(field) && readFieldSchema(schema, field.slice(0, field.lastIndexOf("."))).item_name !== undefined;      // "Mark 2", also picked by its ring
-  const itemName = isOwnBox && !isNumbered ? "" : sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
+  const itemName = isOwnBox && !isNumbered && !isNumberPair(item) ? "" :sayItemName(schema, scene.data, field) || (ownWords ?? "").trim();
   const isInOneThing = isPicture && !isOwnBox && isRecord(item) && !/\.\d+$/.test(field) && !ANIMATION_PATH.test(field);      // the phone's recording, beside the cabinet's
   const boxTitle = (isInOneThing && readFieldSchema(schema, field).title) || boxSchema.title;
   const boxName = boxTitle && typeof value === "number" ? `${boxTitle} ${value}` : isPicture || boxSchema.pattern ? boxTitle : "";

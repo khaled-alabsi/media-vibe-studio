@@ -3,7 +3,7 @@ import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText, findStartBetween, listChoicesFrom, makeFreeId,
 } from "./project_model.js";
 import {placeOnFreeFace} from "./photo_place.js";
-import {continueSeries, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
+import {continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
 
 // The key a schema's `anyOf` of `{required: [key]}` offers, one for each way to fill the object (a cell holds a word, a
 // formula, a diagram: one of them); empty when the `anyOf` is something else.
@@ -22,7 +22,10 @@ export function buildEmptyValue(schema) {
   if ("const" in schema) {
     return schema.const;
   }
-  if (schema.default !== undefined && schema.type !== "boolean") {     // a start the contract gives a text, a number or a choice (a pendulum hangs from 960); a flag's default is how the page draws it
+  if (isRecord(schema.matrix_by)) {                  // a matrix that moves nothing yet
+    return fillMatrix(undefined, Object.values(schema.matrix_by)[0]);
+  }
+  if (schema.default !== undefined && schema.type !== "boolean") {    // a start the contract gives a text, a number or a choice (a pendulum hangs from 960); a flag's default is how the page draws it
     return JSON.parse(JSON.stringify(schema.default));
   }
   if (schema.enum) {
@@ -171,6 +174,50 @@ function listCrossedPlaces(listSchema, itemList, data) {
   });
 }
 
+// Give me the next ready thing of a list that holds some for the kind of the content (`starts_as`: a plane's square, its letter F, an arrow, each at a place
+// of its own): one of a kind the list lacks first, else one whose place is free; undefined for any other list, or when all of them are there.
+function takeReadyThing(listSchema, itemList, dataSchema, data) {
+  const kindKey = dataSchema?.kind_field ?? "kind";
+  const kind = data?.[kindKey] ?? dataSchema?.properties?.[kindKey]?.enum?.[0];
+  const readyList = isRecord(listSchema.starts_as) ? listSchema.starts_as[kind] ?? [] : [];
+  const isSame = (first, second, keyList) => keyList.every((key) => JSON.stringify(first?.[key]) === JSON.stringify(second?.[key]));
+  const lookKeys = Object.keys(listSchema.items?.properties || {}).filter((key) => Array.isArray(listSchema.items.properties[key].enum));
+  const placeKeys = Object.entries(listSchema.items?.properties || {}).filter(([, field]) => field.type === "array").map(([key]) => key);
+  const ready = readyList.find((thing) => !itemList.some((item) => isSame(item, thing, lookKeys)))
+    ?? readyList.find((thing) => !itemList.some((item) => isSame(item, thing, placeKeys)));
+  return ready && structuredClone(ready);
+}
+
+const SPOT_STEP = 0.08;              // a new dot stands this share of an axis from the picked one, or a few such steps
+const SPOT_ROOM = 0.05;              // and at least this share from every other
+const SPOT_RINGS = 12;
+const SPOT_TURNS = 12;
+
+// Give me the free place for a new dot near the picked one, inside both axes (`free_in: {"ranges": ["x_range", "y_range"], "among": "groups[].points"}`:
+// the boxes that hold the axes' from and to, and all the dots). `wanted` is the place it takes when that is free: half way to the next dot.
+function findFreeSpot(rule, wanted, beside, data) {
+  const [ownerKey, listKey] = rule.among.split("[].");
+  const takenList = (data?.[ownerKey] || []).flatMap((owner) => owner?.[listKey] || []);
+  const axisList = rule.ranges.map((key, axis) => {
+    const held = takenList.map((spot) => spot[axis]);
+    const [from, to] = data?.[key] ?? [Math.min(...held), Math.max(...held)];
+    return to > from ? {from, to} : {from: from - 1, to: from + 1};      // one dot alone on axes that follow the dots
+  });
+  const roundOn = (value, {from, to}) => {
+    const digits = Math.max(0, 2 - Math.floor(Math.log10(to - from)));
+    return Number(value.toFixed(digits));
+  };
+  const share = (first, second) => Math.hypot(...axisList.map(({from, to}, axis) => (first[axis] - second[axis]) / (to - from)));
+  const isFree = (spot) => spot.every((value, axis) => value >= axisList[axis].from && value <= axisList[axis].to)
+    && takenList.every((taken) => share(taken, spot) >= SPOT_ROOM);
+  const ringSpots = Array.from({length: SPOT_RINGS * SPOT_TURNS}, (_, count) => {
+    const reach = SPOT_STEP * (1 + Math.floor(count / SPOT_TURNS));
+    const angle = (2 * Math.PI * (count % SPOT_TURNS)) / SPOT_TURNS;
+    return [Math.cos(angle), Math.sin(angle)].map((part, axis) => roundOn(beside[axis] + part * reach * (axisList[axis].to - axisList[axis].from), axisList[axis]));
+  });
+  return [wanted.map((value, axis) => roundOn(value, axisList[axis])), ...ringSpots].find(isFree) ?? wanted;
+}
+
 // Give me the new thing as the picture can draw it at once, whoever made it: with values its boxes take, at a free place, not joining two
 // things that are joined already, and in a list that says so (`starts_like_last`: a figure's parts, whose needs depend on their kind) with the
 // parts of the thing beside it, or with the boxes it names (`copies_beside`: a contender's score). `besideIndex` is the place of the thing it was added beside.
@@ -182,7 +229,14 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
     return freeChoiceList.includes(made) ? made : freeChoiceList[0];
   }
   if (!isRecord(made)) {
-    return fitPart(made, itemSchema, "", beside, dataSchema, data);
+    const fitted = fitPart(made, itemSchema, "", beside, dataSchema, data);
+    return isRecord(listSchema.free_in) && Array.isArray(beside) ? findFreeSpot(listSchema.free_in, fitted, beside, data) : fitted;
+  }
+  const ready = takeReadyThing(listSchema, itemList, dataSchema, data);
+  if (ready) {
+    const takenSet = new Set();
+    collectIdFields(data, takenSet);
+    return {...ready, id: makeFreeId([...takenSet], ready.id)};
   }
   const wordKeyList = ["id", "text", "label", listSchema.shown_text];
   const begun = listSchema.starts_like_last === true && isRecord(beside)
@@ -256,6 +310,9 @@ function buildPlainItem({listSchema, itemList, exampleList, idWord, record, data
   const worded = fillNewPlainText(fillNewPairText(joined, itemSchema, itemList), itemSchema, itemList);
   const made = finishNewItem({made: worded, listSchema, itemList, besideIndex: itemList.length - 1, dataSchema, data});
   if (!Array.isArray(itemSchema.required) || !itemSchema.required.includes("id")) {
+    return made;
+  }
+  if (isRecord(listSchema.starts_as)) {              // a ready thing has its own name already
     return made;
   }
   const takenIdSet = new Set(itemList.map((item) => (item && item.id !== undefined ? String(item.id) : undefined)).filter((id) => id !== undefined));

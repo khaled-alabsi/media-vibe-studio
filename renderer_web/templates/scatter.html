@@ -9,8 +9,8 @@
   .axis-label { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); }
   .tick { position: absolute; font-size: calc(28px * var(--text-scale, 1)); color: var(--text-muted); }
   .note { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--accent); white-space: nowrap; }
-  .is-tall .axis-label, .is-tall .note { font-size: calc(46px * var(--text-scale, 1)); }
-  .is-tall .tick { font-size: calc(44px * var(--text-scale, 1)); }
+  .is-tall .axis-label, .is-tall .note { font-size: calc(54px * var(--text-scale, 1)); }
+  .is-tall .tick { font-size: calc(50px * var(--text-scale, 1)); }
   /* the legend: one small dot in a group's colour and the group's name, right-aligned above the plot */
   .legend { position: absolute; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 30px; }
   .legend-entry { display: flex; align-items: center; gap: 10px; opacity: 0; }
@@ -48,13 +48,17 @@
   const RIGHT_SHARE = 220 / 1920;
   const ABOVE_PLOT_PX = 48;
   const BELOW_PLOT_PX = 105;
-  const MAX_PLOT_ASPECT = 1.55;           // the plot's height over its width, at most; at 1.25 a tall chart filled 56% of the screen's height
+  const MAX_PLOT_ASPECT = 1.8;            // the plot's height over its width, at most; at 1.25 a tall chart filled 56% of the screen's height
   const EDGE_PX = 40;                     // a note stays this far inside the frame's side edges
   const TALL_AXIS_WIDTH_PX = 5;
-  const TALL_ABOVE_PLOT_PX = 80;         // tall: room for the 46 px y axis name over the plot
-  const TALL_BELOW_PLOT_PX = 140;         // and for the 44 px x ticks and the x axis name under it
-  const TALL_TICK_ROOM_PX = 110;          // tall: room left of the plot for the y ticks
+  const TALL_ABOVE_PLOT_PX = 90;          // tall: room for the 54 px y axis name over the plot
+  const TALL_BELOW_PLOT_PX = 156;         // and for the 50 px x ticks and the x axis name under it
+  const TALL_TICK_ROOM_PX = 118;          // tall: room left of the plot for the y ticks
   const TALL_RIGHT_ROOM_PX = 30;
+  const TALL_DOT_FACTOR = 1.8;            // tall: a phone shows the frame at about a third of its size, where an 11 px dot is a speck
+  const NOTE_SNAP_PX = 40;                // a note let go this near a dot stands on it
+  const MAX_GROUP_DOTS = 80;              // as the contract says (`points.maxItems`)
+  const RING_PX = 30;
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -62,8 +66,8 @@
     const frame = kit.frame();
     const textScale = kit.applyTextScale(data.text_size ?? "normal");
     const look = data.look || {};
-    const dotSize = look.dot_size ?? 11;
-    const lineWidth = look.line_width ?? 6;
+    const dotSize = (look.dot_size ?? 11) * (kit.contentArea().isTall ? TALL_DOT_FACTOR : 1);
+    const lineWidth = (look.line_width ?? 6) * (kit.contentArea().isTall ? 1.5 : 1);
     const probe = document.createElement("div");
     probe.className = "d2v-content";                 // the kit's content region, measured so no margin is repeated
     probe.style.visibility = "hidden";
@@ -119,17 +123,17 @@
       const tick = document.createElement("div");
       tick.className = "tick";
       tick.textContent = String(value);
-      tick.style.cssText += `right:${frame.width - PLOT.left + 16}px;top:${y(value) - (isTall ? 27 : 17) * textScale}px;`;
+      tick.style.cssText += `right:${frame.width - PLOT.left + 16}px;top:${y(value) - (isTall ? 30 : 17) * textScale}px;`;
       tickElements.push(tick);
     }
-    for (const value of x.ticks(6)) {
+    for (const value of x.ticks(isTall ? 4 : 6)) {
       if (!areNumbersShown) {
         break;
       }
       const tick = document.createElement("div");
       tick.className = "tick";
       tick.textContent = String(value);
-      const tickWidth = (isTall ? 80 : 60) * textScale;
+      const tickWidth = (isTall ? 110 : 60) * textScale;
       tick.style.cssText += `left:${x(value) - tickWidth / 2}px;top:${PLOT.bottom + 12}px;width:${tickWidth}px;` +
         "text-align:center;";
       tickElements.push(tick);
@@ -138,11 +142,11 @@
     xLabel.className = "axis-label";
     xLabel.textContent = data.x_label;
     xLabel.style.cssText += `left:${PLOT.left}px;width:${PLOT.right - PLOT.left}px;text-align:center;` +
-      `top:${PLOT.bottom + (isTall ? 76 : 52)}px;`;
+      `top:${PLOT.bottom + (isTall ? 84 : 52)}px;`;
     const yLabel = document.createElement("div");
     yLabel.className = "axis-label";
     yLabel.textContent = data.y_label;
-    yLabel.style.cssText += `left:${PLOT.left - 40}px;top:${PLOT.top - (isTall ? 76 : 56)}px;`;
+    yLabel.style.cssText += `left:${PLOT.left - 40}px;top:${PLOT.top - (isTall ? 88 : 56)}px;`;
     stage.append(...tickElements, xLabel, yLabel);
     kit.registerText("x-label", xLabel);
     kit.registerText("y-label", yLabel);
@@ -178,18 +182,52 @@
       const step = d3.tickStep(...scale.domain(), 6) / 10;
       return Number((Math.round(value / step) * step).toFixed(Math.max(0, -Math.floor(Math.log10(step)))));
     };
-    kit.setDragFilter(/^groups\.\d+\.points\.\d+$/);
+    const isInsidePlot = (place) => place.x >= PLOT.left && place.x <= PLOT.right && place.y >= PLOT.top && place.y <= PLOT.bottom;
+    const readValuesAt = (place) => [roundOnAxis(x.invert(place.x), x), roundOnAxis(y.invert(place.y), y)];
+    const dotList = data.groups.flatMap((group, groupIndex) => group.points.map((point) => ({point, groupIndex})));
+    // the dot nearest to a place of the picture among those that pass, as {point, groupIndex, away}
+    const findNearestDot = (place, isAllowed = () => true) => dotList.filter(isAllowed)
+      .map((dot) => ({...dot, away: Math.hypot(x(dot.point[0]) - place.x, y(dot.point[1]) - place.y)}))
+      .reduce((nearest, dot) => (nearest === null || dot.away < nearest.away ? dot : nearest), null);
+    const listNotesAt = (point) => timeline.events.filter((event) => event.action === "note" && event.targets[0] === point[0] && event.targets[1] === point[1]);
+    const writeNotePlace = (path, [valueX, valueY]) => ({[`${path}.targets.0`]: valueX, [`${path}.targets.1`]: valueY});
+    const findNoteOf = (field) => timeline.events.find((event) => event.action === "note" && kit.findEventPath(timeline, event) === field);
+    const isDotField = (field) => /^groups\.\d+\.points\.\d+$/.test(field);
+    kit.setDragFilter((field) => isDotField(field) || findNoteOf(field) !== undefined);
     kit.onDrag((field, move) => {
-      const toPicture = svg.node().getScreenCTM();
-      if (!/^groups\.\d+\.points\.\d+$/.test(field) || !toPicture) {
+      const event = findNoteOf(field);
+      if (!isDotField(field) && !event) {
         return null;
       }
-      const drop = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
-      if (drop.x < PLOT.left || drop.x > PLOT.right || drop.y < PLOT.top || drop.y > PLOT.bottom) {
-        return null;
+      const drop = kit.findDrawingPoint(svg.node(), move);
+      if (event) {      // the ring and its words move by as much as the pointer; let go near a dot, the note stands on it
+        const held = kit.findDrawingPoint(svg.node(), {x: move.x - move.dx, y: move.y - move.dy});
+        const place = {x: x(event.targets[0]) + drop.x - held.x, y: y(event.targets[1]) + drop.y - held.y};
+        const near = findNearestDot(place);
+        if (!isInsidePlot(place)) {
+          return {note: "A note stays inside the axes"};
+        }
+        return writeNotePlace(field, near && near.away <= NOTE_SNAP_PX ? near.point : readValuesAt(place));
       }
-      return {[field]: [roundOnAxis(x.invert(drop.x), x), roundOnAxis(y.invert(drop.y), y)]};
+      if (!isInsidePlot(drop)) {
+        return {note: "A dot stays inside the axes. Change “Horizontal axis from and to” in the form to make room"};
+      }
+      const [, groupIndex, pointIndex] = /^groups\.(\d+)\.points\.(\d+)$/.exec(field);
+      const values = readValuesAt(drop);
+      const noteList = listNotesAt(data.groups[groupIndex].points[pointIndex]);      // a note on the dot goes along
+      return {[field]: values, ...Object.assign({}, ...noteList.map((note) => writeNotePlace(kit.findEventPath(timeline, note), values)))};
     });
+    kit.setEmptyPlace((point) => {
+      const place = kit.findDrawingPoint(svg.node(), point);
+      const near = findNearestDot(place, (dot) => data.groups[dot.groupIndex].points.length < MAX_GROUP_DOTS);
+      if (!isInsidePlot(place) || !near) {
+        return null;
+      }
+      const {points, label} = data.groups[near.groupIndex];
+      const field = `groups.${near.groupIndex}.points.${points.length}`;
+      const values = readValuesAt(place);
+      return {values: {[field]: values}, picks: field, label: `Dot ${values.join(", ")} added${label && data.groups.length > 1 ? ` to ${label}` : ""}`};
+    }, "Double-click an empty spot of the plot to put a dot there.");
 
     // 2b. The legend: a dot in each named group's colour and the group's name, above the plot at the right, each entry
     // coming in with its group's `show`. Nothing is drawn when no group has a name or `show_legend` is false.
@@ -309,7 +347,8 @@
         }
       } else if (event.action === "note") {
         const [noteX, noteY, text] = event.targets;
-        const ring = svg.append("circle").attr("cx", x(noteX)).attr("cy", y(noteY)).attr("r", 30).attr("fill", "none")
+        const ringSize = RING_PX * (isTall ? 1.5 : 1);
+        const ring = svg.append("circle").attr("cx", x(noteX)).attr("cy", y(noteY)).attr("r", ringSize).attr("fill", "none")
           .attr("stroke", accent).attr("stroke-width", 4).attr("opacity", 0).node();
         const note = document.createElement("div");
         note.className = "note";
@@ -319,11 +358,15 @@
         const isRightHalf = x(noteX) > frame.width / 2;
         const wantedLeft = isRightHalf ? x(noteX) - 10 - note.offsetWidth : x(noteX) + 10;
         note.style.left = `${Math.max(EDGE_PX, Math.min(wantedLeft, frame.width - EDGE_PX - note.offsetWidth))}px`;
-        note.style.top = `${Math.max(area.top, y(noteY) - 74)}px`;
+        note.style.top = `${Math.max(area.top, y(noteY) - ringSize - 10 - note.offsetHeight)}px`;
+        const path = kit.findEventPath(timeline, event);
+        for (const element of [ring, note]) {
+          kit.markField(element, path, `${path}.targets.2`);
+        }
         kit.registerText(`note:${text}`, note);
         gsap.set(note, {opacity: 0});
         const noteSeconds = kit.readEventSeconds(event, 0.5);
-        masterTimeline.fromTo(ring, {opacity: 0, attr: {r: 70}}, {opacity: 1, attr: {r: 30}, duration: noteSeconds}, start);
+        masterTimeline.fromTo(ring, {opacity: 0, attr: {r: ringSize * 2.3}}, {opacity: 1, attr: {r: ringSize},duration: noteSeconds}, start);
         masterTimeline.to(note, {opacity: 1, duration: noteSeconds * 0.8}, start + noteSeconds * 0.6);
       } else {
         throw new Error(`the plot has no action ${event.action}; it knows show, trend, curve, highlight and note`);

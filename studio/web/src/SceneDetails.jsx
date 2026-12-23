@@ -35,7 +35,7 @@ import {listImpossible} from "./impossible_values.js";
 import * as api from "./api_client.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, buildPictureSource, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
-  MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
+  MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeSceneContent, keepHeldActions, switchEventAction, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
   findNextAction, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
@@ -437,7 +437,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
   const choiceById = new Map(choiceList.map((choice) => [choice.id, choice]));
   // the buttons of an action that takes places of a list, each with what stands there at that moment
   const placeChoicesFor = (action, eventIndex) => new Map([...choiceById, ...Object.entries(listPlaceLabels(entry, action, null, data, playedBefore(eventIndex))).map(([place, label]) => [place, {label}])]);
-  const changeEvent = (eventIndex, event) => onChange({...animation, events: events.map((old, place) => (place === eventIndex ? event : old))});
+  const changeEvent = (eventIndex, event) => onChange({...animation, events: events.map((old, place) => (place === eventIndex ? keepHeldActions(old, event) : old))});
   const where = `animation ${animationIndex + 1}`;
   const changeTargets = (eventIndex, targets) => {
     const oldSet = new Set((events[eventIndex].targets || []).map(String));
@@ -469,8 +469,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                           onChange={(change) => {
                             const next = change.currentTarget.value;
                             markUndo(`Action of ${where} changed`);
-                            changeEvent(eventIndex, completeEvent(entry, data, changeEventAction(event, next, targetsTextOf(next), idsFor(next, eventIndex)),
-                                                                  event.action, playedBefore(eventIndex)));
+                            changeEvent(eventIndex, switchEventAction(entry, data, event, next, idsFor(next, eventIndex), playedBefore(eventIndex)));
                           }} />
             {eventIndex > 0 && (
               <ItemIconButton icon="up" label={`Move action ${eventIndex + 1} of animation ${animationIndex + 1} up`}
