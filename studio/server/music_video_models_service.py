@@ -16,17 +16,17 @@ from models.model_endpoint_errors import ModelEndpointError  # noqa: E402  the p
 from services import model_endpoint_client  # noqa: E402  finds the model servers the settings name and asks them
 from services import video_generation_service  # noqa: E402  the two video models' records
 from services import vidu_avatar_service  # noqa: E402  the singer's clip model's record
-from services import voice_split_service  # noqa: E402  the voice split model's record
+from services import voice_split_wire_service  # noqa: E402  the voice split model's record
 
 PROBE_TIMEOUT_SECONDS = 5                                 # a model server that takes longer is called not answering: the page must not hang on it
 MODEL_LIST_PATH = "models?installed=all"                  # `GET /v1/models` with the models the server lacks too
 SERVER_KIND_DICT = {"presenter": "presenter", "video": "video", "audio-separation": "voice_split"}   # model kind -> the settings' kind of server
-MODEL_SPEC_LIST = [vidu_avatar_service.VIDU_AVATAR_MODEL, *video_generation_service.VIDEO_MODEL_LIST, voice_split_service.DEMUCS_MODEL]
+MODEL_SPEC_LIST = [vidu_avatar_service.VIDU_AVATAR_MODEL, *video_generation_service.VIDEO_MODEL_LIST, voice_split_wire_service.DEMUCS_MODEL]
 MODEL_WORD_DICT = {                                       # the studio's own words for what each model does for a music video
     vidu_avatar_service.VIDU_AVATAR_MODEL.name: "Makes the singer's face sing the song's voice, and listen with her mouth closed.",
     video_generation_service.VACE_MODEL.name: "Makes a video shot of up to 5 seconds from words and a picture of the singer.",
     video_generation_service.WAN_TEXT_TO_VIDEO_MODEL.name: "Makes a video shot of up to 5 seconds from words alone.",
-    voice_split_service.DEMUCS_MODEL.name: "Splits the song's voice from its music.",
+    voice_split_wire_service.DEMUCS_MODEL.name:"Splits the song's voice from its music.",
 }
 
 

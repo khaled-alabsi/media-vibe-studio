@@ -25,12 +25,12 @@ from models.video_shot_request import VideoShotRequest
 from services import model_endpoint_client
 from services import video_generation_service
 from services import video_generation_wire_service
-from services import voice_split_service
 from services import voice_split_wire_service
 
 VACE = video_generation_service.VACE_MODEL.name
 TEXT_TO_VIDEO = video_generation_service.WAN_TEXT_TO_VIDEO_MODEL.name
-DEMUCS = voice_split_service.DEMUCS_MODEL.name
+DEMUCS = voice_split_wire_service.DEMUCS_MODEL.name
+STEM_LIST = ("vocals", "drums", "bass", "other")              # the parts Demucs gives
 
 
 class _StandInShotMaker:
@@ -213,8 +213,8 @@ class _StandInSplitter:
     def __call__(self,
                  song_bytes: bytes,
                  stem: str) -> bytes:
-        if stem not in voice_split_service.STEM_LIST:
-            raise ValueError(f"no part {stem!r}: the parts are {list(voice_split_service.STEM_LIST)}")
+        if stem not in STEM_LIST:
+            raise ValueError(f"no part {stem!r}: the parts are {list(STEM_LIST)}")
         self.call_list.append((len(song_bytes), stem))
 
         return _build_song_bytes()
