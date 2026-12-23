@@ -121,6 +121,7 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1,
+                  "default": 0.5,
                   "hint": "A number from 0 to 1: 0.7 is 70% from the photo's left edge",
                   "description": "the point's place as a share of the photo's width"
                 },
@@ -129,6 +130,7 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1,
+                  "default": 0.5,
                   "hint": "A number from 0 to 1: 0.4 is 40% from the photo's top edge",
                   "description": "the point's place as a share of the photo's height"
                 }
