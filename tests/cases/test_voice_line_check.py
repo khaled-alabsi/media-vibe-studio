@@ -178,6 +178,27 @@ def test_years_said_in_pairs_ordinals_and_ages_are_the_same_word_as_their_digits
                   str(_build_numbers("5th", "de")))
 
 
+def test_a_decade_said_in_words_is_the_same_word_as_its_digits_defect():
+    # Defect: "nineteen fifties" was read as 19 and a word, so a line the voice said right failed against the "1950s" the
+    # speech-to-text server wrote, and was spoken again three times for nothing.
+    # Fix: an English decade word ends its number like an ordinal does, and the "s" after a decade's digits is taken off.
+    case_list = [("nineteen fifties", "1950s"), ("nineteen fifties", "1950's"), ("the eighties", "the 80s"),
+                 ("the late eighteen nineties", "the late 1890s"), ("in her twenties", "in her 20s")]
+    for spoken, written in case_list:
+        harness.check(f"{spoken!r} and {written!r} are one value",
+                      _build_numbers(spoken, "en") == _build_numbers(written, "en"),
+                      f"{_build_numbers(spoken, 'en')} vs {_build_numbers(written, 'en')}")
+    harness.check("a decade is its first year", _build_numbers("the nineteen fifties", "en") == ["the", "1950"],
+                  str(_build_numbers("the nineteen fifties", "en")))
+    harness.check("a decade ends its number", _build_numbers("the fifties five men", "en") == ["the", "50", "5", "men"],
+                  str(_build_numbers("the fifties five men", "en")))
+    harness.check("a plural that is no decade stays a word",
+                  _build_numbers("hundreds of families", "en") == ["hundreds", "of", "families"],
+                  str(_build_numbers("hundreds of families", "en")))
+    harness.check("the decade ending is left only in English", _build_numbers("50s", "de") == ["50", "s"],
+                  str(_build_numbers("50s", "de")))
+
+
 def test_a_run_of_number_words_is_one_number_and_other_words_are_kept():
     harness.check("number words join into one value",
                   spoken_number_utils.build_number_word_list(word_list=["one", "hundred", "and", "five", "pages"],

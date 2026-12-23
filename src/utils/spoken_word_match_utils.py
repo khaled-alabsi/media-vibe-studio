@@ -18,6 +18,8 @@ WORD_PATTERN = re.compile(r"\d+(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?|[^\W\d
 UNCOUNTED_WORD_SET = frozenset({"percent", "prozent", "yuzde", "dollar", "dollars", "euro", "euros"})
 # the English ending of a number written as a place in a row ("28th", "1st"): taken off, so "28th" and "twenty-eighth" are 28
 ENGLISH_ORDINAL_ENDING_PATTERN = re.compile(r"(?<=\d)(?:st|nd|rd|th)\b")
+# the English ending of a decade written in digits ("1950s", "1950's", "80s"): taken off, so "1950s" and "nineteen fifties" are 1950
+ENGLISH_DECADE_ENDING_PATTERN = re.compile(r"(?<=\d0)'?s\b")
 # the small words the speech-to-text server drops or adds around a date or a name ("on the twenty-eighth of October" is
 # written "on 28 October", "to the Bristol Old Vic" is written "to Bristol Old Vic"); a line that drops one is not counted
 # missed (seen in a real build's 03_timing.json: "words not heard: the" on a line the voice said right). Languages not listed have none.
@@ -95,6 +97,7 @@ def build_word_list(text: str,
     folded_text = build_folded_text(text)
     if language == "en":
         folded_text = ENGLISH_ORDINAL_ENDING_PATTERN.sub("", folded_text)
+        folded_text = ENGLISH_DECADE_ENDING_PATTERN.sub("", folded_text)
     word_list = [word for word in WORD_PATTERN.findall(folded_text) if word not in UNCOUNTED_WORD_SET]
 
     return spoken_number_utils.build_number_word_list(word_list=word_list, language=language)
