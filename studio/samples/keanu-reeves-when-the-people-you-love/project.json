@@ -62,24 +62,24 @@
    "data": {
     "footage": [
      {
-      "id": "berlin",
+      "id": "said-it",
       "kind": "photo",
-      "src": "resource:2006-lake-house-laughs-tall.jpg",
+      "src": "resource:2012-china-tall.jpg",
       "move": "push_in",
       "boxes": [
        {
         "id": "face",
-        "x": 0.4642,
-        "y": 0.1649,
-        "w": 0.3879,
-        "h": 0.3278
+        "x": 0.2194,
+        "y": 0.0289,
+        "w": 0.55,
+        "h": 0.4257
        }
       ]
      },
      {
-      "id": "today",
+      "id": "glad",
       "kind": "photo",
-      "src": "resource:2012-china-tall.jpg",
+      "src": "resource:2006-lake-house-laughs-tall.jpg",
       "move": "push_in"
      }
     ],
@@ -108,7 +108,7 @@
       {
        "action": "show",
        "targets": [
-        "berlin"
+        "said-it"
        ],
        "at": 0.0
       },
@@ -156,7 +156,7 @@
       {
        "action": "show",
        "targets": [
-        "today"
+        "glad"
        ],
        "at": 0.0
       }
@@ -501,7 +501,7 @@
      {
       "id": "shape",
       "kind": "photo",
-      "src": "resource:2013-festival-044-hand-on-mouth-tall.jpg",
+      "src": "resource:2015-portrait-bw-tall.jpg",
       "move": "push_in"
      },
      {
@@ -522,15 +522,15 @@
      {
       "id": "festival",
       "kind": "photo",
-      "src": "resource:2015-portrait-bw-tall.jpg",
+      "src": "resource:2013-festival-044-hand-on-mouth-tall.jpg",
       "move": "push_in",
       "boxes": [
        {
         "id": "calm",
         "x": 0.15,
-        "y": 0.14,
-        "w": 0.72,
-        "h": 0.66
+        "y": 0.1,
+        "w": 0.66,
+        "h": 0.46
        }
       ]
      },
