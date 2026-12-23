@@ -974,6 +974,29 @@ def test_a_recording_played_past_its_clip_end_is_refused_by_name_and_one_inside_
     assert "error" not in drawn, f"a recording that stays inside its clip_end draws: {drawn.get('error')}"
 
 
+def test_a_recording_replaced_by_the_next_clip_before_its_clip_end_draws_defect() -> None:
+    # The defect: a place film of 8.4 s was replaced by the next clip after 4 s, and the scene was refused because the hidden
+    # film would have reached second 16.4 by the scene's end. The fix: `clip_end` is compared with the last second the
+    # viewer sees the recording, and a recording still on screen past its `clip_end` is refused as before.
+    data = {**_read_example()["data"], "clips": [{"id": "second", "src": "sample:screen-recording.mp4", "clip_start": 0}]}
+    next_only = [{"animation": 1, "action": "next", "targets": ["second"], "at": 0.3}]
+    events = [{"animation": 1, "action": "play"}, *next_only]
+
+    with tempfile.TemporaryDirectory() as folder:
+        jobs_path = Path(folder) / "jobs.json"
+        output_path = Path(folder) / "results.json"
+        job_list = [_build_job(data={**data, "clip_end": 3.0}, events=events, seek=1.0, expression=VIDEO_SECOND),
+                    _build_job(data={**data, "clip_end": 0.2}, events=events, seek=1.0, expression=VIDEO_SECOND)]
+        jobs_path.write_text(json.dumps(job_list), encoding="utf-8")
+        run = subprocess.run(["node", str(PROBE), "--jobs", str(jobs_path), "--output", str(output_path)],
+                             capture_output=True, text=True, timeout=300, cwd=str(config.PLAYBOOK_ROOT))
+        assert run.returncode == 0, run.stderr[-600:]
+        replaced, still_shown = json.loads(output_path.read_text(encoding="utf-8"))
+
+    assert "error" not in replaced, f"a recording no longer on screen at its clip_end draws: {replaced.get('error')}"
+    assert "clip_end" in str(still_shown.get("error", "")), f"a recording on screen past its clip_end is refused: {still_shown}"
+
+
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
     animation_spec_list = [{"animation": 1, "events": [{"action": "point", "targets": ["nowhere"]}]}]
     spec = {"template": "screen_recording", "header": "A walk", "web_data": _read_example()["data"],

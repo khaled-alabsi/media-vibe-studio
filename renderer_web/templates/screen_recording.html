@@ -890,6 +890,7 @@
       return found;
     };
     let nextClipIndex = 0;                      // `next` with no target brings in the first clip not shown yet
+    let recordingHiddenAt = Infinity;           // the scene second at which the first `next` has replaced the recording
 
     // words over the recording, off until their `text` event
     const textArea = kit.contentArea();
@@ -1254,6 +1255,7 @@
           throw new Error(`the recording has no clip left for \`next\`; its clips are ${clipList.map((clipData) => clipData.id).join(", ") || "none"}`);
         }
         const shownList = targets.length > 0 ? targets.map(findClip) : [findClip(clipList[nextClipIndex].id)];
+        recordingHiddenAt = Math.min(recordingHiddenAt, isDip ? start + seconds / 2 : start + seconds);
         shownList.forEach((found) => {
           nextClipIndex = Math.max(nextClipIndex, clipList.indexOf(found.data) + 1);
           found.firstChangeIndex = playChangeList.length;      // the plays and pauses from here on move this clip
@@ -1345,12 +1347,14 @@
     const findRecordingSecond = buildRecordingClock(playChangeList, data.clip_start ?? 0, data.speed ?? 1);
     const lastSecond = Math.max(0, video.duration - LAST_FRAME_MARGIN_S);
     // a recording whose seconds after `clip_end` show something else (a film that starts over) is refused by name when the
-    // scene would play into them
+    // viewer would see them; the seconds it plays on hidden behind the next clip do not count
     if (typeof data.clip_end === "number") {
-      const reached = findRecordingSecond(timeline.duration);
+      const reached = findRecordingSecond(Math.min(timeline.duration, recordingHiddenAt));
       if (reached > data.clip_end + CLIP_END_TOLERANCE_S) {
-        throw new Error(`screen_recording: the recording would reach its second ${reached.toFixed(2)} by the scene's end, past its `
-                        + `\`clip_end\` ${data.clip_end}; start it earlier (\`clip_start\`), slow it (\`speed\`) or end the scene sooner`);
+        const shownUntil = recordingHiddenAt < timeline.duration ? "by the time the next clip replaces it" : "by the scene's end";
+        throw new Error(`screen_recording: the recording would reach its second ${reached.toFixed(2)} ${shownUntil}, past its `
+                        + `\`clip_end\` ${data.clip_end}; start it earlier (\`clip_start\`), slow it (\`speed\`), bring the next clip `
+                        + "in earlier (`next`) or end the scene sooner");
       }
     }
     placeLabels();
