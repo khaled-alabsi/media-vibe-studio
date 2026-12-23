@@ -325,7 +325,7 @@
       "from_animation": 2
      },
      {
-      "src": "resource:2019-sao-paulo-gift-tall.jpg",
+      "src": "resource:2013-festival-063-bends-tall.jpg",
       "from_animation": 3
      },
      {
@@ -445,7 +445,7 @@
      {
       "id": "bends",
       "kind": "photo",
-      "src": "resource:2013-festival-063-bends-tall.jpg",
+      "src": "resource:2013-festival-067-bw-tall.jpg",
       "move": "push_in"
      }
     ],
@@ -951,8 +951,8 @@
    "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Keanu_Reeves_%26_Tiger_Chen_Fantastic_Fest_(10615510104).jpg"
   },
   {
-   "file": "2019-sao-paulo-gift-tall.jpg",
-   "credit": "Keanu Reeves in São Paulo, 2019 (cut), Governo do Estado de São Paulo, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reuni%C3%A3o_com_o_ator_norte-americano_Keanu_Reeves_(46806576654).jpg"
+   "file": "2013-festival-067-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut, black and white), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%26_Tiger_Chen_%26_Tim_League_(10615504024).jpg"
   },
   {
    "file": "los-angeles-freeway-night-tall.jpg",
