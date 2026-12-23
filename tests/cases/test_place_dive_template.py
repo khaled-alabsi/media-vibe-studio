@@ -45,8 +45,9 @@ MARTINIQUE = {"name": "Saint-Pierre", "country": "Martinique", "lat": 14.742, "l
 MARTINIQUE_PICTURE_KM = (40, 20, 10)    # the Saint-Pierre Short's pictures from space (the third only fills the list's length)
 HASHIMA = {"name": "Hashima", "country": "Japan", "lat": 32.6278, "lon": 129.7383}   # off a narrow, rugged peninsula
 HASHIMA_PICTURE_KM = (22, 10, 5)        # the Hashima Short's pictures from space (the third only fills the list's length)
-PENINSULA_TIP_KM = (2.3, 6.0)           # a spot inside the peninsula's tip, this far east and south of the island (32.574 N, 129.763 E)
-NEAR_MAP_KM_ACROSS = 60                 # the drawn map is read at the spot once it shows less ground than this
+PENINSULA_TIP_KM = (1.5, 5.0)           # a spot inside the peninsula's tip, this far east and south of the island: sea in the coarse data
+OPEN_SEA_KM = (-5.0, 0.0)               # a spot in the open sea, west of the island
+NEAR_MAP_KM_ACROSS = 60                 # the drawn map is read at both spots once it shows less ground than this
 SAMPLE_SECONDS = 0.25
 SEA_ONLY_KM_ACROSS = 2000               # round Bikini Atoll the frame holds no land once it shows less ground than this
 MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's photo of empty sea before the first picture
@@ -303,19 +304,22 @@ def test_a_dive_and_a_rise_onto_a_small_island_near_other_land_never_show_the_dr
 def test_a_dive_and_a_rise_draw_a_rugged_coast_in_its_real_shape_near_the_ground_defect():
     # Defect: the Hashima fall and its closing rise each showed about 1.5 s of a crude beige kite in flat blue, since the map's
     # coarse coast has one point every few kilometres. Fix: near the ground the map is drawn from the finest coast data.
+    # Defect: that data's smallest island, four points on one spot, was filled as the whole earth, so the sea was painted as land.
+    # Fix: a piece of land larger than half the earth is left out.
     picture_list = _make_picture_list("tall")
     for picture, width_km in zip(picture_list, HASHIMA_PICTURE_KM):
         picture["width_km"] = width_km
     for is_rising in (False, True):
         placed, look, duration = _build_timeline(frame_name="tall", picture_list=picture_list, where=HASHIMA, is_rising=is_rising)
-        script = READ_MAP_SPOT_SCRIPT % {"spot": list(PENINSULA_TIP_KM), "end": duration - 0.6, "step": SAMPLE_SECONDS / 5,
-                                         "near": NEAR_MAP_KM_ACROSS}
-        (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
-                                               "expression": f"async () => {{{script}}}"}])
-        colour_list = result.get("value") or []
-        harness.check(f"the drawn map is seen near the ground (rise: {is_rising})", colour_list != [], str(result.get("error"))[:600])
-        sea_list = [colour for colour in colour_list if colour["blue"] >= colour["red"]]
-        harness.check(f"the peninsula's tip is drawn as land (rise: {is_rising})", sea_list == [], str(sea_list[:3]))
+        for spot_name, spot, is_land in (("the peninsula's tip", PENINSULA_TIP_KM, True), ("the open sea", OPEN_SEA_KM, False)):
+            script = READ_MAP_SPOT_SCRIPT % {"spot": list(spot), "end": duration - 0.6, "step": SAMPLE_SECONDS / 5, "near": NEAR_MAP_KM_ACROSS}
+            (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                                   "expression": f"async () => {{{script}}}"}])
+            colour_list = result.get("value") or []
+            harness.check(f"the drawn map is seen near the ground at {spot_name} (rise: {is_rising})", colour_list != [],
+                          str(result.get("error"))[:600])
+            wrong_list = [colour for colour in colour_list if (colour["red"] > colour["blue"]) != is_land]
+            harness.check(f"{spot_name} is drawn as {'land' if is_land else 'sea'} (rise: {is_rising})", wrong_list == [], str(wrong_list[:3]))
 
 
 def test_a_dive_and_a_rise_onto_an_inland_place_on_a_border_never_show_the_drawn_map_defect():

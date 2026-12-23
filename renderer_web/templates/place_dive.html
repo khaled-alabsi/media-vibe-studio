@@ -63,7 +63,8 @@
   // the same countries with a point every few hundred metres: near the ground the coarse ones turn a rugged coast into a crude kite
   const FINE_WORLD_URL = "../../node_modules/world-atlas/countries-10m.json";
   const FINE_COAST_KM_ACROSS = 2500;        // the fine coast is drawn once the frame shows less ground than this: there both look the same
-  const FINE_CLIP_MARGIN = 1.1;             // the fine coast is clipped this many times past the frame's farthest corner
+  const HALF_EARTH_AREA = 2 * Math.PI;      // in steradians: no piece of land is larger
+  const FINE_CLIP_MARGIN = 1.1;            // the fine coast is clipped this many times past the frame's farthest corner
   const MAX_ENLARGE = 2.0;                 // a picture is never drawn over more than 2 screen pixels per picture pixel (page_kit MAX_FILL_SCALE)
   // the earth's photo map hands over to the drawn map before one map pixel covers 2 frame pixels: 8192 px round 2 pi earth radii
   const EARTH_SHARP_SCALE = MAX_ENLARGE * EARTH_MAP_WIDTH_PX / (2 * Math.PI);
@@ -264,10 +265,16 @@
     if (photo) {
       photo.baseScale = kit.findCoverScale(photo.image.naturalWidth, photo.image.naturalHeight, FRAME_W, FRAME_H, data.photo.src);
     }
+    // the fine data's smallest islands are a few points on one spot, which can read as the whole earth and paint the sea as land
+    const dropWholeEarthPieces = (geometry) => {
+      const pieceList = geometry.type === "MultiPolygon" ? geometry.coordinates : [geometry.coordinates];
+      return {type: "MultiPolygon", coordinates: pieceList.filter((piece) => d3.geoArea({type: "Polygon", coordinates: piece}) < HALF_EARTH_AREA)};
+    };
     const readCoast = (atlas) => ({
-      countries: topojson.feature(atlas, atlas.objects.countries).features,
+      countries: topojson.feature(atlas, atlas.objects.countries).features
+        .map((feature) => ({...feature, geometry: dropWholeEarthPieces(feature.geometry)})),
       borders: topojson.mesh(atlas, atlas.objects.countries, (a, b) => a !== b),
-      land: topojson.merge(atlas, atlas.objects.countries.geometries),
+      land: dropWholeEarthPieces(topojson.merge(atlas, atlas.objects.countries.geometries)),
     });
     const coarseCoast = readCoast(world);
     const fineCoast = readCoast(fineWorld);
