@@ -60,7 +60,11 @@
   const EARTH_MAP_URL = "../../assets/template-pictures/earth/blue-marble-8192.jpg";   // credits: assets/template-pictures/credits.json
   const EARTH_MAP_WIDTH_PX = 8192;
   const WORLD_URL = "../../node_modules/world-atlas/countries-50m.json";               // the map template's own countries
-  const MAX_ENLARGE = 2.0;                  // a picture is never drawn over more than 2 screen pixels per picture pixel (page_kit MAX_FILL_SCALE)
+  // the same countries with a point every few hundred metres: near the ground the coarse ones turn a rugged coast into a crude kite
+  const FINE_WORLD_URL = "../../node_modules/world-atlas/countries-10m.json";
+  const FINE_COAST_KM_ACROSS = 2500;        // the fine coast is drawn once the frame shows less ground than this: there both look the same
+  const FINE_CLIP_MARGIN = 1.1;             // the fine coast is clipped this many times past the frame's farthest corner
+  const MAX_ENLARGE = 2.0;                 // a picture is never drawn over more than 2 screen pixels per picture pixel (page_kit MAX_FILL_SCALE)
   // the earth's photo map hands over to the drawn map before one map pixel covers 2 frame pixels: 8192 px round 2 pi earth radii
   const EARTH_SHARP_SCALE = MAX_ENLARGE * EARTH_MAP_WIDTH_PX / (2 * Math.PI);
   const EARTH_FADE_SPAN = 1.35;             // the earth fades out while the scale grows this many times
@@ -216,8 +220,8 @@
     const usualStartScale = isTall ? TALL_EARTH_RADIUS_PX : WIDE_EARTH_RADIUS_PX;
 
     // 1. The pictures, each with the scale at which it first covers the whole frame round the place
-    const [earthImage, world, ...pictureImageList] = await Promise.all([
-      loadImage(EARTH_MAP_URL), fetch(WORLD_URL).then((answer) => answer.json()), ...(data.pictures || []).map((one) => loadImage(one.src))]);
+    const [earthImage, world, fineWorld, ...pictureImageList] = await Promise.all([
+      loadImage(EARTH_MAP_URL), fetch(WORLD_URL).then((answer) => answer.json()), fetch(FINE_WORLD_URL).then((answer) => answer.json()), ...(data.pictures || []).map((one) => loadImage(one.src))]);
     const pictureList = (data.pictures || []).map((one, number) => {
       const image = pictureImageList[number];
       const x = one.x ?? 0.5;
@@ -260,10 +264,20 @@
     if (photo) {
       photo.baseScale = kit.findCoverScale(photo.image.naturalWidth, photo.image.naturalHeight, FRAME_W, FRAME_H, data.photo.src);
     }
-    const countries = topojson.feature(world, world.objects.countries).features;
-    const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
-    const land = topojson.merge(world, world.objects.countries.geometries);
-    const home = countries.find((feature) => d3.geoContains(feature, [data.lon, data.lat])) || null;
+    const readCoast = (atlas) => ({
+      countries: topojson.feature(atlas, atlas.objects.countries).features,
+      borders: topojson.mesh(atlas, atlas.objects.countries, (a, b) => a !== b),
+      land: topojson.merge(atlas, atlas.objects.countries.geometries),
+    });
+    const coarseCoast = readCoast(world);
+    const fineCoast = readCoast(fineWorld);
+    const {countries, land} = coarseCoast;
+    // one country is the place's own on both coasts, so its colour never changes as the fine coast takes over
+    const homeName = [fineCoast, coarseCoast].flatMap((coast) => coast.countries)
+      .find((feature) => d3.geoContains(feature, [data.lon, data.lat]))?.properties.name;
+    for (const coast of [coarseCoast, fineCoast]) {
+      coast.home = coast.countries.find((feature) => homeName && feature.properties.name === homeName) || null;
+    }
     // a place in open sea (an atoll, a small island) has no land round it on the drawn map, which would show one flat colour
     // with a dot between the earth and the first picture from space: there the earth's own photo stays until the picture covers.
     // The ground round the place is sampled over the frame at the scale where the map would take over
@@ -580,8 +594,13 @@
     const projection = d3.geoOrthographic().clipAngle(90).precision(0.3);
     const mapPath = d3.geoPath(projection, mapContext);
 
+    const farthestCornerPx = Math.hypot(Math.max(place.x, FRAME_W - place.x), Math.max(place.y, FRAME_H - place.y));
+
     const drawMap = (scale, view) => {
-      projection.rotate([-view.lon, -view.lat]).scale(scale).translate([place.x, place.y]);
+      const isNear = FRAME_W * EARTH_RADIUS_KM / scale < FINE_COAST_KM_ACROSS;
+      const {land, home, borders} = isNear ? fineCoast : coarseCoast;
+      const clipDegrees = isNear ? Math.asin(Math.min(1, FINE_CLIP_MARGIN * farthestCornerPx / scale)) * 180 / Math.PI : 90;
+      projection.clipAngle(clipDegrees).rotate([-view.lon, -view.lat]).scale(scale).translate([place.x, place.y]);
       mapContext.clearRect(0, 0, FRAME_W, FRAME_H);
       mapContext.fillStyle = "#9cc9e6";
       mapContext.fillRect(0, 0, FRAME_W, FRAME_H);

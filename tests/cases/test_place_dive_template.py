@@ -43,6 +43,10 @@ MONTSERRAT = {"name": "Plymouth", "country": "Montserrat", "lat": 16.7064, "lon"
 SMALL_ISLAND_PICTURE_KM = (24, 12, 6)   # the Plymouth Short's pictures from space
 MARTINIQUE = {"name": "Saint-Pierre", "country": "Martinique", "lat": 14.742, "lon": -61.176}   # an island a tenth of its map's ground
 MARTINIQUE_PICTURE_KM = (40, 20, 10)    # the Saint-Pierre Short's pictures from space (the third only fills the list's length)
+HASHIMA = {"name": "Hashima", "country": "Japan", "lat": 32.6278, "lon": 129.7383}   # off a narrow, rugged peninsula
+HASHIMA_PICTURE_KM = (22, 10, 5)        # the Hashima Short's pictures from space (the third only fills the list's length)
+PENINSULA_TIP_KM = (2.3, 6.0)           # a spot inside the peninsula's tip, this far east and south of the island (32.574 N, 129.763 E)
+NEAR_MAP_KM_ACROSS = 60                 # the drawn map is read at the spot once it shows less ground than this
 SAMPLE_SECONDS = 0.25
 SEA_ONLY_KM_ACROSS = 2000               # round Bikini Atoll the frame holds no land once it shows less ground than this
 MAX_SEA_ALONE_SECONDS = 0.5             # how long the dive may show the earth's photo of empty sea before the first picture
@@ -64,6 +68,22 @@ READ_SCRIPT = """
                    return {name, shown: Number(element.style.opacity), box: readBox(element), size: parseFloat(getComputedStyle(element).fontSize)}; })});
   }
   return states;
+"""
+READ_MAP_SPOT_SCRIPT = """
+  const [eastKm, southKm] = %(spot)s;
+  const colours = [];
+  for (let time = 0.05; time < %(end)s; time += %(step)s) {
+    await window.D2V.seek(time);
+    const state = window.placeDiveState;
+    if (state.kmAcross < %(near)s && state.layers.some((layer) => layer.id === "map")) {
+      const pixelsPerKm = state.frame.width / state.kmAcross;
+      const context = document.getElementById("mapCanvas").getContext("2d");
+      const [red, green, blue] = context.getImageData(Math.round(state.place.x + eastKm * pixelsPerKm),
+                                                      Math.round(state.place.y + southKm * pixelsPerKm), 1, 1).data;
+      colours.push({time, kmAcross: state.kmAcross, red, green, blue});
+    }
+  }
+  return colours;
 """
 
 
@@ -278,6 +298,24 @@ def test_a_dive_and_a_rise_onto_a_small_island_near_other_land_never_show_the_dr
                 continue
             map_times = [round(state["time"], 2) for state in result["value"] if any(layer["id"] == "map" for layer in state["layers"])]
             harness.check(f"the flat drawn map is never shown ({case})", map_times == [], str(map_times[:6]))
+
+
+def test_a_dive_and_a_rise_draw_a_rugged_coast_in_its_real_shape_near_the_ground_defect():
+    # Defect: the Hashima fall and its closing rise each showed about 1.5 s of a crude beige kite in flat blue, since the map's
+    # coarse coast has one point every few kilometres. Fix: near the ground the map is drawn from the finest coast data.
+    picture_list = _make_picture_list("tall")
+    for picture, width_km in zip(picture_list, HASHIMA_PICTURE_KM):
+        picture["width_km"] = width_km
+    for is_rising in (False, True):
+        placed, look, duration = _build_timeline(frame_name="tall", picture_list=picture_list, where=HASHIMA, is_rising=is_rising)
+        script = READ_MAP_SPOT_SCRIPT % {"spot": list(PENINSULA_TIP_KM), "end": duration - 0.6, "step": SAMPLE_SECONDS / 5,
+                                         "near": NEAR_MAP_KM_ACROSS}
+        (result,) = page_probe.probe_results([{"templatesDir": str(page_probe.PAGES), "timeline": placed, "style": look, "seek": 0.0,
+                                               "expression": f"async () => {{{script}}}"}])
+        colour_list = result.get("value") or []
+        harness.check(f"the drawn map is seen near the ground (rise: {is_rising})", colour_list != [], str(result.get("error"))[:600])
+        sea_list = [colour for colour in colour_list if colour["blue"] >= colour["red"]]
+        harness.check(f"the peninsula's tip is drawn as land (rise: {is_rising})", sea_list == [], str(sea_list[:3]))
 
 
 def test_a_dive_and_a_rise_onto_an_inland_place_on_a_border_never_show_the_drawn_map_defect():
