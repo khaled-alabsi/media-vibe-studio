@@ -1,0 +1,1046 @@
+{
+ "name": "Keanu Reeves: There was magic in them (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "keanu-reeves-sunday-kung-fu-flute",
+ "thread": "A boy in Toronto saw magic in the kung fu movies on television; he wanted to be inside them, and he worked for it until he had made one himself.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from fun, to magic",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+    "face": {
+     "x": 0.3819,
+     "y": 0.1176,
+     "w": 0.2626,
+     "h": 0.208
+    },
+    "words": "... kung fu movies every Sunday afternoon. ... The fights were fun, and they looked cool, but there was magic in them, too."
+   },
+   "animations": [
+    {
+     "words": "\"... kung fu movies every Sunday afternoon. ... The fights were fun, and they looked cool, but there was magic in them, too.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, where the movies ran, and where the story goes back to.",
+   "turn": "from a star, to a boy before the television",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-red-light.mp4",
+      "clip_start": 0.3,
+      "clip_end": 5.1,
+      "speed": 0.62
+     },
+     {
+      "id": "toronto",
+      "kind": "photo",
+      "src": "resource:1975-toronto-skyline-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "city",
+      "text": "Toronto, Canada",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves, the Matrix star, said these words to the Telegraph in two thousand fifteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "there was magic in them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "The movies ran on a television channel in Toronto, where he grew up.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "toronto"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "city"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "To see what their magic did to him, we go back to those Sundays.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The movies"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-boy",
+   "title": "The boy",
+   "titleIsDefault": true,
+   "context": "The video goes back to the Sundays of his childhood; now what the fights did to the boy.",
+   "turn": "from a dream on television, to a life on stage",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1973-toronto-yonge-street-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2019-e3-xbox-4-laughing-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2013-fantastic-fest-stage-bw-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2017-pond-hockey-tall.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1986-press-photo-tall.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "house",
+      "x": 0.2,
+      "y": 0.1,
+      "w": 0.6,
+      "h": 0.5,
+      "note": "Toronto"
+     },
+     {
+      "id": "player",
+      "x": 0.5,
+      "y": 0.7,
+      "w": 0.32,
+      "h": 0.22
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In the nineteen seventies, the boy Keanu was spellbound by the fights.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "those Sundays"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "house"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "He loved \"the flying, the costumes, the defined sense of right and wrong.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the fights"
+     },
+     "events": []
+    },
+    {
+     "words": "He even learned to speak like the English voices in those movies.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He loved"
+     },
+     "events": []
+    },
+    {
+     "words": "The closest he could get to being in one, the Telegraph wrote, was ice hockey.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "those movies"
+     },
+     "events": []
+    },
+    {
+     "words": "He played it, and for a while he thought of turning professional.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ice hockey"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "player"
+       ],
+       "at": 0.05,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "But a part in a play got him an agent, and he became an actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "turning professional"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-pupil",
+   "title": "The pupil",
+   "titleIsDefault": true,
+   "context": "The boy became an actor; now he meets the fights again, and the man who teaches them to him.",
+   "turn": "from a viewer, to a pupil with a friend",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "matrix",
+      "src": "resource:2019-e3-xbox-1.jpg",
+      "year": 1997,
+      "caption": "The Matrix"
+     },
+     {
+      "id": "trains",
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "year": 1997
+     },
+     {
+      "id": "tiger",
+      "src": "resource:2013-tiger-chen-fantastic-fest-tall.jpg",
+      "year": 1997,
+      "caption": "Tiger Chen"
+     },
+     {
+      "id": "friends",
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "year": 1997
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "As an actor, he met kung fu again in nineteen ninety-seven, for The Matrix.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he became an actor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Yuen Woo-ping, who staged fights for films in Hong Kong, trained the actors.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "met kung fu again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "trains"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On his team was a young fighter from China, Tiger Chen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Yuen Woo-ping"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tiger"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "tiger"
+       ],
+       "at": 0.65
+      }
+     ]
+    },
+    {
+     "words": "Tiger taught Keanu, and the two became best friends.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Tiger Chen"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "friends"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-own-movie",
+   "title": "His own kung fu movie",
+   "titleIsDefault": true,
+   "context": "The pupil and his teacher are friends; now what they make together.",
+   "turn": "from a pupil, to the maker of a kung fu movie",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "prepares",
+      "kind": "photo",
+      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "script",
+      "kind": "photo",
+      "src": "resource:2014-john-wick-hanks-reading-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "tiger",
+      "kind": "photo",
+      "src": "resource:2013-tiger-chen-tiff-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "pose",
+      "kind": "photo",
+      "src": "resource:2013-tiger-chen-tiff-pose-tall.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.3
+     },
+     {
+      "id": "bad",
+      "kind": "photo",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "tiger-name",
+      "text": "Tiger Chen",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Ten years later, the pupil was preparing a kung fu movie of his own.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Tiger taught Keanu"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prepares"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The script alone took years, and he had never directed a film before.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a kung fu movie of his own"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "script"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He gave his friend Tiger the main part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "directed a film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tiger"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "tiger-name"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Tiger plays a young fighter who needs money to save his temple.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the main part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pose"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Keanu himself plays the bad guy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Tiger plays"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bad"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-cinemas",
+   "title": "What came of it",
+   "titleIsDefault": true,
+   "context": "The film is made, with the friend as its hero; now what people said of it, and what it earned.",
+   "turn": "from praise, to a loss",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2005-john-woo-cannes-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2014-john-wick-fantastic-fest-3-tall.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "premiere",
+      "x": 0.2,
+      "y": 0.1,
+      "w": 0.6,
+      "h": 0.5,
+      "person": true,
+      "note": "Man of Tai Chi, 2013"
+     },
+     {
+      "id": "woo",
+      "x": 0.15,
+      "y": 0.1,
+      "w": 0.7,
+      "h": 0.6,
+      "person": true,
+      "note": "John Woo"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Their film, Man of Tai Chi, came to the cinemas in two thousand thirteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Keanu himself plays"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "premiere"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "Most critics liked it, and the famous action director John Woo praised it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "came to the cinemas"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "woo"
+       ],
+       "at": 0.65
+      }
+     ]
+    },
+    {
+     "words": "But it earned less than a quarter of what it had cost.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Most critics liked it"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-john-wick",
+   "title": "John Wick, and why he said the words",
+   "titleIsDefault": true,
+   "context": "His own movie lost money; now whether he gives up the fights, and why he said the words.",
+   "turn": "from a tired man, to one who stands where the magic was",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "goes-on",
+      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "year": 2013
+     },
+     {
+      "id": "wick",
+      "src": "resource:2014-john-wick-fantastic-fest-10-tall.jpg",
+      "year": 2013,
+      "caption": "John Wick"
+     },
+     {
+      "id": "tired",
+      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "year": 2013
+     },
+     {
+      "id": "asked",
+      "src": "resource:2025-tiff-01.jpg",
+      "year": 2015
+     },
+     {
+      "id": "there",
+      "src": "resource:2019-sao-paulo-portrait.jpg",
+      "year": 2015
+     },
+     {
+      "id": "in-them",
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "year": 2015
+     },
+     {
+      "id": "why",
+      "src": "resource:2009-berlin-portrait.jpg",
+      "year": 2015
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Still, Keanu did not give up the fights.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "it earned less than a quarter"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "goes-on"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "For the action film John Wick, he trained for three months.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "did not give up the fights"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wick"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wick"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "He was almost fifty, and he told the Telegraph how exhausted he had been.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "trained for three months"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tired"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The Telegraph asked why he had not just used a stunt double.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "how exhausted he had been"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "asked"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I want to be there.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a stunt double"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "there"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "As a boy he saw magic in the fights, and now he was in them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "I want to be there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "in-them"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words that opened this video.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "now he was in them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "why"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a memory, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+    "face": {
+     "x": 0.3819,
+     "y": 0.1176,
+     "w": 0.2626,
+     "h": 0.208
+    },
+    "words": "... kung fu movies every Sunday afternoon. ... The fights were fun, and they looked cool, but there was magic in them, too.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "He stands in the fights he loved as a boy; a last new photo of him, a pause, then one question about the viewer's own childhood.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2013-tiff-gabbot-portrait.jpg",
+    "cutout": {
+     "src": "resource:2013-tiff-gabbot-portrait-cutout.png"
+    },
+    "face": {
+     "x": 0.3568,
+     "y": 0.1123,
+     "w": 0.3038,
+     "h": 0.3067
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you love as a child that you could still do today?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2026-dogstar-tons-of-rock-2-tall.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-2.jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-red-light.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "1975-toronto-skyline-tall.jpg",
+   "credit": "Toronto from the islands, about 1975 (cut), Robert Taylor, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Toronto_skyline_1973_(fixed).jpg"
+  },
+  {
+   "file": "2009-tiff-josh-jensen-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+  },
+  {
+   "file": "1973-toronto-yonge-street-tall.jpg",
+   "credit": "Yonge Street, Toronto, about 1973 (cut), Harvey Naylor, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Yonge_Street_at_Yorkville_Avenue.jpg"
+  },
+  {
+   "file": "2019-e3-xbox-4-laughing-tall.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(4).jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-stage-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615415265).jpg"
+  },
+  {
+   "file": "2017-pond-hockey-tall.jpg",
+   "credit": "Hockey on a frozen pond, 2017 (cut), Braden Barwich, CC0, https://commons.wikimedia.org/wiki/File:The_Game_(Unsplash).jpg"
+  },
+  {
+   "file": "1986-press-photo-tall.jpg",
+   "credit": "Keanu Reeves, CBS press photo 1986 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Keanu_reeves_anthony_griffith.jpg"
+  },
+  {
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-fists-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15290511881).jpg"
+  },
+  {
+   "file": "2013-tiger-chen-fantastic-fest-tall.jpg",
+   "credit": "Tiger Chen at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Tiger_Chen_Fantastic_Fest_2013_(10614702344).jpg"
+  },
+  {
+   "file": "2009-tiff-bucajack-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-reading-tall.jpg",
+   "credit": "Keanu Reeves, John Wick red carpet, Fantastic Fest 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves,_John_Wick_Red_Carpet,_Fantastic_Fest_2014_Austin,_Texas_2014--11_(21131325711).jpg"
+  },
+  {
+   "file": "2013-tiger-chen-tiff-tall.jpg",
+   "credit": "Tiger Chen at the premiere of Man of Tai Chi, TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_03_(9780252222).jpg"
+  },
+  {
+   "file": "2013-tiger-chen-tiff-pose-tall.jpg",
+   "credit": "Tiger Chen at the premiere of Man of Tai Chi, TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_02_(9780497483)_(2).jpg"
+  },
+  {
+   "file": "2024-lana-primavera-tall.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+  },
+  {
+   "file": "2013-tiff-man-of-tai-chi-04.jpg",
+   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+  },
+  {
+   "file": "2005-john-woo-cannes-tall.jpg",
+   "credit": "John Woo at Cannes, 2005 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), yakobusan, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:John_Woo_(Cannes_2005).jpg"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-3-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20502502883/"
+  },
+  {
+   "file": "2014-john-wick-hanks-bw-tall.jpg",
+   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-10-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21123618845/"
+  },
+  {
+   "file": "2016-festival-of-speed-tall.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+  },
+  {
+   "file": "2025-tiff-01.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+  },
+  {
+   "file": "2019-sao-paulo-portrait.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+  },
+  {
+   "file": "2009-berlin-portrait.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait-cutout.png",
+   "credit": "Keanu Reeves 2013 TIFF (cut out), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  }
+ ]
+}
