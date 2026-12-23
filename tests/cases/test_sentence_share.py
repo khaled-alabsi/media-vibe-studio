@@ -39,6 +39,12 @@ def test_a_sentence_of_another_video_of_the_person_is_named_defect():
     harness.check("other words pass", _find_shared(other_words) == [], str(_find_shared(other_words)))
 
 
+def test_the_narrators_lines_of_a_json_script_are_read_without_silence_and_recordings():
+    script = {"scenes": [{"lines": [{"words": "", "seconds": 4}, {"words": NEW_VIDEO[1], "photo": 1}]},
+                         {"lines": [{"words": "I sang for them.", "recording": "talk.mp4@1-3"}, {"words": NEW_VIDEO[2], "photo": 2}]}]}
+    harness.check("only what the narrator speaks", sentence_share_service.list_narrator_lines(script) == NEW_VIDEO[1:])
+
+
 def test_another_person_a_quotation_and_a_version_of_the_video_are_left_alone():
     harness.check("a video of another person", _find_shared(NEW_VIDEO, sample_name="Who was Ann Miller") == [])
     harness.check("a name after 'Who was' is the person", len(_find_shared(NEW_VIDEO, sample_name="Who was Mary Hill (film set)")) == 1)
