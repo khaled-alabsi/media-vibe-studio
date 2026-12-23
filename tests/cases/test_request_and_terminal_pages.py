@@ -104,6 +104,16 @@ def test_each_word_of_a_card_is_marked_with_its_own_box_defect():
         harness.check(f"the data is marked, {owner}", "mug" in found.get(f"{owner}.request.body", ""), str(found))
 
 
+def test_all_lines_of_an_animation_are_typed_before_it_ends_defect():
+    # Defect: with several lines in one animation the last ones were still coming when it ended, so a line that was added stood half faded or not at all.
+    # Fix: the lines are typed faster, as much as the animation needs, unless their own seconds are set.
+    script = """return [...document.querySelectorAll(".terminal-line")].map((row) => ({opacity: parseFloat(getComputedStyle(row).opacity), letters: row.textContent.length}));"""
+    lines = [{"id": f"l{place}", "kind": "output" if place % 3 == 2 else "command", "text": "x" * 40} for place in range(10)]
+    found, = probe([make_case("terminal", {"lines": lines}, [(1, {"action": "type", "targets": [line["id"] for line in lines]})], script, time=2.95)])
+    if found:
+        harness.check("all ten lines stand whole at the end of their animation of three seconds", all(row["opacity"] > 0.98 and row["letters"] >= 40 for row in found), str(found))
+
+
 def test_a_terminal_with_few_lines_writes_them_large_and_a_whole_row_opens_its_words_defect():
     # Defect: two short lines were as small as ten long ones in a wide frame, and the ground right of a command's words opened nothing.
     # Fix: the letters are as large as the lines leave room for, and the row is marked with its words' box.

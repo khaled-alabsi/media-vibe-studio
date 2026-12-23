@@ -947,6 +947,11 @@ export function sayPickedName(schema, scene, field, textField, actionDict = {}) 
   if (countedName) {
     return countedName;
   }
+  // a word in a part of a thing that is named by its boxes (the status number of a request's answer) stands for that thing
+  const isInPart = /^\w+\.\d+$/.test(field) && String(textField ?? "").startsWith(`${field}.`) && textField.slice(field.length + 1).includes(".");
+  if (isInPart && readFieldSchema(schema, field.slice(0, field.lastIndexOf("."))).item_name !== undefined) {
+    return sayItemName(schema, scene.data, field);
+  }
   const isPicture = Boolean(textField) && isPictureField(schema, textField);
   const boxSchema = textField ? readFieldSchema(schema, textField) : {};
   if (typeof boxSchema.picked_name === "string") {      // the thing whose number the box holds: "The globe", never "Starting longitude 10"

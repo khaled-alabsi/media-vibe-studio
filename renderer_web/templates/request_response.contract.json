@@ -55,8 +55,8 @@
           "type": "object", "additionalProperties": false, "required": ["id", "from", "to", "request"],
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
-            "from": {"title": "Sent by", "type": "string", "choose_from": "parties[].id", "description": "the `id` of the party that sends it"},
-            "to": {"title": "Sent to", "type": "string", "choose_from": "parties[].id", "description": "the `id` of the party that receives it, another party than the sender"},
+            "from": {"title": "Sent by", "hint": "The party that sends it","type": "string", "choose_from": "parties[].id", "description": "the `id` of the party that sends it"},
+            "to": {"title": "Sent to", "hint": "Another party than the sender","type": "string", "choose_from": "parties[].id", "description": "the `id` of the party that receives it, another party than the sender"},
             "request": {"title": "What it says", "type": "object", "required": ["path"],
                         "properties": {"method": {"title": "Method of the request", "hint": "Such as GET or POST; may stay empty", "type": "string", "minLength": 1, "maxLength": 7}, "path": {"title": "Words of the message", "hint": "Such as /orders or \"Is the seat free?\"", "type": "string", "minLength": 1, "maxLength": 30},
                                        "body": {"title": "Data sent with it", "type": "object"}}},

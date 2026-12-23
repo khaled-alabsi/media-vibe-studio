@@ -4,7 +4,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {changeSceneContent, collectTargetChoices} from "../web/src/project_model.js";
-import {addBeside, addUnder, findUnderButton, joinFieldItems, listPickedChoices, moveFieldItem, readDataBoxText, sayDataBox, sayItemName} from "../web/src/field_pick.js";
+import {addBeside, addUnder, findUnderButton, joinFieldItems, listPickedChoices, moveFieldItem, readDataBoxText, sayDataBox, sayItemName, sayPickedName} from "../web/src/field_pick.js";
 import {chooseTypingBox} from "../web/src/picture_typing.js";
 
 function readEntry(name) {
@@ -45,6 +45,14 @@ test("a request and its cards are named by what they say defect", () => {
   assert.equal(labelOf["order.request"], "POST /orders");
   assert.equal(labelOf["order.response"], "201 Created (POST /orders)");
   assert.equal(sayItemName(REQUEST.dataSchema, {messages: [{id: "m", request: {path: "Hello"}}]}, "messages.0"), "Hello", "a message with no method");
+});
+
+test("a picked card is called by its request, whichever word was clicked defect", () => {
+  // Defect: the bar said "POST" after a click on the method and "/orders" after one on the path. Fix: the words of a part name the whole thing.
+  const scene = makeExample(REQUEST);
+  for (const box of ["request.method", "request.path", "request.body", "response.status", "response.text"]) {
+    assert.equal(sayPickedName(REQUEST.dataSchema, scene, "exchanges.0", `exchanges.0.${box}`), "POST /orders", box);
+  }
 });
 
 test("a message pulled higher is sent earlier, with its answer defect", () => {

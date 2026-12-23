@@ -2024,7 +2024,7 @@ Ids:
 - line: lines[].id
 
 Actions:
-- `type` (targets: line ids): the named lines play in the order named: a command is typed over the animation; an output or error line appears whole after it; a command types at 18 letters a second and a pause of 0.35 s follows it, an output fades in over 0.25 s and a pause of 0.3 s follows it (the settings How long a line takes and Pause after a line replace those numbers for every line of the event)
+- `type` (targets: line ids): the named lines play in the order named: a command is typed over the animation; an output or error line appears whole after it; a command types at 18 letters a second and a pause of 0.35 s follows it, an output fades in over 0.25 s and a pause of 0.3 s follows it, all of it faster when the animation is too short for its lines (the settings How long a line takes and Pause after a line replace those numbers for every line of the event)
 - `highlight` (targets: line ids): marks the named lines with an accent band; the ones marked before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
 
 ```json

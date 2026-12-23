@@ -82,11 +82,12 @@
   // A terminal session: a command typed letter by letter, then its output printed.
   // data: {title: "bash", prompt: "$", lines: [{id, kind: "command" | "output" | "error", text}]}
   // events: type      targets: line ids; a command is typed over the animation, an output or error line appears whole
-  //                   seconds?: how long a command takes to type (18 letters a second, at most 0.7 of the animation) or an
+  //                   seconds?: how long a command takes to type (18 letters a second, faster when the lines would not fit the animation) or an
   //                   output takes to fade in (0.25); step?: the pause after a line (0.35 after a command, 0.3 after an output)
   //         highlight targets: line ids marked with an accent band; the ones marked before go back; seconds?: 0.3
   const TYPE_CHARS_PER_SECOND = 18;       // a person typing fast, slow enough to read along
-  const WIDE_MAX_FONT_PX = 56;            // a few short lines are drawn this large at most in a wide frame
+  const END_REST_SECONDS = 0.35;          // the last line stands whole this long before its animation ends
+  const WIDE_MAX_FONT_PX = 56;           // a few short lines are drawn this large at most in a wide frame
   const WIDE_LEAST_FONT_PX = 34;          // ten lines of 60 letters
   const WIDE_LINE_HEIGHT = 1.5;           // the same as the stylesheet's
   const WIDE_BODY_PADDING_PX = 28;
@@ -241,19 +242,23 @@
     for (const event of timeline.events) {
       let at = kit.findEventStart(timeline, event);
       if (event.action === "type") {
-        for (const lineId of event.targets) {
-          const part = findPart(lineId);
+        // the lines are typed as fast as their animation needs, so the last one stands whole when it ends; seconds the person set hold
+        const typeOf = (part) => Math.max(0.2, part.line.text.length / TYPE_CHARS_PER_SECOND);
+        const partList = event.targets.map(findPart);
+        const wanted = partList.reduce((sum, part, place) => sum + (part.line.kind === "command" ? typeOf(part) : 0.25)
+                                                             + (place === partList.length - 1 ? 0 : part.line.kind === "command" ? 0.35 : 0.3), 0);
+        const pace = Math.min(1, Math.max(0.1, animationEnd(event.animation) - at - END_REST_SECONDS) / wanted);
+        for (const part of partList) {
           masterTimeline.set(part.row, {opacity: 1}, at);
           if (part.line.kind !== "command") {
             typingList.push({part, start: at, seconds: 0});
-            masterTimeline.fromTo(part.row, {opacity: 0}, {opacity: 1, duration: kit.readEventSeconds(event, 0.25)}, at);
-            at += kit.readEventStep(event, 0.3);
+            masterTimeline.fromTo(part.row, {opacity: 0}, {opacity: 1, duration: kit.readEventSeconds(event, 0.25 * pace)}, at);
+            at += kit.readEventStep(event, (0.25 + 0.3) * pace);
             continue;
           }
-          const typeSeconds = kit.readEventSeconds(event, Math.max(0.2, Math.min(part.line.text.length / TYPE_CHARS_PER_SECOND,
-                                                                                 (animationEnd(event.animation) - at) * 0.7)));
+          const typeSeconds = kit.readEventSeconds(event, typeOf(part) * pace);
           typingList.push({part, start: at, seconds: typeSeconds});
-          at += typeSeconds + kit.readEventStep(event, 0.35);     // the Enter key: a short pause before the output comes
+          at += typeSeconds + kit.readEventStep(event, 0.35 * pace);     // the Enter key: a short pause before the output comes
         }
       } else if (event.action === "highlight") {
         const markSeconds = kit.readEventSeconds(event, 0.3);
