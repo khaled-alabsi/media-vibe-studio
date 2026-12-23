@@ -1,0 +1,1072 @@
+{
+ "name": "Keanu Reeves: There are no plans (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "keanu-reeves-open-question-synth",
+ "thread": "He had no plan for the biggest film of his life, only a wish for stories he loved, and he held on to it when his own body stood in the way.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from a plan, to a wish",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+    "face": {
+     "x": 0.3408,
+     "y": 0.1289,
+     "w": 0.2702,
+     "h": 0.2778
+    },
+    "words": "There are no plans. ... You can have a wish or a desire or a want or a hope."
+   },
+   "animations": [
+    {
+     "words": "\"There are no plans. ... You can have a wish or a desire or a want or a hope.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them and when, what plans they were about, and the year the story goes back to.",
+   "turn": "from his words, to the film behind them",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "clip",
+      "src": "resource:2026-11-dogstar-mexico-city-warm-light.mp4",
+      "clip_start": 0.0,
+      "clip_end": 2.9,
+      "speed": 0.45
+     },
+     {
+      "id": "asked",
+      "kind": "photo",
+      "src": "resource:2025-tiff-01.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "laughs",
+      "kind": "photo",
+      "src": "resource:2019-e3-xbox-4-laughing-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:2009-tiff-josh-jensen-tall.jpg",
+      "move": "push_in"
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Keanu Reeves",
+      "place": "bottom"
+     },
+     {
+      "id": "matrix",
+      "text": "The Matrix",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Keanu Reeves said these words to Empire magazine in nineteen ninety-nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "You can have a wish"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "Empire had asked if there was a plan behind the films he chose.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "asked"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His new film, The Matrix, had just gone to number one in America.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the films he chose"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughs"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "matrix"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "To see how it came to him unplanned, we go back to nineteen ninety-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The Matrix"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-part",
+   "title": "The part",
+   "titleIsDefault": true,
+   "context": "The video goes back to 1996; now who was looking for a hero, who said no, and how the part came to him.",
+   "turn": "from a part for two other stars, to a story he loved",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "lilly",
+      "src": "resource:2012-lilly-wachowski-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "lana",
+      "src": "resource:2012-lana-wachowski-tall.jpg",
+      "year": 1996,
+      "caption": "The Wachowskis"
+     },
+     {
+      "id": "neo",
+      "src": "resource:2019-e3-xbox-1.jpg",
+      "year": 1996,
+      "caption": "Neo"
+     },
+     {
+      "id": "smith",
+      "src": "resource:2016-will-smith-comic-con-tall.jpg",
+      "year": 1996,
+      "caption": "Will Smith"
+     },
+     {
+      "id": "dicaprio",
+      "src": "resource:2008-leonardo-dicaprio-tall.jpg",
+      "year": 1996,
+      "caption": "Leonardo DiCaprio"
+     },
+     {
+      "id": "wins",
+      "src": "resource:2014-john-wick-fantastic-fest-10-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "script",
+      "src": "resource:2014-john-wick-hanks-reading-tall.jpg",
+      "year": 1996
+     },
+     {
+      "id": "loved",
+      "src": "resource:2013-fantastic-fest-stage-bw-tall.jpg",
+      "year": 1996
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Two directors, the Wachowskis, needed an actor to play their hero, Neo.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "nineteen ninety-six"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lilly"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lana"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "lana"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "Neo is a computer hacker who finds out that his world is fake.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Neo"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "neo"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "neo"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Will Smith did not quite understand the idea, and he turned the part down.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his world is fake"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smith"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "smith"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Leonardo DiCaprio accepted, but he did not want so many effects right after Titanic.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he turned the part down"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dicaprio"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "dicaprio"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "When he left, the studio pushed for Keanu, and he won the part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he did not want so many effects"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wins"
+       ],
+       "at": 0.15
+      }
+     ]
+    },
+    {
+     "words": "He told Empire that it was the script that drew him to the film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he won the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "script"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"I loved the dialogue and the ideas in the piece.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the script that drew him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "loved"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-training",
+   "title": "Four months of training",
+   "titleIsDefault": true,
+   "context": "He won the part for its story; now what the directors asked of him, and what he would rather do.",
+   "turn": "from a wish for the theatre, to months of fights",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2013-tiger-chen-tiff-pose-tall.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2014-john-wick-fantastic-fest-3-tall.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:1889-anton-chekhov-tall.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "teacher",
+      "x": 0.05,
+      "y": 0.08,
+      "w": 0.7,
+      "h": 0.4,
+      "person": true,
+      "note": "Tiger Chen, his teacher"
+     },
+     {
+      "id": "chekhov",
+      "x": 0.1,
+      "y": 0.18,
+      "w": 0.8,
+      "h": 0.5,
+      "person": true,
+      "note": "Anton Chekhov"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the Wachowskis wanted the actors to do the fights themselves.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the dialogue and the ideas"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That meant four months of kung fu training, from October nineteen ninety-seven.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "do the fights themselves"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "teacher"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Keanu had to think about that, and he told them why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "four months of kung fu training"
+     },
+     "events": []
+    },
+    {
+     "words": "\"I'm tired and I just want to do Chekhov.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he told them why"
+     },
+     "events": []
+    },
+    {
+     "words": "Anton Chekhov was a Russian writer of plays for the theatre.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Chekhov"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "chekhov"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "The directors said, \"You can do Chekhov when you're older.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Chekhov"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "chekhov"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-neck",
+   "title": "The neck",
+   "titleIsDefault": true,
+   "context": "The directors send him to the training; now what his own body said to that plan.",
+   "turn": "from a body that fails, to a man who asks for more",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "straight",
+      "kind": "photo",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "bent",
+      "kind": "photo",
+      "src": "resource:2016-festival-of-speed-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "insists",
+      "kind": "photo",
+      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "punches",
+      "kind": "photo",
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "move": "pull_out"
+     },
+     {
+      "id": "more",
+      "kind": "photo",
+      "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+      "move": "push_in"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But nobody plans an operation, and before the training his neck needed one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "when you're older"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "straight"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Problems with the discs in his neck were making him lose his balance.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his neck needed one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bent"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was still healing when the training began, but he insisted on taking part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "lose his balance"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "insists"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His trainer let him punch, but for two months Keanu could not kick.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he insisted on taking part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "punches"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Still, he even asked to train on his days off.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could not kick"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "more"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-hit",
+   "title": "The hit",
+   "titleIsDefault": true,
+   "context": "He trained on his days off too; now what became of the film, and what he had known of it before.",
+   "turn": "from hard work, to a surprise",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1979-graumans-chinese-theater-tall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2019-sao-paulo-portrait.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2009-berlin-portrait.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "front",
+      "x": 0.15,
+      "y": 0.42,
+      "w": 0.7,
+      "h": 0.3,
+      "note": "The Matrix, 1999"
+     },
+     {
+      "id": "looks",
+      "x": 0.3,
+      "y": 0.12,
+      "w": 0.48,
+      "h": 0.4,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The film he trained for came out in March nineteen ninety-nine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "asked to train"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "front"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "It earned about seven times what it had cost.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "came out in March"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "front"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Empire asked Keanu if he had known that it would be a hit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "seven times what it had cost"
+     },
+     "events": []
+    },
+    {
+     "words": "He had not, and Empire asked if anyone can tell.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "if he had known"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "looks"
+       ],
+       "at": 0.1,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "Keanu said, \"No one knows. No one can tell ...\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "asked if anyone can tell"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "Nobody could tell that the film would be a hit; now why he said the words.",
+   "turn": "from a hit nobody planned, to a wish that was enough",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "seated",
+      "src": "resource:2013-fantastic-fest-portrait.jpg",
+      "year": 1999
+     },
+     {
+      "id": "calm",
+      "src": "resource:2013-tiff-gabbot-portrait.jpg",
+      "year": 1999
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He could not foresee a hit, but he could wish for different kinds of films.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "No one can tell"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "seated"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he said the words that opened this video.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he could wish"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "calm"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he said the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:2013-tiff-man-of-tai-chi-04.jpg",
+    "face": {
+     "x": 0.3408,
+     "y": 0.1289,
+     "w": 0.2702,
+     "h": 0.2778
+    },
+    "words": "There are no plans. ... You can have a wish or a desire or a want or a hope.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "A wish was enough for him; a last new photo of him, a pause, then one question about the viewer's own wish.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2024-dogstar-kentish-cropped.jpg",
+    "cutout": {
+     "src": "resource:2024-dogstar-kentish-cropped-cutout.png"
+    },
+    "face": {
+     "x": 0.3515,
+     "y": 0.1451,
+     "w": 0.1721,
+     "h": 0.1432
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What do you wish for that you could never plan?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "2013-tiff-man-of-tai-chi-04.jpg",
+   "credit": "Keanu Reeves at the premiere of Man of Tai Chi, TIFF 2013, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_04_(9780245332).jpg"
+  },
+  {
+   "file": "2026-11-dogstar-mexico-city-warm-light.mp4",
+   "credit": "Keanu Reeves with Dogstar in Mexico City, November 2026 (cut, no sound, slowed), Tele Urban, CC BY 3.0, https://www.youtube.com/watch?v=thGBiDCAK6s"
+  },
+  {
+   "file": "2025-tiff-01.jpg",
+   "credit": "Keanu Reeves at TIFF 2025, Gabriel Hutchinson, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_at_TIFF_2025_01.jpg"
+  },
+  {
+   "file": "2019-e3-xbox-4-laughing-tall.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019 (cut), Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(4).jpg"
+  },
+  {
+   "file": "2009-tiff-josh-jensen-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Josh Jensen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Josh_Jensen_-_Keanu_Reeves.jpg"
+  },
+  {
+   "file": "2012-lilly-wachowski-tall.jpg",
+   "credit": "Lilly Wachowski, 2012 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Lana_and_Lilly_Wachowski.jpg"
+  },
+  {
+   "file": "2012-lana-wachowski-tall.jpg",
+   "credit": "Lana Wachowski, 2012 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Lana_and_Lilly_Wachowski.jpg"
+  },
+  {
+   "file": "2019-e3-xbox-1.jpg",
+   "credit": "Keanu Reeves at Xbox E3 2019, Microsoft Corporation, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Xbox_E3_2019_Keanu_Reeves_(1).jpg"
+  },
+  {
+   "file": "2016-will-smith-comic-con-tall.jpg",
+   "credit": "Will Smith at San Diego Comic-Con 2016 (cut), Gage Skidmore, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Will_Smith_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "2008-leonardo-dicaprio-tall.jpg",
+   "credit": "Leonardo DiCaprio, 2008 (cut), Colin Chou, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:LeonardoDiCaprioNov08.jpg"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-10-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21123618845/"
+  },
+  {
+   "file": "2014-john-wick-hanks-reading-tall.jpg",
+   "credit": "Keanu Reeves, John Wick red carpet, Fantastic Fest 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves,_John_Wick_Red_Carpet,_Fantastic_Fest_2014_Austin,_Texas_2014--11_(21131325711).jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-stage-bw-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615415265).jpg"
+  },
+  {
+   "file": "2014-john-wick-benavides-fists-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), Daniel Benavides, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(15290511881).jpg"
+  },
+  {
+   "file": "2013-tiger-chen-tiff-pose-tall.jpg",
+   "credit": "Tiger Chen at the premiere of Man of Tai Chi, TIFF 2013 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Man_of_Tai_Chi_02_(9780497483)_(2).jpg"
+  },
+  {
+   "file": "2009-tiff-bucajack-tall.jpg",
+   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
+  },
+  {
+   "file": "2014-john-wick-fantastic-fest-3-tall.jpg",
+   "credit": "Keanu Reeves at Fantastic Fest 2014 (cut), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/20502502883/"
+  },
+  {
+   "file": "1889-anton-chekhov-tall.jpg",
+   "credit": "Anton Chekhov, 1889 (cut), V. Chekhovskii, public domain, https://commons.wikimedia.org/wiki/File:Anton_Chekhov_1889.jpg"
+  },
+  {
+   "file": "2024-lana-primavera-tall.jpg",
+   "credit": "Keanu Reeves at Primavera Sound 2024 (cut), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_LanaDRPrimavera_310524_(22_of_147)_(53765066346)_(cropped).jpg"
+  },
+  {
+   "file": "2016-festival-of-speed-tall.jpg",
+   "credit": "Keanu Reeves at the Festival of Speed 2016 (cut), Matthew Lamb, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:FoS20162016_0625_114718AA_(27290276714).jpg"
+  },
+  {
+   "file": "2014-john-wick-hanks-bw-tall.jpg",
+   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-2-tall.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-2.jpg"
+  },
+  {
+   "file": "1979-graumans-chinese-theater-tall.jpg",
+   "credit": "Grauman's Chinese Theater, Hollywood, 1979 (cut), John Margolies, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Grauman%27s_Chinese_Theater,_Hollywood,_California_LCCN2017707847.tif"
+  },
+  {
+   "file": "2019-sao-paulo-portrait.jpg",
+   "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
+  },
+  {
+   "file": "2009-berlin-portrait.jpg",
+   "credit": "Keanu Reeves at the Berlin Film Festival 2009, Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "2013-fantastic-fest-portrait.jpg",
+   "credit": "Keanu Reeves 2013, Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_(10615146086)_(cropped).jpg"
+  },
+  {
+   "file": "2013-tiff-gabbot-portrait.jpg",
+   "credit": "Keanu Reeves 2013 TIFF, GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2013_TIFF.jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped.jpg",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024, Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  },
+  {
+   "file": "2024-dogstar-kentish-cropped-cutout.png",
+   "credit": "Keanu Reeves with Dogstar in Kentish Town, 19 June 2024 (cut out), Raph_PH, CC BY 2.0, https://commons.wikimedia.org/wiki/File:DogstarKentish190624_(19_of_69)_(53803219643)_Cropped.jpg"
+  }
+ ]
+}
