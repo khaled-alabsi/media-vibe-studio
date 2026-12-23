@@ -412,7 +412,7 @@ describe("a word put in its own place (desktop)", () => {
                 `the word is drawn where it was put: ${JSON.stringify(placedPoint)} then ${JSON.stringify(afterPoint)}`);
       await page.screenshot({path: path.join(SHOT_DIR, "placed-desktop.png")});
 
-      // a word just added goes where the first tap on an empty spot of the board lands
+      // a word just added takes free room of the board by itself, and a tap on an empty spot lets it go and moves nothing
       // an empty spot: at least 40 screen pixels from every piece the board drew, and off the avatar
       const frameBox = await frame.boundingBox();
       const avatarBox = await page.getByTestId("avatar-box").boundingBox().catch(() => null);
@@ -436,15 +436,15 @@ describe("a word put in its own place (desktop)", () => {
       saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.length === 5);
       await page.getByRole("button", {name: "Add word", exact: true}).click();
       const added = (await saved).data.cells.at(-1);
-      await page.getByTestId("stage-line").getByText(/added\. (Tap an empty spot of the board to put it there|Tap the board to place it)/).waitFor();
-      saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.id === added.id && cell.at));
+      await page.getByTestId("stage-line").getByText(/added\. Drag it to move it\. Tap an empty spot to let go\./).waitFor();
       await page.locator('iframe[title="Previous scene page"]').waitFor({state: "detached", timeout: VIEW_READY_LIMIT_MS});     // the board with the new word is drawn
-      await page.waitForTimeout(1500);     // a tap within a second of the add is not taken yet
+      const newPoint = await pointOf(`cell:${added.id}`);
+      await page.getByTestId("pick-box").waitFor();
       await page.mouse.click(tapPoint.x, tapPoint.y);
-      const put = (await saved).data.cells.find((cell) => cell.id === added.id);
-      const frameHeight = await frame.evaluate((element) => element.contentWindow.innerHeight);
-      assert.ok(Math.abs(put.at[0] - spot.x / spot.width) < 0.01 && Math.abs(put.at[1] - spot.y / frameHeight) < 0.01,
-                `the tap put the word there: ${put.at}, tapped at ${spot.x / spot.width}, ${spot.y / frameHeight}`);
+      await page.getByTestId("pick-box").waitFor({state: "detached"});
+      const letGoPoint = await pointOf(`cell:${added.id}`);
+      assert.ok(Math.abs(letGoPoint.x - newPoint.x) < 1 && Math.abs(letGoPoint.y - newPoint.y) < 1,
+                `the tap moved the new word: ${JSON.stringify(newPoint)} then ${JSON.stringify(letGoPoint)}`);
     } finally {
       await context.close();
     }

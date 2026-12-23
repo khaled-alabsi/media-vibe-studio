@@ -173,6 +173,21 @@ async function openPickedCard(page, isPhone) {
   }
 }
 
+// Wait until the picked thing's card is shown. On a phone "Open its card" also puts the cursor in it; a desktop's click only shows it, so the
+// keys stay on the board (Delete takes the thing away).
+async function waitForShownCard(page, card, isPhone) {
+  if (isPhone) {
+    await card.locator(":focus").waitFor({timeout: 10000});
+    return;
+  }
+  await card.and(page.locator("[data-selected]")).waitFor({timeout: 10000});
+  await page.waitForFunction((element) => {
+    const box = element.getBoundingClientRect();
+    return box.height > 0 && box.top < window.innerHeight && box.bottom > 0;
+  }, await card.elementHandle(), {timeout: 10000});
+  assert.equal(await card.locator(":focus").count(), 0, "the cursor stays out of the card, so Delete still reaches the board");
+}
+
 // A finger swipe across the stage from `start` to `end`, sent as the touch events the page listens to.
 async function swipeStage(page, start, end) {
   await page.getByTestId("drop-area").evaluate((stage, points) => {
@@ -216,9 +231,9 @@ for (const [kindName, options] of SIZE_LIST) {
         let board = (await saved).scenes[BOARD_SCENE_INDEX];
         // round 10: it joins the last row ("wir" alone in row 2), as a teacher writes the next word beside the last
         assert.equal(board.data.cells.find((cell) => cell.id === "word").stage, 2, "the new word stands beside the example's last word");
-        assert.match(await stageLine.innerText(), isPhone ? /^Word \(still empty\) added\. Tap the board to place it\.$/
-                                                         : /^Word \(still empty\) added\. Tap an empty spot of the board to put it there, or drag it\.$/,
-                     "the new word is picked on the board, and the line says a tap puts it");
+        assert.match(await stageLine.innerText(), isPhone ? /^Word \(still empty\) added\. Drag it to move it\.$/
+                                                         : /^Word \(still empty\) added\. Drag it to move it\. Tap an empty spot to let go\.$/,
+                     "the new word is picked on the board, and the line says a drag moves it");
         assert.match(await notice.innerText(), /^Word added\./);
         saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.text === "Haus"));
         const typingBox = page.locator("input:focus, textarea:focus");     // the word's card on a desktop, the box under the board on a phone
@@ -331,7 +346,7 @@ for (const [kindName, options] of SIZE_LIST) {
         await tapAt(page, point, isPhone);
         await openPickedCard(page, isPhone);
         const card = page.locator(`[data-board-item="cell:${word.id}"]`);
-        await card.locator(":focus").waitFor({timeout: 10000});
+        await waitForShownCard(page, card, isPhone);
         assert.equal(await card.getAttribute("data-selected"), "true", "the picked card is marked");
         await page.evaluate(() => document.activeElement.blur());
         assert.equal(await card.getAttribute("data-selected"), "true", "the tint stays when the cursor leaves the card");
@@ -361,7 +376,7 @@ for (const [kindName, options] of SIZE_LIST) {
         // 3. Escape lets it go too
         await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
         await openPickedCard(page, isPhone);
-        await card.locator(":focus").waitFor({timeout: 10000});
+        await waitForShownCard(page, card, isPhone);
         await page.keyboard.press("Escape");
         await page.locator("[data-board-item][data-selected]").waitFor({state: "detached", timeout: 10000});
       } finally {
@@ -369,7 +384,7 @@ for (const [kindName, options] of SIZE_LIST) {
       }
     });
 
-    test("a tap reaches a card in a folded group, and a diagram's card takes the cursor on its title", async () => {
+    test("a tap reaches a card in a folded group, and a diagram's card is shown from its title", async () => {
       // Defect: with the group of words folded, a tap on a word moved the cursor nowhere; a tap on a diagram put it in a box deep
       // in the diagram's settings, not on the diagram's card.
       // Fix: the group opens and the word's box gets the cursor; a diagram's card gets the cursor on its title.
@@ -383,7 +398,7 @@ for (const [kindName, options] of SIZE_LIST) {
         await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
         await openPickedCard(page, isPhone);
         const card = page.locator(`[data-board-item="cell:${word.id}"]`);
-        await card.locator(":focus").waitFor({timeout: 10000});
+        await waitForShownCard(page, card, isPhone);
 
         // 1. the group of words folded, then a tap on the word
         const groupControl = page.locator(".mantine-Accordion-control", {hasText: "Words, formulas and diagrams"});
@@ -404,7 +419,7 @@ for (const [kindName, options] of SIZE_LIST) {
         await page.getByTestId("pick-box").waitFor({state: "detached", timeout: 10000});
         await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
         await openPickedCard(page, isPhone);
-        await card.locator("input:focus").waitFor({timeout: 10000});
+        await waitForShownCard(page, card, isPhone);
 
         // 2. a ready-made diagram added under the board, drawn, then tapped: its card's title holds the cursor
         await showView(page, isPhone);
@@ -427,7 +442,7 @@ for (const [kindName, options] of SIZE_LIST) {
                         + ` the frame ${JSON.stringify(state)}; the diagram at ${JSON.stringify(await findPiecePoint(page, "cell:chart"))}`);
           });
         await openPickedCard(page, isPhone);
-        await page.locator('[data-board-item="cell:chart"] .card-head strong:focus').waitFor({timeout: 10000});
+        await waitForShownCard(page, page.locator('[data-board-item="cell:chart"]'), isPhone);
       } finally {
         await context.close();
       }
@@ -571,7 +586,7 @@ for (const [kindName, options] of SIZE_LIST) {
   });
 
   describe(`a tap on the chalkboard (${kindName})`, () => {
-    test("a tap on a word the board drew puts the cursor in that word's card, titled by the word", async () => {
+    test("a tap on a word the board drew shows that word's card, titled by the word", async () => {
       const isPhone = kindName === "phone";
       const context = await browser.newContext(options);
       const page = await context.newPage();
@@ -607,18 +622,27 @@ for (const [kindName, options] of SIZE_LIST) {
 
         // 2. the word's card holds the cursor, and its title is the word, not a cell number
         const card = page.locator(`[data-board-item="cell:${word.id}"]`);
-        await card.locator(":focus").waitFor({timeout: 10000});
+        await waitForShownCard(page, card, isPhone);
         assert.equal(await card.locator(".card-head strong").innerText(), `Word: ${word.text}`);
-        const isCovered = await page.evaluate(() => {   // a notice at the panel's foot must not hide the box being typed in
-          const box = document.activeElement;
-          const rect = box.getBoundingClientRect();
-          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-          return !(hit === box || box.contains(hit));
-        });
-        assert.equal(isCovered, false, "the box with the cursor is in view and nothing covers it");
-        assert.equal(await page.locator(".cell-card .card-head").filter({hasText: /^Cell \d/}).count(), 0, "no card is titled Cell N");
+        const wordBox = isPhone ? card.locator(":focus") : card.locator("input").first();
         mkdirSync(path.join(REPO_ROOT, "temp", "chalkboard-tap"), {recursive: true});
         await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `picked-${kindName}.png`)});
+        // a notice at the panel's foot must not hide the word's box; a phone's panel takes no tap while it still comes in, so that move ends first
+        const cover = await wordBox.evaluate(async (box) => {
+          let covering = "";
+          for (let frame = 0; frame < 120; frame += 1) {
+            const rect = box.getBoundingClientRect();
+            const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+            if (hit === box || box.contains(hit)) {
+              return "";
+            }
+            covering = `${hit?.tagName}.${hit?.className} over ${box.tagName} at ${Math.round(rect.x)}, ${Math.round(rect.y)}`;
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+          }
+          return covering;
+        });
+        assert.equal(cover, "", "the word's box is in view and nothing covers it");
+        assert.equal(await page.locator(".cell-card .card-head").filter({hasText: /^Cell \d/}).count(), 0, "no card is titled Cell N");
 
         // 3. a formula just added under the board holds the cursor at once: in its card on a desktop, in the box under the
         // board on a phone, so the person types without scrolling to find it
