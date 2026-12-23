@@ -92,6 +92,9 @@
   const SEA_SAMPLE_ROWS = 16;              // the ground round the place is sampled at this many points down the frame
   const SEA_SAMPLE_COLUMNS = 9;             //   and across it
   const MIN_LAND_SHARE = 0.05;              // under this share of land the place is in open sea: the drawn map would be one colour
+  // where the drawn map takes over, under this share of land it shows small islands as crude outlines in flat blue (Martinique with
+  // its neighbours: about a tenth), and is left out as over open sea; round a place on a mainland's coast about half is land
+  const MIN_MAP_LAND_SHARE = 0.15;
   const WIDE_TAG_EDGE = {left: 60, top: 60};   // the place's name tag's corner in a wide frame
   // a zoom is short and eases out (fast, then landing slowly), so its picture, which can only come up once it covers the frame
   // near the zoom's end, comes about a second after its word
@@ -264,7 +267,7 @@
     // a place in open sea (an atoll, a small island) has no land round it on the drawn map, which would show one flat colour
     // with a dot between the earth and the first picture from space: there the earth's own photo stays until the picture covers.
     // The ground round the place is sampled over the frame at the scale where the map would take over
-    const isOpenSeaAt = (scale) => {
+    const isLandUnderShareAt = (scale, minLandShare) => {
       const lookout = d3.geoOrthographic().clipAngle(90).rotate([-data.lon, -data.lat]).scale(scale).translate([place.x, place.y]);
       let landCount = 0;
       let count = 0;
@@ -277,7 +280,7 @@
           }
         }
       }
-      return count > 0 && landCount / count < MIN_LAND_SHARE;
+      return count > 0 && landCount / count < minLandShare;
     };
     // deep inside one country (a lake far from any border or coast) the drawn map is one flat colour too, a beige screen with a
     // dot, at the scale where the first picture takes over: there the earth's photo stays until that picture covers, as at sea.
@@ -350,7 +353,7 @@
     const mapScale = Math.max(earthFadeScale * EARTH_FADE_SPAN * 1.1, FRAME_W * EARTH_RADIUS_KM / mapWidthKm);
     // sampled where the earth fades and where the drawn map takes over: round a small island other land can still fill the frame
     // where the earth fades (Montserrat's neighbours and South America), and the map then shows one island in flat blue
-    const isOpenSea = isOpenSeaAt(earthFadeScale * EARTH_FADE_SPAN) || isOpenSeaAt(mapScale);
+    const isOpenSea = isLandUnderShareAt(earthFadeScale * EARTH_FADE_SPAN, MIN_LAND_SHARE) || isLandUnderShareAt(mapScale, MIN_MAP_LAND_SHARE);
     // the drawn map is left out wherever it would be one flat colour: round a place in open sea, or deep inside one country
     const isMapBare = isOpenSea || isMapOneColourAt(pictureList.length > 0 ? pictureList[0].coverScale : mapScale);
     const zoomStart = new Map();
