@@ -38,6 +38,14 @@ def _read_login() -> dict[str, str]:
     return login_dict
 
 
+def build_certificate_context() -> ssl.SSLContext:
+    """Give me the certificates a server is checked against: the Mac's file where there is one, else the system's own."""
+
+    certificate_file = CERTIFICATE_FILE if Path(CERTIFICATE_FILE).is_file() else None
+
+    return ssl.create_default_context(cafile=certificate_file)
+
+
 def _call(url: str,
           body: bytes | None,
           token: str | None,
@@ -49,8 +57,7 @@ def _call(url: str,
     if token:
         header_dict["Cookie"] = f"access_token={token}"
     request = urllib.request.Request(url, data=body, headers=header_dict, method=method)
-    context = ssl.create_default_context(cafile=CERTIFICATE_FILE)
-    with open_url(request, context=context, timeout=CONNECT_SECONDS) as response:
+    with open_url(request, context=build_certificate_context(), timeout=CONNECT_SECONDS) as response:
         return json.loads(response.read() or b"{}")
 
 
