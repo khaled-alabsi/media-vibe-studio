@@ -886,9 +886,15 @@
       "id": "s07-question",
       "title": "The question to the viewer",
       "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
-      "template": "brush_photo",
+      "template": "depth_photo",
       "data": {
-        "src": "resource:template-s07-question-1.jpg"
+        "src": "resource:template-s07-question-1.jpg",
+        "face": {
+          "x": 0.3,
+          "y": 0.15,
+          "w": 0.4,
+          "h": 0.25
+        }
       },
       "animations": [
         {
@@ -896,7 +902,7 @@
           "seconds": 1.5,
           "events": [
             {
-              "action": "paint_in",
+              "action": "pop",
               "targets": [],
               "at": 0.0
             }

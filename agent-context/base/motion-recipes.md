@@ -103,8 +103,7 @@ template for an action its entry lacks. A video with no motion (a still picture)
   that moment, and give the next such scene a different one, so no technique becomes the video's only way. A style's
   template shows what a video must have, never how each scene must look: you still pick the technique.
 - **Made by:**
-  - Brush: `brush_photo` paints the photo in and draws on it at the words, a circle round a face, a line under a name, a
-    short note beside it.
+  - Never the brush (`brush_photo`): constitution rule 37, and an agent's build refuses it.
   - Spotlight: `spotlight_photo` brings the photo up out of the dark, glides the camera to the part the words name under
     a soft light while the rest dims, and raises a caption with a place and a year. Zoom only on a photo with room
     around the face (head to chest or waist). On a portrait whose face already fills the frame only the light and the
@@ -118,11 +117,10 @@ template for an action its entry lacks. A video with no motion (a still picture)
   - Depth pop: `depth_photo` cuts the person out of the photo, so the person stands forward while the background drifts
     back and blurs, when the voice names who the person is or what made them known.
 - **Numbers:** one change on the photo about every 3 to 4 seconds of narration.
-- **Pitfalls:** the brush takes at most ten percent of a video's time, and two brush scenes never follow each other
-  (constitution rule 37). Two scenes in a row with the same technique read as a template copied. The owner, on why this
-  card exists: "if we have more spoken text as the scene where the scene is a single image like a person image we use
-  technique to make it more interesting to the viewer than solid image ... in this way brush will be not the only way
-  to go and zoom in will be also not the only way to go and the worker can pick one each time."
+- **Pitfalls:** two scenes in a row with the same technique read as a template copied. The owner, on why this card
+  exists: "if we have more spoken text as the scene where the scene is a single image like a person image we use
+  technique to make it more interesting to the viewer than solid image", with no technique "the only way to go and the
+  worker can pick one each time."
 
 ## A camera move to a detail
 

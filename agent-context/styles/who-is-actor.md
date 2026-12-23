@@ -28,12 +28,11 @@ the photo: "we forgot the intro that we used in the last film, which is a strip 
 problem for future film to come with it and how to create it, because you know you need to generate images." A project of
 this style names it (`"videoStyle": "who-is-actor"`, which the template already holds), and the build refuses an
 actor's video that does not open on the strip. Every other scene of
-the template can be redesigned, enhanced and extended, and the brush is used only where it helps, never by default.
+the template can be redesigned, enhanced and extended.
 The owner's words: "the time rail, so it should sort all the events ... we collected all the important events for this
 actor and we have to sort them and show them in this time rail. Then I think the honor come ... the time rail and the
 start image of the actor are the things that must be in the template. Another thing can be redesigned and enhanced and
-extended." And: "it doesn't need to always start with a brush ... We don't use brush so much ... but it need of course
-start with the person image."
+extended." And: "it need of course start with the person image."
 
 The time rail is the reel. The owner's words: "When you start working on the reel, you don't leave it until the video
 is finished." And: "for the time rail, when you enter it you never leave it ... you leave it only when you will never
@@ -190,7 +189,7 @@ mistakes.
 - When the actor died, the death is the last event of the time line: the `memorial_photo` scene comes after every
   other dated event, and nothing told after it is dated later. Only the closing question follows it, in its own scene
   (the concept's part 8): a pause on the actor's last good photo, such as Patrick Stewart in 2023 in a blue chair at his
-  memoir evening, painted in by the brush, then "What is your favourite Patrick Stewart film?". The owner: "Make
+  memoir evening, where he comes forward out of the photo (`depth_photo`), then "What is your favourite Patrick Stewart film?". The owner: "Make
   sure the dying scene is last in time line as i said before".
 - The template's grey placeholder cards show only what a scene holds. Never keep a template scene's tool, layout or
   marks because the template has them. **Why:** the owner: "using the template some kind disables your ability to
@@ -333,7 +332,7 @@ mistakes.
   And you make some other design ... So it won't be annoying."
   A face tour visits each person once and never comes back to a face it left (constitution rule 32).
   This holds for every photo of several people in the video, not only one scene: a group photo on the work board or in
-  a `brush_photo` scene zooms in on the actor's face at the word that names him, or the photo goes into a `face_tour`
+  a `footage_mix` scene zooms in on the actor's face at the word that names him, or the photo goes into a `face_tour`
   of its own. A reviewer refuses a group photo shown whole with no zoom on a face as `major`. **Why:** a remake kept
   the face tour in one scene and showed four cast photos whole, and the owner: "The zoom in effect in images wirh
   muliple people i asked for is gone".
@@ -341,11 +340,7 @@ mistakes.
 - When the narration stays on one photo for more than about 6 seconds (more words than the photo can say), pick a
   technique from the scene designer's recipe "One photo that stays while the voice keeps talking" in
   `agent-context/base/motion-recipes.md`, a different one for the next such scene.
-  The brush is one option, never the default: brush scenes take at most ten percent of the video's time, and two brush
-  scenes never follow each other (constitution rule 37). The death of the person is a `memorial_photo`. The owner: "I don't want the brush to be the must-have in
-  these videos. As I say, it's option, it's not the only option. And you use it two times after each other. So reduce
-  the usage of it of ten percent of the time of the videos." And: "can't be brush is the only creative way to buy time
-  in a scene that has only one image."
+  Never the brush (constitution rule 37). The death of the person is a `memorial_photo`.
 
 ## Words against plan
 
@@ -414,7 +409,7 @@ The example's `project.json` holds eight such pictures with their entries.
   shape, height or body shape is not the one his photos show. Count the frames of the whole video that show the actor: when fewer
   than half of them do, refuse the video as `major` and name the frames that should show him instead.
 - Check every scene against the constitution and the owner's remarks first; the example comes after them and never
-  excuses a fault. A part of the example that breaks a rule (a brush scene where the owner asked for none, a copy of a
+  excuses a fault. A part of the example that breaks a rule (a brush scene, a copy of a
   photo behind the photo, a clipping over a photo) is a fault in the new video too, never the look to reach. **Why:**
   a critic told to take the example as its bar passed a brush scene and photos over their blurred copies, because the
   example had both.
@@ -441,23 +436,8 @@ The example's `project.json` holds eight such pictures with their entries.
   and refuses a photo it cannot hold this way, so you choose another photo rather than a tighter `focus`. Look at every
   frame of the strip at full size, and refuse any frame where a person is cut at the chin, the chest or the side.
   The owner: "you show half of the first one and you show the second one ... some images are not well fitted".
-- Build each scene as its checked scene plan says. A `brush_photo` scene, when the plan chose it: the request's own photo held, filling the tall frame and pushing in slowly, while a brush draws on it at the
-  words, so something is always being drawn. Mark things that stand near each other in the photo, so the photo stays large. List text burned into the photo (a film's credit
-  line) in `keep`, so the camera never crops it at an edge. When the voice moves on to another photo inside the scene
-  (Zulu, then The Ipcress File, then Alfie), give `photos` instead of `src`: each photo starts at the animation where the voice moves on (`from_animation`), is cut in or
-  painted in by a `paint_in` first in that animation, fills the tall frame and pushes in, and each mark is drawn on the photo on screen at its animation.
-  Put a `circle` on the face (box it from hairline to chin, ear to ear, with `person` true so the ring takes in the whole head)
-  or on the thing the words name, an `underline` under a name or a title that stands in the photo
-  (a film's title card), and at most one `scribble_note` beside a box, a word the voice does not say at that moment
-  (the year, the place, the age; the subtitles already show every spoken word). The narration never tells what the
-  screen shows or what the brush does ("his name in yellow across the screen"). **Why:** the owner, of a demo whose
-  voice said that while the brush lined his name: "I don't have a problem with the brush lining under name. It maybe
-  it is good, but it should be never spoken." Open with `paint_in` when the photo is
-  new to the video, so it is painted in instead of faded in; leave it out otherwise. Read each box off the photo itself, and
-  give each mark its own event on its own word, about one every 3 to 4 seconds. A group photo whose people the words name one
-  by one is a `face_tour`, never this. **Why:** the owner: "sometimes we have more text to speak as what an image could say,
-  so we stay too much on this image or a scene. So maybe if we draw it while we talking, or we draw around it, or continue
-  drawing it with a brush or something, it could be amusing, satisfying."
+- Build each scene as its checked scene plan says. The narration never tells what the screen shows or does ("his name in
+  yellow across the screen"). The owner: "it should be never spoken."
 
 ## Assembly
 

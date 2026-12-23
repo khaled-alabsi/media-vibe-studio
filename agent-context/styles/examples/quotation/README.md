@@ -26,7 +26,7 @@ The video draws in the film-set look of the who-is actor style: light photos, an
 | 6 Later words | `text_card` (kind `quote`) | what the person said of those years later, over a photo not used before |
 | 7 The choices | `spotlight_photo` | the choices the words speak of, one photo each, each with its year and place |
 | 8 Why | `footage_mix` | one or two sentences: this is why the person said the words, over a new photo, the quotation not repeated |
-| 9 The question | `brush_photo` | a pause of 1.5 s while the brush paints in the last good photo, then the closing question |
+| 9 The question | `depth_photo` | a pause of 1.5 s in which the person comes forward out of the last good photo, then the closing question |
 
 **Tools in a row:** two scenes in a row never share a tool, and one tool builds at most two scenes, so a story with
 more events puts them as more frames or stops of the same scene.

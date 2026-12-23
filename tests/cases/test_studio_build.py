@@ -36,7 +36,7 @@ PLACE_STYLE = "who-is-place"                                 # the style whose e
 PLACE_PART_BY_SCENE = {"hook": 1, "where-dive": 2, "where-map": 2, "what-you-see": 3, "story-walk": 4, "story-press": 4,
                        "turning-point": 5, "fact-number": 6, "fact-made": 6, "fact-size": 6, "fact-picture": 6,
                        "going-there-map": 7, "going-there-numbers": 7, "today": 8, "closing": 8}   # each scene's part of the style, by the name in its id
-PLACE_TOOLS = {"spotlight_photo", "place_dive", "map", "screen_recording", "clipping_photo", "brush_photo", "stat_blocks"}   # the tools the style's scene plan names
+PLACE_TOOLS = {"spotlight_photo", "place_dive", "map", "screen_recording", "clipping_photo", "footage_mix", "stat_blocks"}   # the tools the style's scene plan names
 
 
 def _make_project(kind: str,

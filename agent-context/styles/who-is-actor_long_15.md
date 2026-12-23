@@ -15,10 +15,9 @@ and template once the owner keeps it (constitution rule 39).
 
 **This style keeps every part of `who-is-actor.md` that this file does not change.** Read that file first, then this
 one. Where a part below says "replaces", it takes the part of that name away, in the short style and in the concept;
-where it says nothing, it goes on top of them. Three sentences of the short style do not hold here, and the parts
-below say what stands in their place: its length of a Short and its tall frame ("Every video"), its rule that the
-film reel is never left once entered ("Scene plan"), and its limit of the brush to a tenth of a Short's time, which
-here is a tenth of the long video's time.
+where it says nothing, it goes on top of them. Two sentences of the short style do not hold here, and the parts
+below say what stands in their place: its length of a Short and its tall frame ("Every video"), and its rule that the
+film reel is never left once entered ("Scene plan").
 
 ## The workflow
 
@@ -366,7 +365,7 @@ They are editorial estimates, never legal findings.
   photo with its year; `spotlight_photo` for one photo the voice says more about; `face_tour` for a group photo
   whose people are named; `text_card` of kind `quote` for the actor's words with their face; `screen_recording` with
   `layout` tv for the actor's own recording; when the voice quotes a newspaper, a photo of the actor whose caption
-  names the paper and the year, never `clipping_photo` (a picture on a picture); `brush_photo` for one or two photos the voice says more about than they show; `memorial_photo` for the death; `film_archive` or
+  names the paper and the year, never `clipping_photo` (a picture on a picture); `memorial_photo` for the death; `film_archive` or
   another of the short style's shelves for the works in one place.
 - In the wide frame a quote's photo fills the screen while the voice leads into the quote, then keeps the left part
   and the words come in beside it. Give it a photo of at least 960 x 540 pixels, the face in its upper half; a photo
