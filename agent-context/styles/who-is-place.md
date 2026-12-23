@@ -416,7 +416,8 @@ Anti-patterns, never in any video of this style:
     from space, from the widest to the closest (`zoom`), the place's name comes in at its word (`name`), and a
     photo or the place seen from above closes it (`photo`). The owner, of this fall kept in real pictures:
     "Nice". Every video of this style keeps it. Give each picture from space the width of ground it shows in
-    kilometres; the tool refuses a step that would enlarge a picture more than 2 times. With no free picture of
+    kilometres; the tool refuses a step that would enlarge a picture more than 2 times, and only after the voice, so make
+    each closer picture at least half as wide as the one before it (22 km, then 11 km, never 8). With no free picture of
     the place from space: two scenes, `globe`, then `map`. For a place in open sea (an island far from any
     coast, an atoll), leave out the `map` step: the map round it is plain blue water, and a draft showed a flat
     blue screen with one dot there. Go from `country` straight to the widest picture from space. The same holds deep
