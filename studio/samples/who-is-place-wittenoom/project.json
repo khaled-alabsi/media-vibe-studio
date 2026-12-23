@@ -19,6 +19,25 @@
   "accent": "#d9d4c7"
  },
  "thread": "Families came to Wittenoom for a living and were never told its dust could kill; the warnings were ignored, and in the end the town was erased while the dust stayed.",
+ "people": [
+  {
+   "name": "Robin Chapple",
+   "pictures": [
+    "chapple.png"
+   ]
+  },
+  {
+   "name": "Roger Cook",
+   "pictures": [
+    "cook-2025.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Midnight Oil",
+  "Western Australia",
+  "Aboriginal Banjima"
+ ],
  "scenes": [
   {
    "id": "s01-hook",
@@ -237,74 +256,62 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer knows how far from any city the town lay: now who came to live there, what nobody told them, who had been warned, and what the waste did to a boy who chewed it.",
-   "turn": "from families who find work to a childhood friend dead of the dust",
+   "context": "The viewer knows how far from any city the town lay: now who came to live there, what nobody told them, who had been warned, and what the waste did to two boys who chewed it.",
+   "turn": "from families who find work to a boy dead of the dust",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
     "photos": [
      {
-      "src": "resource:gorge-1950-4x.png",
+      "src": "resource:houses-2019-4x.png",
       "from_animation": 1
      },
      {
-      "src": "resource:cliff-1953-4x.png",
+      "src": "resource:convent-2010.jpg",
       "from_animation": 3
      },
      {
-      "src": "resource:seam-2012-4x.png",
+      "src": "resource:mill-1966.jpg",
       "from_animation": 5
      },
      {
-      "src": "resource:map-1990.jpg",
+      "src": "resource:visitors-1969.jpg",
       "from_animation": 7
      },
      {
-      "src": "resource:rock-2007-4x.png",
+      "src": "resource:seam-2012-4x.png",
       "from_animation": 8
      },
      {
-      "src": "resource:tailings-2011.jpg",
+      "src": "resource:chest-x-ray-3x.png",
       "from_animation": 9
      }
     ],
     "spots": [
      {
-      "id": "ledge",
-      "x": 0.32,
-      "y": 0.24,
-      "w": 0.2,
-      "h": 0.2,
-      "note": "1950"
+      "id": "works",
+      "x": 0.5,
+      "y": 0.6,
+      "w": 0.23,
+      "h": 0.3,
+      "note": "1948",
+      "named_by": "the mine's owners"
      },
      {
-      "id": "cliff",
-      "x": 0.42,
-      "y": 0.26,
-      "w": 0.2,
-      "h": 0.22
+      "id": "track",
+      "x": 0.14,
+      "y": 0.56,
+      "w": 0.28,
+      "h": 0.28,
+      "named_by": "roads"
      },
      {
-      "id": "blue",
-      "x": 0.25,
-      "y": 0.36,
-      "w": 0.22,
-      "h": 0.22,
-      "note": "1948"
-     },
-     {
-      "id": "racecourse",
-      "x": 0.378,
-      "y": 0.38,
-      "w": 0.18,
-      "h": 0.22
-     },
-     {
-      "id": "heap",
-      "x": 0.46,
-      "y": 0.4,
-      "w": 0.16,
-      "h": 0.14
+      "id": "chest",
+      "x": 0.6,
+      "y": 0.22,
+      "w": 0.4,
+      "h": 0.3,
+      "named_by": "mesothelioma"
      }
     ],
     "tag": {
@@ -330,37 +337,20 @@
      ]
     },
     {
-     "words": "In nineteen fifty, Olga Soter arrived with her husband and children.",
+     "words": "In nineteen fifty, a mother arrived with her husband and children.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
       "picksUp": "Families"
      },
-     "events": [
-      {
-       "action": "label",
-       "targets": [
-        "ledge"
-       ],
-       "at": 0.05,
-       "place": "top_left"
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "ledge"
-       ],
-       "at": 0.3,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "She was ninety-four when she spoke about the danger in these words.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
-      "picksUp": "Olga Soter"
+      "picksUp": "a mother"
      },
      "events": []
     },
@@ -371,16 +361,7 @@
       "kind": "question",
       "picksUp": "in these words"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "cliff"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "But the state government and the mine's owners had been warned in nineteen forty-eight.",
@@ -391,32 +372,31 @@
      },
      "events": [
       {
+       "action": "focus",
+       "targets": [
+        "works"
+       ],
+       "at": 0.32,
+       "seconds": 3
+      },
+      {
        "action": "label",
        "targets": [
-        "blue"
+        "works"
        ],
-       "at": 0.72,
+       "at": 0.74,
        "place": "top_left"
       }
      ]
     },
     {
-     "words": "Eric Saint, a state health officer, predicted the world's deadliest outbreak of asbestos lung disease.",
+     "words": "A state health officer predicted the world's deadliest outbreak of asbestos lung disease.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
       "picksUp": "had been warned"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "blue"
-       ],
-       "at": 0.25,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "He was ignored, and asbestos waste was spread on roads and the racecourse.",
@@ -429,7 +409,7 @@
       {
        "action": "focus",
        "targets": [
-        "racecourse"
+        "track"
        ],
        "at": 0.5,
        "seconds": 2.5
@@ -437,7 +417,7 @@
      ]
     },
     {
-     "words": "As a boy, Trevor Parker chewed that asbestos like gum with a friend.",
+     "words": "Two boys chewed that asbestos like gum.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -446,7 +426,7 @@
      "events": []
     },
     {
-     "words": "The friend later died of mesothelioma, a cancer that asbestos causes.",
+     "words": "One of them later died of mesothelioma, a cancer that asbestos causes.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -456,19 +436,19 @@
       {
        "action": "focus",
        "targets": [
-        "heap"
+        "chest"
        ],
-       "at": 0.7,
+       "at": 0.42,
        "seconds": 3
       }
      ]
     },
     {
-     "words": "Parker had not got that disease by twenty nineteen.",
+     "words": "The other had not got that disease by twenty nineteen.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
-      "picksUp": "later died of mesothelioma"
+      "picksUp": "One of them later died"
      },
      "events": []
     }
@@ -483,32 +463,34 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer has heard what the waste did to a child: now the doctor who saw it in the miners, what the bosses answered him, why the mine closed, and how many people its dust has killed.",
-   "turn": "from a doctor who tries to stop the dust to more than two thousand dead",
+   "context": "The viewer has heard what the waste did to two boys: now the doctor who saw it in the miners, what the bosses answered him, why the mine closed, who sang of it, whom its dust hurt and killed, and why the town left the map.",
+   "turn": "from a doctor who tries to stop the dust to a town taken off the map",
    "template": "footage_mix",
    "data": {
     "footage": [
+     {
+      "id": "lung",
+      "kind": "photo",
+      "src": "resource:lung-asbestos-294-3x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
      {
       "id": "mill",
       "kind": "photo",
       "src": "resource:mill-1966.jpg",
       "move": "push_in",
-      "x": 0.3,
-      "y": 0.5,
+      "x": 0.55,
+      "y": 0.55,
       "boxes": [
        {
-        "id": "silo",
-        "x": 0.49,
+        "id": "dust",
+        "x": 0.72,
         "y": 0.6,
         "w": 0.24,
-        "h": 0.38
-       },
-       {
-        "id": "dust",
-        "x": 0.76,
-        "y": 0.6,
-        "w": 0.22,
-        "h": 0.32
+        "h": 0.32,
+        "named_by": "dust"
        }
       ]
      },
@@ -521,12 +503,46 @@
       "y": 0.4
      },
      {
-      "id": "heap",
+      "id": "band",
       "kind": "photo",
-      "src": "resource:waste-heap-1969.jpg",
+      "src": "resource:midnight-oil-1990-3x.png",
       "move": "push_in",
-      "x": 0.45,
-      "y": 0.35
+      "x": 0.54,
+      "y": 0.5
+     },
+     {
+      "id": "chapple",
+      "kind": "photo",
+      "src": "resource:chapple.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "fibre",
+      "kind": "photo",
+      "src": "resource:lung-asbestos-body-3x.png",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "sign",
+      "kind": "photo",
+      "src": "resource:road-sign-2010.jpg",
+      "move": "push_in",
+      "x": 0.46,
+      "y": 0.4,
+      "boxes": [
+       {
+        "id": "blanked",
+        "x": 0.3,
+        "y": 0.16,
+        "w": 0.32,
+        "h": 0.27,
+        "named_by": "took Wittenoom off the map"
+       }
+      ]
      }
     ],
     "texts": [
@@ -539,6 +555,16 @@
       "id": "y1966",
       "text": "1966",
       "place": "top_left"
+     },
+     {
+      "id": "y1990",
+      "text": "1990",
+      "place": "top_left"
+     },
+     {
+      "id": "y2007",
+      "text": "2007",
+      "place": "top_left"
      }
     ],
     "tag": {
@@ -549,7 +575,7 @@
    },
    "animations": [
     {
-     "words": "One doctor, Jim McNulty, found damaged lungs in miners after only two years' work.",
+     "words": "One doctor found damaged lungs in miners after only two years' work.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -559,7 +585,7 @@
       {
        "action": "show",
        "targets": [
-        "mill"
+        "lung"
        ],
        "at": 0.0
       }
@@ -574,19 +600,19 @@
      },
      "events": [
       {
+       "action": "show",
+       "targets": [
+        "mill"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
        "action": "text",
        "targets": [
         "y1957"
        ],
        "at": 0.08
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "silo"
-       ],
-       "at": 0.6,
-       "seconds": 2.5
       }
      ]
     },
@@ -603,7 +629,7 @@
        "targets": [
         "dust"
        ],
-       "at": 0.5,
+       "at": 0.55,
        "seconds": 2.5
       }
      ]
@@ -634,20 +660,96 @@
      ]
     },
     {
-     "words": "Its dust has killed more than two thousand workers and residents, the state says.",
+     "words": "The rock band Midnight Oil sang about that mine in nineteen ninety.",
      "mood": "neutral",
      "link": {
-      "kind": "contrast",
-      "picksUp": "not for safety"
+      "kind": "goes_on",
+      "picksUp": "The mine did close"
      },
      "events": [
       {
        "action": "show",
        "targets": [
-        "heap"
+        "band"
        ],
        "at": 0.0,
        "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1990"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "The mine's dust cost Robin Chapple, a worker turned politician, part of a lung.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that mine"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "chapple"
+       ],
+       "at": 0.12,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "That dust has killed more than two thousand workers and residents, the state says.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The mine's dust"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fibre"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "So in two thousand seven, the state took Wittenoom off the map to deter visitors.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "has killed more than two thousand"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sign"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2007"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "blanked"
+       ],
+       "at": 0.42,
+       "seconds": 3
       }
      ]
     }
@@ -662,81 +764,61 @@
     "corner": "top-right",
     "size": "small"
    },
-   "context": "The viewer has heard how many people the dust has killed: now what the state did with the town and its last resident, whether anyone may go there, and what the land's own people want.",
-   "turn": "from a town with people in it to closed land its owners cannot use",
+   "context": "The viewer has heard that the state took the town off the map: now what became of its last resident and its buildings, whether anyone may go there, and what the land's own people want.",
+   "turn": "from a town with one resident left to closed land its owners cannot use",
    "template": "spotlight_photo",
    "data": {
     "light": "none",
     "photos": [
      {
-      "src": "resource:road-sign-2010.jpg",
+      "src": "resource:guest-house-2007-2x.png",
       "from_animation": 1
      },
      {
-      "src": "resource:house-orange-2019-4x.png",
+      "src": "resource:street-2x.png",
       "from_animation": 2
      },
      {
-      "src": "resource:houses-2019-4x.png",
-      "from_animation": 3
+      "src": "resource:banjima-circle-1.jpg",
+      "from_animation": 4
      },
      {
-      "src": "resource:warning-sign-2011.jpg",
+      "src": "resource:banjima-circle-2.jpg",
       "from_animation": 5
      },
      {
-      "src": "resource:creek-4x.png",
-      "from_animation": 6
+      "src": "resource:tailings-2011.jpg",
+      "from_animation": 7
      },
      {
-      "src": "resource:aerial-2022.jpg",
+      "src": "resource:cook-2025.jpg",
       "from_animation": 8
      }
     ],
     "spots": [
      {
-      "id": "blanked",
-      "x": 0.32,
-      "y": 0.17,
-      "w": 0.28,
-      "h": 0.25,
-      "note": "2007"
-     },
-     {
-      "id": "home",
-      "x": 0.2,
-      "y": 0.41,
-      "w": 0.24,
-      "h": 0.2
-     },
-     {
-      "id": "house",
-      "x": 0.46,
-      "y": 0.48,
-      "w": 0.22,
-      "h": 0.22,
+      "id": "guesthouse",
+      "x": 0.18,
+      "y": 0.39,
+      "w": 0.5,
+      "h": 0.24,
       "note": "2022"
      },
      {
-      "id": "shed",
-      "x": 0.69,
-      "y": 0.52,
-      "w": 0.23,
-      "h": 0.18
+      "id": "notice",
+      "x": 0.5,
+      "y": 0.37,
+      "w": 0.18,
+      "h": 0.2,
+      "named_by": "Nobody may visit"
      },
      {
-      "id": "tree",
-      "x": 0.12,
-      "y": 0.1,
-      "w": 0.35,
-      "h": 0.5
-     },
-     {
-      "id": "ridge",
-      "x": 0.33,
-      "y": 0.38,
-      "w": 0.22,
-      "h": 0.22
+      "id": "heap",
+      "x": 0.43,
+      "y": 0.28,
+      "w": 0.24,
+      "h": 0.22,
+      "named_by": "clean-up"
      }
     ],
     "tag": {
@@ -747,33 +829,7 @@
    },
    "animations": [
     {
-     "words": "So in two thousand seven, the state took Wittenoom off the map to deter visitors.",
-     "mood": "neutral",
-     "link": {
-      "kind": "cause",
-      "picksUp": "killed more than two thousand"
-     },
-     "events": [
-      {
-       "action": "label",
-       "targets": [
-        "blanked"
-       ],
-       "at": 0.1,
-       "place": "top_left"
-      },
-      {
-       "action": "focus",
-       "targets": [
-        "blanked"
-       ],
-       "at": 0.4,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "But the town's last resident, Lorraine Thomas, stayed until she was eighty.",
+     "words": "But the last resident stayed until officials in protective suits removed her in twenty twenty-two.",
      "mood": "neutral",
      "link": {
       "kind": "contrast",
@@ -781,29 +837,11 @@
      },
      "events": [
       {
-       "action": "focus",
-       "targets": [
-        "home"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
-    },
-    {
-     "words": "Officials in full protective suits moved her to Port Hedland in twenty twenty-two.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "stayed until she was eighty"
-     },
-     "events": [
-      {
        "action": "label",
        "targets": [
-        "house"
+        "guesthouse"
        ],
-       "at": 0.75,
+       "at": 0.78,
        "place": "top_left"
       }
      ]
@@ -813,18 +851,9 @@
      "mood": "neutral",
      "link": {
       "kind": "cause",
-      "picksUp": "moved her to Port Hedland"
+      "picksUp": "removed her"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "shed"
-       ],
-       "at": 0.35,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "Nobody may visit, the state says.",
@@ -833,7 +862,16 @@
       "kind": "goes_on",
       "picksUp": "buried the rubble"
      },
-     "events": []
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "notice"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
     },
     {
      "words": "Yet this closed land is the country of the Aboriginal Banjima people.",
@@ -845,22 +883,13 @@
      "events": []
     },
     {
-     "words": "In twenty twenty-two, Trevor Parker's brother Maitland, a Banjima elder, wrote these words.",
+     "words": "In twenty twenty-two, a Banjima elder wrote these words.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
       "picksUp": "Banjima people"
      },
-     "events": [
-      {
-       "action": "focus",
-       "targets": [
-        "tree"
-       ],
-       "at": 0.1,
-       "seconds": 3
-      }
-     ]
+     "events": []
     },
     {
      "words": "\"We want our country back.\"",
@@ -882,9 +911,9 @@
       {
        "action": "focus",
        "targets": [
-        "ridge"
+        "heap"
        ],
-       "at": 0.5,
+       "at": 0.72,
        "seconds": 3
       }
      ]
@@ -896,14 +925,7 @@
       "kind": "goes_on",
       "picksUp": "suing the state"
      },
-     "events": [
-      {
-       "action": "wide",
-       "targets": [],
-       "at": 0.3,
-       "seconds": 3
-      }
-     ]
+     "events": []
     }
    ]
   },
@@ -993,24 +1015,14 @@
    "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0, https://s2maps.eu"
   },
   {
-   "file": "gorge-1950-4x.png",
+   "file": "houses-2019-4x.png",
    "prompt": "",
-   "credit": "Wittenoom Gorge, about 1950 (cut), Frank Hurley, restored by Mark Tindale, Public Domain Mark, https://www.flickr.com/photos/79191095@N00/55510449033/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+   "credit": "Houses in Wittenoom, 5 October 2019 (cut), Ian Cochrane, CC BY 2.0, https://www.flickr.com/photos/62177177@N08/48858743398/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
   },
   {
-   "file": "cliff-1953-4x.png",
+   "file": "convent-2010.jpg",
    "prompt": "",
-   "credit": "Wittenoom Gorge, about 1953 (cut), Frank Hurley, restored by Mark Tindale, Public Domain Mark, https://www.flickr.com/photos/79191095@N00/55671179575/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
-  },
-  {
-   "file": "rock-2007-4x.png",
-   "prompt": "",
-   "credit": "Blue asbestos from the Wittenoom mine, 2007 (cut), John Hayman, public domain, https://commons.wikimedia.org/wiki/File:Blue_asbestos.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
-  },
-  {
-   "file": "map-1990.jpg",
-   "prompt": "",
-   "credit": "Wittenoom topographic map, 1990, Geoscience Australia, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Wittenoom_2553_Topographic_Map.jpg"
+   "credit": "Old convent, Wittenoom, September 2010, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Wittenoom_WA_-_Old_Convent.JPG"
   },
   {
    "file": "seam-2012-4x.png",
@@ -1018,9 +1030,19 @@
    "credit": "Blue asbestos, Pilbara, 2012 (cut), Russell Bond, CC BY 2.0, https://www.flickr.com/photos/113398317@N03/50928907378/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
   },
   {
-   "file": "tailings-2011.jpg",
+   "file": "visitors-1969.jpg",
    "prompt": "",
-   "credit": "Mine tailings, Wittenoom, 10 January 2011, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mine_Tailings_-_Wittenoom_WA.JPG"
+   "credit": "Wittenoom Gorge, July 1969 (325), wilford peloquin, CC BY 2.0, https://commons.wikimedia.org/wiki/File:69-07_Centralian_Tours_325_Wittenoom_Gorge,_Australia_1969_(51238698977).jpg"
+  },
+  {
+   "file": "chest-x-ray-3x.png",
+   "prompt": "",
+   "credit": "Chest X-ray of a patient with mesothelioma, 12 December 2010 (cut and enlarged), James Heilman, MD, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:MesotheliomaCXR.png"
+  },
+  {
+   "file": "lung-asbestos-294-3x.png",
+   "prompt": "",
+   "credit": "Asbestosis, case 294: asbestos bodies in lung tissue (scaled), Yale Rosen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Asbestosis_-_Case_294_(15533323571).jpg"
   },
   {
    "file": "mill-1966.jpg",
@@ -1033,9 +1055,19 @@
    "credit": "Wittenoom Gorge, July 1969 (328), wilford peloquin, CC BY 2.0, https://commons.wikimedia.org/wiki/File:69-07_Centralian_Tours_328_Wittenoom_Gorge,_Australia_1969_(51240464100).jpg"
   },
   {
-   "file": "waste-heap-1969.jpg",
+   "file": "midnight-oil-1990-3x.png",
    "prompt": "",
-   "credit": "Wittenoom Gorge, July 1969 (329), wilford peloquin, CC BY 2.0, https://commons.wikimedia.org/wiki/File:69-07_Centralian_Tours_329_Wittenoom_Gorge,_Australia_1969_(51240464085).jpg"
+   "credit": "Midnight Oil at Ruisrock, 30 June 1990 (scaled), Lax, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:MidnightOilRuisrock1990.jpg"
+  },
+  {
+   "file": "chapple.png",
+   "prompt": "",
+   "credit": "Robin Chapple MLC (scaled), WA Greens website, CC BY-SA 2.5 AU, https://commons.wikimedia.org/wiki/File:Robin_Chapple_MLC.jpg"
+  },
+  {
+   "file": "lung-asbestos-body-3x.png",
+   "prompt": "",
+   "credit": "Asbestos body in lung tissue (cut and scaled), Dr. Roshan Nasimudeen, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Asbestosis.jpg"
   },
   {
    "file": "road-sign-2010.jpg",
@@ -1043,29 +1075,34 @@
    "credit": "Road sign with Wittenoom blanked out, September 2010, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Wittenoom_WA_-_Road_Sign.JPG"
   },
   {
-   "file": "house-orange-2019-4x.png",
+   "file": "guest-house-2007-2x.png",
    "prompt": "",
-   "credit": "House in Wittenoom, 5 October 2019 (cut), Ian Cochrane, CC BY 2.0, https://www.flickr.com/photos/62177177@N08/48859292527/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+   "credit": "Wittenoom town, 17 May 2007 (cut and enlarged), Whinging Pom, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Wittenoom_town.jpg"
   },
   {
-   "file": "houses-2019-4x.png",
+   "file": "street-2x.png",
    "prompt": "",
-   "credit": "Houses in Wittenoom, 5 October 2019 (cut), Ian Cochrane, CC BY 2.0, https://www.flickr.com/photos/62177177@N08/48858743398/; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+   "credit": "Deserted traffic island, Wittenoom (scaled), public-domain-image.com, public domain, https://commons.wikimedia.org/wiki/File:Deserted_traffic_island_wittenoom.jpg"
   },
   {
-   "file": "warning-sign-2011.jpg",
+   "file": "banjima-circle-1.jpg",
    "prompt": "",
-   "credit": "Government warning sign, Wittenoom, 10 January 2011, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Govt_Warning_-_Wittenoom_WA.JPG"
+   "credit": "Yarning circle in the Pilbara, 12 January 2024 (cut), Calistemon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yarning_circle_in_the_Pilbara,_Western_Australia,_January_2024_01.jpg"
   },
   {
-   "file": "creek-4x.png",
+   "file": "banjima-circle-2.jpg",
    "prompt": "",
-   "credit": "Creek bed, Wittenoom Gorge (cut), public-domain-image.com, public domain, https://commons.wikimedia.org/wiki/File:Creek_bed_rock_strata_wittenoom_gorge.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+   "credit": "Yarning circle in the Pilbara, 12 January 2024 (cut), Calistemon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yarning_circle_in_the_Pilbara,_Western_Australia,_January_2024_05.jpg"
   },
   {
-   "file": "aerial-2022.jpg",
+   "file": "tailings-2011.jpg",
    "prompt": "",
-   "credit": "Aerial view of the Hamersley Range, June 2022 (cut), Calistemon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Hamersley_Range,_June_2022_04.jpg"
+   "credit": "Mine tailings, Wittenoom, 10 January 2011, Five Years, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mine_Tailings_-_Wittenoom_WA.JPG"
+  },
+  {
+   "file": "cook-2025.jpg",
+   "prompt": "",
+   "credit": "Roger Cook, 1 July 2025, U.S. Consulate Perth, public domain, https://commons.wikimedia.org/wiki/File:Roger_Cook_2025_02.jpg"
   }
  ]
 }
