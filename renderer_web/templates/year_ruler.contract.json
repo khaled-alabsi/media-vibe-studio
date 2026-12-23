@@ -39,10 +39,10 @@
               "required": ["x", "y", "w", "h"],
               "description": "the box of one part of this photo (a face, a person, a thing the voice names), as shares of the photo's width and height from its top left; a `focus` event moves the camera in on it. Keep `h` at most about 0.3 on a tall photo: a taller box already fills the frame and leaves the camera no room to come closer",
               "properties": {
-                "x": {"type": "number", "minimum": 0, "maximum": 1},
-                "y": {"type": "number", "minimum": 0, "maximum": 1},
-                "w": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
-                "h": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+                "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1},
+                "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1},
+                "w": {"title": "Width", "type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                "h": {"title": "Height", "type": "number", "exclusiveMinimum": 0, "maximum": 1}
               }
             },
             "focus_next": {
@@ -52,10 +52,10 @@
               "required": ["x", "y", "w", "h"],
               "description": "a second part of the same photo, in the same shares as `focus`; a second `focus` event on this frame moves the camera on from the `focus` box to it. Give it when the voice stays on the photo for several sentences after the first focus, and choose it on the camera's one way across the photo (never back across the `focus` box)",
               "properties": {
-                "x": {"type": "number", "minimum": 0, "maximum": 1},
-                "y": {"type": "number", "minimum": 0, "maximum": 1},
-                "w": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
-                "h": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+                "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1},
+                "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1},
+                "w": {"title": "Width", "type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                "h": {"title": "Height", "type": "number", "exclusiveMinimum": 0, "maximum": 1}
               }
             }
           }
