@@ -21,6 +21,11 @@ function exchangeTurns(animations, saidIds, inNewOrder, isOwn, leadAction) {
     }
   });
   const isAnyOwn = (event) => saidIds.some((id) => isOwn(event, id));
+  const isLeftBare = animations.some((animation, at) => (animation.events || []).some(isAnyOwn) && comingList[at].length === 0);
+  if (isLeftBare) {      // one thing has more actions than another (a message with its answer, one without): they fill the same places one after another
+    const ownInOrder = inNewOrder.flatMap((id) => animations.flatMap((animation) => (animation.events || []).filter((event) => isOwn(event, id))));
+    return animations.map((animation) => ({...animation, events: (animation.events || []).map((event) => (isAnyOwn(event) ? ownInOrder.shift() : event))}));
+  }
   return animations.map((animation, at) => {
     const eventList = animation.events || [];
     const firstOwn = eventList.findIndex(isAnyOwn);

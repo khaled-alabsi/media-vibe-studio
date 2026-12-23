@@ -47,16 +47,16 @@
     color: #e2e8f0;
     white-space: pre;
   }
-  .terminal-line { min-height: 51px; border-radius: 8px; padding: 0 8px; margin: 0 -8px; }
+  .terminal-line { min-height: 1.5em;border-radius: 8px; padding: 0 8px; margin: 0 -8px; }
   .terminal-prompt { color: #4ade80; }
   .terminal-output { color: #cbd5e1; }
   .terminal-error { color: #f87171; }
   .terminal-cursor {
     display: inline-block;
-    width: 18px;
-    height: 38px;
+    width: 0.53em;
+    height: 1.12em;
     margin-left: 2px;
-    vertical-align: -6px;
+    vertical-align: -0.18em;
     background: #e2e8f0;
   }
   /* tall, beside the presenter: the window fills the free part above her (set by the script). The script sizes the text
@@ -86,7 +86,12 @@
   //                   output takes to fade in (0.25); step?: the pause after a line (0.35 after a command, 0.3 after an output)
   //         highlight targets: line ids marked with an accent band; the ones marked before go back; seconds?: 0.3
   const TYPE_CHARS_PER_SECOND = 18;       // a person typing fast, slow enough to read along
-  const TALL_MAX_FONT_PX = 64;            // a few short lines are drawn this large at most
+  const WIDE_MAX_FONT_PX = 56;            // a few short lines are drawn this large at most in a wide frame
+  const WIDE_LEAST_FONT_PX = 34;          // ten lines of 60 letters
+  const WIDE_LINE_HEIGHT = 1.5;           // the same as the stylesheet's
+  const WIDE_BODY_PADDING_PX = 28;
+  const WIDE_BODY_SIDE_PX = 36;
+  const TALL_MAX_FONT_PX = 88;            // and this large in a tall one
   const TALL_PHONE_FONT_PX = 44;          // the smallest text a phone reads: a longer line wraps between words below this
   const TALL_LEAST_FONT_PX = 30;          // only when the lines would not fit the window's height at 44 px
   const TALL_LINE_HEIGHT = 1.35;          // the same as the stylesheet's line height
@@ -133,7 +138,7 @@
   };
 
   // Tall frame: give me the font size (px) for these lines in a window `windowWidth` wide and `freeHeight` tall. It is
-  // the largest up to 64 px at which the longest line fits the window without wrapping; when that is under 44 px, 44
+  // the largest up to 88 px at which the longest line fits the window without wrapping; when that is under 44 px, 44
   // px, with the long lines wrapping between words; and under 44 px only when the rows would not fit the window's
   // height.
   const fitTallText = (body, textList, windowWidth, freeHeight) => {
@@ -158,6 +163,15 @@
     return fontPx;
   };
 
+  // Wide frame: give me the largest font size (px), from 56 down to 34, at which every line fits a row and all rows fit the window.
+  const fitWideText = (body, textList, windowBox) => {
+    const longest = Math.max(...textList.map((text) => text.length));
+    const byWidth = (windowBox.width - 2 * WIDE_BODY_SIDE_PX - 2 * TALL_BORDER_PX) / (longest * measureLetterShare(body) * 1.01);
+    const byHeight = (windowBox.height - TALL_BAR_HEIGHT_PX - 2 * WIDE_BODY_PADDING_PX - 2 * TALL_BORDER_PX) / (textList.length * WIDE_LINE_HEIGHT);
+
+    return Math.max(WIDE_LEAST_FONT_PX, Math.floor(Math.min(WIDE_MAX_FONT_PX, byWidth, byHeight)));
+  };
+
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const stage = document.getElementById("stage");
     const windowElement = document.createElement("div");
@@ -173,12 +187,14 @@
     const cursor = document.createElement("span");
     cursor.className = "terminal-cursor";
     const prompt = timeline.data.prompt || "$";
-    if (kit.contentArea().isTall) {
+    const textList = timeline.data.lines.map((line) => (line.kind === "command" ? `${prompt} ` : "") + line.text);
+    if (!kit.contentArea().isTall) {
+      body.style.fontSize = `${fitWideText(body, textList, {width: windowElement.offsetWidth, height: windowElement.offsetHeight})}px`;
+    } else {
       const free = kit.findLargestFreeArea(timeline.presenterBox);
       const inset = 24;                                     // clear of the area's edge, where the fit shrinks by 1.05
       const windowWidth = free.right - free.left - 2 * inset;
       const freeHeight = free.bottom - free.top - 2 * inset;
-      const textList = timeline.data.lines.map((line) => (line.kind === "command" ? `${prompt} ` : "") + line.text);
       stage.classList.add("is-tall");
       body.style.fontSize = `${fitTallText(body, textList, windowWidth, freeHeight)}px`;
       Object.assign(windowElement.style, {left: `${free.left + inset}px`, top: `${free.top + inset}px`,
@@ -190,7 +206,7 @@
     timeline.data.lines.forEach((line, index) => {
       const row = document.createElement("div");
       row.className = "terminal-line";
-      kit.markField(row, `lines.${index}`);
+      kit.markField(row, `lines.${index}`, `lines.${index}.text`);      // the ground right of the words opens them too
       const text = document.createElement("span");
       kit.markField(text, `lines.${index}`, `lines.${index}.text`);
       text.className = line.kind === "command" ? "" : (line.kind === "error" ? "terminal-error" : "terminal-output");

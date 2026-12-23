@@ -1195,13 +1195,15 @@ function moveAnimationNumbers(schema, value, place, count) {
   return schema?.animation_number === true && typeof value === "number" && value > place ? value + count : value;
 }
 
-// Give me the place among the animations where a new item comes in: right after the last animation that names the item beside it (by the
-// action that brings items in, else by any), else after the last one that brings an item in, else at the end; before a closing animation (an action with
+// Give me the place among the animations where a new item comes in: right after the last animation that names the item beside it (by the last
+// of the actions that bring items in one after another (`comingList`), else by the first of them, else by any),else after the last one that brings an item in, else at the end; before a closing animation (an action with
 // `comes_last`: the camera goes back to the whole photo) that ends the scene.
-function findComingPlace(animationList, actionName, besideTarget, actionDict = {}) {
+function findComingPlace(animationList, comingList, besideTarget, actionDict = {}) {
+  const [[actionName], lastStep] = [comingList[0], comingList.at(-1)];
   const names = (event) => besideTarget !== undefined && (event.targets || []).map(String).includes(String(besideTarget));
   const findLast = (isWanted) => animationList.reduce((found, animation, at) => ((animation.events || []).some(isWanted) ? at : found), -1);
-  const place = [(event) => event.action === actionName && names(event), names, (event) => event.action === actionName].map(findLast).find((at) => at >= 0);
+  const isLastStep = (event) => comingList.length > 1 && lastStep.includes(event.action) && names(event);      // a second request waits for the first one's answer
+  const place = [isLastStep, (event) => event.action === actionName && names(event), names,(event) => event.action === actionName].map(findLast).find((at) => at >= 0);
   const isClosing = (animationList.at(-1)?.events || []).some((event) => actionDict[event.action]?.comes_last === true) && animationList.length > 1;
   return Math.min(place === undefined ? animationList.length : place + 1, isClosing ? animationList.length - 1 : animationList.length);
 }
@@ -1238,7 +1240,7 @@ function followOneByOne(entry, scene, oldData) {
       } else if (current.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).map(String).includes(String(target))))) {
         continue;                       // an action is there already (the same request, now a message between two parties; the ring of a mark drawn on the photo)
       }
-      const at = findComingPlace(current.animations, actionName, place > 0 ? readTarget(place - 1) : undefined, entry.actions);
+      const at = findComingPlace(current.animations, comingList, place > 0 ? readTarget(place - 1) : undefined, entry.actions);
       const added = comingList.map((nameList) => ({words: "", mood: current.animations[at - 1]?.mood ?? "calm",
                                                    events: nameList.map((action) => completeEvent(entry, current.data, {action, targets: [target]}))}));
       current = {...current, data: moveAnimationNumbers(entry.dataSchema, current.data, at, added.length),
@@ -1405,6 +1407,21 @@ function followAddedIds(entry, scene, oldData, handledSet = new Set()) {
       const namesAll = ({event}) => siblingList.length > 0 && siblingList.every((id) => event.targets.map(String).includes(id));
       // an action that makes things appear (show, draw, place, enter) takes a new sibling of a thing it names
       const namesOne = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && anchorList.some((id) => event.targets.map(String).includes(id));
+      // an action that plays the list's items in the order they stand (`said_by`: a terminal's lines) takes a new one at its place among them, in the
+      // animation of the item before it, else of the one after it
+      const saidList = (entry.dataSchema?.properties?.[readListIdPath(idPath)?.listKey]?.said_by ?? "").split(/[,|]/).map((name) => name.trim());
+      const orderedSpots = spotList.filter(({event}) => saidList.includes(event.action) && entry.actions[event.action].ordered_targets === true);
+      const firstPlace = idList.indexOf(addedList[0]);
+      const orderList = [...idList.slice(0, firstPlace).reverse(), ...idList.slice(firstPlace + 1)].filter((id) => oldSet.has(id));
+      const saidSpot = orderList.map((id) => orderedSpots.find(({event}) => event.targets.map(String).includes(id))).find(Boolean);
+      if (saidSpot) {
+        const targets = saidSpot.event.targets.map(String);
+        const beside = targets.findLastIndex((id) => idList.indexOf(id) >= 0 && idList.indexOf(id) < firstPlace);
+        const withNew = [...targets.slice(0, beside + 1), ...addedList, ...targets.slice(beside + 1)];
+        animationList = animationList.map((animation, animationPlace) => (animationPlace !== saidSpot.animationPlace ? animation : {...animation,
+          events: animation.events.map((event, eventPlace) => (eventPlace === saidSpot.eventPlace ? {...event, targets: withNew} : event))}));
+        continue;
+      }
       // the first line between two things is drawn by the action that brings in the later one of its ends
       const endSet = new Set(isFirstLine ? addedList.flatMap((id) => id.split("->")) : []);
       const takesLines = ({action}) => {
@@ -2552,9 +2569,11 @@ function describeItemChoice(item, idKey, shownKey) {
 // Give me the name of an item that has no words of its own, by its list's `item_name` ({"word": "Event", "boxes": ["year", "caption"]}): what stands in those
 // boxes ("1958, Lisbon"), else the word with its place in the list ("Event 2"). `word_by` gives each choice of a box a word of its own ({"shape": {"box": "Box"}}).
 // `counts_alike`: only things of one word are counted, so the one bench of a park is "Bench", and two are "Bench 1" and "Bench 2".
-export function sayNumberedItem({word, boxes = [], word_by: wordBy = {}, counts_alike: isCountedAlike = false}, item, place, itemList = []) {
+// A box may lie in a part of the item ("request.path"); `between` stands between the boxes in place of the comma ("POST /orders").
+export function sayNumberedItem({word, boxes = [], between = ", ", word_by: wordBy = {}, counts_alike: isCountedAlike = false}, item, place, itemList = []) {
   const readWord = (one) => Object.entries(wordBy).map(([key, wordDict]) => wordDict[one?.[key]]).find((found) => found !== undefined) ?? word;
-  const readBoxes = (one) => boxes.map((key) => String(one?.[key] ?? "").trim()).filter(Boolean).join(", ");
+  const readBox = (one, path) => path.split(".").reduce((held, key) => held?.[key], one);
+  const readBoxes = (one) => boxes.map((path) => String(readBox(one, path) ?? "").trim()).filter(Boolean).join(between);
   const isAlike = (one) => readBoxes(one) === "" && readWord(one) === readWord(item);
   const [count, number] = isCountedAlike ? [itemList.filter(isAlike).length, itemList.slice(0, place).filter(isAlike).length + 1] : [Infinity, place + 1];
   return readBoxes(item) || (count < 2 ? readWord(item) : `${readWord(item)} ${number}`);
@@ -2662,7 +2681,8 @@ export function collectTargetChoices(entry, data) {
       const shownKey = findShownTextKey(entry.dataSchema, idPath);
       ownerList.forEach((owner) => choiceList.push({...describeItemChoice(owner, idKey, shownKey), idKind}));
     } else {
-      const labelOf = KEY_ID_PATH.test(idPath) ? makeKeyLabeler(entry.dataSchema, data, idPath) : makeLinkLabeler(entry.dataSchema, data, idPath);
+      const labelOf = KEY_ID_PATH.test(idPath) ? makeKeyLabeler(entry.dataSchema, data, idPath) : PART_ID_PATH.test(idPath) ? makePartLabeler(entry.dataSchema, data, idPath)
+        : makeLinkLabeler(entry.dataSchema, data, idPath);
       collectIds(data, idPath).forEach((id) => choiceList.push({id: String(id), idKind, itemKind: undefined, label: labelOf(String(id)),
                                                                  title: labelOf(String(id)) === String(id) ? undefined : String(id)}));
     }
@@ -2697,7 +2717,25 @@ function makeKeyLabeler(dataSchema, data, idPath) {
   };
 }
 
-const PAIR_ID_PATH = /^(\w+)\[\]\.(\w+)->(\w+)$/;     // `links[].from->to`: every item of the list `links` as "from->to"
+const PART_ID_PATH = /^(\w+)\[\]\.(\w+)\.[\w|]+\|\w+$/;     // `exchanges[].id.request|response`: two parts of every item of a list
+
+// Give me the function that says a part of an item ("order.response") in the words of its own boxes, with the item it belongs to where those are not the
+// item's name: "201 Created (POST /orders)". For a list whose items are named by their boxes (`item_name`); any other id is said as it is.
+function makePartLabeler(dataSchema, data, idPath) {
+  const [, listKey, idKey] = PART_ID_PATH.exec(idPath);
+  const itemName = dataSchema?.properties?.[listKey]?.item_name;
+  const itemList = Array.isArray(data?.[listKey]) ? data[listKey] : [];
+  return (id) => {
+    const partKey = id.slice(id.lastIndexOf(".") + 1);
+    const place = itemList.findIndex((item) => String(item?.[idKey]) === id.slice(0, id.lastIndexOf(".")));
+    const part = itemList[place]?.[partKey];
+    const words = isPlainRecord(part) ? Object.values(part).filter((value) => ["string", "number"].includes(typeof value)).join(" ").trim() : "";
+    const owner = itemName ? sayNumberedItem(itemName, itemList[place], place, itemList) : "";
+    return !itemName || words === "" ? id : words === owner ? words : `${words} (${owner})`;
+  };
+}
+
+const PAIR_ID_PATH =/^(\w+)\[\]\.(\w+)->(\w+)$/;     // `links[].from->to`: every item of the list `links` as "from->to"
 
 // Give me the function that says a link's id ("laptop->server") in the words of the two parts it joins ("Your laptop → Web server"):
 // for ids written `list[].from->to` whose two ends are choices from a list of the content (`choose_from`), each end by the text its

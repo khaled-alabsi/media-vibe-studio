@@ -3,6 +3,7 @@
 
 import {writeNumberAsDigits} from "./counted_things.js";
 import {readTime, sayNotTime} from "./clock_times.js";
+import {readDataBoxText} from "./field_pick.js";
 import {findFieldAt,findFormBox, findShownElementAt, isNumberText, listBoxesOfText, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
 
 const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])";
@@ -41,8 +42,12 @@ function isDrawnFrom(value, drawn) {
 // The mark decides. Without it, only a text that one single box holds is typed into; a bare number of a page that marks its things
 // (`isMarkedPage`) is no box's number. With no box, `note` says why, so the person is never left with a guess in the wrong box.
 // `isEmptyPart` when the marked part pressed writes nothing (an empty cell of a table): the words under the point are then those of a thing behind it.
+// `isDataPart` when the page marked it as the names and values of its box (`data-typed-data`: what is sent with a request): that box alone is typed as JSON.
 export function chooseTypingBox({fieldBox = null, matchText = "", matchList = [], itemBoxList = [], textList = [], markedText = "", isMarkedPage = false, isMadeFromField = false,
-                                 isEmptyPart = false}) {
+                                 isEmptyPart = false, isDataPart = false}) {
+  if (isDataPart && fieldBox) {
+    return {box: fieldBox, note: ""};
+  }
   const isWritable = (box) => Boolean(box) && !box.classList?.contains("json-input");      // a part typed as JSON is no place for a word
   const ownBox = isWritable(fieldBox) ? fieldBox : null;
   const seen = textList[0] ?? "";
@@ -147,6 +152,7 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   const itemSlot = fieldPick ? panel.querySelector(`[data-field-path="${CSS.escape(fieldPick.field)}"]`) : null;
   const pressedMark = pressed?.closest("[data-field-text]") ?? null;
   const {box, note} = chooseTypingBox({
+    isDataPart: pressedMark?.hasAttribute("data-typed-data") ?? false,
     isEmptyPart: pressedMark !== null && pressedMark.getAttribute("data-field-text") === fieldPick?.textField && pressedMark.textContent.trim() === "",
     fieldBox: fieldPick && fieldPick.textField ? findFormBox(panel, fieldPick) : null, matchText, matchList,
     itemBoxList: itemSlot ? [...itemSlot.querySelectorAll("input, textarea")] : [], textList,
@@ -173,6 +179,11 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   while (element && element !== pageDocument.body && !isValueDrawn(element.textContent, wanted, isNumberBox) && !isValueDrawn(readOwnText(element), wanted, isNumberBox)) {
     element = element.parentElement;
   }
+  // the ground beside the words was pressed (a terminal's row): the box stands over the words, which the page marked with the same box
+  const isFoundInPage = element && element !== pageDocument.body;
+  const markedWords = isFoundInPage || !fieldPick?.textField ? undefined
+    : [...pageDocument.querySelectorAll(`[data-field-text="${CSS.escape(fieldPick.textField)}"]`)].find((mark) => isValueDrawn(mark.textContent, wanted, isNumberBox));
+  element = markedWords ?? (pressedMark?.hasAttribute("data-typed-data") ? pressedMark : element);
   // an arrow is a line with its word beside it: the box stands over that word, or at the line's middle when it has none yet
   const arrow = findArrowOf(pageDocument, fieldPick, box === (fieldPick?.textField ? findFormBox(panel, fieldPick) : null));
   let found = arrow ? findArrowWordPlace(arrow) : element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
@@ -251,7 +262,7 @@ export function writeTyped({box, wordsBox = null, isNumberSetByWords = false, di
   }
   if (box.type !== "number") {
     write(box, typed);
-    return "";
+    return box.classList?.contains("json-input") ? readDataBoxText(typed).problem ?? "" : "";
   }
   const words = typed.trim();
   if (readTypedNumber(typed) !== null && !(wordsBox && isNumberSetByWords && holdsUnit(typed))) {

@@ -11,9 +11,11 @@ MARKS_SCRIPT = """
     const rect = element.getBoundingClientRect();
     return {width: rect.width, height: rect.height};
   };
+  // a row may open the words it holds (the ground of a terminal's line): the words themselves are the innermost mark of their box
+  const isInnermost = (element) => ![...element.querySelectorAll("[data-field-text]")].some((inner) => inner.getAttribute("data-field-text") === element.getAttribute("data-field-text"));
   return {
-    fields: [...document.querySelectorAll("[data-field]")].map((element) => ({path: element.getAttribute("data-field"), ...sizeOf(element)})),
-    texts: [...document.querySelectorAll("[data-field-text]")].map((element) => ({path: element.getAttribute("data-field-text"), text: element.textContent,
+    fields:[...document.querySelectorAll("[data-field]")].map((element) => ({path: element.getAttribute("data-field"), ...sizeOf(element)})),
+    texts: [...document.querySelectorAll("[data-field-text]")].filter(isInnermost).map((element) => ({path: element.getAttribute("data-field-text"), text: element.textContent,
                                                                                    item: element.getAttribute("data-field")})),
     pieceCount: document.querySelectorAll("[data-piece]").length,
   };

@@ -5,7 +5,7 @@
 import {splitLink} from "./joined_links.js";
 import {placeOnFreeFace} from "./photo_place.js";
 import {buildEmptyValue, finishNewItem, sayWhyFull} from "./new_item.js";
-import {applyMatchingRules, continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readNumberOrText} from "./schema_rules.js";
+import {applyMatchingRules, continueSeries, followAddedPlace, followItemPlace, followPlaces, followShownBoxes, followTypedNumbers, isCopiedList, isNumberOrTextSchema, isRecord, isShownForRecord, pickFieldsForValue, readFrameRange, readJsonBoxText, readNumberOrText} from "./schema_rules.js";
 import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
 import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices, sayKindName, sayNumberedItem} from "./project_model.js";
@@ -15,6 +15,7 @@ import {followFileKind, sayBoxKind} from "./picture_choice.js";
 import {sayCountedBox, sayCountedName} from "./counted_things.js";
 import {isTimeBox, sayTime} from "./clock_times.js";
 import {findOrderBreak, listFollowedIds} from "./followed_items.js";
+import {carryKeyGroup} from "./kind_change.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -340,12 +341,15 @@ export function addBeside(data, path, textKey, schema, faceList = [], frame = un
   if (schema && listPartList.length === 1) {      // lists that follow this list's places (a score screen's values of each player)
     added = followAddedPlace(schema, added, listPartList[0], place + 1);
   }
-  return {data: added, field: [...listPartList, place + 1].join("."), textKey: key};
+  const field = [...listPartList, place + 1].join(".");
+  const {types_first: firstBox} = schema ? readFieldSchema(schema, listPartList.join(".")) : {};      // the box in a part of the thing that tells it from the others (a request's path)
+  return {data: added, field, textKey: key, ...(firstBox ? {textField: `${field}.${firstBox}`} : {})};
 }
 
 // Give me the list a thing added inside the one at `path` goes to, as {words, listPath, by}, from the rule of its list or of itself
 // (`adds_inside: {words: "Add a point", list: "points"}`): a list of the picked thing, or one of the content whose box `by` names the thing it
-// belongs to (a circle's things). null for a thing that takes none.
+// belongs to (a circle's things). null for a thing that takes none. `turnsInto`: the boxes the content is filled in by first, when it is filled in another
+// way (a client and its server become the first two of several parties).
 function findInsideList(schema, path) {
   const isItem = /\.\d+$/.test(String(path));
   const rule = readFieldSchema(schema, isItem ? String(path).slice(0, String(path).lastIndexOf(".")) : path).adds_inside;
@@ -353,7 +357,7 @@ function findInsideList(schema, path) {
     return null;
   }
   const isOwn = readFieldSchema(schema, path).properties?.[rule.list] !== undefined;
-  return {words: rule.words, listPath: isOwn ? `${path}.${rule.list}` : rule.list, by: rule.by};
+  return {words: rule.words, listPath: isOwn ? `${path}.${rule.list}` : rule.list, by: rule.by, turnsInto: rule.turns_into?.split(",")};
 }
 
 // The small line the thing at the path can have and does not yet, or null: the first missing one of its list's `adds_line` ({"words": "Add a note", "box":
@@ -409,7 +413,8 @@ export function addUnder(data, path, textKey, schema) {
   }
   const inside = schema && !readFieldSchema(schema, path).properties?.children ? findInsideList(schema, path) : null;
   if (inside) {
-    return addInside(data, path, schema, inside);
+    const carried = inside.turnsInto && data[inside.listPath] === undefined ? carryKeyGroup(data, inside.turnsInto) : null;
+    return addInside(carried ?? data, path, schema, inside);
   }
   const line = schema ? findMissingLine(schema, data, path) : null;
   if (line) {
@@ -656,6 +661,15 @@ export function joinFieldItems(data, path, targetPath, schema) {
   return isThere || links.length >= maxItems ? data : {...data, [linkKey]: [...links, makeLink(links, readFieldValue(data, path), to, linkSchema)]};
 }
 
+// Give me the link a drop made and the box of its words, as {field, textField}, where its list says which box is typed first (`types_first`: a message's
+// words); null for a link that is drawn without words.
+export function findJoinedWords(schema, path, joined) {
+  const linkKey = schema?.properties?.[path.slice(0, path.lastIndexOf("."))]?.joined_by;
+  const firstBox = schema?.properties?.[linkKey]?.types_first;
+  const field = `${linkKey}.${(joined?.[linkKey]?.length ?? 0) - 1}`;
+  return firstBox ? {field, textField: `${field}.${firstBox}`} : null;
+}
+
 // Is the path one number of a grid (a heat map's cell, "values.1.2")? It stands under its row's and its column's name, so it is typed,
 // never added, moved or taken out alone: the numbers after it would stand under the wrong names. The same holds for a value that stands under
 // the name of another list's item (`follows_places`: a player's value in a row of a score screen).
@@ -786,6 +800,21 @@ export function sayPullHint(schema, data, path, isMovable) {
   }
   // things that fill the picture one after another are never seen side by side: their list's `pull_hint` is empty
   return list.pull_hint === "" || sayOrderUnseen(schema, path) !== "" ? "" : "Pull it onto another one to take its place.";
+}
+
+// Give me the names and values the box at the path holds, as they are typed in one line ("{"item":"mug"}": the data sent with a request; "" while there is
+// none), or undefined for a box of any other kind.
+export function sayDataBox(schema, data, path) {
+  const box = readFieldSchema(schema, path);
+  const isDataBox = box.type === "object" && box.properties === undefined && box.additionalProperties === undefined && /\.\w+$/.test(String(path));
+  const held = isDataBox ? readFieldValue(data, path) : undefined;
+  return !isDataBox ? undefined : held === undefined ? "" : JSON.stringify(held);
+}
+
+// Give me what is typed for such a box: `{value}`, `{isLeftOut: true}` for nothing, or `{problem}` while it is no names and values yet.
+export function readDataBoxText(text) {
+  const read = readJsonBoxText(text, false);
+  return read.isLeftOut || isRecord(read.value) ? read : {problem: "Write names with their values, such as {\"item\": \"mug\"}"};
 }
 
 // Give me the path of the number a phone offers beside the picked item's words (`typed_beside: "value"` on its list: a slice's size beside its

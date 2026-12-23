@@ -831,6 +831,25 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(writePicked({[fieldItem.field]: pair}));
        }}
     : null;
+  // names and values (the data sent with a request) are typed as they are written: the box keeps what is typed while it is none yet
+  const heldData = fieldItem ? fieldPicking.sayDataBox(sceneEntry.dataSchema, scene.data, fieldItem.textField) : undefined;
+  const typedData = typedNumber !== null && typedNumber?.field === fieldItem?.textField ? typedNumber.text : undefined;
+  const isDataTyped = typedData !== undefined && (fieldPicking.readDataBoxText(typedData).problem !== undefined || JSON.stringify(fieldPicking.readDataBoxText(typedData).value) === (heldData || undefined));
+  const dataText = heldData === undefined ? null
+    : {key: fieldItem.textField, isNew: false, isFormula: false, isNumber: false, title: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,
+       value: isDataTyped ? typedData : heldData, problem: isDataTyped ? fieldPicking.readDataBoxText(typedData).problem ?? "" : "",
+       onChange: (text) => {
+         setTypedNumber({field: fieldItem.textField, text});
+         const read = fieldPicking.readDataBoxText(text);
+         if (read.problem !== undefined) {
+           return;
+         }
+         if (typedFieldRef.current !== fieldItem.textField) {
+           typedFieldRef.current = fieldItem.textField;
+           markUndo(`${fieldName}: data changed`);
+         }
+         changeScene(writePicked({[fieldItem.textField]: read.value}));
+       }};
   // the number that goes with a picked thing's words (a slice's size), typed beside them on a phone; it keeps what is typed while that is no number yet
   const besidePath = fieldItem ? fieldPicking.findNumberBeside(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField) : "";
   const besideNumber = besidePath ? readPickedValue(besidePath) : undefined;
@@ -1142,7 +1161,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     stagePicture={stagePicture} onCloseStagePicture={() => setStagePicture(null)}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
-                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText || pairText : null)}
+                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText || pairText || dataText : null)}
                     notice={isPhone ? null : noticeLine}
                     fieldPick={!picked ? fieldPick : null}
                     showRequest={showRequest} onShown={(done) => setShowRequest((old) => (old === done ? null : old))}
@@ -1162,8 +1181,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                         setNotice({label: "Nothing was added: the two are joined already, or the scene holds no more", isUndone: true});
                       } else if (data) {
                         markUndo(fieldPicking.sayDrop(sceneEntry.dataSchema, scene.data, data, pick.field));
-                        keepPulledPicked(pick, joined ? pick.field : targetField);
+                        const madeWords = joined && fieldPicking.findJoinedWords(sceneEntry.dataSchema, pick.field, data);
                         changeScene(model.changeSceneContent(sceneEntry, scene, data));
+                        if (madeWords) {      // the arrow says something: its words are typed at once
+                          setPickedField({...madeWords, sceneId: scene.id});
+                          requestShow(madeWords.field, true);
+                          requestFocus({...madeWords, isRevealOnly: isPhoneLayout()});
+                        } else {
+                          keepPulledPicked(pick, joined ? pick.field : targetField);
+                        }
                       }
                     } : null}
                     onFieldDragged={sceneEntry ? writePulled : null}

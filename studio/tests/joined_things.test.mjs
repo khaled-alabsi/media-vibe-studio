@@ -35,7 +35,7 @@ test("a party pulled onto a party sends it a message, as often as it is pulled d
   const data = {parties: [{id: "app", label: "App"}, {id: "api", label: "API"}, {id: "db", label: "Data"}],
                 messages: [{id: "ask", from: "app", to: "api", request: {method: "GET", path: "/users"}}]};
   const once = joinFieldItems(data, "parties.1", "parties.2", entry.dataSchema);
-  assert.deepEqual(once.messages[1], {from: "api", to: "db", request: {method: "New", path: "New"}, id: "api-db"});
+  assert.deepEqual(once.messages[1], {from: "api", to: "db", request: {path: "New"}, id: "api-db"});
   const twice = joinFieldItems(once, "parties.1", "parties.2", entry.dataSchema);
   assert.equal(twice.messages[2].id, "api-db-2");
   const changed = changeSceneContent(entry, makeScene("request_response", data, [[{action: "send", targets: ["ask"]}]]), once);

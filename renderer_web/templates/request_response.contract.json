@@ -8,18 +8,20 @@
     "anyOf": [{"title": "A client, a server and their requests", "required": ["client", "server", "exchanges"]},
               {"title": "Several parties and their messages", "required": ["parties", "messages"]}],
     "properties": {
-      "client": {"title": "The client", "type": "object", "required": ["label"], "properties": {"label": {"title": "Name of the client", "type": "string", "minLength": 1, "maxLength": 16}}},
-      "server": {"title": "The server", "type": "object", "required": ["label"], "properties": {"label": {"title": "Name of the server", "type": "string", "minLength": 1, "maxLength": 16}}},
+      "client": {"title": "The client", "adds_inside": {"words": "Add a party", "list": "parties", "turns_into": "parties,messages"}, "type": "object", "required": ["label"],"properties": {"label": {"title": "Name of the client", "type": "string", "minLength": 1, "maxLength": 16}}},
+      "server": {"title": "The server", "adds_inside": {"words": "Add a party", "list": "parties", "turns_into": "parties,messages"}, "type": "object", "required": ["label"],"properties": {"label": {"title": "Name of the server", "type": "string", "minLength": 1, "maxLength": 16}}},
       "exchanges": {
         "title": "Requests and answers",
-        "comes_with": "send; reply",
+        "comes_with": "send; reply", "said_by": "send, reply", "types_first": "request.path",
+        "item_name": {"word": "Request", "boxes": ["request.method", "request.path"], "between": " "},
+        "starts_with": {"request": {"method": "GET", "path": "/new"}, "response": {"status": 200, "text": "OK"}},
         "type": "array", "minItems": 1, "maxItems": 2,
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "request", "response"],
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
-            "request": {"title": "What the client asks", "type": "object", "required": ["method", "path"],
-                        "properties": {"method": {"title": "Method of the request", "type": "string", "minLength": 1, "maxLength": 7}, "path": {"title": "Path of the request", "type": "string", "minLength": 1, "maxLength": 30},
+            "request": {"title": "What the client asks", "type": "object", "required": ["path"],
+                        "properties": {"method": {"title": "Method of the request", "hint": "Such as GET or POST; may stay empty", "type": "string", "minLength": 1, "maxLength": 7},"path": {"title": "Path of the request", "type": "string", "minLength": 1, "maxLength": 30},
                                        "body": {"title": "Data sent with it", "type": "object"}}},
             "response": {"title": "What the server answers", "type": "object", "required": ["status"],
                          "properties": {"status": {"title": "Status number", "type": "integer"}, "text": {"title": "Words of the status", "type": "string", "maxLength": 20},
@@ -44,7 +46,9 @@
       },
       "messages": {
         "title": "Messages",
-        "comes_with": "send",
+        "comes_with": "send", "said_by": "send, reply", "types_first": "request.path",
+        "item_name": {"word": "Message", "boxes": ["request.method", "request.path"], "between": " "},
+        "starts_with": {"request": {"path": "New"}},
         "description": "the messages in the order they are sent, from the top of the picture down; each goes from one party to another, so any party can send to any other. Its answer, when it has one, comes back from the receiver to the sender",
         "type": "array", "minItems": 1, "maxItems": 8,
         "items": {
@@ -53,8 +57,8 @@
             "id": {"title": "Name to refer to it", "type": "string"},
             "from": {"title": "Sent by", "type": "string", "choose_from": "parties[].id", "description": "the `id` of the party that sends it"},
             "to": {"title": "Sent to", "type": "string", "choose_from": "parties[].id", "description": "the `id` of the party that receives it, another party than the sender"},
-            "request": {"title": "What it says", "type": "object", "required": ["method", "path"],
-                        "properties": {"method": {"title": "Method of the request", "type": "string", "minLength": 1, "maxLength": 7}, "path": {"title": "Path of the request", "type": "string", "minLength": 1, "maxLength": 30},
+            "request": {"title": "What it says", "type": "object", "required": ["path"],
+                        "properties": {"method": {"title": "Method of the request", "hint": "Such as GET or POST; may stay empty", "type": "string", "minLength": 1, "maxLength": 7}, "path": {"title": "Words of the message", "hint": "Such as /orders or \"Is the seat free?\"", "type": "string", "minLength": 1, "maxLength": 30},
                                        "body": {"title": "Data sent with it", "type": "object"}}},
             "response": {"title": "What comes back", "type": "object", "required": ["status"],
                          "properties": {"status": {"title": "Status number", "type": "integer"}, "text": {"title": "Words of the status", "type": "string", "maxLength": 20},
@@ -78,7 +82,7 @@
   "design_notes": [
     "With `parties` (two to five) and `messages` the scene is a sequence chart: the parties stand in a row from left to right, each with a dashed line down, and each message is a row under the one before, in the order of the list. A message goes from its `from` party to its `to` party, and its `response`, when it has one, gets a row of its own and comes back.",
     "Give each party a short name of at most 16 characters and a `label` that is what the viewer calls it; pick the `icon` that fits (a phone, a database, a cloud). Send the messages in the list's order: the first `send` is the first message in the list.",
-    "A message that needs no answer leaves out `response`; `reply` on it is refused. Five parties leave each card only a part of the frame's width: keep the words (`method` and `path`) short, and the `body` small, since a card shows its body on one line."
+    "A message that needs no answer leaves out `response`; `reply` on it is refused. A message that is no web request leaves out `method`: its `path` holds its words. Five parties leave each card only a part of the frame's width: keep the words (`method` and `path`) short, and the `body` small, since a card shows its body on one line."
   ],
   "example": {
     "data": {"client": {"label": "Browser"}, "server": {"label": "Shop API"},

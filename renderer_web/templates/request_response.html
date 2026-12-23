@@ -56,7 +56,9 @@
     line-height: 1.4;
     color: var(--text);
   }
-  .message-head { font-weight: 700; margin-bottom: 8px; font-family: "Inter", sans-serif; font-size: 30px; }
+  .message-head:last-child { margin-bottom: 0; }          /* a card without data is as high as its line */
+  .message-head:not(:last-child) { margin-bottom: 8px; }
+  .message-head { font-weight: 700;font-family: "Inter", sans-serif; font-size: 30px; }
   .method { color: var(--stroke-secondary); }
   .status-ok { color: var(--stroke-success); }
   .status-bad { color: var(--cross-out); }
@@ -74,7 +76,7 @@
     justify-content: center;
     overflow: hidden;
   }
-  .message-card.seq .message-head { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .message-card.seq .message-head { line-height: 1.3; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .message-card.seq .message-body { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .arrow { position: absolute; height: 0; }
   .arrow .line { position: absolute; left: 0; right: 0; top: -2px; border-top: 4px solid var(--edge); }
@@ -133,16 +135,22 @@
   const SEQ_TALL_LABEL_MAX_PX = 44;
   const SEQ_CHAR_WIDTH_SHARE = 0.6;       // a letter is about this share of the font size wide
   const SEQ_ROW_GAP_PX = 30;              // between the boxes and the first row
-  const SEQ_ROW_MAX_PX = 150;
+  const SEQ_WIDE_ROW_MAX_PX = 190;
+  const SEQ_TALL_ROW_MAX_PX = 330;
   const SEQ_CARD_PAD_PX = 14;             // a row's height less its card's
-  const SEQ_CARD_PADDING_PX = 12;         // a card's own top and bottom padding
-  const SEQ_CARD_SIDE_PX = 14;            // a card's own left and right padding
+  const SEQ_CARD_PADDING_PX = 14;         // a card's own top and bottom padding with its border
+  const SEQ_CARD_SIDE_PX = 17;            // a card's own left and right padding with its border
   const SEQ_CARD_MIN_PX = 150;
-  const SEQ_CARD_MAX_PX = 560;
-  const SEQ_CARD_MARGIN_PX = 40;         // a card is this much narrower than the nearest two lines it travels between
+  const SEQ_CARD_MAX_PX = 640;
+  const SEQ_CARD_MARGIN_PX = 40;          // a card is this much narrower than the lines it travels between, while its words have room there
+  const SEQ_ARROW_SEEN_PX = 120;          // where no arrow fits under a card, so much of it is left free beside the card
+  const SEQ_ARROW_DOWN_PX = 24;           // the arrow runs this far under its card, its head 11 px to each side
+  const SEQ_ARROW_ROOM_PX = 44;           // what the arrow and the gap to the next row take of a row's height
+  const SEQ_BODY_SHARE = 0.78;            // the data's letters beside the first line's
   const SEQ_TEXT_MIN_PX = 16;
-  const SEQ_WIDE_TEXT_MAX_PX = 34;
-  const SEQ_TALL_TEXT_MAX_PX = 40;
+  const SEQ_LEAST_WORDS_PX = 24;          // an arrow gets its place under the cards only while the words stay this large
+  const SEQ_WIDE_TEXT_MAX_PX = 38;
+  const SEQ_TALL_TEXT_MAX_PX = 46;
   const TALL_RATIO = 1.3;                // a frame whose width over height is below this is tall
   // A wide frame (the numbers are those of a 1920 x 1080 frame; the code takes them from the frame's size): the boxes
   // stand left and right of the wire at 49% of the height, the request rides above the wire, the response below it.
@@ -161,8 +169,12 @@
   const TALL_CARD_WIDTH_SHARE = 0.75;     // a card is at most this share of the free width, room for 44 px words
   const TALL_STACK_GAP_PX = 20;           // between the cards of two exchanges stacked in one side
 
-  function formatBody(body) {
-    return body === undefined ? "" : JSON.stringify(body, null, 2);
+  const sayInLines = (body) => JSON.stringify(body, null, 2);
+  const sayInOneLine = (body) => JSON.stringify(body);
+
+  // The first line of a card: "POST /orders" (a message that is no web request has no method), or "201 Created".
+  function sayHead(part, side) {
+    return (side === "request" ? [part.method, part.path] : [part.status, part.text]).filter((words) => words !== undefined && words !== "").join(" ");
   }
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
@@ -183,10 +195,51 @@
     if (isTall) {
       stage.classList.add("is-tall");
     }
-    // Plays the scene's events on the cards `drawPair` or `drawParties` built: `cards` maps a message's id to its two cards
-    // (the answer's is null when it has none), where each travels from and to, the arrows drawn behind them, and the two
-    // boxes that flash when a card arrives.
-    function playEvents(cards) {
+    // Writes a request or an answer on its card. Every word is marked with its own box in the data (`path`: the exchange or the message): a click on the
+    // method, the status number or the data types that one, and the card itself stands for the words that tell it apart.
+    function writeCard(card, part, side, path, sayBody) {
+      const statusLook = side === "request" ? "" : part.status < 400 ? "status-ok" : "status-bad";
+      const wordList = side === "request" ? [["method", "method"], ["path", "path"]] : [["status", statusLook], ["text", statusLook]];
+      const mainKey = side === "request" ? "path" : part.text === undefined || part.text === "" ? "status" : "text";
+      const head = document.createElement("div");
+      head.className = "message-head";
+      for (const [key, look] of wordList.filter(([name]) => part[name] !== undefined && part[name] !== "")) {
+        const word = document.createElement("span");
+        word.className = look;
+        word.textContent = part[key];
+        kit.markField(word, path, `${path}.${side}.${key}`);
+        head.append(...(head.childNodes.length > 0 ? [" ", word] : [word]));
+      }
+      card.appendChild(head);
+      if (part.body !== undefined) {
+        const body = document.createElement("div");
+        body.className = "message-body";
+        body.textContent = sayBody(part.body);
+        body.dataset.typedData = "";                 // typed on the picture as it is written: names with their values
+        kit.markField(body, path, `${path}.${side}.body`);
+        card.appendChild(body);
+      }
+      kit.markField(head, path, `${path}.${side}.${mainKey}`);
+      kit.markField(card, path, `${path}.${side}.${mainKey}`);
+    }
+
+    // Plays the scene's events on the cards the client and its server or `drawParties` built: `cards` maps a message's id to its two cards
+    // (the answer's is null when it has none), where each travels from and to, the arrows drawn with them, and the two
+    // boxes that flash when a card arrives. `isOneAtATime`: all pairs come to rest on the same place, so one goes as another comes.
+    function playEvents(cards, isOneAtATime = false) {
+      const shownSet = new Set();                    // the cards that have come so far
+      let frontId;                                   // the pair that is seen now
+      const bringToFront = (id, start) => {
+        if (isOneAtATime && frontId !== undefined && frontId !== id) {
+          const listShown = (found) => [found.request, found.response].filter((card) => shownSet.has(card));
+          masterTimeline.to(listShown(cards.get(frontId)), {opacity: 0, duration: 0.25}, start);
+          const backList = listShown(cards.get(id));
+          if (backList.length > 0) {
+            masterTimeline.to(backList, {opacity: 1, duration: 0.3}, start + 0.2);
+          }
+        }
+        frontId = id;
+      };
       const findCards = (exchangeId) => {
         const found = cards.get(exchangeId);
         if (!found) {
@@ -209,6 +262,8 @@
           if (!card) {
             throw new Error(`reply names ${event.targets[0]}, which has no response to send back`);
           }
+          bringToFront(event.targets[0], start);
+          shownSet.add(card);
           const from = isSend ? found.requestFrom : found.responseFrom;
           const to = isSend ? found.requestTo : found.responseTo;
           const arrow = isSend ? found.requestArrow : found.responseArrow;
@@ -234,6 +289,9 @@
             }
             if (!found[side]) {
               throw new Error(`highlight names ${target}, which has no ${side} card`);
+            }
+            if (shownSet.has(found[side])) {
+              bringToFront(exchangeId, start);
             }
             return found[side];
           });
@@ -306,58 +364,48 @@
         }
       });
       const rowTop = area.top + boxHeight + SEQ_ROW_GAP_PX;
-      const rowHeight = Math.min(SEQ_ROW_MAX_PX, (area.top + area.height - rowTop) / rowList.length);
-      const cardHeight = rowHeight - SEQ_CARD_PAD_PX;
+      const rowHeight = Math.min(isTall ? SEQ_TALL_ROW_MAX_PX : SEQ_WIDE_ROW_MAX_PX, (area.top + area.height - rowTop) / rowList.length);
       const nearest = Math.min(...messageList.map((message) => Math.abs(indexOfParty.get(message.from) - indexOfParty.get(message.to)))) * spacing;
-      const cardWidth = Math.max(SEQ_CARD_MIN_PX, Math.min(SEQ_CARD_MAX_PX, nearest - SEQ_CARD_MARGIN_PX));
       const hasBody = (message, side) => message[side] !== undefined && message[side].body !== undefined;
-      // one text size for every card: the largest the row's height and the card's width allow for the longest top line
-      const headLength = ({message, side}) => (side === "request" ? `${message.request.method} ${message.request.path}`
-                                                                    : `${message.response.status} ${message.response.text || ""}`.trim()).length;
       const anyBody = rowList.some(({message, side}) => hasBody(message, side));
-      const headSize = Math.max(SEQ_TEXT_MIN_PX, Math.min(isTall ? SEQ_TALL_TEXT_MAX_PX : SEQ_WIDE_TEXT_MAX_PX,
-                                                          (cardHeight - SEQ_CARD_PADDING_PX) / (anyBody ? 2.3 : 1.4),
-                                                          (cardWidth - 2 * SEQ_CARD_SIDE_PX) / (Math.max(...rowList.map(headLength)) * SEQ_CHAR_WIDTH_SHARE)));
+      const linesHigh = anyBody ? 2.45 : 1.4;                // a card's lines, in heights of its first line's letters
+      const mostText = isTall ? SEQ_TALL_TEXT_MAX_PX : SEQ_WIDE_TEXT_MAX_PX;
+      const headLength = Math.max(...rowList.map(({message, side}) => sayHead(message[side], side).length));
+      const bodyLength = Math.max(0, ...rowList.map(({message, side}) => (hasBody(message, side) ? sayInOneLine(message[side].body).length : 0)));
+      // the arrow runs under its card, so all of it is seen; many rows leave no height for that, and it runs through the row beside a narrower card
+      const isArrowUnder = (rowHeight - SEQ_ARROW_ROOM_PX - SEQ_CARD_PADDING_PX) / linesHigh >= SEQ_LEAST_WORDS_PX;
+      // a card stays between its two lines while its words are large there, else it may reach over the lines beside them
+      const wantedWidth = Math.max(headLength, bodyLength * SEQ_BODY_SHARE) * SEQ_CHAR_WIDTH_SHARE * mostText + 2 * SEQ_CARD_SIDE_PX;
+      const mostWidth = isArrowUnder ? Math.max(nearest - SEQ_CARD_MARGIN_PX, 2 * spacing - SEQ_CARD_PAD_PX) : nearest - SEQ_ARROW_SEEN_PX;
+      const cardWidth = Math.max(SEQ_CARD_MIN_PX, Math.min(SEQ_CARD_MAX_PX, wantedWidth, mostWidth));
+      // one text size for every card: the largest the row's height and the card's width allow for the longest top line
+      const mostHeight = rowHeight - (isArrowUnder ? SEQ_ARROW_ROOM_PX : SEQ_CARD_PAD_PX);
+      const headSize = Math.max(SEQ_TEXT_MIN_PX, Math.min(mostText, (mostHeight - SEQ_CARD_PADDING_PX) / linesHigh,
+                                                          (cardWidth - 2 * SEQ_CARD_SIDE_PX) / (headLength * SEQ_CHAR_WIDTH_SHARE)));
+      const cardHeight = Math.min(mostHeight, headSize * linesHigh + SEQ_CARD_PADDING_PX);
       const cards = new Map();
       rowList.forEach(({message, index, side}, row) => {
         const isRequest = side === "request";
         const sender = indexOfParty.get(isRequest ? message.from : message.to);
         const receiver = indexOfParty.get(isRequest ? message.to : message.from);
-        const part = message[side];
         const card = document.createElement("div");
         card.className = "message-card seq";
-        const isOk = isRequest || part.status < 400;
-        card.innerHTML = `<div class="message-head">${isRequest ? '<span class="method"></span> <span class="path"></span>' : `<span class="${isOk ? "status-ok" : "status-bad"}"></span>`}</div>
-                          <div class="message-body"></div>`;
-        if (isRequest) {
-          card.querySelector(".method").textContent = part.method;
-          card.querySelector(".path").textContent = part.path;
-        } else {
-          card.querySelector(".message-head span").textContent = `${part.status} ${part.text || ""}`.trim();
-        }
-        const withBody = hasBody(message, side);
-        card.querySelector(".message-body").textContent = withBody ? JSON.stringify(part.body) : "";
-        if (!withBody) {
-          card.querySelector(".message-body").remove();
-        }
-        card.style.fontSize = `${headSize * 0.78}px`;
+        writeCard(card, message[side], side, `messages.${index}`, sayInOneLine);
+        card.style.fontSize = `${headSize * SEQ_BODY_SHARE}px`;
         card.querySelector(".message-head").style.fontSize = `${headSize}px`;
         Object.assign(card.style, {width: `${cardWidth}px`, height: `${cardHeight}px`});
-        const rowY = rowTop + row * rowHeight + (rowHeight - cardHeight) / 2;
+        const rowY = rowTop + row * rowHeight + (isArrowUnder ? 0 : (rowHeight - cardHeight) / 2);
         const arrow = document.createElement("div");
         arrow.className = `arrow ${receiver > sender ? "right" : "left"} ${isRequest ? "forth" : "back"}`;
-        Object.assign(arrow.style, {left: `${Math.min(lineX(sender), lineX(receiver))}px`, top: `${rowY + cardHeight / 2}px`,
+        Object.assign(arrow.style, {left: `${Math.min(lineX(sender), lineX(receiver))}px`, top: `${rowY + (isArrowUnder ? cardHeight + SEQ_ARROW_DOWN_PX : cardHeight / 2)}px`,
                                     width: `${Math.abs(lineX(receiver) - lineX(sender))}px`});
         arrow.innerHTML = '<div class="line"></div><div class="head"></div>';
         stage.append(arrow, card);
         const middle = (lineX(sender) + lineX(receiver)) / 2 - cardWidth / 2;
-        const start = {x: lineX(sender) - cardWidth / 2, y: rowY};
+        const start = {x: Math.max(area.left, Math.min(area.left + area.width - cardWidth, lineX(sender) - cardWidth / 2)), y: rowY};
         gsap.set(arrow, {opacity: 0});
         gsap.set(card, {x: start.x, y: start.y, opacity: 0});
         kit.registerText(`${message.id}.${side}`, card);
-        const textField = isRequest ? "request.path" : (part.text !== undefined ? "response.text" : "response.status");
-        kit.markField(card, `messages.${index}`, `messages.${index}.${textField}`);
-        kit.markField(card.querySelector(".message-head"), `messages.${index}`, `messages.${index}.${textField}`);
         const found = cards.get(message.id) || {request: null, response: null, requestArrow: null, responseArrow: null,
                                                 sendTo: boxList[indexOfParty.get(message.to)], replyTo: boxList[indexOfParty.get(message.from)]};
         found[side] = card;
@@ -434,29 +482,13 @@
     for (const [exchangeIndex, exchange] of data.exchanges.entries()) {
       const request = document.createElement("div");
       request.className = isTall ? "message-card tall" : "message-card";
-      request.innerHTML = `<div class="message-head"><span class="method"></span> <span class="path"></span></div>
-                           <div class="message-body"></div>`;
-      request.querySelector(".method").textContent = exchange.request.method;
-      request.querySelector(".path").textContent = exchange.request.path;
-      request.querySelector(".message-body").textContent = formatBody(exchange.request.body);
+      writeCard(request, exchange.request, "request", `exchanges.${exchangeIndex}`, sayInLines);
       const response = document.createElement("div");
       response.className = isTall ? "message-card tall" : "message-card";
-      const isOk = exchange.response.status < 400;
-      response.innerHTML = `<div class="message-head"><span class="${isOk ? "status-ok" : "status-bad"}"></span></div>
-                            <div class="message-body"></div>`;
-      response.querySelector(".message-head span").textContent =
-        `${exchange.response.status} ${exchange.response.text || ""}`.trim();
-      response.querySelector(".message-body").textContent = formatBody(exchange.response.body);
+      writeCard(response, exchange.response, "response", `exchanges.${exchangeIndex}`, sayInLines);
       stage.append(request, response);
       kit.registerText(`${exchange.id}.request`, request);
       kit.registerText(`${exchange.id}.response`, response);
-      // each card, and its top line ("POST /orders", "201 Created"), is marked with its exchange's place in the data and the
-      // words the top line shows: the request's path, the response's status words
-      const responseWords = exchange.response.text !== undefined ? "text" : "status";
-      for (const [card, words] of [[request, "request.path"], [response, `response.${responseWords}`]]) {
-        kit.markField(card, `exchanges.${exchangeIndex}`, `exchanges.${exchangeIndex}.${words}`);
-        kit.markField(card.querySelector(".message-head"), `exchanges.${exchangeIndex}`, `exchanges.${exchangeIndex}.${words}`);
-      }
       if (isTall) {
         request.style.maxWidth = response.style.maxWidth = `${area.width * TALL_CARD_WIDTH_SHARE}px`;
       }
@@ -466,8 +498,9 @@
     const tallCardHeight = Math.max(0, ...builtList.flatMap((built) => [built.request.offsetHeight,
                                                                           built.response.offsetHeight]));
     const tallSpace = isTall ? travel.bottom - travel.top : 0;
-    const tallStep = builtList.length > 1
-      ? Math.min(tallCardHeight + TALL_STACK_GAP_PX, (tallSpace - tallCardHeight) / (builtList.length - 1)) : 0;
+    // two pairs stand one under the other where a tall frame has the height; otherwise the first one goes as the second comes
+    const isStacked = isTall && builtList.length * (tallCardHeight + TALL_STACK_GAP_PX) <= tallSpace;
+    const tallStep = isStacked ? tallCardHeight + TALL_STACK_GAP_PX : 0;
     builtList.forEach(({id, request, response}, index) => {
       let requestFrom;
       let requestTo;
@@ -494,7 +527,7 @@
                      sendTo: server, replyTo: client});
     });
 
-    playEvents(cards);
+    playEvents(cards, !isStacked);
   });
 </script>
 </body>

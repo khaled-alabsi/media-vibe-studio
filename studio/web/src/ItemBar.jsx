@@ -185,6 +185,11 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
     fieldPick.under.onAdd();
     takeKeys();
   };
+  const addButton = place && !fieldPick.isPair && !fieldPick.isMadeByJoining && <Button key="add" size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? `No more can be added: ${fieldPick.whyFull}` : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? `Add (${fieldPick.whyFull})` : "Add"}</Button>;
+  const moveButtons = canMove && [
+    <MoveButton key="back" icon={backIcon} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} whyNot={fieldPick.whyNotBack} onStopped={fieldPick.onStopped} onMove={() => move(-1)} />,
+    <MoveButton key="on" icon={onIcon} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} whyNot={fieldPick.whyNotOn} onStopped={fieldPick.onStopped} onMove={() => move(1)} />,
+  ];
   return (
     <div ref={barRef} className={isUnder ?"under-item-bar" : "picture-item-bar"} data-narrow={isNarrow ? "true" : undefined} role="toolbar" aria-label={`${fieldPick.name} picked`}
          onClick={(event) => event.stopPropagation()}
@@ -199,10 +204,10 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
       {fieldPick.choiceList.map((choice) => <ChoiceMenu key={choice.path} choice={choice} isAlone={isUnder && choice.path === fieldPick.field} />)}
       {fieldPick.picture && <Button size="compact-md" variant="default" aria-label={fieldPick.picture.words} title={`${fieldPick.picture.words}, also by a double-click on it`}
                                     onClick={fieldPick.picture.onChoose}>{level < 2 ? fieldPick.picture.words : sayLastWords(fieldPick.picture.words)}</Button>}
-      {canMove && <MoveButton icon={backIcon} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} whyNot={fieldPick.whyNotBack} onStopped={fieldPick.onStopped} onMove={() => move(-1)} />}
-      {canMove && <MoveButton icon={onIcon} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} whyNot={fieldPick.whyNotOn} onStopped={fieldPick.onStopped} onMove={() => move(1)} />}
+      {/* the row under a phone's picture scrolls: what is pressed most stands before its edge */}
+      {isUnder ? [addButton, moveButtons] : moveButtons}
       {fieldPick.joins && <JoinMenu name={fieldPick.name} joins={fieldPick.joins} />}
-      {place && !fieldPick.isPair && !fieldPick.isMadeByJoining && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? `No more can be added: ${fieldPick.whyFull}` : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? `Add (${fieldPick.whyFull})` : "Add"}</Button>}
+      {!isUnder && addButton}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} title={fieldPick.mark.title} aria-label={fieldPick.mark.words}
                 leftSection={fieldPick.mark.isMarked ? <Icon name="check" /> : undefined} onClick={fieldPick.mark.onMark}>{level < MOST_TIGHT ? fieldPick.mark.words : sayLastWords(fieldPick.mark.words)}</Button>

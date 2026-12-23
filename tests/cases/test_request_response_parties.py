@@ -53,8 +53,8 @@ def test_the_two_party_page_marks_each_box_and_each_card_with_its_place_in_the_d
         if found is None:
             continue
         marked = {(entry["path"], entry["textPath"]) for entry in found}
-        wanted = {("client", "client.label"), ("server", "server.label"), ("exchanges.0", "exchanges.0.request.path"),
-                  ("exchanges.0", "exchanges.0.response.text")}
+        wanted = {("client", "client.label"), ("server", "server.label"),
+                  *(("exchanges.0", f"exchanges.0.{box}") for box in ("request.method", "request.path", "request.body", "response.status", "response.text", "response.body"))}
         harness.check(f"the client, the server, the request card and the response card are marked, each with its words' place, {frame_name} frame",
                       marked == wanted, f"marked {sorted(marked)}, wanted {sorted(wanted)}")
         harness.check(f"a card's top line is marked as well as the card, {frame_name} frame",
@@ -71,8 +71,9 @@ def test_the_page_with_parties_marks_each_party_and_each_message_by_its_list_num
             continue
         marked = {(entry["path"], entry["textPath"]) for entry in found}
         wanted = {("parties.0", "parties.0.label"), ("parties.1", "parties.1.label"), ("parties.2", "parties.2.label"),
-                  ("messages.0", "messages.0.request.path"), ("messages.0", "messages.0.response.text"), ("messages.1", "messages.1.request.path"),
-                  ("messages.1", "messages.1.response.text"), ("messages.2", "messages.2.request.path")}
+                  *(("messages.0", f"messages.0.{box}") for box in ("request.method", "request.path", "request.body", "response.status", "response.text", "response.body")),
+                  *(("messages.1", f"messages.1.{box}") for box in ("request.method", "request.path", "response.status", "response.text")),
+                  ("messages.2", "messages.2.request.method"), ("messages.2", "messages.2.request.path")}
         harness.check(f"each party and each message card is marked with its place and its words' place, {frame_name} frame",
                       marked == wanted, f"marked {sorted(marked)}, wanted {sorted(wanted)}")
 

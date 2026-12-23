@@ -165,13 +165,13 @@ test("a new plain number in a list is a number, so the scene still draws defect"
   assert.deepEqual(addBeside({shells: [2, 8, 1]}, "shells.1", "label").data.shells, [2, 8, 8, 1]);
 });
 
-test("a new request and answer is a copy with its request and no stray words defect", () => {
+test("a new request and answer has a request and no stray words defect", () => {
   // Defect: Add on a request card wrote "path": "New" onto the exchange itself and gave it no request; the picture went dim for good.
   const schema = JSON.parse(readFileSync(new URL("../../renderer_web/templates/request_response.contract.json", import.meta.url), "utf8")).data_schema;
   const exchange = (data) => addBeside(data, "exchanges.0", "path", schema).data.exchanges[1];
   const made = exchange({exchanges: [{request: {method: "POST", path: "/orders"}, response: {status: 201}}]});
   assert.equal(made.path, undefined, "no stray path on the exchange");
-  assert.deepEqual(made.request, {method: "POST", path: "/orders"});
+  assert.deepEqual(made.request, {method: "GET", path: "/new"}, "one of its own, no copy of the first");
 });
 
 test("a new hash table entry is a word and the picked entry's bucket defect", () => {

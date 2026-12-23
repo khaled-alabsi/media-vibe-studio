@@ -161,10 +161,11 @@ def _is_word_of_the_studios_form(
                "on_plane",                   # `on_plane`: "point" for a figure's points, so a new one has a letter and a free place of its own
                "on_plot",                    # `on_plot`: "curve" for a plot's curves, so a new one is moved off the one it is made like
                "choices_drawn",             # `choices_drawn`: the key of the drawn scene's data that lists the names the box chooses from (a drawing's own pieces)
-               "typed_beside"):             # `typed_beside`: the number of an item that a phone lets a person type beside its name
+               "types_first",               # `types_first`: the box of a new item that is typed first, when it lies in a part of it (a request's path)
+               "typed_beside"):             #`typed_beside`: the number of an item that a phone lets a person type beside its name
         return isinstance(child, str)
     if key == "adds_inside":                # the bar's button that puts a new thing inside the picked one: its words, the list it goes to and the box that names its owner
-        return isinstance(child, dict) and {"words", "list"} <= set(child) <= {"words", "list", "by"} and all(isinstance(name, str) for name in child.values())
+        return isinstance(child, dict) and {"words", "list"} <= set(child) <= {"words", "list", "by", "turns_into"} and all(isinstance(name, str) for name in child.values())     # `turns_into`: the boxes the content is filled in by first (a client and its server become two parties)
     if key == "joins":                      # what the bar draws from the picked thing to one or two others of its list: the words, the list the drawn thing goes to, its id's word and its boxes
         return isinstance(child, list) and bool(child) and all(isinstance(rule, dict) and set(rule) == {"list", "id", "words", "make"} for rule in child)
     if key == "kind_names":                 # what an item is called by its kind and its boxes: {"angle": ["Angle at {at}"]}, the first of a kind's names whose boxes are filled
@@ -175,10 +176,11 @@ def _is_word_of_the_studios_form(
         return all(isinstance(line, dict) and {"words", "box"} <= set(line) <= {"words", "box", "start"} and isinstance(line["words"], str) and isinstance(line["box"], str)
                    for line in (child if isinstance(child, list) and child else [child]))
     if key == "item_name":                  # what an item without words of its own is called: a word with its number, or what stands in its boxes
-        has_known_parts = isinstance(child, dict) and isinstance(child.get("word"), str) and set(child) <= {"word", "boxes", "word_by", "counts_alike"}
+        has_known_parts = isinstance(child, dict) and isinstance(child.get("word"), str) and set(child) <= {"word", "boxes", "between", "word_by", "counts_alike"}
         return has_known_parts and isinstance(child.get("boxes", []), list) and isinstance(child.get("word_by", {}), dict)     # `word_by`: a box, and the word of each of its choices
     if key == "starts_with":                # the boxes every new thing of the list starts with (null: that box is left empty)
-        return isinstance(child, dict) and bool(child) and all(value is None or isinstance(value, (bool, int, float, str)) for value in child.values())
+        is_start = isinstance(child, dict) and bool(child) and "type" not in child      # a part with boxes of its own starts whole ({"request": {"path": "/new"}})
+        return is_start and all(value is None or isinstance(value, (bool, int, float, str, dict)) for value in child.values())
     if key == "on_face":                    # a tick set when the thing's place is put on a face found on the photo, and the actions exchanged then (a line under it for a ring)
         return isinstance(child, dict) and all(isinstance(name, str) for name in child.values())
     if key == "goes_with":                # the action whose thing these items came in with, and the action that brings them in

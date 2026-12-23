@@ -236,9 +236,9 @@ test("a new exchange starts with the example's words at every depth, and the con
   assert.equal(requestSchema.method.minLength, 1);
   assert.equal(requestSchema.path.minLength, 1);
   const itemSchema = properties.exchanges.items;
-  const emptyItem = {id: "", request: {method: "", path: ""}, response: {status: 0}};
+  const emptyItem = {id: "", request: {path: ""}, response: {status: 0}};
   const filled = rules.fillRequiredText(emptyItem, itemSchema, requestResponse.example.data.exchanges[0], requestResponse.example.data.exchanges);
-  assert.deepEqual(filled.request, {method: "POST", path: "/orders"}, "the texts inside the request");
+  assert.deepEqual(filled.request, {path: "/orders"}, "the text the request needs; its method may stay away");
   assert.equal(filled.response.status, 201, "and the number inside the response");
   assert.equal(filled.id, "", "an id is made by the list, not copied");
   assert.deepEqual(rules.fillRequiredText({request: {method: "", path: ""}}, itemSchema, undefined).request, {method: "", path: ""}, "no example: left empty");
