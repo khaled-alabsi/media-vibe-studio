@@ -214,6 +214,11 @@ outside the card; when the sentence is only what happened, take the sentence the
   videos, look for another station's logo in the picture, and write what you found.
 - Watch and hear the whole recording. Prefer the person speaking, on something the story tells; a clip with no words of theirs
   is shown as moving picture at a sentence it fits.
+- A film that shows the person doing something no word of the story speaks of (an actor's band on stage, in a story on a film)
+  counts as none: write `none, searched ...`, then what the film shows and that no word speaks of it.
+- This style often makes several videos of one person, one for each quotation. Divide the pictures before the first is planned, as
+  the concept's "Research enhancement" says. ❌ Nine videos of Keanu Reeves with one portrait in all nine and five more photos in
+  eight of them. ✅ Each video opens on a portrait of another year, and its other photos stand in no other video.
 - Write one line into this step's file: `Recording of the person: media/<file>`, or
   `Recording of the person: none, searched <each place with the words you typed>`. The build reads it.
 
@@ -341,6 +346,8 @@ outside the card; when the sentence is only what happened, take the sentence the
   place before the voice says it.
 - Refuse as `major` a video with no film and no sound of the person when `flow/research-enhancement.md` names one, or names fewer
   places searched than "Research enhancement" lists.
+- Refuse as `major` a photo or film of an actor who plays in a band at words on his films: the guitar and the stage headphone
+  belong to the words on his music, and nowhere else.
 - Refuse as `major` a blurred sweep to the next photo that is seen more than once, and a quoted outburst the narrator acts.
 - Refuse as `major` a video whose last scene, the one that asks the question, is not a `depth_photo` scene: read the
   last scene's tool in the project, and look at its stills for the background blurring and darkening while the person

@@ -317,7 +317,10 @@ What a scene looks like: space, text size, icons, and what the focus of a scene 
     the tool or the design so they carry it (enlarge a small photo, a new layout, pictures from space, the drawings a
     style allows), and never drop the subject or leave a found resource unused because a style cannot take it. The
     owner: "we have to deal with the resources we have ... we need to find a way to work with what we have, like
-    extending the tool or extending the design." The Studio build refuses a photo shown more than twice. **Why:** a draft showed one plaque photo in five scenes, and a later video one talk's
+    extending the tool or extending the design." **Videos about the same person or subject have pictures of their own**: one
+    that is in a finished video is not used in the next, except in another version of that same video. The owner, of nine
+    videos of one actor: "You use for all videos the same images as if there is not enough resources." The Studio build
+    refuses a photo shown more than twice, and a picture of another finished video. **Why:** a draft showed one plaque photo in five scenes, and a later video one talk's
     photos in scene after scene: "one photo can be maximal used two times ... it's the same closes, the same
     background, so it is one photo", and "You can do search in any step for more information on the Internet."
 

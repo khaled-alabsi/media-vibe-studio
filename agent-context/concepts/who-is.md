@@ -478,6 +478,12 @@ you found: the scene, the old words, what was wrong, the new words.
   the sentence names, is never planned as if it were the right one. **Why:** a line about 1966 was planned over a
   newspaper photo of 1976, and a line about a father over a stock photo of paratroopers, because the plan named no
   picture and nobody compared the words with it.
+- A photo of the person also says what the person does and wears in it. Write that beside each one ("plays guitar", "wears a
+  stage headphone", "in a racing suit"), and plan the photo only at words that speak of it. At every other sentence take a
+  photo in which nothing asks for a reason: a plain portrait, a calm look, a talk. ❌ "The studio wanted him for the sequel"
+  over the actor playing guitar with his band. ✅ The same words over a portrait of him from those years, and the guitar at
+  "he plays in a band". The owner: "You show him playing guitar when the speaker says nothing about guitar. And with the
+  headphone of the guitar, and there is nothing to do with the guitar."
 - A real photo of the thing comes before an old drawing or painting of it. Use a found drawing only when a viewer who
   has not heard the sentence names what the sentence names: its pose and clothes as much as its subject.
 - A sentence that names or counts several people shows each of them: one photo with all of them, or one photo each in
@@ -728,6 +734,11 @@ you found: the scene, the old words, what was wrong, the new words.
   he stood in) or one of his role drawings, never a second photo of the same shoot and never a stand-in of a type of
   place. **Why:** an actor Short had three free shoots and ten frames to fill: the build refused the same shoot at its
   third use, then at its fifth, and each refusal cost a whole rebuild.
+- When the person has another finished video, or several are ordered together, give each video pictures of its own
+  (constitution rule 28). Before you plan the first one, write one list of all usable pictures with the video each belongs to,
+  and give every video its own opening portrait, its own closing photo and its own shoots. When the list is too short, search
+  on: every year of the person's Commons category, every photographer of the same evening, then the people, places and things
+  of each story. Never fill a gap with a picture of another video.
 - Every file this step adds gets its row in `media/index.md`, its description and its place under its event in the research note,
   as "Timeline research" says, and `mvs check-research` runs again at the end.
 - For every usable item write one line on what it really shows: who is in it, the year it was taken, what happens in
@@ -746,7 +757,8 @@ you found: the scene, the old words, what was wrong, the new words.
   a thing the words name that is not shown, an award above all (an Oscar said over a record or a portrait); people or
   things the words count of which only some are shown (two daughters, one photo); a picture that shows another person, place or year than the words (a
   stand-in presented as the real thing); a picture that could stand for any such place or thing of anyone (a hospital, a
-  centre's building, a street with nobody in it); a picture or a word that comes in before the word that names it; a picture
+  centre's building, a street with nobody in it); a photo in which the person does or wears something the words do not speak of
+  (an instrument, a stage headphone, a sports suit); a picture another finished video of the person shows; a picture or a word that comes in before the word that names it; a picture
   that stays more than about 6 seconds with no change; a group photo shown whole with no zoom on a face; the same
   photo, tool or technique as the scene before it; a sketch ordered for a dull moment; a word on screen that the voice
   says at the same time; a title; a caption that names something the picture does not show or the sentence does not
@@ -898,6 +910,11 @@ touches, look at those scenes, and send the video.
   (`t036.jpg` is second 36), and read each beside the words spoken then.
 - Mark a sentence when its picture shows another person, place or year than the words, shows nothing of what the
   words name, or has not changed for more than about 6 seconds.
+- Refuse as `major` a photo in which the person does or wears something the words of that second do not speak of: write beside each
+  still what the person does and wears, and name the word that explains it. An instrument, a stage headphone, a racing suit or a
+  weapon with no such word goes back to "Scene plan".
+- Refuse as `major` a video that looks like another finished video of the same person: lay the stills of both side by side, and
+  send back every picture that stands in both, the opening portrait first.
 - Look at every portrait of the person in the media before you pass the opening. An opening photo with the mouth open
   mid-word, the eyes away, or lettering or a busy wall behind the face is a `major` fault when another portrait does
   better.
