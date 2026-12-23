@@ -14,7 +14,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
-import {expectNoSidewaysOverflow} from "./page_checks.mjs";
+import {endWhenAnswered, expectNoSidewaysOverflow} from "./page_checks.mjs";
 import {openMoreSettings} from "./open_settings.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -200,7 +200,7 @@ describe("the round 17 settings of seven tools", () => {
       after(async () => context?.close());
 
       // A test ends when the page has no request open, so the next test's page does not wait behind queued drawings.
-      afterEach(async () => page.waitForLoadState("networkidle", {timeout: 120000}));
+      afterEach(endWhenAnswered(() => page));
 
       for (const entry of TOOL_LIST) {
         const label = entry.name || entry.tool;

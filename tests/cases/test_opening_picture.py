@@ -405,7 +405,7 @@ def test_a_tall_run_offers_only_the_templates_that_draw_whole_in_the_tall_frame(
                   "hash_table" in wide and "picture" in wide and "motion" in wide and not tall_only & set(wide), str(wide))
     # every template now draws for the tall frame: picture, hosts and custom were the last three
     # the exceptions are decisions: these templates have no tall layout yet
-    wide_only = {"board_mock", "retro_dialogue", "board_path", "pc_build"}
+    wide_only = {"retro_dialogue", "board_path", "pc_build"}
     harness.check("a tall run offers those for the tall frame alone and every template a wide run offers but the ones with no tall layout",
                   set(tall) == (set(wide) - wide_only) | tall_only, str(set(wide) ^ set(tall)))
     harness.check("a tall run offers the screen recording, drawn as the whole recording above and a zoom window below", "screen_recording" in tall, str(tall))

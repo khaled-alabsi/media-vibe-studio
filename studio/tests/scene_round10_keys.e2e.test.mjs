@@ -13,7 +13,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
-import {expectNoSidewaysOverflow} from "./page_checks.mjs";
+import {endWhenAnswered, expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "scene-round10-keys");
@@ -189,7 +189,7 @@ describe("the round 10 tool fixes", () => {
       after(async () => context?.close());
 
       // A test ends when the page has no request open, so the next test's page does not wait behind queued drawings.
-      afterEach(async () => page.waitForLoadState("networkidle", {timeout: 120000}));
+      afterEach(endWhenAnswered(() => page));
 
       test("a new variable in a frame and a new pendulum each get an id and their own words, and the scene still draws defect", async () => {
         // Defect: "+ Add" on the variables of a frame or on the pendulums gave an item with no id and no name, and the scene stopped.

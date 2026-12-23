@@ -15,7 +15,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
 import * as model from "../web/src/project_model.js";
-import {expectNoSidewaysOverflow} from "./page_checks.mjs";
+import {endWhenAnswered, expectNoSidewaysOverflow} from "./page_checks.mjs";
 import {withFullExample} from "./full_example.mjs";
 import {openMoreSettings} from "./open_settings.mjs";
 
@@ -198,7 +198,7 @@ describe("the round 12 tool fixes", () => {
       after(async () => context?.close());
 
       // A test ends when the page has no request open, so the next test's page does not wait behind queued drawings.
-      afterEach(async () => page.waitForLoadState("networkidle", {timeout: 120000}));
+      afterEach(endWhenAnswered(() => page));
 
       test("a move of the 3D scene names a person from a list, starts on one, and gets a place only while it walks defect", async () => {
         // Defect: "Who does it" was a typed box that started empty, so a new move stopped the scene with "no person or object has that id"; every move
