@@ -5,6 +5,9 @@ when it is relevant to your work. The constitution's opening says what this file
 
 - A drawing for a mood or a season (a Christmas window for a death at Christmas) passes the picture critics and is still the
   filler below. The owner: "remove this generated Christmas image". Show a real photo.
+- A film of the person is found in the research and then lost: six of nine videos of one actor showed photos alone, since the
+  story was written first and no sentence spoke of what the film showed. The owner had asked for such films twice. Before the
+  story is written, put each found film beside the event it shows.
 - A rule that names one tool does not make you count another tool's effect (four blurred sweeps in a row). Before
   the build, count each effect over the whole video.
 - A picture a model drew fills a gap and becomes the filler the owner refuses: a drawn figure in a hospital gown, used

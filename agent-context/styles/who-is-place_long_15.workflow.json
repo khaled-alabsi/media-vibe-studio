@@ -1,6 +1,7 @@
 {
   "settings": {
     "design": {"closing_question_scene": false, "longest_video_seconds": 900, "shortest_video_seconds": 780, "welcome_scene": false,
-               "tools_left_out": ["brush_photo"], "goodbye_line": false, "films_fill_the_frame": true}
+               "tools_left_out": ["brush_photo"], "goodbye_line": false, "films_fill_the_frame": true,
+               "person_recording_played": false}
   }
 }

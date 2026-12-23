@@ -206,21 +206,11 @@ outside the card; when the sentence is only what happened, take the sentence the
 
 ## Research enhancement
 
-- Search a film and a sound of the person that may be used with credit, before you search any other missing picture: Wikimedia
-  Commons (`"<name>" filetype:video` and `filetype:audio`), the Internet Archive, DVIDS and other public archives, YouTube and
-  Vimeo with the Creative Commons filter, and the channels of the festivals, stations and charities that filmed them.
-- Check who made it before you take it. A free licence on a page counts only when the uploader filmed it: a channel that uploads
-  other stations' interviews, or a fan's cut of films, cannot give a licence away. Read the description and the channel's other
-  videos, look for another station's logo in the picture, and write what you found.
-- Watch and hear the whole recording. Prefer the person speaking, on something the story tells; a clip with no words of theirs
-  is shown as moving picture at a sentence it fits.
-- A film that shows the person doing something no word of the story speaks of (an actor's band on stage, in a story on a film)
-  counts as none: write `none, searched ...`, then what the film shows and that no word speaks of it.
+- Search first for a film or a sound of the person saying the chosen words, then for any other film of them, the way the
+  concept's "Research enhancement" says.
 - This style often makes several videos of one person, one for each quotation. Divide the pictures before the first is planned, as
   the concept's "Research enhancement" says. ❌ Nine videos of Keanu Reeves with one portrait in all nine and five more photos in
   eight of them. ✅ Each video opens on a portrait of another year, and its other photos stand in no other video.
-- Write one line into this step's file: `Recording of the person: media/<file>`, or
-  `Recording of the person: none, searched <each place with the words you typed>`. The build reads it.
 
 ## Event ranking
 
@@ -247,7 +237,8 @@ outside the card; when the sentence is only what happened, take the sentence the
 - Beside each scene's year and place, list the events of the notes it tells, by their ids.
 - A scene whose events have no usable picture gets one now: search and fetch it (the concept's "Fetch a missing picture
   the moment a step finds it missing"), and only when nothing is found keep the event on the gap list.
-- Give the recording the research found its place: the scene whose event it shows or speaks of, with the seconds you take.
+- Give the recording the research found its place, as the concept's "Story events and images" says. A sentence added for a film
+  still holds for the card's words.
 - A scene's `kind` is a first guess at its tool. The scene plan chooses the tool after the voice exists.
 - No agenda and no year line: the video tells one story, not a life in time order.
 - The opening's `opening_image` is the portrait of "The parts of the video".
@@ -352,8 +343,6 @@ outside the card; when the sentence is only what happened, take the sentence the
   stills of the words' scene, and check that the card writes the person's words large, that each word comes in as it
   is spoken, that no subtitle repeats them under the card, and that nothing on the card names a source, a year or a
   place before the voice says it.
-- Refuse as `major` a video with no film and no sound of the person when `flow/research-enhancement.md` names one, or names fewer
-  places searched than "Research enhancement" lists.
 - Refuse as `major` a photo or film of an actor who plays in a band at words on his films: the guitar and the stage headphone
   belong to the words on his music, and nowhere else.
 - Refuse as `major` a blurred sweep to the next photo that is seen more than once, and a quoted outburst the narrator acts.

@@ -112,6 +112,22 @@ def test_a_quotation_video_plays_a_free_recording_of_its_person_defect():
     harness.check("a recording in a scene passes", _list_refusals(project_dir, is_voice_only=True, project=playing_project) == [])
 
 
+def test_every_style_about_a_person_plays_a_free_recording_of_them_defect():
+    # Defect: only a quotation video was refused without a film of its person; an actor's or a singer's video was built with
+    # photos alone, and nobody had to say where a film was searched. The owner: "Try to embed videos from the main character".
+    # Fix: the concept asks for it, so every style about a person does, and only a video about a place does not.
+    project_dir = _write_step_files(STEPS_BEFORE_THE_VOICE)
+    (project_dir / "flow" / "research-enhancement.md").write_text("Ten photos found.", encoding="utf-8")
+    for video_style in ("quotation", "who-is-actor", "who-is-actor_long_15", "who-is-singer", "who-is-politician"):
+        refusal_list = _list_refusals(project_dir, is_voice_only=True, project={**PROJECT, "videoStyle": video_style})
+        harness.check(f"a {video_style} video with no word on a film is refused",
+                      any("Recording of the person" in line for line in refusal_list), str(refusal_list))
+    for video_style in ("who-is-place", "who-is-place_long_15"):
+        refusal_list = _list_refusals(project_dir, is_voice_only=True, project={**PROJECT, "videoStyle": video_style})
+        harness.check(f"a {video_style} video has no person to film",
+                      not any("Recording of the person" in line for line in refusal_list), str(refusal_list))
+
+
 def test_an_agents_video_with_a_newspaper_clipping_is_refused_defect():
     # Defect: five quotation videos went to the owner with a newspaper clipping laid on a photo, a picture on a picture; the planner
     # was never offered that tool, but a project an agent wrote by hand was built with it.

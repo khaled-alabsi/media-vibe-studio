@@ -87,9 +87,10 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   the sketch you order. **Why:** the owner: "when planning the script and the scenes, maybe missing resource is
   needing, like image or video ... it should automatically search and fetch them. Because I prefer them much more from
   drawing them in local model. Real images are much more preferable." And: "So it's not a waterfall."
-- Legal video clips are part of the concept. The owner: "find videos clips that are legal embedd in our videos, its
-  part of the concept". Search them where the photos are searched (Wikimedia Commons, Openverse, the person's own
-  free channels), keep only a clip whose licence allows reuse, and credit it like every other resource.
+- **Every video about a person shows a film of that person when one exists that may legally be used.** The owner: "Try to
+  embed videos from the main character", and "find videos clips that are legal embedd in our videos, its part of the
+  concept". Search it before the photos ("Research enhancement"), give it a sentence of its own ("Story events and
+  images"), and credit it like every other resource. The build refuses a video that leaves a found one out.
 - Public voices and interviews are allowed. The owner: "I will allow to put some public voices or interview or
   anything. It would be nice if we found something and insert them, like sound or short interview, to make the video
   more alive." Each one is legal and credited like every other resource (the rule above).
@@ -199,6 +200,11 @@ These hold for the story step in every style of this concept.
 - A photo of the subject was taken within ten years of the year its scene tells, as long as such a photo was found: never a
   photo of 1990 for an event of 2006 when there is one of 2009.
 - Between two events of the same score, take the one with the better image.
+- Give every film and sound of the person that the research found its place: the event it shows or speaks of, with the seconds
+  you take. When no chosen event fits a film, add one true sentence of the note that it shows and that belongs to the story, or
+  send the search back for another film. Never leave the film out because no sentence speaks of it yet, and never play it at
+  words it does not show. ✅ A film of an actor's band stands at the sentence on the band. ❌ The same film stands at a sentence
+  on one of his roles.
 
 ## Story technique
 
@@ -744,12 +750,25 @@ you found: the scene, the old words, what was wrong, the new words.
 ## Research enhancement
 
 - Read the research protocol, `agent-context/base/research-protocol.md`, to its last line before the first search.
+- **In a video about a person, search a film and a sound of them first, before any photo.** Search each of these places:
+  Wikimedia Commons (`"<name>" filetype:video` and `filetype:audio`), the Internet Archive, DVIDS and other public archives,
+  YouTube and Vimeo with the Creative Commons filter, and the channels of the festivals, stations and charities that filmed
+  them. Type the name alone, then the name with each work, place and event of the ranking.
+  1. Check who made it. A free licence on a page counts only when the uploader filmed it: a channel that uploads other
+     stations' interviews, or a fan's cut of films, cannot give a licence away. Read the description and the channel's other
+     videos, look for another station's logo in the picture, and write what you found.
+  2. Watch and hear the whole recording. Prefer the person speaking, on something the story tells. A clip with no words of
+     theirs is shown as moving picture at a sentence it fits.
+  3. When the found film shows something no event speaks of, search on for one that fits, then keep the best one and write the
+     true fact of the note it shows, for the story step. It still counts as found.
+  4. Write one line into this step's file: `Recording of the person: media/<file>`, or `Recording of the person: none,
+     searched <each place with the words you typed>`. The build reads it.
+  5. When the person has another finished video, take another film, or other seconds of the same one.
 - Read the research note, the ranked events and the media list, and find each event with little or no usable media.
 - Go through those events in the order of the ranking, the `must` events and the highest scores first. Search nothing more
   for an event that scored 3 or less and is no `must` event: the story leaves it out.
 - For the others, search only for media whose licence allows reuse with credit: Wikimedia Commons and Openverse
-  first, then the person's own free channels, public archives and press kits. Legal video clips of the person, and
-  public voices and interviews, are searched too (the rules under "Every worker").
+  first, then the person's own free channels, public archives and press kits.
 - Mark every item of the media list usable or not usable, with the reason (its licence, a watermark, too small). The
   credits of the usable ones go in the published video's description, never on the video (the owner's rule for every
   credit).
@@ -939,6 +958,9 @@ touches, look at those scenes, and send the video.
 
 - Refuse as `major` music that does not fit the story: read the track's `mood` in `assets/sound/index.json` beside the one word
   for the story's feeling, and refuse a track made for another person, or one of 30 seconds that repeats under the whole video.
+- Refuse as `major` a video about a person with no film and no sound of them when `flow/research-enhancement.md` names one, or
+  names fewer places searched than "Research enhancement" lists. Send it back too when a film is written off there because no
+  sentence spoke of what it shows.
 - Judge each rendered scene against its words. Cut a still of every second of the built video, each named by its second
   (`t036.jpg` is second 36), and read each beside the words spoken then.
 - Mark a sentence when its picture shows another person, place or year than the words, shows nothing of what the
