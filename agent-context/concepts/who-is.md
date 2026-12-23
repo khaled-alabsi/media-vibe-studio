@@ -868,7 +868,8 @@ you found: the scene, the old words, what was wrong, the new words.
   ("a starship captain on his bridge" for Picard, "Scrooge with a candle and a ghost").
 - A drawing that stands for one of the person's roles shows the sign a viewer knows that role by: the starship's
   bridge, the wheelchair and the school of gifted pupils, the skull, the dagger. A picture of the stage or of an actor
-  bowing stands for no role and is never drawn. **Why:** of fourteen role drawings in one opening strip, the owner
+  bowing stands for no role and is never drawn, and neither is a show the person was in as himself or herself (a fashion show, a
+  survival show). In a video that tells the person's death, no role drawing reminds of one (a morgue, a coffin, a sickbed). **Why:** of fourteen role drawings in one opening strip, the owner
   recognised one; three stood for no role at all.
 - Draw that sign as the kind of thing it is, in your own design, never as the work's own design of it: its ship, its
   uniform, its costume, its helmet, its creature, its emblem, its stage picture or a known shot of it. No logo and no
