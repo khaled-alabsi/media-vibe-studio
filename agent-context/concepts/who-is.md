@@ -167,12 +167,16 @@ concept to be moved to the concept ... so we don't need to repeat the same rules
   one before a lower one. When most events have the same score, the list ranks nothing: score them again.
 - Write `must` beside an event the video tells whatever its score: what the subject is best known for, the biggest wins,
   the children, and a death in the close family with its cause.
-- Write one line per event, the highest score first: its id, its score, `must` where it holds, and one sentence that says
-  why a viewer would listen. In a note without ids, the first event is E1, the second E2, and you write each event's
-  heading beside its id. Add no fact the note does not hold.
-- Before you hand the list on, read each sentence beside its event in the note: what came first, who knew what, and what
-  led to what are as the note says them. ❌ "The wedding was not legal, so they married again at a restaurant", for a note
-  that puts the restaurant two weeks before the wedding.
+- Write one line per event, the highest score first: its id, its score, `must` where it holds, and one sentence of
+  at most 20 words that says why a viewer would listen. In a note without ids, the first event is E1, the second E2, and you
+  write each event's heading beside its id. Add no fact the note does not hold.
+- Tell one thing in that sentence, the one a viewer would listen for, from one place of the note. Never join two places of the
+  note with a word of your own such as "because", "so", "exactly" or "days before": that word is a new fact. ❌ "The wedding was
+  not legal, so they married again at a restaurant", for a note that puts the restaurant two weeks before the wedding.
+- When the note tells of somebody else's life, work or office, say whose it is. ❌ "She played in a film written from her own
+  life", for a film its writer took from the writer's own life.
+- When the list is written, read the note's events again and check every sentence of the list, one after the other, not only
+  those you doubt: who, what, when and why are as the note says them. Correct each one that says more.
 
 ## Story events and images
 
@@ -272,6 +276,12 @@ how you build a fact into the story.
   die, and "stillborn" is not understood) ✅ "But Ava died in her mother's womb, about a month before she was due."
   The owner: "I don't understand that his daughter died. Why? ... born in eight months, it's not a reason that it must die.
   So just say it died ... just say the reason, that people understand."
+- Tell a death by suicide plainly and once: "He died by suicide." That word is the whole cause, and this goes before the rule
+  above on how it happened. Never "committed suicide" or a softer word, never how it was done or who found the person, never one
+  thing (money, work, a parting) as the reason or told right before it so that it sounds like the reason, never a way out or a
+  surprise twist, and never in the opening or the closing question. Lead to it with the last good thing the person did or with
+  what the family said, and say after it what the person left behind for others. A critic asks for no more cause than this and
+  refuses as `major` a script that says more.
 - Lead over a change of scene with two sentences: the last one ends on a thing that is still open, and the first one of the
   next scene names that thing. ❌ "He never sent the letter. In nineteen eighty he moved to Rome." ✅ "He never sent the
   letter. It was still in his coat when he moved to Rome in nineteen eighty."
