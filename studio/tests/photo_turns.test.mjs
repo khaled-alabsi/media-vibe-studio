@@ -101,6 +101,8 @@ test("a new photo starts on its middle, and its place waits for the photo defect
   const tour = readEntry("tour_photos");
   const stop = buildEmptyValue(tour.dataSchema.properties.stops.items);
   assert.deepEqual([stop.from, stop.to], [{x: 0.5, y: 0.5}, {x: 0.5, y: 0.5}]);
+  const shot = buildEmptyValue(readEntry("stage_bar").dataSchema.properties.shots.items);
+  assert.deepEqual([shot.from, shot.to], [{x: 0.5, y: 0.5}, {x: 0.5, y: 0.5}], "a stage photo of the window too");
   const pointSchema = tour.dataSchema.properties.stops.items.properties.from;
   assert.equal(isWaitingForPhoto({stops: [stop]}, "stops.0.from", pointSchema), true);
   assert.equal(isWaitingForPhoto({stops: [{...stop, src: "resource:a.jpg"}]}, "stops.0.from", pointSchema), false);
