@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {findListLimits, listPickedChoices, moveFieldItem, removeFieldItem, sayDrop, sayPickedName, sayTyped, writePickedChoice} from "../web/src/field_pick.js";
+import {findListLimits, listPickedChoices, moveFieldItem, readNumberOrWord, removeFieldItem, sayDrop, sayPickedName, sayTyped, writePickedChoice} from "../web/src/field_pick.js";
 import {removeStep, sayStep} from "../web/src/picked_step.js";
 import {findPlaceAtMoment, playList} from "../web/src/played_list.js";
 import {changeSceneContent, completeEvent, findNextAction} from "../web/src/project_model.js";
@@ -87,6 +87,18 @@ test("a cell or a node that holds a number is called by that number defect", () 
   const atom = readEntry("atom");      // the electrons of a ring are a count, no name
   const rings = Object.entries(atom.example.data).find(([, value]) => Array.isArray(value) && value.every(Number.isInteger));
   assert.match(sayPickedName(atom.dataSchema, makeScene(atom, atom.example.data, [["show"]]), `${rings[0]}.0`, `${rings[0]}.0`, atom.actions), /, number 1$/);
+});
+
+test("a word typed over a number cell is taken under the phone's picture defect", () => {
+  // Defect: "Frankfurt" typed under the phone's picture for a cell that held 5 stayed in the box, and the picture kept 5. Fix: a box that takes a
+  // number or a word reads both, as the form's box does, also for the value an action brings in.
+  const scene = makeScene(structure, {kind: "array", values: [5, 8]}, [["show"]], [["set", 1, 9]]);
+  const read = (path, text) => readNumberOrWord(structure.dataSchema, scene, path, structure.actions, text);
+  assert.deepEqual(["Frankfurt", "12", "2.5", "12.", "35%"].map((text) => read("values.0", text)), ["Frankfurt", 12, 2.5, "12.", "35%"]);
+  assert.equal(read("animations.1.events.0.targets.1", "ten"), "ten");
+  assert.equal(read("animations.1.events.0.targets.0", "ten"), undefined, "a cell's place is chosen, no value");
+  const gauge = readEntry("gauge");
+  assert.equal(readNumberOrWord(gauge.dataSchema, makeScene(gauge, gauge.example.data, [["show"]]), "min", gauge.actions, "ten"), undefined, "a box of numbers alone");
 });
 
 test("a stack that loses all its cells has nothing left to pop", () => {
