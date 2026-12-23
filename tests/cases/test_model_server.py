@@ -20,8 +20,8 @@ from support import model_server_fakes
 import config
 from model_server import endpoint_replies
 from model_server import http_server
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
-from models.host_device import HostDeviceSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models import speech_engine_names

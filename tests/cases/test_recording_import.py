@@ -20,6 +20,7 @@ from support import harness
 
 from cli import recording_import_command
 from services import recording_import_service
+from services import transcription_service
 
 SAMPLES_PER_SECOND = 10
 SAMPLE_SIZE = 64 * 40
@@ -344,31 +345,33 @@ def test_a_transcriber_that_fails_leaves_no_files_in_the_media_folder():
 # ---------------------------------------------------------------- the command
 
 
-def test_the_import_recording_command_imports_with_the_transcriber_it_builds():
-    real_build = recording_import_command.build_transcriber
+def test_the_import_recording_command_lets_the_transcription_server_write_the_words():
+    real_transcribe = transcription_service.transcribe_words
     stand_in = _StandInTranscriber()
-    recording_import_command.build_transcriber = lambda is_here: stand_in
+    transcription_service.transcribe_words = stand_in
     try:
         with tempfile.TemporaryDirectory() as work_dir:
             folder, media = Path(work_dir) / "recordings", Path(work_dir) / "media"
             folder.mkdir()
             _make_recording(folder, game_seconds=4, desktop_seconds=2)
-            exit_code = recording_import_command.cmd_import_recording(argparse.Namespace(source=folder, into=media, language="en", here=True))
+            exit_code = recording_import_command.cmd_import_recording(argparse.Namespace(source=folder, into=media, language="en"))
             names = sorted(path.name for path in media.iterdir())
             missing_code = recording_import_command.cmd_import_recording(
-                argparse.Namespace(source=Path(work_dir) / "none", into=media, language="", here=True))
+                argparse.Namespace(source=Path(work_dir) / "none", into=media, language=""))
     finally:
-        recording_import_command.build_transcriber = real_build
+        transcription_service.transcribe_words = real_transcribe
 
     harness.check("the command exits 0 and writes the four files", exit_code == 0 and len(names) == 4, str((exit_code, names)))
+    harness.check("the voice was sent once, with its language", [language for _, language in stand_in.sent_list] == ["en"],
+                  str([language for _, language in stand_in.sent_list]))
     harness.check("a source with no recording exits 2", missing_code == 2, str(missing_code))
 
 
 def test_the_command_is_listed_in_the_command_line_with_its_arguments():
     import cli
 
-    arguments = cli.build_parser().parse_args(["import-recording", "somewhere", "--into", "media", "--language", "de", "--here"])
+    arguments = cli.build_parser().parse_args(["import-recording", "somewhere", "--into", "media", "--language", "de"])
 
-    harness.check("the arguments are read", (arguments.command, str(arguments.source), str(arguments.into), arguments.language, arguments.here)
-                  == ("import-recording", "somewhere", "media", "de", True), str(arguments))
+    harness.check("the arguments are read", (arguments.command, str(arguments.source), str(arguments.into), arguments.language)
+                  == ("import-recording", "somewhere", "media", "de"), str(arguments))
     harness.check("the command has a handler", "import-recording" in cli.HANDLERS)

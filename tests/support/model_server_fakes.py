@@ -136,7 +136,7 @@ def serving_speech_engines():
 
     from model_server import http_server
     from model_server.host_handles import HostHandles
-    from models.host_device import HostDeviceSpec
+    from model_server.host_device import HostDeviceSpec
 
     def speak_with_the_engine_held(request):
         return SPEAKER_DICT[request.engine](text=request.text, voice=request.voice, speed=request.speed,
@@ -163,7 +163,7 @@ def serving_presenter(make_clip):
 
     from model_server import http_server
     from model_server.host_handles import HostHandles
-    from models.host_device import HostDeviceSpec
+    from model_server.host_device import HostDeviceSpec
     from services import presenter_wire_service
 
     # the server names the presenter model first; the stand-ins of these tests make every model's clip the same way
@@ -191,7 +191,7 @@ def serving_picture_models(draw_picture=None, model_names=None):
 
     from model_server import http_server
     from model_server.host_handles import HostHandles
-    from models.host_device import HostDeviceSpec
+    from model_server.host_device import HostDeviceSpec
     from services import image_generation_service
 
     def refuse_to_draw(request):

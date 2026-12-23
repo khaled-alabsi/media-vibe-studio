@@ -10,9 +10,9 @@ from support import harness
 from support import model_server_fakes
 
 from model_server import http_server
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
 from model_server.multipart_form import read_multipart_form
-from models.host_device import HostDeviceSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError

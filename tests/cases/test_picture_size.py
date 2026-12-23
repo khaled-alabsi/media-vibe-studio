@@ -16,8 +16,8 @@ from support import harness
 from support import model_server_fakes
 
 from model_server import http_server
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
-from models.host_device import HostDeviceSpec
 from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 from services import image_generation_service

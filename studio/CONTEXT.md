@@ -70,9 +70,8 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   from the files the map's page draws from; the catalogue gives them to the page as `knownNames` once, at the server's start.
 - The program's `src/services/transcription_service.py` writes down the sound push to talk recorded: it sends the recording to the transcription
   model server (`providers.transcription.url`) and gives back one line of text; with no URL it refuses by the setting's
-  name. The server side of it (`transcribe_audio_here`, run by `mvs-sp serve-models`) decodes the sound with PyAV to mono
-  16 kHz numbers and has faster-whisper's Whisper small (or the size `MVS_WHISPER_MODEL` names) turn it into the text.
-  `transcribe_words` and `transcribe_words_here` give the same with word times, the verbose JSON `{text, language, duration,
+  name. `mvs-sp serve-models` answers with faster-whisper's Whisper small (or the size `MVS_WHISPER_MODEL` names there).
+  `transcribe_words` gives the same with word times, the verbose JSON `{text, language, duration,
   words: [{word, start, end}], segments}`, for a recording of up to 256 MB (push to talk keeps 20 MB): the model server answers
   it to a request with `timestamp_granularities[]=word` and gives the plain `{text}` to every other request.
 - `recording_import_job_service.py` takes the owner's game recording into a project in the background (one job for each

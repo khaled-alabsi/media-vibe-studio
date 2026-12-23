@@ -12,11 +12,11 @@ from typing import Callable
 
 from model_server import endpoint_replies
 from model_server import idle_unloader
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
 from model_server.route_reply import RouteReply
 from model_server.route_request import RouteRequest
 from model_server.video_job_registry import VideoJobRegistry
-from models.host_device import HostDeviceSpec
 
 MODELS_PATH = endpoint_replies.MODELS_PATH
 MODELS_PREFIX = MODELS_PATH + "/"                             # the path of one model: `/v1/models/<id>`

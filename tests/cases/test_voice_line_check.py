@@ -19,9 +19,9 @@ from support import model_server_fakes
 import cli
 import config
 from model_server import http_server
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
 from models import voice_line_check_result
-from models.host_device import HostDeviceSpec
 from models.voice_line_check_result import VoiceCheckRunState
 from services import narration_service
 from services import transcription_wire_service

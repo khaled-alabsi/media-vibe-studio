@@ -24,10 +24,10 @@ from support import model_server_fakes
 import config
 from model_server import endpoint_replies
 from model_server import http_server
+from model_server.host_device import HostDeviceSpec
 from model_server.host_handles import HostHandles
 from model_server.multipart_form import MultipartFormRefusedError
 from model_server.multipart_form import read_multipart_form
-from models.host_device import HostDeviceSpec
 from models.image_generation_errors import PictureNotMadeError
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
@@ -1067,10 +1067,8 @@ def test_a_clip_no_url_makes_is_a_presenter_not_made_naming_every_urls_reason_an
     harness.check("no clip is kept", not list(cache_dir.glob("*.mp4")), str(list(cache_dir.iterdir())))
 
 
-def test_with_no_presenter_url_the_clip_is_refused_naming_the_setting_and_no_maker_runs():
+def test_with_no_presenter_url_the_clip_is_refused_naming_the_setting():
     face_path, audio_path, cache_dir = _build_presenter_files()
-    maker = _StandInClipMaker()
-    previous_maker = presenter_service.set_clip_maker(maker)
     providers = _Providers({})
     try:
         try:
@@ -1080,8 +1078,6 @@ def test_with_no_presenter_url_the_clip_is_refused_naming_the_setting_and_no_mak
             harness.check("the refusal names the setting to set", "providers.presenter.urls" in str(refused), str(refused))
     finally:
         providers.restore()
-        presenter_service.set_clip_maker(previous_maker)
-    harness.check("the program's own maker was not called", maker.call_list == [], str(maker.call_list))
 
 
 def test_the_video_job_is_made_while_the_model_lock_is_held_and_its_clip_is_fetched_once():
