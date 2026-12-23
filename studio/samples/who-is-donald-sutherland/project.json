@@ -1,0 +1,1279 @@
+{
+ "name": "Who was Donald Sutherland (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "donald-sutherland-tender",
+ "thread": "His mother said that his face had character, and he heard that he was ugly; that face lost him parts and won him parts, until he thanked his characters.",
+ "drawingLook": "watercolour",
+ "pictures": [
+  {
+   "file": "role-1-army-surgeon.png",
+   "drawn": true,
+   "prompt": "Two olive army tents with open doors, each with a red cross on a white square, stand on brown ground before green hills under a blue sky with a pale sun. A small helicopter with a round glass bubble, an open tail of struts and skids flies over them. In front lie an empty stretcher with a white pillow and, on the right, a brown doctor's bag with a red cross. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "of the first version: an army field hospital with a helicopter; an army surgeon or medic",
+    "accepted": true,
+    "prompt_passes": [
+     "An army field hospital in the hills, with a helicopter.",
+     "Two olive army tents with a red cross in green hills, a small helicopter with a glass bubble over them, a stretcher and a doctor's bag in front.",
+     "Two olive army tents with open doors, each with a red cross on a white square, stand on brown ground before green hills under a blue sky with a pale sun. A small helicopter with a round glass bubble, an open tail of struts and skids flies over them. In front lie an empty stretcher with a white pillow and, on the right, a brown doctor's bag with a red cross. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a field hospital with a helicopter, a stretcher and a doctor's bag",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there and the helicopter flies clear of the sun and the hill",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the stretcher's legs are joined and the bag stands apart",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the bubble helicopter and the army tents read as MASH",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody, no face",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-tank-man.png",
+   "drawn": true,
+   "prompt": "An olive green tank with a star in a white circle, two round lamps, a round gun mouth and wide tracks stands facing us in a cobbled street between two old houses with green shutters and red roofs, a church with a pointed tower behind it under a blue sky. In front of it an open wooden crate piled with gold bars. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "of the first version: an army tank in an old town with a pile of gold bars; a soldier after gold",
+    "accepted": true,
+    "prompt_passes": [
+     "A tank and gold bars in an old town.",
+     "An olive tank of the Second World War in the street of an old French town, a crate of gold bars in front.",
+     "An olive green tank with a star in a white circle, two round lamps, a round gun mouth and wide tracks stands facing us in a cobbled street between two old houses with green shutters and red roofs, a church with a pointed tower behind it under a blue sky. In front of it an open wooden crate piled with gold bars. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a tank in an old street behind an open crate of gold bars",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the crate is open with gold in it; two clouds are added",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "it reads as a tank, its gun mouth a little like a lens",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a tank and a crate of gold in a French town read as Kelly's Heroes",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody, and the lamps do not make a face",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-detective.png",
+   "drawn": true,
+   "prompt": "A wooden desk before a dark window at night, half-drawn blinds, a yellow moon and tall buildings with lit windows outside. On the desk a brass lamp with a green shade, a grey tape recorder with two brown reels, a brown hat with a black band, a magnifying glass and black headphones on a cable. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "of the first version: a detective's desk at night with a tape recorder and headphones; a private detective",
+    "accepted": true,
+    "prompt_passes": [
+     "A detective's desk at night in New York.",
+     "A desk before a window with the lit towers of New York at night, on it a tape recorder, headphones, a hat and a magnifying glass.",
+     "A wooden desk before a dark window at night, half-drawn blinds, a yellow moon and tall buildings with lit windows outside. On the desk a brass lamp with a green shade, a grey tape recorder with two brown reels, a brown hat with a black band, a magnifying glass and black headphones on a cable. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a detective's desk with a tape recorder and headphones before a city at night",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every part is there and the cable ends in the right earcup",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the reels read correctly; a grey smear of paint lies on the blinds",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a tape recorder, headphones and New York at night give a detective who records calls",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody, no face",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-venice.png",
+   "drawn": true,
+   "prompt": "A narrow green canal between tall orange and yellow houses with arched windows, a white stone bridge and a grey tower at its end under a grey sky. A black gondola with a red seat lies on the water. In front on grey stone steps stands an empty small red raincoat with a hood and yellow buttons. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "of the first version: a canal in Venice with a gondola and a small red coat; the thriller with the red coat in Venice",
+    "accepted": true,
+    "prompt_passes": [
+     "A canal in Venice and a small red raincoat.",
+     "A narrow canal in Venice with a bridge and a black gondola, a child's red raincoat with a hood on the stone steps in front.",
+     "A narrow green canal between tall orange and yellow houses with arched windows, a white stone bridge and a grey tower at its end under a grey sky. A black gondola with a red seat lies on the water. In front on grey stone steps stands an empty small red raincoat with a hood and yellow buttons. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a canal in Venice with an empty red raincoat on the steps",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person, the coat is empty",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there, with a wall under the tower",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the tower is grounded and the coat's hem is on the lowest step",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the small red coat by a Venice canal is clear at once",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "the hood is empty, with no face, hands or legs",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-casanova.png",
+   "drawn": true,
+   "prompt": "A dressing table with a cream cloth before an arched golden window at night, with small old houses with lit windows, a black gondola on the water and the moon outside, dark red walls and golden curtains. On the table a candle holder with three burning candles, a white powdered wig with side curls, a black bow and a tail on a wooden stand, in front a yellow carnival mask with blue and red feathers and a red rose. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "of the first version: a wig, a carnival mask and candles before a night window; a nobleman at a masked ball",
+    "accepted": true,
+    "prompt_passes": [
+     "A dressing table in old Venice with a mask and a wig.",
+     "A dressing table of the eighteenth century at night with a white wig on a stand, a golden mask with feathers, candles and a rose, Venice in the window.",
+     "A dressing table with a cream cloth before an arched golden window at night, with small old houses with lit windows, a black gondola on the water and the moon outside, dark red walls and golden curtains. On the table a candle holder with three burning candles, a white powdered wig with side curls, a black bow and a tail on a wooden stand, in front a yellow carnival mask with blue and red feathers and a red rose. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a powdered wig, a carnival mask, candles and a rose before a window on Venice",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every part of the third pass is there, nothing missing or added",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "nothing looks broken or floating; the ponytail is a bit soft in form",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the powdered wig and the carnival mask read as an eighteenth-century Venetian lover at once",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "the stand is blank and the mask is an object, nobody there",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-president.png",
+   "drawn": true,
+   "prompt": "One very large white rose with four red drops on its petals and two green leaves stands in front. Behind it a snowy garden with round green bushes full of white roses on both sides of a path, and a white palace with columns, dark blue windows, a dark red door and a plain red pennant under a grey-blue sky with a little snow. Nobody is there.",
+   "credit": "Illustration made by code, painted in watercolour by the program",
+   "review": {
+    "critic_saw": "a white rose with drops of blood before a white palace; the president of The Hunger Games",
+    "accepted": true,
+    "prompt_passes": [
+     "A white rose with blood on it before a palace.",
+     "One large white rose with drops of red on its petals in front of a white palace and a garden of white roses in the snow.",
+     "One very large white rose with four red drops on its petals and two green leaves stands in front. Behind it a snowy garden with round green bushes full of white roses on both sides of a path, and a white palace with columns, dark blue windows, a dark red door and a plain red pennant under a grey-blue sky with a little snow. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a white rose with red drops before a white palace",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "watercolour washes with dark pen lines on paper",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "the rose, the drops, the garden and the palace are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the rose reads at once",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a white rose with blood before a palace says President Snow",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "him-2014.jpg",
+   "credit": "Donald Sutherland in London, 2014 (cut, enlarged), Ibsan73, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Donald_Sutherland_2014.jpg"
+  },
+  {
+   "file": "him-1998.jpg",
+   "credit": "Donald Sutherland in Washington, 1998 (cut, enlarged), John Mathew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Donald_Sutherland_1998.jpg"
+  },
+  {
+   "file": "saint-john.jpg",
+   "credit": "Saint John, New Brunswick, 1904 (cut, enlarged), Provincial Archives, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Code_Brittain_on_Courtney_Hill_and_view_of_Saint_John_(PR2004-013.5.1-487).jpg"
+  },
+  {
+   "file": "school-1948.jpg",
+   "credit": "The Puppet Club of Victoria School, Saint John, 1948 (cut, enlarged), Victoria School, public domain, https://commons.wikimedia.org/wiki/File:Sutherland_in_Puppet_Club_at_Victoria_School.png"
+  },
+  {
+   "file": "bridgewater.jpg",
+   "credit": "King Street in Bridgewater, Nova Scotia, postcard of the 1940s (cut, enlarged), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Bridgewater_NS_king_street_postcard.jpg"
+  },
+  {
+   "file": "piccadilly-1960.jpg",
+   "credit": "Piccadilly Circus, London, about 1960 (cut), David Howard, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Piccadilly_Circus_c1960_Photo_2_of_3.jpg"
+  },
+  {
+   "file": "piccadilly-1965.jpg",
+   "credit": "Piccadilly Circus, London, 1965 (cut, enlarged), family photo collection of Infrogmation of New Orleans, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:London_Visit_September_1965_-_Piccadilly_Circus.jpg"
+  },
+  {
+   "file": "warpaint-1944.jpg",
+   "credit": "Paratroopers Clarence Ware and Charles Plaudo in England, 1944 (cut), US Army Signal Corps, public domain, https://commons.wikimedia.org/wiki/File:Paratrooper_applies_war_paint_111-SC-193551cropped.jpg"
+  },
+  {
+   "file": "walker-1956.jpg",
+   "credit": "Clint Walker, 1956, press photo (cut), public domain, https://commons.wikimedia.org/wiki/File:Clint_Walker_1956.jpg"
+  },
+  {
+   "file": "aldrich-1962.jpg",
+   "credit": "Robert Aldrich at work, 1962, production photo (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:What_Ever_Happened_to_Baby_Jane%3F_(film)_1962_-_Production_photo._Robert_Aldrich,_Bette_Davis.jpg"
+  },
+  {
+   "file": "mash-1951.jpg",
+   "credit": "People of the 8225th Mobile Army Surgical Hospital in Korea, 1951 (cut), US Army, public domain, https://commons.wikimedia.org/wiki/File:8225th_MASH_personnel_with_H-13_helo_in_Korea_1951.JPEG"
+  },
+  {
+   "file": "him-1981b.jpg",
+   "credit": "Donald Sutherland, 1981 (cut), Alan Light, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Donald_Sutherland,_1981.jpg"
+  },
+  {
+   "file": "douglas-star.jpg",
+   "credit": "Shirley Douglas's star on Canada's Walk of Fame, 2009 (cut, enlarged), Tabercil, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Shirley_Douglas_star_on_Walk_of_Fame.jpg"
+  },
+  {
+   "file": "kiefer-2014.jpg",
+   "credit": "Kiefer Sutherland, 2014 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Kiefer_Sutherland_2_SDCC_2014.jpg"
+  },
+  {
+   "file": "fonda-1975.jpg",
+   "credit": "Jane Fonda, 1975 (cut), Dutch National Archives, CC0, https://commons.wikimedia.org/wiki/File:Jane_Fonda_1975.jpg"
+  },
+  {
+   "file": "him-2013.jpg",
+   "credit": "Donald Sutherland in Monte Carlo, 2013 (cut), Frantogian, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Donald_Sutherland_-_Monte-Carlo_Television_Festival.jpg"
+  },
+  {
+   "file": "redford-2009.jpg",
+   "credit": "Robert Redford, 2009 (cut, enlarged), Jim from Stevens Point, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Robert_Redford_2009_(cropped).jpg"
+  },
+  {
+   "file": "him-1981.jpg",
+   "credit": "Donald Sutherland, 1981 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Donald_Sutherland_(cropped_and_edited).jpg"
+  },
+  {
+   "file": "oscar-row.jpg",
+   "credit": "Oscar statuettes in Walt Disney's cabinet, 2014 (cut, enlarged), Christopher Michel, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Walt_Disney%27s_Oscars_(15666173008).jpg"
+  },
+  {
+   "file": "oscar-hand.jpg",
+   "credit": "An Oscar statuette, 2011 (cut, enlarged), Staff Sgt. Carlos Lazo, US Air Force, public domain, https://commons.wikimedia.org/wiki/File:Christian_Bale,_Natalie_Portman,_Melissa_Leo_and_Colin_Firth_2011_crop.jpg"
+  },
+  {
+   "file": "rossif-2009.jpg",
+   "credit": "Rossif Sutherland in Berlin, 2009 (cut), Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Rossif_Sutherland_(Berlin_Film_Festival_2009).jpg"
+  },
+  {
+   "file": "him-2011.jpg",
+   "credit": "Donald Sutherland in Vienna, 2011 (cut, enlarged), Manfred Werner, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:ROMY2011_a22_Donald_Sutherland.jpg"
+  },
+  {
+   "file": "him-2012.jpg",
+   "credit": "Donald Sutherland in Paris, 2012 (cut, enlarged), Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Donald_Sutherland_2012.jpg"
+  },
+  {
+   "file": "him-2016.jpg",
+   "credit": "Donald Sutherland in Cannes, 2016 (cut), GabboT, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Cannes_075_(28033321631).jpg"
+  },
+  {
+   "file": "him-2016b.jpg",
+   "credit": "Donald Sutherland in Cannes, 2016 (cut, enlarged), Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Donald_Sutherland_Cannes_2016.jpg"
+  },
+  {
+   "file": "him-1991.jpg",
+   "credit": "Donald Sutherland in Venice, 1991 (cut, enlarged), Gorup de Besanez, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Donald_Sutherland_1991.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the president's white rose last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "surgeon",
+      "src": "resource:role-1-army-surgeon.png"
+     },
+     {
+      "id": "tank_man",
+      "src": "resource:role-2-tank-man.png"
+     },
+     {
+      "id": "detective",
+      "src": "resource:role-3-detective.png"
+     },
+     {
+      "id": "venice",
+      "src": "resource:role-4-venice.png"
+     },
+     {
+      "id": "casanova",
+      "src": "resource:role-5-casanova.png"
+     },
+     {
+      "id": "president",
+      "src": "resource:role-6-president.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: President Snow's face",
+   "context": "After the roles: his face in the years of the last drawing's president, then what he thought of that face, and his name.",
+   "turn": "from a feared president to a man who thought he was ugly",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "snow",
+      "kind": "photo",
+      "src": "resource:him-2014.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "person",
+      "kind": "photo",
+      "src": "resource:him-1998.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Donald Sutherland",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as President Snow in The Hunger Games.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "For most of his life, this actor believed that he was ugly. His name was Donald Sutherland.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "You know him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "person"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.86
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-life",
+   "title": "The life, in time order",
+   "context": "The opening said that he believed he was ugly; the life now says who made him believe it, and what that face cost him and won him.",
+   "turn": "from a boy who hides his face to a star",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "birth",
+      "src": "resource:saint-john.jpg",
+      "year": 1935
+     },
+     {
+      "id": "school",
+      "src": "resource:school-1948.jpg",
+      "year": 1948
+     },
+     {
+      "id": "sixteen",
+      "src": "resource:bridgewater.jpg",
+      "year": 1951
+     },
+     {
+      "id": "london",
+      "src": "resource:piccadilly-1960.jpg",
+      "year": 1957
+     },
+     {
+      "id": "audition",
+      "src": "resource:piccadilly-1965.jpg",
+      "year": 1957
+     },
+     {
+      "id": "war_film",
+      "src": "resource:warpaint-1944.jpg",
+      "year": 1967
+     },
+     {
+      "id": "walker",
+      "src": "resource:walker-1956.jpg",
+      "year": 1967,
+      "caption": "Clint Walker"
+     },
+     {
+      "id": "aldrich",
+      "src": "resource:aldrich-1962.jpg",
+      "year": 1967,
+      "caption": "Robert Aldrich"
+     },
+     {
+      "id": "hawkeye",
+      "src": "resource:mash-1951.jpg",
+      "year": 1969
+     },
+     {
+      "id": "star",
+      "src": "resource:him-1981b.jpg",
+      "year": 1970
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Sutherland was born in Canada in nineteen thirty-five. At school, his big ears got him called Dumbo.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Donald Sutherland"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "birth"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.54
+      }
+     ]
+    },
+    {
+     "words": "At sixteen, he asked his mother whether he was good looking. She told him his face had character. He hid in his room for a day.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "called Dumbo"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sixteen"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "Yet he wanted to act, and went to drama school in London. There, a producer loved his film audition. But Sutherland lost the part. He did not look like a guy next door.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He hid in his room"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "london"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "audition"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "Still, he got into the war film The Dirty Dozen. There, Clint Walker refused a scene. He called his character stupid. So director Robert Aldrich said this to Sutherland. \"You with the big ears, you do it!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "lost the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "war_film"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "walker"
+       ],
+       "at": 0.25
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "walker"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "show",
+       "targets": [
+        "aldrich"
+       ],
+       "at": 0.57
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "aldrich"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "That scene got him Hawkeye, the army surgeon in MASH. It made him a star in nineteen seventy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "you do it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hawkeye"
+       ],
+       "at": 0.18
+      },
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.58
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-love",
+   "title": "The loves and the family",
+   "context": "He has become a star in nineteen seventy; the video now says what happened at home in that same year, and which love stayed.",
+   "turn": "from a star who loses a love to a father whose family stays",
+   "template": "spotlight_photo",
+   "data": {
+    "photos": [
+     {
+      "src": "resource:douglas-star.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:kiefer-2014.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:fonda-1975.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:him-2013.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:rossif-2009.jpg",
+      "from_animation": 5
+     }
+    ],
+    "light": "none",
+    "spots": [
+     {
+      "id": "star_name",
+      "x": 0.12,
+      "y": 0.5,
+      "w": 0.82,
+      "h": 0.24,
+      "named_by": "actress Shirley Douglas"
+     },
+     {
+      "id": "kiefer",
+      "x": 0.1,
+      "y": 0.02,
+      "w": 0.8,
+      "h": 0.67,
+      "person": true,
+      "note": "Kiefer"
+     },
+     {
+      "id": "fonda",
+      "x": 0.26,
+      "y": 0.04,
+      "w": 0.7,
+      "h": 0.52,
+      "person": true,
+      "note": "Jane Fonda"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had met his wife, actress Shirley Douglas, on his first film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a star in nineteen seventy"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "star_name"
+       ],
+       "at": 0.42,
+       "seconds": 4
+      }
+     ]
+    },
+    {
+     "words": "They had twins, Kiefer and Rachel. In nineteen seventy, their marriage ended.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his wife"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "kiefer"
+       ],
+       "at": 0.24
+      }
+     ]
+    },
+    {
+     "words": "By then, he loved the actress Jane Fonda. He later said their parting broke his heart.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "their marriage ended"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "fonda"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "But on a film in Canada, he met the actress Francine Racette. They married and never parted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "their parting"
+     },
+     "events": []
+    },
+    {
+     "words": "They had three sons, Roeg, Rossif and Angus Redford, named after directors.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "They married"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-work",
+   "title": "The part nobody offered",
+   "context": "One son is named after Robert Redford; the video now says what the two made together, and how he got the role of the opening.",
+   "turn": "from an actor whom the Oscars pass over to one who asks for his part and gets an Oscar after all",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "redford",
+      "kind": "photo",
+      "src": "resource:redford-2009.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "father",
+      "kind": "photo",
+      "src": "resource:him-1981.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "best_film",
+      "kind": "photo",
+      "src": "resource:oscar-row.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "later",
+      "kind": "photo",
+      "src": "resource:him-2011.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "snow",
+      "kind": "photo",
+      "src": "resource:him-2012.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "honorary",
+      "kind": "photo",
+      "src": "resource:oscar-hand.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Robert Redford directed him as a grieving father in Ordinary People. It won the Oscar for best film, but Sutherland was not nominated.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Angus Redford"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "redford"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "father"
+       ],
+       "at": 0.26
+      },
+      {
+       "action": "show",
+       "targets": [
+        "best_film"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "Decades later, he was not offered The Hunger Games either. He wanted to be in it, as he thought it could wake up voters. He wrote its director, Gary Ross, and became President Snow.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "not nominated"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "later"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.68
+      }
+     ]
+    },
+    {
+     "words": "In twenty seventeen, he did get an Oscar, an honorary one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "became President Snow"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "honorary"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-quote",
+   "title": "His thanks to his characters",
+   "context": "He has just got an honorary Oscar, after the Oscars had passed him over; now he says in his own words whom he thanks.",
+   "turn": "from an actor who is honoured to one who gives the thanks away",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I wish I could say thank you to all of the characters that I've played, thank them for using their lives to inform my life.",
+    "author": "Donald Sutherland, 2017",
+    "face": {
+     "src": "resource:him-2016.jpg",
+     "focus": 25
+    }
+   },
+   "animations": [
+    {
+     "words": "He spoke of his roles in these words. \"I wish I could say thank you to all of the characters that I've played, thank them for using their lives to inform my life.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an honorary one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.23
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.82
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "context": "He has thanked his characters for his life; seven years later that life ends, and his son answers the word that began the story.",
+   "turn": "from a father's death to a son's answer to an old word",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:him-2016b.jpg",
+    "face": {
+     "x": 0.2,
+     "y": 0.02,
+     "w": 0.5,
+     "h": 0.33
+    },
+    "name": "Donald Sutherland",
+    "born": 1935,
+    "died": 2024
+   },
+   "animations": [
+    {
+     "words": "Donald Sutherland died in twenty twenty-four, after a long illness. His son Kiefer wrote these words that day. \"Never daunted by a role, good, bad or ugly.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "my life"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.08
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him laughing, not shown before, a pause, then the closing question alone.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:him-1991.jpg",
+    "light": "none",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.14,
+      "y": 0.04,
+      "w": 0.66,
+      "h": 0.57,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0,
+       "seconds": 3
+      }
+     ]
+    },
+    {
+     "words": "What is your favourite Donald Sutherland film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
