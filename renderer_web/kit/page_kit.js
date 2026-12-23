@@ -201,11 +201,21 @@
     }
     document.getElementById("stage").appendChild(header);
     if (header.classList.contains("is-tall-title") && !isPixelTitle) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge; a pixel title wraps instead, its letters stay readable
-      let size = TALL_HEADER_SIZE_PX;
-      header.style.whiteSpace = "nowrap";
-      while (size > TALL_HEADER_MIN_PX && header.scrollWidth + TALL_TITLE_BAR_PX > frameWidth - 2 * TALL_CONTENT_SIDE_PX) {
-        size -= 2;
+      const right = scenePresenterFace ? scenePresenterFace.titleRight : frameWidth - TALL_CONTENT_SIDE_PX;      // it ends before the presenter's face too
+      const isTooWide = () => header.scrollWidth + TALL_TITLE_BAR_PX > right - TALL_CONTENT_SIDE_PX;
+      const shrinkWhile = (isTooLarge) => {
+        let size = TALL_HEADER_SIZE_PX;
         header.style.fontSize = `${size}px`;
+        while (size > TALL_HEADER_MIN_PX && isTooLarge()) {
+          size -= 2;
+          header.style.fontSize = `${size}px`;
+        }
+      };
+      header.style.whiteSpace = "nowrap";
+      shrinkWhile(isTooWide);
+      if (isTooWide()) {      // too long for one line: it wraps, as large as the room above the drawing lets it be
+        header.style.whiteSpace = "normal";
+        shrinkWhile(() => header.offsetTop + header.offsetHeight > contentArea().top);
       }
     }
     if (title !== "") {            // a scene with no title (the studio's untouched default) has no text to register or to check

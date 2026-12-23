@@ -41,7 +41,8 @@ def test_a_data_structure_with_no_setting_is_drawn_as_it_always_was_defect():
                   str(first))
     harness.check("the cells are numbered from 0", array["indexes"] == ["0", "1", "2", "3"], str(array["indexes"]))
     harness.check("a queue says front and back", queue["endWords"] == ["front", "back"], str(queue["endWords"]))
-    harness.check("the counter stands at the top right", array["counters"][0]["right"] > 1700 and array["counters"][0]["text"] == "Looks: 0", str(array["counters"]))
+    counter = array["counters"][0]
+    harness.check("the counter stands above the right end of the row", abs(counter["right"] - array["cells"][-1]["right"]) <= 3 and counter["text"] == "Looks: 0", str(array["counters"]))
     harness.check("a lit cell is the highlight colour", array["cells"][1]["border"] == rgb(ACCENT), str(array["cells"][1]))
     harness.check("a done cell is green", array["cells"][2]["fill"] == rgb(STROKES["success"]), str(array["cells"][2]))
     harness.check("a crossed-out cell has a red line 6 px thick", rgb(CROSS) in array["cells"][3]["strike"] and "calc(50% - 3px)" in array["cells"][3]["strike"],
@@ -67,7 +68,8 @@ def test_the_data_structure_counters_stand_where_the_teacher_puts_them_defect():
     right, left, under = probe([read({**ARRAY, "counter_place": place}) for place in ("top_right", "top_left", "under")])
     if not (right and left and under):
         return
-    harness.check("the counter stands at the left edge when top left", left["counters"][0]["left"] < 200 and right["counters"][0]["left"] > 1000, str([left["counters"], right["counters"]]))
+    harness.check("the counter stands above the left end of the row when top left",
+                  abs(left["counters"][0]["left"] - left["cells"][0]["left"]) <= 3 and right["counters"][0]["left"] > 1000, str([left["counters"], right["counters"]]))
     cells_bottom = max(cell["bottom"] for cell in under["cells"])
     harness.check("the counter stands in the middle under the cells", under["counters"][0]["top"] > cells_bottom
                   and abs((under["counters"][0]["left"] + under["counters"][0]["right"]) / 2 - 960) < 5, str([under["counters"], cells_bottom]))

@@ -92,6 +92,7 @@ body[data-hand-drawn="true"] #stage svg#backdrop {
 
 /* a tall frame's title: heavy type with a bar in the accent colour on its left, the look of the bold blocks of the pictures */
 .d2v-header.is-tall-title {
+  box-sizing: border-box;             /* its widest includes the accent bar and the room beside it */
   left: var(--content-side, 120px);   /* inside the side band a phone's player cuts off a tall video (page_kit.js TALL_CONTENT_SIDE_PX) */
   font-weight: 800;
   line-height: 1.1;

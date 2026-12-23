@@ -111,7 +111,8 @@
   const STACK_FONT_SHARE = 0.5;            // a stack's cells are low and wide: their letters are this share of the height
   const STACK_MAX_CELL_WIDTH_PX = 640;     // and no wider than this
   const COLUMN_SIDE_ROOM_PX = 170;         // tall, cells under one another: the room at the left for their numbers, at the right for the arrows
-  const COLUMN_SIDE_GAP_PX = 24;           // from a cell to its number and to the arrow
+  const COLUMN_CELL_WIDTH_SHARE = 1.8;     // and each cell is this many times as wide as high, like the row of a list
+  const COLUMN_SIDE_GAP_PX = 24;          // from a cell to its number and to the arrow
   const TALL_COUNTER_SIDE_PX = 28;         // tall: a counter stands this far off the band a phone cuts
   const GAP_SHARE = 0.12;                  // the gap between two cells, as a share of a cell
   const TALL_RATIO = 1.3;                  // a frame is tall when its width is below this many times its height
@@ -263,12 +264,13 @@
     const blockTop = ROWS === 1 ? middleY - CELL / 2
       : Math.max(rowAreaTop + roomOverRow, rowAreaTop + roomOverRow
                  + (rowAreaHeight - roomOverRow - blockHeight) / 2);
-    // a stack's cells are as wide as the longest value ever in it needs
-    const valueList = [...data.values, ...timeline.events.filter((event) => event.action === "push").map((event) => event.targets[0])];
+    // cells that stand on or under one another are as wide as the longest value ever in them needs
+    const valueList = [...data.values, ...timeline.events.filter((event) => ["push", "enqueue", "set"].includes(event.action)).map((event) => event.targets.at(-1))];
     const longestLength = Math.max(...valueList.map((value) => String(value).length), 2);
     const stackWidth = Math.min(STACK_MAX_CELL_WIDTH_PX, rowRoom - 2 * COLUMN_SIDE_ROOM_PX,
                                 longestLength * CHAR_WIDTH_SHARE * Math.min(MAX_FONT_PX, CELL * STACK_FONT_SHARE) * textScale + 2 * CELL_PADDING_PX);
-    const CELL_WIDTH = isVertical ? Math.max(CELL, Math.ceil(stackWidth)) : CELL;
+    const CELL_WIDTH = isVertical ? Math.max(CELL, Math.ceil(stackWidth))
+      : isColumn ? Math.round(Math.max(stackWidth, Math.min(CELL * COLUMN_CELL_WIDTH_SHARE, rowRoom - 2 * COLUMN_SIDE_ROOM_PX))) : CELL;
 
     // a cell's place: an array and a queue run left to right in rows, centred; a stack grows up from a fixed floor
     const placeOf = (position) => {
@@ -276,7 +278,7 @@
         return {x: MIDDLE_X - CELL_WIDTH / 2, y: floorY - CELL - position * (CELL + GAP)};
       }
       const row = Math.floor(position / COLUMNS);
-      const rowWidth = COLUMNS * CELL + (COLUMNS - 1) * GAP;      // every row keeps the same columns, so cells line up
+      const rowWidth = COLUMNS * CELL_WIDTH + (COLUMNS - 1) * GAP;      // every row keeps the same columns, so cells line up
       return {x: MIDDLE_X - rowWidth / 2 + (position % COLUMNS) * (CELL + GAP), y: blockTop + row * ROW_PITCH};
     };
     // a number as large as its cell lets it be: wide numbers in narrow cells get smaller
@@ -414,16 +416,20 @@
     const counters = new Map();
     // under the cells: the rows' bottom edge (a stack: its floor) and a gap, then one counter under the other
     const rowsBottom = isVertical ? floorY + GAP : blockTop + (ROWS - 1) * ROW_PITCH + CELL + roomUnderRow;
+    // wide: a counter ends where the row of cells ends, since the picture is centred with it and one at the frame's edge pushes the row aside
+    const rowSide = (FRAME_W - (COLUMNS * CELL + (COLUMNS - 1) * GAP)) / 2;
     counterList.forEach((counter, index) => {
       const element = document.createElement("div");
       element.className = "counter";
       element.style.top = `${(isUnder ? rowsBottom + COUNTER_UNDER_GAP_PX : counterTop) + index * counterPitch}px`;
       if (isTall) {
         element.style.right = `${FRAME_W - free.right + TALL_COUNTER_SIDE_PX}px`;
+      } else if (!isVertical) {
+        element.style.right = `${rowSide}px`;
       }
       if (counterPlace === "top_left") {
         // the top left corner: the counter grows from its left edge
-        Object.assign(element.style, {left: `${region.left + (isTall ? TALL_COUNTER_SIDE_PX : 0)}px`, right: "auto", transformOrigin: "left center"});
+        Object.assign(element.style, {left: `${isTall ? region.left + TALL_COUNTER_SIDE_PX : isVertical ? region.left : rowSide}px`, right: "auto", transformOrigin: "left center"});
       } else if (isUnder) {
         // as wide as the cells' room, its words in the middle
         Object.assign(element.style, {left: `${region.left}px`, right: "auto", width: `${rowRoom}px`, textAlign: "center",
@@ -552,7 +558,7 @@
         const place = placeOf(position);
         // two arrows at one cell under one another: the second stands further right
         const levelRoom = [...pointers.values()].slice(0, Number(pointer.dataset.level)).reduce((sum, other) => sum + other.offsetWidth + COLUMN_SIDE_GAP_PX, 0);
-        const x = isColumn ? place.x + CELL + COLUMN_SIDE_GAP_PX + levelRoom : place.x;
+        const x = isColumn ? place.x + CELL_WIDTH + COLUMN_SIDE_GAP_PX + levelRoom : place.x;
         const y = isColumn ? place.y : place.y - pointerFirst - Number(pointer.dataset.level) * pointerStep;
         const isHidden = gsap.getProperty(pointer, "opacity") === 0 && !pointer.dataset.shown;
         if (isHidden) {

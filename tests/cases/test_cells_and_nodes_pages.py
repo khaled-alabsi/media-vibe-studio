@@ -116,6 +116,19 @@ def test_an_arrow_pulled_sideways_points_at_the_thing_under_it_defect():
             harness.check(f"{template}: at the top edge it points at nothing new", found["away"] is None, str(found))
 
 
+def test_a_row_with_a_counter_stands_in_the_middle_of_a_wide_frame_defect():
+    # Defect: the counter stood at the frame's right edge, and the picture was centred with it, so the row of cells stood 158 px left of the middle.
+    # Fix: the counter ends where the row ends.
+    counter_list = [{"id": "looks", "label": "Looks", "value": 0}]
+    for place in ("top_right", "top_left"):
+        for value_list in ([2, 5, 8, 12, 16, 23], [2, 5, 8]):
+            data = {"kind": "array", "values": value_list, "show_indexes": True, "counters": counter_list, "counter_place": place}
+            (found,) = probe([make_case("data_structure", data, [(1, {"action": "show"})], CELL_SCRIPT)])
+            if found:
+                middle = (min(cell["left"] for cell in found["cells"]) + max(cell["right"] for cell in found["cells"])) / 2
+                harness.check(f"{len(value_list)} cells, counter {place}: the row is centred", abs(middle - WIDE[0] / 2) <= 3, f"{middle} {found['counters']}")
+
+
 def test_a_stack_uses_the_height_and_its_cells_hold_their_words_defect():
     # Defect: a stack of seven was a narrow column of tiny squares in which "Frankfurt" could not be read. Fix: the pile takes the height the frame has,
     # and its cells are as wide as the longest value needs.
@@ -151,6 +164,11 @@ def test_a_tall_array_is_one_column_and_its_counter_stays_off_the_edge_defect():
     harness.check("the arrow stands at the right of its cell, at its height",
                   pointer["left"] >= fifth["right"] and abs((pointer["top"] + pointer["bottom"]) / 2 - (fifth["top"] + fifth["bottom"]) / 2) < 6, f"{pointer} beside {fifth}")
     harness.check("the counter stands 20 px or more off the band a phone cuts", found["counters"][0]["words"]["right"] <= TALL[0] - SAFE_SIDE_PX - 20, str(found["counters"]))
+    harness.check("a cell is wide, as a row of a list, and the row with its number and arrow is centred on the cell", cell_list[0]["width"] >= 1.7 * cell_list[0]["height"], str(cell_list[0]))
+    (worded,) = probe([make_case("data_structure", {"kind": "array", "values": [5, "Frankfurt", 12, 16, 23]}, [(1, {"action": "show"})], CELL_SCRIPT, resolution=TALL)])
+    if worded:
+        word = next(cell for cell in worded["cells"] if cell["text"] == "Frankfurt")
+        harness.check("a long word is at least 44 px high in its cell", word["fontSize"] >= 44 and _holds_words(part=word), str(word))
     harness.check("twenty cells still wrap into several columns", len({round(cell["left"]) for cell in long_found["cells"]}) > 1, str(long_found["cells"][:3]))
 
 
