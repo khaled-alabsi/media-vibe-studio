@@ -237,7 +237,8 @@ def cmd_build(args: argparse.Namespace) -> int:
             + studio_project_service.list_board_room_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_papered_face_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_floating_head_refusals(project=project, media_dir=media_dir) \
-            + studio_project_service.list_ruler_focus_refusals(project=project, media_dir=media_dir)
+            + studio_project_service.list_ruler_focus_refusals(project=project, media_dir=media_dir) \
+            + studio_project_service.list_hidden_photo_focus_refusals(project=project, media_dir=media_dir)
         if not args.is_voice_only:                            # the voice may be spoken before the scenes are planned
             refusal_list += studio_project_service.list_empty_opening_refusals(project)
         if not args.is_from_page:
