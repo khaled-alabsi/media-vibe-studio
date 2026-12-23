@@ -302,6 +302,25 @@ def test_a_tall_frame_is_covered_on_every_face_of_the_tour_and_the_visited_face_
         harness.check(f"{face['name']}'s face is whole", box["left"] >= 0 and box["right"] <= frame_width, str(box))
 
 
+def test_a_tall_tour_travels_one_way_from_its_first_picture_to_its_last_defect():
+    # Defect: a tall scene opened on the middle of the group, so a tour from the right man to the left one went right first and
+    # then all the way back, and the closing walk always began at the left edge, wherever the camera stood.
+    # Fix: the scene opens on the side its visits start from, and the closing walk begins on the side the camera stands on.
+    photo_size = (4000, 2000)
+    time_list = [round(0.25 * step, 2) for step in range(1, 24)]
+    for label, event_list in (("right to left", [_visit("right"), _visit("left")]), ("left to right", [_visit("left"), _visit("right")]),
+                              ("the right face, then the group", [_visit("right"), {"action": "overview", "targets": []}]),
+                              ("the left face, then the group", [_visit("left"), {"action": "overview", "targets": []}])):
+        result_list = _read_pages(photo_size=photo_size, event_list=event_list, time_list=time_list, face_list=SMALL_FACE_LIST)
+        # the photo's middle under the frame's middle, as a share of the photo's width: it says where the camera looks, whatever the zoom
+        look_list = [(result["width"] / 2 - result["x"]) / (result["drawnScale"] * photo_size[0]) for result in result_list]
+        step_list = [after - before for before, after in zip(look_list, look_list[1:])]
+        way = 1 if look_list[-1] > look_list[0] else -1
+        back = max(-way * step for step in step_list)
+        harness.check(f"{label}: the camera crosses the photo", abs(look_list[-1] - look_list[0]) > 0.3, str([round(look, 2) for look in look_list]))
+        harness.check(f"{label}: the camera never turns back by more than a small settling move", back < 0.05, str([round(look, 2) for look in look_list]))
+
+
 def test_the_page_draws_no_arrow_and_no_ring_and_the_overview_shows_no_card():
     result_list = _read_pages(photo_size=(3000, 1500), event_list=[_visit("left"), _visit("middle"), {"action": "overview", "targets": []}],
                               time_list=[0.1, 2.9, 8.9], face_list=SMALL_FACE_LIST)

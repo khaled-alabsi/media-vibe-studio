@@ -39,6 +39,7 @@ from services import music_bed_service
 from services import named_people_service
 from services import photo_cutout_service
 from services import photo_repeat_service
+from services import picture_hold_service
 from services import picture_share_service
 from services import quote_face_service
 from services import narration_service
@@ -110,6 +111,14 @@ RULER_TEMPLATE = "year_ruler"                                  # a life's events
 RULER_PAGE_NAME = "year_ruler.html"                            # its page, which holds the numbers its focus refusal uses
 RULER_FOCUS_ACTION = "focus"                                   # the ruler's step that moves the camera in on a part of the photo
 RULER_FOCUS_BOXES = ("focus", "focus_next")                    # the boxes a frame's first and second focus go to
+PHOTO_TEMPLATE = "spotlight_photo"                             # the tool that moves its camera through photos
+PHOTO_PAGE_NAME = "spotlight_photo.html"                       # its page, which holds the numbers of its camera
+PHOTO_FOCUS_ACTION = "focus"                                   # its step that moves the camera to a part of the photo
+PHOTO_EVEN_LIGHT = "none"                                      # its `light` when the whole photo stays bright and only the camera moves
+PHOTO_WIDE_VIEW = (0.5, 0.5, 1.0)                             # where its camera stands before a move: the photo's middle, no zoom
+SEEN_ZOOM_CHANGE = 1.1                                         # a zoom of less than this and a shift of less than the next share of the
+SEEN_SHIFT_SHARE = 0.12                                        # frame look like the same picture: the build refused one held 13 seconds
+LINE_PAUSE_SECONDS = 0.9                                       # the pause after each spoken line, measured on four Shorts
 # a word, its mark and the next word with no space between: a full stop counts only before a capital letter, so a web address passes
 MISSING_SPACE_PATTERN = re.compile(pattern=r"[A-Za-zÀ-ɏ]{3,}(?:[.!?][„“\"‚‘]?[A-ZÀ-ÖØ-Þ]|[,;:][„“\"‚‘]?[A-Za-zÀ-ɏ])[A-Za-zÀ-ɏ]*")
 CLOSING_QUESTION_SETTING = "closing_question_scene"           # a concept's design setting: its closing question has its own last scene after a pause
@@ -142,7 +151,8 @@ CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool'
 WORDS_PER_SECOND_BY_LANGUAGE = {"ar": 1.68}                   # Higgs speaking the Arabic vowels text: 321 words in 191.2 s of speech (bench-lab records, 2026-12-22); a language not listed is counted at WORDS_PER_SECOND
 MIN_CAMERA_HOLD_SECONDS = 3.0                                # the camera rests at least this long before it moves again
 CAMERA_BOX_TOOLS = ("spotlight_photo", "footage_mix")          # the photo tools whose `focus` moves the camera onto a box
-MIN_SIDEWAYS_SHARE = 0.08                                     # a box centre this share of the photo's width aside is a move left or right
+FACE_TOUR_TOOL = "face_tour"                                  # the group photo toured face by face: its `visit` moves the camera onto a face
+MIN_SIDEWAYS_SHARE = 0.08                                  # a box centre this share of the photo's width aside is a move left or right
 
 
 def read_project(project_file: Path) -> dict:
@@ -1048,18 +1058,44 @@ def _list_camera_stops(scene: dict) -> list[tuple[str, str, float]]:
     return stop_list
 
 
+def _list_face_tour_stops(scene: dict,
+                          is_tall: bool) -> list[tuple[str, str, float]]:
+    """Give me each face the camera of the face tour `scene` goes to, in order, in the shape `_list_camera_stops` gives. In a
+    tall video the closing `overview` walks from the side the camera stands on to the other one, so it is a stop there."""
+
+    data = scene.get("data") or {}
+    photo = str(data.get("src") or "")
+    face_dict = {str(face.get("id")): face for face in data.get("faces") or []}
+    stop_list = []
+    for animation in scene.get("animations", []):
+        for event in list_animation_events(animation):
+            target_list = [str(target) for target in event.get("targets") or []]
+            face = face_dict.get(target_list[0]) if target_list else None
+            if event.get("action") == "visit" and face is not None:
+                stop_list.append((photo, target_list[0], float(face.get("x") or 0.0) + float(face.get("w") or 0.0) / 2))
+            elif event.get("action") == "overview" and is_tall and stop_list:
+                stop_list.append((photo, "overview", 0.0 if stop_list[-1][2] > 0.5 else 1.0))
+
+    return stop_list
+
+
 def list_camera_swing_refusals(project: dict) -> list[str]:
     """Give me every photo whose camera comes back to a box it left or turns back across the photo (constitution rule 32),
     one sentence for the first such move of each photo."""
 
     refusal_list = []
+    frame_width, frame_height = project.get("resolution") or (0, 0)
     for scene in project["scenes"]:
-        if scene.get("template") not in CAMERA_BOX_TOOLS:
+        if scene.get("template") == FACE_TOUR_TOOL:
+            camera_stop_list = _list_face_tour_stops(scene=scene, is_tall=frame_height > frame_width)
+        elif scene.get("template") in CAMERA_BOX_TOOLS:
+            camera_stop_list = _list_camera_stops(scene)
+        else:
             continue
         visited_dict: dict[str, list[str]] = {}      # each photo's boxes, in the order the camera went to them
         last_dict: dict[str, tuple[float, int]] = {}  # each photo's last box middle and the way the camera last went
         refused_set = set()
-        for photo, box_id, middle in _list_camera_stops(scene):
+        for photo, box_id, middle in camera_stop_list:
             if photo in refused_set:
                 continue
             visited_list = visited_dict.setdefault(photo, [])
@@ -1704,6 +1740,150 @@ def list_ruler_focus_refusals(project: dict,
                                                     frame_size=frame_size) if frame.get(box_name) else None
                 if refusal is not None:
                     refusal_list.append(f"scene {position} ({scene['title']}): {refusal}")
+
+    return refusal_list
+
+
+def _find_photo_focus_view(page_text: str,
+                           box: dict,
+                           photo_size: tuple[int, int],
+                           frame_size: tuple[int, int]) -> tuple[float, float, float]:
+    """Give me where a photo scene's camera ends when it goes to `box`: its middle across and down, as shares of the photo, and its
+    zoom, worked out as the page does for a photo without a face."""
+
+    # 1. The page's own numbers, read from it so the check and the page never disagree.
+    max_pixel_size = _read_page_number(page_text=page_text, name="MAX_PIXEL_SIZE")
+    push_in_share = _read_page_number(page_text=page_text, name="PUSH_IN_SHARE")
+    height_share = _read_page_number(page_text=page_text, name="FOCUS_HEIGHT_SHARE")
+    width_share = _read_page_number(page_text=page_text, name="FOCUS_WIDTH_SHARE")
+
+    # 2. How close the box asks the camera to come, and how close the box's width and the photo's size let it.
+    photo_width, photo_height = photo_size
+    frame_width, frame_height = frame_size
+    cover_scale = max(frame_width / photo_width, frame_height / photo_height)
+    height_zoom = height_share * frame_height / (box["h"] * photo_height * cover_scale)
+    width_zoom = width_share * frame_width / (box["w"] * photo_width * cover_scale * (1 + push_in_share))
+    sharp_zoom = max(1.0, max_pixel_size / (cover_scale * (1 + push_in_share)))
+    zoom = min(max(1.0, min(height_zoom, width_zoom)), sharp_zoom)
+
+    # 3. The camera's middle goes to the box's middle, only as far as the photo's edges let it.
+    half_width = min(0.5, frame_width / (2 * photo_width * cover_scale * zoom))
+    half_height = min(0.5, frame_height / (2 * photo_height * cover_scale * zoom))
+    middle_x = min(max(box["x"] + box["w"] / 2, half_width), 1 - half_width)
+    middle_y = min(max(box["y"] + box["h"] / 2, half_height), 1 - half_height)
+
+    return middle_x, middle_y, zoom
+
+
+def _is_photo_too_small_to_zoom(page_text: str,
+                                photo_size: tuple[int, int],
+                                frame_size: tuple[int, int]) -> bool:
+    """Tell me whether a photo of this size is already enlarged so much to fill the frame that the page never comes closer to it."""
+
+    cover_scale = max(frame_size[0] / photo_size[0], frame_size[1] / photo_size[1])
+    max_pixel_size = _read_page_number(page_text=page_text, name="MAX_PIXEL_SIZE")
+    push_in_share = _read_page_number(page_text=page_text, name="PUSH_IN_SHARE")
+
+    return cover_scale * (1 + push_in_share) >= max_pixel_size
+
+
+def _is_view_change_seen(old_view: tuple[float, float, float],
+                         new_view: tuple[float, float, float],
+                         photo_size: tuple[int, int],
+                         frame_size: tuple[int, int]) -> bool:
+    """Tell me whether a viewer sees the camera go from `old_view` to `new_view` on a photo of this size."""
+
+    shown_scale = max(frame_size[0] / photo_size[0], frame_size[1] / photo_size[1]) * new_view[2]
+    shift_across = abs(new_view[0] - old_view[0]) * photo_size[0] * shown_scale / frame_size[0]
+    shift_down = abs(new_view[1] - old_view[1]) * photo_size[1] * shown_scale / frame_size[1]
+    zoom_change = max(new_view[2] / old_view[2], old_view[2] / new_view[2])
+
+    return zoom_change >= SEEN_ZOOM_CHANGE or max(shift_across, shift_down) >= SEEN_SHIFT_SHARE
+
+
+def _list_hidden_focus_lines(scene: dict,
+                             page_text: str,
+                             media_dir: Path,
+                             frame_size: tuple[int, int],
+                             words_per_second: float) -> list[str]:
+    """Give me one line for each camera move of one photo scene that a viewer does not see, while the same picture stays longer than
+    the drawing allows."""
+
+    data = scene.get("data") or {}
+    photo_list = data.get("photos") or [{"src": data.get("src") or "", "from_animation": 1}]
+    box_dict = {str(box.get("id")): box for box in data.get("spots") or []}
+
+    # 1. The seconds at which the picture changes for a viewer, and the moves that change nothing, at the pace the studio plans with.
+    change_second_list = [0.0]
+    hidden_move_list = []                                  # each unseen move: its second, its part, its photo and that photo's size
+    view_dict: dict[str, tuple[float, float, float]] = {}  # where the camera stands on each photo so far
+    scene_seconds = 0.0
+    for number, animation in enumerate(scene.get("animations") or [], start=1):
+        spoken_seconds = len(str(animation.get("words") or "").split()) / words_per_second
+        started_list = [photo for photo in photo_list if int(photo["from_animation"]) <= number]
+        if started_list and int(started_list[-1]["from_animation"]) == number:
+            change_second_list.append(scene_seconds)
+        file_name_list = _list_resource_files(started_list[-1]["src"]) if started_list else []
+        for event in animation.get("events") or []:
+            move_second = scene_seconds + float(event.get("at") or 0.0) * spoken_seconds
+            box = box_dict.get(str((event.get("targets") or [""])[0]))
+            is_measured = event.get("action") == PHOTO_FOCUS_ACTION and box is not None and not box.get("person") \
+                and bool(file_name_list) and (media_dir / file_name_list[0]).is_file()
+            if not is_measured:                            # a card or another step is a change; a face has camera rules of its own
+                change_second_list.append(move_second)
+                continue
+            file_name = file_name_list[0]
+            with Image.open(media_dir / file_name) as image:
+                photo_size = image.size
+            view = _find_photo_focus_view(page_text=page_text,
+                                          box=box,
+                                          photo_size=photo_size,
+                                          frame_size=frame_size)
+            if _is_view_change_seen(old_view=view_dict.get(file_name, PHOTO_WIDE_VIEW),
+                                    new_view=view,
+                                    photo_size=photo_size,
+                                    frame_size=frame_size):
+                change_second_list.append(move_second)
+                view_dict[file_name] = view
+            elif _is_photo_too_small_to_zoom(page_text=page_text, photo_size=photo_size, frame_size=frame_size):
+                hidden_move_list.append((move_second, box["id"], file_name, photo_size))
+            else:                                          # on a sharp, large photo the page's own slow push still changes the picture
+                change_second_list.append(move_second)
+        scene_seconds += spoken_seconds + LINE_PAUSE_SECONDS
+
+    # 2. A move nobody sees is a fault where the picture then stays too long; elsewhere it is the very small move a photo may have.
+    line_list = []
+    for move_second, box_id, file_name, photo_size in hidden_move_list:
+        held_from = max(second for second in change_second_list if second <= move_second)
+        held_to = min([second for second in change_second_list if second > move_second], default=scene_seconds)
+        if held_to - held_from <= picture_hold_service.HELD_LIMIT_S:
+            continue
+        line_list.append(f"the camera goes to the part {box_id!r} of {file_name}, but that photo ({photo_size[0]} x {photo_size[1]}) is "
+                         f"too small for the camera to come closer, so the picture stays the same for about {held_to - held_from:.0f} s: give one of these sentences "
+                         f"another photo, or take a larger copy of this one")
+
+    return line_list
+
+
+def list_hidden_photo_focus_refusals(project: dict,
+                                     media_dir: Path) -> list[str]:
+    """Give me one line for each camera move of a `spotlight_photo` scene that a viewer does not see while the picture stays too
+    long, before the voice; `media_dir` holds the project's pictures."""
+
+    is_short = KINDS_TO_FORMAT[project["kind"]] == video_format.SHORTS
+    frame_size = TALL_FRAME if is_short else web_template_contract_service.WIDE_FRAME
+    page_text = (config.WEB_TEMPLATES_DIR / PHOTO_PAGE_NAME).read_text(encoding="utf-8")
+    words_per_second = WORDS_PER_SECOND_BY_LANGUAGE.get(str(project.get("language") or ""), WORDS_PER_SECOND)
+    refusal_list = []
+    for position, scene in enumerate(project["scenes"], start=1):
+        if scene["template"] != PHOTO_TEMPLATE or (scene.get("data") or {}).get("light") != PHOTO_EVEN_LIGHT:
+            continue                                       # a light that goes to the part changes the picture by itself
+        line_list = _list_hidden_focus_lines(scene=scene,
+                                             page_text=page_text,
+                                             media_dir=media_dir,
+                                             frame_size=frame_size,
+                                             words_per_second=words_per_second)
+        refusal_list += [f"scene {position} ({scene['title']}): {line}" for line in line_list]
 
     return refusal_list
 

@@ -920,6 +920,35 @@ def test_a_camera_that_swings_back_and_forth_over_one_photo_is_refused_defect():
                   studio_project_service.list_camera_swing_refusals({**project, "scenes": [spot_scene]}) == [], "")
 
 
+def test_a_face_tour_that_swings_back_over_the_group_is_refused_defect():
+    # Defect: a singer Short's tour of a band photo went to the man on the right, then to the man on the left, then over the
+    # whole group to the right again within 11 seconds, and the check looked at two other photo tools only.
+    # Fix: the check reads a face tour's visits and its closing walk over the group too.
+    project, _ = _make_project(kind="short",
+                               avatar={"shape": "none"})
+    faces = [{"id": "todd", "name": "Todd", "x": 0.12, "y": 0.15, "w": 0.11, "h": 0.19},
+             {"id": "brad", "name": "Brad", "x": 0.42, "y": 0.13, "w": 0.12, "h": 0.19},
+             {"id": "matt", "name": "Matt", "x": 0.68, "y": 0.09, "w": 0.12, "h": 0.19}]
+
+    def list_refusals(stop_list: list[str]) -> list[str]:
+        event_list = [{"action": "overview", "targets": [], "at": 0.1} if stop == "overview"
+                      else {"action": "visit", "targets": [stop], "at": 0.1} for stop in stop_list]
+        scene = {"id": "scene-band", "title": "Band", "template": "face_tour", "data": {"src": "resource:band.png", "faces": faces},
+                 "animations": [{"words": "One of the band.", "mood": "neutral", "events": [event]} for event in event_list]}
+        return studio_project_service.list_camera_swing_refusals({**project, "resolution": [1080, 1920], "scenes": [scene]})
+
+    turn_list = list_refusals(["brad", "matt", "todd"])
+    harness.check("a tour that goes right, then back left, is refused by the face's name",
+                  len(turn_list) == 1 and "'scene-band'" in turn_list[0] and "'todd'" in turn_list[0], str(turn_list))
+    harness.check("a tour that comes back to a face is refused", len(list_refusals(["matt", "brad", "matt"])) == 1, "")
+    closing_list = list_refusals(["matt", "todd", "overview"])
+    harness.check("a closing walk back over a group the camera crossed already is refused",
+                  len(closing_list) == 1 and "'overview'" in closing_list[0], str(closing_list))
+    harness.check("a tour that goes one way passes", list_refusals(["matt", "brad", "todd"]) == [], "")
+    harness.check("one face and then the walk over the group passes, from either side",
+                  list_refusals(["todd", "overview"]) == [] and list_refusals(["matt", "overview"]) == [], "")
+
+
 def test_a_video_whose_first_picture_is_a_drawing_is_refused_defect():
     # Defect: a place Short opened on a drawn night scene before any photo of the lake; the owner: "Never start with
     # drawing".

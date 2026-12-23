@@ -276,13 +276,33 @@
     if (stopList.length === 0) {
       kit.addLayoutMoment(timeline.animations[0].index, NO_EVENT_SECONDS);
     }
-    let camera = overviewCamera;
+    // a tall frame shows a part of the group: the scene opens on the side the tour starts from, and the walk over the whole group
+    // starts on the side the camera stands on, so the camera goes one way and never swings back (constitution rule 32)
+    const middleOf = (stop) => {
+      const face = stop && stop.event.action === "visit" ? faceById.get(stop.event.targets[0]) : null;
+
+      return face ? face.x + face.w / 2 : null;
+    };
+    const findOpeningCamera = () => {
+      const [first, second] = [middleOf(stopList[0]), middleOf(stopList[1])];
+      if (!canPan || stopList.length === 0 || (stopList.length === 1 && first !== null)) {
+        return overviewCamera;
+      }
+      const isGoingRight = first === null || (second === null ? first < 0.5 : first < second);
+      const aim = PhotoCameraKit.aimAtFaces({faceList: data.faces, aim: {x: isGoingRight ? 0 : 1, y: 0.5},
+                                             shown: {x: FRAME_W / (coverScale * PHOTO_W), y: FRAME_H / (coverScale * PHOTO_H)}});
+
+      return placeCamera(aim.x * PHOTO_W, aim.y * PHOTO_H, coverScale);
+    };
+    let camera = findOpeningCamera();
+    gsap.set(world, {x: camera.x, y: camera.y, scale: camera.scale});
     let shownCard = null;                 // the card of the view before, with its line and its shade
     stopList.forEach((stop, order) => {
       const until = order + 1 < stopList.length ? stopList[order + 1].at : sceneEnd;
       const face = stop.event.action === "visit" ? faceById.get(stop.event.targets[0]) : null;
       const isPanned = !face && canPan;
-      const nextCamera = face ? placeCameraOnFace(face) : isPanned ? panCamera(0) : overviewCamera;
+      const isOnRightSide = (FRAME_W / 2 - camera.x) / (camera.scale * PHOTO_W) > 0.5;
+      const nextCamera = face ? placeCameraOnFace(face) : isPanned ? panCamera(isOnRightSide ? 1 : 0) : overviewCamera;
       const isMove = !isSameCamera(camera, nextCamera);
       let moveAt = stop.at;
       if (shownCard) {
@@ -302,7 +322,7 @@
       if (isPanned) {
         // the camera walks along the whole group, at an even pace, until the next stop or the scene's end
         const panAt = moveAt + moveSeconds;
-        const endCamera = panCamera(1);
+        const endCamera = panCamera(isOnRightSide ? 0 : 1);
         masterTimeline.fromTo(world, {x: camera.x}, {x: endCamera.x, duration: Math.max(MIN_MOVE_SECONDS, until - panAt - MOVE_LEAVE_SECONDS),
                                                      ease: "none", immediateRender: false}, panAt);
         camera = endCamera;
