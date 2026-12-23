@@ -15,7 +15,7 @@
         "description": "`resource:<file>`: one of the request's pictures, a photo of the person"
       },
       "face": {
-        "title": "The face",
+        "title": "The face, kept in view",
         "type": "object",
         "additionalProperties": false,
         "required": ["x", "y", "w", "h"],
@@ -29,7 +29,7 @@
       },
       "paper": {"title": "The paper's name", "type": "string", "maxLength": 32, "hint": "For example The Morning News", "description": "the newspaper or the magazine, as the voice names it"},
       "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the words were printed, as the voice says it"},
-      "quote": {"title": "The words printed", "type": "string", "maxLength": 90, "hint": "an unknown British Shakespearean actor", "description": "the press's own words, as the voice quotes them, with no quotation marks (the clipping adds them)"}
+      "quote": {"title": "The words printed", "type": "string", "maxLength": 90, "hint": "For example: a newcomer nobody had heard of", "description": "the press's own words, as the voice quotes them, with no quotation marks (the clipping adds them)"}
     }
   },
   "ids": {},
@@ -37,6 +37,7 @@
     "clip_in": {
       "hint": "The clipping drops in beside the photo",
       "targets": "none",
+      "plays_once": true,
       "does": "the photo draws back to a print and the clipping drops in under it, in a wide frame beside it, a little crooked. Put it on the words that name the paper",
       "event_fields": {
         "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.4, "maximum": 2, "default": 0.9}
@@ -45,6 +46,7 @@
     "clip_out": {
       "hint": "The clipping slides away",
       "targets": "none",
+      "plays_once": true,
       "does": "the clipping slides off the frame and the photo fills the frame again: the words after the quote",
       "event_fields": {
         "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.4, "maximum": 2, "default": 0.7}

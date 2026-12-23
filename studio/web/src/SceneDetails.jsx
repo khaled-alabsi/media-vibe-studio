@@ -509,6 +509,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                          onChange={(next) => changeEvent(eventIndex, next)} />
         </div>
       ))}
+      {events.length === 0 && <Text size="sm" c="dimmed">Nothing new here: the picture stays as it is.</Text>}
       {nextAction && <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
               onClick={() => {
                 const {action, target} = nextAction;
@@ -522,9 +523,15 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
 
 // What the voice says in one animation, and its mood. With a personality chosen, the personality gives the mood and tags in the words are
 // not spoken; with Custom, the buttons under the words put a mood tag in at the caret place.
-function AnimationWords({project, scene, sceneSpeakers, animation, animationIndex, animationCount, moods, personalityList, announcerStyles, isSelected, onSelect, onChange, onRemove}) {
+function AnimationWords({project, scene, sceneSpeakers, animation, animationIndex, animationCount, moods, personalityList, announcerStyles, isSelected, isJustAdded, onCursorIn, onSelect, onChange, onRemove}) {
   const wordsRef = useRef(null);
   const caretAfterTagRef = useRef(null);
+  useLayoutEffect(() => {     // the animation was just added: what is typed next is its sentence
+    if (isJustAdded) {
+      wordsRef.current?.focus();
+      onCursorIn();
+    }
+  }, [isJustAdded]);
   const isAnnouncer = findAnnouncerChoice(scene, announcerStyles) !== NO_ANNOUNCER;
   const isPersonalityGiving = isPersonalityChosen(project, personalityList);
   const line = findLineChoice(animation);
@@ -703,6 +710,7 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
 
 function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, soundSets, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
   const markUndo = useUndoMark();
+  const [addedKey, setAddedKey] = useState("");      // the animation just added here: its words box takes the cursor
   return (
     <>
       <Section title="What the voice says">
@@ -711,7 +719,7 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
         </Text>
         {scene.animations.map((animation, index) => (
           <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} sceneSpeakers={listSpeakers(catalogue.templates.find((each) => each.name === scene.template), scene.data)} animation={animation} animationIndex={index}
-                     animationCount={scene.animations.length}
+                     animationCount={scene.animations.length} isJustAdded={addedKey === `${scene.id}-${index}`} onCursorIn={() => setAddedKey("")}
                      moods={moods} personalityList={catalogue.personalities} announcerStyles={catalogue.announcerStyles} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
                      onChange={(next) => onChange(replaceAnimation(scene, index, next))}
                      onRemove={() => {
@@ -720,7 +728,13 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
                        onAnimationIndex(Math.max(0, Math.min(animationIndex, scene.animations.length - 2)));
                      }} />
         ))}
-        <Button size="compact-md" variant="default" onClick={() => { onChange(addAnimation(scene)); onAnimationIndex(scene.animations.length); }}>+ Animation</Button>
+        <Button size="compact-md" variant="default"
+                onClick={() => {
+                  markUndo("Animation added");
+                  onChange(addAnimation(scene));
+                  onAnimationIndex(scene.animations.length);
+                  setAddedKey(`${scene.id}-${scene.animations.length}`);
+                }}>+ Animation</Button>
       </Section>
       <Section title="Write with the model" isOpen={false}>
         <WordsMaker project={project} scene={scene} onChange={onChange} />

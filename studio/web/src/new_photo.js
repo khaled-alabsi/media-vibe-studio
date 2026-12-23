@@ -130,10 +130,15 @@ export function movePlacesToNewPhoto({schema, exampleData, before: contentBefore
       }
     }
     for (const [key, childSchema] of Object.entries(partSchema.properties)) {
+      const childPath = joinPath(path, key);
+      const foundFace = isFacePlace(childPath) && photoPlaces.findPlaceKeys(childSchema) !== null ? facesOf(childSchema, childPath)[0] : undefined;
       if (next[key] === undefined) {
+        const [photo, oldPhoto] = [after, before].map((data) => photoPlaces.findPlacePhoto(data, childPath, animationList, childSchema));
+        if (foundFace && oldPhoto !== "" && photo !== oldPhoto) {      // the frame was left out on a photo without a face, and this one has a face
+          next[key] = putOn(childSchema, {}, foundFace);
+        }
         continue;
       }
-      const childPath = joinPath(path, key);
       if (childSchema.made_from) {      // a picture made from the photo that was changed (its cut-out) goes with it; the program makes the new one's
         const old = readAt(before, path);
         if (isRecord(old) && old[childSchema.made_from] !== value[childSchema.made_from] && JSON.stringify(old[key]) === JSON.stringify(value[key])) {
@@ -142,7 +147,7 @@ export function movePlacesToNewPhoto({schema, exampleData, before: contentBefore
         }
       }
       if (!hasOwnPhotoBox(childSchema) && isLeftBehind(childSchema, next[key], childPath)) {
-        if (required.has(key)) {
+        if (required.has(key) || foundFace) {
           next[key] = putOn(childSchema, next[key], facesOf(childSchema, childPath)[0]);
         } else {
           delete next[key];

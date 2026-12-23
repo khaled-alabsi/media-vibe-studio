@@ -102,6 +102,13 @@ describe("what goes over", () => {
     assert.deepEqual(funnel.data.links.map((link) => [link.from, link.to, link.value]), [["visit", "cart", 300], ["cart", "paid", 90]]);
   });
 
+  test("a quotation that becomes a clipping takes the example's paper, and a photo without a face gets a face frame there defect", () => {
+    // Defect: the clipping's head line read "New". Fix: it holds the example's name, which the form lists as still from the example.
+    const clipping = switchTo(sceneOf("transcript_quote", {src: "resource:me.jpg", words: "I never wanted to be famous."}), "clipping_photo").scene.data;
+    assert.equal(clipping.paper, readEntry("clipping_photo").example.data.paper);
+    assert.deepEqual(listFaults(clipping, readEntry("clipping_photo").dataSchema), [], "the quote's card can do without a face, the clipping cannot");
+  });
+
   test("nothing of the new look's example stays beside the content", () => {
     assert.deepEqual(switchTo(buildScene("place_dive"), "globe").scene.data, {places: [{id: "place", label: "Santorini", lon: 25.43, lat: 36.4}], start_lon: 25.43, start_lat: 36.4});
     assert.deepEqual(Object.keys(switchTo(buildScene("pc_build"), "laptop_xray").scene.data).sort(), ["blocks", "model", "parts"]);

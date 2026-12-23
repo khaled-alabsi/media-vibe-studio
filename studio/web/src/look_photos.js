@@ -3,6 +3,7 @@
 // {job, read(data, scene), write(entry, content), settings}: `read` gives the job's content, `write` gives {data, events} or null when the content lacks what
 // the look cannot do without, and `settings` are the look's own boxes that keep the example's value.
 import {placeOneByOne, withoutEmpty, writeItems} from "./look_lists.js";
+import {buildStartPlace, findPlaceKeys} from "./photo_place.js";
 
 const NEW_WORDS = "New";                         // what a name a person has still to write says, as "+ Add" writes it
 const NO_PICTURE = "";                           // a picture still to choose: the page draws "Choose a picture" there
@@ -201,12 +202,16 @@ const writeFace = ({src, face}) => ({src, face});
 const WORDS = {
   transcript_quote: {
     read: (data) => ({...readFace(data), items: [], words: data.words}),
-    write: (entry, content) => ({data: {...writeFace(content), words: content.words}, events: null}),
+    write: (entry, content) => ({data: {...withoutEmpty(writeFace(content)), words: content.words}, events: null}),      // a photo without a face has no frame here
     settings: ["still"],
   },
   clipping_photo: {
     read: (data) => ({...readFace(data), items: [], words: data.quote}),
-    write: (entry, content) => ({data: {...writeFace(content), paper: NEW_WORDS, quote: content.words}, events: null}),
+    write: (entry, content) => {
+      const faceSchema = entry.dataSchema.properties.face;
+      const face = content.face ?? buildStartPlace(faceSchema, findPlaceKeys(faceSchema));
+      return {data: {src: content.src, face, paper: entry.example.data.paper, quote: content.words}, events: null};      // the form lists the paper as still from the example
+    },
   },
 };
 

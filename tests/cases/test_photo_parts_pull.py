@@ -133,7 +133,9 @@ def test_the_named_face_is_lit_where_the_camera_comes_no_closer_defect():
     near = [{**ADA, "x": 0.12, "y": 0.1, "w": 0.05, "h": 0.1}, {**BEN, "x": 0.5, "y": 0.1, "w": 0.05, "h": 0.1}]
     cases = [make_case("face_tour", {"src": source, "faces": faces}, [(1, {"action": "visit", "targets": ["ada"]})], read, time=2.8)
              for source, faces in ((small, near), (large, near))]
-    dark, closer = probe(cases)
+    cases.append(make_case("face_tour", {"src": small, "faces": near}, [(1, {"action": "visit", "targets": ["ada"]})], read, time=2.8, resolution=TALL))
+    dark, closer, hardly_closer = probe(cases)
+    harness.check("a photo the camera comes only a little closer to is lit too", hardly_closer["isZoomOn"] == "true" and hardly_closer["shades"] == [1], str(hardly_closer))
     harness.check("the small photo goes dark round the face", dark["isZoomOn"] == "false" and dark["shades"] == [1], str(dark))
     harness.check("the large photo is zoomed and stays light", closer["isZoomOn"] == "true" and closer["shades"] == [], str(closer))
 
@@ -176,6 +178,26 @@ def test_the_photo_of_a_depth_photo_is_pulled_in_its_frame_defect():
     [found] = probe([make_case("depth_photo", {"src": FACE_PHOTO, "face": {"x": 0.4, "y": 0.4, "w": 0.1, "h": 0.1}}, [(1, {"action": "pop"})], script, time=0.1, resolution=TALL)])
     harness.check("a pull to the left shows more of the right side", found["across"].get("face.x", 0) > 0.4, str(found["across"]))
     harness.check("a pull the photo has no room for says so", "face.x" in found["up"] or list(found["up"]) == ["note"], str(found["up"]))
+
+
+def test_a_click_beside_a_photo_that_stands_in_a_frame_picks_nothing_defect():
+    # Defect: a click on the black ground round a small photo picked the photo. Fix: only the photo's own rectangle is marked.
+    small = str(config.PLAYBOOK_ROOT / "studio" / "samples" / "_media" / "1beb1a61fa0cebb46eede263.jpg")      # 800 x 470
+    read = """
+      const state = window.clippingState ?? window.depthState ?? window.roleRunState;
+      const part = state.shownPart ?? state.part;
+      const room = document.getElementById("room").getBoundingClientRect();
+      const scale = room.width / document.getElementById("room").offsetWidth;
+      const fieldAt = (x, y) => document.elementFromPoint(room.left + x * scale, room.top + y * scale)?.closest("[data-field]")?.dataset.field ?? "";
+      return {inside: fieldAt(part.left + part.width / 2, part.top + part.height / 2), above: fieldAt(part.left + part.width / 2, part.top - 60), under: fieldAt(20, state.frame.height - 20)};
+    """
+    clipping = {"src": small, "face": FACE, "paper": "The Daily Example", "quote": "a newcomer nobody had heard of"}
+    case_list = [("clipping_photo", clipping, {"action": "clip_in"}, "src"), ("depth_photo", {"src": small, "face": FACE}, {"action": "pop"}, "src"),
+                 ("role_run", {"frames": [{"id": name, "src": small} for name in ("one", "two", "three")]}, {"action": "run"}, "frames.0")]
+    found_list = probe([make_case(tool, data, [(1, event)], read, time=0.05, resolution=TALL) for tool, data, event, _ in case_list])
+    for (tool, _, _, field), found in zip(case_list, found_list):
+        harness.check(f"a click on the photo picks it ({tool})", found["inside"] == field, str(found))
+        harness.check(f"a click beside it picks nothing ({tool})", found["above"] == "" and found["under"] == "", str(found))
 
 
 def test_a_word_or_a_card_without_words_leaves_the_photo_standing_defect():

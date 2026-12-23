@@ -91,6 +91,8 @@ function sayPlainDescription(description) {
   return words === "" ? undefined : words;
 }
 
+const NEEDED_TEXT = "Needed: the picture has an empty place until something is written here";      // under a needed text box that was emptied
+
 // Give me the help a box shows under it: the sentence of the chosen option when the box has one for each option (`enum_hints`: {"park": "Grass with trees
 // behind"}), else its own `hint`, else what its `description` says in plain words. A choice that may be left empty and is empty has no option chosen: it shows its own help.
 export function readHintOf(schema, value, isRequired) {
@@ -100,6 +102,10 @@ export function readHintOf(schema, value, isRequired) {
     if (shown !== undefined && typeof schema.enum_hints[String(shown)] === "string") {
       return schema.enum_hints[String(shown)];
     }
+  }
+  const isPlainText = schema.type === "string" && !schema.enum && !schema.pattern && !schema.prefix_choices && !schema.value_prefix;
+  if (isPlainText && isRequired && value === "") {
+    return NEEDED_TEXT;
   }
   return schema.hint ?? sayPlainDescription(schema.description);
 }

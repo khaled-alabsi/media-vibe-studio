@@ -39,7 +39,8 @@
   const MAX_PIXEL_SIZE = 1.25;         // the most screen pixels one photo pixel is drawn over: past it the photo shows its pixels
   const PRINT_EDGE_PX = 16;            // the paper edge round a photo too small to fill the frame
   const MIN_USEFUL_ZOOM = 1.12;       // a zoom smaller than this is no move: the camera stays on the whole photo
-  const FACE_SHARE_OF_WIDTH = 0.4;     // a zoomed face is this share of the content area's width, when the photo's pixels allow it
+  const CLEAR_ZOOM = 1.5;             // a zoom under this does not single one face out of a group: its face is lit as well
+  const FACE_SHARE_OF_WIDTH = 0.4;    // a zoomed face is this share of the content area's width, when the photo's pixels allow it
   const FACE_SHARE_OF_HEIGHT = 0.4;
   const MOVE_SECONDS = 1.0;
   const MIN_MOVE_SECONDS = 0.4;
@@ -310,7 +311,7 @@
         const {card, line} = buildCard(face, camera);
         const inAt = moveAt + moveSeconds + CARD_WAIT_SECONDS;
         masterTimeline.fromTo(card, {opacity: 0, y: 14}, {opacity: 1, y: 0, duration: CARD_IN_SECONDS, ease: "power3.out", immediateRender: false}, inAt);
-        const isCloser = camera.scale >= baseScale * MIN_USEFUL_ZOOM;
+        const isCloser = camera.scale >= baseScale * CLEAR_ZOOM;
         const besideList = [line, isCloser || faceList.length < 2 ? null : buildShade(face, camera)].filter(Boolean);
         if (besideList.length > 0) {
           masterTimeline.fromTo(besideList, {opacity: 0}, {opacity: 1, duration: CARD_IN_SECONDS, immediateRender: false}, inAt);

@@ -144,6 +144,23 @@ test("the note of a new photo says that the frame round the face moved, not that
   assert.match(say("spotlight_photo", {findFaces: () => [FACE]}), /^The places marked on the example's photo are gone/);
 });
 
+test("a quote's card has no face frame on a photo where no face was found, and one on every face found defect", () => {
+  // Defect: on a photo without a face the frame stood in the photo's middle, so a long quotation had no room under it and stopped the scene.
+  // Fix: the frame may be left out; it goes with such a photo, comes with a photo that has a face, and the note says which.
+  const {dataSchema, example} = readEntry("transcript_quote");
+  const change = (before, faceList) => {
+    const after = {...before, src: "resource:own.jpg"};
+    const moved = movePlacesToNewPhoto({schema: dataSchema, exampleData: example.data, before, after, findFaces: () => faceList});
+    const wrap = (data) => ({scenes: [{id: "s", template: "transcript_quote", data, animations: []}]});
+    return {face: moved.face, note: sayLostActions(wrap(before), wrap(moved), [readEntry("transcript_quote")])};
+  };
+  assert.deepEqual(change(example.data, []), {face: undefined, note: "No face was found on the new photo, so no room is kept clear for one"});
+  assert.deepEqual(change(example.data, [FACE]), {face: FACE, note: "The frame round the face moved to the new photo"});
+  const {face, ...without} = example.data;
+  assert.deepEqual(change(without, [FACE]).face, FACE, "a photo with a face brings the frame back");
+  assert.equal(change(without, []).face, undefined);
+});
+
 test("a photo pulled on the picture is named by its box, never by its file defect", () => {
   // Defect: the note after a pull said "Moved sample:example-photo.jpg". Fix: a picture is named by the title of its box.
   const {dataSchema, example} = readEntry("depth_photo");

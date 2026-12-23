@@ -47,3 +47,13 @@ test("letters over the limit are said to be left out, and the end of the text st
   assert.deepEqual(fitTyped("Why bees", "Why, bees", 8), {text: "Why bees", isCut: true});
   assert.deepEqual(fitTyped("a", "abc", undefined), {text: "abc", isCut: false});
 });
+
+test("a text put in at once is cut after its last whole word, a letter typed at the limit stops there (defect)", () => {
+  // Defect: a sentence pasted over the limit ended inside a word or on a space ("the Northern Valley Weekly Heral").
+  // Fix: what is put in at once ends with its last whole word; one long word, and letters typed one by one, fill the box as before.
+  assert.deepEqual(fitTyped("", "The Northern Valley Weekly Herald", 32), {text: "The Northern Valley Weekly", isCut: true});
+  assert.deepEqual(fitTyped("", "asks nothing back from anyone", 23), {text: "asks nothing back from", isCut: true}, "no space at the end");
+  assert.deepEqual(fitTyped("", "Donaudampfschifffahrt", 10), {text: "Donaudampf", isCut: true});
+  assert.deepEqual(fitTyped("Weekly Hera", "Weekly Heral", 11), {text: "Weekly Hera", isCut: true});
+  assert.deepEqual(fitTyped("We end", "We all went home end", 14), {text: "We all end", isCut: true}, "the end of the text stays");
+});

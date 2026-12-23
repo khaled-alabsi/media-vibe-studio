@@ -5,7 +5,7 @@
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["src", "face", "words"],
+    "required": ["src", "words"],
     "properties": {
       "src": {
         "title": "The photo",
@@ -15,11 +15,12 @@
         "description": "`resource:<file>`: one of the request's pictures, a tall photo of the person who said the words, filling the frame; the face box is read off this very picture"
       },
       "face": {
-        "title": "The face",
+        "title": "The face, kept clear of the card",
         "type": "object",
+        "stands_open": true,
         "additionalProperties": false,
         "required": ["x", "y", "w", "h"],
-        "description": "the box of the person's face in the photo, from hairline to chin and ear to ear; the card comes up under its lower edge and never covers it",
+        "description": "the box of the person's face in the photo, from hairline to chin and ear to ear; the card comes up under its lower edge and never covers it. Leave it out only for a photo that shows no face: the card then takes the room its words need",
         "properties": {
           "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
           "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
@@ -32,13 +33,13 @@
         "type": "string",
         "minLength": 2,
         "maxLength": 160,
-        "hint": "It's too late for me. Don't let it happen to anyone else.",
+        "hint": "For example: It's too late for me. Don't let it happen to anyone else.",
         "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks: the card writes it large, word by word as it is spoken. Never a lead-in sentence the narrator says before the words"
       },
       "still": {
-        "title": "A silent card",
+        "title": "All the words at once, with no voice",
         "type": "boolean",
-        "hint": "true at the end, where the words come back once",
+        "hint": "For the end of the video, where the words come back once",
         "description": "true for the card that brings the words back at the end of the video: it stands whole from the first moment on the same photo as the opening, nothing rises, no word comes in, the photo does not move, and the narrator says nothing. Leave it out for the opening"
       }
     }
@@ -48,6 +49,7 @@
     "mark": {
       "hint": "The card comes up, and the words start to come in",
       "targets": "none",
+      "plays_once": true,
       "does": "a card of paper in the photo's own tone comes up under the chin with a large quotation mark in the accent colour, and the person's words come in on it one by one, as they are spoken, to the scene's last line; the card stays to the scene's end. Put it on the quote's first word"
     }
   },

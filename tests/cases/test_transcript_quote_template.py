@@ -3,6 +3,7 @@ words are its data. On the page, the card comes up at `mark` and stands inside t
 words come in on it one by one as they are spoken, all of them in before the last line ends, no smaller than a phone reads;
 a quotation too long for the room under the chin is refused by name."""
 
+import re
 import tempfile
 from functools import lru_cache
 from pathlib import Path
@@ -26,6 +27,8 @@ SAFE_BOTTOM_PX = 420                                          # a Short keeps it
 LEAST_WORDS_PX = 36                                           # the page's least size for the words; a phone reads 34 px
 FACE = {"x": 0.4, "y": 0.12, "w": 0.2, "h": 0.2}              # a head in the upper half of a tall photo
 LOW_FACE = {"x": 0.4, "y": 0.45, "w": 0.2, "h": 0.3}          # a chin at 75% of the height, below the safe frame's bottom
+TIGHT_FACE = {"x": 0.4, "y": 0.45, "w": 0.2, "h": 0.2}        # a chin at 65% of the height: room for a short quotation only
+SAFE_TOP_PX = 240                                             # and this far under its top
 WORDS = "It's too late for me. Don't let it happen to anyone else."
 TOO_LONG_WORDS = " ".join(["I kept hearing her voice every night, and I could not stop it."] * 3)[:159]
 ANIMATION_SECONDS = 3.0
@@ -48,7 +51,7 @@ def _write_photo() -> Path:
     return folder
 
 
-def _compile(face: dict,
+def _compile(face: dict | None,
              words: str,
              animation_list: list[dict] | None = None,
              mark_share: float = 0.0,
@@ -60,7 +63,9 @@ def _compile(face: dict,
         animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number} for number in (1, 2)]
     mark_event = {"action": "mark", "targets": [], "at": mark_share}
     spec_animation_list = [{"animation": one["index"], "events": [mark_event] if one["index"] == 1 else []} for one in animation_list]
-    web_data = {"src": "resource:photo.png", "face": face, "words": words}
+    web_data = {"src": "resource:photo.png", "words": words}
+    if face is not None:
+        web_data["face"] = face
     if is_still:
         web_data["still"] = True
     spec = {"template": "transcript_quote", "header": "", "web_data": web_data, "animations": spec_animation_list}
@@ -70,7 +75,7 @@ def _compile(face: dict,
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, page_probe.TALL, 15, plan)
 
 
-def _read_pages(face: dict,
+def _read_pages(face: dict | None,
                 words: str,
                 time_list: list[float],
                 animation_list: list[dict] | None = None,
@@ -175,6 +180,25 @@ def test_the_still_card_of_the_ending_stands_whole_from_the_first_moment_and_the
 
 
 def test_a_quote_too_long_for_the_room_under_the_chin_is_refused_by_name():
-    long_result = _read_pages(face=LOW_FACE, words=TOO_LONG_WORDS, time_list=[5.5])[0]
+    long_result = _read_pages(face=TIGHT_FACE, words=TOO_LONG_WORDS, time_list=[5.5])[0]
+    reason = long_result.get("error", "")
     harness.check("a quotation too long for the room under the chin is refused, and the refusal says to cut it",
-                  "Cut the quotation" in long_result.get("error", ""), str(long_result)[:400])
+                  "Cut the quotation" in reason, str(long_result)[:400])
+    found = re.search(r"about (\d+) letters fit", reason)
+    harness.check("it names the box and says how many letters fit", "The person's words" in reason and found is not None, reason[:400])
+    fitting = TOO_LONG_WORDS[:int(found.group(1))].rsplit(" ", 1)[0] if found else TOO_LONG_WORDS
+    again = _read_pages(face=TIGHT_FACE, words=fitting, time_list=[5.5])[0]
+    harness.check("words of that length are drawn", "value" in again, str(again)[:400])
+    none_result = _read_pages(face=LOW_FACE, words=TOO_LONG_WORDS, time_list=[5.5])[0]
+    harness.check("a face with no room under it at all is refused as that", "no room under the face" in none_result.get("error", ""), str(none_result)[:400])
+
+
+def test_a_long_quote_on_a_photo_without_a_face_takes_the_room_it_needs_defect():
+    # Defect: 160 letters, as many as the box takes, stopped the scene on a photo without a face, since room was kept clear for a face that is
+    # not there. Fix: the face may be left out, and the card then stands as tall as its words need.
+    drawn = _read_pages(face=None, words=TOO_LONG_WORDS, time_list=[5.9])[0]
+    harness.check("the scene is drawn", "value" in drawn, str(drawn)[:400])
+    value = drawn.get("value") or {"card": {"top": 0, "bottom": 0}, "text": "", "size": 0}
+    harness.check("the whole quotation stands on the card", value["text"] == TOO_LONG_WORDS.strip(), value["text"])
+    harness.check("the card stands inside the Short's safe frame", value["card"]["top"] >= SAFE_TOP_PX and value["card"]["bottom"] <= page_probe.TALL[1] - SAFE_BOTTOM_PX + 1,
+                  str(value["card"]))

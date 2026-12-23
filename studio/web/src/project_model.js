@@ -1743,11 +1743,13 @@ function sayMovedFaces(before, data) {
   return `The cards went to the faces of the new photo${lostList.length > 0 ? `; no face was found for ${joinWords(lostList)}` : ""}`;
 }
 
-// Give me the words for the one face frame of a tool that went over to a new photo, or "" when another place was marked and went, or no frame is left.
+// Give me the words for the one face frame of a tool that went over to a new photo, or went because the photo has no face; "" when another marked place went too.
 function sayMovedFace(schema, before, data) {
   const isFrame = (face) => face !== null && typeof face === "object";
-  const isOnlyFace = isFrame(before?.face) && isFrame(data?.face) && !isPlaceLeftWithOldPhoto(schema, {...before, face: undefined}, {...data, face: undefined});
-  return isOnlyFace ? "The frame round the face moved to the new photo" : "";
+  if (!isFrame(before?.face) || isPlaceLeftWithOldPhoto(schema, {...before, face: undefined}, {...data, face: undefined})) {
+    return "";
+  }
+  return isFrame(data?.face) ? "The frame round the face moved to the new photo" : "No face was found on the new photo, so no room is kept clear for one";
 }
 
 // Give me the words for the actions a change of the content took along ('Also gone: "Swap two cells" in animation 2'), then for the animations left

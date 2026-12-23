@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/picture_typing_box.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {chooseTypingBox, findToolsOwnWords, findTypingSize} from "../web/src/picture_typing.js";
+import {chooseTypingBox, findToolsOwnWords, findTypingSize, isSameDrawnText} from "../web/src/picture_typing.js";
 import {isNumberText, listBoxesOfText} from "../web/src/stage_text.js";
 
 test("two cells with the same value: the box of the marked cell under the point is typed into, not the first box with that text defect", () => {
@@ -21,6 +21,26 @@ test("the box over a big number is as large as the number defect", () => {
   const title = findTypingSize({drawnWidth: 900, drawnHeight: 120, isNumber: false, scale});
   assert.equal(title.fontSize, 24 / scale);
   assert.ok(title.width >= 900 && title.height >= 120, JSON.stringify(title));
+});
+
+test("words on several lines are typed near their own size, over all their lines defect", () => {
+  // Defect: a quote of four lines opened in letters twice as large as drawn, so the box ran out of the picture. Fix: the letters follow the drawn
+  // ones where a text has several lines, never under what a person reads on the screen, and the box covers every line.
+  const quote = findTypingSize({drawnWidth: 690, drawnHeight: 292, drawnLetter: 70, isNumber: false, scale: 0.25});
+  assert.deepEqual(quote, {fontSize: 70, width: 690, height: 292});
+  assert.ok(findTypingSize({drawnWidth: 690, drawnHeight: 292, drawnLetter: 20, isNumber: false, scale: 0.25}).fontSize > 40, "small letters are typed larger");
+  const line = {drawnWidth: 900, drawnHeight: 120, isNumber: false, scale: 0.4};
+  assert.deepEqual(findTypingSize({...line, drawnLetter: 100}), findTypingSize(line), "one line stays as it was");
+});
+
+test("words the page draws in quotation marks are the words of their box defect", () => {
+  // Defect: a clipping's quote was typed in a small box in its middle, the old words beside it: the page draws “ and ” round them, so the
+  // drawn text was never found again. Fix: the marks round a text are left out when it is compared; those inside it count.
+  assert.equal(isSameDrawnText("“I never wanted  to be famous.”", "I never wanted to be famous."), true);
+  assert.equal(isSameDrawnText("„Hallo“", "Hallo"), true);
+  assert.equal(isSameDrawnText("He said “no” twice", "He said no twice"), false);
+  assert.equal(isSameDrawnText("1971“I never”", "I never"), false, "a part round two texts is not one of them");
+  assert.equal(isSameDrawnText("“”", ""), true);
 });
 
 test("a box left empty is typed into from the words the tool draws in its place defect", () => {

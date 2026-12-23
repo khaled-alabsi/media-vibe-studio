@@ -29,12 +29,15 @@
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
 <script>
-  // data: {src, face: {x, y, w, h}, words, still?}; the face's box is given in shares of the photo's width and height, hairline to chin.
+  // data: {src, face?: {x, y, w, h}, words, still?}; the face's box is given in shares of the photo's width and height, hairline to chin. Without it
+  // (a photo that shows no face) the card takes the room its words need.
   // `still` true: the words come back at the end as a silent card, standing whole on a photo that does not move, with no rise and no word by word.
   // events: mark (none: the card comes up with its quotation mark, and the words start to come in, one by one, as they are spoken).
   const PUSH_IN_SHARE = 0.05;              // the photo is this much larger at the scene's end than at its start, as in set_take
   const SAFE_LEFT = 120;                   // a Short's safe frame, constitution rule 8
   const SAFE_BOTTOM = {tall: 420, wide: 80};   // a wide video has no player's title over its bottom, so the card stands lower there, off the face
+  const SAFE_TOP = {tall: 240, wide: 60};  // the highest a card on a photo without a face may reach, its quotation mark included
+  const MARK_RISE_PX = 62;                 // the quotation mark stands this much over the card's top
   const CHIN_GAP_PX = 30;                  // the least room between the chin and the card's top; the quotation mark rises beside the chin
   const RISE_SECONDS = 0.5;                // the card comes up in this long
   const WORDS_DONE_BEFORE_END_S = 0.3;     // the last word is in this long before the last spoken line ends, so it is read whole
@@ -68,14 +71,14 @@
     const photoH = image.naturalHeight;
     const part = kit.findPhotoPart(photoW, photoH, 1 + PUSH_IN_SHARE);      // the whole frame, or a print in it for a small photo
     const baseScale = Math.max(part.width / photoW, part.height / photoH);
-    const face = data.face;
+    const face = data.face || null;
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d", {willReadFrequently: true});
     context.imageSmoothingQuality = "high";
     const placeAt = (scale) => {
-      const place = PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face.x + face.w / 2, middleY: 0.5,
+      const place = PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face ? face.x + face.w / 2 : 0.5, middleY: 0.5,
                                                areaWidth: part.width, areaHeight: part.height});
 
       return {...place, left: part.left + place.left, top: part.top + place.top};
@@ -95,9 +98,10 @@
     // 2. The card stands on the bottom of the safe frame, as tall as its words need; the words take the largest size at which
     //    the card stays under the chin, and a quote too long for that room at the least size is refused by name.
     const restPlace = placeAt(baseScale);
-    const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
+    const chinY = face ? restPlace.top + (face.y + face.h) * restPlace.height : null;
     const cardBottom = FRAME_H - SAFE.bottom;
-    const room = cardBottom - (chinY + CHIN_GAP_PX);
+    const highestTop = face ? chinY + CHIN_GAP_PX : (kit.contentArea().isTall ? SAFE_TOP.tall : SAFE_TOP.wide) + MARK_RISE_PX;
+    const room = cardBottom - highestTop;
     const card = document.getElementById("card");
     Object.assign(card.style, {left: `${SAFE.left}px`, width: `${FRAME_W - 2 * SAFE.left}px`, bottom: `${SAFE.bottom}px`});
     const wordsBlock = document.getElementById("words");
@@ -118,8 +122,15 @@
       wordsBlock.style.fontSize = `${size}px`;
     }
     if (card.offsetHeight > room) {
-      throw new Error(`${data.src}: the quotation is too long for the room under the face (its card is ${card.offsetHeight} px tall in its smallest letters, `
-                      + `the room ${Math.max(0, Math.round(room))} px). Cut the quotation to its strongest sentence, or choose a portrait with the head higher up.`);
+      // how much of it would fit: words are left out from the end until the card stands in the room
+      const hiddenList = [...wordList];
+      while (hiddenList.length > 0 && card.offsetHeight > room) {
+        hiddenList.pop().style.display = "none";
+      }
+      const letterCount = hiddenList.map((word) => word.textContent).join(" ").length;
+      throw new Error(letterCount === 0 ? "This photo leaves no room under the face for “The person's words”. Choose a photo with the head higher up."
+        : `“The person's words” are too long for the room under the face: about ${letterCount} letters fit there. Cut the quotation to its strongest sentence, `
+          + "or choose a photo with the head higher up.");
     }
     const cardTop = cardBottom - card.offsetHeight;
     kit.registerText("words", wordsBlock);
@@ -200,7 +211,7 @@
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
-    console.log(`transcript_quote: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, chin at row ${Math.round(chinY)}, card rows ${cardTop} to ${cardBottom}, words at ${size} px`);
+    console.log(`transcript_quote: ${photoW}x${photoH} at ${baseScale.toFixed(3)} screen px per photo px, ${face ? `chin at row ${Math.round(chinY)}` : "no face"}, card rows ${cardTop} to ${cardBottom}, words at ${size} px`);
 
     // 6. The layout report looks at the picture once the card has risen, and once every word is in.
     for (const {event, start} of eventList) {

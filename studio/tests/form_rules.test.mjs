@@ -101,6 +101,18 @@ test("a text that breaks its pattern or its least length is found, and an empty 
   assert.equal(rules.isTextOutsideSchema({pattern: "("}, "x", true), false, "a pattern the page cannot read is no reason to turn a box red");
 });
 
+test("a needed text that was emptied says so under its box defect", () => {
+  // Defect: the emptied name of a newspaper left the clipping without a head line, and its box said nothing. Fix: the help says that the picture needs it.
+  const {paper, year} = readEntry("clipping_photo").dataSchema.properties;
+  const needed = "Needed: the picture has an empty place until something is written here";
+  assert.equal(rules.readHintOf(paper, "", true), needed);
+  assert.equal(rules.readHintOf(paper, "The Times", true), paper.hint);
+  assert.equal(rules.readHintOf(paper, "", false), paper.hint, "a box that may stay empty keeps its help");
+  assert.equal(rules.readHintOf(paper, undefined, true), paper.hint, "a box never filled keeps its help");
+  assert.notEqual(rules.readHintOf(year, "", true), needed, "a number has its own words");
+  assert.equal(rules.readHintOf({type: "string", hint: "A .jpg file", prefix_choices: [{value: "resource:"}]}, "", true), "A .jpg file", "a picture still to choose says so itself");
+});
+
 test("a new list item starts with the example's text where the schema needs a text", () => {
   const stopSchema = readEntry("agenda").dataSchema.properties.stops.items;
   assert.deepEqual(rules.fillRequiredText({label: ""}, stopSchema, {label: "Where it fails"}), {label: "Where it fails"});

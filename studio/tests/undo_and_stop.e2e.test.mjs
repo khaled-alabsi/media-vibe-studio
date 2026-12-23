@@ -311,6 +311,24 @@ describe("undo and stop", () => {
         assert.equal(await tick.isChecked(), wasOn, "the second Undo takes back the first");
       });
 
+      test("a new animation takes the cursor, and is an Undo step apart from the words typed into it defect", async () => {
+        // Defect: the cursor stayed on "+ Animation", so each space typed added one more, and one Undo took the animation and its sentence together.
+        // Fix: the cursor goes into the new animation's voice box, and adding it is a step of its own.
+        const before = await readSaved();
+        await selectScene(2);
+        await showPart("Voice");
+        await saveAfter(() => page.getByRole("button", {name: "+ Animation"}).click());
+        await page.waitForFunction(() => document.activeElement?.name === "animation-3-words", null, {timeout: SEEN_LIMIT_MS});
+        assert.match(await notice().innerText(), /^Animation added\./);
+        await saveAfter(() => page.keyboard.type("We end here."));
+        await page.waitForFunction(() => document.activeElement?.value === "We end here.", null, {timeout: SEEN_LIMIT_MS});
+        await saveAfter(() => topUndo().click());
+        assert.deepEqual((await readSaved()).scenes[1].animations.map(({words}) => words), [...before.scenes[1].animations.map(({words}) => words), ""],
+                         "the first Undo takes the sentence only");
+        await saveAfter(() => topUndo().click());
+        assert.deepEqual((await readSaved()).scenes, before.scenes, "the second Undo takes the animation");
+      });
+
       test("one Undo takes back all the words typed into an action's box defect", async () => {
         // Defect: each letter typed into an action's words was an Undo step of its own, so Undo took back only the last letter.
         // Fix: what is typed into one box is one step until the cursor leaves it, whichever part of the form the box belongs to.

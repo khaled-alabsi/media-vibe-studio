@@ -100,8 +100,14 @@ export function fitTyped(before, typed, maxLength) {
     return {text: typed, isCut: false};
   }
   const {start, end} = findShared(before, typed);
-  const kept = typed.slice(start, typed.length - end).slice(0, Math.max(0, maxLength - start - end));
-  return {text: (typed.slice(0, start) + kept + typed.slice(typed.length - end)).slice(0, maxLength), isCut: true};
+  const added = typed.slice(start, typed.length - end);
+  const allRoom = Math.max(0, maxLength - start - end);
+  const gap = end > 0 && allRoom > 1 && /\S\s$/.test(added) ? " " : "";      // words put in before others keep the space between them
+  const room = allRoom - gap.length;
+  const isInsideWord = /\S/.test(added[room] ?? "");
+  const lastSpace = added.slice(0, room).search(/\s\S*$/);      // a text put in at once ends with its last whole word
+  const kept = isInsideWord && lastSpace > 0 ? added.slice(0, lastSpace) : added.slice(0, room);
+  return {text: (typed.slice(0, start) + kept + gap + typed.slice(typed.length - end)).slice(0, maxLength), isCut: true};
 }
 
 export const sayCut = (maxLength) => `Only ${maxLength} letters fit here. The rest was left out.`;

@@ -8,6 +8,7 @@ const LETTER_SHARE_OF_HEIGHT = 0.75;     // a line of text is this much letter, 
 const LEAST_WIDTH_LETTERS = 8;           // a short word's box is still wide enough to type a longer one
 const LEAST_NUMBER_LETTERS = 2.6;        // a number's box takes four digits of about 0.6 of a letter's height each
 const NUMBER_LINE_HEIGHTS = 1.4;         // the box of a number is one line high: the letters and the room round them
+const SEVERAL_LINES_LETTERS = 2;         // a text higher than this many of its letters stands on several lines
 const LEAST_SCREEN_LETTER_PX = 16;
 const MOST_SCREEN_LETTER_PX = 24;        // words typed at a title's own size would show a few letters at a time
 const MOST_SCREEN_NUMBER_PX = 64;        // a number is short: it is typed near the size it is drawn at
@@ -74,6 +75,12 @@ export function findToolsOwnWords({box, words, isMarked, isMade}) {
   return box.type !== "number" && box.value === "" && isMarked && !isMade ? words : "";
 }
 
+// Are the drawn words those of the box? A page that draws each word apart has no room between them in its text, and one that quotes them adds the marks round them.
+export function isSameDrawnText(drawn, written) {
+  const squash = (text) => normaliseText(text ?? "").replace(/ /g, "").replace(/^["“„«]+|["“”»]+$/g, "");
+  return squash(drawn) === squash(written);
+}
+
 // Is the thing an arrow (a marked line that is not closed to a shape)? Give me {line, word}: its path and the element that writes its word, or null.
 function findArrowOf(pageDocument, fieldPick, isOwnBox) {
   if (!isOwnBox || !fieldPick?.textField) {
@@ -122,35 +129,45 @@ export function findTypingTarget(panel, pageDocument, x, y, scale) {
   }
   const wordsPath = box.type === "number" ? box.closest("[data-words-path]")?.getAttribute("data-words-path") : null;
   const wordsBox = wordsPath ? panel.querySelector(`[data-field-path="${CSS.escape(wordsPath)}"]`)?.querySelector(TYPED_BOXES) ?? null : null;
-  const squash = (text) => normaliseText(text).replace(/ /g, "");      // a page that draws each word apart has no room between them in its text
   let element = pressed;
   const clickedWord = readOwnText(element ?? {}) || element?.textContent?.trim() || "";
   const ownWords = findToolsOwnWords({box, words: clickedWord, isMarked: Boolean(pressed?.closest("[data-field-text]")), isMade: Boolean(pressed?.closest("[data-field-made]"))});
-  const wanted = squash(box.value || ownWords);
-  while (element && element !== pageDocument.body && squash(element.textContent) !== wanted && squash(readOwnText(element)) !== wanted) {
+  const wanted = box.value || ownWords;
+  while (element && element !== pageDocument.body && !isSameDrawnText(element.textContent, wanted) && !isSameDrawnText(readOwnText(element), wanted)) {
     element = element.parentElement;
   }
   // an arrow is a line with its word beside it: the box stands over that word, or at the line's middle when it has none yet
   const arrow = findArrowOf(pageDocument, fieldPick, box === (fieldPick?.textField ? findFormBox(panel, fieldPick) : null));
   let found = arrow ? findArrowWordPlace(arrow) : element && element !== pageDocument.body ? element.getBoundingClientRect() : null;
-  const ownWordsNode = found && !arrow && squash(element.textContent) !== wanted ? [...element.childNodes].find((node) => node.nodeType === 3) : undefined;
+  const ownWordsNode = found && !arrow && !isSameDrawnText(element.textContent, wanted) ? [...element.childNodes].find((node) => node.nodeType === 3) : undefined;
   if (ownWordsNode) {      // the element's own words, not the box round its parts
     const range = pageDocument.createRange();
     range.selectNodeContents(ownWordsNode);
     found = range.getBoundingClientRect();
   }
-  const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, isNumber: box.type === "number", scale});
+  const {fontSize, width, height} = findTypingSize({drawnWidth: found?.width ?? 0, drawnHeight: found?.height ?? 0, drawnLetter: found && !arrow ? readDrawnLetter(element) : 0,
+                                                       isNumber: box.type === "number", scale});
   const middle = found ? {left: found.left + found.width / 2, top: found.top + found.height / 2} : {left: x, top: y};
   return {box, wordsBox, clickedWord, ownWords, isNumberSetByWords: wordsBox !== null && box.closest("[data-words-path]").hasAttribute("data-words-set-it"), rect: {left: middle.left - width / 2, top: middle.top - height / 2, width, height}, fontSize};
 }
 
 // Give me the size of the box typed in over a drawn text, and of its letters, in the frame's own pixels ({fontSize, width, height}): readable
-// on the screen, over the whole drawn text, and for words small enough that many letters are seen at once.
-export function findTypingSize({drawnWidth, drawnHeight, isNumber, scale}) {
+// on the screen, over the whole drawn text, and for words small enough that many letters are seen at once. `drawnLetter` is the size of the drawn
+// letters: words on several lines are typed at it, since their height says nothing of it.
+export function findTypingSize({drawnWidth, drawnHeight, drawnLetter = 0, isNumber, scale}) {
   const mostScreenPx = isNumber ? MOST_SCREEN_NUMBER_PX : MOST_SCREEN_LETTER_PX;
-  const fontSize = Math.min(Math.max(drawnHeight * LETTER_SHARE_OF_HEIGHT, LEAST_SCREEN_LETTER_PX / scale), mostScreenPx / scale);
+  const hasLines = !isNumber && drawnLetter > 0 && drawnHeight > SEVERAL_LINES_LETTERS * drawnLetter;
+  const wanted = hasLines ? drawnLetter : drawnHeight * LETTER_SHARE_OF_HEIGHT;
+  const fontSize = Math.min(Math.max(wanted, LEAST_SCREEN_LETTER_PX / scale), mostScreenPx / scale);
   return {fontSize, width: Math.max(drawnWidth, fontSize * (isNumber ? LEAST_NUMBER_LETTERS : LEAST_WIDTH_LETTERS)),
-          height: Math.max(isNumber ? drawnHeight : 0, fontSize * (isNumber ? NUMBER_LINE_HEIGHTS : 2))};
+          height: Math.max(isNumber || hasLines ? drawnHeight : 0, fontSize * (isNumber ? NUMBER_LINE_HEIGHTS : 2))};
+}
+
+// Give me the size the element's letters are drawn at, in the page's own pixels, its enlargement on the page included.
+function readDrawnLetter(element) {
+  const fontSize = parseFloat(element.ownerDocument.defaultView.getComputedStyle(element).fontSize) || 0;
+  const growth = typeof element.getScreenCTM === "function" ? element.getScreenCTM()?.d : element.offsetHeight > 0 ? element.getBoundingClientRect().height / element.offsetHeight : 1;
+  return fontSize * (growth || 1);
 }
 
 // Give me the number a person's words say, as a number box takes it, or null when they are no number: "1,200" and "1 200"

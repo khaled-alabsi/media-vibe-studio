@@ -86,6 +86,8 @@
       context.restore();
     };
 
+    const showMarks = kit.makeMarkLayer(canvas);      // a picture is picked by its own rectangle, never by the ground round it
+
     // 4. Drawing one moment: the picture of this time, and in the last part of its time the next one pushing it out upwards.
     const drawMoment = (time) => {
       const passed = clamp(time - run.start, 0, run.duration);
@@ -99,7 +101,7 @@
       context.fillStyle = page;
       context.fillRect(0, 0, FRAME_W, FRAME_H);
       drawPicture(pictureList[number], lift, zoom);
-      kit.markField(canvas, `frames.${number}`, `frames.${number}.src`);
+      showMarks([{field: `frames.${number}`, textField: `frames.${number}.src`, box: pictureList[number].part}]);
       if (pushed > 0) {
         context.save();
         context.beginPath();

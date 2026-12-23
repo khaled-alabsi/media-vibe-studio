@@ -86,7 +86,8 @@
     clipping.querySelector(".year").textContent = data.year ? String(data.year) : "";
     clipping.querySelector(".quote").textContent = `“${data.quote}”`;
     // the clipping's own paper counts as its quote, so a click on it never reaches the photo behind it
-    [[canvas, "src"], [clipping, "quote"], ...["paper", "year", "quote"].map((key) => [clipping.querySelector(`.${key}`), key])]
+    const showMarks = kit.makeMarkLayer(canvas);      // the photo is picked by its own rectangle, never by the black round it
+    [[clipping, "quote"], ...["paper", "year", "quote"].map((key) => [clipping.querySelector(`.${key}`), key])]
       .forEach(([element, key]) => kit.markField(element, key, key));
     const clippingW = clipping.offsetWidth;
     const clippingH = clipping.offsetHeight;
@@ -124,6 +125,7 @@
       const photo = mixRect(full, restPhoto, lying);
       const shownPart = mixRect(part, restPhoto, lying);    // what shows of the photo: all of it once it is a print
       const scale = photo.width / photoW;
+      showMarks([{field: "src", textField: "src", box: shownPart}]);
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, FRAME_W, FRAME_H);
       kit.drawPrintEdge(context, shownPart, part.isPrint ? 1 : lying);

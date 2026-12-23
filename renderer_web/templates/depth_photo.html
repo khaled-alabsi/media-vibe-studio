@@ -105,7 +105,6 @@
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
-    kit.markField(canvas, "src", "src");
     context.imageSmoothingQuality = "high";
     // the photo covers its part of the frame also while the background is pushed back and drifts, so no edge of it ever shows
     const roomToGoBack = (1 + 2 * DRIFT_SHARE) / (1 - BACK_SHRINK);
@@ -119,6 +118,7 @@
     const isHeadTooTall = (headBottom - headTop) * Math.max(FRAME_W / photoW, FRAME_H / photoH) * roomToGoBack * (1 + PERSON_FORWARD) > FRAME_H;
     const part = kit.findPhotoPart(photoW, photoH, roomToGoBack * (1 + PERSON_FORWARD),
                                    isHeadTooTall ? "The head on this photo is taller than the picture, so the photo stands whole in a frame. A photo that shows more round the head fills it." : "");
+    kit.makeMarkLayer(canvas)([{field: "src", textField: "src", box: part}]);      // the photo is picked by its own rectangle, never by the black round it
     const baseScale = Math.max(part.width / photoW, part.height / photoH) * roomToGoBack;
     const cleanBackground = hasPerson ? buildCleanBackground(image, person) : null;
     // where a layer drawn at `scale` stands, its face's middle held where the base placement puts it, moved by `shiftX` pixels; the
