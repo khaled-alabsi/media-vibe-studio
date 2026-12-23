@@ -261,7 +261,7 @@ small { font-size: var(--mantine-font-size-xs); }
   .swatch-row .swatch { width: 40px; height: 40px; }   /* more specific than the 28 px rule written further down */
 }
 @media (max-width: 820px) {   /* the board is pinned at the top of a phone's view, so the lines under it never move it */
-  .live-view .stage-line { font-size: 0.8125rem; min-height: calc(1.55 * 0.8125rem + 8px); }   /* one line: its texts on a phone are short */
+  .live-view .stage-line { flex: none; font-size: 0.8125rem; min-height: calc(1.55 * 0.8125rem + 8px); }   /* one line: its texts on a phone are short; a longer one takes a second */
   .stage-pick-buttons { min-height: 46px; gap: 6px; align-items: center; }   /* the animation stepper, and while a thing is picked its buttons */
   .stage-pick-buttons .animation-stepper-count { font-size: var(--mantine-font-size-xs); }   /* the stepper, "Open its card" and Remove stand in one row of 390 px */
   .stage-pick-buttons:empty { display: none; }

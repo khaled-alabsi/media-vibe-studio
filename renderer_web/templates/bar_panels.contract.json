@@ -27,7 +27,7 @@
       "cases": {
         "title": "The rows, one bar for each measure",
         "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "title",
-        "pull_hint": "Pull a bar to the side to change its number, or the row onto another one to take its place.",
+        "pull_hint": "Pull a bar for another number, the row to move it.",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "title", "values"],
           "properties": {

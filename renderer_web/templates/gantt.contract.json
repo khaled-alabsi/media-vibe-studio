@@ -12,7 +12,7 @@
       "tasks": {"title": "Tasks of the plan", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "name", "runs_across": "down", "picked_choice": "after, colour",
                 "schedule": {"start": "start", "length": "length", "after": "after", "inside": "span", "unit": "unit", "late": "delay"},
                 "look_of_place": {"colour": ["secondary", "success", "warning", "primary"]},
-                "pull_hint": "Pull it to another day, or pull its right end to make it longer.",
+                "pull_hint": "Pull it to another day, its right end to make it longer.",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "start", "length"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the task", "type": "string", "minLength": 1, "maxLength": 18},
                                          "start": {"title": "When it starts", "type": "number", "minimum": 0,

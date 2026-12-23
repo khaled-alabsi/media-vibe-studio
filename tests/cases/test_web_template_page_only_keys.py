@@ -631,6 +631,13 @@ def test_a_hint_is_one_short_line_of_text():
     harness.check("each hint is a text of 1 to 80 characters on one line", not wrong_list, str(wrong_list))
 
 
+def test_what_a_pull_does_is_said_in_one_line_of_a_phone_defect():
+    # Defect: "Pull one end to another number, or its middle to move all of it." took two lines under a phone's picture, and the second one was cut.
+    # Fix: such a line has at most 56 letters, what a phone of 390 px shows in one.
+    long_list = [(template, field["pull_hint"]) for template, _, _, field in _find_fields_with(key="pull_hint") if len(field["pull_hint"]) > 56]
+    harness.check("each pull_hint fits one line of a phone", not long_list, str(long_list))
+
+
 def test_less_than_names_a_number_of_the_data_and_the_example_stays_below_it():
     found_list = [(template, name, field) for template, _, name, field in _find_fields_with(key="less_than")]
     found_list += [(template, "bucket", place) for template, place in _find_places_with(key="less_than")]
