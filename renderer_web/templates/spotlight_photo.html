@@ -394,8 +394,21 @@
         }
       }
     };
-    // the card stands in one of two bands of the frame, the one the part's box covers less: the low band above the subtitles, or the high band
+    // the card stands in one of two bands of the frame, the low band above the subtitles or the high band: the one where it covers the
+    // least of any face (constitution rule 37: never write on a face), and when both are even the one the part's box covers less
     const overlapHeight = (box, top, bottom) => Math.max(0, Math.min(box.top + box.height, bottom) - Math.max(box.top, top));
+    // the area of the photo's faces under a card, read where the camera stands when the card comes and when it goes, so the card never
+    // changes its band while it is on the screen
+    const readFaceCover = (entry, cardBox) => {
+      const segment = segmentList[entry.segmentNumber];
+      const momentList = [entry.start, Math.min(entry.endAt, sceneEnd)];
+      return momentList.reduce((total, moment) => total + kit.placeFaceBoxes(segment.foundFaceList, cameraAt(segment, moment)).reduce((sum, {box}) => {
+        const [left, top, right, bottom] = box;
+        const width = Math.max(0, Math.min(right, cardBox.left + cardBox.width) - Math.max(left, cardBox.left));
+        const height = Math.max(0, Math.min(bottom, cardBox.top + cardBox.height) - Math.max(top, cardBox.top));
+        return sum + width * height;
+      }, 0), 0);
+    };
     const placeCard = (camera, entry, time) => {
       const box = toScreenBox(camera, entry.spot.litBox ?? entry.spot);
       fillCard(entry.spot.note || "");
@@ -404,9 +417,11 @@
       const cardH = card.offsetHeight;
       const lowTop = cardWindow.bottom - cardH;
       const highTop = cardWindow.top + CARD_GAP_PX;
-      const isLow = overlapHeight(box, lowTop, lowTop + cardH) <= overlapHeight(box, highTop, highTop + cardH);
-      const top = isLow ? lowTop : highTop;
       const left = cardWindow.left + CARD_GAP_PX;
+      const lowCover = readFaceCover(entry, {left, top: lowTop, width: cardW, height: cardH});
+      const highCover = readFaceCover(entry, {left, top: highTop, width: cardW, height: cardH});
+      const isLow = lowCover === highCover ? overlapHeight(box, lowTop, lowTop + cardH) <= overlapHeight(box, highTop, highTop + cardH) : lowCover < highCover;
+      const top = isLow ? lowTop : highTop;
       const comeIn = smoothstep((time - entry.start) / CARD_SECONDS);
       const goOut = entry.endAt === Infinity ? 1 : 1 - smoothstep((time - entry.endAt) / CARD_SECONDS);
       const shown = Math.min(comeIn, goOut);

@@ -337,18 +337,42 @@ def test_a_label_on_the_photos_face_is_refused_and_one_clear_of_it_is_not_defect
     # the caption card is one of the texts the check reads.
     high_face, low_face = {"x": 0.1, "y": 0.02, "w": 0.8, "h": 0.5}, {"x": 0.1, "y": 0.5, "w": 0.8, "h": 0.45}
     spot = {"id": "face", "x": 0.1, "y": 0.05, "w": 0.3, "h": 0.2, "note": "John Woo"}
+    for name, place_dict, face_list, is_refused in (("the corner label on the face", {"place": "top_left"}, [high_face], True),
+                                                    ("the caption card with a face in both bands", {}, [high_face, low_face], True),
+                                                    ("the caption card under the face", {}, [high_face], False)):
+        codes = _find_label_codes(name=name, spot=spot, face_list=face_list, place_dict=place_dict)
+        harness.check(f"{name}: {'refused' if is_refused else 'passes'}", ("TEXT_ON_FACE" in codes) is is_refused, str(codes))
+
+
+def _find_label_codes(name: str,
+                      spot: dict,
+                      face_list: list[dict],
+                      place_dict: dict) -> list[str]:
+    """Give me the codes of what the build's check finds on a scene that labels `spot` on a photo with the faces of `face_list`."""
+
     page_probe.theme.apply_style(page_probe.STYLE_NAME)
     look = {**page_probe.theme.STYLES[page_probe.STYLE_NAME], "NAME": page_probe.STYLE_NAME, "HEADER": page_probe.theme.find_header_colour()}
-    for name, place_dict, face, is_refused in (("the corner label on the face", {"place": "top_left"}, high_face, True),
-                                               ("the caption card on the face", {}, low_face, True),
-                                               ("the caption card under the face", {}, high_face, False)):
-        timeline, report = _compile(photo_size=(2160, 3840), event_list=[{"action": "label", "targets": ["face"], **place_dict}],
-                                    extra_data={"spots": [spot]})
-        harness.check(f"{name}: the scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
-        timeline["data"]["photo_faces"] = [{"src": timeline["data"]["src"], "faces": [face]}]
-        placed = page_probe.event_timing.place_event_starts(timeline=timeline)
-        codes = [finding.code for finding in page_probe.find_scene_check_findings(timeline=placed, style=look)]
-        harness.check(f"{name}: {'refused' if is_refused else 'passes'}", ("TEXT_ON_FACE" in codes) is is_refused, str(codes))
+    timeline, report = _compile(photo_size=(2160, 3840), event_list=[{"action": "label", "targets": [spot["id"]], **place_dict}],
+                                extra_data={"spots": [spot]})
+    harness.check(f"{name}: the scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
+    timeline["data"]["photo_faces"] = [{"src": timeline["data"]["src"], "faces": face_list}]
+    placed = page_probe.event_timing.place_event_starts(timeline=timeline)
+
+    return [finding.code for finding in page_probe.find_scene_check_findings(timeline=placed, style=look)]
+
+
+def test_a_caption_goes_to_the_band_with_no_face_defect():
+    # Defect: "The last premiere, 2011" stood on an actor's forehead. The label's part was his jacket, low in the photo, so the
+    # caption took the high band, where his face was, while no face stood in the low band. Fix: the caption takes the band where it
+    # covers the least of any face, and only when both are even the band the part covers less.
+    jacket = {"id": "jacket", "x": 0.05, "y": 0.45, "w": 0.6, "h": 0.4, "note": "The last premiere, 2011"}
+    actor_face, other_face = {"x": 0.38, "y": 0.1, "w": 0.35, "h": 0.28}, {"x": 0.73, "y": 0.35, "w": 0.19, "h": 0.15}
+    low_face = {"x": 0.1, "y": 0.5, "w": 0.8, "h": 0.45}
+    head = {**jacket, "y": 0.05, "h": 0.2}
+    for name, spot, face_list in (("a part low in the photo under a face", jacket, [actor_face, other_face]),
+                                  ("a part high in the photo over a low face", head, [low_face])):
+        codes = _find_label_codes(name=name, spot=spot, face_list=face_list, place_dict={})
+        harness.check(f"{name}: the caption stands on no face", "TEXT_ON_FACE" not in codes, str(codes))
 
 
 def test_photos_that_do_not_start_at_rising_animations_are_refused():
