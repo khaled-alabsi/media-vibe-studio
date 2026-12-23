@@ -59,7 +59,6 @@
   // the frame's edge, "I only want to see the nose of someone in a video and then zoom to his lips. Why the fuck should anyone do that?"
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-  const mix = (from, to, share) => from + (to - from) * share;
   const smoothstep = (value) => {
     const share = clamp(value, 0, 1);
 
@@ -119,11 +118,10 @@
     // 2. Where a stop's photo stands at one moment: the camera travels from `from` to `to` over the stop, and pushes in a little.
     const placeOf = (stop, time) => {
       const share = PhotoCameraKit.glideEvenly((time - stop.start) / Math.max(0.1, stop.end + WHIP_SECONDS - stop.start));
-      const scale = stop.baseScale * (1 + PUSH_IN_SHARE * share);
+      const placeView = (point, scale) => PhotoCameraKit.placePhoto({photoWidth: stop.image.naturalWidth, photoHeight: stop.image.naturalHeight, scale,
+                                                                     middleX: point.x, middleY: point.y, areaWidth: FRAME_W, areaHeight: FRAME_H});
 
-      return PhotoCameraKit.placePhoto({photoWidth: stop.image.naturalWidth, photoHeight: stop.image.naturalHeight, scale,
-                                        middleX: mix(stop.from.x, stop.to.x, share), middleY: mix(stop.from.y, stop.to.y, share),
-                                        areaWidth: FRAME_W, areaHeight: FRAME_H});
+      return PhotoCameraKit.mixPlaces(placeView(stop.from, stop.baseScale), placeView(stop.to, stop.baseScale * (1 + PUSH_IN_SHARE)), share);
     };
     // a photo drawn `shift` pixels to the side, smeared across `smear` pixels as a fast move smears on film
     const drawSmeared = (stop, time, shift, smear) => {

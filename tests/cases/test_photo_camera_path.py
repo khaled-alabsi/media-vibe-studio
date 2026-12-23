@@ -12,7 +12,7 @@ from support import harness
 from support import page_probe
 
 TURN_TOLERANCE_PX = 4                         # the slow push-in and rounding may carry a part back by this much
-JUMP_TOLERANCE_SHARE = 0.012                  # a gentle move changes the photo's width by less than this between two frames
+SHRINK_TOLERANCE_PX = 1                       # rounding may take this much of the photo's width between two frames
 SAMPLE_SECONDS = 0.04
 FIRST_FOCUS_AT = 3.0                          # the second animation's start in `page_probe.ANIMATION_LIST`
 SECOND_FOCUS_AT = 6.0                         # the third one's
@@ -124,8 +124,8 @@ def test_a_second_move_starts_from_the_size_the_photo_has_defect():
     # to a smaller size in one frame. Fix: each view keeps its own slow push, and a move starts from the view on the screen.
     for tool in PHOTO_BY_TOOL:
         place_list = _read_photo_places(tool=tool, box=LOW_BOX, next_box=SMALL_BOX, start=SECOND_FOCUS_AT)
-        jump_list = [f"{before['time']:.2f} s: {before['width']:.0f} to {after['width']:.0f} px"
-                     for before, after in zip(place_list, place_list[1:])
-                     if abs(after["width"] / before["width"] - 1) > JUMP_TOLERANCE_SHARE and before["time"] <= SECOND_FOCUS_AT]
-        harness.check(f"{tool}: the photo keeps its size as the second move starts", jump_list == [], str(jump_list[:3]))
+        shrink_list = [f"{before['time']:.2f} s: {before['width']:.0f} to {after['width']:.0f} px"
+                       for before, after in zip(place_list, place_list[1:])
+                       if after["width"] < before["width"] - SHRINK_TOLERANCE_PX]
+        harness.check(f"{tool}: the photo never gets smaller on its way to a closer view", shrink_list == [], str(shrink_list[:3]))
         _check_one_way(tool=tool, name="the second part", box=SMALL_BOX, place_list=place_list)

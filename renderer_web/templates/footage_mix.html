@@ -354,24 +354,32 @@
         const highest = 1 - lowest;
         state = {x: lowest + (highest - lowest) * share, y: item.y ?? 0.5, zoom};
       }
-      let lastEnd = moveEnd;
+      // where the photo stands for a view that has drifted closer since `restedAt`, at most `driftCap` times and never past `zoomCap`
+      const placeView = ({x, y, zoom}, restedAt, driftCap, zoomCap) => {
+        const drift = Math.min(driftCap, 1 + DRIFT_PER_SECOND * Math.max(0, time - restedAt));
+
+        return PhotoCameraKit.placePhoto({photoWidth: entry.width, photoHeight: entry.height,
+                                          scale: entry.coverScale * Math.min(entry.maxZoom, zoomCap, zoom * drift),
+                                          middleX: x, middleY: y, areaWidth: placeW, areaHeight: placeH});
+      };
+      let place = placeView(state, moveEnd, Infinity, Infinity);
       // the faces the program found on this photo (`photo_faces`, shares of the photo): a focus whose box covers part of one, or whose
       // view would cut one beside the box, comes only as close as keeps it whole, and the drift after it stops there (constitution rule 12)
       const faceEntry = (data.photo_faces || []).find((one) => one.src === item.src);
       const faceList = faceEntry ? faceEntry.faces : [];
       const shownAt = (zoom) => ({x: Math.min(1, placeW / (entry.width * entry.coverScale * zoom)), y: Math.min(1, placeH / (entry.height * entry.coverScale * zoom))});
-      let faceZoomCap = Infinity;
-      let driftCap = Infinity;               // how much the slow push after the last focus may enlarge the photo before its box is cut
       for (const focus of shot.focusList) {
         if (time < focus.start) {
           break;
         }
+        let faceZoomCap = Infinity;
         const box = focus.box;
         // as close as the box's height asks and its whole width allows, the slow push after it counted in
         const widthZoomCap = FOCUS_WIDTH_SHARE * placeW / (box.w * entry.width * entry.coverScale);
         const wantedZoom = Math.min(FOCUS_HEIGHT_SHARE * placeH / (box.h * entry.height * entry.coverScale), widthZoomCap / (1 + DRIFT_PER_SECOND * 4));
         const target = {x: box.x + box.w / 2, y: box.y + box.h / 2, zoom: clamp(wantedZoom, 1, entry.maxZoom / (1 + DRIFT_PER_SECOND * 4))};
-        driftCap = widthZoomCap > 1 ? Math.max(1, widthZoomCap / target.zoom) : Infinity;   // a box wider than the frame cannot be whole
+        // how much the slow push after this focus may enlarge the photo before its box is cut
+        const driftCap = widthZoomCap > 1 ? Math.max(1, widthZoomCap / target.zoom) : Infinity;   // a box wider than the frame cannot be whole
         const touches = (face, area) => face.x < area.x + area.w && face.x + face.w > area.x && face.y < area.y + area.h && face.y + face.h > area.y;
         // a face beside the box is kept whole too when the view at the box, or the view after its slow push, would cut it
         const viewAt = (zoom) => {
@@ -393,14 +401,12 @@
           target.x = held.to.x;
           target.y = held.to.y;
         }
-        const glide = PhotoCameraKit.glideEvenly(progress(time, focus.start, focus.start + focus.seconds));
-        state = {x: state.x + (target.x - state.x) * glide, y: state.y + (target.y - state.y) * glide, zoom: state.zoom + (target.zoom - state.zoom) * glide};
-        lastEnd = focus.start + focus.seconds;
+        const focusEnd = focus.start + focus.seconds;
+        const glide = PhotoCameraKit.glideEvenly(progress(time, focus.start, focusEnd));
+        place = PhotoCameraKit.mixPlaces(place, placeView(target, focusEnd, driftCap, faceZoomCap), glide);
       }
-      const drift = Math.min(driftCap, 1 + DRIFT_PER_SECOND * Math.max(0, time - lastEnd));
-      const zoom = Math.min(entry.maxZoom, faceZoomCap, state.zoom * drift);
-      return {zoom, ...PhotoCameraKit.placePhoto({photoWidth: entry.width, photoHeight: entry.height, scale: entry.coverScale * zoom,
-                                                  middleX: state.x, middleY: state.y, areaWidth: placeW, areaHeight: placeH})};
+
+      return {zoom: place.width / (entry.width * entry.coverScale), ...place};
     };
 
     // 6. Drawing one moment: the shot on the screen, and the one before under it while this one comes in
