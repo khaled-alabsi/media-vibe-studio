@@ -238,8 +238,8 @@ describe("the round 7 tool fixes", () => {
         const commitSaved = waitForSave(page, (scene) => scene.data.commits.length === 6);
         const commitPreviewed = waitForPreview(page, (scene) => scene.data.commits.length === 6);
         await details.getByRole("button", {name: "Add Commits in order", exact: true}).click();
-        assert.deepEqual((await commitSaved).data.commits[5], {id: "commit", branch: "main", message: "keep both names 2"},
-                         "a new commit is on the first branch and takes the example's message with a number, as no two commits show one message");
+        assert.deepEqual((await commitSaved).data.commits[5], {id: "commit", branch: "main", message: "New"},
+                         "a new commit is on the first branch and says it is still to be named");
         assert.notEqual((await commitPreviewed).timeline, null, "d2v builds the history with the new commit");
         const branchSelect = details.getByLabel("Branch it is on", {exact: true}).nth(5);
         assert.equal(await branchSelect.evaluate((element) => element.tagName), "SELECT", "a commit's branch is a choice");
@@ -490,7 +490,7 @@ describe("the round 7 tool fixes", () => {
         await openTool(globe);
         const placeSaved = waitForSave(page, (scene) => scene.data.places.length === 3);
         await details.getByRole("button", {name: "Add Places on the globe", exact: true}).click();
-        assert.equal((await placeSaved).data.places[2].label, "Tokyo 2", "a place starts with the example's name and a number, as no two places show one name");
+        assert.equal((await placeSaved).data.places[2].label, "New", "a place starts with a name that says it is still to be named");
         const placeName = details.getByLabel("Name of the place", {exact: true}).nth(2);
         await placeName.fill("");
         assert.equal(await placeName.getAttribute("aria-invalid"), "true", "an emptied place name is red");
@@ -499,7 +499,7 @@ describe("the round 7 tool fixes", () => {
         await openTool(walk);
         const nodeSaved = waitForSave(page, (scene) => scene.data.nodes.length === 4);
         await details.getByRole("button", {name: "Add Nodes of the graph", exact: true}).click();
-        assert.deepEqual((await nodeSaved).data.nodes[3], {id: "node", label: "C 2"});     // round 8: the example's text with a number, as no two nodes show one text
+        assert.deepEqual((await nodeSaved).data.nodes[3], {id: "node", label: "New"});
         const nodeText = details.getByLabel("Text in the node", {exact: true}).nth(3);
         await nodeText.fill("");
         assert.equal(await nodeText.getAttribute("aria-invalid"), "true", "an emptied node text is red");
