@@ -1,0 +1,1036 @@
+{
+ "name": "Who is Brad Arnold",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "brad-arnold-longing-guitar",
+ "thread": "As a schoolboy Brad Arnold wrote a song that asks whether a friend will be there in good times too; fame came, one friend after the other was lost, and he nearly lost himself to alcohol, but a man he called at night and a wife who stayed were there for him.",
+ "pictures": [
+  {
+   "file": "2021-arnold-portrait-4x.jpg",
+   "prompt": "Brad Arnold at home, looking at the viewer, 2021, one frame of the AXS TV interview",
+   "credit": "AXS TV | CC BY 3.0 | https://www.youtube.com/watch?v=2W4vW4Xiqh4"
+  },
+  {
+   "file": "2013-arnold-jamboree-wide.jpg",
+   "prompt": "Brad Arnold singing at the Boy Scout Jamboree, July 2013",
+   "credit": "US Army | Public domain | https://commons.wikimedia.org/wiki/File:Closing_Ceremony_130720-A-OQ643-479.jpg"
+  },
+  {
+   "file": "2024-moss-point.jpg",
+   "prompt": "Moss Point, Mississippi, his parents' town, from the International Space Station",
+   "credit": "NASA | Public domain | https://commons.wikimedia.org/wiki/File:View_from_ISS_Expedition_72,_Moss_Point,_Mississippi,_November_7,_2024_(ISS072-E-30992)_(cropped).jpg"
+  },
+  {
+   "file": "2011-arnold-hamburg-4x.jpg",
+   "prompt": "Brad Arnold singing in Hamburg, June 2011",
+   "credit": "RoFra | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Brad_Arnold_Hamburg_Stadtpark.jpg"
+  },
+  {
+   "file": "2012-arnold-laredo.jpg",
+   "prompt": "Brad Arnold singing in Laredo, Texas, November 2012",
+   "credit": "Justin Allen Hundsnurscher | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Brad_Arnold_of_3_Doors_Down_live_in_Laredo,_Texas.JPG"
+  },
+  {
+   "file": "2011-band-trio.jpg",
+   "prompt": "Todd Harrell, Brad Arnold and Matt Roberts on stage in Raleigh, January 2011",
+   "credit": "US Marine Corps | Public domain | https://commons.wikimedia.org/wiki/File:USMC-110128-M-5623T-273.jpg"
+  },
+  {
+   "file": "2009-arnold-guard.jpg",
+   "prompt": "Brad Arnold smiling among friends, February 2009",
+   "credit": "The National Guard | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:3_Doors_Down_Alabama.jpg"
+  },
+  {
+   "file": "2009-harrell-bass-4x.jpg",
+   "prompt": "The bassist of 3 Doors Down on stage, May 2009",
+   "credit": "Josh Hancock | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:3_Doors_Down2.jpg"
+  },
+  {
+   "file": "2013-arnold-jamboree.jpg",
+   "prompt": "Brad Arnold singing at the Boy Scout Jamboree, three months after the crash, July 2013",
+   "credit": "US Army | Public domain | https://commons.wikimedia.org/wiki/File:Closing_Ceremony_130720-A-OQ643-839.jpg"
+  },
+  {
+   "file": "2012-arnold-screen-4x.jpg",
+   "prompt": "Brad Arnold on the big screen over the stage in Laredo, November 2012",
+   "credit": "Justin Allen Hundsnurscher | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:3_Doors_Down_live_@_Laredo_Energy_Arena_in_Laredo,_Texas.JPG"
+  },
+  {
+   "file": "2016-arnold-japan.jpg",
+   "prompt": "Brad Arnold singing for American troops in Iwakuni, Japan, January 2016",
+   "credit": "US Marine Corps, Nathan Wicks | Public domain | https://www.dvidshub.net/image/2358413/3-doors-down-rocks-mcas-iwakuni"
+  },
+  {
+   "file": "2015-daniels-stage.jpg",
+   "prompt": "Charlie Daniels playing guitar, October 2015",
+   "credit": "CLender | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:The_Charlie_Daniels_Band_-_22404168566.jpg"
+  },
+  {
+   "file": "2017-daniels-portrait-4x.jpg",
+   "prompt": "Charlie Daniels, September 2017",
+   "credit": "Office of the Governor of Maryland | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Charlie_Daniels_in_2017.jpg"
+  },
+  {
+   "file": "2016-arnold-japan-lights-4x.jpg",
+   "prompt": "Brad Arnold singing under stage lights in Iwakuni, Japan, January 2016",
+   "credit": "US Marine Corps | Public domain | https://commons.wikimedia.org/wiki/File:3_Doors_Down_rocks_MCAS_Iwakuni_160114-M-XD442-609.jpg"
+  },
+  {
+   "file": "2011-arnold-orange-light.jpg",
+   "prompt": "Brad Arnold singing with his head thrown back in Raleigh, January 2011",
+   "credit": "US Marine Corps, Scott L. Tomaszycki | Public domain | https://www.dvidshub.net/image/363307/cherry-point-marines-rock-with-3-doors-down"
+  },
+  {
+   "file": "2011-roberts-guitar-4x.jpg",
+   "prompt": "Matt Roberts playing guitar, July 2011",
+   "credit": "Lunchbox LP | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:3-Doors-Down_SM18_(5940844978).jpg"
+  },
+  {
+   "file": "2007-band-arena.jpg",
+   "prompt": "3 Doors Down on stage in an arena, January 2007",
+   "credit": "Derek Brown | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:3_Doors_Down.jpg"
+  },
+  {
+   "file": "2023-arnold-stage.jpg",
+   "prompt": "Brad Arnold singing at Twentynine Palms, May 2023",
+   "credit": "US Marine Corps, Richard PerezGarcia | Public domain | https://commons.wikimedia.org/wiki/File:3_Doors_Down_performing_at_29_Palms_(Brad_Arnold).jpg"
+  },
+  {
+   "file": "2023-arnold-profile.jpg",
+   "prompt": "Brad Arnold singing, in profile, at Twentynine Palms, May 2023",
+   "credit": "US Marine Corps, Richard PerezGarcia | Public domain | https://commons.wikimedia.org/wiki/File:3_Doors_Down_performing_at_29_Palms_(cropped_to_Arnold).jpg"
+  },
+  {
+   "file": "2011-arnold-bowed-4x.jpg",
+   "prompt": "Brad Arnold with his head bowed, July 2011",
+   "credit": "Lunchbox LP | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:3-Doors-Down_SM08_(5940843902).jpg"
+  },
+  {
+   "file": "2017-arnold-patriot-fest.jpg",
+   "prompt": "Brad Arnold singing at Patriot Fest, September 2017",
+   "credit": "US Air Force, William Tracy | Public domain | https://commons.wikimedia.org/wiki/File:Patriot_Fest_2017_(3769962).jpg"
+  },
+  {
+   "file": "2021-arnold-interview.mp4",
+   "prompt": "Brad Arnold tells how his father first heard him sing, 2021",
+   "credit": "AXS TV, Rock & Tell | CC BY 3.0 | https://www.youtube.com/watch?v=2W4vW4Xiqh4"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Brad Arnold's face",
+   "context": "The first seconds: his face, the song everybody knows, how a boy found its beat, and his name.",
+   "turn": "from a song everybody knows, to a boy drumming on a school desk",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:2021-arnold-portrait-4x.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.16,
+     "w": 0.58,
+     "h": 0.35
+    },
+    "genre": "rock",
+    "kicker": "Known for",
+    "song": "Kryptonite",
+    "name": "Brad Arnold",
+    "shots": [
+     {
+      "src": "resource:2013-arnold-jamboree-wide.jpg",
+      "from": {
+       "x": 0.55,
+       "y": 0.55
+      },
+      "to": {
+       "x": 0.58,
+       "y": 0.35
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Three Doors Down are known for the song Kryptonite.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "The boy who wrote it drummed its beat on his desk.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the song Kryptonite"
+     },
+     "events": []
+    },
+    {
+     "words": "He was Brad Arnold, the singer of that band.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The boy who wrote it"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02-school",
+   "title": "School",
+   "context": "The opening left open where that boy came from; now his state, the math class, and the question he put into the song.",
+   "turn": "from a boy who is bad in math, to a boy who puts a question into a song",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2024-moss-point.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2012-arnold-laredo.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2009-arnold-guard.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": []
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Brad was born in Mississippi in nineteen seventy-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Brad Arnold"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At school he was bad in math, but his teacher let him write songs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "born in Mississippi"
+     },
+     "events": []
+    },
+    {
+     "words": "Kryptonite asks whether a friend will be there in good times too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "write songs"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s03-band",
+   "title": "The band",
+   "context": "His song asks whether a friend will be there, and the viewer wonders about his own friends; now the two who start the band with him.",
+   "turn": "from a schoolboy alone with a song, to one of three in a band",
+   "template": "face_tour",
+   "data": {
+    "src": "resource:2011-band-trio.jpg",
+    "faces": [
+     {
+      "id": "matt",
+      "name": "Matt Roberts",
+      "x": 0.68,
+      "y": 0.09,
+      "w": 0.12,
+      "h": 0.19
+     },
+     {
+      "id": "brad",
+      "name": "Brad Arnold",
+      "x": 0.44,
+      "y": 0.14,
+      "w": 0.11,
+      "h": 0.19
+     },
+     {
+      "id": "todd",
+      "name": "Todd Harrell",
+      "x": 0.12,
+      "y": 0.15,
+      "w": 0.11,
+      "h": 0.19
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "In nineteen ninety-six, a friend, Matt Roberts, started the band with Brad and Todd Harrell.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "whether a friend will be there"
+     },
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "matt"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "visit",
+       "targets": [
+        "todd"
+       ],
+       "at": 0.7
+      }
+     ],
+     "hold": 1.8
+    }
+   ]
+  },
+  {
+   "id": "s04-father",
+   "title": "His father",
+   "context": "The band stands, and the viewer wonders what Brad did in it; he drums and has to sing, and he tells in his own voice what his father said.",
+   "turn": "from a drummer who sings, to a singer his own father does not believe in",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2021-arnold-interview.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 8.4,
+    "speed": 1,
+    "film_sound": false
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Brad played drums, and sang because they had no singer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "started the band with Brad"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In an interview, he told how his father first heard him sing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "sang because they had no singer"
+     },
+     "events": []
+    },
+    {
+     "words": "My dad asked me, he said, well, that's you playing drums, but who's that singing? I said, that's me. He said, no, it ain't.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "how his father first heard him sing"
+     },
+     "recording": "resource:2021-arnold-interview.mp4@8.4-13.2",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 1.2
+    }
+   ]
+  },
+  {
+   "id": "s05-songs",
+   "title": "The songs",
+   "context": "His father had said it was not him, and the viewer wonders whether others like the voice; the listeners do, and the songs hang on the wall.",
+   "turn": "from a singer his father does not know, to a star whose marriage ends",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "rock",
+    "artist": "3 Doors Down",
+    "records": [
+     {
+      "id": "kryptonite",
+      "title": "Kryptonite",
+      "year": 2000,
+      "certified": "platinum"
+     },
+     {
+      "id": "loser",
+      "title": "Loser",
+      "year": 2000,
+      "certified": "platinum"
+     },
+     {
+      "id": "here",
+      "title": "Here Without You",
+      "year": 2003,
+      "certified": "platinum"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "But it was Brad, and local radio listeners kept asking for Kryptonite.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "no, it ain't"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "kryptonite"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "The band got signed, and the song went platinum eight times.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "kept asking for Kryptonite"
+     },
+     "events": []
+    },
+    {
+     "words": "Another hit he wrote, Loser, was about a friend on cocaine.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the song went platinum"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "loser"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Brad wrote Here Without You with his wife, his high school sweetheart, in mind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Another hit he wrote"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "here"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "But the marriage ended.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his wife"
+     },
+     "events": [],
+     "hold": 0.7
+    }
+   ]
+  },
+  {
+   "id": "s06-friends",
+   "title": "The friends",
+   "context": "His marriage is over, and the viewer wonders who stays with him; he finds Jennifer, and loses Todd from the band.",
+   "turn": "from a divorced man who finds a wife, to a man who loses a friend from the band",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "smile",
+      "kind": "photo",
+      "src": "resource:2011-arnold-hamburg-4x.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.3
+     },
+     {
+      "id": "todd",
+      "kind": "photo",
+      "src": "resource:2009-harrell-bass-4x.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "brad",
+      "kind": "photo",
+      "src": "resource:2013-arnold-jamboree.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "On a blind date, Brad met Jennifer, a childhood friend, and married her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the marriage ended"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Another friend, Todd, drove on prescription drugs, crashed, and killed a man.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a childhood friend"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "todd"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "Todd left the band, but in a later interview Brad called him brother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "killed a man"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brad"
+       ],
+       "at": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-call",
+   "title": "The night call",
+   "context": "One friend is out of the band because of drugs, and the viewer wonders about Brad himself; now his drinking, the call from Japan and the question he is asked.",
+   "turn": "from a man who drinks and is unhappy, to a man who is asked why",
+   "template": "tour_photos",
+   "data": {
+    "genre": "rock",
+    "stops": [
+     {
+      "id": "screen",
+      "src": "resource:2012-arnold-screen-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "japan",
+      "src": "resource:2016-arnold-japan.jpg",
+      "year": 2016,
+      "place": "Japan",
+      "from": {
+       "x": 0.5,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "daniels",
+      "src": "resource:2015-daniels-stage.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "daniels-face",
+      "src": "resource:2017-daniels-portrait-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     },
+     {
+      "id": "lights",
+      "src": "resource:2016-arnold-japan-lights-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.4
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Brad himself had been drinking since his teens.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Brad called him brother"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "screen"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In twenty sixteen, singing for American troops in Japan, he was unhappy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had been drinking"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "japan"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He could reach no friend one night and called country singer Charlie Daniels.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he was unhappy"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "daniels"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "Brad sobbed, and Daniels told him to go home and into rehab.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "called country singer Charlie Daniels"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "daniels-face"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "There, a man asked Brad two questions.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "into rehab"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "lights"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "\"Do you love your wife? Well, then why are you trying to kill her husband?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "two questions"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s08-sober",
+   "title": "Sober",
+   "context": "The question about his wife's husband hangs in the air, and the viewer wonders whether he stops; he does, and then Matt dies.",
+   "turn": "from a man who drinks, to a sober man who has lost his other friend",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:2011-arnold-orange-light.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2011-roberts-guitar-4x.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2007-band-arena.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": []
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "That hit Brad hard, and he got sober.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "why are you trying to kill her husband"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But the same year, Matt died of an accidental drug overdose.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he got sober"
+     },
+     "events": []
+    },
+    {
+     "words": "Brad wrote that the band had lost a brother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Matt died"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s09-illness",
+   "title": "The illness",
+   "context": "He is sober and his friend is dead, and the viewer wonders whether his own good life lasts; nine years later he is very ill and speaks to his fans.",
+   "turn": "from a man who mourns a friend, to a man who is very ill himself and not afraid",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stage",
+      "kind": "photo",
+      "src": "resource:2023-arnold-stage.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "profile",
+      "kind": "photo",
+      "src": "resource:2023-arnold-profile.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Nine years later, still sober, Brad had advanced kidney cancer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Brad wrote"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He told his fans these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "advanced kidney cancer"
+     },
+     "events": []
+    },
+    {
+     "words": "\"We serve a mighty God, and he can overcome anything. So I have no fear.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "profile"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10-death",
+   "title": "His death",
+   "context": "He has told his fans that he has no fear, and the viewer wonders whether he lives; now his death and who was there.",
+   "turn": "from a man who says he has no fear, to a man who dies with his wife beside him",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2011-arnold-bowed-4x.jpg",
+    "face": {
+     "x": 0.13,
+     "y": 0.35,
+     "w": 0.55,
+     "h": 0.42
+    },
+    "name": "Brad Arnold",
+    "died": 2026
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "In February twenty twenty-six, Brad died of that cancer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I have no fear"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.6,
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "words": "Jennifer was by his side, and that night, a singer sang his chorus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Brad died"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "context": "The viewer has seen that one call at night turned his life round; after a pause over a last photo of him, the video asks whether they would make it.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2017-arnold-patriot-fest.jpg",
+    "face": {
+     "x": 0.41,
+     "y": 0.2,
+     "w": 0.14,
+     "h": 0.24
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Would you call a friend at night for help?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2
+    }
+   ]
+  }
+ ]
+}
