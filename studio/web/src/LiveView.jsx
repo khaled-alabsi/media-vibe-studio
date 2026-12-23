@@ -1,7 +1,7 @@
 // The live view, the stage in the middle: the tool's own page shows the scene at the chosen animation, at the video's real size
 // scaled to the largest the stage allows, with the avatar's circle drawn over it where it will be. No video is rendered
 // for it. Under the stage: the words of the animation, Play and Play all with the time, and the timeline of the whole project.
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {ActionIcon, Button, Text, TextInput, UnstyledButton} from "@mantine/core";
 import {addBasePath, findBasePath} from "./base_path.js";
 import {ANIMATION_GAP_SECONDS} from "./project_model.js";
@@ -12,7 +12,7 @@ import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {listDrawnBeside, measureItem} from "./bar_place.js";
-import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
+import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, findShownElementAt, isNumberText, isShown as isElementShown, listTextsAt} from "./stage_text.js";
 import {findFieldMoment, findMarksOfPath, findShowingAnimation, isPickHidden} from "./shown_animation.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
@@ -33,6 +33,7 @@ import {placeAvatar} from "./avatar_place.js";
 
 // TikTok's and YouTube's players enlarge a tall video to fill a taller phone and cut this much off each side
 // (config.py shorts_safe_side_px); the preview shades it, so nothing that matters is placed there
+const LEAST_PICTURE_SHARE = 0.45;                   // the picture takes at least half of a phone's screen on the view tab (50dvh in app.css), much less on the details tab
 const PHONE_SIDE_BAND_PX = 120;
 const AVATAR_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
@@ -504,6 +505,11 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
       return;
     }
     const point = readFramePoint(event);
+    // a photo is changed by a double-click as words are; the words drawn over it are typed
+    if (fieldPick?.picture && (fieldPick.picture.path === fieldPick.textField || !findShownElementAt(pageDocument, point.left, point.top)?.textContent.trim())) {
+      fieldPick.picture.onChoose();
+      return;
+    }
     const target = findTypingTarget(panel, pageDocument, point.left, point.top, scale);
     setTyping(target && target.box ? target : null);
     setTypeNote(target?.note || "");
@@ -1102,9 +1108,20 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   // a desktop's tall board leaves dark room on both sides: the add buttons stand on its left and the line on its right, so
   // the board takes the height they took under it
   const hasSideTools = Boolean(boardAdd) && !isPhone && sideRoom >= SIDE_TOOLS_MIN_PX;
+  // on a phone the picture keeps its size when a thing is picked, so a second tap on the same spot meets the same thing: the buttons of the thing
+  // push Play and the timeline down, where they are scrolled to
+  const screenKey = `${window.innerWidth}x${window.innerHeight}`;
+  const freeRowRef = useRef({screenKey: "", height: 0});
+  useLayoutEffect(() => {
+    const height = boxRef.current?.clientHeight ?? 0;
+    if (isPhone && !fieldPick && height >= window.innerHeight * LEAST_PICTURE_SHARE) {      // the details tab shows a smaller one
+      freeRowRef.current = {screenKey, height};
+    }
+  });
+  const pickedRowHeight = isPhone && fieldPick && freeRowRef.current.screenKey === screenKey ? freeRowRef.current.height : 0;
   return (
     <section className="live-view" aria-label="Live view" data-drawing={drawTool ? "true" : "false"} data-side-tools={hasSideTools ? "true" : "false"}
-             style={hasSideTools ? {"--side-room": `${sideRoom}px`} : undefined}>
+             style={hasSideTools ? {"--side-room": `${sideRoom}px`} : pickedRowHeight > 0 ? {"--picture-row": `${pickedRowHeight}px`} : undefined}>
       {/* a tap on the dark stage round the board lets the pick go: a phone's full board may have no empty spot, and no Escape key */}
       <div className="frame-box stage" ref={boxRef} onDragOver={onDragOver} onDrop={onDrop} data-testid="drop-area" data-picking={picked ? "true" : "false"}
            onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}

@@ -242,7 +242,7 @@ Actions:
 - `paint_in` (targets: none): the photo is not there at first; 5 broad brush strokes sweep over it from side to side, top to bottom, and leave the photo painted in. Put it on the scene's first event: no mark can come before it. In a scene of `photos`, put it first in the animation where a later photo starts (its `from_animation`): the 5 strokes then paint that photo in over the photo before, which stays under the brush until the painting is done Event settings, optional: `seconds` (how long the painting takes, 1.7 s without it).
 
 ```json
-{"template":"brush_photo","header":"Brush photo","web_data":{"src":"sample:example-photo.jpg","keep":[{"x":0.16,"y":0.54,"w":0.68,"h":0.09}],"spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.395,"y":0.545,"w":0.14,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"paint_in","targets":[]}]},{"animation":2,"events":[{"action":"circle","targets":["face"]}]},{"animation":3,"events":[{"action":"underline","targets":["title"]}]},{"animation":4,"events":[{"action":"scribble_note","targets":["face"]}]}]}
+{"template":"brush_photo","header":"Brush photo","web_data":{"src":"sample:example-poster.jpg","keep":[{"x":0.16,"y":0.54,"w":0.68,"h":0.09}],"spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.395,"y":0.545,"w":0.14,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"paint_in","targets":[]}]},{"animation":2,"events":[{"action":"circle","targets":["face"]}]},{"animation":3,"events":[{"action":"underline","targets":["title"]}]},{"animation":4,"events":[{"action":"scribble_note","targets":["face"]}]}]}
 ```
 
 ## `chalkboard`
@@ -1915,7 +1915,7 @@ Actions:
 - `wide` (targets: none): the card goes and the camera pulls back to the whole photo in even light: the words that sum the photo up, or the scene's last words Event settings, optional: `seconds` (how long the move takes, 1.2 s without it).
 
 ```json
-{"template":"spotlight_photo","header":"Spotlight photo","web_data":{"src":"sample:example-photo.jpg","spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.16,"y":0.545,"w":0.385,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"light_up","targets":[]}]},{"animation":2,"events":[{"action":"focus","targets":["face"]},{"action":"label","targets":["face"]}]},{"animation":3,"events":[{"action":"focus","targets":["title"]}]},{"animation":4,"events":[{"action":"wide","targets":[]}]}]}
+{"template":"spotlight_photo","header":"Spotlight photo","web_data":{"src":"sample:example-poster.jpg","spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.16,"y":0.545,"w":0.385,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"light_up","targets":[]}]},{"animation":2,"events":[{"action":"focus","targets":["face"]},{"action":"label","targets":["face"]}]},{"animation":3,"events":[{"action":"focus","targets":["title"]}]},{"animation":4,"events":[{"action":"wide","targets":[]}]}]}
 ```
 
 ## `stage_bar`

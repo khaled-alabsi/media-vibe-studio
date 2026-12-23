@@ -7,6 +7,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {placeBar} from "../web/src/bar_place.js";
 import {findListLimits} from "../web/src/field_pick.js";
+import {isOnlyActionTaken} from "../web/src/project_model.js";
 import {findExchangedName, listThingActions, sayToggled, toggleThingAction} from "../web/src/thing_actions.js";
 import {findMissingTargets} from "../web/src/target_check.js";
 
@@ -98,6 +99,16 @@ test("a thing no action names has no choice, and neither has an action of typed 
   assert.deepEqual(listThingActions(board, makeScene(board, [[]]), 0, "animations.0.events.0"), []);
 });
 
+test("a tool whose only action names nothing offers no second one defect", () => {
+  // Defect: "+ Action" gave a memorial a second "remember", which does what the first did. Fix: the button goes once the action is there.
+  const memorial = readEntry("memorial_fade");
+  const {data} = memorial.example;
+  assert.equal(isOnlyActionTaken(memorial, data, [{events: []}]), false);
+  assert.equal(isOnlyActionTaken(memorial, data, [{events: [{action: "remember"}]}, {events: []}]), true);
+  const wall = readEntry("gold_disc_wall");
+  assert.equal(isOnlyActionTaken(wall, wall.example.data, [{events: [{action: "award", targets: ["a"]}]}]), false, "another record can be lit");
+});
+
 test("the bar stands under the title, and right under a picked thing that stands at the top defect", () => {
   // Defect: the bar jumped to the picture's foot for a thing at the top, far from it and often over another thing.
   // Fix: it stands right under the picked thing while there is room, and at the foot only for a thing that fills the picture.
@@ -106,6 +117,8 @@ test("the bar stands under the title, and right under a picked thing that stands
   assert.deepEqual(placeBar({...frame, itemTop: 200, itemBottom: 400}), {top: 400});
   assert.deepEqual(placeBar({...frame, itemTop: 0, itemBottom: 1080}), {});
   assert.deepEqual(placeBar(frame), {top: 120}, "a thing the page does not draw now");
+  // the bar of a photo that fills the frame lay on the years written at its foot
+  assert.deepEqual(placeBar({...frame, itemTop: 0, itemBottom: 1080, drawnList: [{top: 900, bottom: 1000}]}), {top: 120}, "beside the words on the photo");
 });
 
 test("the bar stands beside the picture while the stage has room there defect", () => {

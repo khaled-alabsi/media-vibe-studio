@@ -33,7 +33,7 @@ const toBoxStyle = ({x, y, width, height}) => ({left: toPercent(x), top: toPerce
 
 // `record` holds the place's numbers under `keys` (`findPlaceKeys`); `photo` is the value of the photo's box; `area` the part of it the numbers are
 // shares of; `second` where the scene starts in a recording; `neighbourList` the other places on the same photo; `onChange` takes the record with new numbers.
-export function PhotoPlaceField({label, schema, record, keys, photo, second, folder, area, neighbourList, onChange}) {
+export function PhotoPlaceField({label, schema, record, keys, photo, second, folder, area, neighbourList, isFace = false, onChange}) {
   const markUndo = useUndoMark();
   const areaRef = useRef(null);
   const pullRef = useRef(null);
@@ -67,7 +67,8 @@ export function PhotoPlaceField({label, schema, record, keys, photo, second, fol
   const pullTo = (event) => {
     const [across, down] = readShift(event);
     const {corner} = pullRef.current;
-    return corner ? place.resizePlace(schema, record, keys, corner, across, down) : place.movePlace(schema, record, keys, across, down);
+    const box = areaRef.current.getBoundingClientRect();
+    return corner ? place.resizePlace(schema, record, keys, corner, across, down, isFace ? box.width / box.height : null) : place.movePlace(schema, record, keys, across, down);
   };
   const makePullHandlers = (corner) => ({
     onPointerDown: (event) => {

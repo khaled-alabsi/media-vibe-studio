@@ -30,7 +30,7 @@ def draw_person(draw: ImageDraw.ImageDraw, left: float, top: float, width: float
 
 
 def draw_picture(file_name: str, person_list: list, title: str = "") -> None:
-    """Draws one picture with its people, a title where one is given, and the words that say it is an example."""
+    """Draws one picture with its people, and a title only for the tools whose example marks one: words on a photo show through what a tool writes over it."""
     picture = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(picture)
     draw.rectangle((0, HEIGHT * 0.72, WIDTH, HEIGHT), fill=FLOOR)
@@ -38,8 +38,6 @@ def draw_picture(file_name: str, person_list: list, title: str = "") -> None:
         draw_person(draw, *person)
     if title:
         draw.text((WIDTH * 0.16, HEIGHT * 0.54), title, fill=INK, font=ImageFont.load_default(size=82))
-    draw.text((WIDTH * 0.5, HEIGHT * 0.94), "Example picture: choose your own", fill=INK, anchor="mm",
-              font=ImageFont.load_default(size=40))
     picture.save(SAMPLES_FOLDER / file_name, quality=88)
 
 
@@ -65,7 +63,8 @@ def write_empty_places() -> None:
 
 def main() -> None:
     write_empty_places()
-    draw_picture("example-photo.jpg", [(0.395, 0.16, 0.115, 0.21, "#8a3b2e")], title="THE FILM TITLE")
+    draw_picture("example-photo.jpg", [(0.395, 0.16, 0.115, 0.21, "#8a3b2e")])
+    draw_picture("example-poster.jpg", [(0.395, 0.16, 0.115, 0.21, "#8a3b2e")], title="THE FILM TITLE")
     draw_picture("example-group.jpg", [(0.115, 0.065, 0.09, 0.15, "#8a3b2e"), (0.365, 0.105, 0.082, 0.19, "#2e4d8a"),
                                        (0.7925, 0.097, 0.08, 0.19, "#6a2e8a")])
     draw_picture("example-young.jpg", [(0.42, 0.18, 0.16, 0.3, "#2e4d8a")])

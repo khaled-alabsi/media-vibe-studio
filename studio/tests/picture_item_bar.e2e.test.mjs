@@ -144,6 +144,28 @@ test("the form lights the item picked on the picture after a move and after Undo
   await expectSame("taken back");
 });
 
+test("a photo is changed from its bar and by a double-click on it defect", async () => {
+  // Defect: a photo picked on the picture could be changed only by its box in the form, and a double-click on it did nothing.
+  // Fix: the bar of a photo, and of a thing that holds one, has "Change picture"; the double-click opens the same choice.
+  const photo = path.join(REPO_ROOT, "studio/samples/_media/ee846f1c718337a8d862dd56.jpg");
+  const single = await openToolScene("memorial_photo");
+  const frame = await single.page.frameLocator("iframe[title='Scene page']").locator("canvas[data-field=src]").boundingBox();
+  await single.page.mouse.click(frame.x + frame.width / 2, frame.y + frame.height * 0.3);
+  const before = (await single.readData()).src;
+  await single.page.getByRole("toolbar", {name: / picked$/}).getByRole("button", {name: "Change picture"}).click({timeout: SEEN_LIMIT_MS});
+  await single.saveAfter(() => single.page.getByRole("dialog", {name: "Choose a picture"}).locator("input[type=file]").setInputFiles(photo));
+  await single.page.getByRole("dialog").waitFor({state: "hidden", timeout: SAVED_LIMIT_MS});
+  await single.page.waitForTimeout(2500);
+  const after = (await single.readData()).src;
+  assert.ok(after.startsWith("resource:") && after !== before, `the new photo is in the box: ${after}`);
+
+  const several = await openToolScene("lobby_wall");
+  const spot = await several.page.frameLocator("iframe[title='Scene page']").locator("[data-field='frames.0']").first().boundingBox();
+  await several.page.waitForTimeout(1500);
+  await several.page.mouse.dblclick(spot.x + spot.width / 2, spot.y + spot.height * 0.4);
+  await several.page.getByRole("dialog", {name: "Choose a picture"}).waitFor({timeout: SEEN_LIMIT_MS});
+});
+
 // The defect: with many buttons (a step of a process path: a colour, "Add a side path") the bar was wider than a small laptop's stage,
 // so the bin and "Done" were cut off. The fix: the name gives way first, then the buttons go on in a second row.
 test("every button of a full bar stands on the stage at 1100 and 1440 px defect", async () => {

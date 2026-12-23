@@ -22,10 +22,62 @@ function SmallPicture({address, name}) {
     : <img className="picture-small" src={address} alt={name} loading="lazy" />;
 }
 
-// The project's files as small pictures with their names: a click takes one.
-function PictureDialog({kindName, fileList, folder, value, onPick, onClose}) {
+// A file put into a box: `put(value)` takes one of the project's, `upload(file)` a person's own, which is kept in the project first.
+function usePutPicture({project, kindName, onChange}) {
+  const markUndo = useUndoMark();
+  const [awaited, setAwaited] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [problem, setProblem] = useState("");
+  // the faces of the photo are known before it is put in, so a place the tool needs stands on a face at once and one Undo takes both back
+  const changeRef = useRef(onChange);
+  changeRef.current = onChange;                // what was typed while the faces were looked for stays
+  const put = async (next) => {
+    await askFaces(next, project.folder);
+    markUndo(`${kindName[0].toUpperCase()}${kindName.slice(1)} chosen`);      // a step of its own for Undo
+    changeRef.current(next);
+  };
+  useEffect(() => {      // the box takes a person's own file once the project holds it
+    if (awaited && project.pictureList.some((picture) => picture.file === awaited)) {
+      setAwaited("");
+      put(`${choice.PROJECT_PREFIX}${awaited}`);
+    }
+  }, [awaited, project.pictureList]);
+  const upload = async (file) => {
+    if (!file) {
+      return;
+    }
+    setProblem("");
+    setIsSending(true);
+    try {
+      setAwaited(await project.keepOwn(file));
+    } catch (error) {
+      setProblem(error.message);
+    }
+    setIsSending(false);
+  };
+  return {put, upload, problem, isBusy: isSending || awaited !== ""};
+}
+
+// "Change picture" on the picture: the project's files to click, and Upload for another one. `project` is what MadePictureContext holds.
+export function PictureChooser({schema, value, project, onChange, onClose}) {
+  const kindName = choice.sayBoxKind(schema);
+  const {put, upload, problem, isBusy} = usePutPicture({project, kindName, onChange: (next) => { onChange(next); onClose(); }});
+  return (
+    <PictureDialog kindName={kindName} fileList={choice.listBoxFiles(schema, project.pictureList)} folder={project.folder} value={value} onClose={onClose}
+                   onPick={(next) => (next === value ? onClose() : put(next))}>
+      <FileButton accept={choice.listBoxFileTypes(schema)} onChange={upload}>
+        {(props) => <Button {...props} variant="default" loading={isBusy}>Upload a {kindName}</Button>}
+      </FileButton>
+      {problem && <Text size="sm" c="red" role="alert">{problem}</Text>}
+    </PictureDialog>
+  );
+}
+
+// The project's files as small pictures with their names: a click takes one. What `children` holds stands above them.
+function PictureDialog({kindName, fileList, folder, value, onPick, onClose, children}) {
   return (
     <Modal opened onClose={onClose} title={`Choose a ${kindName}`} size="lg" centered transitionProps={{duration: MOTION_MS}} closeButtonProps={{"aria-label": "Close"}}>
+      {children && <div className="picture-dialog-top">{children}</div>}
       <div className="picture-cards">
         {fileList.map((picture) => {
           const fileValue = `${choice.PROJECT_PREFIX}${picture.file}`;
@@ -68,36 +120,7 @@ export function PictureField({label, name, schema, value, isRequired, knownNames
 
   // 2. A person's own file: it is kept in the project, and the box takes it once the project holds it.
   const [isChoosing, setIsChoosing] = useState(false);
-  const [awaited, setAwaited] = useState("");
-  const [isSending, setIsSending] = useState(false);
-  const [problem, setProblem] = useState("");
-  // the faces of the photo are known before it is put in, so a place the tool needs stands on a face at once and one Undo takes both back
-  const changeRef = useRef(onChange);
-  changeRef.current = onChange;                // what was typed while the faces were looked for stays
-  const put = async (next) => {
-    await askFaces(next, project.folder);
-    markUndo(`${kindName[0].toUpperCase()}${kindName.slice(1)} chosen`);      // a step of its own for Undo
-    changeRef.current(next);
-  };
-  useEffect(() => {
-    if (awaited && project.pictureList.some((picture) => picture.file === awaited)) {
-      setAwaited("");
-      put(`${choice.PROJECT_PREFIX}${awaited}`);
-    }
-  }, [awaited, project.pictureList]);
-  const upload = async (file) => {
-    if (!file) {
-      return;
-    }
-    setProblem("");
-    setIsSending(true);
-    try {
-      setAwaited(await project.keepOwn(file));
-    } catch (error) {
-      setProblem(error.message);
-    }
-    setIsSending(false);
-  };
+  const {put, upload, problem, isBusy} = usePutPicture({project, kindName, onChange});
 
   // 3. Words of a kind: the box shows them without the start the code needs.
   const words = !isKindOfValue ? "" : kind === "typed" ? text : text.slice(kind.length);
@@ -123,7 +146,7 @@ export function PictureField({label, name, schema, value, isRequired, knownNames
           <div className="chips">
             {project.keepOwn && (
               <FileButton accept={choice.listBoxFileTypes(schema)} onChange={upload}>
-                {(props) => <Button {...props} size="compact-md" variant="default" loading={isSending || awaited !== ""} aria-label={`Upload a ${kindName} for ${label}`}>Upload</Button>}
+                {(props) => <Button {...props} size="compact-md" variant="default" loading={isBusy} aria-label={`Upload a ${kindName} for ${label}`}>Upload</Button>}
               </FileButton>
             )}
             {fileList.length > 0 && (

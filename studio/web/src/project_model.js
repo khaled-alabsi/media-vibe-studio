@@ -576,6 +576,13 @@ function isNeededDataHeld(needed, data) {
   return !isPlainRecord(needed) || Object.entries(needed).every(([key, value]) => (data || {})[key] === value);
 }
 
+// Does the scene play the tool's only action already, one that names no thing (a memorial's "remember")? A second one would do the same again.
+export function isOnlyActionTaken(entry, data, animationList) {
+  const [onlyName, ...otherList] = listOfferedActions(entry, data);
+  return onlyName !== undefined && otherList.length === 0 && describeTargetNeed(entry.actions[onlyName].targets) === "none"
+    && animationList.some((animation) => (animation.events || []).some((event) => event.action === onlyName));
+}
+
 // Give me the names of the actions the tool offers for its content: an action whose `needs_data` names a part of the content (the hash
 // table's `resize`) or a value of one (the layer stack's `send`, only for two stacks) only while the content holds it; and, with a
 // `kind` in the content (or the field the content's `kind_field` names: a funnel's `shape`) whose values the contract's action texts

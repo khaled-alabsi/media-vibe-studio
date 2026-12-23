@@ -17,7 +17,10 @@ import {LiveView} from "./LiveView.jsx";
 import {LoginScreen} from "./LoginScreen.jsx";
 import {LogoMark} from "./Logo.jsx";
 import {MakeMenu} from "./MakeMenu.jsx";
+import {buildPictureSource} from "./MakerParts.jsx";
 import {PanelHandle} from "./PanelHandle.jsx";
+import {PictureChooser} from "./PictureField.jsx";
+import {readKnownFaces} from "./photo_faces.js";
 import {ProjectName} from "./ProjectName.jsx";
 import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
@@ -89,7 +92,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
   const [pickedField, setPickedField] = useState(null);             // on a phone, the item of another tool tapped on its drawing: {sceneId, field, textField}
-  const [showRequest, setShowRequest] = useState(null);             // the thing the picture is asked to show: {field, isAdded, count}
+  const [choosingPath, setChoosingPath] = useState("");             // the picture box of the picked thing, while another picture is chosen for it
+  const [showRequest, setShowRequest] = useState(null);            // the thing the picture is asked to show: {field, isAdded, count}
   const showCountRef = useRef(0);
   const [typedNumber, setTypedNumber] = useState(null);            // what is typed under the picture into a picked number: {field, text}
   const typedFieldRef = useRef("");                                 // the picked item whose words are being typed under the drawing: one Undo step
@@ -809,6 +813,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const listLimits = isLinePicked ? {...itemLimits, fewest: 0} : itemLimits;      // the list keeps its things: only the line goes
   const ownSpeaker = fieldItem && sceneEntry ? findSpeakerOfThing(sceneEntry, scene.data, fieldItem.field) : "";
   const itemChoiceList = fieldItem && sceneEntry ? fieldPicking.listPickedChoices(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
+  const pictureBox = fieldItem && sceneEntry ? fieldPicking.findPictureBox(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField) : null;
   const underButton = fieldItem && sceneEntry ? fieldPicking.findUnderButton(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
   // the animation it can be moved out of: the one on the screen, else the one it comes in with
   const hasThingActions = Boolean(fieldItem && sceneEntry && sceneEntry.name !== "chalkboard");
@@ -868,6 +873,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          markUndo(`${itemMark.title}: ${fieldName}`);
          changeScene(model.changeSceneContent(sceneEntry, scene, {...scene.data, [itemMark.key]: itemMark.value}));
        }},
+       picture: pictureBox && {path: pictureBox.path, words: pictureBox.words, onChoose: () => setChoosingPath(pictureBox.path)},
        onAdd: () => addNeighbour(fieldPicking.addBeside, "beside"),
        under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
@@ -1096,6 +1102,12 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                                  : "Names and numbers go over to a tool of the same job; any other shows its example. The words stay.")}
                                readyScenes={pickMode === "add" ? readyScenes : []} onPickReady={addReadyScene}
                                onPick={pickMode === "add" ? addToolScene : changeTool} onClose={() => setPickMode("")} />}
+      {pictureBox && choosingPath === pictureBox.path && (
+        <PictureChooser key={choosingPath} schema={pictureBox.schema} value={pictureBox.value} project={buildPictureSource(project, scene.id, changeProject)}
+                        onChange={(value) => changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writePicture(sceneEntry.dataSchema, scene.data, pictureBox.path, value),
+                                                                                       {findFaces: (photo) => readKnownFaces(photo, project.folder)}))}
+                        onClose={() => setChoosingPath("")} />
+      )}
       {isSavingScene && <SaveSceneDialog sceneTitle={project.scenes[selectedIndex].title} onSave={saveSceneAsTemplate}
                                          onClose={() => setIsSavingScene(false)} />}
       {isPlanning && <DraftDialog project={project} catalogue={catalogue} initialTopic={startTopic} isAutoDraft={startTopic !== "" && !startDraft}

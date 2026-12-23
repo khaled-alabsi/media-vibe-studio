@@ -780,7 +780,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     const isPlaceEntry = ([key]) => photoPlace.keySet.has(key);
     return [
       ...entryList.slice(0, first).map(makeSlot),
-      <PhotoPlaceField key="photo-place" label={label} schema={schema} record={record} folder={madePictures.folder} {...photoPlace.shown} onChange={onChange} />,
+      <PhotoPlaceField key="photo-place" label={label} schema={schema} record={record} folder={madePictures.folder} {...photoPlace.shown}
+                       isFace={/(^|\.)(face|faces\.\d+)$/.test(objectPath)} onChange={onChange} />,
       <details className="field-more" key="exact-numbers"><summary>Exact numbers</summary>{entryList.filter(isPlaceEntry).map(makeSlot)}</details>,
       ...entryList.slice(first).filter((entry) => !isPlaceEntry(entry)).map(makeSlot),
     ];

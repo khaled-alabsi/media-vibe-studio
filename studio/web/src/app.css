@@ -514,7 +514,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 /* a card for the tools of one job: its styles are buttons under the picture, so the card itself is no button */
 .tool-family:hover { background: transparent; }
 .tool-family-picture { display: grid; gap: 4px; width: 100%; text-align: left; }
-.tool-family-picture:disabled { cursor: not-allowed; }
+.tool-family-picture[aria-disabled=true] { cursor: not-allowed; }
+/* a click on a card that cannot be chosen: the line that says why stands out (`refused_card.js`) */
+[aria-disabled=true]:focus .tool-notice, .tool-family:has([aria-disabled=true]:focus) .tool-notice { font-weight: 700; outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .tool-styles { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* the small pictures drawn from the live view's own page: a flat block while the picture comes, then the picture */
@@ -522,8 +524,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
          border: 1px solid var(--mvs-stage-edge); box-sizing: border-box; }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* a tool made for the other frame: its example stands whole in the middle, and the card cannot be chosen */
-.tool-row:disabled { cursor: not-allowed; }
-.tool-row:disabled:hover { background: transparent; }
+.tool-row[aria-disabled=true] { cursor: not-allowed; }
+.tool-row[aria-disabled=true]:hover { background: transparent; }
 .tool-row .thumb img { object-fit: contain; }
 .thumb[data-thumb-state=failed] { background: var(--mantine-color-default-hover); }
 
@@ -533,8 +535,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
              border-radius: var(--mantine-radius-sm); }
 .look-card:hover { background: var(--mantine-color-default-hover); }
 .look-card.chosen { border: 2px solid var(--mantine-primary-color-filled); padding: 5px; background: var(--mvs-card-selected); }
-.look-card:disabled { cursor: not-allowed; }
-.look-card:disabled:hover { background: transparent; }
+.look-card[aria-disabled=true] { cursor: not-allowed; }
+.look-card[aria-disabled=true]:hover { background: transparent; }
 .look-thumb { width: 100%; }
 .look-thumb.thumb img { object-fit: contain; }
 .look-name { overflow-wrap: anywhere; }
@@ -578,6 +580,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .picture-small { display: block; width: 72px; height: 54px; object-fit: cover; border-radius: 6px; background: var(--mantine-color-default-border); }
 .picture-small.is-empty { background: none; border: 1px dashed var(--mantine-color-dimmed); box-sizing: border-box; }
 .picture-name { overflow-wrap: anywhere; }
+.picture-dialog-top { display: grid; gap: 6px; justify-items: start; margin-bottom: 12px; }
 .picture-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
 .picture-card { display: grid; gap: 6px; align-content: start; padding: 6px; border: 1px solid var(--mantine-color-default-border); border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
 .picture-card .picture-small { width: 100%; height: 84px; object-fit: contain; }
@@ -679,9 +682,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
      timeline under it scroll */
   /* the board takes what is left, so nothing needs a scroll, and never less than half the screen: a picked word's settings
      under it scroll instead of squeezing the board away */
-  .live-view { overflow-y: auto; grid-template-rows: minmax(50dvh, 1fr) auto auto auto auto auto; }
+  .live-view { overflow-y: auto; grid-template-rows: var(--picture-row, minmax(50dvh, 1fr)) auto auto auto auto auto; }
   /* Play and Play all stay pinned right under the board (the board is 50dvh high), whatever is scrolled */
-  .live-view > .animation-bar { position: sticky; top: 50dvh; z-index: 5; background: var(--mantine-color-body); }
+  .live-view > .animation-bar { position: sticky; top: var(--picture-row, 50dvh); z-index: 5; background: var(--mantine-color-body); }
   /* the details tab keeps the picture on top, so what is typed shows on it; the controls under it stay on the view tab */
   .editor[data-tab=details] .panels { display: flex; flex-direction: column; }
   .editor[data-tab=details] .panel-view { display: flex; flex: none; height: 28dvh; }

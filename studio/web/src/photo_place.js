@@ -155,8 +155,11 @@ export function putPlaceOnFace(schema, record, keys, face) {
   return writePlace(record, keys, {x, y, width: limit(face.w, readLeastSize(fields[keys.width]), 1 - x), height: limit(face.h, readLeastSize(fields[keys.height]), 1 - y)});
 }
 
+const LEAST_FACE_SHAPE = 0.5;        // a face frame's shorter side is at least this share of its longer one: a turned head is still wider
+
 // Give me the record with one corner of its frame pulled: `corner` is "nw", "ne", "sw" or "se", the opposite one stays where it is.
-export function resizePlace(schema, record, keys, corner, across, down) {
+// `photoShape` (the photo's width over its height) is given for the frame of a face, which is never pulled into a strip.
+export function resizePlace(schema, record, keys, corner, across, down, photoShape = null) {
   const fields = schema.properties;
   const start = readPlace(schema, record, keys);
   const pull = (from, size, move, isStart, sizeField) => {
@@ -169,5 +172,10 @@ export function resizePlace(schema, record, keys, corner, across, down) {
   };
   const [x, width] = pull(start.x, start.width, across, corner.endsWith("w"), fields[keys.width]);
   const [y, height] = pull(start.y, start.height, down, corner.startsWith("n"), fields[keys.height]);
+  if (photoShape !== null) {
+    const faceWidth = Math.min(width, height / photoShape / LEAST_FACE_SHAPE);
+    const faceHeight = Math.min(height, (width * photoShape) / LEAST_FACE_SHAPE);
+    return writePlace(record, keys, {x: corner.endsWith("w") ? x + width - faceWidth : x, y: corner.startsWith("n") ? y + height - faceHeight : y, width: faceWidth, height: faceHeight});
+  }
   return writePlace(record, keys, {x, y, width, height});
 }

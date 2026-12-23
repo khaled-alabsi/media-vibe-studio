@@ -12,11 +12,14 @@ export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, f
   const isClearOfItem = itemTop === undefined || itemTop >= titleBottom + barHeight;
   const hasRoomUnderItem = itemBottom !== undefined && itemBottom >= titleBottom && itemBottom <= footTop;
   const isFootClear = itemBottom === undefined || itemBottom <= footTop;
-  const placeList = [
+  const everyPlaceList = [
     {from: titleBottom, spot: {top: titleBottom}, leavesItemFree: isClearOfItem},
     {from: itemBottom, spot: {top: itemBottom}, leavesItemFree: hasRoomUnderItem},
     {from: footTop, spot: {}, leavesItemFree: isFootClear},
-  ].filter(({leavesItemFree}) => leavesItemFree);
+  ];
+  const freeList = everyPlaceList.filter(({leavesItemFree}) => leavesItemFree);
+  // a photo that fills the frame is under the bar wherever it stands: then only what is drawn on the photo counts
+  const placeList = freeList.length > 0 ? freeList : [everyPlaceList[2], everyPlaceList[0]];
   const countCovered = ({from}) => drawnList.filter(({top, bottom}) => top < from + barHeight && bottom > from).length;
   const fewest = Math.min(...placeList.map(countCovered));
   return placeList.find((place) => countCovered(place) === fewest)?.spot ?? {};

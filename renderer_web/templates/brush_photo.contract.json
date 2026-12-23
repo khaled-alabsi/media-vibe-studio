@@ -343,7 +343,7 @@
   ],
   "example": {
     "data": {
-      "src": "sample:example-photo.jpg",
+      "src": "sample:example-poster.jpg",
       "keep": [
         {
           "x": 0.16,

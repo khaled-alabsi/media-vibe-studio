@@ -31,12 +31,11 @@ import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
 import {listImpossible} from "./impossible_values.js";
 import * as api from "./api_client.js";
-import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, keepOwnFile, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
-import {joinKeptFiles} from "./picture_choice.js";
+import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, buildPictureSource, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
   MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
-  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
+  isOnlyActionTaken, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
   MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
 } from "./project_model.js";
@@ -504,12 +503,12 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                          onChange={(next) => changeEvent(eventIndex, next)} />
         </div>
       ))}
-      <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
+      {!isOnlyActionTaken(entry, data, animationList) && <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
               onClick={() => {
                 markUndo(`Action added to ${where}`);
                 onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
                                                                         undefined, playedBefore(events.length))]});
-              }}>+ Action</Button>
+              }}>+ Action</Button>}
     </div>
   );
 }
@@ -899,12 +898,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
   const lookColours = look ? {text: look.text, ...look.strokes, ...(accent ? {accent} : {})} : null;
   const settingsByComponent = {
     tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames} lookColours={lookColours}
-                              madePictures={{folder: project.folder, pictureList: project.pictures || [], keepOwn: async (file) => {
-                                // an own file added from a box of the tool joins the project and this scene, as one added on the Picture tab does
-                                const kept = await keepOwnFile(project.folder, file);
-                                onProjectChange((newest) => joinKeptFiles(newest, scene.id, [kept]));
-                                return kept.file;
-                              }}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex} onEditPlace={onEditPlace}
+                              madePictures={buildPictureSource(project, scene.id, onProjectChange)} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex} onEditPlace={onEditPlace}
                               onChange={onChange} onPickTool={onPickTool} onPickLook={onPickLook} entryList={catalogue.templates}
                               exampleLook={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}} />,
     words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}

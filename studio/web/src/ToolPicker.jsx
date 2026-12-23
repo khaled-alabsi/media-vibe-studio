@@ -8,6 +8,7 @@ import {useMediaQuery} from "@mantine/hooks";
 import {Thumb} from "./Thumb.jsx";
 import {findExampleFrame, isMadeForFrame, sayFrameNote} from "./frame_shape.js";
 import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_model.js";
+import {makeCardProps} from "./refused_card.js";
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
 import {isNamedBySearch, rankToolMatch, searchWordsOf} from "./tool_search.js";
@@ -31,8 +32,7 @@ function ToolCard({entry, title = sayToolName(entry.name), hint = entry.hint, la
                 style: look.style, colours: look.colours};
   return (
     <li>
-      <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={label} disabled={frameNote !== ""}
-                      onClick={() => onPick(entry)}>
+      <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={label} {...makeCardProps(frameNote, () => onPick(entry))}>
         <Thumb item={item} className="tool-thumb" label={`Example of ${title}`} />
         <strong>{title}</strong>
         <small>{hint || shortUse(entry.useFor)}</small>
@@ -51,8 +51,8 @@ function FamilyCard({entry, family, title = family.name, memberList, current, lo
   const otherFrameList = memberList.filter((member) => !isMadeForFrame(member, look.resolution));
   return (
     <li className={family.tools.includes(current) ? "tool-row tool-family chosen" : "tool-row tool-family"}>
-      <UnstyledButton className="tool-family-picture" aria-label={`${family.name}, drawn as ${sayToolName(entry.name)}`} disabled={otherFrameList.includes(entry)}
-                      onClick={() => onPick(entry)}>
+      <UnstyledButton className="tool-family-picture" aria-label={`${family.name}, drawn as ${sayToolName(entry.name)}`}
+                      {...makeCardProps(sayFrameNote(entry, look.resolution), () => onPick(entry))}>
         <Thumb item={item} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
         <strong>{title}</strong>
       </UnstyledButton>
@@ -60,8 +60,8 @@ function FamilyCard({entry, family, title = family.name, memberList, current, lo
       <div className="tool-styles" role="group" aria-label={`Styles of ${family.name}`}>
         {memberList.map((member) => (
           <Button key={member.name} size="compact-sm" variant={member.name === current ? "filled" : "default"} aria-label={`Tool ${member.name}`}
-                  title={member.hint || shortUse(member.useFor)} disabled={otherFrameList.includes(member)}
-                  onClick={() => onPick(member)}>{sayToolName(member.name)}</Button>
+                  title={member.hint || shortUse(member.useFor)} data-disabled={otherFrameList.includes(member) || undefined}
+                  {...makeCardProps(sayFrameNote(member, look.resolution), () => onPick(member))}>{sayToolName(member.name)}</Button>
         ))}
       </div>
       {otherFrameList.map((member) => (

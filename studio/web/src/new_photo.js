@@ -49,7 +49,8 @@ export function isPlaceLeftWithOldPhoto(schema, before, after) {
 // Give me the content with the example's places moved to the new photo. `before` and `after` are the content before and after the change, `animationList`
 // the scene's animations (they say which photo a spot stands on), and `findFaces(photo)` gives the faces known of a photo, the largest first.
 export function movePlacesToNewPhoto({schema, exampleData, before, after, animationList = [], findFaces = () => []}) {
-  // 1. Is this place still the example's, on a photo that was changed?
+  // 1. Is this place still the example's, on a photo that was changed? Where the face stands belongs to its photo, whoever set it.
+  const isFacePlace = (path) => path.split(".").at(-1) === "face";
   const isLeftBehind = (placeSchema, record, path) => {
     const keys = photoPlaces.findPlaceKeys(placeSchema);
     if (keys === null || !isRecord(record)) {
@@ -60,7 +61,7 @@ export function movePlacesToNewPhoto({schema, exampleData, before, after, animat
     const numberKeys = listNumberKeys(keys);
     const isSamePlace = (other) => isRecord(other) && numberKeys.every((key) => other[key] === record[key]);
     return photo !== "" && oldPhoto !== "" && photo !== oldPhoto && numberKeys.some((key) => record[key] !== undefined)
-      && isSamePlace(readAt(before, path)) && listExampleValues(exampleData, path.split(".")).some(isSamePlace);
+      && isSamePlace(readAt(before, path)) && (isFacePlace(path) || listExampleValues(exampleData, path.split(".")).some(isSamePlace));
   };
   const facesOf = (placeSchema, path) => findFaces(photoPlaces.findPlacePhoto(after, path, animationList, placeSchema));
   const putOn = (placeSchema, record, face) => {

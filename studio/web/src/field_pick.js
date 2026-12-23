@@ -9,6 +9,7 @@ import {sayChoice} from "./menu_words.js";
 import {dropStars} from "./word_sizes.js";
 import {collectIdFields, listChoicesFrom, makeFreeId, sayItemByChoices} from "./project_model.js";
 import {isNamedLink, makeLink} from "./links.js";
+import {followFileKind, sayBoxKind} from "./picture_choice.js";
 
 function splitPath(path) {
   return String(path).split(".").filter((part) => part !== "").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
@@ -663,6 +664,29 @@ export function sayNothingMoved(schema, data, path, isMovable) {
 // Is the box at the path one that takes a picture or a recording? Its value names a file, which no person types or reads.
 export function isPictureField(schema, path) {
   return Array.isArray(readFieldSchema(schema, path).prefix_choices);
+}
+
+// Give me the picture or recording box of the picked thing, {path, value, schema, words: "Change picture"}: the photo itself when it was pressed, else
+// the one its item holds; null for a thing without one.
+export function findPictureBox(schema, data, field, textField) {
+  const itemSchema = ANIMATION_PATH.test(field) ? {} : readFieldSchema(schema, field);
+  const item = readFieldValue(data, field);
+  const ownKey = Object.entries(itemSchema.properties || {}).find(([, box]) => Array.isArray(box.prefix_choices) && !box.kept_for_old && isShownForRecord(box, itemSchema, item))?.[0];
+  const path = textField && isPictureField(schema, textField) ? textField : Array.isArray(itemSchema.prefix_choices) ? field : ownKey && `${field}.${ownKey}`;
+  if (!path) {
+    return null;
+  }
+  const boxSchema = readFieldSchema(schema, path);
+  const value = readFieldValue(data, path) ?? "";
+  return {path, value, schema: boxSchema, words: `${value === "" ? "Add" : "Change"} ${sayBoxKind(boxSchema)}`};
+}
+
+// Give me the data with another picture in the box at the path; a photo in a clip's place makes the thing a photo (`sets_kind`).
+export function writePicture(schema, data, path, value) {
+  const written = writeFieldValue(data, path, value);
+  const partList = splitPath(path);
+  const key = partList.pop();
+  return changeAt(written, partList, (record) => followFileKind(readFieldSchema(schema, partList.join(".")), record, key));
 }
 
 // Give me the name of a box of an action ("animations.1.events.0.targets.0"), in the action's own words: "Needle value in animation 2"; else "".
