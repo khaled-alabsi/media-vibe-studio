@@ -1131,6 +1131,7 @@
       document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
     }
     noteList = [];
+    isLiveView = timeline.isLiveView === true;
     masterTimeline = gsap.timeline({paused: true});
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
@@ -1323,6 +1324,17 @@
     noteList = [...noteList.filter((note) => note !== text), text];
   }
 
+  // A name the page cannot draw. In the Studio's live view the person is still typing it: `note` says so under the picture and the page draws on
+  // without it. Everywhere else the page stops with `reason`, so no video is made with a part missing.
+  let isLiveView = false;
+
+  function leaveOutUnknown(note, reason) {
+    if (!isLiveView) {
+      throw new Error(reason);
+    }
+    sayNote(note);
+  }
+
   // An event that names several parts brings them in one after the other, and the last one is in at most
   // ARRIVAL_WINDOW_SECONDS after the first: a sentence that names four cards shows all four while it is spoken, never the
   // last one two seconds after its words. A `step` the teacher gave is kept as given.
@@ -1498,6 +1510,7 @@
     findPhotoPart,
     drawPrintEdge,
     sayNote,
+    leaveOutUnknown,
     listNotes() { return noteList; },
     readEventStep,
     defineTemplate(templateBuilder) { buildScene = templateBuilder; },

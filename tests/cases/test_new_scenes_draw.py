@@ -120,7 +120,7 @@ def _check_scenes_draw(item_list: list[dict]) -> None:
             continue
         timing = preview["timing"]
         timeline, _ = scene_preview_service.compile_scene_timeline(scene=item["scene"], timing=timing, resolution=resolution,
-                                                                   style_name=STYLE_NAME, fps=15)
+                                                                   style_name=STYLE_NAME, fps=15, is_live_view=True)
         second_list = [round(animation["end"] - 0.05, 3) for animation in timing["animations"]]
         step_list = [round(step * SEEN_STEP_SECONDS, 3) for step in range(1, int(second_list[-1] / SEEN_STEP_SECONDS) + 1)]
         script = (SEEN_FIELD_SCRIPT.replace("FIELD", json.dumps(item["field"])).replace("MOMENTS", json.dumps(second_list + step_list))

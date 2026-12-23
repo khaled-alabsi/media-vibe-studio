@@ -203,6 +203,8 @@ def compile_scene_timeline(scene: dict,
                      for unknown in unknown_list]
     placed_timeline = event_timing.place_event_starts(timeline=timeline)
     placed_timeline["style"] = style_name
+    if is_live_view:      # the page then draws on without a name it does not know yet, and says so (`leaveOutUnknown` in page_kit.js)
+        placed_timeline["isLiveView"] = True
 
     return placed_timeline, finding_list
 

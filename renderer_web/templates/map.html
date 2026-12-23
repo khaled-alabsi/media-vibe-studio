@@ -119,8 +119,9 @@
       const parts = features.filter((feature) => [feature.properties.name, feature.properties.name_en]
         .some((name) => name && name.toLowerCase() === wanted));
       if (parts.length === 0) {
-        throw new Error(`the map knows no river named ${river.name}: give its English name as Natural Earth has it, `
-                        + "or leave it out");
+        kit.leaveOutUnknown(river.name.trim() === "" ? "Name the river to draw." : `The map knows no river “${river.name}”, so it is not drawn yet.`,
+                            `the map knows no river named ${river.name}: give its English name as Natural Earth has it, or leave it out`);
+        continue;
       }
       const visible = [];
       for (const part of parts) {
@@ -508,7 +509,9 @@
           const shade = (data.shades || []).find((entry) => entry.country === countryName);
           const countryPath = countryPaths.get(countryName);
           if (!shade || !countryPath) {
-            throw new Error(`shade names ${countryName}; it must be in data.shades and be a Natural Earth country name`);
+            kit.leaveOutUnknown(countryName.trim() === "" ? "Name the country to colour." : `The map knows no country “${countryName}”, so it is not coloured yet.`,
+                                `shade names ${countryName}; it must be in data.shades and be a Natural Earth country name`);
+            return;
           }
           // the colour is laid over the land at about half, so the land shows through and a name on it stays readable
           const overlay = document.createElementNS("http://www.w3.org/2000/svg", "path");

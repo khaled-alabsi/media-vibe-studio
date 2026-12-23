@@ -11,7 +11,7 @@ import {addBeside, readFieldSchema, readFieldValue, removeFieldItem, writeFieldV
 import {isMadeForFrame} from "../../studio/web/src/frame_shape.js";
 import {carryKeyGroup} from "../../studio/web/src/kind_change.js";
 import {makeToolMemory, switchTool} from "../../studio/web/src/look_switch.js";
-import {buildListItem} from "../../studio/web/src/new_item.js";
+import {buildListItem, sayWhyFull} from "../../studio/web/src/new_item.js";
 import {buildSceneFromTemplate, changeSceneContent, listIdWordByList, sayIdWordOfKey} from "../../studio/web/src/project_model.js";
 import {applyMatchingRules, expandSchemaRefs, findPlaceNames, followPlaces, isCopiedList, isRecord} from "../../studio/web/src/schema_rules.js";
 import {listCardEntries, listLooks} from "../../studio/web/src/tool_families.js";
@@ -41,7 +41,7 @@ function listOpenLists(entry, data) {
       if (schema.grid_of) {
         return;
       }
-      const isOpen = value.length > 0 && value.length < (schema.maxItems ?? Infinity) && !schema.prefixItems && !isCopiedList(entry.dataSchema, path)
+      const isOpen = value.length > 0 && isRecord(schema.items) && sayWhyFull(schema, value, entry.dataSchema, data) === "" && !schema.prefixItems && !isCopiedList(entry.dataSchema, path)
         && findPlaceNames(schema, entry.dataSchema, data) === undefined && isRecord(schema.items);
       if (isOpen) {
         found.push(path);
