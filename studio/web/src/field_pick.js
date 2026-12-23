@@ -786,7 +786,8 @@ export function sayDrop(schema, oldData, newData, path) {
     };
     return `${schema?.properties?.[key]?.has_no_direction ? "Link" : "Arrow"} from ${nameOf(link.from)} to ${nameOf(link.to)} added`;
   }
-  return `Moved ${sayItemName(schema, oldData, path) || sayPlaceName(schema, path) || "it"}`;
+  const boxName = sayPlaceName(schema, path).replace(/^The /, "the ");
+  return `Moved ${(isPictureField(schema, path) ? "" : sayItemName(schema, oldData, path)) || boxName || "it"}`;      // a picture's own value is a file's name
 }
 
 // The boxes of a number a pull sets (a needle's reading, a slice's share, a bar's length, where a zone ends, a clock's time), not those of a place.

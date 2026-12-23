@@ -3,7 +3,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {addBeside} from "../web/src/field_pick.js";
+import {addBeside, sayDrop} from "../web/src/field_pick.js";
 import {buildListItem} from "../web/src/new_item.js";
 import {movePlacesToNewPhoto} from "../web/src/new_photo.js";
 import {buildSceneFromTemplate, changeSceneContent, sayLostActions} from "../web/src/project_model.js";
@@ -128,6 +128,26 @@ test("the note of a new photo speaks of the old photo, and says which cards move
   assert.match(change("spotlight_photo", {src: "resource:one.jpg", spots}, {src: "resource:two.jpg", spots: []}), /places marked on the old photo are gone/);
   const [ada, ben] = [{id: "a", name: "Ada", x: 0.1, y: 0.1, w: 0.1, h: 0.1}, {id: "b", name: "Ben", x: 0.3, y: 0.1, w: 0.1, h: 0.1}];
   assert.match(change("face_tour", {src: "resource:one.jpg", faces: [ada, ben]}, {src: "resource:two.jpg", faces: [{...ada, x: 0.5}]}), /The cards went to the faces of the new photo; no face was found for Ben/);
+});
+
+test("the note of a new photo says that the frame round the face moved, not that it is gone defect", () => {
+  // Defect: the face frame went to the face of the new photo while the note said "The places marked on the example's photo are gone".
+  // Fix: a face frame that is still there is said to have moved; places that went are still said to be gone.
+  const say = (name, options) => {
+    const {before, moved} = move(name, (data) => { data.src = "resource:own.jpg"; }, options);
+    const wrap = (data) => ({scenes: [{id: "s", template: name, data, animations: []}]});
+    return sayLostActions(wrap(before), wrap(moved), [readEntry(name)]);
+  };
+  for (const name of ["depth_photo", "memorial_fade", "set_take"]) {
+    assert.equal(say(name, {findFaces: () => [FACE]}), "The frame round the face moved to the new photo", name);
+  }
+  assert.match(say("spotlight_photo", {findFaces: () => [FACE]}), /^The places marked on the example's photo are gone/);
+});
+
+test("a photo pulled on the picture is named by its box, never by its file defect", () => {
+  // Defect: the note after a pull said "Moved sample:example-photo.jpg". Fix: a picture is named by the title of its box.
+  const {dataSchema, example} = readEntry("depth_photo");
+  assert.equal(sayDrop(dataSchema, example.data, {...example.data, face: FACE}, "src"), "Moved the photo");
 });
 
 test("an item with a photo of its own loses the example's point when its photo changes, and the items beside it keep theirs", () => {

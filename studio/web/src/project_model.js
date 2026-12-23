@@ -1743,6 +1743,13 @@ function sayMovedFaces(before, data) {
   return `The cards went to the faces of the new photo${lostList.length > 0 ? `; no face was found for ${joinWords(lostList)}` : ""}`;
 }
 
+// Give me the words for the one face frame of a tool that went over to a new photo, or "" when another place was marked and went, or no frame is left.
+function sayMovedFace(schema, before, data) {
+  const isFrame = (face) => face !== null && typeof face === "object";
+  const isOnlyFace = isFrame(before?.face) && isFrame(data?.face) && !isPlaceLeftWithOldPhoto(schema, {...before, face: undefined}, {...data, face: undefined});
+  return isOnlyFace ? "The frame round the face moved to the new photo" : "";
+}
+
 // Give me the words for the actions a change of the content took along ('Also gone: "Swap two cells" in animation 2'), then for the animations left
 // with none, or "" when it took none. Before them it says when a new photo took the example's places along. `templateList` is the catalogue, for the names the menu gives the actions. The chalkboard's own
 // buttons take one action each and say so themselves.
@@ -1761,7 +1768,7 @@ export function sayLostActions(before, after, templateList = []) {
     }
     const entry = templateList.find((one) => one.name === scene.template);
     if (entry?.dataSchema && isPlaceLeftWithOldPhoto(entry.dataSchema, old.data, scene.data)) {
-      placeWords = sayMovedFaces(old.data, scene.data) || (JSON.stringify(old.data) === JSON.stringify(entry.example?.data) ? "The places marked on the example's photo are gone" : "The places marked on the old photo are gone");
+      placeWords = sayMovedFaces(old.data, scene.data) || sayMovedFace(entry.dataSchema, old.data, scene.data) || (JSON.stringify(old.data) === JSON.stringify(entry.example?.data) ? "The places marked on the example's photo are gone" : "The places marked on the old photo are gone");
     }
     goneList.push(...listItemsGoneAlong(entry?.dataSchema, old.data, scene.data));
     joinedList.push(...sayRejoined(entry?.dataSchema, old.data, scene.data));
