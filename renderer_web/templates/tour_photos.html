@@ -48,7 +48,11 @@
   const PUSH_IN_SHARE = 0.04;              // a photo is this much larger at its stop's end than at its start
   const YEAR_PX = 58;                      // the year on the pass, in the rock look's measure
   const PLACE_PX = 36;                     // the place under it: no word of a Short is under 34 px
-  const PASS_LEFT_PX = 170;               // the pass's left edge: its card stays 120 px in from the side at the widest of its swing
+  const PASS_LEFT_PX = 170;               // the pass's left edge: its card stays 120 px in from the side at the widest of its swing; it hangs further
+                                           // right only when a face stands there
+  const PASS_STEP_PX = 10;                 // the places along the top edge are tried this far apart
+  const FACE_ROOM_PX = 24;                 // clear picture between a hanging pass and a face
+  const HAIR_SHARES = [0.35, 0];           // a found face leaves its hair out: a place clear of the hair too is looked for first, then of the face alone
   const PASS_DROP_SECONDS = 0.4;           // the pass falls in from above the frame in this long
   const PASS_SHOWN_SECONDS = 2.9;          // from the start of its fall to the start of its way up: long enough to read a year and a place
   const PASS_UP_SECONDS = 0.3;             // it is pulled up out of the frame in this long
@@ -95,7 +99,7 @@
       const held = PhotoCameraKit.holdFacesWhole({toolName: "tour_photos", photoName: `stop ${stop.id}`, move: stop,
                                                   faceList: faceEntry ? faceEntry.faces : [], wideShown: shownAt(baseScale),
                                                   closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))});
-      stopList.push({...stop, from: held.from, to: held.to, image, baseScale, start: stopList.length === 0 ? 0 : kit.findEventStart(timeline, event), animation: event.animation});
+      stopList.push({...stop, from: held.from, to: held.to, image, baseScale, faceList: faceEntry ? faceEntry.faces : [], start: stopList.length === 0 ? 0 : kit.findEventStart(timeline, event), animation: event.animation});
     }
     stopList.forEach((stop, number) => { stop.end = number + 1 < stopList.length ? stopList[number + 1].start : sceneEnd; });
     const canvas = document.getElementById("photoCanvas");
@@ -106,7 +110,6 @@
     const pass = document.getElementById("pass");
     const yearLine = document.getElementById("year");
     const placeLine = document.getElementById("place");
-    pass.style.left = `${PASS_LEFT_PX}px`;
     // a look scales the words to how large its font reads, so a narrow font's place line is no smaller than Inter's
     for (const [line, sizePx] of [[yearLine, YEAR_PX], [placeLine, PLACE_PX]]) {
       Object.assign(line.style, {fontFamily: `"${look.font}", "Inter", sans-serif`, fontWeight: "400", letterSpacing: look.spacing,
@@ -123,6 +126,52 @@
 
       return PhotoCameraKit.mixPlaces(placeView(stop.from, stop.baseScale), placeView(stop.to, stop.baseScale * (1 + PUSH_IN_SHARE)), share);
     };
+    // the words on a stop's pass (a stop whose sentence says no year and no place has nothing to write on it, so no pass falls in)
+    const writePass = (stop) => {
+      const yearText = stop.year === undefined ? "" : String(stop.year);
+      const placeText = stop.place || "";
+      if (yearLine.textContent !== yearText || placeLine.textContent !== placeText) {
+        yearLine.textContent = yearText;
+        placeLine.textContent = placeText;
+      }
+
+      return yearText !== "" || placeText !== "";
+    };
+    // when a stop's pass falls in, and when it is pulled up again
+    const findPassTimes = (stop, number) => {
+      const dropTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
+
+      return {dropTime, upTime: Math.min(dropTime + PASS_SHOWN_SECONDS, stop.end - PASS_UP_SECONDS)};
+    };
+    // where along the top edge a stop's pass hangs: the first place from the left where it covers no face from its fall to its way up.
+    // The owner: "Never write on people's faces". A photo whose faces leave no such place is refused by name.
+    const findPassLeft = (stop, number) => {
+      if (!writePass(stop) || stop.faceList.length === 0) {
+        return PASS_LEFT_PX;
+      }
+      const {dropTime, upTime} = findPassTimes(stop, number);
+      const room = FACE_ROOM_PX + pass.offsetHeight * Math.sin(SWING_START_DEGREES * Math.PI / 180);
+      const placeList = [];
+      for (let time = dropTime; time <= upTime + PASS_UP_SECONDS; time += 0.25) { placeList.push(placeOf(stop, time)); }
+      for (const hairShare of HAIR_SHARES) {
+        const isClear = (left) => placeList.every((place) => stop.faceList.every((face) => {
+          const faceLeft = place.left + face.x * place.width;
+          const faceTop = place.top + (face.y - hairShare * face.h) * place.height;
+          const faceBottom = place.top + (face.y + face.h) * place.height;
+
+          return left + pass.offsetWidth + room <= faceLeft || left - room >= faceLeft + face.w * place.width
+                 || faceTop >= pass.offsetHeight + FACE_ROOM_PX || faceBottom <= 0;
+        }));
+        for (let left = PASS_LEFT_PX; left + pass.offsetWidth <= FRAME_W - PASS_LEFT_PX; left += PASS_STEP_PX) {
+          if (isClear(left)) {
+            return left;
+          }
+        }
+      }
+      throw new Error(`tour_photos: stop ${stop.id}: the pass with "${yearLine.textContent} ${placeLine.textContent}" finds no place at the top of the photo `
+                      + "that covers no face. Give the year to the stop of another photo of the same sentence, or take a photo with room above the heads.");
+    };
+    stopList.forEach((stop, number) => { stop.passLeft = findPassLeft(stop, number); });
     // a photo drawn `shift` pixels to the side, smeared across `smear` pixels as a fast move smears on film
     const drawSmeared = (stop, time, shift, smear) => {
       const place = placeOf(stop, time);
@@ -155,18 +204,11 @@
       }
 
       // the pass: it falls in as the photo lands, swings on its strap, and is pulled up again before the camera moves on
-      // (a stop whose sentence says no year and no place has nothing to write on it, so no pass falls in)
-      const yearText = stop.year === undefined ? "" : String(stop.year);
-      const placeText = stop.place || "";
-      if (yearLine.textContent !== yearText || placeLine.textContent !== placeText) {
-        yearLine.textContent = yearText;
-        placeLine.textContent = placeText;
-      }
+      const hasPass = writePass(stop);
+      pass.style.left = `${stop.passLeft}px`;
       const at = `stops.${data.stops.indexOf(stopById.get(stop.id))}`;
       [[canvas, "src"], [pass, "place"], [yearLine, "year"], [placeLine, "place"]].forEach(([element, key]) => kit.markField(element, at, `${at}.${key}`));
-      const hasPass = yearText !== "" || placeText !== "";
-      const dropTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
-      const upTime = Math.min(dropTime + PASS_SHOWN_SECONDS, stop.end - PASS_UP_SECONDS);
+      const {dropTime, upTime} = findPassTimes(stop, number);
       const sinceDrop = time - dropTime;
       const inShare = !hasPass || sinceDrop < 0 ? 0 : (time < upTime ? settleBack(sinceDrop / PASS_DROP_SECONDS) : 1 - Math.pow(clamp((time - upTime) / PASS_UP_SECONDS, 0, 1), 2));
       const swing = SWING_START_DEGREES * Math.exp(-SWING_FADE_A_SECOND * Math.max(0, sinceDrop)) * Math.cos(2 * Math.PI * SWINGS_A_SECOND * Math.max(0, sinceDrop));
@@ -175,7 +217,7 @@
       // a pass wholly above the frame is hidden, so its year and place never count as words shown outside the picture
       pass.style.visibility = inShare > 0 ? "visible" : "hidden";
       window.tourPhotosState = {time, stopNumber: number + 1, stopCount: stopList.length, whipShare, year: stop.year, place: stop.place,
-                                pass: {left: PASS_LEFT_PX, width: pass.offsetWidth, height: pass.offsetHeight, inShare, swing},
+                                pass: {left: stop.passLeft, width: pass.offsetWidth, height: pass.offsetHeight, inShare, swing},
                                 photo: placeOf(stop, time),
                                 frame: {width: FRAME_W, height: FRAME_H}};
     };

@@ -1,5 +1,5 @@
 {
   "settings": {
-    "design": {"closing_question_scene": false, "lead_in_seconds": 0.8, "person_recording_played": false}
+    "design": {"closing_question_scene": false, "lead_in_seconds": 0.8, "person_recording_played": false, "named_people_shown": true}
   }
 }

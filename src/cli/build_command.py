@@ -241,7 +241,9 @@ def cmd_build(args: argparse.Namespace) -> int:
         if not args.is_voice_only:                            # the voice may be spoken before the scenes are planned
             refusal_list += studio_project_service.list_empty_opening_refusals(project)
         if not args.is_from_page:
-            refusal_list += studio_project_service.list_unnamed_focus_refusals(project)
+            if not args.is_voice_only:                       # what the screen shows matters only once it is drawn
+                refusal_list += studio_project_service.list_unnamed_focus_refusals(project)
+                refusal_list += studio_project_service.list_unseen_people_refusals(project)
             refusal_list += studio_project_service.list_step_file_refusals(project=project,
                                                                            project_dir=media_dir.parent,
                                                                            is_voice_only=args.is_voice_only)

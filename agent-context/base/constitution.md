@@ -357,9 +357,12 @@ How the camera moves.
 
 32. **Never move the camera on a picture without a word that asks for it, never zoom in on a part, go away and come back, and
     never swing left and right or up and down.** The camera goes to a part of a photo only at the word that names that very
-    part, slowly, in one straight way. A sentence that names nothing on the photo gets another photo or no move. ❌ "Her
+    part, slowly, in one straight way. A sentence that names nothing on the photo gets another photo, no move, or only the
+    tool's own very small push: the owner, "I like camera movement. It's very beautiful but it should make sense. Or the
+    movement should be very tiny when ... we cannot add any sense to it". ❌ "Her
     mother had been a soap opera actress" while the camera drops to the door of a house. The owner, of that house: "wrong
-    camera moves on object ... It was un needed sudden up and down". A tour of
+    camera moves on object ... It was un needed sudden up and down". Every part a camera goes to carries the spoken words
+    that name it (`named_by`), and the build refuses one with none. A tour of
     faces visits each person once, in the order the voice names them, and a name card says the person's own name, never
     a film or a role. **Why:** a face tour zoomed in on Caine, moved to Christian Bale with the card "The Dark Knight",
     then came back to Caine, and the owner: "Why the fuck you zoom in? You put the name, you change to another

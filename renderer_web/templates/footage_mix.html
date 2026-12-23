@@ -33,7 +33,7 @@
   // Every moment is drawn from the time alone (kit.onSeek), and each clip is seeked to its own second before the frame is taken.
   const CHANGE_SECONDS = {fade: 0.25, slide: 0.45, zoom_through: 0.4};
   const ZOOM_THROUGH_SCALE = 0.3;          // the old item flies this much nearer the camera as it fades over the new one
-  const PHOTO_MOVE_SHARE = 0.12;           // a photo's push or pull covers this much more of the photo over its time on screen
+  const PHOTO_MOVE_SHARE = 0.05;           // a photo's own push or pull covers this much more of it over its time on screen: a very small move, since no word names its aim (as spotlight_photo's)
   const MIN_PHOTO_MOVE_SHARE = 0.04;       // a photo too small to move this much and stay sharp is refused
   const DRIFT_PER_SECOND = 0.012;          // after its move the camera goes on pushing in this slowly, so it never stands still
   const FACE_DRIFT_SECONDS = 4;            // after a focus on a face the drift goes on this long, then rests: the room the focus leaves (as its zoom cap above)

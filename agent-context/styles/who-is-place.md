@@ -56,8 +56,7 @@ Every video of this style:
   that fit to the theme." It never opens on a map, a title or a question such as "What is ...?": the video is the
   answer.
 - Is carried by real footage of the place. A scene shows a clip of the place first. Where no free clip shows what
-  the sentence says, a sharp photo fills the frame and the camera zooms and moves through it as if it were filmed.
-  The owner: "I would show clips, video clips, gathered video clips from these beautiful places or the places were
+  the sentence says, a sharp photo fills the frame, and the camera moves in on what the voice names in it. The owner: "I would show clips, video clips, gathered video clips from these beautiful places or the places were
   affected from some historical changes, catastrophe ... And if not there are no clips, I would show image with
   zoom walking around it as if it's video. I would look for high quality images."
 - Tells only what a viewer does not know yet: the place's history, its views, and the facts that surprise. The
@@ -85,8 +84,18 @@ Every video of this style:
   doesn't need to be a question ... Find another way." Bad: "Would you dive a fleet sunk by an atom bomb?" after the
   price of a dive. Good: "Seventy years after the last bomb, the lagoon is quiet again, and the people it was taken
   from still cannot come home."
-- Moves the camera over every photo, so a photo looks like filmed footage. The owner: "I really like how you made
-  the images look like a video by zooming in and moving the camera."
+- Moves the camera with sense. At the word that names a thing seen in the photo, the camera goes to that thing. At every
+  other sentence the photo only has the tool's own very small push, which no viewer takes for a move to something. The
+  owner: "I really like how you made the images look like a video by zooming in and moving the camera", then, of a gorge
+  zoomed in on its rock while the voice said a woman's name: "I expected to see what the speaker says but it seems like
+  random camera movement ... I like camera movement. It's very beautiful but it should make sense. Or the movement should
+  be very tiny when ... we cannot add any sense to it."
+- Shows people, and shows each person it names. A person is named only when a picture of that person is on screen at the
+  name; a person nobody has a free picture of is told by who they were ("a mother who lived there"), over a picture of the
+  people of that place and time. Between the views of the place come the people who lived and worked there, what they did,
+  and the things they used. The owner: "you mentioned a lot of people but you never show none of them. So that is boring
+  ... we need to make this ... doco more alive. So we need more photos ... than showing ... mountains or some hills or some
+  boring stuff."
 - Has a YouTube title that feels like horror and danger and hides the place's name: it says the place's strongest
   fact, and the video names the place. The owner: "for this style I need a very interesting name. It feels like
   Horror and Danger", then "let's make the YouTube title more mysterious by hiding the name". Good: "These islands
@@ -106,7 +115,11 @@ Anti-patterns, never in any video of this style:
 - **Never a picture on a carrier.** A photo or a clip of the place is never shown on a postcard, in a notebook, in
   a file, on a card or in a window (constitution rule 4): the place itself fills the screen. The owner, of a story
   told on postcards: "showing postcard is kind of lame".
-- **Never a still photo held still.** A photo on screen always has the camera moving through it.
+- **Never a camera move to a thing the voice does not name.** ❌ "In nineteen fifty, Olga Soter arrived with her husband"
+  while the camera zooms in on a rock ledge. ✅ The same words over a photo of a family at the town in those years, with
+  the tool's own very small push. ✅ "Asbestos waste was spread on the racecourse" while the camera goes to the racecourse.
+- **Never landscape after landscape.** Two sentences in a row of the story are never both told over a hill, a rock, a
+  cliff or an empty valley: a picture of people, of work, of a building or of a thing of the story comes between.
 - **Never an event told over a picture of something else.** A sentence about an earthquake, a fire or a flood is
   spoken over a picture or a clip of that event or of what it left behind. A pretty picture of the place today
   under it tells the viewer nothing. With no such picture the sentence leaves the video. The owner, of an
@@ -150,8 +163,11 @@ Anti-patterns, never in any video of this style:
 - The video is tall (1080 x 1920) and uses the full length YouTube gives a Short: about 170 seconds, never 180
   seconds or more. The owner: "the focus is the short video format ... at least the short video format should be
   there."
-- Most pictures of the video show the place itself. A picture of another place of the same kind (another beach,
-  another mine) never stands in for it. A picture of a person comes only where the sentence names that person.
+- Every picture shows the place, its people or a thing of its story. A picture of another place of the same kind (another
+  beach, another mine) never stands in for it. A portrait comes only where the sentence names or tells of that person.
+- Every person the words name stands in the project's `people` with the pictures that show them (`{"name": "Roger Cook",
+  "pictures": ["cook.jpg"]}`), and every other name of two words or more in `otherNames` (`["Port Hedland"]`). The build
+  refuses a person named while none of their pictures is on screen.
 - A picture shows the time the sentence speaks of (constitution rule 40): the story of 1974 is told over a picture
   of that time, never over today's.
 - Every number has its unit and is one a viewer can feel: a height beside something known, a distance as a drive or
@@ -187,6 +203,11 @@ Anti-patterns, never in any video of this style:
 - For every person, group or animal the place's story hurt or moved, collect what came of them, with its source:
   who fell ill or died, how many, how soon, where they were taken, whether they came back. Write "no source found"
   beside one you searched for and did not find, so the script tells only what is known.
+- For every person the note names, search a free photo or film of that person by name (Wikimedia Commons, Flickr, Openverse,
+  the archives of the country, the person's office or party), and write the file or "no free picture found, searched ..."
+  beside the name. Then search pictures of life at the place in its time: the families, the workers at work, the school,
+  the shop, a feast, a protest, a court, and the known people who spoke, sang or wrote of it. A note whose pictures are
+  nearly all land and ruins is not finished.
 - For media, search video clips of the place first: clips from the air, clips of what a visitor sees, and clips of
   what its story left behind (the ruins, the flooded valley, the empty town). Search the sites whose clips are free
   to use (Wikimedia Commons' videos, Pexels, Pixabay, the films of a public body such as NASA, and the place's
@@ -226,6 +247,9 @@ Anti-patterns, never in any video of this style:
   scene with no such fact is left out, "What you see there" and "Facts" included: "Where it is" and "Going there"
   stay short and carry one such fact each where the note has one (how far from anything it lies, the one day a
   year it opens).
+- Of two people who tell the same thing, take the one a free picture shows. Write beside each scene the people it names,
+  each with their picture; a person with no picture is written as who they were, with no name, and a scene of the story
+  with no picture of people, of work or of a thing of the story gets one searched now.
 - Tell an event only when the usable media shows it or what it left behind. An event with no such picture stays on
   the gap list and out of the plan, however important it is.
 - Take the template's scene list as a menu, never as the plan. Keep the five parts every video keeps: the opening
@@ -281,6 +305,9 @@ Anti-patterns, never in any video of this style:
   the next ("The capital, Yaoundé, is about three hundred and fifteen kilometres away."), since the fall shows the city
   at its name.
   A sentence about the region's hills or green land is true of many places: leave it out.
+- Name a person only when the usable media holds a picture of that person. Otherwise say who they were: ❌ "In nineteen
+  fifty, Olga Soter arrived with her husband and children" with no picture of her. ✅ "In nineteen fifty, a mother arrived
+  with her husband and children." A person named only to be told apart from others is left out.
 - Say how and when a thing started, with the year, never only that it happened.
 - When the story has a solution (a pipe, a dam, a wall, a law), tell the solution first, then the technical
   explanation of why it works, in the same scene right after it: how the danger builds up, and what the solution does
@@ -315,6 +342,8 @@ Anti-patterns, never in any video of this style:
   it.
 - Refuse as `major` a sentence that tells how to enter a closed, private or unsafe place, and a "Going there" whose
   price, hours or season the note does not hold.
+- Refuse as `major` a name of a person the usable media holds no picture of: list every person the script names, and write
+  the file that shows each one beside the name. The fix says who the person was in place of the name.
 - Refuse as `major` an advert word ("paradise", "must see", "best kept secret", "breathtaking"): the script says
   what is there.
 - What a newspaper reported is told as "the Guardian reported", never as plain fact.
@@ -344,6 +373,9 @@ Anti-patterns, never in any video of this style:
   as "Draw sketches" allows, with the searches you made beside it, or hold the nearest true picture with a move.
 - Every picture or word on screen comes in at the word that names it, never before (constitution rule 3). A
   sentence the voice needs more than about 6 seconds for gets a second change on screen.
+- Beside every sentence write three things: the person it names and the picture that shows them; the camera move, with the
+  spoken words that name the thing it goes to (they go into the part's `named_by`), or "own small push"; and the kind of
+  picture (`people`, `work`, `building`, `thing`, `land`). Two `land` lines never follow each other in the story.
 - Place every year, date and name tag top left, in every scene and every tool: in `footage_mix` a `text` with
   `place` set to `top_left`, in `spotlight_photo` a `label` with `place` set to `top_left`, in `place_dive` the
   name's own tag, in `screen_recording` a `text` with `place` set to `top_left`. Give every scene of these tools the
@@ -398,7 +430,7 @@ Anti-patterns, never in any video of this style:
     with a photo mixed in (its `move` set) where a sentence has no clip. Never a photo beside a list of points.
   - **The story walk**: one picture for each event, in time order: `spotlight_photo` with `photos` and `light`
     set to `none`, so each photo fills the frame in even light and the camera glides to what the sentence names
-    like filmed footage, with the year as the caption of each. Use photos about 2700 px tall or more, so the
+    like filmed footage (a sentence that names nothing in the photo gets no `focus`), with the year as the caption of each. Use photos about 2700 px tall or more, so the
     camera can close in, a small one enlarged first (Research enhancement). An event whose
     trace was filmed (the dug-out town, the ruin, the dam) is told over that clip in the scene of "The turning
     point" or "What you see there" when its words belong there. All events of the walk go on this one scene, never
@@ -464,8 +496,12 @@ Anti-patterns, never in any video of this style:
 - Add these faults: a picture of another place standing in for this one; a picture of today under a sentence about
   the past while a picture of that time is in the usable media; a map or a globe on screen for more than about 8
   seconds with nothing moving; a photo planned for a sentence while the usable media holds a clip that shows the
-  same thing; a photo planned with no camera move; an opening planned on one picture while the usable media holds
-  clips.
+  same thing; an opening planned on one picture while the usable media holds clips.
+- Go through the plan twice more, and mark each of these as a fault. First the people: write down every person the words
+  name and what is on screen at the name; a rock, a house or a sign under a person's name is a fault. Then the camera:
+  write down every camera move, the thing it goes to and the spoken word that names that thing; a move with no such word is
+  a fault, and its fix is no move or another photo, never a word added to the script for it. Then read the kinds of picture
+  in order: two of land in a row in the story are a fault.
 
 ## Draw sketches
 
@@ -511,9 +547,12 @@ Anti-patterns, never in any video of this style:
 - Refuse as `major` a video that does not open on the place itself, one that opens on one still picture while the
   usable media holds clips of the place, one whose "Where it is" comes before the hook, one with no "Going there",
   and one whose story walk is not in time order.
-- Refuse as `major` a photo or a clip shown on a carrier (a postcard, a notebook page, a file, a card, a window), a
-  photo that stands still for a whole sentence, and a scene told over a photo while the usable media holds a clip
-  that shows the same thing.
+- Refuse as `major` a photo or a clip shown on a carrier (a postcard, a notebook page, a file, a card, a window), and a
+  scene told over a photo while the usable media holds a clip that shows the same thing.
+- Refuse as `major` a camera that goes to a thing the voice does not name then, and a person named while the screen does not
+  show them. Go through the video sentence by sentence and write for each: who or what the voice names, what the screen
+  shows, and where the camera goes. A viewer who hears a name looks for a face.
+- Refuse as `major` two sentences in a row of the story told over land alone (a hill, a rock, a cliff, an empty valley).
 - Count the seconds of the video that show a clip. When the usable media holds clips and they fill less than a
   third of the video, say so as a `major` fault of the plan.
 - Refuse as `major` a picture of another place shown as this one, and a legend shown as a fact (a "ghost photo", a

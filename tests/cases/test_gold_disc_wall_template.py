@@ -137,6 +137,31 @@ def test_a_wall_whose_last_song_comes_late_still_zooms_out_to_the_whole_wall_def
                   f"camera {end['camera']}, whole wall at zoom {end['wholeZoom']}")
 
 
+# where the ink of the first plate's title ends and where its year's ink begins, in pixels of the plate, and the room of one title line
+INK_SCRIPT = ("const pen = document.createElement('canvas').getContext('2d');"
+              "const measure = (element) => { const style = getComputedStyle(element); pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;"
+              " const ink = pen.measureText(element.textContent), line = parseFloat(style.lineHeight);"
+              " const lastBaseline = element.offsetTop + element.offsetHeight - line + (line - ink.fontBoundingBoxAscent - ink.fontBoundingBoxDescent) / 2"
+              " + ink.fontBoundingBoxAscent;"
+              " return {line, lastBaseline, ascent: ink.actualBoundingBoxAscent, descent: ink.actualBoundingBoxDescent}; };"
+              "const title = measure(document.querySelector('.title')), year = measure(document.querySelector('.year'));"
+              "return {titleEnd: title.lastBaseline + title.descent, yearStart: year.lastBaseline - year.ascent, line: title.line, "
+              "ink: title.ascent + title.descent, rows: Math.round(document.querySelector('.title').offsetHeight / title.line)};")
+INK_ROOM_PX = 8      # clear metal between a title's lowest letter tail and the year under it
+
+
+def test_a_plates_title_never_runs_into_its_year_defect():
+    # Defect: a singer Short's plate "California Girls" in the script font of pop had the tail of its "g" run into "1965", and its
+    # "f" into the line below, since each line got only its font size as room.
+    # Fix: the page gives each title line the room of its letters' ink, and puts the year under the lowest tail.
+    data = {"genre": "pop", "artist": "Example Band", "records": [{"id": "girls", "title": "California Girls", "year": 1965, "certified": "platinum"},
+                                                                    {"id": "second", "title": "Second Example", "year": 1988}]}
+    ink = _read_page(time=2.0, data=data, script=INK_SCRIPT)
+    harness.check("the title stands on two lines", ink["rows"] == 2, str(ink))
+    harness.check("the year starts below the title's lowest tail", ink["yearStart"] - ink["titleEnd"] >= INK_ROOM_PX, str(ink))
+    harness.check("a title line has the room its letters need", ink["line"] >= ink["ink"], str(ink))
+
+
 SIDE_BAND_PX = 120   # a phone's player cuts this much off each side of a tall picture
 AWARD_SCRIPT = ("return {boxes: [...document.querySelectorAll('.award')].map((award) => { const box = award.getBoundingClientRect(); "
                 "return [box.left, box.right, box.top, box.bottom]; }), "

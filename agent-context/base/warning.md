@@ -293,7 +293,14 @@ when it is relevant to your work. The constitution's opening says what this file
   roadmap thing." What he kept was one sentence, "This is the story of ...", over a picture of the subject, as the last
   part of the first scene. Before you add a greeting scene, a "Welcome" line or a list of what the video will show to
   any video, read its style for whether it wants one, and build none on your own.
-- A camera move is added to a photo from habit, to keep the picture alive, and the owner has sent it back four ways:
+- A video about a place names one witness after another and shows none of them, since free photos of land are easy to find and
+  free photos of ordinary people are not: a place Short named seven people over a gorge, a cliff, a creek and houses, and the
+  owner: "you never show none of them. So that is boring". The research had noted "no free photo" beside each name, and the
+  words were written with the names all the same. Read that note before the words are written: choose the people a free
+  picture shows, and tell the others by who they were.
+- A camera move is added to a photo from habit, to keep the picture alive. It came back a fifth time in a place Short whose
+  camera went to a ledge, a cliff, a tree and a ridge while the voice named people: the style itself asked for a move on every
+  photo, and the build asked only one tool for the spoken words that name the part. The owner had sent it back four ways before:
   a face zoomed until only a mouth was left, two standing men whose heads the frame cut off, a camera that went
   onto a sign for a second and left ("zoomed out for no reason"), and a camera that dropped to the door of a house and rose
   again while the voice spoke of somebody's mother ("un needed sudden up and down"): the move was there only because the

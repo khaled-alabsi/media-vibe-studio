@@ -98,6 +98,7 @@
             "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
             "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
             "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"},
+            "named_by": {"title": "Spoken words that name it", "type": "string", "maxLength": 60, "hint": "Copied from the sentence, for example the red door", "description": "the words of the sentence spoken at the `focus` that name this part, copied from it word for word; the build refuses a focus without them unless the box is a face (`person`), since a camera that goes to a thing the voice does not name is a needless move"},
             "person": {"title": "It is a face", "type": "boolean", "on_face": {}, "description": "true when the box is a face: a card never stands on it"},
             "note": {"title": "Words on the card", "type": "string", "maxLength": 28, "hint": "For example Hamburg, 1940", "description": "the few words a `label` event shows as a caption: `place, year` sets the place in small spaced capitals over the year in large numerals (\"Los Angeles, 2026\"); words with no comma show as one large line"}
           }
@@ -162,11 +163,11 @@
   "design_notes": [
     "Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.",
     "Put `light_up` on the scene's first animation when the photo is new to the video; leave it out when the scene follows straight on from one that showed the same person.",
-    "Give the photo a change about every 3 to 4 seconds of narration: a `focus` on each part the words name, a `label` for a year or a place the voice leaves out, a `wide` to end. A scene of one sentence needs only `light_up`.",
+    "Put a `focus` only at words that name a part of the photo, and copy them into its `named_by`: a rock under a person's name is a needless move. A sentence that names nothing on the photo gets another photo, or stays on the photo's own very slow push. A scene of one sentence needs only `light_up`.",
     "Box the whole face, from hairline to chin, never the eyes or the mouth alone: nobody looks at a mouth while a life is told. On a close portrait give each sentence one change of light: `light_up`, then `focus` on the face so the rest goes dark, then `wide` so it is light again.",
     "A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.",
     "This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).",
-    "To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give one `focus` per sentence on the part it names, each with `seconds` 2.5 to 3, so the camera glides from box to box at an even pace; end with `wide`. The slow push-in keeps the photo moving between the moves."
+    "To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give a sentence that names a part of the photo a `focus` on it with `seconds` 2.5 to 3, so the camera glides there at an even pace. A sentence that names no part gets no `focus`: the photo's own very slow push-in keeps it moving."
   ],
   "example": {
     "data": {

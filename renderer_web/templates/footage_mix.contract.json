@@ -44,7 +44,7 @@
             "move": {"title": "Camera move", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "enum": ["push_in", "pull_out", "across"], "default": "push_in",
                      "enum_titles": {"push_in": "Pushes in slowly", "pull_out": "Pulls out slowly", "across": "Moves across it"},
                      "hint": "Lasts as long as the photo is on the screen",
-                     "description": "a photo only: the slow move over its whole time on screen, in even light, never standing still; `across` moves from its left to its right"},
+                     "description": "a photo only: the photo's own very small move over its whole time on screen, in even light, never standing still; `across` moves the whole way from its left to its right, so give it only to words that speak of the whole width shown (a long wall, a row of houses, a valley's length)"},
             "x": {"title": "Part to keep across", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,
                   "description": "a photo only: the point the camera keeps in the middle across, as a share of its width"},
             "y": {"title": "Part to keep down", "shown_for": {"kind": ["photo"]}, "only_while_shown": "optional", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5,
@@ -58,7 +58,8 @@
                                   "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
                                   "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
                                   "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
-                                  "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}}}}
+                                  "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"},
+                                  "named_by": {"title": "Spoken words that name it", "type": "string", "maxLength": 60, "hint": "Copied from the sentence, for example the red door", "description": "the words of the sentence spoken at the `focus` that name this part, copied from it word for word; the build refuses a focus without them, since a camera that goes to a thing the voice does not name is a needless move"}}}}
           }
         }
       },
@@ -156,7 +157,7 @@
     }
   },
   "design_notes": [
-    "Give every sentence something new on the screen: a `show`, an `insert`, a `cut` or a `focus` about every 2 to 4 seconds, on the words that name what it shows.",
+    "Give every sentence something new on the screen: a `show`, an `insert` or a `cut` about every 2 to 4 seconds, on the words that name what it shows. A `focus` comes only at words that name a part of the photo on screen, copied into its `named_by`: a rock under a person's name is a needless move. With no such words the photo keeps its own very small push.",
     "Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.",
     "Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.",
     "A clip plays without its own sound: the video's music plays under the voice.",

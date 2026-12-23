@@ -56,7 +56,9 @@ search after it.
   `thread`, each scene's `turn` and each spoken line's `link`), `video_style_named` (the project names its style in `videoStyle`), `step_files_kept`
   (each step before the build leaves its result in `flow/<step>.md` beside the project, and the words check ends on "Rules broken: 0"; a new
   version of a finished video names that video's file in `flow/version-of.md` instead), `person_recording_played` (a free recording of
-  the person is in the video, or `flow/research-enhancement.md` says where it was searched), `photo_sweeps_kept` (the life scene of the
+  the person is in the video, or `flow/research-enhancement.md` says where it was searched), `named_people_shown` (each person the words
+  name stands in the project's `people` with their pictures, one of them on screen while the name is spoken, and every other name of two
+  words or more in `otherNames`), `photo_sweeps_kept` (the life scene of the
   style may sweep to every photo, which constitution rule 37 allows once elsewhere), `drawing_looks` (the looks of
   `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
   names it in `drawingLook`), `tools_left_out` (the tools no scene is made with) and

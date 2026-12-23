@@ -185,6 +185,31 @@ def test_a_crowd_photo_whose_faces_leave_no_place_with_full_room_is_drawn_with_l
                           f"face from {left:.0f} to {right:.0f} px across, frame {frame}")
 
 
+FACE_UNDER_PASS_DATA = {"genre": "pop", "stops": [
+    {"id": "pair", "src": "resource:pair.png", "year": 1961, "from": {"x": 0.3, "y": 0.5}, "to": {"x": 0.3, "y": 0.5}},
+    {"id": "after", "src": "resource:after.png", "from": {"x": 0.5, "y": 0.4}, "to": {"x": 0.5, "y": 0.5}}]}
+FACE_UNDER_PASS_LIST = [{"x": 0.16, "y": 0.03, "w": 0.06, "h": 0.09}]      # a tall man's face at the photo's top, on the left
+
+
+def test_the_pass_never_hangs_over_a_face_defect():
+    # Defect: a singer Short's life scene hung the pass with "1961" over the singer's own face, since the pass always fell in
+    # at the same place near the left edge; the owner: "Never write on people's faces".
+    # Fix: the page moves the pass along the top edge to the first place where it covers no face while it hangs.
+    time_list = [1.0, 2.0, 3.0]
+    for time, result in zip(time_list, _read_two_people_pages(time_list=time_list, data=FACE_UNDER_PASS_DATA, face_list=FACE_UNDER_PASS_LIST)):
+        photo = result["photo"]
+        hanging = result["pass"]
+        face = FACE_UNDER_PASS_LIST[0]
+        left = photo["left"] + face["x"] * photo["width"]
+        right = left + face["w"] * photo["width"]
+        top = photo["top"] + face["y"] * photo["height"]
+        is_clear = hanging["left"] >= right or hanging["left"] + hanging["width"] <= left or hanging["height"] <= top
+        harness.check(f"at {time} s the pass hangs in the frame", hanging["inShare"] > 0 and hanging["left"] >= 120
+                      and hanging["left"] + hanging["width"] <= result["frame"]["width"] - 120, str(hanging))
+        harness.check(f"at {time} s the pass covers no part of the face", is_clear,
+                      f"face from {left:.0f} to {right:.0f} px across and from {top:.0f} px down, pass {hanging}")
+
+
 def test_the_tour_photos_contract_and_example_hold_together_and_every_tool_list_knows_it():
     contract = web_template_contract_service.load_web_template_contracts()["tour_photos"]
     report = ValidationReport(subject="tour_photos")

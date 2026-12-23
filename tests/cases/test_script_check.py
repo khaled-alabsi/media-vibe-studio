@@ -97,6 +97,19 @@ def test_the_dots_of_a_cut_quotation_are_no_word_defect():
                   and any("has 47 spoken words" in fault for fault in fault_list), str(fault_list))
 
 
+def test_the_person_s_own_recording_counts_by_its_seconds_defect():
+    # Defect: a script with 352 narrated words was refused for 386, since the words of the person's own recording were counted as the
+    # narrator's.
+    # Fix: a line whose source says `recording 39.5 to 44.5` takes its seconds from the time the narrator has, and none of its words count.
+    quoted, recorded = 'catch me." (E2)', 'catch me." (E2, film 2015, recording 39.5 to 44.5)'
+    _check_one_fault("the narrator's words stand against the seconds the recording leaves", _find_faults(quoted, recorded, narration_seconds=10),
+                     "25 spoken words, more than the 11 that fit 5 s")
+    fault_list = _find_faults(quoted, recorded, narration_seconds=17)
+    harness.check("they fit once the recording has its time", fault_list == [], str(fault_list))
+    _check_one_fault("a source that only names a recording is the narrator's line",
+                     _find_faults(quoted, 'catch me." (E2, a recording of 1960)', narration_seconds=17), "47 spoken words")
+
+
 def test_the_command_says_so_in_its_exit_code():
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as printed:
         script_file = Path(folder) / "script.md"

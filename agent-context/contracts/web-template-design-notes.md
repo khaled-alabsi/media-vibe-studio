@@ -90,7 +90,7 @@
 
 ## `footage_mix`
 
-- Give every sentence something new on the screen: a `show`, an `insert`, a `cut` or a `focus` about every 2 to 4 seconds, on the words that name what it shows.
+- Give every sentence something new on the screen: a `show`, an `insert` or a `cut` about every 2 to 4 seconds, on the words that name what it shows. A `focus` comes only at words that name a part of the photo on screen, copied into its `named_by`: a rock under a person's name is a needless move. With no such words the photo keeps its own very small push.
 - Choose real clips of the place first; a photo goes where no clip shows the thing the words name, shown as if filmed with `move`.
 - Cut each clip to the seconds that show the thing (`clip_start`, `clip_end`): a clip still on screen past its `clip_end`, or past its file's end, is refused; `stretch` slows a short clip to fill its time.
 - A clip plays without its own sound: the video's music plays under the voice.
@@ -277,11 +277,11 @@
 
 - Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.
 - Put `light_up` on the scene's first animation when the photo is new to the video; leave it out when the scene follows straight on from one that showed the same person.
-- Give the photo a change about every 3 to 4 seconds of narration: a `focus` on each part the words name, a `label` for a year or a place the voice leaves out, a `wide` to end. A scene of one sentence needs only `light_up`.
+- Put a `focus` only at words that name a part of the photo, and copy them into its `named_by`: a rock under a person's name is a needless move. A sentence that names nothing on the photo gets another photo, or stays on the photo's own very slow push. A scene of one sentence needs only `light_up`.
 - Box the whole face, from hairline to chin, never the eyes or the mouth alone: nobody looks at a mouth while a life is told. On a close portrait give each sentence one change of light: `light_up`, then `focus` on the face so the rest goes dark, then `wide` so it is light again.
 - A card never repeats a word the voice says at that moment (the subtitles already show it), and never stands on a face.
 - This tool draws nothing on the photo: it is the choice when a video must not use the brush more (the brush takes at most ten percent of a video's time).
-- To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give one `focus` per sentence on the part it names, each with `seconds` 2.5 to 3, so the camera glides from box to box at an even pace; end with `wide`. The slow push-in keeps the photo moving between the moves.
+- To show a place's photo as if it were filmed, set `light` to `none`, leave out `light_up`, and give a sentence that names a part of the photo a `focus` on it with `seconds` 2.5 to 3, so the camera glides there at an even pace. A sentence that names no part gets no `focus`: the photo's own very slow push-in keeps it moving.
 
 ## `stage_bar`
 

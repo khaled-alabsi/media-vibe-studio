@@ -16,6 +16,7 @@ SPOKEN_LINE = re.compile(r"""^\d+\.\s+(?:\([^)]*\)\s+)?(?P<words>.+?)(?:\s+\((?P
                          r"""(?:\s+·\s+(?P<kind>\w+):\s*"(?P<picked>.*)")?$""")
 SENTENCE_BREAK = re.compile(r"(?<=[.?!])\s+")
 SPOKEN_WORD = re.compile(r"\S*\w\S*")                        # the "..." that marks a cut in a quotation is no word
+RECORDED_SECONDS = re.compile(r"\brecording (?P<start>\d+(?:\.\d+)?) to (?P<end>\d+(?:\.\d+)?)")   # `(film 2015, recording 39.6 to 46.4)`
 QUOTE_MARKS =("\"", "“")
 TIME_WORD = (r"(?:eighteen|nineteen|twenty|two thousand|january|february|march|april|may|june|july|august|september|october|november|"
              r"december|spring|summer|autumn|winter|christmas|years?|months?|weeks?|days?|morning|evening|night)")
@@ -106,10 +107,16 @@ def find_script_faults(script_text: str,
     if not scene_list:
         return ["no spoken line was found: each scene opens with a heading like `## Scene 1: the words`, and each spoken line is "
                 "numbered and names its event and its link: `7. She trained at night. (E4) · cause: \"only men flew there\"`"]
-    word_count = sum(len(SPOKEN_WORD.findall(animation["words"])) for scene in scene_list for animation in scene["animations"])
-    word_limit = int(narration_seconds * WORDS_PER_SECOND)
+    word_count = 0
+    narrator_seconds = narration_seconds
+    for animation in [animation for scene in scene_list for animation in scene["animations"]]:
+        if recorded := RECORDED_SECONDS.search(animation["source"]):                    # the person's own voice, not the narrator's
+            narrator_seconds -= float(recorded.group("end")) - float(recorded.group("start"))
+        else:
+            word_count += len(SPOKEN_WORD.findall(animation["words"]))
+    word_limit = int(narrator_seconds * WORDS_PER_SECOND)
     fault_list = [] if word_count <= word_limit else [f"the script has {word_count} spoken words, more than the {word_limit} that fit "
-                                                      f"{narration_seconds:.0f} s: take out the event with the lowest score"]
+                                                      f"{narrator_seconds:.0f} s: take out the event with the lowest score"]
     fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list})
 
     return fault_list + _find_scene_faults(scene_list)
