@@ -23,11 +23,11 @@ from services import run_input_service
 from services import speech_wire_service
 from services import tts_service
 from services import voice_personality_service
-from services import zonos3_speech_service
 
 PERSONALITY_IDS = ["iri", "sunny", "spark", "anchor", "wren", "blitz"]       # the menu's order
 KIND_NAMES = {"greeting", "number", "question", "goodResult", "badResult", "goodbye", "fact"}
 DEFAULT_MOODS = set(config.settings.narration.chatterbox_moods)
+FELT_MOODS = DEFAULT_MOODS - {"neutral"}                       # the moods a personality speaks its own way
 
 
 def test_the_menu_offers_iri_sunny_spark_anchor_wren_and_blitz_in_that_order():
@@ -44,9 +44,12 @@ def test_every_personality_names_a_mood_for_each_kind_of_line_and_settings_for_e
         harness.check(f"{personality_id}: a mood for each of the seven kinds of line", set(by_kind) == KIND_NAMES, str(by_kind))
         harness.check(f"{personality_id}: every kind's mood is a mood the voice speaks",
                       set(by_kind.values()) <= DEFAULT_MOODS, str(by_kind))
-        harness.check(f"{personality_id}: Chatterbox and ZONOS3-Mini each set every mood",
-                      set(personality.chatterbox) == DEFAULT_MOODS and set(personality.zonos3) == DEFAULT_MOODS | {"neutral"},
+        harness.check(f"{personality_id}: Chatterbox and ZONOS3-Mini each set every felt mood",
+                      set(personality.chatterbox) == FELT_MOODS and set(personality.zonos3) == FELT_MOODS | {"neutral"},
                       f"{sorted(personality.chatterbox)} {sorted(personality.zonos3)}")
+        chatterbox_moods = voice_personality_service.find_chatterbox_moods(personality=personality_id)
+        harness.check(f"{personality_id}: a neutral line is spoken by Chatterbox as the default table says",
+                      chatterbox_moods["neutral"] == config.settings.narration.chatterbox_moods["neutral"], str(chatterbox_moods))
 
 
 def test_iris_moods_are_the_ones_her_two_videos_were_spoken_with():
@@ -54,19 +57,18 @@ def test_iris_moods_are_the_ones_her_two_videos_were_spoken_with():
     default = config.settings.narration.chatterbox_moods
     harness.check("Iri speaks every mood with the default table's numbers",
                   all(iri.chatterbox[mood].exaggeration == default[mood].exaggeration
-                      and iri.chatterbox[mood].cfg_weight == default[mood].cfg_weight for mood in default),
-                  str({mood: (iri.chatterbox[mood].exaggeration, iri.chatterbox[mood].cfg_weight) for mood in default}))
+                      and iri.chatterbox[mood].cfg_weight == default[mood].cfg_weight for mood in FELT_MOODS),
+                  str({mood: (iri.chatterbox[mood].exaggeration, iri.chatterbox[mood].cfg_weight) for mood in FELT_MOODS}))
 
 
 def test_no_personality_speaks_with_the_default_table_and_a_personality_with_its_own():
-    default_delivery = tts_service._find_chatterbox_delivery(mood="happy")
-    spark_delivery = tts_service._find_chatterbox_delivery(mood="happy", personality="spark")
-    anchor_delivery = tts_service._find_chatterbox_delivery(mood="happy", personality="anchor")
-    harness.check("an empty personality gives the default table's happy (0.9)", default_delivery.exaggeration == 0.9,
-                  str(default_delivery))
+    default, spark, anchor = (tts_service._build_speech_request(engine="chatterbox", voice="Emily", speed=1.0, language="en",
+                                                                mood="happy", text="Hello.", personality=personality)
+                              for personality in ("", "spark", "anchor"))
+    harness.check("an empty personality gives the default table's happy (0.9)", default.exaggeration == 0.9, str(default))
     harness.check("Spark's happy is livelier than the default and Anchor's calmer",
-                  spark_delivery.exaggeration > default_delivery.exaggeration > anchor_delivery.exaggeration,
-                  f"{spark_delivery.exaggeration} {default_delivery.exaggeration} {anchor_delivery.exaggeration}")
+                  spark.exaggeration > default.exaggeration > anchor.exaggeration,
+                  f"{spark.exaggeration} {default.exaggeration} {anchor.exaggeration}")
 
 
 def test_a_request_to_the_voice_server_carries_the_personality_and_the_server_reads_it_back():
@@ -85,31 +87,6 @@ def test_a_request_to_the_voice_server_carries_the_personality_and_the_server_re
         request=SpeechRequest(engine="zonos3", voice="Thaddeus", text="Hi.", speed=1.0, language="en", mood="calm"),
         model="zonos3")
     harness.check("a request with no personality carries none", "personality" not in plain_body, str(plain_body))
-
-
-def test_zonos3_is_told_the_personalitys_mood_not_the_default_one():
-    anchor = voice_personality_service.load_personality(name="anchor")
-    harness.check("ZONOS3-Mini is given Anchor's numbers for happy",
-                  zonos3_speech_service.find_controls(mood="happy", personality="anchor") == anchor.zonos3["happy"])
-    harness.check("ZONOS3-Mini with no personality is given the default numbers",
-                  zonos3_speech_service.find_controls(mood="happy") == config.settings.narration.zonos3.moods["happy"])
-
-
-def test_the_server_speaks_a_zonos3_request_with_the_personality_it_names():
-    told: list[tuple[str, str]] = []
-    original = tts_service.ENGINES["zonos3"]
-
-    def fake_speak(text, voice, speed, language, mood, personality=""):
-        told.append((mood, personality))
-        return tts_service.np.zeros(2400, dtype=tts_service.np.float32), 24000
-
-    tts_service.ENGINES["zonos3"] = fake_speak
-    try:
-        tts_service.synthesize_speech(SpeechRequest(engine="zonos3", voice="Thaddeus", text="Hi.", speed=1.0, language="en",
-                                                    mood="happy", personality="sunny"))
-    finally:
-        tts_service.ENGINES["zonos3"] = original
-    harness.check("the engine is asked in the mood and the personality of the request", told == [("happy", "sunny")], str(told))
 
 
 def test_a_personalitys_speed_times_the_languages_pace():

@@ -23,7 +23,7 @@
         }
       ],
       "gpuMemoryGb": 3.5,
-      "gpuMemorySource": "held while a run speaks, `release_chatterbox` in chatterbox_speech_service.py",
+      "gpuMemorySource": "held by mvs-sp while a run speaks",
       "limitNote": "",
       "speedNote": ""
     },

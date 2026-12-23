@@ -761,9 +761,9 @@ def _run_narration_phase(root: Path,
     (ctx.paths.output_root / output_contract.SCRIPT_FILE).write_text(json.dumps(script), encoding="utf-8")
     narration = config.settings.narration
     old_engine, old_voice = narration.engines["en"], narration.voices["en"]
-    old_speaker, old_cache_dir = tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR
+    old_speaker, old_cache_dir = model_server_fakes.SPEAKER_DICT["kokoro"], tts_service.CACHE_DIR
     narration.engines["en"], narration.voices["en"] = "kokoro", "af_heart"
-    tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = fake, Path(tempfile.mkdtemp())
+    model_server_fakes.SPEAKER_DICT["kokoro"], tts_service.CACHE_DIR = fake, Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()                                 # the voice is a model server's; it speaks the stand-in
     try:
@@ -771,7 +771,7 @@ def _run_narration_phase(root: Path,
     finally:
         speech_server.__exit__(None, None, None)
         narration.engines["en"], narration.voices["en"] = old_engine, old_voice
-        tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = old_speaker, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["kokoro"], tts_service.CACHE_DIR = old_speaker, old_cache_dir
 
     return ctx
 

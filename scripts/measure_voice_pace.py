@@ -5,8 +5,8 @@ The final voice is the narrator's voice in that run (`chatterbox-copy`, `pocket-
 per line, the seconds of the whole line, its quiet included, in the video's voice and in its Kokoro stand-in, then one last
 line: the lines counted and `final / kokoro`, the voice's pace. `count` is how many lines to measure, 40 when left
 out. With `--save` the result is written to `assets/voices/draft-paces.json`, in place of the voice's entry if it has one: the
-program writes an entry by itself after the first full video in a voice, and `--save` measures it again by hand. The first run
-needs the Kokoro files (`mvs fetch-assets`) when the settings name no speech server; nothing else is downloaded.
+program writes an entry by itself after the first full video in a voice, and `--save` measures it again by hand. Kokoro speaks
+through the speech server the settings name (`providers.speech.url`), so one must run.
 """
 
 from __future__ import annotations

@@ -498,14 +498,14 @@ class _SpeedVoice:
 def _speaking_with(voice: _SpeedVoice):
     """Make the English engine `voice` for the block, served by a model server, with its cache in a folder of its own."""
 
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     with model_server_fakes.serving_speech_engines():
         try:
             yield voice
         finally:
-            tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+            model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
 def _narrate_one_animation(animation: dict) -> dict:

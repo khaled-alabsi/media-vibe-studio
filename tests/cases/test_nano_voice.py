@@ -1,14 +1,9 @@
-"""The owner's cloned voice (MOSS-TTS Nano) as a second voice of the studio: a project's voice `owner-nano` is spoken by the
-Nano engine, its line comes back as mono 24 kHz like Kokoro's, and the `telephone` sound is one of the voice effects. The
-Nano server is a stand-in that answers a 48 kHz stereo WAV; no model is loaded."""
+"""The owner's cloned voice (MOSS-TTS Nano) as a second voice of the studio: a project's voice `owner-nano` is asked of the Nano
+engine whatever engine the language has, and the `telephone` sound is one of the voice effects."""
 
 from __future__ import annotations
 
-import io
-import os
 import tempfile
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import numpy as np
@@ -16,36 +11,9 @@ import soundfile
 
 from support import harness
 
+from models import speech_engine_names
 from services import music_bed_service
-from services import nano_speech_service
 from services import tts_service
-
-
-def _serve_stand_in_nano() -> tuple[ThreadingHTTPServer, list[dict]]:
-    """A server that answers every speech request with 0.5 s of a 440 Hz tone, 48 kHz stereo, and keeps the bodies."""
-
-    bodies: list[dict] = []
-    tone = (0.3 * np.sin(2 * np.pi * 440 * np.arange(24000) / 48000)).astype(np.float32)
-    buffer = io.BytesIO()
-    soundfile.write(buffer, np.stack([tone, tone], axis=1), 48000, format="WAV", subtype="PCM_16")
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:
-            import json
-            bodies.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            self.send_response(200)
-            self.send_header("Content-Type", "audio/wav")
-            self.send_header("Content-Length", str(len(buffer.getvalue())))
-            self.end_headers()
-            self.wfile.write(buffer.getvalue())
-
-        def log_message(self, format: str, *args) -> None:
-            pass
-
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-
-    return server, bodies
 
 
 def test_the_owner_voice_is_spoken_by_the_nano_engine_and_the_kokoro_voices_are_not():
@@ -55,7 +23,7 @@ def test_the_owner_voice_is_spoken_by_the_nano_engine_and_the_kokoro_voices_are_
                                              text="Hello.")
     harness.check("the voice owner-nano is asked of the nano engine, am_puck of kokoro",
                   (owner.engine, puck.engine) == ("nano", "kokoro"), f"{owner.engine}, {puck.engine}")
-    harness.check("the model server knows the nano engine", "nano" in tts_service.ENGINES)
+    harness.check("a voice may name the nano engine", "nano" in speech_engine_names.ENGINE_NAMES)
 
 
 def test_a_project_that_chose_the_owner_voice_narrates_in_it_whatever_the_language_engine_is():
@@ -63,33 +31,6 @@ def test_a_project_that_chose_the_owner_voice_narrates_in_it_whatever_the_langua
     other = tts_service.find_narrator_voice(language="de", face_voice="owner-nano")
     harness.check("the English narrator is owner-nano", narrator == "owner-nano", narrator)
     harness.check("a German video keeps its own German voice", other != "owner-nano", other)
-
-
-def test_a_nano_line_comes_back_as_mono_24_kilohertz_and_names_the_voice():
-    server, bodies = _serve_stand_in_nano()
-    os.environ[nano_speech_service.NANO_URL_ENV] = f"http://127.0.0.1:{server.server_address[1]}/v1"
-    try:
-        samples, rate = tts_service.ENGINES["nano"](text="Hello.", voice="owner-nano", speed=1.0, language="en", mood="calm")
-    finally:
-        del os.environ[nano_speech_service.NANO_URL_ENV]
-        server.shutdown()
-    harness.check("the line is mono 24 kHz and as long as the stand-in's 0.5 s",
-                  samples.ndim == 1 and rate == 24000 and abs(len(samples) / rate - 0.5) < 0.01,
-                  f"{samples.shape} at {rate}")
-    harness.check("the server was asked for the voice and the text",
-                  bodies and bodies[0]["voice"] == "owner-nano" and bodies[0]["input"] == "Hello.", str(bodies))
-
-
-def test_a_missing_nano_server_is_said_with_the_command_that_starts_it():
-    os.environ[nano_speech_service.NANO_URL_ENV] = "http://127.0.0.1:1/v1"
-    try:
-        tts_service.ENGINES["nano"](text="Hello.", voice="owner-nano", speed=1.0, language="en", mood="calm")
-        message = ""
-    except tts_service.NarrationUnavailable as unavailable:
-        message = str(unavailable)
-    finally:
-        del os.environ[nano_speech_service.NANO_URL_ENV]
-    harness.check("the refusal names serve-nano", "serve-nano" in message, message)
 
 
 def test_the_telephone_effect_is_offered_and_narrows_the_voice():

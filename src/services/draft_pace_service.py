@@ -13,9 +13,7 @@ import soundfile
 
 from models.draft_voice import DraftVoiceSpec
 from models.model_endpoint_errors import ModelEndpointError
-from models.speech_request import SpeechRequest
 from services import draft_voice_file_service
-from services import model_endpoint_client
 from services import tts_service
 from utils import display_path_utils
 
@@ -46,18 +44,12 @@ def _read_lines(run_dir: Path) -> list[tuple[str, str, Path]]:
 
 def _speak_kokoro(text: str,
                   voice: str) -> tuple[np.ndarray, int]:
-    """Give me `text` spoken by Kokoro `voice` at speed 1.0: through the speech model server when the settings name one (as the
-    preview speaks it), else by Kokoro on this machine."""
+    """Give me `text` spoken by Kokoro `voice` through the speech model server, as the preview speaks it."""
 
-    if model_endpoint_client.find_endpoints(kind="speech"):
-        wav = tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text, language=MEASURED_LANGUAGE)
-        samples, rate = soundfile.read(file=wav, dtype="float32")
+    wav = tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text, language=MEASURED_LANGUAGE)
+    samples, rate = soundfile.read(file=wav, dtype="float32")
 
-        return samples, int(rate)
-    request = SpeechRequest(engine=KOKORO_ENGINE, voice=voice, text=text, speed=1.0, language=MEASURED_LANGUAGE,
-                            mood="calm")
-
-    return tts_service.synthesize_speech(request=request)
+    return samples, int(rate)
 
 
 def measure_pace(run_dir: Path,

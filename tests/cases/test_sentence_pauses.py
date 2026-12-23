@@ -50,8 +50,8 @@ def test_two_sentences_are_spoken_apart_and_joined_with_the_sentence_pause_defec
     # Defect: an animation's words were given to the voice as one text, which left 0.16 to 0.5 s between its sentences;
     # the owner heard the draft as "one sentence". Fix: each sentence is spoken alone and joined with the pause.
     tone_voice = _ToneVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = tone_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = tone_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()
@@ -74,7 +74,7 @@ def test_two_sentences_are_spoken_apart_and_joined_with_the_sentence_pause_defec
             text="The page stays on the review step. It says nothing.", language="en") == path)
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
 def test_a_scenes_animation_with_three_sentences_is_heard_with_half_a_second_between_them_defect():
@@ -82,8 +82,8 @@ def test_a_scenes_animation_with_three_sentences_is_heard_with_half_a_second_bet
     # sentence ... pausing between sentences"), 0.16 to 0.5 s apart. Fix: each sentence is spoken alone and 0.55 s of quiet
     # (`narration.sentence_gap_s`) follows it; the animation's own hold and the pause before the next animation stay.
     tone_voice = _ToneVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = tone_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = tone_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()
@@ -94,7 +94,7 @@ def test_a_scenes_animation_with_three_sentences_is_heard_with_half_a_second_bet
         timing = narration_service.narrate_scene(scene=scene, language="en", output_root=Path(tempfile.mkdtemp()))
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
     narration = config.settings.narration
     first, second = timing["animations"]
     harness.check("each sentence was spoken alone, the next animation's after them",

@@ -92,8 +92,8 @@ def test_the_voice_is_given_the_respelling_and_the_animation_keeps_its_word_defe
     # voice the language's respelling of each listed word; the animation's own text, which the subtitles are made from, is
     # untouched.
     fake_voice = _FakeVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = fake_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = fake_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()                                 # the voice is a model server's; it speaks the stand-in
@@ -122,7 +122,7 @@ def test_the_voice_is_given_the_respelling_and_the_animation_keeps_its_word_defe
                       term_animation["term"] == "eigenvector" and "eigenvector" in term_animation["text"], str(term_animation))
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
 def test_the_studios_voice_is_given_the_respelling_too_defect():
@@ -130,8 +130,8 @@ def test_the_studios_voice_is_given_the_respelling_too_defect():
     # `speak_with_engine`, which handed the voice the words as written and skipped the pronunciation list the video's
     # narration uses. Fix: it respells them too, and the list says "Ti", "5060" and "3070" the way a card's name is said.
     fake_voice = _FakeVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR
-    tts_service.ENGINES["kokoro"] = fake_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["kokoro"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["kokoro"] = fake_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()
@@ -141,7 +141,7 @@ def test_the_studios_voice_is_given_the_respelling_too_defect():
                       fake_voice.text_list == ["An RTX fifty sixty Tee eye beside an RTX thirty seventy Tee eye."], str(fake_voice.text_list))
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["kokoro"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
 def test_a_model_name_with_a_version_is_said_as_its_name_defect():
@@ -153,8 +153,8 @@ def test_a_model_name_with_a_version_is_said_as_its_name_defect():
 
 def test_a_line_with_no_listed_word_reaches_the_voice_unchanged():
     fake_voice = _FakeVoice()
-    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
-    tts_service.ENGINES["chatterbox"] = fake_voice
+    old_engine, old_cache_dir = model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR
+    model_server_fakes.SPEAKER_DICT["chatterbox"] = fake_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     speech_server.__enter__()
@@ -164,7 +164,7 @@ def test_a_line_with_no_listed_word_reaches_the_voice_unchanged():
                       str(fake_voice.text_list))
     finally:
         speech_server.__exit__(None, None, None)
-        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
 def test_kokoro_says_the_eigen_words_with_a_hard_g_after_the_respelling():

@@ -14,8 +14,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
 
 import config
+from models import speech_engine_names
 
 SAMPLE_RATE = 24000
+
+
+def _refuse_to_speak(text: str,
+                     voice: str,
+                     speed: float,
+                     language: str,
+                     mood: str) -> tuple[np.ndarray, int]:
+    raise AssertionError(f"this test gave the server no voice, and a request to speak reached it: {text!r}")
+
+
+# what the stand-in server speaks each engine with (`serving_speech_engines`): a test puts its own stand-in in for the length of
+# the test
+SPEAKER_DICT = {engine: _refuse_to_speak for engine in sorted(speech_engine_names.ENGINE_NAMES)}
 
 
 def build_tone(seconds: float,
@@ -116,23 +130,19 @@ def _providers_naming(named: dict):
 
 @contextlib.contextmanager
 def serving_speech_engines():
-    """Run a model server on a free port of this machine that speaks with whatever `tts_service.ENGINES` holds, and point
-    `providers.speech.url` at it for the block: the program has no voice of its own, so a test that replaces an engine by a
-    stand-in has the server speak it. The provider settings are put back at the end."""
+    """Run a model server on a free port of this machine that speaks with whatever `SPEAKER_DICT` holds, and point
+    `providers.speech.url` at it for the block: the program has no voice of its own, so a test puts its stand-in for an
+    engine into `SPEAKER_DICT` and the server speaks it. The provider settings are put back at the end."""
 
     from model_server import http_server
     from model_server.host_handles import HostHandles
     from models.host_device import HostDeviceSpec
-    from services import tts_service
 
     def speak_with_the_engine_held(request):
-        """The engine `tts_service.ENGINES` holds for the request's name, a stand-in in these tests, called as it is: the
-        real `synthesize_speech` sends a Chatterbox request carrying its own delivery to the real model."""
+        return SPEAKER_DICT[request.engine](text=request.text, voice=request.voice, speed=request.speed,
+                                            language=request.language, mood=request.mood or "calm")
 
-        return tts_service.ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
-                                                   language=request.language, mood=request.mood or "calm")
-
-    handles = HostHandles(speech_engine_name_list=sorted(tts_service.ENGINES), speak=speak_with_the_engine_held)
+    handles = HostHandles(speech_engine_name_list=sorted(SPEAKER_DICT), speak=speak_with_the_engine_held)
     server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
     saved_providers = config.settings.providers

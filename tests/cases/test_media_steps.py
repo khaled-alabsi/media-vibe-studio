@@ -27,7 +27,6 @@ from cli import assets_command
 from models import output_contract
 from models import video_format
 from models.assembly_settings import AssemblySettings
-from models.model_endpoint_errors import ModelEndpointError
 from models.music_mix_request import MusicMixRequest
 from models.run_paths import RunPaths
 from models.scene_speaker_spec import SceneSpeakerSpec
@@ -39,15 +38,12 @@ from schemas.visual_spec import VisualSpec
 from run_state import artifact_snapshot_service
 from services import asset_fetch_service
 from services import animation_timing_service
-from services import chatterbox_speech_service
 from steps import final_review_service
 from services import media_probe_service
-from services import ming_speech_service
 from services import music_bed_service
 from services import narration_service
 from validators import script_validator
 from services import image_search_service
-from services import pocket_speech_service
 from steps import scene_build_service
 from services import scene_render_service
 from steps import single_scene_export_service
@@ -55,7 +51,6 @@ from services import sound_effect_service
 from services import subtitle_image_service
 from services import template_data_service
 from services import timeline_compile_service
-from services import tiny_voca_speech_service
 from services import speech_wire_service
 from services import tts_service
 from services import video_assembly_service
@@ -108,11 +103,9 @@ def test_a_language_set_to_chatterbox_finds_it_as_its_engine():
 def test_turkish_speaks_with_the_voice_the_owner_chose_and_each_animation_in_its_own_mood():
     harness.check("Turkish defaults to Pocket TTS female_1", tts_service.find_voice("tr") == ("pocket", "female_1"),
                   str(tts_service.find_voice("tr")))
-    try:
-        tts_service._speak_pocket(text="Hello", voice="female_1", speed=1.0, language="en", mood="calm")
-        harness.check("the pocket voice refuses English", False, "it spoke English")
-    except tts_service.NarrationUnavailable as refused:
-        harness.check("the pocket voice refuses English by name", "only Turkish" in str(refused), str(refused))
+    mood_list = [tts_service._build_speech_request(engine="pocket", voice="female_1", speed=1.0, language="tr", mood=mood,
+                                                   text="Merhaba.").mood for mood in ("calm", "happy")]
+    harness.check("each animation is asked for in its own mood", mood_list == ["calm", "happy"], str(mood_list))
 
 
 def test_english_speaks_with_chatterbox_copying_bf_emma_and_kokoro_stays_selectable():
@@ -130,16 +123,6 @@ def test_english_speaks_with_chatterbox_copying_bf_emma_and_kokoro_stays_selecta
                   request_dict["kokoro"] != request_dict["chatterbox"], str(request_dict))
 
 
-def test_piper_says_a_short_german_line_slowly_defect():
-    # Defect: Piper said "Tschüss!" in 0.27 s and "Du und ich!" in 0.58 s, far faster than a person says a word to a
-    # learner. Fix: a line of one or two words is stretched to 1.6 times, three to five words to 1.3 times, and an animation
-    # spoken the old way is never reused.
-    harness.check("one word is said slowest", tts_service._find_short_line_stretch("Tschüss!") == 1.6)
-    harness.check("three words are said slower", tts_service._find_short_line_stretch("Du und ich!") == 1.3)
-    long_line = "Ich trinke jeden Morgen eine Tasse Kaffee."
-    harness.check("a long line keeps the voice's pace", tts_service._find_short_line_stretch(long_line) == 1.0)
-
-
 def test_each_mood_speaks_with_its_own_chatterbox_setting_defect():
     # Defect: one dial (0.8) moved by a small offset per mood put surprised and angry both at 0.95 with one guidance
     # weight, so the owner could not hear them apart. Fix: each mood has its own exaggeration and cfg_weight in
@@ -153,257 +136,49 @@ def test_each_mood_speaks_with_its_own_chatterbox_setting_defect():
     file_moods = json.loads(config.DEFAULT_CONFIG_FILE.read_text(encoding="utf-8"))["narration"]["chatterboxMoods"]
     harness.check("the settings file holds one setting per mood", set(file_moods) == set(measured), str(file_moods))
     for mood, (exaggeration, cfg_weight) in measured.items():
-        delivery = tts_service._find_chatterbox_delivery(mood)
-        harness.check(f"{mood} speaks at {exaggeration}/{cfg_weight}",
-                      delivery == chatterbox_speech_service.DeliverySettings(exaggeration=exaggeration,
-                                                                             cfg_weight=cfg_weight), str(delivery))
-    calm_body, angry_body = (speech_wire_service.build_speech_request_body(
-        request=tts_service._build_speech_request(engine="chatterbox", voice="bf_emma", speed=1.0, language="en",
-                                                  mood=mood, text="Enough!"), model="chatterbox")
-        for mood in ("calm", "angry"))
-    harness.check("an animation is asked for apart per mood, with the mood's own delivery", calm_body != angry_body,
-                  f"{calm_body} {angry_body}")
+        request = tts_service._build_speech_request(engine="chatterbox", voice="bf_emma", speed=1.0, language="en", mood=mood,
+                                                    text="Enough!")
+        harness.check(f"{mood} is asked for at {exaggeration}/{cfg_weight}",
+                      (request.exaggeration, request.cfg_weight) == (exaggeration, cfg_weight), str(request))
     try:
-        tts_service._find_chatterbox_delivery("bored")
+        tts_service._build_speech_request(engine="chatterbox", voice="bf_emma", speed=1.0, language="en", mood="bored",
+                                          text="Enough!")
         harness.check("a mood with no setting is refused", False, "a delivery was found")
     except tts_service.NarrationUnavailable as refused:
         harness.check("a mood with no setting is refused by the setting to fill",
                       "narration.chatterboxMoods.bored" in str(refused), str(refused))
 
 
-def _build_fake_torch(has_cuda: bool,
-                      has_mps: bool) -> SimpleNamespace:
-    """Give me a stand-in for torch that says only which graphics cards it sees, so no model is loaded."""
-
-    return SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: has_cuda),
-                           backends=SimpleNamespace(mps=SimpleNamespace(is_available=lambda: has_mps)))
-
-
-def test_chatterbox_loads_on_an_nvidia_card_first_then_apple_s_gpu_then_the_cpu():
-    find_device = chatterbox_speech_service._find_device
-    harness.check("an NVIDIA card wins", find_device(torch=_build_fake_torch(has_cuda=True, has_mps=True)) == "cuda")
-    harness.check("then Apple's GPU", find_device(torch=_build_fake_torch(has_cuda=False, has_mps=True)) == "mps")
-    harness.check("then the CPU", find_device(torch=_build_fake_torch(has_cuda=False, has_mps=False)) == "cpu")
-
-
-def test_chatterbox_copies_its_voice_from_a_clip_kokoro_speaks_once():
-    reference_clip = tts_service._make_reference_clip(voice="af_heart")
-    samples, rate = soundfile.read(reference_clip)
-    harness.check("the clip is several seconds of speech", len(samples) / rate > 5.0, f"{len(samples) / rate:.1f} s")
-    harness.check("the clip is made once and reused", tts_service._make_reference_clip(voice="af_heart") == reference_clip)
-    harness.check("an empty voice keeps Chatterbox's own voice", tts_service._make_reference_clip(voice="") is None)
-
-
-def test_chatterbox_long_pauses_are_shortened_and_a_click_after_the_last_word_dropped_defect():
-    # Defect: a Turkish animation of 7 s of speech came out 20.6 s long (long silences, then a click 9 s after the last
-    # word), so phase 3 refused its pace and stopped the run. Fix: long pauses become 0.4 s, the stray click is dropped.
-    rate = 24000
-    speech = (0.3 * np.sin(np.arange(rate) * 0.05)).astype(np.float32)          # one second of loud sound
-    silence = np.zeros(rate * 3, dtype=np.float32)
-    click = (0.3 * np.ones(int(rate * 0.1))).astype(np.float32)
-    samples = np.concatenate([speech, silence, speech, silence, click, silence])
-    cleaned = chatterbox_speech_service.remove_long_pauses(samples=samples, sample_rate=rate)
-    seconds = len(cleaned) / rate
-    harness.check("two seconds of speech, one short pause, no click", 2.4 <= seconds <= 2.6, f"{seconds:.2f} s")
-    short_pause = np.concatenate([speech, np.zeros(int(rate * 0.3), dtype=np.float32), speech])
-    harness.check("a short pause between words is kept as it is",
-                  len(chatterbox_speech_service.remove_long_pauses(samples=short_pause, sample_rate=rate))
-                  >= len(short_pause) - int(rate * 0.1))
-
-
-def test_every_mood_a_script_may_give_has_a_voice_setting_and_a_turkish_emotion_defect():
+def test_every_mood_a_script_may_give_has_a_voice_setting_defect():
     # Defect: the owner wanted news lines spoken warm, excited, serious or curious, but a script could only give calm,
     # happy, surprised, sad or angry, so a greeting came out flat. Fix: the four news feelings are moods of an animation,
-    # each with its Chatterbox setting, and the Turkish voice, which knows five emotions, takes the nearest one.
+    # each with its Chatterbox setting.
     mood_list = list(typing.get_args(AnimationMood))
-    pocket_emotion_list = ["calm", "happy", "surprised", "sad", "angry"]
     for mood in ("warm", "excited", "serious", "curious"):
         harness.check(f"an animation may be {mood}", mood in mood_list, str(mood_list))
     for mood in mood_list:
         harness.check(f"Chatterbox has a setting for {mood}", mood in config.settings.narration.chatterbox_moods,
                       str(sorted(config.settings.narration.chatterbox_moods)))
-        emotion = pocket_speech_service.NEAREST_EMOTIONS.get(mood, mood)
-        harness.check(f"the Turkish voice speaks {mood} as one of its emotions", emotion in pocket_emotion_list, emotion)
 
 
-def test_a_chatterbox_line_keeps_the_soft_end_of_its_last_word_defect():
-    # Defect: the owner heard "And what happens now?", "Back to you in the studio." and "Good night." cut off, even after
-    # they were spoken again: only 0.1 s was kept after the last loud moment, so a word's soft end (still sounding, but
-    # below the loud level) was dropped. Fix: the soft end is kept until it fades to silence, then 0.1 s more.
-    rate = 24000
-    speech = (0.3 * np.sin(np.arange(rate) * 0.05)).astype(np.float32)          # one second of loud sound
-    fading = np.linspace(0.04, 0.008, int(rate * 0.3)).astype(np.float32)
-    soft_end = (fading * np.sin(np.arange(len(fading)) * 0.05)).astype(np.float32)  # below the loud level, still heard
-    samples = np.concatenate([speech, soft_end, np.zeros(rate, dtype=np.float32)])
-    cleaned = chatterbox_speech_service.remove_long_pauses(samples=samples, sample_rate=rate)
-    harness.check("the last word's soft end is kept whole", len(cleaned) >= len(speech) + len(soft_end),
-                  f"{len(cleaned) / rate:.2f} s of {(len(speech) + len(soft_end)) / rate:.2f} s")
-    harness.check("the silence after it is still dropped", len(cleaned) <= len(speech) + len(soft_end) + int(0.2 * rate),
-                  f"{len(cleaned) / rate:.2f} s")
+class _FakeProfileVoice:
+    """Stands in for the voice engine a profile picks: speaks one second of tone at `rate` and keeps each (text, voice, speed)
+    asked."""
 
-
-class _FakeLineReader:
-    """Stands in for Whisper: hears each spoken try as the next text of `heard_list`, the last one again after it."""
-
-    suppress_token_list = [-1]
-
-    def __init__(self, heard_list: list[str]):
-        self.heard_list = heard_list
-        self.call_count = 0
-
-    def transcribe(self, audio, language, suppress_tokens):
-        heard = self.heard_list[min(self.call_count, len(self.heard_list) - 1)]
-        self.call_count += 1
-
-        return [SimpleNamespace(text=heard)], None
-
-
-class _FakeChatterbox:
-    """Stands in for Chatterbox: speaks one second of tone per call from a list of endings, each a line that stops loud
-    (cut mid-word) or fades to silence, and counts the calls."""
-
-    sr = 24000
-
-    def __init__(self, ending_list: list[str]):
-        self.ending_list = ending_list
-        self.call_count = 0
-
-    def generate(self, text, **settings):
-        torch = __import__("torch")
-        ending = self.ending_list[min(self.call_count, len(self.ending_list) - 1)]
-        self.call_count += 1
-        seconds = 6 if ending == "made-up words" else 1                          # a short line that goes on talking
-        tone = 0.3 * np.sin(np.arange(self.sr * seconds) * 0.05)
-        if ending in ("quiet", "made-up words"):
-            tone[-int(self.sr * 0.2):] = 0.0
-        else:
-            tone[-int(self.sr * 0.02):] = 0.9                                   # still at full volume when it stops
-
-        return torch.tensor(tone, dtype=torch.float32).unsqueeze(0)
-
-
-def test_a_chatterbox_line_cut_mid_word_is_spoken_again_and_never_ends_on_a_click_defect():
-    if not harness.has_model_packages("torch"):
-        return
-    # Defect: in a news video Chatterbox stopped "Good night." while the word still sounded at full volume, and three
-    # other lines ("Thank you.", "Back to you in the studio.") ended loud too: the owner heard the voice cut off. Fix: a
-    # line that ends loud is spoken again, the quietest ending is kept, and every line ends on a short fade.
-    loader, reader_loader = chatterbox_speech_service._load_chatterbox, chatterbox_speech_service._load_line_reader
-    delivery = chatterbox_speech_service.DeliverySettings(exaggeration=0.5, cfg_weight=0.5)
-    try:
-        chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Good night."])
-        cut_then_quiet = _FakeChatterbox(ending_list=["cut", "quiet"])
-        chatterbox_speech_service._load_chatterbox = lambda is_english_model: cut_then_quiet
-        samples, rate = chatterbox_speech_service.speak_chatterbox(text="Good night.", reference_clip=None, speed=1.0,
-                                                                   language="en", delivery=delivery)
-        harness.check("a line cut mid-word is spoken again until one ends quietly", cut_then_quiet.call_count == 2,
-                      str(cut_then_quiet.call_count))
-        always_cut = _FakeChatterbox(ending_list=["cut"])
-        chatterbox_speech_service._load_chatterbox = lambda is_english_model: always_cut
-        samples, rate = chatterbox_speech_service.speak_chatterbox(text="Good night.", reference_clip=None, speed=1.0,
-                                                                   language="en", delivery=delivery)
-        harness.check("a short line still cut after every try is spoken six times, no more",
-                      always_cut.call_count == chatterbox_speech_service.SHORT_LINE_TRIES, str(always_cut.call_count))
-        harness.check("its last sample is silent, so it does not click", abs(float(samples[-1])) < 1e-6,
-                      f"{float(samples[-1]):.3f}")
-    finally:
-        chatterbox_speech_service._load_chatterbox = loader
-        chatterbox_speech_service._load_line_reader = reader_loader
-
-
-def test_a_short_chatterbox_line_that_goes_on_with_made_up_words_is_spoken_again_defect():
-    if not harness.has_model_packages("torch"):
-        return
-    # Defect: in a news video Chatterbox spoke "Thank you." as "Thank you, and sad days often end here." (2.9 s), and
-    # other tries ran 10 s of words no script had. Fix: a line far longer than its words allow is spoken again, and
-    # when every try is too long the shortest is kept.
-    loader, reader_loader = chatterbox_speech_service._load_chatterbox, chatterbox_speech_service._load_line_reader
-    delivery = chatterbox_speech_service.DeliverySettings(exaggeration=0.7, cfg_weight=0.4)
-    try:
-        talks_on_then_right = _FakeChatterbox(ending_list=["made-up words", "quiet"])
-        chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Thank you."])
-        chatterbox_speech_service._load_chatterbox = lambda is_english_model: talks_on_then_right
-        samples, rate = chatterbox_speech_service.speak_chatterbox(text="Thank you.", reference_clip=None, speed=1.0,
-                                                                   language="en", delivery=delivery)
-        harness.check("a short line that goes on talking is spoken again", talks_on_then_right.call_count == 2,
-                      str(talks_on_then_right.call_count))
-        harness.check("the try of the right length is kept", len(samples) / rate < 1.5, f"{len(samples) / rate:.1f} s")
-        long_line = " ".join(["word"] * 9)
-        chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=[long_line])
-        long_and_right = _FakeChatterbox(ending_list=["made-up words"])
-        chatterbox_speech_service._load_chatterbox = lambda is_english_model: long_and_right
-        chatterbox_speech_service.speak_chatterbox(text=long_line, reference_clip=None, speed=1.0, language="en",
-                                                   delivery=delivery)
-        harness.check("a nine-word line of 6 s is the right length and spoken once", long_and_right.call_count == 1,
-                      str(long_and_right.call_count))
-        unspaced = _FakeChatterbox(ending_list=["made-up words"])
-        chatterbox_speech_service._load_chatterbox = lambda is_english_model: unspaced
-        chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["谢谢大家今天来到这里"])
-        chatterbox_speech_service.speak_chatterbox(text="谢谢大家今天来到这里", reference_clip=None, speed=1.0,
-                                                   language="zh", delivery=delivery)
-        harness.check("a Chinese line, whose words have no spaces, is not judged by its length",
-                      unspaced.call_count == 1, str(unspaced.call_count))
-    finally:
-        chatterbox_speech_service._load_chatterbox = loader
-        chatterbox_speech_service._load_line_reader = reader_loader
-
-
-def test_a_chatterbox_line_of_the_right_length_with_words_its_text_lacks_is_spoken_again_defect():
-    if not harness.has_model_packages("torch"):
-        return
-    # Defect: in news v3 Chatterbox spoke "Thank you, Kicky." as "Thank you, Kiki. Well, thank you." in 2.6 s and "Good
-    # night." as "Goodnight. Day.", both short enough to pass the length check, and the owner would have heard them.
-    # Fix: each try is read back with Whisper and spoken again when its words differ; a short line gets six tries.
-    loader, reader_loader = chatterbox_speech_service._load_chatterbox, chatterbox_speech_service._load_line_reader
-    delivery = chatterbox_speech_service.DeliverySettings(exaggeration=0.5, cfg_weight=0.5)
-    try:
-        for text, wrong in (("Thank you, Kicky.", "Thank you, Kiki. Well, thank you."),
-                            ("Good night.", "Goodnight. Day.")):
-            speaker = _FakeChatterbox(ending_list=["quiet"])
-            chatterbox_speech_service._load_chatterbox = lambda is_english_model: speaker
-            reader = _FakeLineReader(heard_list=[wrong, text])
-            chatterbox_speech_service._load_line_reader = lambda: reader
-            chatterbox_speech_service.speak_chatterbox(text=text, reference_clip=None, speed=1.0, language="en",
-                                                       delivery=delivery)
-            harness.check(f"'{wrong}' for '{text}' is spoken again", speaker.call_count == 2, str(speaker.call_count))
-
-        speaker = _FakeChatterbox(ending_list=["quiet"])
-        chatterbox_speech_service._load_chatterbox = lambda is_english_model: speaker
-        chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Thank you, Kiki."])
-        chatterbox_speech_service.speak_chatterbox(text="Thank you, Kicky.", reference_clip=None, speed=1.0,
-                                                   language="en", delivery=delivery)
-        harness.check("a name Whisper only mishears ('Kiki' for 'Kicky') is spoken once", speaker.call_count == 1,
-                      str(speaker.call_count))
-
-        long_line = "Back to you in the studio, Miss Muzzle."
-        speaker = _FakeChatterbox(ending_list=["quiet"])
-        chatterbox_speech_service._load_chatterbox = lambda is_english_model: speaker
-        chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Back to you in the studio."])
-        chatterbox_speech_service.speak_chatterbox(text=long_line, reference_clip=None, speed=1.0, language="en",
-                                                   delivery=delivery)
-        harness.check("a longer line that loses words is spoken three times, no more",
-                      speaker.call_count == chatterbox_speech_service.SPEAK_TRIES, str(speaker.call_count))
-        harness.check("'Goodnight' heard for 'Good night' says its words",
-                      chatterbox_speech_service.has_its_script_words(heard="Goodnight.", text="Good night."))
-    finally:
-        chatterbox_speech_service._load_chatterbox = loader
-        chatterbox_speech_service._load_line_reader = reader_loader
-
-
-class _FakeTinyVoca:
-    """Stands in for tiny-voca: speaks one second of tone at its 24 kHz rate and keeps each (text, voice, speed) asked."""
-
-    def __init__(self):
+    def __init__(self,
+                 rate: int) -> None:
+        self.rate = rate
         self.call_list = []
 
     def __call__(self,
                  text: str,
                  voice: str,
-                 speed: float) -> tuple[np.ndarray, int]:
+                 speed: float,
+                 language: str,
+                 mood: str) -> tuple[np.ndarray, int]:
         self.call_list.append((text, voice, speed))
-        rate = 24000
 
-        return (0.3 * np.sin(2 * np.pi * 220 * np.arange(rate) / rate)).astype(np.float32), rate
+        return (0.3 * np.sin(2 * np.pi * 220 * np.arange(self.rate) / self.rate)).astype(np.float32), self.rate
 
 
 def test_a_run_with_the_tiny_voca_profile_speaks_english_animations_with_tiny_voca():
@@ -412,9 +187,9 @@ def test_a_run_with_the_tiny_voca_profile_speaks_english_animations_with_tiny_vo
     harness.check("English stays Chatterbox by default", tts_service.find_voice("en")[0] == "chatterbox",
                   str(tts_service.find_voice("en")))
     old_settings, old_overrides, old_profile = config.settings, config.LOCAL_OVERRIDES, config.PROFILE_NAME
-    old_speak, old_cache_dir = tiny_voca_speech_service.speak_tiny_voca, tts_service.CACHE_DIR
-    fake = _FakeTinyVoca()
-    tiny_voca_speech_service.speak_tiny_voca = fake
+    old_speak, old_cache_dir = model_server_fakes.SPEAKER_DICT["tiny-voca"], tts_service.CACHE_DIR
+    fake = _FakeProfileVoice(rate=24000)
+    model_server_fakes.SPEAKER_DICT["tiny-voca"] = fake
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     try:
@@ -435,31 +210,18 @@ def test_a_run_with_the_tiny_voca_profile_speaks_english_animations_with_tiny_vo
         harness.check("each animation has its own WAV", narrator_animation != character_animation)
         tts_service.speak_animation(text="A small doodle waves hello.", language="en", mood="happy")
         harness.check("an animation spoken once is reused, not spoken again", len(fake.call_list) == 2, str(fake.call_list))
-        try:
-            tts_service.speak_animation(text="Hi!", language="en", voice="af_heart")
-            harness.check("a Kokoro voice is refused", False, "tiny-voca spoke af_heart")
-        except (tts_service.NarrationUnavailable, ModelEndpointError) as refused:       # the server's refusal comes back as its answer
-            harness.check("a voice tiny-voca lacks is refused by the settings to fill",
-                          "F2, M2" in str(refused) and "narration.voices.en" in str(refused), str(refused))
     finally:
         speech_server.__exit__(None, None, None)
         config.settings, config.LOCAL_OVERRIDES, config.PROFILE_NAME = old_settings, old_overrides, old_profile
-        tiny_voca_speech_service.speak_tiny_voca, tts_service.CACHE_DIR = old_speak, old_cache_dir
+        model_server_fakes.SPEAKER_DICT["tiny-voca"], tts_service.CACHE_DIR = old_speak, old_cache_dir
 
 
 def test_a_run_with_the_ming_profile_speaks_english_animations_in_its_designed_voice():
-    # `--profile ming` speaks English in a voice Ming designs from the profile's description, every animation on its own
+    # `--profile ming` speaks English in the voice Ming designs from the description `kawaii` names, every animation on its own
     old_settings, old_overrides, old_profile = config.settings, config.LOCAL_OVERRIDES, config.PROFILE_NAME
-    old_speak_ming, old_cache_dir = ming_speech_service.speak_ming, tts_service.CACHE_DIR
-    speak_call_list = []
-
-    def speak_fake_ming(ming_settings, text: str, voice_description: str) -> tuple[np.ndarray, int]:
-        speak_call_list.append((text, voice_description))
-        rate = 44100
-
-        return (0.3 * np.sin(2 * np.pi * 220 * np.arange(rate) / rate)).astype(np.float32), rate
-
-    ming_speech_service.speak_ming = speak_fake_ming
+    old_speak, old_cache_dir = model_server_fakes.SPEAKER_DICT["ming"], tts_service.CACHE_DIR
+    fake = _FakeProfileVoice(rate=44100)
+    model_server_fakes.SPEAKER_DICT["ming"] = fake
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     speech_server = model_server_fakes.serving_speech_engines()
     try:
@@ -467,48 +229,19 @@ def test_a_run_with_the_ming_profile_speaks_english_animations_in_its_designed_v
         speech_server.__enter__()                             # the voice is a model server's; it speaks the stand-in
         harness.check("the profile picks Ming's kawaii voice", tts_service.find_voice("en") == ("ming", "kawaii"),
                       str(tts_service.find_voice("en")))
-        try:
-            config.settings.narration.ming.python, config.settings.narration.ming.repository_dir = "", ""
-            tts_service.speak_animation(text="Plants eat light.", language="en")
-            harness.check("a machine without Ming is refused", False, "Ming spoke with no install set")
-        except (tts_service.NarrationUnavailable, ModelEndpointError) as refused:       # the server's refusal comes back as its answer
-            harness.check("a machine without Ming is refused by the settings to fill",
-                          "narration.ming.python" in str(refused) and "playbook.local.json" in str(refused),
-                          str(refused))
-        config.settings.narration.ming.python, config.settings.narration.ming.repository_dir = "python", "/ming"
         first_animation = tts_service.speak_animation(text="Plants eat light.", language="en", mood="excited")
         tts_service.speak_animation(text="They make sugar.", language="en")
-        kawaii_description = config.settings.narration.ming.voices["kawaii"]
-        harness.check("each animation is spoken in the voice the profile's description designs",
-                      speak_call_list == [("Plants eat light.", kawaii_description),
-                                          ("They make sugar.", kawaii_description)],
-                      str(speak_call_list))
+        harness.check("each animation is asked for in the profile's voice",
+                      [(text, voice) for text, voice, _ in fake.call_list] == [("Plants eat light.", "kawaii"),
+                                                                              ("They make sugar.", "kawaii")],
+                      str(fake.call_list))
         samples, rate = soundfile.read(first_animation)
         harness.check("the animation's WAV holds what Ming spoke, at its rate", rate == 44100 and len(samples) > 0.9 * rate,
                       f"{len(samples)} samples at {rate}")
-        for language, voice in (("en", "af_heart"), ("de", "kawaii")):
-            try:
-                tts_service._speak_ming(text="Hi!", voice=voice, speed=1.0, language=language, mood="calm")
-                harness.check(f"Ming refuses {voice} in {language}", False, "Ming spoke it")
-            except tts_service.NarrationUnavailable as refused:
-                harness.check(f"Ming refuses {voice} in {language} by name", repr(language if language != "en" else voice)
-                              in str(refused), str(refused))
     finally:
         speech_server.__exit__(None, None, None)
         config.settings, config.LOCAL_OVERRIDES, config.PROFILE_NAME = old_settings, old_overrides, old_profile
-        ming_speech_service.speak_ming, tts_service.CACHE_DIR = old_speak_ming, old_cache_dir
-
-
-def test_slowed_speech_lasts_longer_by_the_speed_and_keeps_its_pitch():
-    # FFmpeg's atempo replaced a phase vocoder whose echo the owner heard; an echo is judged by ear, so this checks
-    # only what the stretch must keep: the length 1/speed and the pitch.
-    rate = 24000
-    tone = (0.3 * np.sin(2 * np.pi * 220 * np.arange(rate * 2) / rate)).astype(np.float32)
-    slowed = chatterbox_speech_service.apply_speech_speed(samples=tone, sample_rate=rate, speed=0.9)
-    harness.check("lasts 1/0.9 as long", abs(len(slowed) / rate - 2 / 0.9) < 0.05, f"{len(slowed) / rate:.3f} s")
-    spectrum = np.abs(np.fft.rfft(slowed))
-    peak_hz = float(np.argmax(spectrum)) * rate / len(slowed)
-    harness.check("the pitch stays 220 Hz", abs(peak_hz - 220) < 3, f"{peak_hz:.1f} Hz")
+        model_server_fakes.SPEAKER_DICT["ming"], tts_service.CACHE_DIR = old_speak, old_cache_dir
 
 
 def test_the_cyberpunk_voice_effect_changes_the_voice_and_keeps_its_length_and_an_unknown_one_is_refused():
@@ -613,12 +346,6 @@ def test_a_video_in_the_arcade_set_hears_arcade_bleeps_on_the_same_moments():
     harness.check("every effect a set names is a file of the sound library", not missing_list, str(missing_list))
 
 
-def test_releasing_chatterbox_when_it_was_never_loaded_imports_nothing():
-    chatterbox_speech_service.release_chatterbox()
-    harness.check("the 7-second import of Chatterbox is not paid to free nothing",
-                  "chatterbox.mtl_tts" not in sys.modules)
-
-
 def test_each_character_gets_a_voice_of_its_own_kind_and_none_takes_the_narrator_s():
     characters = [{"id": "ayse", "name": "Ayşe", "voice": "female"}, {"id": "ali", "name": "Ali", "voice": "male"},
                   {"id": "elif", "name": "Elif", "voice": "female"}]
@@ -653,8 +380,6 @@ def test_a_german_native_in_an_english_video_speaks_with_a_german_voice_defect()
 
 @kokoro_voice.speak_english_with_kokoro()
 def test_a_german_native_s_animation_is_spoken_by_the_german_engine_in_an_english_scene_defect():
-    if not harness.has_model_packages("piper"):
-        return
     # Defect: every animation of a scene was spoken in the video's language, so a German line went to the English engine.
     # Fix: each animation is spoken in its speaker's language, then brought to the scene's rate.
     root = Path(tempfile.mkdtemp())
@@ -742,10 +467,8 @@ def _read_samples(path: Path) -> np.ndarray:
     return samples
 
 
-@model_server_fakes.serving_speech_engines()
+@kokoro_voice.speak_english_with_kokoro()
 def test_a_german_term_and_a_second_voice_at_another_rate_join_the_scene_defect():
-    if not harness.has_model_packages("piper"):
-        return
     # Defect: the German term voice (Kerstin, 16000 Hz) is not recorded at the narrator's rate (Thorsten, 22050 Hz), so
     # every German animation that named a term was refused ("came back at 16000 Hz, not 22050 Hz") and the run stopped; a
     # German character in Kerstin's voice failed the same way. Fix: pieces and animations are resampled to the voice's rate.
