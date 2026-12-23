@@ -526,7 +526,8 @@ you found: the scene, the old words, what was wrong, the new words.
   picture already on screen with no mark on its face, or show the place they share. ❌ "She lost her mother too, at
   eighty" as a new close portrait of the singer comes in and the light closes on her face. ✅ The same words over the
   stage photo already shown, with no face marked. The owner: "Here dead mother look exactly like her, or you used wrong
-  image".
+  image". The same holds for anyone else's face left over from the sentence before: take it off the screen at the first
+  word of a sentence that brings in a new person ("a man asked him"), so nobody takes the one for the other.
 - At a death, choose a photo the family could put on the funeral card: a calm face and plain clothes. ❌ A laughing party photo, a
   low-cut evening dress. ✅ A quiet portrait with the eyes lowered. When no such photo is left, swap it in from the scene that uses it.
 - A photo with a stranger in it, beside the subject or alone (a visitor in front of a wall, a passer-by), is not shown at words
@@ -992,8 +993,9 @@ touches, look at those scenes, and send the video.
   account of it: read the note's lines on the event, list what the picture shows beside each, and send back one that
   shows something the note does not say.
 - Refuse as `major` a sentence that names another person (a mother, a father, a partner) while the screen lights,
-  marks or zooms the subject's face, or brings in a new portrait of the subject: read every sentence with a family word
-  or another person's name beside its stills, and ask whose face a viewer would take it for.
+  marks or zooms the subject's face, or brings in a new portrait of the subject, and one that brings in a new person, by
+  name or not ("a man asked him"), while the face of the person before is still shown: read every sentence with a family
+  word, another person's name or a person with no name beside its stills, and ask whose face a viewer would take it for.
 - Refuse as `major` a photo with a stranger in it, beside the subject or alone, at words that speak of somebody else ("a friend
   said"), and a caption over lettering in
   the photo.
