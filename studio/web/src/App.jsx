@@ -793,10 +793,31 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          changeScene(writePicked({[fieldItem.field]: pair}));
        }}
     : null;
+  // the number that goes with a picked thing's words (a slice's size), typed beside them on a phone; it keeps what is typed while that is no number yet
+  const besidePath = fieldItem ? fieldPicking.findNumberBeside(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField) : "";
+  const besideNumber = besidePath ? readPickedValue(besidePath) : undefined;
+  const besideTyped = typedNumber?.field === besidePath ? typedNumber.text : undefined;
+  const isBesideShown = besideTyped !== undefined && (readTypedNumber(besideTyped) === null || Number(readTypedNumber(besideTyped)) === besideNumber);
+  const besideBox = besidePath
+    ? {title: fieldPicking.readFieldSchema(sceneEntry.dataSchema, besidePath).title, value: isBesideShown ? besideTyped : String(besideNumber),
+       problem: isBesideShown ? sayNotNumber(besideTyped, besideNumber) : "",
+       onChange: (text) => {
+         setTypedNumber({field: besidePath, text});
+         const typed = readTypedNumber(text);
+         if (typed === null) {
+           return;
+         }
+         if (typedFieldRef.current !== besidePath) {
+           typedFieldRef.current = besidePath;
+           markUndo(fieldPicking.sayTyped(sceneEntry.dataSchema, {...fieldItem, textField: besidePath}, fieldName, true));
+         }
+         changeScene(writePicked({[besidePath]: Number(typed)}));
+       }}
+    : null;
   const readNumberOrWord = (text) => fieldPicking.readNumberOrWord(sceneEntry.dataSchema, scene, fieldItem.textField, sceneEntry.actions, text);      // for a box that takes both
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     && !fieldPicking.isChoiceField(sceneEntry.dataSchema, fieldItem.textField)      // one of a list: the bar offers the list
-    ? {key: fieldItem.textField, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked && readNumberOrWord("") === undefined,
+    ? {key: fieldItem.textField, beside: besideBox, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked && readNumberOrWord("") === undefined,
        title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.sayMatrixPlace(sceneEntry.dataSchema, fieldItem.textField) ||fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        sizeDict: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).word_sizes,   // words the tool draws large or small

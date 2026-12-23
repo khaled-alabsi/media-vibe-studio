@@ -73,8 +73,27 @@ function findPastNeedle(data, animationList) {
   return sentList.filter(({past}) => past > 0).sort((one, other) => other.past - one.past)[0];
 }
 
+// ---- groups of counted dots ----
+
+const MOST_COUNTED = 200;           // the most dots a chart draws
+
+const sumGroups = (data) => sumOf((data.groups || []).map((group) => group?.count));
+
+function sayCounted(data) {
+  const sum = sumGroups(data);
+  if (!isNumber(data.total) || sum <= data.total) {
+    return {};
+  }
+  const firstTooMany = data.groups.findIndex((_, at) => sumOf(data.groups.slice(0, at + 1).map((group) => group?.count)) > data.total);
+  return {[`groups.${firstTooMany}.count`]: `The groups count ${writeNumber(sum)}, and there are only ${writeNumber(data.total)} in all`};
+}
+
 // Give me the one press that makes such a content right, as {label, values: {path: value}}, or null where the person has to choose.
 export function findRemedy(toolName, data, animationList = []) {
+  if (toolName === "unit_chart" && data && Object.keys(sayCounted(data)).length > 0) {
+    const sum = sumGroups(data);
+    return sum <= MOST_COUNTED ? {label: `Raise the number in all to ${writeNumber(sum)}`, values: {total: sum}} : null;
+  }
   if (toolName !== "gauge" || data?.kind === "bars" || !isNumber(data?.max) || !isNumber(data?.min) || data.max <= data.min) {
     return null;
   }
@@ -147,7 +166,7 @@ function sayDive(data, animationList) {
 const sayChapter = (data) => (String(data.title ?? "").trim() === "" ? {title: "The card has no title yet"} : {});
 
 const SAYERS = {chapter: sayChapter, place_dive: sayDive, hardware_stack: sayFullBlocks, pc_build: sayFullBlocks, laptop_xray: sayLaptop, sankey: sayFlow, funnel: sayFunnel, gauge: sayGauge, scatter: sayScatter,
-                function_plot: sayPlot};
+                function_plot: sayPlot, unit_chart: sayCounted};
 
 // Give me what the content of a scene says that cannot be, by the path of its box: {"parts.0.place.0.gb": "RTX 3060 holds 12 GB, and this makes 30 GB"}.
 export function listImpossible(toolName, data, animationList = []) {

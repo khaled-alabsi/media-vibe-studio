@@ -218,6 +218,18 @@ function findFreeSpot(rule, wanted, beside, data) {
   return [wanted.map((value, axis) => roundOn(value, axisList[axis])), ...ringSpots].find(isFree) ?? wanted;
 }
 
+// Give me the new thing with a number that still fits beside the others' where they share one total (`fits_in: {sum_of: "groups[].count", inside:
+// "total"}`): a group beside 6 of 10 dots gets 4 at most, and its least number when nothing is left.
+function takeWhatIsLeft(made, itemSchema, itemList, data) {
+  return Object.entries(itemSchema.properties || {}).reduce((fitted, [key, {fits_in: fit, minimum = 0}]) => {
+    if (fit?.sum_of === undefined || typeof fitted[key] !== "number" || typeof data?.[fit.inside] !== "number") {
+      return fitted;
+    }
+    const taken = itemList.reduce((sum, item) => sum + (typeof item?.[key] === "number" ? item[key] : 0), 0);
+    return {...fitted, [key]: Math.max(minimum, Math.min(fitted[key], data[fit.inside] - taken))};
+  }, made);
+}
+
 // Give me the new thing as the picture can draw it at once, whoever made it: with values its boxes take, at a free place, not joining two
 // things that are joined already, and in a list that says so (`starts_like_last`: a figure's parts, whose needs depend on their kind) with the
 // parts of the thing beside it, or with the boxes it names (`copies_beside`: a contender's score). `besideIndex` is the place of the thing it was added beside.
@@ -263,7 +275,7 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
   // the free place nearest to the thing beside it
   const nearList = isRecord(beside) ? [...itemList.filter((_, place) => place !== besideIndex), beside] : itemList;
   if (!isRecord(listSchema.distinct)) {
-    return joined;
+    return takeWhatIsLeft(joined, itemSchema, itemList, data);
   }
   // a box on a photo (`sizes`: the keys of its width and height, as shares) stays inside the photo with its whole size
   const keyList = listSchema.distinct.keys;

@@ -31,7 +31,7 @@ const SEARCH_WORDS = {
   transform_plane: "transform plane",
   svg_drawing: "svg drawing",
   pixel_fx: "pixel fx, pixel effects, countdown",
-  unit_chart: "unit chart, 1 in 3, room for things, share, dots",
+  unit_chart: "unit chart, 1 in 3, counted dots, room for things, share, dots",
 };
 
 export const searchWordsOf = (toolName) => SEARCH_WORDS[toolName] ?? "";

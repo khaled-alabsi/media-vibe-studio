@@ -13,7 +13,7 @@ const BOX_NAME = "picked-thing-words";
 
 export function PickedTextBox({pickedText, inputRef}) {
   const [isCut, setIsCut] = useState(false);
-  const {value, title, maxLength, sizeDict, isFormula, isNew, isNumber, problem, onChange} = pickedText;
+  const {value, title, maxLength, sizeDict, isFormula, isNew, isNumber, problem, onChange, beside} = pickedText;
   if (sizeDict) {
     return <SizedWordsBox className="stage-text-box" label={title} ariaLabel={BOX_LABEL} name={BOX_NAME} value={value} sizeDict={sizeDict} maxLength={maxLength} onChange={onChange} />;
   }
@@ -22,11 +22,20 @@ export function PickedTextBox({pickedText, inputRef}) {
     setIsCut(fitted.isCut);
     onChange(fitted.text);
   };
-  return (
+  // beside a second box the count stands in the label's line, so both boxes are one height
+  const count = maxLength && <TextCount length={value.length} maxLength={maxLength} />;
+  const box = (
     <TextInput ref={inputRef} className="stage-text-box" aria-label={BOX_LABEL} name={BOX_NAME}
                placeholder={isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
-               value={value} autoFocus={isNew} inputMode={isNumber ? "decimal" : undefined} label={title}
-               description={maxLength && <TextCount length={value.length} maxLength={maxLength} />} error={isCut ? sayCut(maxLength) : problem || undefined}
+               value={value} autoFocus={isNew} inputMode={isNumber ? "decimal" : undefined} label={beside ? <span className="field-label-row">{title}{count}</span> : title}
+               description={beside ? undefined : count} error={isCut ? sayCut(maxLength) : problem || undefined}
                onChange={(event) => type(event.currentTarget.value)} />
+  );
+  return !beside ? box : (
+    <div className="stage-text-pair">
+      {box}
+      <TextInput className="stage-text-box" name="picked-thing-number" aria-label={beside.title} label={beside.title} inputMode="decimal" value={beside.value}
+                 error={beside.problem || undefined} onChange={(event) => beside.onChange(event.currentTarget.value)} />
+    </div>
   );
 }

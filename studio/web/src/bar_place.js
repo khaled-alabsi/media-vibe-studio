@@ -8,14 +8,14 @@ export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, f
   if (barHeight > 0 && roomBelow >= barHeight) {
     return {top: frameHeight};
   }
-  const footTop = frameHeight - barHeight;
+  const footTop = frameHeight + Math.max(0, roomBelow) - barHeight;      // the strip under the picture, too low for the whole bar, takes what it can of it
   const isClearOfItem = itemTop === undefined || itemTop >= titleBottom + barHeight;
   const hasRoomUnderItem = itemBottom !== undefined && itemBottom >= titleBottom && itemBottom <= footTop;
   const isFootClear = itemBottom === undefined || itemBottom <= footTop;
   const everyPlaceList = [
     {from: titleBottom, spot: {top: titleBottom}, leavesItemFree: isClearOfItem},
     {from: itemBottom, spot: {top: itemBottom}, leavesItemFree: hasRoomUnderItem},
-    {from: footTop, spot: {}, leavesItemFree: isFootClear},
+    {from: footTop, spot: roomBelow > 0 ? {top: footTop} : {}, leavesItemFree: isFootClear},
   ];
   const freeList = everyPlaceList.filter(({leavesItemFree}) => leavesItemFree);
   // a photo that fills the frame is under the bar wherever it stands: then only what is drawn on the photo counts

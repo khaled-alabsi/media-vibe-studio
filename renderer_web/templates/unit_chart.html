@@ -128,6 +128,7 @@
   const TALL_LEGEND_ROOM_PX = 130;        // and in a tall frame, whose names are larger
   const LEGEND_GAP_PX = 24;               // between the caption and the legend under it
   const TALL_LEGEND_PX = 56;              // a tall legend's words
+  const GROUP_STYLES = ["primary", "warning", "success"];   // a group with no colour of its own takes the one of its place, so two groups never look like one
   const PUT_SECONDS = 0.6;                // the room's own times, divided by `things_speed`
   const ARRANGE_SECONDS = 0.7;
   const TAKE_OUT_SECONDS = 0.8;
@@ -340,9 +341,13 @@
       : figureList;
     const groups = new Map();
     let nextFigure = 0;
-    for (const group of data.groups) {
-      const colour = kit.resolveColour(group.style || "primary", "");
-      groups.set(group.id, {figures: fillList.slice(nextFigure, nextFigure + group.count), colour, group});
+    figureList.forEach((figure) => kit.markField(figure, "total", "total"));       // a figure of no group: the number in all
+    for (const [index, group] of data.groups.entries()) {
+      const colour = kit.resolveColour(group.style || GROUP_STYLES[index % GROUP_STYLES.length], "");
+      const figures = fillList.slice(nextFigure, nextFigure + group.count);
+      const field = `groups.${index}`;
+      figures.forEach((figure) => kit.markField(figure, field, `${field}.${group.label ? "label" : "count"}`));
+      groups.set(group.id, {figures, colour, group, field});
       nextFigure += group.count;
     }
     if (nextFigure > data.total) {
@@ -368,7 +373,15 @@
         dot.className = "unit-legend-dot";
         dot.style.background = found.colour;
         const name = document.createElement("span");
-        name.textContent = data.show_counts ? `${found.group.label} (${found.group.count})` : found.group.label;
+        name.textContent = found.group.label;
+        kit.markField(entry, found.field, `${found.field}.label`);
+        if (data.show_counts) {                                     // the count is a number of its own, typed by itself
+          const count = document.createElement("span");
+          count.className = "unit-legend-count";
+          count.textContent = `(${found.group.count})`;
+          kit.markField(count, found.field, `${found.field}.count`);
+          name.append(" ", count);
+        }
         entry.append(dot, name);
         legend.appendChild(entry);
         kit.registerText(`legend:${found.group.id}`, name);

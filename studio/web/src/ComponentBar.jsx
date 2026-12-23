@@ -8,7 +8,7 @@ import {listBarTools} from "./bar_tools.js";
 import {isMadeForFrame} from "./frame_shape.js";
 import {Icon} from "./icons.jsx";
 import {Thumb} from "./Thumb.jsx";
-import {buildSceneFromTemplate, sayToolName} from "./project_model.js";
+import {buildSceneFromTemplate, saySceneTool} from "./project_model.js";
 
 export const DRAG_TYPE = "application/x-mvs-component";   // what a dragged component carries, read by the scene's drop
 
@@ -69,7 +69,7 @@ export function ComponentBar({catalogue, project, onAdd, onPickTool}) {
       <Button className="component-chip more" variant="default" size="compact-md" leftSection={<Icon name="tools" />}
               onClick={onPickTool}>All tools…</Button>
       {toolList.map((name) => (
-        <Chip key={name} component={{kind: "tool", tool: name}} label={sayToolName(name)} title={findEntry(name).hint || findEntry(name).useFor}
+        <Chip key={name} component={{kind: "tool", tool: name}} label={saySceneTool({template: name, data: findEntry(name).example?.data})} title={findEntry(name).hint || findEntry(name).useFor}
               thumb={thumbOf(name)} onAdd={onAdd} />
       ))}
     </div>

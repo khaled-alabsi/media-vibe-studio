@@ -210,6 +210,20 @@ export function collectAnimationNumbers(schema, value) {
   return [];
 }
 
+// Give me the most a number may be where it must fit a total (`fits_in`): the total itself, or what the same number of the list's other items
+// leaves of it, never less than the box's least number; nothing for a box with no such total. `record` is the item the box belongs to.
+function findRoomLeft(schema, data, record) {
+  const fit = schema.fits_in;
+  const total = fit && fit.with === undefined ? readDataNumber(data, fit.inside) : undefined;
+  if (total === undefined || fit.sum_of === undefined) {
+    return total;
+  }
+  const [, listKey, key] = /^(\w+)\[\]\.(\w+)$/.exec(fit.sum_of) ?? [];
+  const numberOf = (item) => (isRecord(item) && typeof item[key] === "number" ? item[key] : 0);
+  const taken = (Array.isArray(data[listKey]) ? data[listKey] : []).reduce((sum, item) => sum + numberOf(item), 0) - numberOf(record);
+  return Math.max(schema.minimum ?? 0, total - taken);
+}
+
 // Give me the number box's schema with its greatest number filled in from the content: a whole number whose `less_than` ("buckets")
 // names a number of the content stays below it, and a number whose `animation_number` is true names an animation of the scene (1 to its last
 // animation, `animationCount`). A limit the content or the scene does not give is left out; a `maximum` the schema has stays when it is smaller.
@@ -224,6 +238,10 @@ export function resolveNumberLimits(schema, data, animationCount, frame, record)
     return {...schema, maximum: frameMaximum};
   }
   const limitList = [];
+  const left = findRoomLeft(schema, data, record);
+  if (left !== undefined) {
+    limitList.push(left);
+  }
   if (typeof schema.less_than === "string" && schema.type === "integer") {
     const limit = readDataNumber(data, schema.less_than);
     if (limit !== undefined) {

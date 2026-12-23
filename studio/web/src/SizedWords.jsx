@@ -6,9 +6,8 @@ import {Button, Text, TextInput} from "@mantine/core";
 
 import {TextCount} from "./TextCount.jsx";
 import {useUndoMark} from "./undo_mark.js";
-import {fitTyped, followTypedWords, listChosenWords, readStarred, sayCut, writeStarred} from "./word_sizes.js";
+import {fitTyped, followTypedWords, listChosenWords, readStarred, sayCut, saySizedWords, writeStarred} from "./word_sizes.js";
 
-const MOST_NAME_CHARS = 18;                 // so much of the chosen words stands before the buttons
 export const SIZE_EVENT = "wordsize";       // the box over the picture asks the form's box for a size: {start, end, stars}
 
 // The words' stars after the chosen ones got `stars`.
@@ -34,11 +33,10 @@ export function WordSizeButtons({inputRef, plain, starList, sizeDict, onSize}) {
   const chosen = listChosenWords(plain, range.start, range.end);
   const wordList = plain.split(/\s+/);
   const name = chosen.map((place) => wordList[place]).join(" ");
-  const shownName = name.length > MOST_NAME_CHARS ? `${name.slice(0, MOST_NAME_CHARS)}…` : name;
   const heldSet = new Set(chosen.map((place) => starList[place] ?? ""));
   return (
     <div className="word-sizes" role="group" aria-label="Size of the chosen words" onPointerDown={(event) => event.preventDefault()} onMouseDown={(event) => event.preventDefault()}>
-      <span className="word-sizes-name">{name ? `“${shownName}”` : "Put the cursor in a word"}</span>
+      <span className="word-sizes-name">{saySizedWords(name)}</span>
       {[...Object.entries(sizeDict), ["", "Normal"]].map(([stars, title]) => (
         <Button key={title} size="compact-sm" variant={name && heldSet.size === 1 && heldSet.has(stars) ? "light" : "default"} aria-pressed={Boolean(name) && heldSet.size === 1 && heldSet.has(stars)}
                 disabled={!name} onClick={(event) => { event.stopPropagation(); onSize(range, stars); }}>{title}</Button>

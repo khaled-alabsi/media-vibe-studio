@@ -22,10 +22,10 @@ function readEntry(name) {
 test("a tool that draws two things is two cards, each with its own name, example and scene defect", () => {
   // Defect: the picker promised "1 in 3 people" and the scene was a room of four things; the bell curve hid behind the dots. Fix: a card for each.
   const chartList = listCardEntries(readEntry("unit_chart"));
-  assert.deepEqual(chartList.map((card) => card.title), ["Room for things", "1 in 3"]);
+  assert.deepEqual(chartList.map((card) => card.title), ["Room for things", "Counted dots"]);
   const project = {resolution: [1920, 1080], scenes: []};
   const {scenes: [scene]} = addScene(project, chartList[1].entry, -1).project;
-  assert.deepEqual([scene.title, scene.data.total, scene.data.groups[0].count, scene.data.items], ["1 in 3", 3, 1, undefined]);
+  assert.deepEqual([scene.title, scene.data.total, scene.data.groups[0].count, scene.data.items], ["Counted dots", 3, 1, undefined]);
   assert.deepEqual(scene.animations.flatMap((animation) => animation.events.map((event) => event.action)), ["show", "caption", "fill"]);
   assert.equal(isExampleContent(scene, readEntry("unit_chart"), project.resolution), true, "it still holds the card's example");
 
@@ -37,7 +37,7 @@ test("a tool is found by the name on its card and by the name it had before", ()
   const rank = (name, words) => rankToolMatch({name: sayToolName(name), description: "", words: searchWordsOf(name)}, words);
   for (const [name, words] of [["gantt", "schedule"], ["gantt", "gantt"], ["matrix", "four corners"], ["matrix", "matrix"], ["venn", "venn"], ["memory", "stack"], ["isometric", "isometric"],
                                ["board_mock", "task board"], ["transform_plane", "transform plane"], ["svg_drawing", "svg drawing"], ["pixel_fx", "pixel fx"], ["function_plot", "bell curve"],
-                               ["unit_chart", "1 in 3"], ["unit_chart", "unit chart"]]) {
+                               ["unit_chart", "1 in 3"], ["unit_chart", "counted dots"], ["unit_chart", "room for things"],["unit_chart", "unit chart"]]) {
     assert.equal(rank(name, words), 2, `${name} by "${words}"`);
   }
 });

@@ -735,6 +735,14 @@ export function sayPullHint(schema, data, path, isMovable) {
   return list.pull_hint === "" || sayOrderUnseen(schema, path) !== "" ? "" : "Pull it onto another one to take its place.";
 }
 
+// Give me the path of the number a phone offers beside the picked item's words (`typed_beside: "value"` on its list: a slice's size beside its
+// name), or "" where the list names none or the number itself was tapped.
+export function findNumberBeside(schema, data, field, textField) {
+  const key = /\.\d+$/.test(field) ? readFieldSchema(schema, field.slice(0, field.lastIndexOf("."))).typed_beside : undefined;
+  const path = `${field}.${key}`;
+  return key !== undefined && path !== textField && typeof readFieldValue(data, path) === "number" ? path : "";
+}
+
 // Give me the path of the words that name the list item at the path ("marks.2.label"), or "" when its list has no such box.
 export function findNamePath(schema, path) {
   const shownText = /\.\d+$/.test(path) ? readFieldSchema(schema, path.slice(0, path.lastIndexOf("."))).shown_text : undefined;

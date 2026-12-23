@@ -11,6 +11,16 @@ export function dropStars(text) {
   return String(text ?? "").replace(STARRED_WORDS, "$1$3");
 }
 
+const MOST_NAME_CHARS = 18;                 // so much of the chosen words stands before the buttons that set their size
+
+// Give me what stands before the buttons for a word's size: whose size they set, or what to do first.
+export function saySizedWords(name) {
+  if (!name) {
+    return "Put the cursor in a word to change its size";
+  }
+  return `Size of “${name.length > MOST_NAME_CHARS ? `${name.slice(0, MOST_NAME_CHARS)}…` : name}”`;
+}
+
 const splitWords = (plain) => plain.split(/(\s+)/);           // the words at the even places, the room between them at the odd ones
 
 // Give me the words a person sees of a starred text, and the stars of each word in order ("" for a plain one): {plain, starList}.

@@ -7,7 +7,7 @@ import {Icon} from "./icons.jsx";
 import {findCardToFocus} from "./keyboard_shortcuts.js";
 import {Thumb} from "./Thumb.jsx";
 import {SCENE_DRAG_TYPE} from "./timeline_model.js";
-import {estimateProjectSeconds, estimateSceneSeconds, formatSeconds, sayToolName} from "./project_model.js";
+import {estimateProjectSeconds, estimateSceneSeconds, formatSeconds, saySceneTool} from "./project_model.js";
 
 const SHORT_LIMIT_SECONDS = 180;   // a YouTube Short may run at most 3 minutes
 
@@ -91,7 +91,7 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onD
                      item={{scene, resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}, folder: project.folder}} />
               <span className="scene-text">
                 <strong>{scene.title || "(no title)"}</strong>
-                <small>{sayToolName(scene.template)} · {formatSeconds(estimateSceneSeconds(scene))}</small>
+                <small>{saySceneTool(scene)} ·{formatSeconds(estimateSceneSeconds(scene))}</small>
                 {isExample(scene) && <small className="scene-example">Example content</small>}
               </span>
             </UnstyledButton>

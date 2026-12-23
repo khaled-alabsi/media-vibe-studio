@@ -38,7 +38,7 @@ import {
   MAX_TAKE, MAX_TITLE_CHARS, MAX_TITLE_LINE_CHARS, MIN_TAKE, addAnimation, buildNewAction, changeSceneContent, keepHeldActions, switchEventAction, changeSlotTarget, collectTargetChoices,
   changeAnimationTake, completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, hasOwnTake, listActionTargetIds,
   findNextAction, listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listPlaceLabels, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
-  parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
+  parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, saySceneTool, splitShortText,
   MAX_SILENT_SECONDS, MIN_SILENT_SECONDS, findSilentSeconds,
 } from "./project_model.js";
 
@@ -663,7 +663,7 @@ function ToolSettings({scene, entry, entryList, frame, exampleLook, knownNames, 
       </Section>
       <Section title="Tool">
         <div className="tool-now">
-          <div><strong>{sayToolName(entry.name)}</strong><ShortText text={entry.useFor} hint={entry.hint} /></div>
+          <div><strong>{saySceneTool(scene)}</strong><ShortText text={entry.useFor} hint={entry.hint} /></div>
           <Button size="compact-md" variant="default" onClick={onPickTool}>Change tool</Button>
         </div>
         <ToolLooks entryList={entryList} current={entry.name} look={exampleLook} onPick={onPickLook} />

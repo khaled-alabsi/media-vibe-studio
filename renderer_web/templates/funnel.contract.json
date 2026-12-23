@@ -10,7 +10,7 @@
     "properties": {
       "shape": {"title": "Funnel or pyramid", "enum": ["funnel", "pyramid"]},
       "levels": {"title": "Levels from top to bottom", "type": "array", "minItems": 2, "maxItems": 7, "shown_text": "name",
-                 "picked_choice": "style", "look_of_place": {"style": ["secondary", "success", "warning", "accent", "primary", "danger", "muted"]},
+                 "picked_choice": "style", "typed_beside": "value", "look_of_place": {"style": ["secondary", "success", "warning", "accent", "primary", "danger", "muted"]},
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the level", "type": "string", "minLength": 1, "maxLength": 20},
                                           "value": {"title": "Number of the level", "type": "number", "minimum": 0, "series": "narrowing"},

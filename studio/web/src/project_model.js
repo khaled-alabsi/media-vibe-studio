@@ -126,7 +126,15 @@ export function sayToolName(name) {
   return TOOL_NAMES[name] || String(name).replace(/_/g, " ");
 }
 
-export const SHORT_TEXT_CHARS = 120;     // a tool's help is shown this long before its More button
+// a tool that draws two different things is called by the one its content draws, as on that thing's card
+const TOOL_NAMES_BY_CONTENT = {unit_chart: (data) => ((data?.items || []).length > 0 ? "room for things" : "counted dots")};
+
+// Give me the name of the tool of a scene as its card, its form and the scene list show it.
+export function saySceneTool(scene) {
+  return TOOL_NAMES_BY_CONTENT[scene.template]?.(scene.data) ?? sayToolName(scene.template);
+}
+
+export const SHORT_TEXT_CHARS = 120;    // a tool's help is shown this long before its More button
 
 // Give me the text without the backticks the tool contracts put round code words.
 export function removeBackticks(text) {
@@ -221,7 +229,7 @@ function capitaliseToolName(toolName) {
 // Give me the title a new scene of `entry` starts with: the tool's own name, numbered ("Pie 2") when another scene already holds it.
 // The scene is marked `titleIsDefault` until the person changes the title, and the video prints no headline for it.
 export function makeDefaultSceneTitle(entry, sceneList) {
-  const base = entry.sceneName || capitaliseToolName(entry.name);
+  const base = entry.sceneName || (entry.example?.other_cards && entry.example.card_name) || capitaliseToolName(entry.name);
   const takenList = sceneList.map((scene) => scene.title);
   let title = base;
   for (let number = 2; takenList.includes(title); number += 1) {
@@ -1293,6 +1301,20 @@ function followRoom(schema, data) {
   }, data);
 }
 
+// Give me the content with room for an item added to a list whose numbers share one total (`fits_in: {sum_of: "groups[].count", inside: "total"}`):
+// a full chart grows by what the new group needs. A number typed too high is left to the person: the red line offers the larger total.
+function followFullTotal(schema, before, data) {
+  return Object.entries(schema?.properties || {}).reduce((roomy, [listKey, {items}]) => {
+    const isAdded = Array.isArray(before?.[listKey]) && Array.isArray(roomy?.[listKey]) && roomy[listKey].length > before[listKey].length;
+    const [countKey, fit] = Object.entries(items?.properties || {}).map(([key, field]) => [key, field.fits_in]).find(([, each]) => each?.sum_of !== undefined) ?? [];
+    if (!isAdded || !fit || typeof roomy[fit.inside] !== "number") {
+      return roomy;
+    }
+    const sum = roomy[listKey].reduce((total, item) => total + (typeof item?.[countKey] === "number" ? item[countKey] : 0), 0);
+    return sum > roomy[fit.inside] ? {...roomy, [fit.inside]: Math.min(schema.properties[fit.inside]?.maximum ?? Infinity, sum)} : roomy;
+  }, data);
+}
+
 // Give me the content with a width for a new item of a list whose items run one after another, each to its own end (`splits_beside: {end: "to",
 // from: "min"}`: the zones of a dial, the first from the dial's lowest value). An item that ends where the one before it ends has no width, so the
 // one before it ends half way and the new one takes the second half, in a colour none of the others has.
@@ -1597,7 +1619,8 @@ function followSceneContent(entry, sceneBefore, changedData) {
     : {...oldScene, animations: replaceLinkTargets(taken.animations, replacedDict, makeLinkRules(entry))};
   const isLinkNamed = taken.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).some((target) => replacedDict[target] !== undefined)));
   const linked = followLinkedItems(entry.dataSchema, scene.data, joined);
-  const data = keepLookOfPlace(entry.dataSchema, scene.data, followSplitEnds(entry.dataSchema, scene.data, followRoom(entry.dataSchema, linked)));
+  const data = keepLookOfPlace(entry.dataSchema, scene.data, followSplitEnds(entry.dataSchema, scene.data,
+                               followFullTotal(entry.dataSchema, scene.data, followRoom(entry.dataSchema, linked))));
   const carried = carryKind(entry, scene, data);        // another kind of the same content (a dial, bars): its values and its actions read in that kind
   if (carried) {
     return dropUnofferedEvents(entry, carried);

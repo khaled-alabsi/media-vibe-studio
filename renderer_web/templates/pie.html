@@ -112,6 +112,29 @@
     return moveList;
   }
 
+  // Gives me the percent each value is written with, all together 100: where the rounded ones make 99 or 101, the slices whose number is hurt
+  // least take the difference, each less than one step from its true share. Two equal slices always read the same, so a pie of three equal ones
+  // reads 33%, 33%, 33%; and percents a person typed stay as typed.
+  function roundShares(valueList, decimals) {
+    const total = d3.sum(valueList) || 1;
+    const steps = 10 ** decimals;                 // counted in steps of the last decimal, so 100 is `100 * steps`
+    const trueList = valueList.map((value) => value / total * 100 * steps);
+    const shownList = trueList.map(Math.round);
+    const missing = 100 * steps - d3.sum(shownList);
+    if (d3.sum(valueList) === 0 || missing === 0 || valueList.every((value, at) => shownList[at] === value * steps)) {
+      return shownList.map((shown) => shown / steps);
+    }
+    const way = Math.sign(missing);
+    const isAlone = (value) => valueList.filter((other) => other === value).length === 1;
+    const errorOf = (at) => Math.abs(shownList[at] + way - trueList[at]);
+    const candidateList = d3.range(valueList.length).filter((at) => isAlone(valueList[at]) && errorOf(at) < 1 && shownList[at] > 0)
+      .sort((first, second) => errorOf(first) - errorOf(second) || valueList[second] - valueList[first]);
+    if (candidateList.length >= Math.abs(missing)) {
+      candidateList.slice(0, Math.abs(missing)).forEach((at) => { shownList[at] += way; });
+    }
+    return shownList.map((shown) => shown / steps);
+  }
+
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
     const css = getComputedStyle(document.documentElement);
@@ -151,24 +174,27 @@
     const hasNumber = ["number_and_name", "number", "all"].includes(labelShows);
     const hasName = ["percent_and_name", "number_and_name", "name", "all"].includes(labelShows);
     const isInsideLabel = !isTall && (labelLook.label_place ?? "outside") === "inside";
-    const writeShare = (slice) => {
-      const percentValue = slice.value / total * 100;
+    // `valueList` holds every slice's size, in the order they are written: the percents depend on each other
+    const writeShare = (sliceIndex, valueList) => {
+      const value = valueList[sliceIndex];
+      const percentValue = roundShares(valueList, percentDecimals)[sliceIndex];
       const smallest = 10 ** -percentDecimals;      // a slice there is, never read as nothing
-      const percent = percentValue < smallest / 2 ? `<${smallest}%`
-        : `${percentDecimals === 0 ? Math.round(percentValue) : kit.formatNumber(percentValue, percentDecimals)}%`;
-      const number = `${kit.formatNumber(slice.value)}${unitSeparator}${unit}`;
+      const percent = percentValue === 0 && value > 0 ? `<${smallest}%`
+        : `${percentDecimals === 0 ? percentValue : kit.formatNumber(percentValue, percentDecimals)}%`;
+      const number = `${kit.formatNumber(value)}${unitSeparator}${unit}`;
 
       return hasNumber && hasPercent ? `${number} · ${percent}` : hasNumber ? number : percent;
     };
+    const writtenValueList = data.slices.map((slice) => slice.value);
     const labelList = arcs.map((arc) => {
       const slice = arc.data;
       const index = data.slices.indexOf(slice);          // a colour goes by the slice's place as written, whatever the order drawn
-      const colour = kit.resolveColour(slice.style, css.getPropertyValue(`--stroke-${STYLE_ORDER[index % STYLE_ORDER.length]}`).trim());
+      const colour = kit.resolveColour(slice.style, kit.resolveColour(STYLE_ORDER[index % STYLE_ORDER.length], ""));
       const label = document.createElement("div");
       label.className = isTall ? "slice-label legend" : isInsideLabel ? "slice-label inside" : "slice-label";
       label.innerHTML = `<span class="share"></span><span class="name"></span>`;
       if (hasPercent || hasNumber) {
-        label.querySelector(".share").textContent = writeShare(slice);
+        label.querySelector(".share").textContent = writeShare(index, writtenValueList);
         label.querySelector(".share").style.color = colour;
       } else {
         label.querySelector(".share").remove();
@@ -290,16 +316,16 @@
       return {[fieldOf(part)]: value, [fieldOf(next)]: Number((both - value).toPrecision(12))};
     };
     const drawBorderPull = (values) => {
-      const valueOf = (slice) => values?.[`slices.${data.slices.indexOf(slice)}.value`] ?? slice.value;
+      const valueList = data.slices.map((slice, index) => values?.[`slices.${index}.value`] ?? slice.value);
       let angle = startAngle;
       for (const part of partList) {
-        const slice = part.arc.data;
-        const sweep = valueOf(slice) / total * 2 * Math.PI;
+        const sliceIndex = data.slices.indexOf(part.arc.data);
+        const sweep = valueList[sliceIndex] / total * 2 * Math.PI;
         part.shown = {startAngle: angle, endAngle: angle + sweep};
         angle += sweep;
         const share = part.label.querySelector(".share");
         if (share) {
-          share.textContent = writeShare({...slice, value: valueOf(slice)});
+          share.textContent = writeShare(sliceIndex, valueList);
         }
       }
       drawSlices();
@@ -370,6 +396,8 @@
       centreText.style.left = `${centre.x - textWidth / 2}px`;
       centreText.style.top = `${centre.y - centreText.offsetHeight / 2}px`;
       kit.registerText("centre", centreText);
+      kit.markField(centreText.querySelector("span"), "centre", "centre.value");          // the number and the words under it are typed on the picture
+      kit.markField(centreText.querySelector("small"), "centre", "centre.caption");
       masterTimeline.fromTo(centreText, {opacity: 0}, {opacity: 1, duration: 0.5}, 0.4);
     }
 
