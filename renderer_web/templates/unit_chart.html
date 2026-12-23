@@ -116,6 +116,9 @@
   const ONE_ROW_FIGURES = 12;             // up to this many figures stand in one row,
   const COUNTED_FIGURES = 100;            // up to this many ten in a row, so a share is counted at a glance,
   const COUNTED_COLUMNS = 10;
+  const TALL_FEW_MAX_PX = 400;            // in a tall frame a few figures are drawn up to this large,
+  const UNEVEN_GAIN = 1.5;                // in full rows unless a short last row makes them this many times larger
+  const figureCountList = (total) => Array.from({length: total}, (_, index) => index + 1);      // 1, 2, 3 ... total
   const MANY_COLUMNS = 20;                // and more of them twenty in a row
   const GRID_WIDTH_SHARE = 1500 / 1920;   // the grid takes this share of the frame's width,
   const GRID_HEIGHT_SHARE = 640 / 1080;   // and this share of its height
@@ -188,6 +191,13 @@
       return false;
     };
 
+    // a tall chart's words take the content area's width: as wide as the frame, they made the kit shrink the whole chart
+    const keepInContent = (element) => {
+      element.style.left = `${content.left}px`;
+      element.style.width = `${content.width}px`;
+      element.style.padding = "0";
+    };
+
     // 1. The caption, made first: a tall room shares its area with it, so it measures the caption's height.
     let caption = null;
     if (data.caption) {
@@ -205,6 +215,7 @@
       if (isTall && !isTallRoom) {
         stage.style.setProperty("--caption-px", "64px");        // a tall chart's caption is read on a phone
         stage.style.setProperty("--caption-strong-px", "84px");
+        keepInContent(caption);
       }
     }
 
@@ -269,7 +280,21 @@
         maxFigure, availableWidth / columnCount - 10, availableHeight / Math.ceil(data.total / columnCount) - 10);
       // a wide frame draws the columns the data names (20 when it names none); a tall frame has room for more rows, so
       // it takes the number of columns, nearest the named one, that makes the figures largest
-      if (isTall) {
+      const isFewInTall = isTall && itemList.length === 0 && data.total <= ONE_ROW_FIGURES;
+      if (isFewInTall) {
+        // few figures in a tall frame: the full rows that make them largest, their gaps counted (three dots stand under each other)
+        const fitFigure = (columnCount) => {
+          const rowCount = Math.ceil(data.total / columnCount);
+          return Math.min(iconSizeLimit || TALL_FEW_MAX_PX, content.width / (columnCount + gapShare * (columnCount - 1)),
+                          availableHeight / (rowCount + gapShare * (rowCount - 1)));
+        };
+        const findLargest = (columnList) => columnList.reduce((best, columnCount) => (fitFigure(columnCount) > fitFigure(best) + 0.001 ? columnCount : best));
+        const columnList = figureCountList(data.total);
+        const fullColumns = findLargest(columnList.filter((columnCount) => data.total % columnCount === 0));
+        const anyColumns = findLargest(columnList);
+        columns = fitFigure(anyColumns) > UNEVEN_GAIN * fitFigure(fullColumns) ? anyColumns : fullColumns;      // five or seven: a short last row
+        size = fitFigure(columns);
+      } else if (isTall) {
         const namedColumns = columns;
         let bestSize = 0;
         for (let candidate = 2; candidate <= Math.min(25, data.total); candidate += 1) {
@@ -283,7 +308,7 @@
           }
         }
       }
-      size = calculateFigureSize(columns);
+      size = isFewInTall ? size : calculateFigureSize(columns);
       placeHeight = size;
       const rowCount = Math.ceil(data.total / columns);
       const gridWidth = columns * size + (columns - 1) * size * gapShare;
@@ -362,6 +387,7 @@
       legend.style.top = `${belowGridTop}px`;
       if (isTall) {
         legend.style.setProperty("--legend-px", `${TALL_LEGEND_PX}px`);
+        keepInContent(legend);
       }
       for (const found of groups.values()) {
         if (!found.group.label) {

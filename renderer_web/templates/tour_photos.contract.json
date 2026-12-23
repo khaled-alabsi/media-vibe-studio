@@ -45,7 +45,7 @@
               "additionalProperties": false,
               "required": ["x", "y"],
               "description": "the point of the photo in the frame's middle when the stop starts, in shares of its width and height",
-              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
             },
             "to": {
               "title": "The camera ends on",
@@ -53,7 +53,7 @@
               "additionalProperties": false,
               "required": ["x", "y"],
               "description": "the point in the frame's middle when the stop ends; keep the face in the frame all the way",
-              "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
             }
           }
         }

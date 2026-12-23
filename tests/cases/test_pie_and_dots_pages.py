@@ -14,6 +14,12 @@ PIE_SCRIPT = """
     colours: [...document.querySelectorAll("svg path")].map((one) => getComputedStyle(one).fill),
     shares: [...document.querySelectorAll(".slice-label .share")].map((one) => one.textContent.trim()),
     centre: marksOf(".centre-text span"), caption: marksOf(".centre-text small"),
+    beside: [...document.querySelectorAll(".centre-text span, .centre-text small")].map((one) => {
+      const box = one.getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents(one);
+      return Math.round(box.width - words.getBoundingClientRect().width);
+    }),
   };
 """
 
@@ -86,6 +92,8 @@ def test_the_figure_in_the_centre_is_a_thing_of_its_own_defect():
             continue
         harness.check(f"the number is marked, {frame_name}", found["centre"] == [["centre", "centre.value"]], str(found["centre"]))
         harness.check(f"the words under it are marked, {frame_name}", found["caption"] == [["centre", "centre.caption"]], str(found["caption"]))
+        # the words' box was wider than the hole, so a tap on a slice's inner edge picked them
+        harness.check(f"each is as wide as its words, {frame_name}", all(room <= 2 for room in found["beside"]), str(found["beside"]))
 
 
 def test_a_dot_and_a_legend_entry_belong_to_their_group_defect():
@@ -113,6 +121,33 @@ def test_a_group_without_a_name_is_picked_by_its_number():
     if not found:
         return
     harness.check("its dots open the number of dots", found["marks"][0] == ["groups.0", "groups.0.count"], str(found["marks"][0]))
+
+
+SIZE_SCRIPT = """
+  const boxes = [...document.querySelectorAll("#stage svg circle")].map((one) => one.getBoundingClientRect());
+  const rows = new Map();
+  boxes.forEach((box) => rows.set(Math.round(box.top), (rows.get(Math.round(box.top)) ?? 0) + 1));
+  const words = [...document.querySelectorAll(".unit-caption, .unit-legend")].map((one) => one.getBoundingClientRect());
+  return {height: Math.max(...boxes.map((box) => box.bottom)) - Math.min(...boxes.map((box) => box.top)), rows: [...rows.values()],
+          left: Math.min(...boxes.map((box) => box.left)), right: Math.max(...boxes.map((box) => box.right)),
+          bottom: Math.max(...words.map((box) => box.bottom)), gap: Math.min(...words.map((box) => box.top)) - Math.max(...boxes.map((box) => box.bottom))};
+"""
+
+
+def test_few_dots_fill_a_tall_frame_defect():
+    # Defect: the caption, as wide as the frame, made the kit shrink a tall chart to three quarters, and four dots stood as three and one. Fix: the
+    # words keep to the safe width, and few dots stand in the full rows that make them largest.
+    event_list = SHOW + [(2, {"action": "caption"}), (2, {"action": "fill", "targets": ["cycle"]})]
+    count_list = [2, 3, 4, 5, 6, 7, 9, 10, 12]
+    case_list = [make_case("unit_chart", _dots(total=count, groups=[{"id": "cycle", "count": 1, "label": "Cycle"}]), event_list, SIZE_SCRIPT, resolution=TALL)
+                 for count in count_list]
+    for count, found in zip(count_list, probe(case_list)):
+        if not found:
+            continue
+        harness.check(f"{count} dots take the whole safe width or 600 px of the height", found["right"] - found["left"] >= 835 or found["height"] >= 600, str(found))
+        if count not in (5, 7):                      # in full rows these two would be a column of small dots
+            harness.check(f"{count} dots stand in full rows", len(set(found["rows"])) == 1, str(found["rows"]))
+        harness.check(f"{count} dots and their words stay in the safe part", found["left"] >= 90 and found["right"] <= 990 and found["bottom"] <= 1520 and found["gap"] > 0, str(found))
 
 
 def test_each_group_has_a_colour_of_its_own_defect():
