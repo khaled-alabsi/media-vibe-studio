@@ -1,0 +1,997 @@
+{
+ "name": "Alan Rickman: See it through (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "alan-rickman-resolve-cello",
+ "thread": "He wanted to leave a part that took too much of his time, one argument told him to finish it, his cancer made that argument stronger, and he stayed because he saw that the story was his.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: his own words over his portrait, before anything is said about them.",
+   "turn": "from an argument, to the side that wins it",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:l01-portrait.jpg",
+    "face": {
+     "x": 0.211,
+     "y": 0.213,
+     "w": 0.583,
+     "h": 0.46
+    },
+    "words": "The argument that wins is the one that says: 'See it through. It's your story.'"
+   },
+   "animations": [
+    {
+     "words": "\"The argument that wins is the one that says: 'See it through. It's your story.'\"",
+     "subtitle": "„Das Argument, das gewinnt, ist dasjenige, das sagt: ‚Zieh es durch. Es ist deine Geschichte.‘“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and when",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them and when, what he argued about, and the year the story goes back to.",
+   "turn": "from a line in a diary, to the part it was about",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "away",
+      "kind": "photo",
+      "src": "resource:l02-looks-away.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "down",
+      "kind": "photo",
+      "src": "resource:l03-looks-down.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.38
+     },
+     {
+      "id": "outside",
+      "kind": "photo",
+      "src": "resource:l04-park-theatre-2012.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.36
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Alan Rickman",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Alan Rickman put these words into his private diary, early in two thousand six.",
+     "subtitle": "Alan Rickman schrieb diese Worte Anfang 2006 in sein privates Tagebuch.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The argument that wins"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "away"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      }
+     ]
+    },
+    {
+     "words": "The question was whether to keep playing Professor Snape in the Harry Potter films.",
+     "subtitle": "Die Frage war, ob er in den Harry-Potter-Filmen weiter Professor Snape spielen sollte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "down"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "To understand his answer, we return to the year two thousand.",
+     "subtitle": "Um seine Antwort zu verstehen, kehren wir ins Jahr 2000 zurück.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "whether to keep playing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "outside"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-secret",
+   "title": "The secret",
+   "titleIsDefault": true,
+   "context": "The video goes back to 2000; now what the writer of the books told him about his part, and what the part cost him.",
+   "turn": "from a part with a secret, to a part that costs him his time",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "rowling",
+      "src": "resource:l05-rowling.jpg",
+      "year": 2000,
+      "caption": "Joanne Rowling"
+     },
+     {
+      "id": "aside",
+      "src": "resource:l06-rowling-aside.jpg",
+      "year": 2000
+     },
+     {
+      "id": "busy",
+      "src": "resource:l25-signs.jpg",
+      "year": 2001
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That year Joanne Rowling, who wrote the books, shared with him a secret about Snape.",
+     "subtitle": "In jenem Jahr verriet ihm Joanne Rowling, die Autorin der Bücher, ein Geheimnis über Snape.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the year two thousand"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rowling"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "rowling"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "The secret was that Snape, the teacher, loved Lily, Harry's mother.",
+     "subtitle": "Das Geheimnis: Der Lehrer Snape liebte Lily, Harrys Mutter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a secret about Snape"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aside"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But the part of Snape left him little time for other work.",
+     "subtitle": "Doch die Rolle des Snape ließ ihm wenig Zeit für andere Arbeit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Snape, the teacher"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "busy"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-own-voice",
+   "title": "In his own voice",
+   "titleIsDefault": true,
+   "context": "The part left him little time; now he says himself, in Dublin in 2015, what the films did to his years.",
+   "turn": "from three films, to a part with no end in sight",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2015-dublin-festival-talk-tall.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 2.5,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "At a film festival in Dublin in two thousand fifteen, he explained why.",
+     "subtitle": "Auf einem Filmfestival in Dublin erklärte er 2015, warum.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "little time for other work"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "specifically with Harry Potter at one point, which, you know, starts out with three films and you don't know there's going to be any more, and then suddenly you kind of don't have a life every seven, every year for seven weeks. So I just wasn't physically able to direct a film.",
+     "subtitle": "„... besonders bei Harry Potter. Es fängt mit drei Filmen an, und man weiß nicht, dass es noch mehr werden. Und plötzlich hat man jedes Jahr sieben Wochen lang kein Leben. Ich war also rein körperlich nicht in der Lage, bei einem Film Regie zu führen.“",
+     "mood": "neutral",
+     "recording": "resource:2015-dublin-festival-talk-tall.mp4@2.5-18.6",
+     "link": {
+      "kind": "question",
+      "picksUp": "he explained why"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-argument",
+   "title": "The argument",
+   "titleIsDefault": true,
+   "context": "He has just said that the films left him no time to direct; now how he tried to leave, fell ill, and decided.",
+   "turn": "from a man who wants to leave, to a man who chooses to stay",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "coat",
+      "kind": "photo",
+      "src": "resource:l09-leather-coat.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.38
+     },
+     {
+      "id": "suit",
+      "kind": "photo",
+      "src": "resource:l10-black-suit.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "scarf",
+      "kind": "photo",
+      "src": "resource:l11-eyes-down.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "bent",
+      "kind": "photo",
+      "src": "resource:l12-head-bent.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "night",
+      "kind": "photo",
+      "src": "resource:l13-night-scarf.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.38
+     },
+     {
+      "id": "thinks",
+      "kind": "photo",
+      "src": "resource:l14-thinks.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.38
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In December two thousand two, he told his agent he wanted no more Harry Potter.",
+     "subtitle": "Im Dezember 2002 sagte er seinem Agenten, dass er kein Harry Potter mehr wollte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "don't have a life"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "coat"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His diary says that this wish was not welcome.",
+     "subtitle": "In seinem Tagebuch steht, dass dieser Wunsch nicht willkommen war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he wanted no more Harry Potter"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "suit"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was still Snape in two thousand five, when doctors found his prostate cancer.",
+     "subtitle": "Er war immer noch Snape, als Ärzte 2005 seinen Prostatakrebs fanden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "this wish was not welcome"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "scarf"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At a hospital in Nashville, surgeons removed his prostate in January.",
+     "subtitle": "In einem Krankenhaus in Nashville entfernten Chirurgen im Januar seine Prostata.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "his prostate cancer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bent"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Weeks later, the fifth film was still waiting for his answer.",
+     "subtitle": "Wochen später wartete der fünfte Film noch immer auf seine Antwort.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "removed his prostate"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "night"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He had wanted to stop. But the argument to finish won, and the cancer made it stronger.",
+     "subtitle": "Er hatte aufhören wollen. Doch das Argument, es zu Ende zu bringen, gewann, und der Krebs machte es stärker.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "waiting for his answer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "thinks"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-end-of-snape",
+   "title": "The end of Snape",
+   "titleIsDefault": true,
+   "context": "The argument to finish has won; now how the story he stayed for ends, and the secret that kept him in it.",
+   "turn": "from an open ending, to a story told to its end",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:l15-reads.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:l16-tribeca-2007.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:l17-tribeca-near.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:l18-premiere-2011.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "premiere",
+      "x": 0.05,
+      "y": 0.45,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "The last premiere, 2011"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In two thousand seven, the last book showed him how Snape ends.",
+     "subtitle": "2007 zeigte ihm das letzte Buch, wie Snape endet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the argument to finish"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In his diary he wrote, \"Snape dies heroically ...\"",
+     "subtitle": "In sein Tagebuch schrieb er: „Snape stirbt heldenhaft ...“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "how Snape ends"
+     },
+     "events": []
+    },
+    {
+     "words": "Rowling's secret, he added, had given him \"a cliff edge to hang on to.\"",
+     "subtitle": "Rowlings Geheimnis, fügte er hinzu, habe ihm „eine Felskante zum Festhalten“ gegeben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "In his diary he wrote"
+     },
+     "events": []
+    },
+    {
+     "words": "He held on until the eighth and final film, in July two thousand eleven.",
+     "subtitle": "Er hielt durch bis zum achten und letzten Film im Juli 2011.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to hang on to"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "premiere"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-his-own-story",
+   "title": "His own story",
+   "titleIsDefault": true,
+   "context": "Snape's story has been told to its end; now his own, and how he planned its end himself.",
+   "turn": "from an illness, to an ending he planned himself",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "snow",
+      "src": "resource:l19-snow.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.3,
+       "w": 0.6,
+       "h": 0.42
+      }
+     },
+     {
+      "id": "closed",
+      "src": "resource:l21-eyes-closed.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.06,
+       "w": 0.7,
+       "h": 0.64
+      }
+     },
+     {
+      "id": "church",
+      "src": "resource:l21b-actors-church.jpg",
+      "caption": "The Actors' Church, London"
+     },
+     {
+      "id": "calm",
+      "src": "resource:l22-calm.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.05,
+       "w": 0.76,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "flowers",
+      "src": "resource:l23-flowers.jpg",
+      "caption": "January 2016"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Snape's story was over. Four years later, doctors found another cancer, in his pancreas.",
+     "subtitle": "Snapes Geschichte war zu Ende. Vier Jahre später fanden Ärzte einen weiteren Krebs, in seiner Bauchspeicheldrüse.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "eighth and final film"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In hospital he planned the last part of his own story: his funeral. He picked the place, the speakers and the music.",
+     "subtitle": "Im Krankenhaus plante er den letzten Teil seiner eigenen Geschichte: seine Beerdigung. Er wählte den Ort, die Redner und die Musik.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "another cancer"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "closed"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "church"
+       ],
+       "at": 0.55
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "church"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "He died of the cancer in January two thousand sixteen. He was sixty-nine.",
+     "subtitle": "Er starb im Januar 2016 an dem Krebs. Er war 69 Jahre alt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his funeral"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "calm"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At King's Cross station in London, Harry Potter fans laid flowers for him.",
+     "subtitle": "Am Bahnhof King's Cross in London legten Harry-Potter-Fans Blumen für ihn nieder.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "He died of the cancer"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "flowers"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "flowers"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why he said the words",
+   "titleIsDefault": true,
+   "context": "Harry Potter fans mourned him; now why he, who once wanted to leave Harry Potter, wrote the words.",
+   "turn": "from a part he was given, to a story he owned",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "books",
+      "src": "resource:l24-books-2009.jpg",
+      "year": 2006
+     },
+     {
+      "id": "writes",
+      "src": "resource:l20-writes.jpg",
+      "year": 2006
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Yet he had wanted to leave Harry Potter, until he saw the story was his.",
+     "subtitle": "Dabei hatte er Harry Potter verlassen wollen, bis er sah, dass es seine Geschichte war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Harry Potter fans"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "books"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This is why he wrote these words to himself.",
+     "subtitle": "Darum schrieb er diese Worte an sich selbst.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the story was his"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "writes"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote the words to himself; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:l01-portrait.jpg",
+    "face": {
+     "x": 0.211,
+     "y": 0.213,
+     "w": 0.583,
+     "h": 0.46
+    },
+    "words": "The argument that wins is the one that says: 'See it through. It's your story.'",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "He finished what he once wanted to leave; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:l26-looks-at-us.jpg",
+    "face": {
+     "x": 0.305,
+     "y": 0.118,
+     "w": 0.399,
+     "h": 0.305
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you finish that you once wanted to give up?",
+     "subtitle": "Was hast du zu Ende gebracht, das du einmal aufgeben wolltest?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "l01-portrait.jpg",
+   "credit": "Alan Rickman in Brooklyn, January 2011 (cut), Marie-Lan Nguyen, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_BAM_2011-01-15_n1.jpg"
+  },
+  {
+   "file": "l02-looks-away.jpg",
+   "credit": "Alan Rickman in New York, 8 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_8_November_2011_n10.jpg"
+  },
+  {
+   "file": "l03-looks-down.jpg",
+   "credit": "Alan Rickman in New York, 10 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_10_November_2011_n1.jpg"
+  },
+  {
+   "file": "l04-park-theatre-2012.jpg",
+   "credit": "Alan Rickman at the Park Theatre site, London, 2012 (cut), Park Theatre, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Jez_Bond_and_Alan_Rickman_2012.jpg"
+  },
+  {
+   "file": "l05-rowling.jpg",
+   "credit": "Joanne Rowling, 1999 (cut), John Mathew Smith & www.celebrity-photos.com, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:JK_Rowling_1999.jpg"
+  },
+  {
+   "file": "l06-rowling-aside.jpg",
+   "credit": "Joanne Rowling, 1999 (cut), John Mathew Smith & www.celebrity-photos.com, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:J._K._Rowlings_1999.jpg"
+  },
+  {
+   "file": "l25-signs.jpg",
+   "credit": "Alan Rickman in New York, 9 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_9_November_2011_n14.jpg"
+  },
+  {
+   "file": "2015-dublin-festival-talk-tall.mp4",
+   "credit": "Alan Rickman in conversation at the Dublin International Film Festival 2015 (cut), Dublin International Film Festival, CC BY 3.0, https://www.youtube.com/watch?v=05ayhWYZyQE"
+  },
+  {
+   "file": "l09-leather-coat.jpg",
+   "credit": "Alan Rickman in Brooklyn, January 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_at_BAM_-07.jpg"
+  },
+  {
+   "file": "l10-black-suit.jpg",
+   "credit": "Alan Rickman in New York, 2011 (cut), Joella Marano, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman,_2011.jpg"
+  },
+  {
+   "file": "l11-eyes-down.jpg",
+   "credit": "Alan Rickman in New York, November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_after_Seminar_(2).jpg"
+  },
+  {
+   "file": "l12-head-bent.jpg",
+   "credit": "Alan Rickman in New York, 12 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_12_November_2011_n14_(6345270846).jpg"
+  },
+  {
+   "file": "l13-night-scarf.jpg",
+   "credit": "Alan Rickman in Brooklyn, January 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_at_BAM_-13.jpg"
+  },
+  {
+   "file": "l14-thinks.jpg",
+   "credit": "Alan Rickman in New York, 8 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_8_November_2011_n5.jpg"
+  },
+  {
+   "file": "l15-reads.jpg",
+   "credit": "Alan Rickman in New York, 10 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_10_November_2011_n2.jpg"
+  },
+  {
+   "file": "l16-tribeca-2007.jpg",
+   "credit": "Alan Rickman at the Tribeca Film Festival 2007 (cut), David Shankbone, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_by_David_Shankbone.jpg"
+  },
+  {
+   "file": "l17-tribeca-near.jpg",
+   "credit": "Alan Rickman at the Tribeca Film Festival 2007 (cut), David Shankbone, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_by_David_Shankbone.jpg"
+  },
+  {
+   "file": "l18-premiere-2011.jpg",
+   "credit": "Alan Rickman at the premiere in New York, July 2011 (cut), Joella Marano, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_2011.jpg"
+  },
+  {
+   "file": "l19-snow.jpg",
+   "credit": "Alan Rickman in Brooklyn, 11 January 2011 (cut), Marie-Lan Nguyen, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_BAM_2011-01-11_n1.jpg"
+  },
+  {
+   "file": "l21-eyes-closed.jpg",
+   "credit": "Alan Rickman in New York, November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_after_Seminar_(5).jpg"
+  },
+  {
+   "file": "l21b-actors-church.jpg",
+   "credit": "St Paul's Church, Covent Garden, 2017 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), N Chadwick, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Church_of_St_Paul_-_geograph.org.uk_-_5574054.jpg"
+  },
+  {
+   "file": "l22-calm.jpg",
+   "credit": "Alan Rickman in Brooklyn, January 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_at_BAM_-17.jpg"
+  },
+  {
+   "file": "l23-flowers.jpg",
+   "credit": "Flowers for Alan Rickman at King's Cross station, January 2016 (cut), lespounder, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Alan_Rickman_Memorial_-_Kings_Cross_Station_-_23932984684.jpg"
+  },
+  {
+   "file": "l24-books-2009.jpg",
+   "credit": "Alan Rickman in New York, December 2009 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Justin Hoch for the Hudson Union Society, CC BY 2.0, https://commons.wikimedia.org/wiki/File:AlanRickmanDec2009.jpg"
+  },
+  {
+   "file": "l20-writes.jpg",
+   "credit": "Alan Rickman in New York, 9 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_9_November_2011_n15.jpg"
+  },
+  {
+   "file": "l26-looks-at-us.jpg",
+   "credit": "Alan Rickman in New York, 12 November 2011 (cut), Marie-Lan Nguyen, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Seminar_stage_door_12_November_2011_n15_(6345272460).jpg"
+  }
+ ]
+}
