@@ -255,10 +255,10 @@ describe("the round 12 tool fixes", () => {
         await expectNoSidewaysOverflow(page, "the 3D scene's moves");
       });
 
-      test("a new person stands on a free place with a name of its own, a person shows as visible, and an animation stays inside the scene defect", async () => {
+      test("a new person stands on a free place and copies nobody's name, a person shows as visible, and an animation stays inside the scene defect", async () => {
         // Defect: a new person was a copy of Omar on top of him with no name, "Visible from the start" was unticked on a person who is visible, and a
         // move's animation took any number.
-        // Fix: a new person takes a free place, a name and an id of its own, the box is ticked as the page draws it, and an animation stays inside the scene's.
+        // Fix: a new person takes a free place and an id of its own and no name yet, the box is ticked as the page draws it, and an animation stays inside the scene's.
         const folder = await makeToolProject(page, `People ${size.name}`, "scene_3d");
         await openDrawn(folder);
         const visible = details.getByLabel("Visible from the start", {exact: true});     // the thing's box stands under its More settings
@@ -268,7 +268,7 @@ describe("the round 12 tool fixes", () => {
         const person = added.data.people[2];
         const others = added.data.people.slice(0, 2);
         assert.ok(others.every((other) => other.x !== person.x || other.z !== person.z), `the new person's place is free: ${JSON.stringify(added.data.people)}`);
-        assert.ok(typeof person.name === "string" && person.name !== "" && others.every((other) => other.name !== person.name), `a name of its own: ${person.name}`);
+        assert.equal(person.name, undefined, "nobody's name stands over the new person until one is typed");
         assert.ok(others.every((other) => other.id !== person.id), "and an id of its own");
         assert.equal(await waitForNewPicture(), "drawn");
         await showPart("Tool");
