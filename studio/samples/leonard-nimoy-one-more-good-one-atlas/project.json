@@ -1,0 +1,1257 @@
+{
+ "name": "Leonard Nimoy: Always room for one more good one (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "leonard-nimoy-encouragement-vibraphone",
+ "thread": "A young actor with little money looked for his place in a crowded business, a passenger in his taxi told him there was room, and when he had his place, he made room for others.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Kennedy's words over his portrait, before anything is said about them.",
+   "turn": "from a crowded business, to a place for one more",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-kennedy-1960.jpg",
+    "face": {
+     "x": 0.355,
+     "y": 0.142,
+     "w": 0.4,
+     "h": 0.25
+    },
+    "words": "Lots of competition in your business, just like in mine. ... Just remember, there's always room for one more good one."
+   },
+   "animations": [
+    {
+     "words": "\"Lots of competition in your business, just like in mine. ... Just remember, there's always room for one more good one.\"",
+     "subtitle": "„In deinem Beruf gibt es viel Konkurrenz, genau wie in meinem. ... Denk daran: Für noch einen Guten ist immer Platz.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and to whom",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, where and when, to whom, and which two businesses they speak of.",
+   "turn": "from words with no owner, to two men in one taxi",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "kennedy",
+      "kind": "photo",
+      "src": "resource:p02-kennedy-1956.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "nimoy",
+      "kind": "photo",
+      "src": "resource:p03-actor-1952.jpg",
+      "move": "push_in",
+      "x": 0.66,
+      "y": 0.25
+     },
+     {
+      "id": "desk",
+      "kind": "photo",
+      "src": "resource:p04-kennedy-at-his-desk.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.3
+     },
+     {
+      "id": "night",
+      "kind": "photo",
+      "src": "resource:p05-los-angeles-night.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "kennedy-name",
+      "text": "John F. Kennedy",
+      "place": "bottom"
+     },
+     {
+      "id": "nimoy-name",
+      "text": "Leonard Nimoy",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Senator John Kennedy spoke these words in a Los Angeles taxi in nineteen fifty-six.",
+     "subtitle": "Diese Worte sagte Senator John Kennedy 1956 in einem Taxi in Los Angeles.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Just remember"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "kennedy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "kennedy-name"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "night"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "He spoke them to the driver, a young actor called Leonard Nimoy.",
+     "subtitle": "Er sagte sie zum Fahrer, einem jungen Schauspieler namens Leonard Nimoy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "nimoy"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "text",
+       "targets": [
+        "nimoy-name"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "Acting was Nimoy's business, and politics was Kennedy's.",
+     "subtitle": "Nimoys Beruf war die Schauspielerei, Kennedys die Politik.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a young actor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "desk"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "This is how they came to meet.",
+     "subtitle": "So lernten sich die beiden kennen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Acting was Nimoy's business, and politics was Kennedy's"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-taxi-driver",
+   "title": "The taxi driver",
+   "titleIsDefault": true,
+   "context": "The two men met in a taxi; now why an actor was driving one.",
+   "turn": "from the lead in a film, to the driver of a taxi",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "arrives",
+      "src": "resource:p06-city-lights-1950.jpg",
+      "year": 1949,
+      "caption": "Los Angeles"
+     },
+     {
+      "id": "film",
+      "src": "resource:p07-boxer-1952.jpg",
+      "year": 1952,
+      "caption": "Kid Monk Baroni",
+      "focus": {
+       "x": 0.1,
+       "y": 0.08,
+       "w": 0.45,
+       "h": 0.3,
+       "named_by": "he"
+      }
+     },
+     {
+      "id": "back",
+      "src": "resource:p09-alley-1955.jpg",
+      "year": 1955
+     },
+     {
+      "id": "taxi",
+      "src": "resource:p10-broadway-night.jpg",
+      "year": 1956
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At about eighteen, Nimoy had come from Boston to act in California.",
+     "subtitle": "Mit etwa achtzehn war Nimoy aus Boston gekommen, um in Kalifornien Schauspieler zu sein.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "how they came to meet"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "arrives"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "arrives"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-two, he had the lead in a boxing film.",
+     "subtitle": "1952 spielte er die Hauptrolle in einem Boxfilm.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to act in California"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "film"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "The film was a failure, and he went into the army.",
+     "subtitle": "Der Film war ein Misserfolg, und er ging zur Armee.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had the lead"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "film"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "After the army, he had a wife, two children and not much money.",
+     "subtitle": "Nach der Armee hatte er eine Frau, zwei Kinder und wenig Geld.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the army"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "back"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So he drove a taxi by night, to keep his days free for auditions.",
+     "subtitle": "Also fuhr er nachts Taxi, um tagsüber Zeit zum Vorsprechen zu haben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "not much money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "taxi"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-ride",
+   "title": "The ride",
+   "titleIsDefault": true,
+   "context": "He drives a taxi at night to be free for auditions; now the night Kennedy gets in, and what the two say to each other.",
+   "turn": "from a driver nobody knows, to an actor a senator encourages",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "gets-in",
+      "src": "resource:p11-kennedy-1954.jpg",
+      "keep": {
+       "x": 0.2,
+       "y": 0.0,
+       "w": 0.6,
+       "h": 0.55
+      }
+     },
+     {
+      "id": "senator",
+      "src": "resource:p15-kennedy-convention.jpg",
+      "year": "1956",
+      "keep": {
+       "x": 0.24,
+       "y": 0.0,
+       "w": 0.6,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "boston",
+      "src": "resource:p13-chambers-street.jpg",
+      "caption": "Nimoy's street in Boston"
+     },
+     {
+      "id": "actor",
+      "src": "resource:p14-actor-still.jpg",
+      "keep": {
+       "x": 0.05,
+       "y": 0.0,
+       "w": 0.74,
+       "h": 0.55
+      }
+     },
+     {
+      "id": "smiles",
+      "src": "resource:p12-kennedy-smiles-1953.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.0,
+       "w": 0.65,
+       "h": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "One night, Kennedy got in his taxi at the Bel Air Hotel.",
+     "subtitle": "Eines Nachts stieg Kennedy am Bel Air Hotel in sein Taxi.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "drove a taxi by night"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "gets-in"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Nimoy asked how things were in Massachusetts, the home state of both.",
+     "subtitle": "Nimoy fragte, wie es in Massachusetts stehe, ihrer gemeinsamen Heimat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Kennedy got in his taxi"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "senator"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "Kennedy asked him what a man from Boston was doing in California.",
+     "subtitle": "Kennedy fragte ihn, was ein Mann aus Boston in Kalifornien mache.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the home state of both"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "boston"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "boston"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "Nimoy told him he was an actor.",
+     "subtitle": "Nimoy sagte ihm, er sei Schauspieler.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "was doing in California"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "actor"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Kennedy said there was still room.",
+     "subtitle": "Kennedy sagte, es sei noch Platz.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he was an actor"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "smiles"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-long-wait",
+   "title": "The long wait",
+   "titleIsDefault": true,
+   "context": "Kennedy has told him there is still room; now how long he waited for it, and how it came.",
+   "turn": "from small parts, to a place of his own",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p16-nimoy-1960s.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p17-spock-1966.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p18-magician-1970.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "spock",
+      "x": 0.3,
+      "y": 0.02,
+      "w": 0.4,
+      "h": 0.33,
+      "person": true,
+      "note": "Mister Spock, 1966"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But for another ten years, Nimoy played small parts in films and on television.",
+     "subtitle": "Doch noch zehn Jahre lang spielte Nimoy kleine Rollen in Film und Fernsehen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "there was still room"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-six, he became Mister Spock, the half-human officer of \"Star Trek\".",
+     "subtitle": "1966 wurde er Mister Spock, der halb menschliche Offizier aus „Star Trek“.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "small parts"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "spock"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "From then on, he was never without work.",
+     "subtitle": "Von da an war er nie mehr ohne Arbeit.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "became Mister Spock"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-two-colleagues",
+   "title": "Room for two colleagues",
+   "titleIsDefault": true,
+   "context": "Nimoy has his place now; two of his colleagues are about to lose theirs, and he does something about it.",
+   "turn": "from two actors with no place, to a full crew",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "that-year",
+      "src": "resource:p33-nimoy-1980.jpg",
+      "keep": {
+       "x": 0.07,
+       "y": 0.04,
+       "w": 0.7,
+       "h": 0.55
+      }
+     },
+     {
+      "id": "spock",
+      "src": "resource:p19-spock-1967.jpg",
+      "keep": {
+       "x": 0.13,
+       "y": 0.0,
+       "w": 0.74,
+       "h": 0.62
+      }
+     },
+     {
+      "id": "nichols",
+      "src": "resource:p20-nichols-1967.jpg",
+      "caption": "Nichelle Nichols",
+      "keep": {
+       "x": 0.17,
+       "y": 0.0,
+       "w": 0.72,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "takei",
+      "src": "resource:p20-takei-1960s.jpg",
+      "caption": "George Takei",
+      "keep": {
+       "x": 0.16,
+       "y": 0.0,
+       "w": 0.7,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "together",
+      "src": "resource:p21-together-1976.jpg",
+      "year": "1976",
+      "keep": {
+       "x": 0.16,
+       "y": 0.05,
+       "w": 0.73,
+       "h": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But in nineteen seventy-three, a \"Star Trek\" cartoon was being planned without two of his colleagues.",
+     "subtitle": "Doch 1973 plante man „Star Trek“ als Zeichentrickserie, ohne zwei seiner Kollegen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never without work"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "that-year"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "spock"
+       ],
+       "at": 0.46
+      }
+     ]
+    },
+    {
+     "words": "To save money, the producers had left out Nichelle Nichols and George Takei.",
+     "subtitle": "Um Geld zu sparen, hatten die Produzenten Nichelle Nichols und George Takei weggelassen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "two of his colleagues"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "nichols"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "nichols"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "takei"
+       ],
+       "at": 0.8
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "takei"
+       ],
+       "at": 0.84
+      }
+     ]
+    },
+    {
+     "words": "Without them, Nimoy refused to speak Spock, and room was found for both.",
+     "subtitle": "Ohne sie wollte Nimoy Spock nicht sprechen, und für beide fand sich Platz.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "had left out"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "together"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-artists",
+   "title": "Room for artists",
+   "titleIsDefault": true,
+   "context": "He has made room for two friends; now for artists, and for the memory of the man who once told him about room.",
+   "turn": "from artists who need a place, to the man who once promised him one",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "talks",
+      "kind": "photo",
+      "src": "resource:p22-nimoy-2010.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "interview",
+      "kind": "photo",
+      "src": "resource:p23-nimoy-2006.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.42
+     },
+     {
+      "id": "smiles",
+      "kind": "photo",
+      "src": "resource:p24-nimoy-2011.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "heart",
+      "kind": "photo",
+      "src": "resource:p25-hand-on-heart-2011.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.35
+     },
+     {
+      "id": "shuttle",
+      "kind": "photo",
+      "src": "resource:p26-shuttle-at-kennedy.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "airport",
+      "text": "Kennedy Airport, New York",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He and his second wife Susan felt that struggling artists needed room as well.",
+     "subtitle": "Er und seine zweite Frau Susan fanden, dass auch Künstler in Not Platz brauchen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "room was found for both"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "talks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So in two thousand three, they set up a foundation for them.",
+     "subtitle": "Deshalb gründeten sie 2003 eine Stiftung für sie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "needed room as well"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "interview"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It gave museums money to make room for them.",
+     "subtitle": "Sie gab Museen Geld, damit sie ihnen Platz boten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a foundation for them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "smiles"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At eighty-one, Nimoy still remembered who had told him there was room.",
+     "subtitle": "Mit 81 wusste Nimoy noch immer, wer ihm gesagt hatte, dass Platz sei.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "to make room for them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "heart"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In two thousand twelve, he spoke at the airport that bears Kennedy's name.",
+     "subtitle": "2012 sprach er am Flughafen, der Kennedys Namen trägt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "who had told him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shuttle"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "airport"
+       ],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-own-voice",
+   "title": "In his own voice",
+   "titleIsDefault": true,
+   "context": "He speaks at Kennedy Airport in 2012; now what he greets there, in his own voice.",
+   "turn": "from a driver with no part, to a man whose ship gave a space shuttle its name",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2012-nimoy-at-kennedy-airport-tall.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0.0,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "He was there to greet a space shuttle named Enterprise, after Spock's ship.",
+     "subtitle": "Er begrüßte dort eine Raumfähre namens Enterprise, benannt nach Spocks Schiff.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he spoke at the airport"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This is a reunion for me. Thirty-five years ago, I met the Enterprise for the first time.",
+     "subtitle": "„Für mich ist das ein Wiedersehen. Vor 35 Jahren bin ich der Enterprise zum ersten Mal begegnet.“",
+     "mood": "neutral",
+     "recording": "resource:2012-nimoy-at-kennedy-airport-tall.mp4@0.0-8.0",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a space shuttle named Enterprise"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "He has just met the shuttle again; three weeks later he tells students of the ride, and why Kennedy's words stayed with him.",
+   "turn": "from a meeting in a taxi, to a rule for a whole life",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:p29-nimoy-speaks-2011.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:p01-kennedy-1952.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:p31-greeting-2011.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "Three weeks later, he told students in Boston about the night he met Kennedy.",
+     "subtitle": "Drei Wochen später erzählte er Studenten in Boston von der Nacht, in der er Kennedy traf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I met the Enterprise"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Kennedy had competition as well, and his words in the taxi encouraged the young driver.",
+     "subtitle": "Auch Kennedy hatte Konkurrenz, und seine Worte im Taxi ermutigten den jungen Fahrer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the night he met Kennedy"
+     },
+     "events": []
+    },
+    {
+     "words": "Nimoy called them words to live by, and he made room for other people.",
+     "subtitle": "Nimoy nannte sie Worte, nach denen man leben kann, und er machte Platz für andere.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "encouraged the young driver"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why the words were said; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:p01-kennedy-1960.jpg",
+    "face": {
+     "x": 0.355,
+     "y": 0.142,
+     "w": 0.4,
+     "h": 0.25
+    },
+    "words": "Lots of competition in your business, just like in mine. ... Just remember, there's always room for one more good one.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Nimoy made room for others; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:p32-smiles-1973.jpg",
+    "face": {
+     "x": 0.14,
+     "y": 0.203,
+     "w": 0.72,
+     "h": 0.534
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When did someone make room for you at work?",
+     "subtitle": "Wann hat dir bei der Arbeit jemand Platz gemacht?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "p01-kennedy-1952.jpg",
+   "credit": "John F. Kennedy, 1952 (cut), US Government, public domain, https://commons.wikimedia.org/wiki/File:JFK_1952_portrait.jpg"
+  },
+  {
+   "file": "p02-kennedy-1956.jpg",
+   "credit": "John F. Kennedy, 1956 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Chase, Washington, Kheel Center, Cornell University, CC BY 2.0, https://commons.wikimedia.org/wiki/File:David_Dubinsky,_Luigi_Antonini,_and_Philip_Kramer_speak_with_John_F._Kennedy,_1956._(5279074930).jpg"
+  },
+  {
+   "file": "p03-actor-1952.jpg",
+   "credit": "Leonard Nimoy in the film Kid Monk Baroni, 1952 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Realart Pictures, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Maurice_Cass-Leonard_Nimoy_in_Kid_Monk_Baroni.jpg"
+  },
+  {
+   "file": "p04-kennedy-at-his-desk.jpg",
+   "credit": "John F. Kennedy in his office, October 1960 (cut), Kheel Center, Cornell University, CC BY 2.0, https://commons.wikimedia.org/wiki/File:John_F._Kennedy_and_Sol_Chaikin_in_Kennedy%27s_office,_October_1960_(5278469025).jpg"
+  },
+  {
+   "file": "p05-los-angeles-night.jpg",
+   "credit": "The old Hall of Records, Los Angeles, at night, 1955 (cut), Los Angeles Times, UCLA archive, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Know_Your_City_No.22_Night_time_view_of_Los_Angeles%27_old_Hall_of_Records.jpg"
+  },
+  {
+   "file": "p06-city-lights-1950.jpg",
+   "credit": "The lights of Los Angeles from Mount Lowe, about 1950 (cut), US National Archives, public domain, https://commons.wikimedia.org/wiki/File:The_sprawling_lights_of_Los_Angeles_and_the_surrounding_area_seen_from_Inspiration_Point,_Mount_Lowe,_ca._1950_-_NARA_-_541906.jpg"
+  },
+  {
+   "file": "p07-boxer-1952.jpg",
+   "credit": "Leonard Nimoy in the film Kid Monk Baroni, 1952 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Kid_Monk_Baroni_2.jpg"
+  },
+  {
+   "file": "p09-alley-1955.jpg",
+   "credit": "Alley at Angels Flight, Los Angeles, 1955 (cut), Los Angeles Times, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Know_Your_City_No.3_View_down_alleyway_at_Angels_Flight_car_Los_Angeles,_Calif._1955.jpg"
+  },
+  {
+   "file": "p10-broadway-night.jpg",
+   "credit": "Broadway at night, Los Angeles, 1950s (cut), unknown photographer, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Broadway_signs_at_night_looking_south_from_5th_Street,_Los_Angeles,_1950s.jpg"
+  },
+  {
+   "file": "p11-kennedy-1954.jpg",
+   "credit": "John F. Kennedy, 1954 (cut), Kheel Center, Cornell University, CC BY 2.0, https://commons.wikimedia.org/wiki/File:David_Dubinsky_and_John_F._Kennedy_discuss_an_article,_1954._(5279399392).jpg"
+  },
+  {
+   "file": "p12-kennedy-smiles-1953.jpg",
+   "credit": "John F. Kennedy, 1953 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Dick and Madeleine Hand, Manchester, New Hampshire, public domain, https://commons.wikimedia.org/wiki/File:Senator_John_F._Kennedy_1953.JPG"
+  },
+  {
+   "file": "p13-chambers-street.jpg",
+   "credit": "Mayhew School, Poplar and Chambers Streets, Boston, May 1959 (cut), Cervin Robinson, Historic American Buildings Survey, public domain, https://commons.wikimedia.org/wiki/File:Historic_American_Buildings_Survey_Cervin_Robinson,_Photographer_May_1959_NORTH_AND_EAST_ELEVATIONS_SHOWING_MAIN_ENTRANCE_PORCH_-_Mayhew_School,_Poplar_and_Chambers_Streets,_HABS_MASS,13-BOST,67-1.tif"
+  },
+  {
+   "file": "p14-actor-still.jpg",
+   "credit": "Leonard Nimoy in the film Kid Monk Baroni, 1952 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Kid_Monk_Baroni_1.jpg"
+  },
+  {
+   "file": "p15-kennedy-convention.jpg",
+   "credit": "John F. Kennedy at the Democratic Convention, 1956 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), United Press International, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:John_F._Kennedy_nominates_Adlai_Stevenson_1956_(cropped).JPG"
+  },
+  {
+   "file": "p16-nimoy-1960s.jpg",
+   "credit": "Leonard Nimoy, mid-1960s (cut), NBC Television, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_mid_1960s.JPG"
+  },
+  {
+   "file": "p17-spock-1966.jpg",
+   "credit": "Leonard Nimoy as Mister Spock, 1966 (cut), NBC Television, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_Spock_1966.JPG"
+  },
+  {
+   "file": "p18-magician-1970.jpg",
+   "credit": "Leonard Nimoy in Mission: Impossible, 1970 (cut), Paramount Television, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_Mission_Impossible_1970.jpg"
+  },
+  {
+   "file": "p19-spock-1967.jpg",
+   "credit": "Leonard Nimoy as Mister Spock, 1967 (cut), NBC Television, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_as_Spock_1967.jpg"
+  },
+  {
+   "file": "p20-nichols-1967.jpg",
+   "credit": "Nichelle Nichols, released 1977 (cut), NASA, public domain, https://commons.wikimedia.org/wiki/File:Nichelle_Nichols,_NASA_Recruiter_-_GPN-2004-00017.jpg"
+  },
+  {
+   "file": "p20-takei-1960s.jpg",
+   "credit": "George Takei as Sulu, 1960s (cut), NBC Television, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:George_Takei_Sulu_Star_Trek.JPG"
+  },
+  {
+   "file": "p21-together-1976.jpg",
+   "credit": "George Takei, Nichelle Nichols and Leonard Nimoy before the space shuttle Enterprise, 17 September 1976 (cut), NASA, no known restrictions, https://commons.wikimedia.org/wiki/File:Enterprise_(28719375984).jpg"
+  },
+  {
+   "file": "p22-nimoy-2010.jpg",
+   "credit": "Leonard Nimoy, 13 March 2010 (cut), Kelly Walker, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy.jpg"
+  },
+  {
+   "file": "p23-nimoy-2006.jpg",
+   "credit": "Leonard Nimoy, 2006 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), NASA Television, public domain, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_NASA_interview.jpg"
+  },
+  {
+   "file": "p24-nimoy-2011.jpg",
+   "credit": "Leonard Nimoy, 2011 (cut), Gage Skidmore, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_by_Gage_Skidmore.jpg"
+  },
+  {
+   "file": "p25-hand-on-heart-2011.jpg",
+   "credit": "Leonard Nimoy, 2011 (cut), Beth Madison, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy,_2011,_ST_Con.jpg"
+  },
+  {
+   "file": "p26-shuttle-at-kennedy.jpg",
+   "credit": "The space shuttle Enterprise at John F. Kennedy Airport, 27 April 2012 (cut), NASA, public domain, https://images.nasa.gov/details/201204270027HQ"
+  },
+  {
+   "file": "p29-nimoy-speaks-2011.jpg",
+   "credit": "Leonard Nimoy speaks, 2011 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_(5774452736).jpg"
+  },
+  {
+   "file": "p33-nimoy-1980.jpg",
+   "credit": "Leonard Nimoy, about 1980 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Larry D. Moore, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Leonard_nimoy_1980.jpg"
+  },
+  {
+   "file": "p01-kennedy-1960.jpg",
+   "credit": "John F. Kennedy, 1960 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Louis Fabian Bachrach Jr., public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:John_F._Kennedy_%E2%80%93_Presidential_Portrait_(1960).jpg"
+  },
+  {
+   "file": "p31-greeting-2011.jpg",
+   "credit": "Leonard Nimoy, 2011 (cut), Beth Madison, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy,_2011,_ST_Con-2.jpg"
+  },
+  {
+   "file": "p32-smiles-1973.jpg",
+   "credit": "Leonard Nimoy, 1973 (cut), CBS Television, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Leonard_Nimoy_Mission_Impossible.jpg"
+  },
+  {
+   "file": "2012-nimoy-at-kennedy-airport-tall.mp4",
+   "credit": "Leonard Nimoy at John F. Kennedy Airport, 27 April 2012 (cut), film: NASA, public domain, https://www.youtube.com/watch?v=zZ7QP7cb0Sw"
+  }
+ ]
+}
