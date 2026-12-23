@@ -76,7 +76,7 @@
      {
       "id": "cinema",
       "kind": "photo",
-      "src": "resource:2017-cinerama-dome-tall.jpg",
+      "src": "resource:2006-chinese-theatre-hall-tall.jpg",
       "move": "push_in"
      },
      {
@@ -228,11 +228,6 @@
       "caption": "Leonardo DiCaprio"
      },
      {
-      "id": "studio",
-      "src": "resource:warner-water-tower-sky-tall.jpg",
-      "year": 1996
-     },
-     {
       "id": "wins",
       "src": "resource:2013-festival-075-explains-tall.jpg",
       "year": 1996
@@ -364,16 +359,9 @@
       {
        "action": "show",
        "targets": [
-        "studio"
-       ],
-       "at": 0.12
-      },
-      {
-       "action": "show",
-       "targets": [
         "wins"
        ],
-       "at": 0.55
+       "at": 0.15
       }
      ]
     },
@@ -593,13 +581,13 @@
      {
       "id": "fist",
       "kind": "photo",
-      "src": "resource:fist-punch-tall.jpg",
+      "src": "resource:closed-fist-tall.jpg",
       "move": "push_in"
      },
      {
       "id": "more",
       "kind": "photo",
-      "src": "resource:2013-festival-053-arm-raised-tall.jpg",
+      "src": "resource:2016-empty-boxing-hall-tall.jpg",
       "move": "push_in"
      }
     ]
@@ -708,7 +696,7 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:2017-cinerama-dome-tall.jpg",
+      "src": "resource:2022-warner-water-tower-roofs-tall.jpg",
       "from_animation": 1
      },
      {
@@ -949,8 +937,12 @@
    "credit": "Keanu Reeves at Fantastic Fest 2014 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), annainaustin, CC BY 2.0, https://www.flickr.com/photos/annaustin/21113457562/"
   },
   {
-   "file": "2017-cinerama-dome-tall.jpg",
-   "credit": "The Cinerama Dome, Los Angeles (cut), UpdateNerd, CC0, https://commons.wikimedia.org/wiki/File:Cinerama_Dome_front.jpg"
+   "file": "2006-chinese-theatre-hall-tall.jpg",
+   "credit": "The hall of the Chinese Theatre in Hollywood (cut), Bobak Ha'Eri, CC BY 3.0, https://commons.wikimedia.org/wiki/File:060807-001-ChineseTheater-INT.jpg"
+  },
+  {
+   "file": "2022-warner-water-tower-roofs-tall.jpg",
+   "credit": "The water tower of the Warner Bros. studio, July 2022 (cut), Benoît Prieur, CC0, https://commons.wikimedia.org/wiki/File:Warner_Boulevard,_Hollywood_and_Warner_Bros._Water_Tower_July_2022.jpg"
   },
   {
    "file": "2013-street-tall.jpg",
@@ -975,10 +967,6 @@
   {
    "file": "2008-leonardo-dicaprio-tall.jpg",
    "credit": "Leonardo DiCaprio, 2008 (cut), Colin Chou, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:LeonardoDiCaprioNov08.jpg"
-  },
-  {
-   "file": "warner-water-tower-sky-tall.jpg",
-   "credit": "The water tower of Warner Bros., Burbank (cut), Chris Long, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Burbank,_CA,_USA_(52695018159).jpg"
   },
   {
    "file": "2013-festival-075-explains-tall.jpg",
@@ -1025,12 +1013,12 @@
    "credit": "A collar for the neck (cut), James Heilman, MD, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:APCollar.JPG"
   },
   {
-   "file": "fist-punch-tall.jpg",
-   "credit": "A fist (cut), Emilie Morvant, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Accup_punch.jpg"
+   "file": "closed-fist-tall.jpg",
+   "credit": "A closed fist (cut), Cedar Tree, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Closed_fist.jpg"
   },
   {
-   "file": "2013-festival-053-arm-raised-tall.jpg",
-   "credit": "Keanu Reeves at Fantastic Fest 2013 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Man_of_Tai_Chi%22_Q%26A,_Fantastic_Fest_(10615427536).jpg"
+   "file": "2016-empty-boxing-hall-tall.jpg",
+   "credit": "An empty boxing hall in Visaginas, Lithuania, 2016 (cut), VartotojasVikipedijos (baltlokis.lt), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Boxing_gym_with_heavy_bags_in_Visaginas,_Lithuania_(2016).jpg"
   },
   {
    "file": "2024-sdcc-11-smiles-tall.jpg",
