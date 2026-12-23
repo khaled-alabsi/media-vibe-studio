@@ -29,7 +29,6 @@ import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber, sayNotNumber} from "./picture_typing.js";
 import {removeStep, sayPointer, sayStep} from "./picked_step.js";
 import {settleSchedule} from "./schedule_follow.js";
-import {drawJoin, isMadeByJoining, listJoins} from "./figure_things.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
 import {findWrittenPath} from "./written_words.js";
 import {sayTick} from "./undo_words.js";
@@ -879,7 +878,6 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const itemChoiceList = fieldItem && sceneEntry ? fieldPicking.listPickedChoices(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
   const pictureBox = fieldItem && sceneEntry ? fieldPicking.findPictureBox(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField) : null;
   const underButton = fieldItem && sceneEntry ? fieldPicking.findUnderButton(sceneEntry.dataSchema, scene.data, fieldItem.field) : null;
-  const joinList = fieldItem && sceneEntry ? listJoins(sceneEntry.dataSchema, scene.data, fieldItem.field) : [];
   // the animation it can be moved out of: the one on the screen, else the one it comes in with
   const hasThingActions = Boolean(fieldItem && sceneEntry && sceneEntry.name !== "chalkboard");
   const comingIn = hasThingActions ? findComingIn(sceneEntry, scene, fieldItem.field) : null;
@@ -965,14 +963,6 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        }},
        picture: pictureBox && {path: pictureBox.path, words: pictureBox.words, onChoose: () => setChoosingPath(pictureBox.path)},
        onAdd: () => addNeighbour((...given) => fieldPicking.addBeside(...given, readKnownFaces(scene.data?.src, project.folder)), "beside"),
-       isMadeByJoining: isMadeByJoining(sceneEntry.dataSchema, String(fieldItem.field).split(".")[0]),
-       joins: joinList.length > 0 ? {optionList: joinList, onChoose: (value) => {
-         const drawn = drawJoin(sceneEntry.dataSchema, scene.data, fieldItem.field, value);
-         markUndo(`${drawn.name} added`);
-         changeScene(model.changeSceneContent(sceneEntry, scene, drawn.data));
-         setPickedField({field: drawn.field, textField: "", sceneId: scene.id});
-         requestShow(drawn.field, true);
-       }} : null,
        under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
        onRemove: removedFieldData || sceneWithoutStep ? () => {

@@ -3,7 +3,6 @@ import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText, findStartBetween, listChoicesFrom, makeFreeId,
 } from "./project_model.js";
 import {placeOnPlot} from "./curve_things.js";
-import {placeOnPlane} from "./figure_things.js";
 import {placeOnLine} from "./line_things.js";
 import {placeOnFreeFace} from "./photo_place.js";
 import {continueSeries, fillMatrix, fillNewShownName, fillRequiredText, findFreePlace, isRecord, listFreeChoices} from "./schema_rules.js";
@@ -288,9 +287,6 @@ export function finishNewItem({made, listSchema, itemList, besideIndex, dataSche
   if (listSchema.on_line !== undefined && isRecord(beside)) {
     return placeOnLine(listSchema.on_line, joined, itemList, besideIndex, data);
   }
-  if (listSchema.on_plane === "point") {
-    return placeOnPlane(joined, beside, itemList, data);
-  }
   if (listSchema.on_plot === "curve") {
     return placeOnPlot(joined, data);
   }
@@ -355,7 +351,7 @@ function buildPlainItem({listSchema, itemList, exampleList, idWord, record, data
   if (!Array.isArray(itemSchema.required) || !itemSchema.required.includes("id")) {
     return made;
   }
-  if (isRecord(listSchema.starts_as) || listSchema.on_plane !== undefined) {              // a ready thing has its own name already, and a point its letter
+  if (isRecord(listSchema.starts_as)) {              // a ready thing has its own name already
     return made;
   }
   const takenIdSet = new Set(itemList.map((item) => (item && item.id !== undefined ? String(item.id) : undefined)).filter((id) => id !== undefined));

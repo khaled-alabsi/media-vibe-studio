@@ -28,7 +28,6 @@ from cli import assets_command
 from cli import build_command
 from cli import draw_command
 from cli import make_music_command
-from cli import model_server_setup_command
 from cli import music_video_command
 from cli import picture_check_command
 from cli import render_scene_command
@@ -38,9 +37,6 @@ from cli import research_check_command
 from cli import reset_command
 from cli import run_command
 from cli import script_check_command
-from cli import serve_models_command
-from cli import serve_higgs_command
-from cli import serve_nano_command
 from cli import setup_commands
 from cli import skill_mode_setup_command
 from cli import step_command
@@ -73,10 +69,6 @@ HANDLERS = {
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
-    "serve-models": serve_models_command.cmd_serve_models,  # the host's models served by URL for the container
-    "setup-model-server": model_server_setup_command.cmd_setup_model_server,  # choose and install serve-models' models
-    "serve-higgs": serve_higgs_command.cmd_serve_higgs,  # the Higgs TTS 3 Arabic voice on port 8794
-    "serve-nano": serve_nano_command.cmd_serve_nano,  # the MOSS-TTS Nano voice (the owner's) on port 8793
     "voice-from-recording": voice_sample_command.cmd_voice_from_recording,  # a saved voice made from a long recording of one voice
     "import-recording": recording_import_command.cmd_import_recording,  # the owner's game recording: cut to the game, with its words
     "workflow": workflow_command.cmd_workflow,  # the steps a video in a concept, style and taste is made by
@@ -295,27 +287,6 @@ def build_parser() -> argparse.ArgumentParser:
                                        "every scene, so the voice is spoken, the scenes are rendered from their specs "
                                        "and the clips, the voice and the avatars are joined; no model is called")
     build_command.add_build_arguments(build)
-    serve_models = subparsers.add_parser("serve-models", parents=[COMMON],
-                                         help="serve this machine's models to the program in a container: the known "
-                                              "providers' REST endpoints (`/v1/models`, `/v1/audio/speech`), put as a "
-                                              "URL in the container's settings (`providers.speech.url`)")
-    serve_models_command.add_serve_models_arguments(serve_models)
-    model_server_setup = subparsers.add_parser("setup-model-server", parents=[COMMON],
-                                               help="choose the models `serve-models` has on this machine (the image "
-                                                    "models and BEN3's background removal): see what each does, its "
-                                                    "download size and whether it is installed, and install the ones "
-                                                    "you name")
-    model_server_setup_command.add_model_server_setup_arguments(model_server_setup)
-    serve_higgs = subparsers.add_parser("serve-higgs", parents=[COMMON],
-                                        help="serve the Higgs TTS 3 Arabic voice on port 8794, in the Higgs "
-                                             "environment's Python; `serve-models` asks it for the voice "
-                                             "`higgs:arabic-thaddeus`")
-    serve_higgs_command.add_serve_higgs_arguments(serve_higgs)
-    serve_nano = subparsers.add_parser("serve-nano", parents=[COMMON],
-                                       help="serve the MOSS-TTS Nano voice that copies the owner's voice on port 8793, "
-                                            "in the Nano environment's Python; `serve-models` asks it for the voice "
-                                            "`owner-nano`")
-    serve_nano_command.add_serve_nano_arguments(serve_nano)
     voice_from_recording = subparsers.add_parser("voice-from-recording", parents=[COMMON],
                                                  help="save the cleanest part of a long recording of one voice as a voice "
                                                       "the voice server can copy (`clone:NAME`): the speech is found, "

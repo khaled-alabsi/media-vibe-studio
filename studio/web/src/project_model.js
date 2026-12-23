@@ -2514,19 +2514,6 @@ export function sayNumberedItem({word, boxes = []}, item, place) {
   return boxes.map((key) => String(item?.[key] ?? "").trim()).filter(Boolean).join(", ") || `${word} ${place + 1}`;
 }
 
-// Give me the name of an item by what it is and where, from its list's `kind_names` ({"angle": ["Angle at {at}"], "polygon": ["Triangle {points:3}", "Shape
-// {points}"]}): the first of its kind's names whose boxes are filled ("Triangle ABC"; `:3`, with that many things), else that name's first words; "" for no name.
-export function sayKindName(nameDict, item) {
-  const wordsList = nameDict?.[item?.kind] ?? [];
-  const readBox = (key, count) => {
-    const held = [item[key]].flat().filter((part) => part !== undefined && part !== null && part !== "");
-    return held.length === 0 || (count !== undefined && held.length !== Number(count)) ? undefined : held.join("");
-  };
-  const isFilled = (words) => [...words.matchAll(/\{(\w+)(?::(\d+))?\}/g)].every(([, key, count]) => readBox(key, count) !== undefined);
-  const chosen = wordsList.find(isFilled);
-  return chosen === undefined ? (wordsList[0] ?? "").replace(/( (at|round|through|on|from|of|and))? ?\{.*$/, "") : chosen.replace(/\{(\w+)(?::(\d+))?\}/g, (_, key, count) => readBox(key, count));
-}
-
 // Give me the words for an item of a list that joins two others and has no words of its own ("Frankfurt → New York" for a route), or "".
 function sayEndsOf(item, dataSchema, data, listKey) {
   return item?.from !== undefined && item?.to !== undefined ? sayItemByChoices(item, dataSchema?.properties?.[listKey]?.items, dataSchema, data) ?? "" : "";
@@ -2607,8 +2594,8 @@ export function collectTargetChoices(entry, data) {
     const named = LIST_ID_PATH.exec(idPath);
     const itemList = named ? (data || {})[named[1]] : undefined;
     if (Array.isArray(itemList)) {
-      const {shown_text: shownKey, item_name: itemName, kind_names: kindNames} = (((entry.dataSchema || {}).properties || {})[named[1]]) || {};
-      const describe = (item) => (sayKindName(kindNames, item) ? {id: String(item[named[2]]), itemKind: item.kind, label: sayKindName(kindNames, item), title: String(item[named[2]])} : itemName ? {id: String(item[named[2]]), itemKind: undefined, label: shortenTargetText(sayNumberedItem(itemName, item, itemList.indexOf(item))), title: undefined}
+      const {shown_text: shownKey, item_name: itemName} = (((entry.dataSchema || {}).properties || {})[named[1]]) || {};
+      const describe = (item) => (itemName ? {id: String(item[named[2]]), itemKind: undefined, label: shortenTargetText(sayNumberedItem(itemName, item, itemList.indexOf(item))), title: undefined}
         : nameByTwoEnds(describeItemChoice(item, named[2], shownKey), item, entry.dataSchema, data, named[1]));
       itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]])).forEach((item) => choiceList.push({...describe(item), idKind, photo: readPhotoOf(item)}));
     } else if (/\.\w+$/.test(idPath) && !/->|\||:|\{\}/.test(idPath)) {      // ids of the items of lists inside lists, or of every part below one: each by its own text

@@ -92,21 +92,6 @@ function ChoiceMenu({choice, isAlone}) {
   );
 }
 
-// What can be drawn from the picked thing to the others of its list: a line to another point, a circle through it.
-function JoinMenu({name, joins}) {
-  return (
-    <Menu position="bottom" withinPortal transitionProps={{duration: MOTION_MS}} classNames={{dropdown: "item-menu"}}>
-      <Menu.Target>
-        <Button size="compact-md" variant="default" title={`Draw something from ${name} to another one`} rightSection={<Icon name="choose" />}>Join</Button>
-      </Menu.Target>
-      <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
-        <Menu.Label>Draw from {name}</Menu.Label>
-        {joins.optionList.map(({value, label}) => <Menu.Item key={value} onClick={() => joins.onChoose(value)}>{label}</Menu.Item>)}
-      </Menu.Dropdown>
-    </Menu>
-  );
-}
-
 function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
   return isIconOnly
     ? <ActionIcon size={30} variant="default" aria-label={words} title={words} disabled={isDisabled} onClick={onMove}><Icon name={icon} /></ActionIcon>
@@ -189,8 +174,7 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
                                     onClick={fieldPick.picture.onChoose}>{level < 2 ? fieldPick.picture.words : sayLastWords(fieldPick.picture.words)}</Button>}
       {canMove && <MoveButton icon={backIcon} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
       {canMove && <MoveButton icon={onIcon} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
-      {fieldPick.joins && <JoinMenu name={fieldPick.name} joins={fieldPick.joins} />}
-      {place && !fieldPick.isPair && !fieldPick.isMadeByJoining && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? `No more can be added: ${fieldPick.whyFull}` : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? `Add (${fieldPick.whyFull})` : "Add"}</Button>}
+      {place && !fieldPick.isPair && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? `No more can be added: ${fieldPick.whyFull}` : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? `Add (${fieldPick.whyFull})` : "Add"}</Button>}
       {fieldPick.mark && (
         <Button size="compact-md" variant={fieldPick.mark.isMarked ? "light" : "default"} disabled={fieldPick.mark.isMarked} title={fieldPick.mark.title} aria-label={fieldPick.mark.words}
                 leftSection={fieldPick.mark.isMarked ? <Icon name="check" /> : undefined} onClick={fieldPick.mark.onMark}>{level < MOST_TIGHT ? fieldPick.mark.words : sayLastWords(fieldPick.mark.words)}</Button>
