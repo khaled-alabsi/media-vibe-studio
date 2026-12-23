@@ -15,14 +15,14 @@ from services import web_template_contract_service
 ACTION_KEYS_OF_THE_MODELS = ("targets", "does")                  # what the catalogue writes for each action
 ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "max_targets", "for_kinds",
                            "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data", "needs_box",
-                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds", "speaks", "plays_once", "writes", "comes_last", "takes_last", "picked_as")   # read by the studio's page only
+                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title", "silent_seconds", "speaks", "plays_once", "writes", "comes_last", "takes_last", "picked_as", "on_picked")   # read by the studio's page only
 FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range", "tall_frame_maximum",
                           "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of", "joined_by", "order_unseen", "words_into",
                           "stands_open", "there_from_start", "copies_beside", "comes_with", "first_comes_with", "makes_room", "splits_beside", "starts_like_last", "takes_over", "takes_pictures", "sets_kind",
                           "kept_for_old", "finds_place", "made_from", "said_by", "look_of_place", "picked_choice", "runs_across", "are_speakers", "steps_of", "word_sizes", "add_title",
                           "adds_inside", "adds_between", "rejoins", "order_among", "passes_on", "marks_item", "pull_hint", "picked_name", "takes_free", "named_in", "marks_most", "adds_line",
-                          "item_name", "goes_with", "on_face", "linked_like_beside")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "item_name", "goes_with", "on_face", "linked_like_beside", "colours_in")   # on a data field: the box beside a number that takes words typed in its place, the list of links that joins its items, why the order of its items is not seen on the picture, the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -877,8 +877,9 @@ def test_ordered_targets_and_group_titles_name_kinds_of_ids_the_contract_has():
 def test_changed_by_names_the_actions_that_grow_or_shrink_the_list_a_target_number_counts():
     found_list = [(template, action_name, action["target_numbers"]) for template, action_name, action in _find_actions_with(key="target_numbers")
                   if "changed_by" in action["target_numbers"]]
-    harness.check("the linked list's highlight and done count its nodes as the earlier inserts and removes leave them",
-                  {(template, action_name) for template, action_name, _ in found_list} == {("linked_list", "highlight"), ("linked_list", "done")},
+    harness.check("the linked list's nodes and the cells of a stack or a queue are counted as the earlier steps leave them",
+                  {(template, action_name) for template, action_name, _ in found_list}
+                  == {("linked_list", "highlight"), ("linked_list", "done")} | {("data_structure", name) for name in ("highlight", "done", "cross_out")},
                   str([(template, action_name) for template, action_name, _ in found_list]))
     contract_dict = web_template_contract_service.load_web_template_contracts()
     wrong_list = [(template, action_name, rule) for template, action_name, rule in found_list

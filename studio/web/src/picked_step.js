@@ -2,6 +2,7 @@
 // the action's own path ("animations.0.events.1"). An action whose contract says what such a thing is called (`picked_as: "Arrow from {0} to {1}"`,
 // the numbers are its targets) gets a bin in the bar, which takes the action away.
 import {readFieldValue, readScenePath, sayItemName} from "./field_pick.js";
+import {followStepChange} from "./played_list.js";
 import {removeAnimation} from "./project_model.js";
 
 const STEP_PATH = /^animations\.(\d+)\.events\.(\d+)$/;
@@ -39,7 +40,7 @@ export function removeStep(scene, field, actionDict) {
     return null;
   }
   const animations = scene.animations.map((animation, at) => (at === step.at ? {...animation, events: animation.events.filter((_, place) => place !== step.place)} : animation));
-  const left = {...scene, animations};
+  const left = followStepChange({actions: actionDict}, scene, {...scene, animations});
   const isEmptied = animations[step.at].events.length === 0 && String(animations[step.at].words ?? "").trim() === "";
   return isEmptied ? removeAnimation(left, step.at) : left;
 }

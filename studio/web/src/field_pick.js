@@ -428,7 +428,7 @@ export function removeFieldItem(data, path, schema) {
 
 // Give me where the picked item at `path` stands in its list, for the bar's buttons: {isFirst, isLast, isFull, whyFull, fewest, isPair},
 // `whyFull` why the list takes no more ("" while it does), `fewest` the number the list may not go under, `isPair` a list that always holds two (a duel's sides); an item of no list stands nowhere (all false, 0).
-// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `orderUnseen`: why a move would change nothing seen (`order_unseen`).
+// `isAcross`: its items stand side by side, so they move left and right (`runs_across`); `isUpwards`: the first stands at the bottom; `orderUnseen`: why a move would change nothing seen (`order_unseen`).
 // `backPlace` and `onPlace`: the places it changes with; in a list where only the items with the same `order_among` box have an order that is seen (the
 // arrows out of one box), those of such items. `frame` ([width, height]) is the project's: some lists stand side by side in a wide one only.
 export function findListLimits(schema, data, path, frame) {
@@ -436,17 +436,18 @@ export function findListLimits(schema, data, path, frame) {
   const place = partList.pop();
   const list = readFieldValue(data, partList.join("."));
   if (typeof place !== "number" || !Array.isArray(list)) {
-    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, orderUnseen: ""};
+    return {isFirst: false, isLast: false, isFull: false, whyFull: "", fewest: 0, isPair: false, isAcross: false, isUpwards: false, orderUnseen: ""};
   }
   const listSchema = readFieldSchema(schema, partList.join("."));
-  const {maxItems, minItems = 0, runs_across: across, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
+  const {maxItems, minItems = 0, runs_across: run, order_unseen: unseen = "", order_among: amongKey, adds_between: between} = listSchema;
+  const across = isRecord(run) ? run[data[schema.kind_field ?? "kind"]] : run;      // each kind of the content runs its own way (an array across, a stack up)
   const isBetweenFull = typeof between === "string" && isListFull(readFieldSchema(schema, between), readFieldValue(data, between));      // a box put into an arrow needs room among the boxes too
   const isAcross = across === true || (across === "wide" && (frame === undefined || frame[0] > frame[1]));
   const placeList = list.map((_, at) => at).filter((at) => amongKey === undefined || list[at]?.[amongKey] === list[place]?.[amongKey]);
   const [backPlace, onPlace] = [placeList.filter((at) => at < place).pop(), placeList.find((at) => at > place)];
   const orderUnseen = amongKey !== undefined && placeList.length < 2 ? "It is the only one that starts there" : list.length < 2 ? "It is the only one" : unseen;
   const whyFull = isBetweenFull ? "list full" : sayWhyFull(listSchema, list, schema, data);
-  return {isAcross, orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
+  return {isAcross, isUpwards: across === "up", orderUnseen, backPlace, onPlace, isPair: minItems === 2 && maxItems === 2 && list.length === 2, isFirst: backPlace === undefined, isLast: onPlace === undefined,
           isFull: whyFull !== "", whyFull,
           fewest: list.length <= minItems ? minItems : 0};
 }
@@ -507,7 +508,22 @@ export function listPickedChoices(schema, data, path) {
     return [{path, title: itemSchema.title || "Change to", value: itemList[place],
              optionList: itemSchema.enum.filter((name) => !isTaken(name)).map((name) => ({value: name, label: sayChoice(itemSchema, name)}))}];
   }
-  return offerBoxes(itemSchema, itemList[place], listField.picked_choice);
+  // a value that is no record keeps its colour in a list beside its own (`colours_in: "cell_colours"`: a cell's)
+  const besideList = listField.colours_in ? [offerColours(`${listField.colours_in}.${place}`, readFieldSchema(schema, `${listField.colours_in}.${place}`))] : [];
+  return [...offerBoxes(itemSchema, itemList[place], listField.picked_choice), ...besideList];
+}
+
+// Give me the content with one choice of `listPickedChoices` changed to `value`, "" for none. A list of colours beside a list of values is filled up
+// to the picked one, and goes when no colour is left in it.
+export function writePickedChoice(data, choice, value) {
+  const found = /^(\w+)\.(\d+)$/.exec(choice.path);
+  if (!choice.isColour || !found) {
+    return writeFieldValue(data, choice.path, value === "" ? undefined : value);
+  }
+  const {[found[1]]: held = [], ...rest} = data;
+  const colours = Array.from({length: Math.max(held.length, Number(found[2]) + 1)}, (_, at) => (at === Number(found[2]) ? value : held[at] ?? ""));
+  const count = colours.findLastIndex((colour) => colour !== "") + 1;
+  return count > 0 ? {...rest, [found[1]]: colours.slice(0, count)} : rest;
 }
 
 // The mark of the thing whose number is the largest of its list (`marks_most: {"key": "seconds", "words": "Mark as the slowest"}`): the picked one gets

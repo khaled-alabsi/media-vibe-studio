@@ -490,14 +490,15 @@ test("a data structure's cell actions offer one button for each cell of an array
     assert.deepEqual(model.listActionTargetIds(structure, action, data), [0, 1, 2, 3, 4, 5], `${action}: one number for each cell`);
     assert.deepEqual(model.listActionTargetIds(structure, action, {...data, values: [7]}), [0], `${action}: follows the cells`);
     assert.deepEqual(model.listActionTargetIds(structure, action, {...data, values: []}), [], `${action}: no cell, no button, not the counter`);
-    assert.deepEqual(model.listActionTargetIds(structure, action, {...data, kind: "stack"}), [], `${action}: a stack's cells change with each push, so none are counted`);
-    assert.deepEqual(model.listActionTargetIds(structure, action, {...data, kind: "queue"}), [], `${action}: nor a queue's`);
+    const stack = {...data, kind: "stack", values: [7, 8]};
+    assert.deepEqual(model.listActionTargetIds(structure, action, stack), [0, 1], `${action}: a stack's cells are counted too`);
+    assert.deepEqual(model.listActionTargetIds(structure, action, stack, [{action: "push", targets: [9]}]), [0, 1, 2], `${action}: with the ones pushed before it`);
+    assert.deepEqual(model.listActionTargetIds(structure, action, {...stack, kind: "queue"}, [{action: "dequeue"}]), [0], `${action}: a queue's without the one that left`);
     assert.deepEqual(model.listActionTargetIds(structure, action, undefined), [], `${action}: no content`);
   }
   for (const action of ["compare", "swap", "set", "point", "count", "push", "enqueue"]) {
     assert.deepEqual(model.listActionTargetIds(structure, action, data), [], `${action} takes typed values: no counter button`);
   }
-  assert.equal(model.findTargetNumberRule(structure, "highlight", {kind: "stack", values: []}), null);
   assert.deepEqual(model.findTargetNumberRule(structure, "highlight", {kind: "array"}).from, 0);
   assert.equal(model.findTargetNumberRule(structure, "highlight", undefined) !== null, true, "no kind yet is the first choice, an array");
   assert.equal(model.describeTargetRule(structure, "highlight", data).isRequired, true);
@@ -506,7 +507,7 @@ test("a data structure's cell actions offer one button for each cell of an array
   const agenda = readEntry("agenda");
   assert.equal(model.findTargetNumberRule(agenda, "light", agenda.example.data).from, 1, "a rule with no shown_for holds for every content");
   const stackScene = {data: {...data, kind: "stack", values: [1, 2]}, animations: [{events: [{action: "highlight", targets: [5]}]}]};
-  assert.deepEqual(findMissingTargets(structure, stackScene), [], "a stack's position the content does not count yet is not missing");
+  assert.deepEqual(findMissingTargets(structure, stackScene).map(({id}) => id), ["5"], "a cell the stack lacks is said before the scene is drawn");
   const arrayScene = {data, animations: [{events: [{action: "highlight", targets: [9]}, {action: "compare", targets: [2, 9]}]}]};
   assert.deepEqual(findMissingTargets(structure, arrayScene), [{animationIndex: 0, eventIndex: 0, action: "highlight", id: "9", hasButtons: true},
                                                                {animationIndex: 0, eventIndex: 1, action: "compare", id: "9", slotTitle: "Other cell"}],

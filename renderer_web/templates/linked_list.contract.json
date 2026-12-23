@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["values"],
     "properties": {
-      "values": {"title": "Values in the nodes", "type": "array", "minItems": 1, "maxItems": 7, "items": {"type": ["string", "number"]}},
+      "values": {"title": "Values in the nodes", "type": "array", "minItems": 1, "maxItems": 7, "items": {"type": ["string", "number"]}, "runs_across": "wide"},
       "kind": {"title": "Kind of list", "enum": ["singly", "doubly", "circular"], "default": "singly",
                "enum_titles": {"singly": "Singly linked", "doubly": "Doubly linked", "circular": "Circular"},
                "hint": "Doubly linked: every node also points back",
@@ -51,15 +51,15 @@
                   "does": "lights the named nodes; the ones lit before go back"},
     "done": {"menu_title": "Mark nodes as done", "targets": "node positions", "target_numbers": {"list": "values", "from": 0, "changed_by": {"insert": 1, "remove": -1}},
              "does": "turns the named nodes green for good (a found value)"},
-    "point": {"menu_title": "Point a name at a node", "targets": "[name, i] or [name, null]",
+    "point": {"menu_title": "Point a name at a node", "targets": "[name, i] or [name, null]", "picked_as": "Arrow “{0}”", "on_picked": {"list": "values", "words": "Point “{0}” at it"},
               "target_slots": [{"title": "Arrow", "names": ["head", "current", "prev"]},
                                {"title": "Points at node", "positions": {"list": "values", "from": 0, "changed_by": {"insert": 1, "remove": -1}}, "or_null": "no node"}],
               "does": "a named arrow (head, current, prev) moves above node i, or goes away"},
-    "insert": {"menu_title": "Insert a node", "targets": "[i, value]",
+    "insert": {"menu_title": "Insert a node", "targets": "[i, value]", "picked_as": "{1}", "on_picked": {"list": "values", "words": "Put a new node after it", "is_after": true, "adds": true},
                "target_slots": [{"title": "New place", "positions": {"list": "values", "from": 0, "changed_by": {"insert": 1, "remove": -1}, "past_end": true}},
                                 {"title": "Value", "value": true, "default": "new"}],
                "does": "a new node rises into place i, the nodes after it move right, and the links are re-made"},
-    "remove": {"menu_title": "Remove a node", "targets": "[i]", "target_slots": [{"title": "Node", "positions": {"list": "values", "from": 0, "changed_by": {"insert": 1, "remove": -1}}}],
+    "remove": {"menu_title": "Remove a node", "targets": "[i]", "on_picked": {"list": "values", "words": "Take it out of the list"}, "target_slots": [{"title": "Node", "positions": {"list": "values", "from": 0, "changed_by": {"insert": 1, "remove": -1}}}],
                "does": "node i drops out, its neighbours link to each other, and the rest move left; a pointer on it moves on to the node that takes its place"}
   },
   "example": {

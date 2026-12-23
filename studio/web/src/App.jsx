@@ -856,7 +856,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            // an action that writes words (a quotation) came with "New": the cursor goes into its box, to type over it
            const eventPlace = toggled.animations[shownPlace].events.length - 1;
            const isNewAction = toggled.animations[shownPlace].events.length > (scene.animations[shownPlace].events || []).length;
-           const wordsKey = isNewAction && Object.entries(sceneEntry.actions[action].event_fields || {}).find(([, box]) => box.required === true && box.type === "string" && !box.enum && !box.choose_from)?.[0];
+           const valueSlot = (sceneEntry.actions[action].target_slots || []).findIndex((slot) => slot.value === true);      // a new node or cell: its value
+           const wordsKey = isNewAction && (Object.entries(sceneEntry.actions[action].event_fields || {}).find(([, box]) => box.required === true && box.type === "string" && !box.enum && !box.choose_from)?.[0]
+             ?? (sceneEntry.actions[action].on_picked && valueSlot >= 0 ? `targets.${valueSlot}` : undefined));
            if (wordsKey) {
              const eventField = `animations.${shownPlace}.events.${eventPlace}`;
              setPickedField({field: eventField, textField: `${eventField}.${wordsKey}`, sceneId: scene.id});
@@ -892,7 +894,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        choiceList: itemChoiceList.map((choice) => ({...choice, onChoose: (value, label) => {
          if (value !== choice.value) {
            markUndo(`${choice.title}: ${label}`);
-           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, choice.path, value === "" ? undefined : value)));
+           changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writePickedChoice(scene.data, choice, value)));
          }
        }})),
        // an arrow changes places with another one out of the same box, which may not be its neighbour in the list

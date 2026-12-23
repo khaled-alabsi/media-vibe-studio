@@ -217,6 +217,9 @@ test("in every tool each offered choice can be switched on and off again and nam
           const where = `${name} ${key}.${place} ${label}`;
           assert.equal(on.animations[0].events.length, 1, where);
           assert.deepEqual(findMissingTargets(entry, on), [], where);
+          if (entry.actions[action].on_picked?.adds) {      // a new node: chosen again it brings another one, and the bin of the node takes it away
+            continue;
+          }
           assert.equal(listThingActions(entry, on, 0, `${key}.${place}`).find((each) => each.action === action).isOn, true, where);
           assert.deepEqual(toggleThingAction(entry, on, 0, `${key}.${place}`, action).animations[0].events, [], where);
         }

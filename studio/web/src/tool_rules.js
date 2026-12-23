@@ -1,6 +1,7 @@
 // A tool that shows a rule at work follows the rule by itself: a hash table puts each key where its rule sends it, a graph search walks the
 // graph from its start. The page calls `followRules` after every change of a scene, since a rule reads the content and the actions.
 import {followDive, followPins, sayDiveChange} from "./place_names.js";
+import {followSteps} from "./played_list.js";
 import {followWrittenWords} from "./written_words.js";
 
 const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
@@ -198,7 +199,7 @@ function walkGraph(before, scene) {
   return {...scene, data: walked, animations: animations.filter(isKept)};
 }
 
-// ---- the linked list: a step names a node, and its place is worked out again when the nodes change places ----
+// ---- the linked list and the array, stack or queue: a step names a thing, and its place is worked out again when the things change places ----
 
 // Give me the new place of every value of a list, by its old place: -1 for one that went. Null when the lists are too different to tell.
 function matchPlaces(oldList, newList) {
@@ -222,7 +223,8 @@ function matchPlaces(oldList, newList) {
   return oldList.map((value) => freeList.splice(freeList.findIndex((free) => free.text === byText(value)), 1)[0].place);
 }
 
-function followNodes(before, scene) {
+// Give me the scene whose steps, and the colours beside a list (`cell_colours`), stay with the values they were made for.
+function followValues(before, scene) {
   const [oldValues, newValues] = [before.data?.values, scene.data.values];
   if (!Array.isArray(oldValues) || !Array.isArray(newValues) || isSame(oldValues, newValues)) {
     return scene;
@@ -231,42 +233,17 @@ function followNodes(before, scene) {
   if (!newPlaces) {
     return scene;
   }
-  // both lists are played side by side, each node with a name of its own: the steps are read from the old one and written for the new one
-  const oldNodes = oldValues.map((_, place) => `node ${place}`);
-  const newNodes = newValues.map((_, place) => `node ${newPlaces.includes(place) ? newPlaces.indexOf(place) : `new ${place}`}`);
-  const findPlace = (place) => newNodes.indexOf(oldNodes[place]);
-  let insertCount = 0;
-  const follow = (event) => {
-    const targets = event.targets || [];
-    if (event.action === "insert") {
-      const found = targets[0] >= oldNodes.length ? newNodes.length : findPlace(targets[0]);
-      const later = oldNodes.slice(targets[0]).map((node) => newNodes.indexOf(node)).find((place) => place >= 0);
-      const place = found >= 0 ? found : later ?? newNodes.length;
-      insertCount += 1;
-      oldNodes.splice(targets[0], 0, `inserted ${insertCount}`);
-      newNodes.splice(place, 0, `inserted ${insertCount}`);
-      return {...event, targets: [place, ...targets.slice(1)]};
-    }
-    if (event.action === "remove") {
-      const place = findPlace(targets[0]);
-      oldNodes.splice(targets[0], 1);
-      if (place < 0) {
-        return null;
-      }
-      newNodes.splice(place, 1);
-      return {...event, targets: [place]};
-    }
-    if (event.action === "point" && typeof targets[1] === "number") {
-      const place = findPlace(targets[1]);
-      return place < 0 ? {...event, targets: [targets[0], newNodes.length > 0 ? Math.min(targets[1], newNodes.length - 1) : null]} : {...event, targets: [targets[0], place]};
-    }
-    if (["highlight", "done"].includes(event.action) && targets.length > 0) {
-      const placeList = targets.map(findPlace).filter((place) => place >= 0);
-      return placeList.length > 0 ? {...event, targets: placeList} : null;
-    }
-    return event;
-  };
-  return {...scene, animations: scene.animations.map((animation) => ({...animation, events: (animation.events || []).map(follow).filter((event) => event !== null)}))};
+  const oldThings = oldValues.map((_, place) => `thing ${place}`);
+  const newThings = newValues.map((_, place) => (newPlaces.includes(place) ? `thing ${newPlaces.indexOf(place)}` : `new ${place}`));
+  const followed = {...scene, animations: followSteps(oldThings, newThings, scene.animations)};
+  const colours = scene.data.cell_colours;
+  if (!Array.isArray(colours) || !isSame(colours, before.data.cell_colours)) {      // a pull writes the colours in their new order itself
+    return followed;
+  }
+  const {cell_colours: _colours, ...rest} = scene.data;
+  const moved = newThings.map((thing) => colours[oldThings.indexOf(thing)] ?? "");
+  const count = moved.findLastIndex((colour) => colour !== "") + 1;
+  return {...followed, data: count > 0 ? {...rest, cell_colours: moved.slice(0, count)} : rest};
 }
 
 // ---- the laptop: a speed is a new number on the screen that has one ----
@@ -298,7 +275,7 @@ function numberFrames(before, scene) {
 
 export const PLACE_TOOLS = ["globe", "map", "place_dive"];      // the tools whose names find a place on earth
 
-const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive,
+const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followValues, data_structure: followValues, globe: followPins, map: followPins, place_dive: followDive,
                laptop_xray: followNumberScreen, lobby_wall: numberFrames};
 
 // Give me the words for a hash table whose rule went when a person moved a key against it, or "".
