@@ -4,6 +4,7 @@ a style whose every quote shows it large, that no card or paper covers the perso
 from __future__ import annotations
 
 import re
+import textwrap
 from pathlib import Path
 
 from PIL import Image
@@ -29,6 +30,16 @@ BOARD_CHIN_GAP_PX = 24                   # set_take.html CHIN_GAP_PX
 HAIR_ROOM_SHARE = 0.6                    # photo_camera_kit.js HAIR_ROOM_SHARE
 FACE_SIDE_ROOM_SHARE = 0.3               # photo_camera_kit.js FACE_SIDE_ROOM_SHARE
 QUOTATION_TOOL = "transcript_quote"    # the tool that writes the quotation a video opens on
+QUOTATION_SAFE_BOTTOM_TALL_PX = 420      # transcript_quote.html SAFE_BOTTOM.tall: the card stands this far above a tall frame's lower edge
+QUOTATION_SAFE_BOTTOM_WIDE_PX = 80       # transcript_quote.html SAFE_BOTTOM.wide
+QUOTATION_SAFE_LEFT_PX = 120             # transcript_quote.html SAFE_LEFT: the card keeps this far from each side
+QUOTATION_CHIN_GAP_PX = 30               # transcript_quote.html CHIN_GAP_PX
+QUOTATION_LEAST_WORDS_PX = 36            # transcript_quote.html WORDS_PX.least: the smallest size of the words
+QUOTATION_PADDING_HEIGHT_PX = 58         # transcript_quote.html #card padding, top and bottom together
+QUOTATION_PADDING_SIDE_PX = 36           # transcript_quote.html #card padding, one side
+QUOTATION_LINE_HEIGHT = 1.2              # transcript_quote.html #words font: a line's height as a multiple of the words' size
+QUOTATION_PUSH_IN_SHARE = 0.05           # transcript_quote.html PUSH_IN_SHARE: how much the photo grows over the scene
+QUOTATION_LETTER_WIDTH_PX = 768 / 41     # measured: at the smallest size a line of 768 px held 37 letters of a quotation and not the 42 with its next word
 QUOTATION_WORD_COUNT = 4                 # a line of fewer words than this may stand in a quotation by chance
 MEMORIAL_TOOL = "memorial_fade"         # the tool whose paper comes up over the photo's lower part, under the name
 MEMORIAL_FACE_MIDDLE_SHARE = 0.26        # memorial_fade.html FACE_MIDDLE_Y_SHARE: where the face's middle rests in the frame
@@ -148,6 +159,47 @@ def list_board_room_refusals(scene_list: list[dict],
             refusal_list.append(f"the scene {scene.get('id')!r}: the face on {name!r} leaves no room for the clapperboard under its "
                                 f"chin, which would stand {round(photo_top + chin_in_photo - lowest_chin)} pixels too low: choose a "
                                 "photo with a smaller face or with the head higher up")
+
+    return refusal_list
+
+
+def list_quotation_room_refusals(scene_list: list[dict],
+                                 media_dir: Path,
+                                 frame_width: int,
+                                 frame_height: int) -> list[str]:
+    """Give me every scene whose quotation is too long for the room under the person's chin on its photo, one sentence each."""
+
+    is_tall = frame_height > frame_width
+    card_bottom = frame_height - (QUOTATION_SAFE_BOTTOM_TALL_PX if is_tall else QUOTATION_SAFE_BOTTOM_WIDE_PX)
+    line_width = frame_width - 2 * QUOTATION_SAFE_LEFT_PX - 2 * QUOTATION_PADDING_SIDE_PX
+    letters_per_line = round(line_width / QUOTATION_LETTER_WIDTH_PX)
+    refusal_list = []
+    for scene in scene_list:
+        data = scene.get("data") or {}
+        source = str(data.get("src") or "")
+        box = data.get("face")
+        if scene.get("template") != QUOTATION_TOOL or not box or not source.startswith(RESOURCE_PREFIX):
+            continue
+        name = source.removeprefix(RESOURCE_PREFIX)
+        path = media_dir / name
+        if not path.is_file():
+            continue                                          # the check that names missing files refuses it
+        with Image.open(path) as image:
+            width, height = image.size
+        fill_scale = max(frame_width / width, frame_height / height)
+        if fill_scale * (1 + QUOTATION_PUSH_IN_SHARE) > MAX_FILL_SCALE:
+            continue                                          # a small photo stands as a print, whose place only the page knows
+
+        # the photo fills the frame with its middle in the frame's middle, and the words stand at their smallest size
+        shown_height = height * fill_scale
+        chin = (frame_height - shown_height) / 2 + (box["y"] + box["h"]) * shown_height
+        room = card_bottom - chin - QUOTATION_CHIN_GAP_PX
+        line_count = len(textwrap.wrap(text=str(data.get("words") or ""), width=letters_per_line))
+        needed_room = QUOTATION_PADDING_HEIGHT_PX + line_count * QUOTATION_LEAST_WORDS_PX * QUOTATION_LINE_HEIGHT
+        if needed_room > room:
+            refusal_list.append(f"the scene {scene.get('id')!r}: the quotation needs {round(needed_room)} pixels of height under the chin "
+                                f"on {name!r} and has {max(round(room), 0)}: choose a photo with the head higher up or a wider cut of "
+                                "this one, or cut the quotation to its strongest sentence")
 
     return refusal_list
 

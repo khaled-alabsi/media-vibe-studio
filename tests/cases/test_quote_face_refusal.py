@@ -145,6 +145,60 @@ def test_an_opening_face_too_large_for_the_clapperboard_is_refused_before_the_vo
     harness.check("a tool with no board is not looked at", other_list == [], str(other_list))
 
 
+def _list_quotation_room_refusals(chin: float,
+                                  words: str,
+                                  template: str = "transcript_quote",
+                                  photo_size: tuple[int, int] = (1350, 2400)) -> list[str]:
+    """Give me the check's refusals of an opening that writes `words` under a chin at this share of the photo's height."""
+
+    with tempfile.TemporaryDirectory() as folder:
+        media_dir = Path(folder)
+        _write_photo(path=media_dir / "portrait.jpg", size=photo_size)
+        data = {"src": "resource:portrait.jpg", "face": {"x": 0.2, "y": 0.1, "w": 0.6, "h": chin - 0.1}, "words": words}
+        project = {"resolution": TALL, "scenes": [{"id": "s01-words", "template": template, "data": data}]}
+
+        return studio_project_service.list_quotation_room_refusals(project=project, media_dir=media_dir)
+
+
+def test_a_quotation_too_long_for_the_room_under_the_chin_is_refused_before_the_voice_defect():
+    # The defect: a quotation Short's opening portrait held the chin at 0.69 of its height, and the page refused the words as
+    # too long for the room under it only at the drawing, after the whole voice was made.
+    # The fix: the build works out where the page puts the chin and how many lines the words need, and refuses it first.
+    long_words = "Lots of competition in your business, just like in mine. ... Just remember, there's always room for one more good one."
+    low_list = _list_quotation_room_refusals(chin=0.693, words=long_words)
+    harness.check("a long quotation under a low chin is refused, naming its scene, its photo and the way out",
+                  len(low_list) == 1 and "'s01-words'" in low_list[0] and "'portrait.jpg'" in low_list[0] and "higher up" in low_list[0],
+                  str(low_list))
+    short_list = _list_quotation_room_refusals(chin=0.693, words="Lots of competition in your business,")
+    harness.check("the 37 letters the page has room for there pass", short_list == [], str(short_list))
+    high_list = _list_quotation_room_refusals(chin=0.392, words=long_words)
+    harness.check("the same quotation under a high chin passes", high_list == [], str(high_list))
+    print_list = _list_quotation_room_refusals(chin=0.693, words=long_words, photo_size=(400, 700))
+    harness.check("a small photo, which the page shows as a print, is left to the page", print_list == [], str(print_list))
+    other_list = _list_quotation_room_refusals(chin=0.693, words=long_words, template="spotlight_photo")
+    harness.check("a tool that writes no quotation is not looked at", other_list == [], str(other_list))
+
+
+def test_the_quotation_room_check_measures_with_the_cards_own_numbers():
+    # The check works out the card's room as the page does, so both must hold the same numbers.
+    page_text = (config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "transcript_quote.html").read_text(encoding="utf-8")
+    bottom_tall, bottom_wide = re.search(r"const SAFE_BOTTOM = \{tall: (\d+), wide: (\d+)\};", page_text).groups()
+    padding_top, padding_side, padding_bottom = re.search(r"padding: (\d+)px (\d+)px (\d+)px \d+px;", page_text).groups()
+    line_height = re.search(r"#words \{[^}]*font: italic 600 \d+px/([\d.]+)", page_text).group(1)
+    page_dict = {"QUOTATION_SAFE_BOTTOM_TALL_PX": int(bottom_tall),
+                 "QUOTATION_SAFE_BOTTOM_WIDE_PX": int(bottom_wide),
+                 "QUOTATION_SAFE_LEFT_PX": int(re.search(r"const SAFE_LEFT = (\d+);", page_text).group(1)),
+                 "QUOTATION_CHIN_GAP_PX": int(re.search(r"const CHIN_GAP_PX = (\d+);", page_text).group(1)),
+                 "QUOTATION_LEAST_WORDS_PX": int(re.search(r"const WORDS_PX = \{most: \d+, least: (\d+)\};", page_text).group(1)),
+                 "QUOTATION_PADDING_HEIGHT_PX": int(padding_top) + int(padding_bottom),
+                 "QUOTATION_PADDING_SIDE_PX": int(padding_side),
+                 "QUOTATION_LINE_HEIGHT": float(line_height),
+                 "QUOTATION_PUSH_IN_SHARE": float(re.search(r"const PUSH_IN_SHARE = ([\d.]+);", page_text).group(1))}
+    for name, page_value in page_dict.items():
+        check_value = getattr(quote_face_service, name)
+        harness.check(f"{name} is the page's", check_value == page_value, f"{check_value} against {page_value}")
+
+
 def _list_memorial_refusals(face_height: float,
                             template: str = "memorial_fade") -> list[str]:
     """Give me the check's refusals of a memorial scene whose face starts at a tenth of a tall photo and is this high."""

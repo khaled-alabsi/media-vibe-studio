@@ -236,6 +236,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             + studio_project_service.list_quote_face_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_covered_chin_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_board_room_refusals(project=project, media_dir=media_dir) \
+            + studio_project_service.list_quotation_room_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_papered_face_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_floating_head_refusals(project=project, media_dir=media_dir) \
             + studio_project_service.list_ruler_focus_refusals(project=project, media_dir=media_dir) \

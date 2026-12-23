@@ -1377,6 +1377,19 @@ def list_board_room_refusals(project: dict,
                                                        frame_height=height)
 
 
+def list_quotation_room_refusals(project: dict,
+                                 media_dir: Path) -> list[str]:
+    """Give me every scene whose quotation is too long for the room under the person's chin, one sentence each; `media_dir`
+    holds the project's pictures."""
+
+    width, height = project["resolution"]
+
+    return quote_face_service.list_quotation_room_refusals(scene_list=project["scenes"],
+                                                           media_dir=media_dir,
+                                                           frame_width=width,
+                                                           frame_height=height)
+
+
 def list_floating_head_refusals(project: dict,
                                 media_dir: Path) -> list[str]:
     """Give me every scene whose person would be cut out of the photo as a head with no body, one sentence each; `media_dir`
