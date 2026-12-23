@@ -121,17 +121,17 @@ The other models come in four groups.
 
 | Group | Where it runs | What you set |
 | --- | --- | --- |
-| Voices, voice-to-text, and pictures | A model server named by URL, like `mvs serve-models` on your machine | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` |
+| Voices, voice-to-text, and pictures | A model server named by URL, like `mvs-sp serve-models` on your machine | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` |
 | The cut-out of a photo | BEN3 on the model server when `providers.backgroundRemoval.url` names one, else a 4 MB model inside the container, on the processor | Nothing, or `providers.backgroundRemoval.url` for cleaner edges |
-| Places named in words, and drawings made from a picture | Molmo 3 and Unlimited SVG on `mvs serve-models` on a Mac | `providers.pointing.url`, `providers.svgDrawing.url` |
+| Places named in words, and drawings made from a picture | Molmo 3 and Unlimited SVG on `mvs-sp serve-models` on a Mac | `providers.pointing.url`, `providers.svgDrawing.url` |
 | The presenter | A video server on a computer with a graphics card, or fal.ai | `providers.presenter.urls` |
 
-Start `mvs serve-models` on your machine, then give the container one URL for each kind.
+Install [mvs-sp](https://github.com/khaled-alabsi/mvs-sp) on your machine and start it, then give the container one URL for each kind.
 Since a Linux container reaches your machine through the network, start the server with `--host 0.0.0.0`.
 The server has no login, and you should use that only on a network you trust.
 
 ```bash
-mvs serve-models --host 0.0.0.0 --port 8791
+mvs-sp serve-models --host 0.0.0.0 --port 8791
 docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \

@@ -4,8 +4,8 @@ Two styles, chosen by `providers.presenter.style`:
 
 - `openai` (the default): OpenAI's `/v1/videos` job. `POST /v1/videos` carries the portrait as the `input_reference` part,
   the narration as an extra `audio` part and a `prompt`, and answers a job; `GET /v1/videos/{id}?wait=1` answers when the
-  job has ended; `GET /v1/videos/{id}/content` is the clip. `mvs serve-models` answers it with a talking-face model on a
-  machine with a graphics card.
+  job has ended; `GET /v1/videos/{id}/content` is the clip. `mvs-sp serve-models` answers it with a talking-face model on
+  a machine with a graphics card.
 - `fal`: fal.ai's queue API. `POST <url>` (`https://queue.fal.run/<model-id>`) carries `{"image_url", "audio_url"}` as
   `data:` URLs and answers `request_id`, `status_url` and `response_url`; the status URL is read until it says
   `COMPLETED`, the response URL answers `{"video": {"url"}}`, and that URL is the clip. The key goes in `Authorization: Key`.

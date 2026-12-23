@@ -1,7 +1,6 @@
 """The Arabic Higgs voice as a voice of the studio: a project's voice `higgs:arabic-thaddeus` is spoken by the Higgs engine, its
-line comes back as mono 24 kHz like Kokoro's, a missing server is said with the command that starts it, and the model server
-lists the engine with its licence conditions and its credit. The Higgs server is a stand-in that answers a 22.05 kHz
-stereo WAV; no model is loaded."""
+line comes back as mono 24 kHz like Kokoro's, and a missing server is said with the command that starts it. The Higgs server
+is a stand-in that answers a 22.05 kHz stereo WAV; no model is loaded."""
 
 from __future__ import annotations
 
@@ -17,10 +16,8 @@ import soundfile
 from support import harness
 
 from services import higgs_speech_service
-from services import model_facts_service
 from services import run_input_service
 from services import tts_service
-from services import voice_catalogue_service
 from utils import spoken_word_match_utils
 
 
@@ -95,15 +92,3 @@ def test_arabic_is_a_language_of_the_program_spoken_by_higgs_and_read_back_with_
     plain = spoken_word_match_utils.build_word_list(text="في ليله واحده قتل غاز بحيره", language="ar")
     harness.check("the words of a line are the same with its vowel marks and with the letters a speech reader writes",
                   marked == plain and len(plain) == 6, f"{marked} against {plain}")
-
-
-def test_the_model_server_lists_higgs_with_its_licence_conditions_and_its_credit():
-    facts = model_facts_service.describe_model(model_id="higgs")
-    harness.check("the model is known", facts is not None)
-    details = facts["details"]
-    harness.check("its licence is the research and non-commercial one", "Non-Commercial" in facts["licence"], facts["licence"])
-    harness.check("its credit and its conditions are carried",
-                  "Higgs Audio" in (details["credit_line"] or "") and "consent" in (details["conditions"] or ""), str(details))
-    harness.check("the voice catalogue offers the Arabic voice",
-                  any(voice["engine"] == "higgs" and voice["id"] == "arabic-thaddeus" and voice["language"] == "ar"
-                      for voice in voice_catalogue_service.list_voices()), "no higgs voice listed")

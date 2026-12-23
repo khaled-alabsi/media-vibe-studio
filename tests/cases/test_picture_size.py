@@ -10,11 +10,8 @@ import contextlib
 import http.client
 import io
 import json
-import stat
 import sys
-import tempfile
 import types
-from pathlib import Path
 
 from PIL import Image
 
@@ -29,22 +26,12 @@ from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 from services import ideogram_image_service
 from services import image_generation_service
-from services import image_model_catalogue_service
 from services import image_wire_service
 
 CPU = HostDeviceSpec("cpu", "cpu")
 TALL_SIZE = "720x1280"                                    # a YouTube Short: 9:16, both sides multiples of 16
 TALL_WIDTH, TALL_HEIGHT = 720, 1280
 BASE_BODY = {"model": "klein", "prompt": "a red ball"}
-# writes a PNG as wide and as tall as the --width and --height it is given, to the path after --output, as an mflux command
-# writes its picture
-SIZED_MFLUX_SCRIPT = f"""#!{sys.executable}
-import sys
-from PIL import Image
-width = int(sys.argv[sys.argv.index("--width") + 1])
-height = int(sys.argv[sys.argv.index("--height") + 1])
-Image.new("RGB", (width, height), "red").save(sys.argv[sys.argv.index("--output") + 1])
-"""
 
 
 class _StandInPainter:
@@ -309,23 +296,6 @@ def test_ideogram_is_asked_for_the_width_and_the_height_and_for_the_first_pictur
                   (request_list[2].width_px, request_list[2].height_px) == (None, None)
                   and "width" not in pipeline.call_list[2] and "height" not in pipeline.call_list[2]
                   and following.size == (64, 64), str(pipeline.call_list[2]))
-
-
-def test_the_mflux_command_is_given_the_width_and_the_height_asked():
-    if sys.platform == "win32":
-        return                                            # the stand-in command is a `#!` script
-    script_path = Path(tempfile.mkdtemp()) / "fake-mflux"
-    script_path.write_text(SIZED_MFLUX_SCRIPT, encoding="utf-8")
-    script_path.chmod(script_path.stat().st_mode | stat.S_IXUSR)
-    entry = next(entry for entry in json.loads(image_model_catalogue_service.CATALOGUE_FILE.read_text(encoding="utf-8"))["models"]
-                 if entry["name"] == "iris")
-    spec = image_model_catalogue_service._build_spec(entry={**entry, "mfluxCommand": str(script_path)})
-    tall = image_generation_service._draw_picture(spec=spec, device="mps", prompt="a red ball", width_px=TALL_WIDTH,
-                                                  height_px=TALL_HEIGHT)
-    own = image_generation_service._draw_picture(spec=spec, device="mps", prompt="a red ball")
-    harness.check("the command drew a picture 720 wide and 1280 tall", tall.size == (TALL_WIDTH, TALL_HEIGHT), str(tall.size))
-    harness.check("with no size the command drew the model's own square", own.size == (spec.side_px, spec.side_px),
-                  str(own.size))
 
 
 def test_another_model_server_is_asked_for_the_width_and_the_height_as_a_size():

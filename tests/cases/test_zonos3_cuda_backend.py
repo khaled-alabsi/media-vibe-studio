@@ -20,7 +20,6 @@ from support import harness
 from support import model_server_fakes
 
 import config
-from model_server import zonos3_cuda_server
 from models.host_device import HostDeviceSpec
 from models.server_launch_settings import ServerLaunchSettings
 from models.speech_request import SpeechRequest
@@ -34,6 +33,20 @@ THADDEUS_SOUND = "English/Thaddeus_en-announcervoice_M_1.mp3"
 THADDEUS_CODES = np.array([[1, 2, 3], [4, 5, 6]])
 STAND_IN_SERVER_SCRIPT = ("import threading; print('ZONOS3 CUDA server ready on http://127.0.0.1:1', flush=True); "
                           "threading.Event().wait()")
+
+
+def _load_voice_server():
+    """Give me the module of the voice server's own program, read from its file as the voice server starts it: the name
+    `model_server` is the tests' stand-in for mvs-sp here."""
+
+    spec = importlib.util.spec_from_file_location("zonos3_cuda_server", config.PLAYBOOK_ROOT / "model_server" / "zonos3_cuda_server.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    return module
+
+
+zonos3_cuda_server = _load_voice_server()
 
 
 @contextlib.contextmanager

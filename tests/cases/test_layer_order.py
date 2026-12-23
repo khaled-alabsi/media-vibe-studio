@@ -1,5 +1,5 @@
 """The layers of `src/`, lowest first, and the rule `docs/ARCHITECTURE.md` states: a module imports only its own layer and the
-layers below it, and nothing of the model server or the Studio's server, which stand on top of `src/`."""
+layers below it, and nothing of `model_server/` or the Studio's server, which stand beside `src/`."""
 
 from __future__ import annotations
 
@@ -15,8 +15,6 @@ ARCHITECTURE_PAGE = ROOT / "docs" / "ARCHITECTURE.md"
 # lowest first; a new folder of `src/` takes its place here and its row in the architecture page's layer table
 LAYER_ORDER = ("config", "agent_client", "models", "schemas", "utils", "run_state", "services", "validators", "prompts",
                "chains", "steps", "graph", "cli")
-# the command line starts the model server (`mvs serve-models`), so it alone stands above it
-SERVER_STARTER = "cli"
 
 
 def _list_imported_modules(source_text: str) -> set[str]:
@@ -45,7 +43,7 @@ def _find_wrong_imports(own_layer: str,
         if package in LAYER_ORDER:
             if LAYER_ORDER.index(package) > LAYER_ORDER.index(own_layer):
                 wrong.append(module)
-        elif package in outside_modules and not (own_layer == SERVER_STARTER and package == "model_server"):
+        elif package in outside_modules:
             wrong.append(module)
 
     return wrong
@@ -83,7 +81,7 @@ def test_the_check_refuses_an_upward_import_and_spares_a_downward_one():
              ("a service that imports the model server", "services", "from model_server import http_server", True),
              ("a service that imports a data class", "services", "from models.run_paths import RunPaths", False),
              ("a module that imports its own layer", "services", "from services import tts_service", False),
-             ("the command line that starts the model server", "cli", "from model_server import http_server", False),
+             ("a command that imports the model server", "cli", "from model_server import http_server", True),
              ("a library", "models", "import json\nfrom pydantic import BaseModel", False)]
     for label, own_layer, source_text, is_refused in cases:
         wrong = _find_wrong_imports(own_layer=own_layer, source_text=source_text, outside_modules=outside_modules)

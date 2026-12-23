@@ -24,8 +24,8 @@ Without `--users-file` the only user is `admin` with the password `admin`, the o
 built; a users file is `{"name": "password"}`. The server refuses to start when `studio/web/dist/index.html` is missing.
 
 The voices come from a model server (the program runs no model itself). When the settings name none
-(`providers.speech.url`) and this computer has the voice package (`kokoro_onnx`, the host extras), the studio starts
-`mvs serve-models` on port 8791 beside itself, sends its voices there and stops it when it ends
+(`providers.speech.url`) but the folder of the model server mvs-sp (`modelServer.directory`), the studio starts
+`mvs-sp serve-models` on port 8791 beside itself, sends its voices there and stops it when it ends
 (`voice_server_service.py`; log `<projects-dir>/voice-server.log`). A program already listening on 8791 is taken for
 a voice server started by hand. Its first line says which of these it chose; with neither, the fast preview cannot
 speak.
@@ -70,7 +70,7 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   from the files the map's page draws from; the catalogue gives them to the page as `knownNames` once, at the server's start.
 - The program's `src/services/transcription_service.py` writes down the sound push to talk recorded: it sends the recording to the transcription
   model server (`providers.transcription.url`) and gives back one line of text; with no URL it refuses by the setting's
-  name. The server side of it (`transcribe_audio_here`, run by `mvs serve-models`) decodes the sound with PyAV to mono
+  name. The server side of it (`transcribe_audio_here`, run by `mvs-sp serve-models`) decodes the sound with PyAV to mono
   16 kHz numbers and has faster-whisper's Whisper small (or the size `MVS_WHISPER_MODEL` names) turn it into the text.
   `transcribe_words` and `transcribe_words_here` give the same with word times, the verbose JSON `{text, language, duration,
   words: [{word, start, end}], segments}`, for a recording of up to 256 MB (push to talk keeps 20 MB): the model server answers

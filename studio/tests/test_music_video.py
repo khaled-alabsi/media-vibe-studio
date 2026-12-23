@@ -445,7 +445,7 @@ class _ModelServerHandler(BaseHTTPRequestHandler):
 
     ENTRY_LIST = [{"id": "wan2.1-vace-1.3b", "kind": "video", "installed": True, "available": True, "unavailable_reason": None},
                   {"id": "wan2.1-t2v-1.3b", "kind": "video", "installed": False, "available": False,
-                   "unavailable_reason": "not installed: run `mvs setup-model-server` on the machine that runs the server."},
+                   "unavailable_reason": "not installed: run `mvs-sp setup-model-server` on the machine that runs the server."},
                   {"id": "vidu-s3-avatar", "kind": "presenter", "installed": True, "available": False,
                    "unavailable_reason": "Wan2GP is not set up on this machine."}]
 
@@ -496,7 +496,7 @@ def test_each_models_card_gives_its_licence_and_says_whether_a_model_server_has_
 
     assert status == 200 and list(card_dict) == ["vidu-s3-avatar", "wan2.1-vace-1.3b", "wan2.1-t2v-1.3b", "htdemucs"]
     assert note_dict["wan2.1-vace-1.3b"] == f"Ready on the model server at {url}." and card_dict["wan2.1-vace-1.3b"]["isReady"] is True
-    assert note_dict["wan2.1-t2v-1.3b"].startswith(f"Not installed on the model server at {url}: not installed: run `mvs setup-model-server`")
+    assert note_dict["wan2.1-t2v-1.3b"].startswith(f"Not installed on the model server at {url}: not installed: run `mvs-sp setup-model-server`")
     assert note_dict["vidu-s3-avatar"] == f"The model server at {url} has it but cannot run it: Wan2GP is not set up on this machine."
     assert note_dict["htdemucs"] == f"The model server at {url} does not list this model."
     assert card_dict["wan2.1-vace-1.3b"]["conditions"] == "answer for your use", "the server's own record replaces the program's when it gives one"

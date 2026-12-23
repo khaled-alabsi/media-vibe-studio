@@ -1,7 +1,7 @@
 """Push to talk: turns the sound the page recorded into text. The studio asks the model server `providers.transcription.url`
 names (`transcribe_audio`); it has no Whisper of its own.
 
-`transcribe_audio_here` is the other side: the code `mvs serve-models` runs on the machine that holds the model, answering
+`transcribe_audio_here` is the other side: the code `mvs-sp serve-models` runs on the machine that holds the model, answering
 `POST /v1/audio/transcriptions`. The model is Whisper "small" (about 484 MB), read from the Hugging Face cache, on the
 processor in 8-bit numbers, loaded on the first recording and kept for the next ones; the environment variable
 `MVS_WHISPER_MODEL` names another size ("medium", "large-v3-turbo") for a machine with the memory for it. The recording is decoded with PyAV and

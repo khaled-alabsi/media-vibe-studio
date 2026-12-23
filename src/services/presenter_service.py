@@ -1,6 +1,6 @@
 """The talking presenter `--presenter` asks for: a face that speaks each scene's narration and is laid in a corner of
 the screen by the assembly. The clip is made by the first model server of `providers.presenter.urls` that makes it. The
-host side, what `mvs serve-models` runs for a request (`make_clip_here`), is the model the request names, in its own
+host side, what `mvs-sp serve-models` runs for a request (`make_clip_here`), is the model the request names, in its own
 process: FlashHead-Lite, as the Apple-GPU port (`presenter/flashhead_entry.py`) on a Mac or upstream FlashHead in its own
 environment (`presenter/flashhead_cuda_entry.py`) on a computer with an NVIDIA card; or Vidu S3 Avatar in Wan2GP
 (`vidu_avatar_service`) on a computer with an NVIDIA card.

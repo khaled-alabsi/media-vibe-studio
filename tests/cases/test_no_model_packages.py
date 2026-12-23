@@ -3,8 +3,8 @@
 The container image holds the program and no model: every model is a server the program calls by URL. So every module of
 the program (`src/`, the studio server) must import with each model package missing. A fresh Python refuses every import of
 those packages, then imports each module; a module that needs one at its top level fails here, before an image built
-without the package would fail on its first start. `model_server/` is the code `mvs serve-models` runs on the computer
-that holds the models; it is imported the same way, since its packages are loaded when a model is first used.
+without the package would fail on its first start. `model_server/` holds the programs that run one model each in a Python of
+their own; they are imported the same way, since their packages are loaded when the model is first used.
 
 The check is shown to be able to fail: a folder holding a module that imports a blocked package is run through the same
 probe, and the probe must name that module."""

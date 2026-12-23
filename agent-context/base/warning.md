@@ -425,7 +425,7 @@ when it is relevant to your work. The constitution's opening says what this file
   the singer the owner liked best, and its licence bans any use in the European Union, the United Kingdom, the United
   States and South Korea without its maker's written permission, which surfaced only when the clip was about to be
   uploaded. Before you put a model's output in a video that may be published, read its `conditions` in the model
-  server's record (`src/services/*_service.py`, `speech_engine_facts.py`) and tell the user any ban by place or revenue
+  server's record (`GET /v1/models/<model>` of mvs-sp, under `details`) and tell the user any ban by place or revenue
   when you propose the model, not at the upload.
 - Words written straight into a Studio project skip the script step and the words check, and every fault they would
   have caught reaches the owner one at a time: an actor Short went out nine times in a day, with a hook that named a

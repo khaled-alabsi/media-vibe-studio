@@ -21,7 +21,7 @@ mvs = "cli:main"
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
-# the packages of a computer that serves models (`mvs serve-models`): `pip install -e ".[host]"`; never in the image
+# the packages of a computer that runs the models with this environment's Python (mvs-sp can use it): `pip install -e ".[host]"`; never in the image
 optional-dependencies = {host = {file = ["requirements/requirements-host.txt"]}}
 
 # The program reads its settings, templates and assets from the folder around `src/`, so it is installed in place

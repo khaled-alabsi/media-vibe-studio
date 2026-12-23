@@ -1,2 +1,2 @@
-"""The model server a host runs for the program in its container: the known providers' REST endpoints over this
-program's own engines (`mvs serve-models`)."""
+"""The tests' stand-in for mvs-sp, the server that runs the models: the same REST endpoints over whatever functions a test
+gives it, so a client of the program is tested with no model and no other program."""

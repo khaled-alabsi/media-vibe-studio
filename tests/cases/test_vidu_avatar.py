@@ -19,7 +19,6 @@ from support import harness
 import config
 from models.presenter_errors import PresenterNotMade
 from services import presenter_service
-from services import server_model_service
 from services import vidu_avatar_service
 
 VIDU = vidu_avatar_service.VIDU_AVATAR_MODEL.name
@@ -206,10 +205,8 @@ def test_vidu_says_in_plain_words_which_setting_it_lacks_and_none_when_wan2gp_is
     harness.check("set up, it can run", reason_dict["set up"] is None, str(reason_dict))
 
 
-def test_vidu_is_a_presenter_model_the_setup_installs_with_its_licence_conditions_and_its_credit():
+def test_vidu_is_a_presenter_model_with_its_licence_conditions_and_its_credit():
     model = vidu_avatar_service.VIDU_AVATAR_MODEL
-    harness.check("the setup lists it", model in server_model_service.list_server_models(platform_name="win32")
-                  and model in server_model_service.list_server_models(platform_name="darwin"), model.name)
     harness.check("it is a presenter model from DeepBeepMeep/Vidu-S3",
                   (model.kind, model.repository) == ("presenter", "DeepBeepMeep/Vidu-S3"), str(model))
     harness.check("it installs the 4-bit model, its 4-bit refiner and the 4-bit text encoder, and no other build",

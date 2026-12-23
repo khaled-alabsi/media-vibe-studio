@@ -78,7 +78,7 @@ starts from them instead of from a hand-made page:
   as that face's `mask` in the spec. A still mask (`mask --picture`) has to be grown 18 px for her moves, and that
   margin showed the clip's dark backdrop as a ring round her whole body on every bright stage; her black clothes match
   the backdrop's colour, so the ring cannot be keyed out. Her outline is cut by the background remover BEN3 (start
-  `mvs serve-models` and name it in `providers.background_removal.url`); `mask` refuses to run without it, since silueta
+  `mvs-sp serve-models` and name it in `providers.background_removal.url`); `mask` refuses to run without it, since silueta
   cut her black clothes away on the dark backdrop, and the scenes showed her head alone in a car and the club's wall
   through her body.
 - `plan` writes the scene list from the beats (one scene about every 14 seconds, each starting on a strong beat, her

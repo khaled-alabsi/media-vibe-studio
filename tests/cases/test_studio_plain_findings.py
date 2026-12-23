@@ -14,7 +14,7 @@ from services import model_endpoint_client
 NO_DRAWING_SERVER = {"code": "DRAWING_NOT_MADE",
                      "detail": "the picture C:\\Users\\ann\\media\\wheel.png could not be redrawn: no server is set for "
                                "drawings: `providers.svg_drawing.url` is empty",
-                     "fix": "set `providers.svg_drawing.url` to a model server with unlimited-svg (`mvs serve-models` on a "
+                     "fix": "set `providers.svg_drawing.url` to a model server with unlimited-svg (`mvs-sp serve-models` on a "
                             "Mac), or show the picture with another tool"}
 NO_PICTURE_SERVER = {"code": "PICTURE_NOT_MADE",
                      "detail": "no image model server is named to make `weekly flight`: no model server is named for image: "
@@ -23,7 +23,7 @@ NO_PICTURE_SERVER = {"code": "PICTURE_NOT_MADE",
                      "fix": "use a picture of a library (`object:`) or a `photo:`"}
 WITH_A_PATH = {"code": "X", "detail": "the picture /Users/ann/projects/pictures/wheel.png is too small", "fix": ""}
 WITH_AN_ADDRESS = {"code": "X", "detail": "the image server http://host.local:8090/v1 lists no model", "fix": ""}
-WORDS_OF_THE_PROGRAM = ("providers", "playbook", "PB_PROVIDERS", "mvs ", "Users", "`")
+WORDS_OF_THE_PROGRAM = ("providers", "playbook", "PB_PROVIDERS", "mvs ", "mvs-sp", "Users", "`")
 
 
 def test_a_missing_model_server_and_a_file_path_are_said_in_plain_words_defect():

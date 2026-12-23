@@ -1,7 +1,7 @@
 """The video models of the model server, the host side: Wan 2.1 VACE 1.3B (a shot from words and a picture of the singer) and Wan
 2.1 text-to-video 1.3B (a shot from words). Both run inside Wan2GP; here Wan2GP is the stand-in of test_vidu_avatar, which writes
 a clip, so no model is loaded and nothing is downloaded. A test checks the settings Wan2GP is given, where it is told to find the
-weights (the file or folder a request names first), the clip that comes back, and each model's record."""
+weights (the file or folder a request names first), and the clip that comes back."""
 
 from __future__ import annotations
 
@@ -17,8 +17,6 @@ import config
 from cases import test_vidu_avatar
 from models.video_generation_errors import VideoNotMadeError
 from models.video_shot_request import VideoShotRequest
-from services import model_facts_service
-from services import server_model_service
 from services import video_generation_service
 
 VACE = video_generation_service.VACE_MODEL.name
@@ -158,7 +156,7 @@ def test_a_shot_with_no_weights_anywhere_says_which_command_installs_them_and_a_
             harness.check("no weights raise", False, "a clip was made")
         except VideoNotMadeError as refused:
             harness.check("the refusal names the repository and the setup command",
-                          "DeepBeepMeep/Wan2.1" in str(refused) and "mvs setup-model-server" in str(refused), str(refused))
+                          "DeepBeepMeep/Wan2.1" in str(refused) and "mvs-sp setup-model-server" in str(refused), str(refused))
         video_generation_service.make_video(shot=_build_shot(model_path=own_weights), clip_path=clip_path)
     finally:
         seams.restore()
@@ -192,20 +190,13 @@ def test_a_wan2gp_that_fails_is_a_video_not_made_with_its_last_words_and_one_tha
         unset.restore()
 
 
-def test_each_video_model_is_listed_with_its_licence_its_conditions_and_the_files_the_setup_installs():
-    spec_list = [spec for spec in server_model_service.list_server_models() if spec.kind == "video"]
-    harness.check("the setup lists the two video models", [spec.name for spec in spec_list] == [VACE, TEXT_TO_VIDEO],
-                  str([spec.name for spec in spec_list]))
+def test_each_video_model_names_its_licence_its_conditions_and_its_files():
+    spec_list = [video_generation_service.VACE_MODEL, video_generation_service.WAN_TEXT_TO_VIDEO_MODEL]
     for spec in spec_list:
-        facts = model_facts_service.describe_model(model_id=spec.name)
         harness.check(f"{spec.name} is Apache 2.0, from its model card, with the conditions the card names",
-                      facts["licence"] == "Apache 2.0" and "claims no rights" in facts["details"]["conditions"]
-                      and facts["details"]["max_seconds"] == 5.0 and facts["kind"] == "video", str(facts))
+                      spec.licence == "Apache 2.0" and "claims no rights" in spec.conditions and spec.kind == "video", str(spec))
     harness.check("only VACE loads the VACE module", any("Vace_1_3B_module" in pattern for pattern in spec_list[0].file_patterns)
                   and not any("Vace" in pattern for pattern in spec_list[1].file_patterns), str(spec_list[0].file_patterns))
     harness.check("both come from Wan2GP's copy of Wan 2.1, with the text encoder and the picture coder",
                   all(spec.repository == "DeepBeepMeep/Wan2.1" and "Wan2.1_VAE.safetensors" in spec.file_patterns
                       for spec in spec_list), str([spec.repository for spec in spec_list]))
-    vidu = model_facts_service.describe_model(model_id="vidu-s3-avatar")
-    for region in ("European Union", "United Kingdom", "United States", "South Korea"):
-        harness.check(f"Vidu's record bans {region}", region in vidu["details"]["conditions"], str(vidu["details"]))

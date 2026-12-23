@@ -112,7 +112,7 @@ The models fall into three groups, and each group has its own place.
 
 1. **Replaceable models, one URL each: the language model, voices, voice-to-text and pictures.** Each is a model
    server that speaks the requests of the known hosted providers, which lets you swap one provider for another by
-   changing a URL. `mvs serve-models` is one such server, for the computer that holds the models; a hosted provider or
+   changing a URL. [mvs-sp](https://github.com/khaled-alabsi/mvs-sp) is one such server, for the computer that holds the models; a hosted provider or
    another local server is another.
 2. **The cut-out of a photo: the model server's BEN3 first, then a small model inside the program.** Every cut-out the
    program makes asks the server `providers.backgroundRemoval.url` names first, which keeps hair and fine edges. With no URL,
@@ -121,7 +121,7 @@ The models fall into three groups, and each group has its own place.
    container image. Its weights come with `mvs fetch-assets` (the base kit). With no weights and no answering server, a
    photo stays framed.
 3. **The presenter, a video model, one optional URL list.** "Portrait and speech in, a video of the face speaking out",
-   as a job: create it, ask until it is done, fetch the clip. `mvs serve-models` answers it on a computer with a
+   as a job: create it, ask until it is done, fetch the clip. `mvs-sp serve-models` answers it on a computer with a
    graphics card, and `providers.presenter.style = "fal"` sends it to fal.ai instead. With no URL, the video has no
    presenter clips.
 
@@ -130,13 +130,13 @@ The keys of the kinds in groups 1 and 3:
 - `providers.speech.url`, `providers.transcription.url`, `providers.image.url` and `providers.backgroundRemoval.url`
   (`PB_PROVIDERS__BACKGROUND_REMOVAL__URL` in a container), each as `http://<address>:8791/v1`. The last one is
   optional: with none, the small model inside the program cuts the photo out.
-- `providers.pointing.url` (`PB_PROVIDERS__POINTING__URL` in a container), a model server with Molmo 3 (`mvs serve-models`
+- `providers.pointing.url` (`PB_PROVIDERS__POINTING__URL` in a container), a model server with Molmo 3 (`mvs-sp serve-models`
   on a Mac). A `screen_recording` scene uses it for a mark that names its place in words (`find`: "the Save button")
   instead of x, y, width and height: the program points at the words on one picture of the recording and puts a box
   round the first point. With no URL, or when the server fails or finds nothing, the scene is refused by the mark's name,
   never guessed.
 - `providers.svg_drawing.url` (`PB_PROVIDERS__SVG_DRAWING__URL` in a container), a model server with Unlimited SVG
-  (`mvs serve-models` on a Mac). An `svg_drawing` scene sends it its picture and gets back a drawing in named parts,
+  (`mvs-sp serve-models` on a Mac). An `svg_drawing` scene sends it its picture and gets back a drawing in named parts,
   about two minutes the first time. Each drawing is kept in `assets/drawings-made/`, so the same picture is drawn once
   and a kept drawing needs no server. With no URL and no kept drawing, the scene is refused by this setting's name.
 - `providers.presenter.urls`, a list of such addresses, tried in order, and `providers.presenter.style`: `"openai"` (the
@@ -173,7 +173,7 @@ page does not print the path, and that is not checked here.
 
 | Provider | Base URL | Key | Settings example |
 | --- | --- | --- | --- |
-| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"speech": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| `mvs-sp serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"speech": {"url": "http://192.0.2.20:8791/v1"}}}` |
 | Kokoro-FastAPI | `http://localhost:8880/v1` | none by default | `{"providers": {"speech": {"url": "http://localhost:8880/v1", "model": "kokoro"}}}` |
 | Speaches | `http://localhost:8000/v1` | none | `{"providers": {"speech": {"url": "http://localhost:8000/v1", "model": "speaches-ai/Kokoro-82M-v1.0-ONNX"}}}` |
 | LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"speech": {"url": "http://localhost:8080/v1"}}}` |
@@ -188,7 +188,7 @@ lists no speech route: not checked.
 
 | Provider | Base URL | Key | Settings example |
 | --- | --- | --- | --- |
-| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"transcription": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| `mvs-sp serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"transcription": {"url": "http://192.0.2.20:8791/v1"}}}` |
 | Speaches | `http://localhost:8000/v1` | none | `{"providers": {"transcription": {"url": "http://localhost:8000/v1", "model": "Systran/faster-whisper-small"}}}` |
 | LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"transcription": {"url": "http://localhost:8080/v1"}}}` |
 | Groq | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` | `{"providers": {"transcription": {"url": "https://api.groq.com/openai/v1", "apiKeyEnv": "GROQ_API_KEY", "model": "whisper-large-v3-turbo"}}}` |
@@ -202,7 +202,7 @@ checked.
 
 | Provider | Base URL | Key | Settings example |
 | --- | --- | --- | --- |
-| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"image": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| `mvs-sp serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"image": {"url": "http://192.0.2.20:8791/v1"}}}` |
 | LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"image": {"url": "http://localhost:8080/v1"}}}` |
 | Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"providers": {"image": {"url": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY", "model": "<model>"}}}` |
 | DeepInfra | `https://api.deepinfra.com/v1/openai` | `DEEPINFRA_API_KEY` | `{"providers": {"image": {"url": "https://api.deepinfra.com/v1/openai", "apiKeyEnv": "DEEPINFRA_API_KEY", "model": "<model>"}}}` |
@@ -223,7 +223,7 @@ no hosted OpenAI model answers it any more.
 
 | Provider | Address | Key | Settings example |
 | --- | --- | --- | --- |
-| `mvs serve-models` (talking-face model, on a computer with a graphics card) | `http://<address>:8791/v1` | none | `{"providers": {"presenter": {"urls": ["http://192.0.2.20:8791/v1"]}}}` |
+| `mvs-sp serve-models` (talking-face model, on a computer with a graphics card) | `http://<address>:8791/v1` | none | `{"providers": {"presenter": {"urls": ["http://192.0.2.20:8791/v1"]}}}` |
 | fal.ai, HeyGen Avatar 6 Turbo | `https://queue.fal.run/heygen/avatar-6/turbo/image-to-video` | `FAL_KEY` | `{"providers": {"presenter": {"style": "fal", "apiKeyEnv": "FAL_KEY", "urls": ["https://queue.fal.run/heygen/avatar-6/turbo/image-to-video"]}}}` |
 | fal.ai, Kling Avatar v2 standard | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard` | `FAL_KEY` | `{"providers": {"presenter": {"style": "fal", "apiKeyEnv": "FAL_KEY", "urls": ["https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard"]}}}` |
 | fal.ai, Kling Avatar v2 pro | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/pro` | `FAL_KEY` | the same with `.../ai-avatar/v2/pro` |

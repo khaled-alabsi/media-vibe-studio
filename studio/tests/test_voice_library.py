@@ -78,7 +78,7 @@ def test_a_description_with_no_name_or_no_words_is_refused_before_the_voice_serv
 
 
 def test_a_voice_server_without_velvetvoice_says_so_in_plain_words(speech_host):
-    speech_host.voice_refusal = (503, "the speech model 'velvetvoice' is not installed on this machine: install it with `mvs setup-model-server`")
+    speech_host.voice_refusal = (503, "the speech model 'velvetvoice' is not installed on this machine: install it with `mvs-sp setup-model-server`")
 
     with pytest.raises(StudioHostError, match="VelvetVoice is not installed on the voice server") as refused:
         voice_library_service.describe_voice(name="calm man", description="A calm older man.")

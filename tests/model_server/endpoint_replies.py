@@ -50,7 +50,7 @@ JSON_TYPE = "application/json"
 MODELS_PATH = "/v1/models"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
 VIDEOS_PREFIX = "/v1/videos/"                                 # the path of one job: `/v1/videos/<id>`, `/v1/videos/<id>/content`
-SETUP_COMMAND = "mvs setup-model-server"                      # the command that installs a model this machine lacks
+SETUP_COMMAND = "mvs-sp setup-model-server"                   # the command that installs a model this machine lacks
 CUTOUT_OUTPUT = "cutout"                                      # the background remover's answer: the picture with its background clear
 MASK_OUTPUT = "mask"                                          # or the singer's mask, white where she is
 

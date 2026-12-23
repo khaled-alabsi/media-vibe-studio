@@ -264,7 +264,7 @@ def _build_command_for(models_folder: str,
 
 
 def test_a_model_server_with_an_nvidia_card_runs_the_nvidia_flashhead_with_its_own_python_defect():
-    # Defect: `mvs serve-models` on Windows with an NVIDIA card refused every presenter clip ("FlashHead-Lite is not
+    # Defect: the model server on Windows with an NVIDIA card refused every presenter clip ("FlashHead-Lite is not
     # at ..."), since it only ever ran the Apple port. Fix: a FlashHead folder holding the NVIDIA weights runs
     # `presenter/flashhead_cuda_entry.py` with the Python of FlashHead's own environment, `presenter.flashheadPython`.
     nvidia_command, _ = _build_command_for("SoulX-FlashHead-1_3B", "C:/flashhead/venv/Scripts/python.exe")

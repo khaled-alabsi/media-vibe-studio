@@ -1,6 +1,6 @@
-# What a MODEL SERVER's computer installs on top of requirements.txt: `pip install -e ".[host]"` (the `host` extra of
-# pyproject.toml). `mvs serve-models` answers the program's calls with these packages; the program itself and the
-# container image never import them.
+# The packages the models need, on top of requirements.txt: `pip install -e ".[host]"` (the `host` extra of
+# pyproject.toml), for a computer whose mvs-sp runs with this environment's Python. The program itself and the container
+# image never import them.
 
 # voices: Kokoro and Piper on the CPU, Zonos3-Mini's text normaliser and its voice lexicon store
 kokoro-onnx==0.6.1
@@ -46,7 +46,7 @@ huggingface_hub==2.4.0
 # huggingface_hub's HTTP library; the model server's setup reads its connection errors to say a size is unknown
 httpx2==2.16.0
 # BEN3's background removal (PramaLLC, MIT) builds its DINOv3 encoder with transformers; its own code comes with its
-# weights through `mvs setup-model-server`
+# weights through `mvs-sp setup-model-server`
 transformers==5.22.2
 # the photo enlarger 4xNomos8kDAT (Philip Hofmann, CC BY 4.0) is loaded by spandrel (MIT), which reads its DAT network
 spandrel==0.4.2

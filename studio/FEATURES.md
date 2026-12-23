@@ -1467,7 +1467,7 @@ same change that builds it, and each one names the test that covers it. The page
   import-recording SOURCE --into MEDIA_DIR [--language en] [--here]` (`--here` runs Whisper on that machine; without it the
   server the settings name is asked, and Whisper here when none is named). On the owner's first recording (144.8 s) the game
   ended at 134.85 s and the words are 155.
-- **Word times from any recording:** `POST /v1/audio/transcriptions` of the model server (`mvs serve-models`) answers `{text}`
+- **Word times from any recording:** `POST /v1/audio/transcriptions` of the model server (`mvs-sp serve-models`) answers `{text}`
   as before, and with the form field `timestamp_granularities[]=word` (or `words=1`) the verbose JSON `{text, language,
   duration, words: [{word, start, end}], segments: [{id, text, start, end}]}`; a server with no word function answers 400.
   Push to talk is unchanged. A recording for word times may be up to 256 MB (push to talk: 20 MB), and the client sends 16 kHz
@@ -1476,7 +1476,7 @@ same change that builds it, and each one names the test that covers it. The page
   (`transcribe_words`, `transcribe_words_here`), `server/studio_server.py` (`POST` and `GET
   /api/projects/<folder>/recording-import`); in the program `src/services/recording_import_service.py` (the files, the
   game's end, the cut, `words.json`), `src/services/transcription_wire_service.py` (`get_transcription_words`),
-  `src/cli/recording_import_command.py`, `model_server/endpoint_replies.py` (`build_transcription_reply`).
+  `src/cli/recording_import_command.py`; in mvs-sp `model_server/endpoint_replies.py` (`build_transcription_reply`).
 - **Tests:** `tests/test_recording_import.py` (the endpoint with real small files cut by FFmpeg and a stand-in server for the
   words), `tests/test_transcription_words.py` (Whisper's word times, the 10-minute limit, the model setting); in the program
   `tests/cases/test_recording_import.py` (the game's end on small pictures, the files, `words.json`, the cut; the cases that cut

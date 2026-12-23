@@ -83,7 +83,8 @@ because it is 33.56 GB:
 mvs setup-skill-mode              # asks which setup; --setup standard --yes skips the questions
 ```
 
-The voice and the pictures are served by the model server (`mvs serve-models`, port 8791). A build needs its address
+The voice and the pictures are served by mvs-sp, the model server, a program of its own
+(https://github.com/khaled-alabsi/mvs-sp, `mvs-sp serve-models`, port 8791). A build needs its address
 in `providers.*` of the settings it reads (the Studio's build sets it by itself), and `ffmpeg` on the `PATH`. The
 settings files win over a `PB_PROVIDERS__SPEECH__URL` variable, so a variable counts only for a key no settings file
 sets: when this machine's `settings/playbook.local.json` names another address (one only a container answers), build
@@ -324,7 +325,7 @@ for a face, a half body or a full body clip; a half or full body clip takes a `m
 full-screen breaking glass, fire) are in `renderer_web/music_clip/music_clip.contract.json`; the style says which to use. Read
 the model's licence before the clip is published: Vidu S3 Avatar's bans any use in the European Union, the United Kingdom, the
 United States and South Korea without a written authorization, and `sing` prints it every time. The server needs Wan2GP,
-Demucs and the models installed (`docs/container.md`); a model it lacks answers HTTP 503 naming `mvs setup-model-server`.
+Demucs and the models installed (`docs/container.md`); a model it lacks answers HTTP 503 naming `mvs-sp setup-model-server`.
 
 ### Publishing techniques
 

@@ -1,7 +1,7 @@
 """The video models, the voice split and the singer's mask through the model server, each with a stand-in for its model: a
 client sends the request of the known providers (OpenAI's `/v1/videos` job for a shot, a multipart song for the split, the
-background remover's `output=mask`) to `providers.<kind>.url`, and `mvs serve-models` answers over the program's own functions.
-No model is loaded and nothing is downloaded."""
+background remover's `output=mask`) to `providers.<kind>.url`, and the tests' stand-in for mvs-sp answers. No model is loaded
+and nothing is downloaded."""
 
 from __future__ import annotations
 
@@ -13,13 +13,11 @@ from pathlib import Path
 import numpy as np
 import soundfile
 from PIL import Image
-from PIL import ImageDraw
 
 from support import harness
 from support import model_server_fakes
 
 from cases import test_model_server_kinds as kinds
-from cli import serve_models_command
 from model_server.host_handles import HostHandles
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
@@ -116,7 +114,7 @@ def test_a_shot_that_names_a_file_of_weights_passes_it_to_the_model_and_a_path_t
     harness.check("a path with nothing in it is HTTP 400 naming it", refused is not None and refused.status == 400
                   and "nothing.safetensors" in str(refused), str(refused))
     harness.check("the same model with no path is HTTP 503 and names the setup command",
-                  not_installed is not None and not_installed.status == 503 and "mvs setup-model-server" in str(not_installed),
+                  not_installed is not None and not_installed.status == 503 and "mvs-sp setup-model-server" in str(not_installed),
                   str(not_installed))
 
 
@@ -267,7 +265,7 @@ def test_the_separations_route_says_not_installed_and_not_available_in_the_one_e
         with model_server_fakes.serving(server):
             results.append(kinds._find_refusal(lambda: _send_song(endpoint=kinds._build_endpoint(server), field_dict={}, song=song)))
     harness.check("a splitter the setup has not installed is HTTP 503 and names the setup command",
-                  results[0] is not None and results[0].status == 503 and "mvs setup-model-server" in str(results[0]), str(results[0]))
+                  results[0] is not None and results[0].status == 503 and "mvs-sp setup-model-server" in str(results[0]), str(results[0]))
     harness.check("a splitter this machine cannot run is HTTP 503 with the reason",
                   results[1] is not None and results[1].status == 503 and "name its Python" in str(results[1]), str(results[1]))
     harness.check("a server with no splitter has no route: HTTP 404", results[2] is not None and results[2].status == 404,
@@ -325,21 +323,3 @@ def test_the_background_removal_route_gives_the_singers_mask_when_the_form_asks_
                   and "'outline'" in str(refused), str(refused))
     harness.check("a size below zero is HTTP 400", negative is not None and negative.status == 400 and "0 or more" in str(negative),
                   str(negative))
-
-
-def test_the_serve_models_command_serves_the_video_models_and_the_split_and_asks_their_own_settings_whether_they_can_run():
-    handles = serve_models_command.build_host_handles(device=kinds.CPU, missing_model_list=[])
-    harness.check("it makes shots with the two video models, VACE first",
-                  handles.make_video is video_generation_service.make_video and handles.video_model_name_list == [VACE, TEXT_TO_VIDEO],
-                  str(handles.video_model_name_list))
-    harness.check("it splits a song's voice with Demucs", handles.split_voice is voice_split_service.split_voice
-                  and handles.audio_separation_model_name == "htdemucs", handles.audio_separation_model_name)
-    video_reason = serve_models_command._find_unavailable_reason(model_id=VACE, backend="cuda")
-    harness.check("whether a video model can run is asked of the video settings",
-                  video_reason == video_generation_service.find_unavailable_reason(), str(video_reason))
-    split_reason = serve_models_command._find_unavailable_reason(model_id="htdemucs", backend="cpu")
-    harness.check("whether Demucs can run is asked of the voice split settings",
-                  split_reason == voice_split_service.find_unavailable_reason(), str(split_reason))
-    for model_id in (VACE, TEXT_TO_VIDEO, "htdemucs"):
-        harness.check(f"{model_id} runs as a program of its own, so the server holds no memory for it",
-                      handles.residency_dict[model_id].memory_control == "own-process", model_id)

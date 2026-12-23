@@ -35,11 +35,11 @@ developer and the container get it without asking.
 
 `pip install -e .` installs the packages of `requirements.txt` and the `mvs` command, which runs the code in this
 checkout, so a change you make is used at once. `pip install -e ".[host]"` adds the model packages of
-`requirements/requirements-host.txt`, which only a computer running `mvs serve-models` needs.
+`requirements/requirements-host.txt`, which only a computer that runs the models with this environment needs. The server
+that runs them is [mvs-sp](https://github.com/khaled-alabsi/mvs-sp), a repository of its own.
 
 Use one virtual environment, the `.venv/` at the repository root. When a change needs a new package, add it with an
-exact version to `requirements.txt`, or to `requirements/requirements-host.txt` when it is a model package that only
-`mvs serve-models` loads (the program itself and the container image never import one, except `onnxruntime`, which runs
+exact version to `requirements.txt`, or to `requirements/requirements-host.txt` when it is a model package (the program itself and the container image never import one, except `onnxruntime`, which runs
 the 4 MB cut-out on the processor; `tests/cases/test_no_model_packages.py`
 checks it). Do not create a second environment inside a folder.
 

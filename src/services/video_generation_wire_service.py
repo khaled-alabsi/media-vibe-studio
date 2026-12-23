@@ -1,4 +1,4 @@
-"""Make a video shot by asking a server: OpenAI's `/v1/videos` job, the request `mvs serve-models` answers with a video model.
+"""Make a video shot by asking a server: OpenAI's `/v1/videos` job, the request `mvs-sp serve-models` answers with a video model.
 `POST /v1/videos` carries the `model`, the `prompt`, the `seconds`, the `size`, the `seed`, the `negative_prompt`, the
 `model_path` (a file or folder of weights on the server's machine, when the shot is to use them) and, for a model that takes
 one, the reference picture as the `input_reference` part, and answers a job at once; `GET /v1/videos/{id}?wait=1` answers when

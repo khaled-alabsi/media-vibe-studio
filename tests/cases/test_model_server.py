@@ -1,6 +1,6 @@
 """Speech through a model server: `tts_service.speak_animation` sends the animation to `providers.speech.url` as `POST
-/v1/audio/speech` and caches what comes back under the URL and the request; `mvs serve-models` is the host-side server
-that answers it over the program's own engines. Every engine here is a stand-in: no model is loaded."""
+/v1/audio/speech` and caches what comes back under the URL and the request. mvs-sp is the server that answers it; here the
+tests' stand-in for it does, and every engine is a stand-in too: no model is loaded."""
 
 from __future__ import annotations
 
@@ -18,9 +18,7 @@ import soundfile
 from support import harness
 from support import model_server_fakes
 
-import cli
 import config
-from cli import serve_models_command
 from model_server import endpoint_replies
 from model_server import http_server
 from model_server.host_handles import HostHandles
@@ -37,7 +35,6 @@ from services import saved_voice_service
 from services import speech_wire_service
 from services import stock_voice_service
 from services import tts_service
-from services import voice_catalogue_service
 from services import zonos3_speech_service
 
 
@@ -315,29 +312,6 @@ def test_a_request_is_spoken_while_the_model_lock_is_held():
     harness.check("the lock is free after the request", not lock.locked())
 
 
-def test_serve_models_is_a_command_that_serves_the_engines_it_knows_on_the_port_it_is_given():
-    args = cli.build_parser().parse_args(["serve-models", "--port", "0"])
-    harness.check("the command is registered and its handler is the one in HANDLERS",
-                  args.command == "serve-models" and "serve-models" in cli.HANDLERS, str(args))
-    default_args = cli.build_parser().parse_args(["serve-models"])
-    harness.check("the default port is 8791 and the default host is this machine only",
-                  (default_args.port, default_args.host) == (8791, "127.0.0.1"), str((default_args.port, default_args.host)))
-    server = serve_models_command.build_models_server(args=args, device=HostDeviceSpec("cpu", "cpu"), missing_model_list=[])
-    server.log = lambda line: None
-    with model_server_fakes.serving(server):
-        endpoint = ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
-        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
-    speech_id_list = [model["id"] for model in listed["data"] if model["kind"] == "speech"]
-    harness.check("it lists every engine of the program as a speech model", speech_id_list == sorted(tts_service.ENGINES),
-                  str(listed))
-    kind_set = {model["kind"] for model in listed["data"]}
-    harness.check("it also lists the transcription and presenter models it serves, and no cut-out model",
-                  {"speech", "transcription", "presenter"} <= kind_set and "cutout" not in kind_set, str(kind_set))
-    harness.check("zonos3 is among the speech models, beside kokoro and chatterbox, and qwen3-tts is not (removed: not recommended)",
-                  {"zonos3", "kokoro", "chatterbox"} <= set(speech_id_list) and "qwen3-tts" not in speech_id_list,
-                  str(speech_id_list))
-
-
 @contextlib.contextmanager
 def _narration_with(**update):
     """The narration settings with `update` set (snake_case field names) for the length of the block."""
@@ -350,10 +324,11 @@ def _narration_with(**update):
         config.settings.narration = saved
 
 
-def test_every_mood_the_studio_offers_has_emotion_numbers_for_zonos3():
+def test_every_mood_of_the_settings_but_neutral_has_emotion_numbers_for_zonos3():
     mood_list = list(config.settings.narration.chatterbox_moods)
-    harness.check("the studio's moods are the ten of chatterboxMoods", len(mood_list) == 10, str(mood_list))
-    for mood in mood_list:
+    harness.check("the settings hold the ten moods and neutral", len(mood_list) == 11 and "neutral" in mood_list, str(mood_list))
+    felt_mood_list = [mood for mood in mood_list if mood != "neutral"]
+    for mood in felt_mood_list:
         controls = zonos3_speech_service.find_controls(mood=mood)
         harness.check(f"{mood}: ZONOS3-Mini has numbers", bool(controls), str(controls))
     harness.check("neutral asks ZONOS3-Mini for no numbers", zonos3_speech_service.find_controls(mood="neutral") == {})
@@ -489,9 +464,16 @@ def test_a_voice_that_names_its_engine_is_asked_of_that_engine_whatever_the_lang
                   str(second))
 
 
-def test_a_sound_is_saved_through_the_server_listed_with_the_stock_voices_and_a_form_without_a_name_is_refused():
+def _list_saved_sounds() -> list[dict]:
+    """Stands in for mvs-sp's list of voices: one entry per saved sound of the folder the settings name."""
+
+    return [{"id": f"clone:{path.stem}", "kind": "saved", "engine_list": ["chatterbox", "velvet", "zonos3"]}
+            for path in sorted(Path(config.settings.narration.saved_voices_dir).glob("*.wav"))]
+
+
+def test_a_sound_is_saved_through_the_server_and_listed_and_a_form_without_a_name_is_refused():
     saved_dir = Path(tempfile.mkdtemp())
-    handles = HostHandles(speech_engine_name_list=["zonos3"], list_voices=voice_catalogue_service.list_voices,
+    handles = HostHandles(speech_engine_name_list=["zonos3"], list_voices=_list_saved_sounds,
                           save_voice=saved_voice_service.save_voice)
     server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None
@@ -511,11 +493,7 @@ def test_a_sound_is_saved_through_the_server_listed_with_the_stock_voices_and_a_
             harness.check("a form with no usable name is refused with HTTP 400 and the reason",
                           refused.status == 400 and "needs a name" in str(refused), str(refused))
     saved_list = [voice for voice in after["data"] if voice["kind"] == "saved"]
-    zonos_and_velvet_list = [voice for voice in before["data"] if voice.get("engine") in ("zonos3", "velvet")]
-    harness.check("before the upload the list holds the 54 stock voices (ZONOS3-Mini 27, VelvetVoice 27) "
-                  "and no saved sound",
-                  len(zonos_and_velvet_list) == 54 and not [voice for voice in before["data"] if voice["kind"] == "saved"],
-                  str(len(zonos_and_velvet_list)))
+    harness.check("before the upload the list holds no saved sound", before["data"] == [], str(before["data"]))
     harness.check("the upload answers the voice clone:mum and the list then holds it, for chatterbox, velvet and zonos3",
                   saved == {"id": "clone:mum"} and [(voice["id"], voice["engine_list"]) for voice in saved_list]
                   == [("clone:mum", ["chatterbox", "velvet", "zonos3"])], str((saved, saved_list)))
@@ -570,7 +548,7 @@ def test_a_voice_made_from_a_description_is_saved_and_a_form_with_no_name_or_no_
                                           ("a description no voice fits", unfit, 400, "no voice fits"),
                                           ("a form with no file and no description", empty, 400, "'description'"),
                                           ("a describer that is not installed", not_installed, 503,
-                                           "mvs setup-model-server"),
+                                           "mvs-sp setup-model-server"),
                                           ("a server that makes no voice from a description", not_offered, 400,
                                            "send a 'file'")]:
         harness.check(f"{name} is HTTP {status} saying so", isinstance(refused, ModelEndpointError)

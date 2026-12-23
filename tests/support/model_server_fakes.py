@@ -1,4 +1,4 @@
-"""Stand-ins for a model server and helpers to run one, for the tests of the clients and of `model_server/`.
+"""Stand-ins for a model server and helpers to run one, for the tests of the clients that ask mvs-sp.
 
 A server is bound on port 0 when it is built, so a request sent before its thread has started is queued by the
 operating system and answered once `serve_forever` runs: nothing waits on the clock.
@@ -8,16 +8,12 @@ from __future__ import annotations
 
 import contextlib
 import json
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
 
 import config
-
-# `model_server/` is the repository's folder beside `src/`
-sys.path.append(str(config.PLAYBOOK_ROOT))
 
 SAMPLE_RATE = 24000
 
@@ -161,8 +157,8 @@ def serving_presenter(make_clip):
     from services import presenter_wire_service
 
     # the server names the presenter model first; the stand-ins of these tests make every model's clip the same way
-    handles = HostHandles(make_clip=lambda model, face_path, audio_path, clip_path: make_clip(face_path, audio_path,
-                                                                                              clip_path),
+    handles = HostHandles(make_clip=lambda model, face_path, audio_path, clip_path, prompt: make_clip(face_path, audio_path,
+                                                                                                      clip_path),
                           presenter_model_name_list=[presenter_wire_service.PRESENTER_MODEL])
     server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDeviceSpec("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
