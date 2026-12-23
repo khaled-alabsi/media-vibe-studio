@@ -47,8 +47,9 @@ def test_each_key_and_the_hash_box_are_marked_defect():
         if not found:
             continue
         pairs = sorted((entry["field"], entry["textField"], entry["text"]) for entry in found["marked"])
-        harness.check(f"each starting key, the put key and the hash box's name and rule are marked, {frame_name} frame",
-                      pairs == [("animations.0.events.0", "animations.0.events.0.targets.0", "owl"),
+        bucket_marks = [("buckets", "buckets", str(bucket)) for bucket in range(4)]      # a click on any bucket opens how many there are
+        harness.check(f"each starting key, the put key, the buckets and the hash box's name and rule are marked, {frame_name} frame",
+                      pairs == [("animations.0.events.0", "animations.0.events.0.targets.0", "owl"), *bucket_marks,
                                 ("entries.0", "entries.0.0", "cat"), ("entries.1", "entries.1.0", "dog"), ("entries.2", "entries.2.0", "ant"),
                                 ("hash_name", "hash_name", "hash(key)"), ("hash_rule", "hash_rule", "len(key) % 4")], str(pairs))
         harness.check(f"the page does not use data-piece, {frame_name} frame", found["pieceCount"] == 0, str(found["pieceCount"]))

@@ -258,7 +258,7 @@
         if (showStack) {
           kit.registerText(`slot:${slot.id}`, row.firstChild);
         }
-        parts.set(slot.id, {kind: "slot", element: row, frame: frameData.id, pointsTo: slot.points_to || null,
+        parts.set(slot.id, {kind: "slot", element: row, field: `frames.${frameIndex}.slots.${slotIndex}`,frame: frameData.id, pointsTo: slot.points_to || null,
                             arrowColour: kit.resolveColour(slot.arrow_colour, edgeColour)});
       }
       stackTop -= frameHeight(frameData) + 10;
@@ -394,14 +394,16 @@
       }
       const box = pointEvent ? `${kit.findEventPath(timeline, pointEvent)}.targets.1` : `${field}.points_to`;
 
-      return {[box]: object.id, note: `Arrow from ${slot.name} to ${object.text}`};
+      const hidden = slot.value !== undefined && slot.value !== "" && !pointEvent && !slot.points_to ? `, in place of its value ${slot.value}` : "";
+
+      return {[box]: object.id, note: `Arrow from ${slot.name} to ${object.text}${hidden}`};
     });
 
     // 3. Every frame: each slot's arrow to its object of that moment, while both are on screen.
     const isOnScreen = (partId, time) => (shownAt.get(partId) ?? Infinity) <= time && (goneAt.get(partId) ?? Infinity) > time;
     kit.onSeek((time) => {
       shownTime = time;
-      arrowLayer.querySelectorAll("path.pointer").forEach((path) => path.remove());   // never the arrowhead's path
+      arrowLayer.querySelectorAll("path.pointer, path.line-grip").forEach((path) => path.remove());   // never the arrowhead's path
       const targetOf = new Map();
       for (const entry of arrowHistory) {
         if (entry.at <= time) {
@@ -442,6 +444,12 @@
         path.setAttribute("stroke-width", String(arrowWidth));
         path.setAttribute("marker-end", `url(#${markerFor(arrowColour)})`);
         arrowLayer.appendChild(path);
+        // a click on the arrow picks it: the variable's own pointer, or the action that moved it there
+        const pointEvent = kit.findLastEvent(timeline, "point", time, (event) => event.targets[0] === slotId);
+        const {field} = partOf(slotId);
+        const grip = kit.makeLineGrip(path);
+        grip.removeAttribute("marker-end");
+        [path, grip].forEach((line) => kit.markField(line, pointEvent ? kit.findEventPath(timeline, pointEvent) : field, pointEvent ? null : `${field}.points_to`));
       }
     });
   });

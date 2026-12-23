@@ -274,6 +274,8 @@
       if (box.textContent) {
         kit.registerText(`bucket:${bucket}`, box);
       }
+      const countField = bucket < firstCount ? "buckets" : "resize.buckets";      // a click on a bucket opens how many there are
+      kit.markField(box, countField, countField);
       bucketBoxes.push(box);
     }
 

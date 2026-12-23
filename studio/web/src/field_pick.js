@@ -127,7 +127,12 @@ function buildNeighbour(data, picked, textKey, needed, schema, path, neighbours 
   const numberDict = Object.fromEntries(Object.entries(picked || {})
     .filter(([key, value]) => key !== "id" && typeof value === "number"
       && (!needed || needed.includes(key) || isSeriesKey(schema, path, key))));
-  const listDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && isRecord(picked[key][0]))
+  // a list of things of their own (a function's variables, each with an id) that may be empty starts empty
+  const startsEmpty = (key) => {
+    const field = schema ? readFieldSchema(schema, `${path}.${key}`) : {};
+    return field.items?.properties?.id !== undefined && !(field.minItems > 0);
+  };
+  const listDict = Object.fromEntries((needed || []).filter((key) => Array.isArray(picked?.[key]) && isRecord(picked[key][0]) && !startsEmpty(key))
     .map((key) => {
       const first = picked[key][0];
       const nestedNeeded = (schema && readFieldSchema(schema, `${path}.${key}.0`).required) || [];
@@ -229,6 +234,9 @@ function makeNewNameUnique(item, key, list) {
   };
   if (item === "New") {
     return unique("New", list);
+  }
+  if (Array.isArray(item) && item[0] === "New") {      // a pair known by its first word (a key and its bucket): a second "New" was not drawn
+    return [unique("New", list.map((each) => each?.[0])), ...item.slice(1)];
   }
   if (isRecord(item) && typeof key === "string" && !key.includes(".") && item[key] === "New") {
     return {...item, [key]: unique("New", list.map((each) => (isRecord(each) ? each[key] : each)))};
@@ -446,8 +454,11 @@ export function findListLimits(schema, data, path, frame) {
 // Is the box at the path one whose value is chosen from a list and never typed (a host of the cast)?
 export function isChoiceField(schema, path) {
   const field = readFieldSchema(schema, path);
-  return Array.isArray(field.enum) || isColourBox(field);
+  return Array.isArray(field.enum) || isColourBox(field) || isPointerBox(field);
 }
+
+// Is this the schema of a box that points to another thing by its id and is emptied when that one goes (a variable's object)?
+const isPointerBox = (field) => isRecord(field) && field.choose_from !== undefined && field.held_by !== undefined;
 
 // Is this the schema of a box that holds a colour? A thing with a box named `colour` holds that one among its properties instead.
 const isColourBox = (field) => isRecord(field.colour) && field.type === "string";
@@ -521,7 +532,7 @@ export function isSmallLine(schema, data, field, textField) {
   const isPlainText = isRecord(box) && box.type === "string" && !Array.isArray(box.enum) && !box.pattern && box.choose_from === undefined && !Array.isArray(box.prefix_choices);
   // a thing called by what stands in its boxes (`item_name`: a mark by its hand-written word) is still there without those words
   const isCalledByBoxes = readFieldSchema(schema, field.slice(0, field.lastIndexOf("."))).item_name?.boxes?.includes(key) === true;
-  return isPlainText && typeof value === "string" && value.trim() !== "" && name !== "" && (isCalledByBoxes || name !== dropStars(value.trim()))
+  return (isPlainText || isPointerBox(box)) && typeof value === "string" && value.trim() !== "" && name !== "" && (isCalledByBoxes || name !== dropStars(value.trim()))
     && !(itemSchema.required || []).includes(key) && !isPictureField(schema, textField);
 }
 
@@ -609,7 +620,7 @@ export function sayItemName(schema, data, path) {
   }
   const shownText = listSchema.shown_text;
   const shown = isRecord(item) && shownText ? readFieldValue(item, String(shownText).replace(/\[(\d+)\]/g, ".$1")) : undefined;
-  const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : item;
+  const words = isRecord(item) ? shown ?? item.label ?? item.name ?? item.text ?? sayPictureName(item.src) : Array.isArray(item) ? item.find((part) => typeof part === "string") : item;      // a pair by its word (a key and its bucket)
   return typeof words === "string" && words.trim() !== "" ? dropStars(words.trim()) : sayShareName(schema, data, path);
 }
 

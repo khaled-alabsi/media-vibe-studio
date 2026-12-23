@@ -43,9 +43,10 @@ function isMovedByHand(rule, before, after) {
 }
 
 // Give me the scene whose steps on a key of the table (it is looked up, it is taken out) follow that key: with a new name when it alone was
-// renamed, gone when it was taken away. A key put in by an action is no key of the table from the start and stays as it is.
+// renamed, gone when it was taken away, whether it is there from the start or an action puts it in.
 function followKeys(before, scene) {
-  const [oldKeys, newKeys] = [before, scene].map((one) => (one.data?.entries || []).map((entry) => String(entry[0])));
+  const [oldKeys, newKeys] = [before, scene].map((one) => [...(one.data?.entries || []).map((entry) => String(entry[0])),
+    ...one.animations.flatMap((animation) => (animation.events || []).filter((event) => event.action === "put").map((event) => String(event.targets?.[0])))]);
   const [lostList, foundList] = [oldKeys.filter((key) => !newKeys.includes(key)), newKeys.filter((key) => !oldKeys.includes(key))];
   const isRenamed = oldKeys.length === newKeys.length && lostList.length === 1 && foundList.length === 1;
   if (!isRenamed && newKeys.length >= oldKeys.length) {
@@ -63,7 +64,9 @@ function placeKeys(before, changed) {
     return scene;
   }
   if (KEY_RULES[data.placed_by] && Array.isArray(before.data?.entries) && isMovedByHand(KEY_RULES[data.placed_by], before, scene)) {
-    data = {...data, placed_by: "hand"};
+    // the picture no longer writes a rule the moved key does not follow
+    const {hash_rule: oldWords, resize: grownTable, ...others} = data;
+    data = {...others, placed_by: "hand", ...(grownTable ? {resize: Object.fromEntries(Object.entries(grownTable).filter(([key]) => key !== "hash_rule"))} : {})};
   }
   const rule = KEY_RULES[data.placed_by];
   // a bucket set by hand moves only when the table gets another number of buckets; one typed past the table's end stays, and its box is red
@@ -298,7 +301,13 @@ export const PLACE_TOOLS = ["globe", "map", "place_dive"];      // the tools who
 const RULES = {hash_table: placeKeys, graph_walk: walkGraph, linked_list: followNodes, globe: followPins, map: followPins, place_dive: followDive,
                laptop_xray: followNumberScreen, lobby_wall: numberFrames};
 
-const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange};
+// Give me the words for a hash table whose rule went when a person moved a key against it, or "".
+function sayKeysByHand(before, scene) {
+  return KEY_RULES[before.data?.placed_by] && scene.data?.placed_by === "hand" && before.data.buckets === scene.data.buckets && before.data.hash_rule !== undefined && scene.data.hash_rule === undefined
+    ? "You now pick each key's bucket yourself, so the rule is no longer written" : "";
+}
+
+const CHANGE_SAYERS = {graph_walk: sayWalkChange, place_dive: sayDiveChange, hash_table: sayKeysByHand};
 
 // Give me the words for what the tool's rule changed by itself between the two versions of a scene, or "".
 export function sayRuleChange(before, scene) {

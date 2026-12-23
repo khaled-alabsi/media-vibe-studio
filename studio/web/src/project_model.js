@@ -1550,7 +1550,37 @@ function makeLinkRules(entry) {
   };
 }
 
-function followSceneContent(entry, oldScene, changedData) {
+// Give me the scene without the actions that took away a thing the content lost. Such an action names nothing: it takes the last thing of its list that
+// has come in (`takes_last: "frames"`: a return takes the newest function), so once that thing is gone it would take another one.
+function dropTakingOfLost(entry, scene, data) {
+  const listIds = (content, listKey) => (content?.[listKey] || []).map((item) => item.id);
+  const isShorter = (listKey) => listIds(data, listKey).length < listIds(scene.data, listKey).length;      // a renamed thing is not lost
+  const takerDict = Object.fromEntries(Object.entries(entry.actions || {}).filter(([, action]) => typeof action.takes_last === "string" && isShorter(action.takes_last))
+    .map(([name, action]) => [name, action.takes_last]));
+  if (Object.keys(takerDict).length === 0) {
+    return scene;
+  }
+  const inDict = Object.fromEntries(Object.values(takerDict).map((listKey) => [listKey, new Set()]));
+  const isKept = (event) => {
+    const listKey = takerDict[event.action];
+    if (listKey === undefined) {
+      const targets = event.targets || [];
+      for (const [key, inSet] of Object.entries(inDict)) {
+        const idList = listIds(scene.data, key);
+        const isAll = event.action === "show" && targets.length === 0;
+        idList.filter((id) => isAll || (["show", entry.dataSchema.properties[key].comes_with].includes(event.action) && targets.includes(id))).forEach((id) => inSet.add(id));
+      }
+      return true;
+    }
+    const takenId = listIds(scene.data, listKey).filter((id) => inDict[listKey].has(id)).at(-1);
+    inDict[listKey].delete(takenId);
+    return takenId === undefined || listIds(data, listKey).includes(takenId);
+  };
+  return {...scene, animations: scene.animations.map((animation) => (animation.events === undefined ? animation : {...animation, events: animation.events.filter(isKept)}))};
+}
+
+function followSceneContent(entry, sceneBefore, changedData) {
+  const oldScene = dropTakingOfLost(entry, sceneBefore, changedData);
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
   const {data: joined, replacedDict} = followJoinedLinks(entry.dataSchema, oldScene.data, followJoinedItems(entry.dataSchema, oldScene.data, followCopiedLists(entry.dataSchema, oldScene.data, taken.data)));
   const scene = taken.animations === oldScene.animations && Object.keys(replacedDict).length === 0 ? oldScene

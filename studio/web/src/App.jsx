@@ -27,6 +27,7 @@ import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber} from "./picture_typing.js";
+import {removeStep, sayPointer, sayStep} from "./picked_step.js";
 import {PLACE_TOOLS, followRules, sayRuleChange} from "./tool_rules.js";
 import {findWrittenPath} from "./written_words.js";
 import {sayTick} from "./undo_words.js";
@@ -765,7 +766,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const fieldWords = fieldItem && fieldItem.textField ? readPickedValue(fieldItem.textField) : undefined;
   const isNumberPicked = typeof fieldWords === "number";
-  const fieldName = fieldItem ? fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions) : "This item";
+  const fieldName = !fieldItem ? "This item" : sayStep(sceneEntry.dataSchema, scene, fieldItem.field, sceneEntry.actions)
+    || sayPointer(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField, fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField))
+    || fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions);
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
     const isTypedCurrent = typedNumber?.field === fieldItem.textField
@@ -805,6 +808,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const isLinePicked = Boolean(fieldItem && sceneEntry) && fieldPicking.isSmallLine(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField);
   const removedFieldData = isLinePicked ? fieldPicking.removeSmallLine(scene.data, fieldItem.textField)
     : fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field, sceneEntry.dataSchema) : null;
+  const sceneWithoutStep = fieldItem && sceneEntry ? removeStep(scene, fieldItem.field, sceneEntry.actions) : null;      // a thing an action brought in goes with that action
   // a new thing beside or under the picked one: picked in its place, so typing on the picture names it
   const addNeighbour = (build, place) => {
     const textPath = String(fieldItem.textField || "label");
@@ -909,10 +913,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        onAdd: () => addNeighbour((...given) => fieldPicking.addBeside(...given, readKnownFaces(scene.data?.src, project.folder)), "beside"),
        under: underButton && {...underButton, onAdd: () => addNeighbour(fieldPicking.addUnder, "under")},
        onOpen:() => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
-       onRemove: removedFieldData ? () => {
-         markUndo(`Removed ${fieldName}`);
+       onRemove: removedFieldData || sceneWithoutStep ? () => {
+         markUndo(`Removed ${fieldName.replace(/^Arrow from /, "the arrow from ")}`);
          setPickedField(null);
-         changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData, {isRemoval: true}));
+         changeScene(sceneWithoutStep ?? model.changeSceneContent(sceneEntry, scene, removedFieldData, {isRemoval: true}));
        } : null,
        onType: () => {                  // a letter typed on the picture: the item's box takes it, in place of its words
          const panel = document.querySelector(".panel-details");
