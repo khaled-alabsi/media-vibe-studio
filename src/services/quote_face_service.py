@@ -17,6 +17,9 @@ QUOTE_KIND = "quote"                     # its kind for a quote
 RESOURCE_PREFIX = "resource:"            # a photo of the project, which can be measured now
 TALL_PHOTO_SHARE = 0.53                  # text_card.html PHOTO_SHARE: the share of a tall frame's height the photo keeps
 SIDE_PHOTO_SHARE = 0.44                  # text_card.html SIDE_PHOTO_SHARE: the share of a wide frame's width it keeps
+QUOTE_SOFT_EDGE_PX = 240                 # text_card.html PHOTO_SOFT_EDGE_PX: the photo's lowest pixels, which melt into the paper under the words
+QUOTE_PHOTO_GROWTH = 1.07                # text_card.html PHOTO_GROWTH: how much the photo grows over the scene
+QUOTE_DEFAULT_FOCUS = 30                 # text_card.html: where a photo with no `focus` rests, in percent of what is cut off
 MAX_FILL_SCALE = 2.0                     # page_kit.js MAX_FILL_SCALE: the most a photo may be enlarged to fill its part
 BOARD_TOOL = "set_take"                  # the tool whose clapperboard comes up under the chin
 SHORT_SAFE_BOTTOM_PX = 420               # set_take.html SAFE.bottom: a Short's safe frame ends this far above the frame's lower edge
@@ -181,14 +184,55 @@ def list_repeated_quotation_refusals(scene_list: list[dict]) -> list[str]:
     return refusal_list
 
 
+def _find_papered_quote_refusal(scene: dict,
+                                media_dir: Path,
+                                frame_width: int,
+                                frame_height: int) -> str:
+    """Give me the sentence that refuses a tall frame's quote card whose paper would hide the speaker's chin, or no words when
+    the chin stands clear, when the program finds no face on the photo, or when the scene is no such card."""
+
+    data = scene.get("data") or {}
+    face = data.get("face") or {}
+    source = str(face.get("src") or "")
+    is_quote_card = scene.get("template") == QUOTE_TOOL and data.get("kind") == QUOTE_KIND
+    name = source.removeprefix(RESOURCE_PREFIX)
+    if not is_quote_card or frame_width >= frame_height or not source.startswith(RESOURCE_PREFIX) or not (media_dir / name).is_file():
+        return ""
+    found_list = photo_face_service.find_photo_faces(photo=media_dir / name)
+    if not found_list:
+        return ""
+    with Image.open(media_dir / name) as image:
+        width, height = image.size
+
+    # the photo fills the part it keeps, rests at its focus, and grows from there until the scene ends
+    part_height = frame_height * TALL_PHOTO_SHARE
+    shown_height = height * max(frame_width / width, part_height / height)
+    focus_share = face.get("focus", QUOTE_DEFAULT_FOCUS) / 100
+    chin = (found_list[0]["y"] + found_list[0]["h"]) * shown_height - (shown_height - part_height) * focus_share
+    grown_chin = part_height * focus_share + (chin - part_height * focus_share) * QUOTE_PHOTO_GROWTH
+    lowest_chin = part_height - QUOTE_SOFT_EDGE_PX / 2        # from here down more than half of the photo is paper
+    if grown_chin <= lowest_chin:
+        return ""
+
+    return (f"the quote card {scene.get('id')!r}: the chin on {name!r} comes to rest {round(grown_chin - lowest_chin)} pixels too low, "
+            "where the paper under the words hides it: take a wider cut of the photo or one with the head higher up, or a larger "
+            "`focus` when there is room above the hair")
+
+
 def list_papered_face_refusals(scene_list: list[dict],
                                media_dir: Path,
                                frame_width: int,
                                frame_height: int) -> list[str]:
-    """Give me every memorial scene whose paper would hide the lower part of the person's face, one sentence each."""
+    """Give me every memorial scene and every quote card whose paper would hide the lower part of the person's face, one
+    sentence each."""
 
     refusal_list = []
     for scene in scene_list:
+        quote_refusal = _find_papered_quote_refusal(scene=scene,
+                                                    media_dir=media_dir,
+                                                    frame_width=frame_width,
+                                                    frame_height=frame_height)
+        refusal_list += [quote_refusal] if quote_refusal else []
         data = scene.get("data") or {}
         source = str(data.get("src") or "")
         box = data.get("face")

@@ -1310,8 +1310,8 @@ def list_repeated_quotation_refusals(project: dict) -> list[str]:
 
 def list_papered_face_refusals(project: dict,
                                media_dir: Path) -> list[str]:
-    """Give me every memorial scene whose paper would hide the lower part of the person's face (constitution rule 12), one
-    sentence each; `media_dir` holds the project's pictures."""
+    """Give me every memorial scene and quote card whose paper would hide the lower part of the person's face (constitution
+    rule 12), one sentence each; `media_dir` holds the project's pictures."""
 
     width, height = project["resolution"]
 
