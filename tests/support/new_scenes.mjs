@@ -38,7 +38,7 @@ function listOpenLists(entry, data) {
   const found = [];
   const walk = (value, path, schema) => {
     if (Array.isArray(value)) {
-      if (schema.grid_of) {
+      if (schema.grid_of || schema.matrix_by) {      // a matrix keeps the rows its kind has: the form offers no Add there
         return;
       }
       const isOpen = value.length > 0 && isRecord(schema.items) && sayWhyFull(schema, value, entry.dataSchema, data) === "" && !schema.prefixItems && !isCopiedList(entry.dataSchema, path)

@@ -4,7 +4,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {addBeside, findListLimits, readNumberPair, sayNothingMoved, sayPickedName, showTypedPair} from "../web/src/field_pick.js";
+import {addBeside, findListLimits, readNumberPair, sayMatrixPlace, sayNothingMoved, sayPickedName, showTypedPair} from "../web/src/field_pick.js";
 import {buildEmptyValue, buildListItem} from "../web/src/new_item.js";
 import {removeStep, sayStep} from "../web/src/picked_step.js";
 import {buildSceneFromTemplate, keepHeldActions, switchEventAction} from "../web/src/project_model.js";
@@ -162,6 +162,8 @@ test("a matrix of the form has the size of its kind, filled up as the unmoved on
   assert.deepEqual(fillMatrix([[2, 1], [0, 3]], 3), [[2, 1, 0], [0, 3, 0], [0, 0, 1]]);
   assert.deepEqual(buildEmptyValue(plane.dataSchema.properties.start_matrix), [[1, 0], [0, 1]], "turned on, it moves nothing yet");
   assert.deepEqual(plane.dataSchema.properties.start_matrix.matrix_by, {"2d": 2, "3d": 3});
+  assert.equal(addBeside(plane.example.data, "start_matrix.0", "", plane.dataSchema), null, "no third row");
+  assert.deepEqual([sayMatrixPlace(plane.dataSchema, "start_matrix.0.1"), sayMatrixPlace(plane.dataSchema, "shapes.0.at.1")], ["Row 1, column 2", undefined], "the phone's box says which number it is");
 });
 
 test("the plane's example holds the matrix it starts with, so its numbers can be typed", () => {

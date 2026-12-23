@@ -616,7 +616,14 @@ export function joinFieldItems(data, path, targetPath, schema) {
 function isGridCell(schema, path) {
   const partList = splitPath(path);
   const isUnderAnother = typeof partList[partList.length - 1] === "number" && typeof readFieldSchema(schema, partList.slice(0, -1).join(".")).follows_places === "string";
-  return isUnderAnother || (partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of));
+  const isOfMatrix = isRecord(schema?.properties?.[partList[0]]?.matrix_by) && partList.length > 1;      // a matrix keeps the rows its kind has
+  return isUnderAnother || isOfMatrix || (partList.length === 3 && isRecord(schema?.properties?.[partList[0]]?.grid_of));
+}
+
+// Give me the name of a number of a matrix as the form writes it ("Row 1, column 2" for "start_matrix.0.1"), or undefined for any other box.
+export function sayMatrixPlace(schema, path) {
+  const [key, row, column] = splitPath(path);
+  return typeof column === "number" && isRecord(schema?.properties?.[key]?.matrix_by) ? `Row ${row + 1}, column ${column + 1}` : undefined;
 }
 
 // Does the thing at the path stand alone: a number of a grid, or a value an action sets (a gauge's reading)? The bar over the picture
