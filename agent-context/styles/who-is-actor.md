@@ -162,7 +162,10 @@ mistakes.
   who runs the school for the navy's best pilots." ❌ "An actor broke his leg, and he took his part, a motorcycle cop,
   in Harold and Maude." The owner: "give more detail ... when you say someone take a role, you need to describe a ...
   role a bit. What is this role about?" Say what the film is about, what the cop does in it, and how the other actor
-  was hurt, or leave the story out.
+  was hurt, or leave the story out. The actor's three best-known roles get this in full, one `WORK:` line each (the concept's
+  "Scriptwriter"). ❌ "That scene got him Hawkeye, the army surgeon in MASH. It made him a star in nineteen seventy." What
+  MASH is about and what Hawkeye is like is never said, and the owner asked for it a second time. ✅ "MASH is a comedy about
+  surgeons near the front of the Korean War. He was Hawkeye, who operates all day and jokes to stay sane. It made him a star."
 - No comparison in the narrator's voice. ❌ "So he followed the director like a puppy." The owner: "if it's not someone
   said that, you never use it yourself". ✅ "He later said he followed the director like a puppy", only when the
   research shows he said it.
@@ -255,9 +258,13 @@ mistakes.
   `run` of 4 seconds that stops on his best known role. It wears an old projected film (`old_film` true): grain,
   scratches, dust and a warm light that flickers. The owner liked this strip and asked for the old film's light faults
   and noise on it. Order its pictures here: six to eight "new sketch:" lines, one role each, with the sign a viewer knows
-  the role by. No photo in the usable media replaces them, and a research note with no gap does not cancel them.
-- Hint, not a rule: when the closing question asks the viewer which of the actor's works to watch, show those works
-  in one place while it is asked, never a film poster. The owner: "when the speaker says which your favorite movie ...
+  the role by. Take each scene from a sentence that tells what the character does (the note, or the Wikipedia page of the
+  character or the film), never from memory, and leave out a role you find no such sentence for; other scenes of the best
+  known role fill its place. No photo in the usable media replaces them, and a research note with no gap does not cancel them.
+- Hint, not a rule, and only when the user asks for the shelf, since the closing question is a `depth_photo` scene (the
+  concept's part 8) and the build refuses another tool until a taste names it in `closing_question_tool`: when the closing
+  question asks the viewer which of the actor's works to watch, show those works in one place while it is asked, never a film
+  poster. The owner: "when the speaker says which your favorite movie ...
   create a shelf ... films posters I know we cannot use films poster for legal stuff but maybe we find the internet
   some photo for his work ... that should be hint for next video also". He picked `film_archive`: closed film cans on a
   shelf, each label the film's name and year, the camera coming in from afar and moving along it, and only a can with a real published photo of that work opening to show it: a scene of the work or
