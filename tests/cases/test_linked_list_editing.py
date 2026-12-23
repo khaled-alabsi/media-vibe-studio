@@ -48,19 +48,18 @@ def read_both_frames(data, event_list, script, time=None):
 
 def test_each_starting_node_is_marked_with_its_place_in_the_values_defect():
     # Defect: the page marked nothing, so a tap on a node picked nothing. Fix: each node drawn from `values` is marked
-    # `values.N`, its words too; a node an insert brings is no entry of `values` and carries no mark.
+    # `values.N`, its words too; a node an insert brings is no entry of `values` and carries the mark of its action.
     for frame_name, found in zip(("wide", "tall"), read_both_frames(LIST, INSERTED, MARKS_SCRIPT)):
         if not found:
             continue
-        marked = sorted(node["field"] for node in found["nodes"] if node["field"])
+        starting_list = [node for node in found["nodes"] if node["field"].startswith("values.")]
+        marked = sorted(node["field"] for node in starting_list)
         harness.check(f"every starting node is marked once, {frame_name} frame", marked == ["values.0", "values.1", "values.2", "values.3"], str(found["nodes"]))
         harness.check(f"each mark names the value its node shows, {frame_name} frame",
-                      all(str(LIST["values"][int(node["field"].split(".")[1])]) == node["text"] for node in found["nodes"] if node["field"]),
-                      str(found["nodes"]))
-        harness.check(f"a node's words carry its own place, {frame_name} frame",
-                      all(node["textField"] == node["field"] for node in found["nodes"] if node["field"]), str(found["nodes"]))
-        harness.check(f"the inserted node carries no mark, {frame_name} frame",
-                      [node["text"] for node in found["nodes"] if not node["field"]] == ["9"], str(found["nodes"]))
+                      all(str(LIST["values"][int(node["field"].split(".")[1])]) == node["text"] for node in starting_list), str(found["nodes"]))
+        harness.check(f"a node's words carry its own place, {frame_name} frame", all(node["textField"] == node["field"] for node in starting_list), str(found["nodes"]))
+        harness.check(f"the inserted node carries the mark of its action, {frame_name} frame",
+                      [(node["text"], node["field"]) for node in found["nodes"] if node not in starting_list] == [("9", "animations.1.events.0")], str(found["nodes"]))
         harness.check(f"the page does not use data-piece, {frame_name} frame", found["pieceCount"] == 0, str(found["pieceCount"]))
 
 

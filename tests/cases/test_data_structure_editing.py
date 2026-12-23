@@ -85,14 +85,13 @@ def test_a_tap_on_a_cell_with_the_same_value_as_another_picks_that_cell_defect()
 
 
 def test_a_cell_pushed_by_an_action_is_not_marked_as_a_starting_value():
-    # a pushed cell is no entry of `values`, so a mark for it would name a value the form does not hold
+    # a pushed cell is no entry of `values`, so it carries the mark of its action
     found_list = read_both_frames(STACK, [(1, {"action": "show"}), (2, {"action": "push", "targets": [4]})])
     for frame_name, found in zip(("wide", "tall"), found_list):
         if not found:
             continue
-        harness.check(f"a pushed cell carries no mark, {frame_name} frame",
-                      sorted(cell["field"] for cell in found["cells"] if cell["field"]) == ["values.0", "values.1", "values.2"]
-                      and len(found["cells"]) == 4, str(found["cells"]))
+        harness.check(f"a pushed cell carries the mark of its action, {frame_name} frame",
+                      sorted(cell["field"] for cell in found["cells"]) == ["animations.1.events.0", "values.0", "values.1", "values.2"], str(found["cells"]))
 
 
 def test_a_stack_names_its_top_cell_defect():

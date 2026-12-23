@@ -92,6 +92,13 @@
     growsInWideFrame = true;
   }
 
+  // a template whose drawing gets larger and smaller while it plays (a list a node is put into and taken out of) asks the fit to hold it as it
+  // stands at the end of every animation: fitted to the scene's end alone, a list ran off both sides of the frame while it was one node longer
+  let fitsEveryAnimation = false;
+  function fitEveryAnimation() {
+    fitsEveryAnimation = true;
+  }
+
   // a template that is a full-screen film asks for its closing fade to go to black: the fade shows what is behind the
   // stage, and for a film that is the look's page (pale in a light look), which flashed between two dark scenes
   let fadesToBlack = false;
@@ -1017,7 +1024,28 @@
     return sideList.reduce((best, side) => (measureSize(side) > measureSize(best) ? side : best));
   }
 
-  function fitContentToArea(duration, presenterBox) {
+  // The box round everything drawn at the scene's end and at the `momentList` (seconds), or null when nothing can be measured.
+  function measureThroughout(stage, header, duration, momentList) {
+    const endSecond = Math.max(0, duration - TAIL_FADE_SECONDS - 0.05);
+    const rectList = [];
+    let box = null;
+    for (const second of [...momentList.filter((moment) => moment > 0 && moment < endSecond), endSecond]) {
+      // `seek` runs the seek listeners too: a pie's arcs, drawn by one, were missing from a box measured on the timeline
+      seek(second);
+      const found = measureContentBox(stage, header);
+      rectList.push(...paintedRectList);
+      if (found !== null) {
+        box = box === null ? found : {left: Math.min(box.left, found.left), top: Math.min(box.top, found.top),
+                                      right: Math.max(box.right, found.right), bottom: Math.max(box.bottom, found.bottom)};
+      }
+    }
+    seek(0);
+    paintedRectList = rectList;
+
+    return box;
+  }
+
+  function fitContentToArea(duration, presenterBox, momentList = []) {
     // Scale the template's content to fill the tall scene's content area: measured at the scene's end, moved into one
     // wrapper whose transform scales and shifts it; each element keeps its own place inside the wrapper, so the
     // template's tweens and the layout report (which reads screen boxes) stay right. With a presenter, in either
@@ -1025,10 +1053,7 @@
     // smaller, unless its template asks to grow (`growInWideFrame`).
     const stage = document.getElementById("stage");
     const header = stage.querySelector(".d2v-header");
-    // `seek` runs the seek listeners too: a pie's arcs, drawn by one, were missing from a box measured on the timeline
-    seek(Math.max(0, duration - TAIL_FADE_SECONDS - 0.05));
-    const box = measureContentBox(stage, header);
-    seek(0);
+    const box = measureThroughout(stage, header, duration, momentList);
     if (box === null) {
       return;
     }
@@ -1137,7 +1162,7 @@
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
     if ((frameWidth < frameHeight * TALL_RATIO || timeline.presenterBox || growsInWideFrame) && !keepsWholeFrame) {
-      fitContentToArea(timeline.duration, timeline.presenterBox);
+      fitContentToArea(timeline.duration, timeline.presenterBox, fitsEveryAnimation ? timeline.animations.map((animation) => animation.end - 0.05) : []);
     }
     // the photos' credits in `timeline.data.credits` are never drawn: they go to the video's description (the owner:
     // "never write a credit on the screen"); a 686 px credit line over a photo had scenes refused
@@ -1520,6 +1545,7 @@
     contentArea,
     keepWholeFrame,
     growInWideFrame,
+    fitEveryAnimation,
     fadeToBlack,
     findFilmBand,
     listFreeAreas,

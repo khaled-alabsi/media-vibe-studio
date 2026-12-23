@@ -25,7 +25,9 @@
     font-family: "Menlo", monospace;
     font-weight: 600;
     color: var(--text);
+    white-space: nowrap;
   }
+  .node-value.is-empty { color: var(--text-muted); }
   .node-next {
     width: 46px;
     border-left: 3px solid var(--node-stroke);
@@ -127,9 +129,14 @@
   const TALL_FIELD_PX = 36;
   const PAIR_SHIFT_PX = 14;                  // the two arrows between two nodes of a doubly linked list lie this far off the middle
   const WRAP_ROOM_PX = 40;                   // a circular list's way back runs this far outside the nodes
+  const CHAR_WIDTH_SHARE = 0.62;             // one Menlo character's width, as a share of its font size
+  const VALUE_SIDE_ROOM_PX = 24;             // wide: the room beside a long value in its box
+  const LEAST_VALUE_PX = 26;                 // wide: a long value never smaller, the list wraps into another line instead
+  const SHOW_STEP_S = 0.3;                   // from one node's coming in to the next one's, less when the animation is short
 
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     kit.growInWideFrame();
+    kit.fitEveryAnimation();
     const data = timeline.data;
     const frame = kit.frame();
     const isTallFrame = frame.width / frame.height < TALL_RATIO;
@@ -145,7 +152,10 @@
     const nodeFactor = NODE_FACTORS[look.node_size || "normal"];
     const linkWidth = LINK_WIDTHS_PX[look.link_width || "normal"];
     const showsEnd = Boolean(data.show_null) && !isCircular;       // a circular list has no end
-    const isOwnLook = isDoubly || !hasFields || nodeFactor !== 1 || textScale !== 1;     // the node is laid out inside, not by the style sheet
+    const valueLengthList = [...data.values, ...timeline.events.filter((event) => event.action === "insert").map((event) => event.targets[1])].map((value) => String(value).length);
+    const longestLength = Math.max(...valueLengthList);
+    // the node is laid out inside, not by the style sheet
+    const isOwnLook = isDoubly || !hasFields || nodeFactor !== 1 || textScale !== 1 || longestLength > 3;
     if (isDoubly && hasFields) {
       SHAPE.alongSize += isTallFrame ? TALL_FIELD_PX : FIELD_PX;    // room for the prev box
     }
@@ -194,14 +204,22 @@
 
       return {perLine, gap, lineLength, acrossLength, lineCount};
     };
+    let count = data.values.length;
+    let mostCount = count;
+    for (const event of timeline.events) {
+      count += event.action === "insert" ? 1 : event.action === "remove" ? -1 : 0;
+      mostCount = Math.max(mostCount, count);
+    }
+    // wide: the nodes are as wide as the longest value needs, as far as one line holds them all; a value that is too long even then is written
+    // smaller, down to LEAST_VALUE_PX, and only then does the list take a second line
+    if (!isTallFrame) {
+      const fieldRoom = hasFields ? (isDoubly ? 2 : 1) * (FIELD_PX * nodeFactor + 3) : 0;
+      const findNeed = (valuePx) => longestLength * CHAR_WIDTH_SHARE * valuePx + VALUE_SIDE_ROOM_PX + fieldRoom;
+      const mostOnOneLine = (alongRoom - nullAlong - (mostCount - 1) * SHAPE.minGap) / mostCount;
+      SHAPE.alongSize = Math.max(SHAPE.alongSize, Math.min(findNeed(VALUE_FONT_PX.wide[1] * textScale), Math.max(mostOnOneLine, findNeed(LEAST_VALUE_PX))));
+    }
     // tall: the nodes are as wide as the most lines the list ever wraps into leave room for, beside their pointers
     if (isTallFrame) {
-      let count = data.values.length;
-      let mostCount = count;
-      for (const event of timeline.events) {
-        count += event.action === "insert" ? 1 : event.action === "remove" ? -1 : 0;
-        mostCount = Math.max(mostCount, count);
-      }
       const {lineCount} = arrange(mostCount);
       const roomAcross = content.right - content.left - 2 * TALL_POINTER_ROOM_PX - (lineCount - 1) * SHAPE.lineGap;
       SHAPE.acrossSize = Math.max(TALL_MIN_NODE_WIDTH_PX, Math.min(TALL.acrossSize * nodeFactor, roomAcross / lineCount));
@@ -220,8 +238,8 @@
     const slidAcross = (place, distance) => toPoint(isTallFrame ? place.y : place.x, (isTallFrame ? place.x : place.y) + distance);
     let nodeCount = 0;
     // `dataIndex` is the place of the value in `values` when the node draws a starting value: the studio picks it by that
-    // mark; a node an insert brings is no entry of `values` and stays unmarked
-    const makeNode = (value, dataIndex) => {
+    // mark; a node an insert brings is picked by the path of its action (`stepPath`)
+    const makeNode = (value, dataIndex, stepPath) => {
       const node = document.createElement("div");
       node.className = "node";
       node.style.width = `${NODE_WIDTH}px`;
@@ -230,7 +248,8 @@
       node.innerHTML = hasFields ? `${isDoubly ? `<div class="node-prev"></div>` : ""}<div class="node-value"></div><div class="node-next"></div>`
                                  : `<div class="node-value"></div>`;
       const valueBox = node.querySelector(".node-value");
-      valueBox.textContent = String(value);
+      valueBox.textContent = String(value) || "–";                // a node whose value is not typed yet
+      valueBox.classList.toggle("is-empty", String(value) === "");
       const [shortValuePx, longValuePx] = VALUE_FONT_PX[isTallFrame ? "tall" : "wide"];
       let valuePx = (String(value).length > 3 ? longValuePx : shortValuePx) * textScale;
       if (isOwnLook) {
@@ -242,10 +261,12 @@
         valueBox.style.width = "auto";
         valueBox.style.flex = "1 1 0";
         const valueRoomPx = isTallFrame ? NODE_WIDTH - 12 : NODE_WIDTH - fieldCount * (fieldPx + 3) - 12;
-        valuePx = Math.min(valuePx, valueRoomPx / (String(value).length * 0.62));
+        valuePx = Math.min(valuePx, valueRoomPx / (Math.max(String(value).length, 1) * CHAR_WIDTH_SHARE));
       }
       valueBox.style.fontSize = `${valuePx}px`;
-      if (dataIndex !== undefined) {
+      if (stepPath) {
+        kit.markField(node, stepPath, `${stepPath}.targets.1`);
+      } else {
         kit.markField(node, `values.${dataIndex}`, `values.${dataIndex}`);
       }
       stage.appendChild(node);
@@ -288,6 +309,7 @@
     const valueOf = (node) => node.querySelector(".node-value");
 
     const pointers = new Map();
+    const orderByStep = new Map();                                   // the nodes in their order when an arrow's action plays, by the action's path
     const nodeAt = (position) => {
       const node = order[position];
       if (!node) {
@@ -305,12 +327,13 @@
       const targets = event.targets || [];
       if (event.action === "show") {
         showTime = start;
+        const step = Math.min(SHOW_STEP_S, Math.max(0.02, (kit.findEventSpan(timeline, event) - 0.5) / Math.max(order.length, 1)));      // the end marker is there before the animation ends
         order.forEach((node, position) => {
           masterTimeline.fromTo(node, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: 0.35,
-                                                                 ease: "back.out(1.7)"}, start + position * 0.3);
+                                                                 ease: "back.out(1.7)"}, start + position * step);
         });
         if (showsEnd) {
-          masterTimeline.to(nullLabel, {opacity: 1, duration: 0.3}, start + order.length * 0.3);
+          masterTimeline.to(nullLabel, {opacity: 1, duration: 0.3}, start + order.length * step);
         }
       } else if (event.action === "highlight") {
         litNodes.forEach((node) => masterTimeline.to(node, {borderColor: restingStroke(node), duration: 0.3}, start));
@@ -335,6 +358,7 @@
           }
           element.innerHTML = `<div></div><div class="pointer-arrow"></div>`;
           element.firstChild.textContent = name;
+          element.firstChild.dataset.typingNote = `The arrow's name is chosen in the form, in its action. Pull it onto another node to point there`;
           // the teacher's colour for this pointer's name and arrow (head, current, prev), else the highlight colour
           const pointerColour = kit.resolveColour(((look.pointer_colours || {})[name]), "");
           if (pointerColour) {
@@ -354,14 +378,16 @@
           continue;
         }
         // the pointer follows its node wherever the node moves; a new target is reached over POINTER_SECONDS
-        pointerState.history.push({at: start, node: nodeAt(position)});
+        const path = kit.findEventPath(timeline, event);
+        orderByStep.set(path, [...order]);
+        pointerState.history.push({at: start, node: nodeAt(position), path});
         masterTimeline.to(pointerState.element, {opacity: 1, duration: 0.3}, start);
       } else if (event.action === "insert") {
         const [position, value] = targets;
         if (position < 0 || position > order.length) {
           throw new Error(`insert at ${position}, but the list holds ${order.length} nodes at that moment`);
         }
-        const node = makeNode(value);
+        const node = makeNode(value, undefined, kit.findEventPath(timeline, event));
         order.splice(position, 0, node);
         const place = placeOf(position, order.length);
         restAt(node, start, place.x);
@@ -386,7 +412,7 @@
           }
           const successor = order[position] || order[order.length - 1];
           if (successor) {
-            pointerState.history.push({at: start, node: successor});
+            pointerState.history.push({at: start, node: successor, path: lastReached.path});
           } else {
             masterTimeline.to(pointerState.element, {opacity: 0, duration: 0.4}, start + 0.9);
           }
@@ -503,6 +529,7 @@
                                  : {x: place.x - element.offsetWidth - POINTER_SIDE_GAP_PX - sideOffset, y};
         };
         const target = reached[reached.length - 1];
+        kit.markField(element, target.path, null);                   // picked by the action that brought it here
         element.classList.toggle("on-right", isOnRight(target.node));
         const targetAt = standAt(target.node);
         let at = targetAt;
@@ -544,8 +571,17 @@
       }
       return null;
     };
-    kit.setDragFilter(/^values\.\d+$/);
+    // An arrow pulled onto a node points there: its action takes the place the node has when the action plays.
+    const findPointedPlace = (field, move) => {
+      const node = document.elementsFromPoint(move.x, move.y).map((element) => element.closest(".node")).find(Boolean);
+      const place = node ? orderByStep.get(field).indexOf(node) : -1;
+      return place < 0 ? null : {[`${field}.targets.1`]: place};
+    };
+    kit.setDragFilter((field) => /^values\.\d+$/.test(field) || orderByStep.has(field));
     kit.onDrag((field, move) => {
+      if (orderByStep.has(field)) {
+        return findPointedPlace(field, move);
+      }
       const from = findValuePlace(field);
       const to = findDropPlace(move);
       if (from === null || to === null || to === from || hasOrderChanged()) {
