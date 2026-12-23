@@ -51,7 +51,8 @@ The parts every video of this style keeps, in this order:
    research: "if it's [an Emmy], you should show an [Emmy]. If it's a film reward, you should show film reward. If it's
    got no reward, you should just show it as a normal, let's say, CD player or a tape."
 4. **The death, `memorial_photo`**, when the singer died, and **the closing question, `depth_photo`**, in its own
-   scene over a new photo.
+   scene over a new photo. Take one whose clothes stand out from the background: of a singer in black on a black stage only
+   the head is cut out, and the build refuses it.
 
 Between them, general tools fit the other parts: `spotlight_photo` (a place, a statue, an honour), and
 `screen_recording` with `layout` `tv` for the singer's own speaking voice from a free interview, never a song.

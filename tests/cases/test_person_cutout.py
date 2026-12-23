@@ -14,6 +14,7 @@ from support import harness
 
 from services import image_cutout_service
 from services import photo_cutout_service
+from services import studio_project_service
 
 PHOTO_SIZE = (240, 300)
 FACE = {"x": 0.3, "y": 0.1, "w": 0.4, "h": 0.35}
@@ -152,6 +153,32 @@ def test_a_photo_a_camera_kept_on_its_side_is_cut_out_as_the_page_shows_it():
         Image.new(mode="RGB", size=PHOTO_SIZE, color=(120, 90, 160)).save(turned, exif=exif)
         with Image.open(_add_cutout(photo=turned)["cutout"]["src"]) as cutout:
             harness.check("the cut-out is turned too", cutout.size == PHOTO_SIZE[::-1], str(cutout.size))
+
+
+def _list_head_refusals(person_share: float,
+                        template: str = "depth_photo",
+                        face: dict | None = None) -> list[str]:
+    """Give me the check's refusals of a scene whose photo's cut-out holds the person from the top down to this share of the photo."""
+
+    with _use_removers() as (removers, photo):
+        removers.person_share = person_share
+        scene_list = [{"id": "s09-question", "template": template, "data": {"src": f"resource:{photo.name}", "face": face or FACE}}]
+
+        return studio_project_service.list_floating_head_refusals(project={"scenes": scene_list}, media_dir=photo.parent)
+
+
+def test_a_cut_out_of_a_head_with_no_body_is_refused_before_the_voice_defect():
+    # The defect: a singer in dark clothes on a dark stage was cut out as his head alone, so the closing scene showed a head floating over
+    # the photo. The fix: the build cuts the photo out first and refuses one whose cut-out holds hardly any body under the face.
+    head_list = _list_head_refusals(person_share=0.48)
+    harness.check("a cut-out that ends under the face is refused, naming its scene and photo",
+                  len(head_list) == 1 and "'s09-question'" in head_list[0] and "'photo.png'" in head_list[0], str(head_list))
+    whole_list = _list_head_refusals(person_share=1.0)
+    harness.check("a cut-out with the body passes", whole_list == [], str(whole_list))
+    close_list = _list_head_refusals(person_share=0.9, face={"x": 0.1, "y": 0.1, "w": 0.8, "h": 0.85})
+    harness.check("a close portrait that ends at the chin has no body to miss", close_list == [], str(close_list))
+    other_list = _list_head_refusals(person_share=0.48, template="spotlight_photo")
+    harness.check("a tool that cuts nobody out is not looked at", other_list == [], str(other_list))
 
 
 def test_no_other_tool_gets_a_cut_out():
