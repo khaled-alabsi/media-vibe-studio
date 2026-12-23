@@ -11,6 +11,12 @@
   #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #050403; }
   #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
   #world img { display: block; width: 100%; height: 100%; }
+  /* where the camera cannot come closer the rest of the photo goes darker, and the named face stays light */
+  .ft-shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  /* a thin line from a card to the head it names, where the two stand apart */
+  .ft-line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; overflow: visible; }
+  .ft-line line { stroke: var(--accent, #f6c453); stroke-width: 4; stroke-linecap: round; }
+  .ft-face { position: absolute; }
   #cards { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   /* a film's lower-third name card: a thin accent line, the name, and the role under it in smaller type, on a soft dark plate */
   .ft-card { pointer-events: auto; position: absolute; left: 0; top: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; opacity: 0;
@@ -25,6 +31,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/photo_part_kit.js"></script>
 <script>
   // data: {src, faces: [{id, name, role?, x, y, w, h}]}; x, y, w, h are shares of the photo's width and height, the box of the face.
   // events: visit (one face id: the camera zooms in on that face, then a small name card fades in beside it),
@@ -51,7 +58,10 @@
   const CARD_SLIDE_MAX_PX = 520;
   const CARD_SLIDE_COST = 1;           // every pixel a card slides counts as this much against its place
   const CARD_SIDE_COST_PX = 160;       // every side after the first costs this much more
-  const NO_EVENT_SECONDS = 0.3;        // a scene with no event shows nothing and only holds the whole photo
+  const DIM_LEVEL = 0.6;               // how dark the rest of the photo goes round a named face the camera cannot come closer to
+  const LIGHT_REACH = 1.35;            // the light's reach over the head's half size
+  const MOST_FACES = 8;                // the contract's most faces
+  const NO_EVENT_SECONDS = 0.3;       // a scene with no event shows nothing and only holds the whole photo
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -224,7 +234,37 @@
       }
       Object.assign(card.style, {left: `${chosen.box.left}px`, top: `${chosen.box.top}px`});
 
-      return card;
+      return {card, line: buildLine(chosen.box, faceBox)};
+    };
+    // Give me the line from the card's edge to the head's, or null where the card stands right beside the head.
+    const buildLine = (cardBox, headBox) => {
+      const nearest = (low, high, otherLow, otherHigh) => (high < otherLow ? [high, otherLow] : low > otherHigh ? [low, otherHigh]
+        : [(Math.max(low, otherLow) + Math.min(high, otherHigh)) / 2, (Math.max(low, otherLow) + Math.min(high, otherHigh)) / 2]);
+      const [fromX, toX] = nearest(cardBox.left, cardBox.right, headBox.left, headBox.right);
+      const [fromY, toY] = nearest(cardBox.top, cardBox.bottom, headBox.top, headBox.bottom);
+      if (Math.hypot(toX - fromX, toY - fromY) <= CARD_GAP_PX + CARD_SLIDE_STEP_PX) {
+        return null;
+      }
+      const drawing = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      drawing.setAttribute("class", "ft-line");
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      Object.entries({x1: fromX, y1: fromY, x2: toX, y2: toY}).forEach(([key, value]) => line.setAttribute(key, value.toFixed(1)));
+      drawing.appendChild(line);
+      cardLayer.prepend(drawing);
+
+      return drawing;
+    };
+    // Give me the dark over all of the photo but this face, for a view the camera cannot bring closer.
+    const buildShade = (face, camera) => {
+      const head = screenBoxOf(face, camera);
+      const [radiusX, radiusY] = [(head.right - head.left) / 2 * LIGHT_REACH, (head.bottom - head.top) / 2 * LIGHT_REACH];
+      const shade = document.createElement("div");
+      shade.className = "ft-shade";
+      shade.style.background = `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${(head.left + head.right) / 2}px ${(head.top + head.bottom) / 2}px, `
+        + `rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, ${DIM_LEVEL}) 130%)`;
+      cardLayer.before(shade);
+
+      return shade;
     };
 
     // 4. The stops: each visit or overview event is the camera's next view, at the word that names it. The card of the view before
@@ -236,7 +276,7 @@
       kit.addLayoutMoment(timeline.animations[0].index, NO_EVENT_SECONDS);
     }
     let camera = overviewCamera;
-    let shownCard = null;
+    let shownCard = null;                 // the card of the view before, with its line and its shade
     stopList.forEach((stop, order) => {
       const until = order + 1 < stopList.length ? stopList[order + 1].at : sceneEnd;
       const face = stop.event.action === "visit" ? faceById.get(stop.event.targets[0]) : null;
@@ -267,17 +307,69 @@
         camera = endCamera;
       }
       if (face) {
-        const card = buildCard(face, camera);
+        const {card, line} = buildCard(face, camera);
         const inAt = moveAt + moveSeconds + CARD_WAIT_SECONDS;
         masterTimeline.fromTo(card, {opacity: 0, y: 14}, {opacity: 1, y: 0, duration: CARD_IN_SECONDS, ease: "power3.out", immediateRender: false}, inAt);
+        const isCloser = camera.scale >= baseScale * MIN_USEFUL_ZOOM;
+        const besideList = [line, isCloser || faceList.length < 2 ? null : buildShade(face, camera)].filter(Boolean);
+        if (besideList.length > 0) {
+          masterTimeline.fromTo(besideList, {opacity: 0}, {opacity: 1, duration: CARD_IN_SECONDS, immediateRender: false}, inAt);
+        }
         kit.registerText(`card:${face.id}:${order}`, card);
         kit.markField(card, `faces.${face.order}`, `faces.${face.order}.name`);
-        shownCard = card;
+        shownCard = [card, ...besideList];
         kit.addLayoutMoment(stop.event.animation, Math.min(sceneEnd - 0.1, inAt + CARD_IN_SECONDS + 0.15));
       } else {
         kit.addLayoutMoment(stop.event.animation, Math.min(sceneEnd - 0.1, moveAt + moveSeconds + 0.15));
       }
     });
+
+    // 5. In the studio: a click on a face picks its card, a pull of either onto another face moves it there, and a frame drawn on the bare photo
+    // makes a card for what is in it.
+    kit.markField(photoImage, "src", "src");
+    for (const face of faceList) {
+      const place = document.createElement("div");
+      place.className = "ft-face";
+      Object.assign(place.style, {left: `${face.x * 100}%`, top: `${face.y * 100}%`, width: `${face.w * 100}%`, height: `${face.h * 100}%`});
+      kit.markField(place, `faces.${face.order}`, `faces.${face.order}.name`);
+      world.appendChild(place);
+    }
+    const foundFaceList = (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [];
+    const room = document.getElementById("room");
+    const readPhotoRect = () => {
+      const [roomRect, worldRect] = [room.getBoundingClientRect(), world.getBoundingClientRect()];
+      const pageScale = roomRect.width / room.offsetWidth || 1;
+
+      return {left: (worldRect.left - roomRect.left) / pageScale, top: (worldRect.top - roomRect.top) / pageScale, width: worldRect.width / pageScale, height: worldRect.height / pageScale};
+    };
+    const partPull = PhotoPartKit.makePartPull({kit, timeline, parent: room, listKey: "faces", itemList: data.faces, most: MOST_FACES, word: "Face", action: "visit", closingAction: "overview",
+                                                readTime: () => masterTimeline.time(), readPhoto: () => ({rect: readPhotoRect(), faceList: foundFaceList}), readOwnBoxes: () => ({name: "New"})});
+    const roundShare = (value) => Math.round(value * 1000) / 1000;
+    // the card's face after a pull: the found face under the pointer, its own place exchanged with a card that stands there already
+    const moveFace = (face, move) => {
+      const worldRect = world.getBoundingClientRect();
+      const [x, y] = [(move.x - worldRect.left) / worldRect.width, (move.y - worldRect.top) / worldRect.height];
+      const isIn = (box) => x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
+      const other = faceList.find((one) => one.id !== face.id && isIn(one));
+      const writePlace = (order, box) => Object.fromEntries(["x", "y", "w", "h"].map((key) => [`faces.${order}.${key}`, roundShare(clamp(box[key], 0, 1))]));
+      if (other) {
+        return {...writePlace(face.order, other), ...writePlace(other.order, face), note: `${face.name} and ${other.name} changed places`};
+      }
+      const found = foundFaceList.find(isIn);
+      if (found) {
+        return {...writePlace(face.order, found), note: `${face.name} is on the other face`};
+      }
+      if (foundFaceList.length > 0) {
+        return {note: "Pull the name onto a face"};
+      }
+
+      return kit.movePhotoPlace(`faces.${face.order}`, face, move, readPhotoRect());
+    };
+    const faceOfField = (field) => faceList.find((face) => field === `faces.${face.order}`);
+    kit.setDragFilter(/^(?:faces\.\d+|src)$/);
+    kit.setNewPlaceField("src");
+    kit.onDrag((field, move) => (field === "src" ? partPull.read(move) : moveFace(faceOfField(field), move)),
+               (field, values) => (field === "src" ? partPull.draw(values !== null) : false));
   });
 </script>
 </body>

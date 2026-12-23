@@ -19,8 +19,10 @@ const PhotoPartKit = (() => {
 
   // Give me {read(move), draw(isShown)} for the pull. `parent` is the element that fills the frame; `readPhoto()` gives {rect, faceList}, where the photo
   // stands in the frame's pixels and the faces found on it; `readTime()` the second on the screen; `word` what a part is called ("Mark"); `action` the
-  // action a new part comes with, `closingAction` the one that ends the scene with the whole photo.
-  const makePartPull = ({kit, timeline, parent, readPhoto, readTime, listKey, itemList, most, word, action, closingAction}) => {
+  // action a new part comes with, `closingAction` the one that ends the scene with the whole photo;
+  // `readOwnBoxes(face)` gives the part's other boxes, `face` the found face it stands on or null.
+  const makePartPull = ({kit, timeline, parent, readPhoto, readTime, listKey, itemList, most, word, action, closingAction,
+                         readOwnBoxes = (face) => (face ? {person: true} : {})}) => {
     let drawnBox = null;                   // the frame of the pull, in the frame's pixels
     let frameElement = null;
 
@@ -47,7 +49,7 @@ const PhotoPartKit = (() => {
       const place = face ? {x: clampShare(face.x), y: clampShare(face.y), w: Math.min(face.w, 1 - clampShare(face.x)), h: Math.min(face.h, 1 - clampShare(face.y))} : box;
       const takenList = itemList.map((item) => item.id);
       const id = Array.from({length: most + 1}, (_, index) => `${word.toLowerCase()}-${index + 1}`).find((candidate) => !takenList.includes(candidate));
-      const item = {id, ...Object.fromEntries(Object.entries(place).map(([key, value]) => [key, roundShare(value)])), ...(face ? {person: true} : {})};
+      const item = {id, ...Object.fromEntries(Object.entries(place).map(([key, value]) => [key, roundShare(value)])), ...readOwnBoxes(face)};
       const second = readTime();
       const animation = timeline.animations.find((one) => second <= one.end) ?? timeline.animations.at(-1);
       const ownEventList = timeline.events.filter((event) => event.animation === animation.index);

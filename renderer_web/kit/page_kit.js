@@ -1296,8 +1296,9 @@
   // The part of the frame a photo of `photoWidth` x `photoHeight` covers: the whole frame, or, for a photo that would be enlarged past
   // MAX_FILL_SCALE for it, a print of its own shape in the middle, as large as it stays sharp ({left, top, width, height, isPrint}). `growth` is
   // how much larger than covering that part the tool draws the photo at most. A print is said to the person who makes the video.
-  function findPhotoPart(photoWidth, photoHeight, growth = 1) {
-    if (Math.max(frameWidth / photoWidth, frameHeight / photoHeight) <= MAX_FILL_SCALE) {
+  // `printReason` is given for a photo that is large enough and stands whole all the same, with why (a head taller than a wide frame).
+  function findPhotoPart(photoWidth, photoHeight, growth = 1, printReason = "") {
+    if (printReason === "" && Math.max(frameWidth / photoWidth, frameHeight / photoHeight) <= MAX_FILL_SCALE) {
       return {left: 0, top: 0, width: frameWidth, height: frameHeight, isPrint: false};
     }
     const area = contentArea();
@@ -1305,7 +1306,7 @@
     const scale = Math.min(PRINT_PIXEL_SIZE / growth, room.width / photoWidth, room.height / photoHeight);
     const width = photoWidth * scale;
     const height = photoHeight * scale;
-    sayNote(`This photo is ${photoWidth} x ${photoHeight} pixels, too small to fill the picture and stay sharp, so it stands in a frame. `
+    sayNote(printReason || `This photo is ${photoWidth} x ${photoHeight} pixels, too small to fill the picture and stay sharp, so it stands in a frame. `
             + `A photo of at least ${Math.ceil(frameWidth / MAX_FILL_SCALE)} x ${Math.ceil(frameHeight / MAX_FILL_SCALE)} pixels fills it.`);
 
     return {left: room.left + (room.width - width) / 2, top: room.top + (room.height - height) / 2, width, height, isPrint: true};

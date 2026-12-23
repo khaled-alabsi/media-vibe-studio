@@ -24,6 +24,12 @@
   const BACK_BLUR_PX = 16;                 // how soft the background goes
   const BACK_DARK = 0.5;                   // how dark the background goes
   const DRIFT_SHARE = 0.025;               // after the pop the background drifts one way and the person the other, this share of the frame's width
+  const HAIR_ROOM_SHARE = 0.4;             // the head reaches this share of the face box's height above it, for the hair
+  const CHIN_ROOM_SHARE = 0.15;            // and this share below it
+  const ERASE_REACH_SHARE = 0.012;         // the person is taken out of the background with an edge this wide round them, as a share of the photo's width
+  const ERASE_DIRECTIONS = 12;
+  const FILL_REPEATS = 12;                 // a soft copy drawn this often over itself has no see-through part left where it has any colour
+  const CLEAN_BY_DEPTH = 0.35;             // the background without the person is there once this share of the depth is reached
   const SECONDS = {pop: 1.6, settle: 1.2};
   const MIN_SECONDS = {pop: 0.6, settle: 0.6};
   const MAX_SECONDS = {pop: 3, settle: 3};
@@ -33,6 +39,46 @@
     const share = clamp(value, 0, 1);
 
     return share * share * (3 - 2 * share);
+  };
+
+  // Give me a canvas with the photo without the person: the place they stood in is filled with the soft colours round it. Without it a second, soft head
+  // stood beside the person as the background went back. `person` is the cut-out, of the photo's shape.
+  const buildCleanBackground = (image, person) => {
+    const makeCanvas = (width, height) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width));
+      canvas.height = Math.max(1, Math.round(height));
+
+      return {canvas, context: canvas.getContext("2d")};
+    };
+    const [width, height] = [image.naturalWidth, image.naturalHeight];
+    const holed = makeCanvas(width, height);
+    holed.context.drawImage(image, 0, 0);
+    holed.context.globalCompositeOperation = "destination-out";
+    const reach = width * ERASE_REACH_SHARE;
+    for (let turn = 0; turn < ERASE_DIRECTIONS; turn += 1) {
+      const angle = turn / ERASE_DIRECTIONS * 2 * Math.PI;
+      holed.context.drawImage(person, Math.cos(angle) * reach, Math.sin(angle) * reach, width, height);
+    }
+    // ever smaller copies: each takes the colours round the hole further into it, until the smallest has none left
+    const copyList = [holed];
+    while (copyList.at(-1).canvas.width > 1 || copyList.at(-1).canvas.height > 1) {
+      const last = copyList.at(-1).canvas;
+      const next = makeCanvas(last.width / 2, last.height / 2);
+      next.context.imageSmoothingQuality = "high";
+      next.context.drawImage(last, 0, 0, next.canvas.width, next.canvas.height);
+      copyList.push(next);
+    }
+    const filled = makeCanvas(width, height);
+    filled.context.imageSmoothingQuality = "high";
+    for (const {canvas} of copyList.slice(1).reverse()) {
+      for (let repeat = 0; repeat < FILL_REPEATS; repeat += 1) {
+        filled.context.drawImage(canvas, 0, 0, width, height);
+      }
+    }
+    filled.context.drawImage(holed.canvas, 0, 0);
+
+    return filled.canvas;
   };
 
   D2V.defineTemplate(async ({timeline, kit}) => {
@@ -63,14 +109,33 @@
     context.imageSmoothingQuality = "high";
     // the photo covers its part of the frame also while the background is pushed back and drifts, so no edge of it ever shows
     const roomToGoBack = (1 + 2 * DRIFT_SHARE) / (1 - BACK_SHRINK);
-    const part = kit.findPhotoPart(photoW, photoH, roomToGoBack * (1 + PERSON_FORWARD));
-    const baseScale = Math.max(part.width / photoW, part.height / photoH) * roomToGoBack;
     const face = data.face || {x: 0.3, y: 0.15, w: 0.4, h: 0.4};
-    const faceMiddleX = (face.x + face.w / 2) * photoW;
-    const faceMiddleY = (face.y + face.h / 2) * photoH;
-    // where a layer drawn at `scale` stands, its face's middle held where the base placement puts it, moved by `shiftX` pixels
-    const anchorX = clamp(part.width / 2 - faceMiddleX * baseScale, part.width - photoW * baseScale, 0) + faceMiddleX * baseScale;
-    const anchorY = clamp(part.height / 2 - faceMiddleY * baseScale, part.height - photoH * baseScale, 0) + faceMiddleY * baseScale;
+    // the whole head, with its hair, in the photo's pixels: it stays in view, also once the person has come forward (constitution rule 12)
+    // The head is where the program found a face (`photo_faces`), else the face's box: that box is another place once the photo was pulled.
+    const foundFaceList = (data.photo_faces || []).find((one) => one.src === data.src)?.faces || [];
+    const headFace = foundFaceList[0] || face;
+    const headTop = Math.max(0, headFace.y - HAIR_ROOM_SHARE * headFace.h) * photoH;
+    const headBottom = Math.min(1, headFace.y + (1 + CHIN_ROOM_SHARE) * headFace.h) * photoH;
+    const isHeadTooTall = (headBottom - headTop) * Math.max(FRAME_W / photoW, FRAME_H / photoH) * roomToGoBack * (1 + PERSON_FORWARD) > FRAME_H;
+    const part = kit.findPhotoPart(photoW, photoH, roomToGoBack * (1 + PERSON_FORWARD),
+                                   isHeadTooTall ? "The head on this photo is taller than the picture, so the photo stands whole in a frame. A photo that shows more round the head fills it." : "");
+    const baseScale = Math.max(part.width / photoW, part.height / photoH) * roomToGoBack;
+    const cleanBackground = hasPerson ? buildCleanBackground(image, person) : null;
+    // where a layer drawn at `scale` stands, its face's middle held where the base placement puts it, moved by `shiftX` pixels; the
+    // face's box moves while the photo is pulled in the studio
+    let faceMiddleX, faceMiddleY, anchorX, anchorY;
+    const aimAt = (box) => {
+      faceMiddleX = (box.x + box.w / 2) * photoW;
+      faceMiddleY = (box.y + box.h / 2) * photoH;
+      anchorX = clamp(part.width / 2 - faceMiddleX * baseScale, part.width - photoW * baseScale, 0) + faceMiddleX * baseScale;
+      anchorY = clamp(part.height / 2 - faceMiddleY * baseScale, part.height - photoH * baseScale, 0) + faceMiddleY * baseScale;
+      const largestScale = baseScale * (1 + PERSON_FORWARD);
+      const [highest, lowest] = [(faceMiddleY - headTop) * largestScale, part.height - (headBottom - faceMiddleY) * largestScale];
+      if (highest <= lowest) {
+        anchorY = clamp(anchorY, highest, lowest);
+      }
+    };
+    aimAt(face);
     const placeLayer = (scale, shiftX) => ({left: part.left + clamp(anchorX - faceMiddleX * scale + shiftX, part.width - photoW * scale, 0),
                                             top: part.top + clamp(anchorY - faceMiddleY * scale, part.height - photoH * scale, 0),
                                             width: photoW * scale, height: photoH * scale});
@@ -100,6 +165,11 @@
       context.clip();
       context.filter = `blur(${BACK_BLUR_PX * depth}px) brightness(${1 - BACK_DARK * depth})`;
       context.drawImage(image, backLayer.left, backLayer.top, backLayer.width, backLayer.height);
+      if (cleanBackground && depth > 0) {
+        context.globalAlpha = smoothstep(depth / CLEAN_BY_DEPTH);
+        context.drawImage(cleanBackground, backLayer.left, backLayer.top, backLayer.width, backLayer.height);
+        context.globalAlpha = 1;
+      }
       context.filter = "none";
       context.save();
       context.shadowColor = `rgba(0, 0, 0, ${0.75 * depth})`;
@@ -109,11 +179,38 @@
       context.restore();
       context.restore();
       // what a test or a reviewer reads off the page
-      window.depthState = {time, depth, personScale: personLayer.width / photoW, backScale: backLayer.width / photoW, part, backLayer, noteList: kit.listNotes(),
+      window.depthState = {time, depth, personScale: personLayer.width / photoW, backScale: backLayer.width / photoW, part, backLayer, personLayer, noteList: kit.listNotes(),
+                           head: {top: personLayer.top + headTop * personLayer.height / photoH, bottom: personLayer.top + headBottom * personLayer.height / photoH},
                            frame: {width: FRAME_W, height: FRAME_H}};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
+    // In the studio the photo is pulled in its frame, as far as it still fills it: the point it is centred on is then another one.
+    let pulledFace = face;
+    const readPhotoCorner = () => [anchorX - faceMiddleX * baseScale, anchorY - faceMiddleY * baseScale];
+    const roundShare = (value) => Math.round(value * 1000) / 1000;
+    kit.setDragFilter(/^src$/);
+    kit.onDrag((field, move) => {
+      const [left, top] = readPhotoCorner();
+      const wantedLeft = clamp(left + move.dx, part.width - photoW * baseScale, 0);
+      const wantedTop = clamp(top + move.dy, part.height - photoH * baseScale, 0);
+      pulledFace = {...face, x: roundShare(clamp((part.width / 2 - wantedLeft) / baseScale / photoW - face.w / 2, 0, 1 - face.w)),
+                    y: roundShare(clamp((part.height / 2 - wantedTop) / baseScale / photoH - face.h / 2, 0, 1 - face.h))};
+      aimAt(pulledFace);
+      const [newLeft, newTop] = readPhotoCorner();
+      aimAt(face);
+      const isMoved = Math.hypot(newLeft - left, newTop - top) > 1;
+
+      return isMoved ? {"face.x": pulledFace.x, "face.y": pulledFace.y} : {note: "The photo cannot move further there: it fills the picture and keeps the head whole"};
+    }, (field, values) => {
+      aimAt(values && values["face.x"] !== undefined ? pulledFace : face);
+      drawMoment(window.depthState.time);
+      if (values !== null) {
+        aimAt(face);
+      }
+
+      return true;
+    });
     console.log(`depth_photo: ${photoW}x${photoH} drawn at ${baseScale.toFixed(3)}, ${eventList.length} events`);
 
     // 3. The layout report looks at the picture once each event's change is done.
