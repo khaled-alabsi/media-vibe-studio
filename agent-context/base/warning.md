@@ -72,7 +72,10 @@ when it is relevant to your work. The constitution's opening says what this file
   to rewritten words: 416 words spoke 181.2 s and were refused. Count the words again after every round of fixes,
   before the build. It came back a third time in a singer Short planned at 2.43 words a second: 412 words spoke
   182.7 s in Savannah's voice at speed 1.0 and were refused after the whole voice was made. Divide by 2.2, never
-  more, and keep the narration under about 170 s, about 370 words. It came back a fourth time in a place Short of 373 words
+  more, and keep the narration under about 170 s, about 370 words. It came back a fourth time with 374 words: they
+  were cut into 37 short lines, and the pause of 0.9 s after each line and about 1.8 s after each of 11 scenes made
+  187.3 s. Count the lines as well as the words: speech at about 3 words a second, plus 0.9 s a line, 1.8 s a scene,
+  every `hold` and each recording. A Short of 370 words has room for about 30 lines. It came back a fourth time in a place Short of 373 words
   cut into 31 short lines: 179.6 s, since every line adds a pause of about 0.9 s. Count the lines too: the words divided
   by 2.43, plus 0.9 s for each line, gave the measured length.
 - Jane, the draft voice, speaks slowly: a who-is Short with about 400 spoken words and a 20 s recording lasted 182.8 s
