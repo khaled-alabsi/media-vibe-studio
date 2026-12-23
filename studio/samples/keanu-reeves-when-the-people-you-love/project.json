@@ -86,7 +86,8 @@
     "texts": [
      {
       "id": "name",
-      "text": "Keanu Reeves"
+      "text": "Keanu Reeves",
+      "place": "bottom"
      },
      {
       "id": "said",
@@ -128,7 +129,7 @@
      ]
     },
     {
-     "words": "The star of The Matrix spoke of the people death had taken from him.",
+     "words": "The star of The Matrix spoke of people he had lost to death.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -149,7 +150,7 @@
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "the people death had taken from him"
+      "picksUp": "people he had lost to death"
      },
      "events": [
       {
@@ -179,7 +180,7 @@
     "light": "none",
     "photos": [
      {
-      "src": "resource:2009-tiff-bucajack-tall.jpg",
+      "src": "resource:1988-jennifer-syme-yearbook-tall.jpg",
       "from_animation": 1
      },
      {
@@ -197,13 +198,13 @@
     ],
     "spots": [
      {
-      "id": "smile",
-      "x": 0.18,
-      "y": 0.22,
-      "w": 0.6,
-      "h": 0.36,
+      "id": "jennifer",
+      "x": 0.15,
+      "y": 0.1,
+      "w": 0.7,
+      "h": 0.6,
       "person": true,
-      "note": "1999"
+      "note": "Jennifer Syme"
      },
      {
       "id": "flowers",
@@ -224,7 +225,7 @@
    },
    "animations": [
     {
-     "words": "In nineteen ninety-nine, he and Jennifer Syme were waiting for their daughter, Ava.",
+     "words": "In nineteen ninety-nine, he and his girlfriend, Jennifer Syme, were waiting for their daughter, Ava.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -232,9 +233,12 @@
      },
      "events": [
       {
-       "action": "light_up",
-       "targets": [],
-       "at": 0.0
+       "action": "label",
+       "targets": [
+        "jennifer"
+       ],
+       "at": 0.4,
+       "place": "top_left"
       }
      ]
     },
@@ -293,7 +297,7 @@
      ]
     },
     {
-     "words": "He missed a life with Ava that he never got to live.",
+     "words": "He missed a life with Ava that never began.",
      "mood": "neutral",
      "link": {
       "kind": "goes_on",
@@ -334,6 +338,12 @@
       "caption": "San Francisco"
      },
      {
+      "id": "jennifer",
+      "src": "resource:1988-jennifer-syme-yearbook-tall.jpg",
+      "year": 2001,
+      "caption": "Jennifer Syme"
+     },
+     {
       "id": "street",
       "src": "resource:2012-cahuenga-boulevard-hollywood-tall.jpg",
       "year": 2001,
@@ -363,7 +373,7 @@
      "mood": "neutral",
      "link": {
       "kind": "cause",
-      "picksUp": "never got to live"
+      "picksUp": "never began"
      },
      "events": [
       {
@@ -427,21 +437,35 @@
       {
        "action": "show",
        "targets": [
+        "jennifer"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "jennifer"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
         "street"
        ],
-       "at": 0.3
+       "at": 0.62
       },
       {
        "action": "caption",
        "targets": [
         "street"
        ],
-       "at": 0.82
+       "at": 0.78
       }
      ]
     },
     {
-     "words": "Shaken, he called the office that examines the dead and asked if she was there.",
+     "words": "He called the office that examines the dead and asked if Jennifer's body was there.",
      "mood": "neutral",
      "link": {
       "kind": "cause",
@@ -458,11 +482,11 @@
      ]
     },
     {
-     "words": "She was, and he helped carry her coffin to a grave beside their daughter's.",
+     "words": "It was, and he helped carry her coffin to a grave beside their daughter's.",
      "mood": "neutral",
      "link": {
       "kind": "question",
-      "picksUp": "asked if she was there"
+      "picksUp": "asked if Jennifer's body was there"
      },
      "events": [
       {
@@ -492,86 +516,38 @@
    "id": "s05-grief",
    "title": "Five years later",
    "titleIsDefault": true,
-   "context": "Mother and daughter lie side by side; now how he lives with that, five years later, in the interview of the opening.",
-   "turn": "from quiet, to anger",
-   "template": "clipping_photo",
-   "data": {
-    "src": "resource:2024-lana-primavera-tall.jpg",
-    "face": {
-     "x": 0.16,
-     "y": 0.13,
-     "w": 0.74,
-     "h": 0.57
-    },
-    "paper": "Parade",
-    "year": 2006,
-    "quote": "Grief changes shape, but it never ends."
-   },
-   "animations": [
-    {
-     "words": "Five years later, he told Parade that people wrongly think grief goes away.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "a grave beside their daughter's"
-     },
-     "events": [
-      {
-       "action": "clip_in",
-       "targets": [],
-       "at": 0.9
-      }
-     ]
-    },
-    {
-     "words": "\"Grief changes shape, but it never ends.\"",
-     "mood": "neutral",
-     "link": {
-      "kind": "contrast",
-      "picksUp": "grief goes away"
-     },
-     "events": []
-    },
-    {
-     "words": "He wondered what life would be like with those he lost, and he turned angry.",
-     "mood": "neutral",
-     "link": {
-      "kind": "goes_on",
-      "picksUp": "it never ends"
-     },
-     "events": [
-      {
-       "action": "clip_out",
-       "targets": [],
-       "at": 0.7
-      }
-     ]
-    },
-    {
-     "words": "\"Damn it! It's not fair! It's absurd.\"",
-     "mood": "neutral",
-     "link": {
-      "kind": "question",
-      "picksUp": "turned angry"
-     },
-     "events": []
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s06-loss-gave",
-   "title": "What loss gave him",
-   "titleIsDefault": true,
-   "context": "He was angry a moment ago; now what else he told the same reporter, about what loss had given him.",
+   "context": "Mother and daughter lie side by side; now how he lives with that, five years later, in the interview of the opening, and what loss had given him.",
    "turn": "from anger, to a life he holds precious",
    "template": "footage_mix",
    "data": {
     "footage": [
+     {
+      "id": "told",
+      "kind": "photo",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "shape",
+      "kind": "photo",
+      "src": "resource:2014-john-wick-hanks-bw-tall.jpg",
+      "move": "push_in"
+     },
+     {
+      "id": "angry",
+      "kind": "photo",
+      "src": "resource:2026-dogstar-tons-of-rock-2-tall.jpg",
+      "move": "push_in",
+      "boxes": [
+       {
+        "id": "stare",
+        "x": 0.28,
+        "y": 0.05,
+        "w": 0.44,
+        "h": 0.32
+       }
+      ]
+     },
      {
       "id": "festival",
       "kind": "photo",
@@ -594,9 +570,91 @@
       "clip_start": 0,
       "clip_end": 4.6
      }
+    ],
+    "texts": [
+     {
+      "id": "paper",
+      "text": "Parade magazine, 2006",
+      "place": "bottom"
+     }
     ]
    },
    "animations": [
+    {
+     "words": "Five years later, he told Parade that people wrongly think grief goes away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a grave beside their daughter's"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "told"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "paper"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "\"Grief changes shape, but it never ends.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "grief goes away"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shape"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He wondered what life would be like with those he lost, and he turned angry.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "it never ends"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "angry"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"Damn it! It's not fair! It's absurd.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "turned angry"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "stare"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
     {
      "words": "But he told Parade that loss had also given him something.",
      "mood": "neutral",
@@ -1005,6 +1063,18 @@
  ],
  "pictures": [
   {
+   "file": "2014-john-wick-hanks-bw-tall.jpg",
+   "credit": "Keanu Reeves 2014 (cut), Anna Hanks, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_BW_2014.jpg"
+  },
+  {
+   "file": "2026-dogstar-tons-of-rock-2-tall.jpg",
+   "credit": "Keanu Reeves with Dogstar at Tons of Rock 2026 (cut), Birgit Fostervold, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_%E2%80%93_Dogstar_%E2%80%93_Tons_of_Rock_2026-2.jpg"
+  },
+  {
+   "file": "1988-jennifer-syme-yearbook-tall.jpg",
+   "credit": "Jennifer Syme in the yearbook of El Rancho High School, 1988 (cut), Roberts Photography, public domain in the United States, https://commons.wikimedia.org/wiki/File:Jennifer_Syme_1988.jpg"
+  },
+  {
    "file": "2019-sao-paulo-portrait.jpg",
    "credit": "Keanu Reeves 2019, Governo do Estado de São Paulo (Flickr), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019.jpg"
   },
@@ -1023,10 +1093,6 @@
   {
    "file": "2012-westwood-cemetery-path-tall.jpg",
    "credit": "Westwood Village Memorial Park Cemetery 2012 (cut), Carol M. Highsmith, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Pierce_Brothers_Westwood_Village_Memorial_Park_Cemetery,_1218_Glendon_Avenue,_Los_Angeles,_California_LCCN2013632123.tif"
-  },
-  {
-   "file": "2009-tiff-bucajack-tall.jpg",
-   "credit": "Keanu Reeves at TIFF 2009 (cut), Mark Dunne (Bucajack), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Flickr_-_Bucajack_-_Keanu_Reeves_-_TIFF_09.jpg"
   },
   {
    "file": "2013-fantastic-fest-portrait.jpg",
