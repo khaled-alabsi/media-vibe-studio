@@ -92,24 +92,23 @@
 
     // 1. The image covers the whole frame, the face's middle brought to the frame's middle from left to right.
     const image = await loadImage(data.src);
-    const baseScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, data.src);
+    const coverScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, FRAME_W, FRAME_H, data.src);
     const face = data.face;
     const photo = document.getElementById("photo");
     photo.style.backgroundImage = `url("${toPictureUrl(data.src)}")`;
-    const placeAt = (scale) => PhotoCameraKit.placePhoto({photoWidth: image.naturalWidth, photoHeight: image.naturalHeight, scale,
-                                                         middleX: face.x + face.w / 2, middleY: 0.5, areaWidth: FRAME_W, areaHeight: FRAME_H});
 
-    // 2. The bar stands under the chin and ends where the safe frame ends; a photo whose chin is too low for it is refused.
-    // The chin is checked where the push starts and where it ends, since the push can carry it lower.
+    // 2. The bar ends where the safe frame ends, and the chin stands above it from the push's start to its end: a photo whose face stands
+    // low is drawn closer, its lower part out of the frame; one with no room at all under the face is refused.
+    const barTop = FRAME_H - SAFE.bottom - BAR_HEIGHT_PX;
+    const chinPlace = {photoWidth: image.naturalWidth, photoHeight: image.naturalHeight, face, lowestChinY: barTop - CHIN_GAP_PX, areaWidth: FRAME_W, areaHeight: FRAME_H};
+    const baseScale = PhotoCameraKit.findScaleForChin({...chinPlace, scale: coverScale, mostScale: kit.MAX_FILL_SCALE / (1 + DRIFT_SHARE)});
+    const placeAt = (scale) => PhotoCameraKit.placeWithChinAbove({...chinPlace, scale});
     const restPlace = placeAt(baseScale);
     const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
     const endPlace = placeAt(baseScale * (1 + DRIFT_SHARE));
     const endChinY = endPlace.top + (face.y + face.h) * endPlace.height;
-    const barTop = FRAME_H - SAFE.bottom - BAR_HEIGHT_PX;
-    if (Math.max(chinY, endChinY) + CHIN_GAP_PX > barTop) {
-      throw new Error(`${data.src}: the face stands too low in the picture, so the bar would cover the chin (the chin is at row `
-                      + `${Math.round(Math.max(chinY, endChinY))} of the frame and the bar starts at row ${barTop}). Choose a portrait with the face higher up, `
-                      + "or correct the box of the face if it reaches below the chin.");
+    if (Math.max(chinY, endChinY) + CHIN_GAP_PX > barTop + 0.5) {      // half a pixel for the rounding of a chin lifted right to the line
+      throw new Error("This photo leaves no room under the face for the bar. Choose a photo with the head higher up.");
     }
     const bar = document.getElementById("bar");
     Object.assign(bar.style, {top: `${barTop}px`, height: `${BAR_HEIGHT_PX}px`, padding: `0 ${SAFE.side}px`, gap: `${WINDOW_GAP_PX}px`});

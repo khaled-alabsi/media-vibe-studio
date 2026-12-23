@@ -23,6 +23,26 @@
     return {left: placeAxis(areaWidth, width, middleX), top: placeAxis(areaHeight, height, middleY), width, height};
   }
 
+  // The scale a photo is drawn at so the chin of its `face` can stand at `lowestChinY` of the area or higher, for a board or a bar under
+  // the face: `scale` when that is enough, else as much closer as it takes, at most `mostScale` and never so close that the head with
+  // its hair is wider or taller than its room. A photo that cannot be brought that far keeps its chin lower: the tool looks at the place.
+  function findScaleForChin({photoWidth, photoHeight, scale, mostScale, face, lowestChinY, areaWidth, areaHeight}) {
+    const underChin = Math.max(1 - (face.y + face.h), 0.001);
+    const neededScale = (areaHeight - lowestChinY) / (underChin * photoHeight);
+    const headScale = Math.min(areaWidth / ((1 + 2 * FACE_SIDE_ROOM_SHARE) * face.w * photoWidth), lowestChinY / ((1 + HAIR_ROOM_SHARE) * face.h * photoHeight));
+
+    return Math.max(scale, Math.min(neededScale, mostScale, headScale));
+  }
+
+  // `placePhoto` with the face's middle in the area's middle from left to right, moved up as far as the chin at `lowestChinY` asks and
+  // the photo's lower edge allows.
+  function placeWithChinAbove({photoWidth, photoHeight, scale, face, lowestChinY, areaWidth, areaHeight}) {
+    const place = placePhoto({photoWidth, photoHeight, scale, middleX: face.x + face.w / 2, middleY: 0.5, areaWidth, areaHeight});
+    const top = Math.min(place.top, Math.max(areaHeight - place.height, lowestChinY - (face.y + face.h) * place.height));
+
+    return {...place, top};
+  }
+
   // A footage move's share of its way at `share` of its time: half an even pace, half eased, so it starts and ends gently but
   // never stops; a camera that eases to a full stop reads as a still photo.
   function glideEvenly(share) {
@@ -158,5 +178,5 @@
     return {x: face.x + face.w / 2, y: face.y + face.h / 2};
   }
 
-  window.PhotoCameraKit = {placeAxis, placePhoto, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
+  window.PhotoCameraKit = {placeAxis, placePhoto, findScaleForChin, placeWithChinAbove, glideEvenly, holdFacesWhole, aimAtFaces, findZoomThatHoldsFace, ROOM_STEP_LIST};
 })();

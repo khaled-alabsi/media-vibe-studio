@@ -260,7 +260,7 @@
 
 ## `set_take`
 
-- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. The board needs at least 330 px of the frame under the chin, so choose a photo with the head in its upper half; a photo with less room is refused.
+- Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. The board needs at least 330 px of the frame under the chin, so choose a photo with the head in its upper half; a photo with less room is drawn closer until the chin is free, and one with almost nothing under the chin is refused.
 - A row never shows before its own word: give every row its `write` on the word of the voice it holds, and give `slate` no earlier than the sentence of the first row.
 - When the photo itself is the picture of the first sentence (the person as the role the voice names), let it stand whole through that sentence: put `slate` on the second sentence and give the board the rows of the second and third.
 - Two or three rows at most, the name last and `big`. The burned-in subtitles show every spoken word, so keep a row to the few words that name the thing.
@@ -284,7 +284,7 @@
 
 ## `stage_bar`
 
-- Open the portrait's file and look at it before you write the face box: it is read off the picture, never guessed. The bar takes the frame from 380 px above the safe bottom, so choose a portrait whose chin stands above that; a photo with the chin lower is refused.
+- Open the portrait's file and look at it before you write the face box: it is read off the picture, never guessed. The bar takes the frame from 380 px above the safe bottom, so choose a portrait whose chin stands above that; a photo with the chin lower is drawn closer until the chin is free, and one with almost nothing under the chin is refused.
 - The window is a small picture on the portrait: the owner allowed it for this one opening only. Use this tool for the first scene of a singer's video, once, and never put another picture on a photo elsewhere.
 - The stage photos are of the singer performing, never the portrait and never one used again later in the video. Aim each one's camera so it ends on the face or the hands.
 - Nothing in the window plays: a still stage photo with a moving camera promises no sound, as the singer's own recordings are never played.

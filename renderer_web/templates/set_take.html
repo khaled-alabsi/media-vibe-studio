@@ -89,26 +89,16 @@
     await image.decode();
     const photoW = image.naturalWidth;
     const photoH = image.naturalHeight;
-    const baseScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
+    const coverScale = kit.findCoverScale(photoW, photoH, FRAME_W, FRAME_H, data.src);
     const face = data.face;
     const canvas = document.getElementById("photoCanvas");
     canvas.width = FRAME_W;
     canvas.height = FRAME_H;
     const context = canvas.getContext("2d");
     context.imageSmoothingQuality = "high";
-    const placeAt = (scale) => PhotoCameraKit.placePhoto({photoWidth: photoW, photoHeight: photoH, scale, middleX: face.x + face.w / 2, middleY: 0.5,
-                                                         areaWidth: FRAME_W, areaHeight: FRAME_H});
 
-    // 2. The clapperboard stands under the chin, inside the safe frame from left to right; a photo with too little room under the chin is refused.
-    const restPlace = placeAt(baseScale);
-    const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
-    const slateTop = chinY + CHIN_GAP_PX;
+    // 2. The clapperboard, its lower edge a little under the safe frame, inside it from left to right.
     const slateBottom = FRAME_H - SAFE.bottom + BORDER_BELOW_SAFE_PX;
-    if (slateBottom - slateTop < MIN_BOARD_ROOM_PX) {
-      throw new Error(`${data.src}: there is no room for the clapperboard under the face (the chin is at row ${Math.round(chinY)} of the frame, which leaves `
-                      + `${Math.max(0, Math.round(slateBottom - slateTop))} px of the ${MIN_BOARD_ROOM_PX} it needs). Choose a portrait that shows the chest `
-                      + "under the face, or correct the box of the face if it reaches below the chin.");
-    }
     const slate = document.getElementById("slate");
     const arm = document.getElementById("arm");
     const board = document.getElementById("board");
@@ -145,6 +135,18 @@
     // the board hangs with its lower edge on the lowest row it may reach, so a short board stands low, clear of the chin
     slate.style.top = `${slateBottom - slateHeight}px`;
     slate.style.transformOrigin = "50% 100%";
+    // the chin stands above the board through the whole scene: a photo whose face stands low is drawn closer, its lower part out of the frame
+    const lowestChinY = slateBottom - Math.max(MIN_BOARD_ROOM_PX, slateHeight) - CHIN_GAP_PX;
+    const mostScale = kit.MAX_FILL_SCALE / ((1 + PUSH_IN_SHARE) * (1 + BREATH_SHARE));
+    const baseScale = PhotoCameraKit.findScaleForChin({photoWidth: photoW, photoHeight: photoH, scale: coverScale, mostScale, face, lowestChinY,
+                                                       areaWidth: FRAME_W, areaHeight: FRAME_H});
+    const placeAt = (scale) => PhotoCameraKit.placeWithChinAbove({photoWidth: photoW, photoHeight: photoH, scale, face, lowestChinY,
+                                                                  areaWidth: FRAME_W, areaHeight: FRAME_H});
+    const restPlace = placeAt(baseScale);
+    const chinY = restPlace.top + (face.y + face.h) * restPlace.height;
+    if (chinY + CHIN_GAP_PX > slateBottom - MIN_BOARD_ROOM_PX + 0.5) {      // half a pixel for the rounding of a chin lifted right to the line
+      throw new Error("This photo leaves no room under the face for the clapperboard. Choose a photo with the head higher up.");
+    }
 
     // 3. The viewfinder: a bracket in each corner of the frame and a round lamp in the accent colour that says the camera runs.
     // Nothing of it crosses the middle of the frame, where the face is: a frame line, a cross and a focus scale drawn there lay over the face.
