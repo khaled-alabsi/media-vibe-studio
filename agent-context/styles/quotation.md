@@ -71,8 +71,9 @@ Anti-patterns, never in any video of this style:
 ## The parts of the video (replaces)
 
 - The opening photo is a close-up portrait, head and shoulders: a tall photo, the face large and sharp in its upper
-  half, room under the chin, calm, on a plain or blurred background, big enough to fill the tall frame. Of several, the
-  one closest in time to the words wins.
+  half, the chin no lower than the middle of the tall cut, since the card with the words stands under it, calm, on a plain
+  or blurred background, big enough to fill the tall frame. Of several, the one closest in time to the words wins. ❌ A
+  face that fills the frame with its chin at 0.69 of the height: only one line of the words fits under it.
 - The six parts, in this order:
   1. **The words** (about 8 seconds): the quotation, over the portrait (`transcript_quote` with the words in its
      `words`, `mark` on the first word): a card under the chin writes the words large, each word coming in as it is
