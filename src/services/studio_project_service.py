@@ -112,7 +112,9 @@ RULER_TEMPLATE = "year_ruler"                                  # a life's events
 RULER_PAGE_NAME = "year_ruler.html"                            # its page, which holds the numbers its focus refusal uses
 RULER_FOCUS_ACTION = "focus"                                   # the ruler's step that moves the camera in on a part of the photo
 RULER_FOCUS_BOXES = ("focus", "focus_next")                    # the boxes a frame's first and second focus go to
-PHOTO_TEMPLATE = "spotlight_photo"                             # the tool that moves its camera through photos
+FILM_TEMPLATE = "film_reel"                                    # photos on a strip of film that rolls from one to the next
+FILM_PAGE_NAME = "film_reel.html"                              # its page, which holds the numbers its frame's size comes from
+PHOTO_TEMPLATE = "spotlight_photo"                          # the tool that moves its camera through photos
 PHOTO_PAGE_NAME = "spotlight_photo.html"                       # its page, which holds the numbers of its camera
 PHOTO_FOCUS_ACTION = "focus"                                   # its step that moves the camera to a part of the photo
 PHOTO_EVEN_LIGHT = "none"                                      # its `light` when the whole photo stays bright and only the camera moves
@@ -1771,6 +1773,72 @@ def list_ruler_focus_refusals(project: dict,
                                                     frame_size=frame_size) if frame.get(box_name) else None
                 if refusal is not None:
                     refusal_list.append(f"scene {position} ({scene['title']}): {refusal}")
+
+    return refusal_list
+
+
+def _find_film_keep_refusal(page_text: str,
+                            kit_text: str,
+                            frame: dict,
+                            media_dir: Path) -> str | None:
+    """Give me the film's refusal of a `keep` box larger than its frame of a Short shows of the photo, worked out as its page does."""
+
+    # 1. The page's own numbers, read from it so the check and the page never disagree.
+    side_margin_px = _read_page_number(page_text=kit_text, name="TALL_CONTENT_SIDE_PX")
+    strip_side_px = _read_page_number(page_text=page_text, name="STRIP_SIDE_PX")
+    hole_inset_px = _read_page_number(page_text=page_text, name="HOLE_INSET_PX")
+    sliver_px = _read_page_number(page_text=page_text, name="TALL_SLIVER_PX")
+    gap_px = _read_page_number(page_text=page_text, name="FRAME_GAP_PX")
+    min_kept_share = _read_page_number(page_text=page_text, name="FILL_MIN_KEPT_SHARE")
+    min_height_share = _read_page_number(page_text=page_text, name="FRAME_MIN_HEIGHT_SHARE")
+
+    # 2. The film frame that holds this photo: as tall as the screen leaves room for, or as its photo can fill.
+    file_name_list = _list_resource_files(frame["src"])
+    if not file_name_list or not (media_dir / file_name_list[0]).is_file():
+        return None  # no file of the project to measure; the build names a missing file itself
+    with Image.open(media_dir / file_name_list[0]) as image:
+        photo_width, photo_height = image.size
+    screen_width, screen_height = TALL_FRAME
+    frame_width = screen_width - 2 * (side_margin_px - hole_inset_px + strip_side_px)
+    open_height = screen_height - 2 * (sliver_px + gap_px)
+    filled_height = min(open_height, frame_width * photo_height / (min_kept_share * photo_width), 2 * photo_height)
+    frame_height = filled_height if filled_height >= min_height_share * open_height else open_height
+
+    # 3. The share of the photo the frame shows, against the share the box asks for.
+    cover_scale = max(frame_width / photo_width, frame_height / photo_height)
+    shown_width = frame_width / (photo_width * cover_scale)
+    shown_height = frame_height / (photo_height * cover_scale)
+    for side, box_share, shown_share in (("width", frame["keep"]["w"], shown_width), ("height", frame["keep"]["h"], shown_height)):
+        if box_share > shown_share + 0.001:                   # the page allows half a pixel
+            largest_share = math.floor(100 * shown_share) / 100   # rounded down, so it works
+            return (f"the part to keep of {frame['id']} ({file_name_list[0]}) is {box_share} of the photo's {side}, more than its "
+                    f"film frame shows: keep at most {largest_share:.2f} of the {side}, round the people the words name, or "
+                    f"choose a photo they fit in")
+
+    return None
+
+
+def list_film_keep_refusals(project: dict,
+                            media_dir: Path) -> list[str]:
+    """Give me one line for each frame of a Short's film whose `keep` box does not fit the frame, before the voice;
+    `media_dir` holds the project's pictures. A film under a sign or a title has shorter frames, which only the page measures."""
+
+    if KINDS_TO_FORMAT[project["kind"]] != video_format.SHORTS:
+        return []
+    page_text = (config.WEB_TEMPLATES_DIR / FILM_PAGE_NAME).read_text(encoding="utf-8")
+    kit_text = (config.WEB_TEMPLATES_DIR.parent / "kit" / "page_kit.js").read_text(encoding="utf-8")
+    refusal_list = []
+    for position, scene in enumerate(project["scenes"], start=1):
+        if scene["template"] != FILM_TEMPLATE or scene["data"].get("marquee") or not scene.get("titleIsDefault"):
+            continue
+        kept_frame_list = [frame for frame in scene["data"]["frames"] if frame.get("keep")]
+        for frame in kept_frame_list:
+            refusal = _find_film_keep_refusal(page_text=page_text,
+                                              kit_text=kit_text,
+                                              frame=frame,
+                                              media_dir=media_dir)
+            if refusal is not None:
+                refusal_list.append(f"scene {position} ({scene['title']}): {refusal}")
 
     return refusal_list
 
