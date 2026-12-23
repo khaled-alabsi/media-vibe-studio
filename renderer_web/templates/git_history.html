@@ -329,6 +329,7 @@
     //    not shown yet would join), dot, message.
     const commitParts = new Map();
     const lastOnBranch = new Map();
+    const sayCommit = (commitId) => `“${data.commits.find((commit) => commit.id === commitId)?.message ?? commitId}”`;
     data.commits.forEach((commit, order) => {
       const lane = findLane(commit.branch);
       const parents = commit.parents || (lastOnBranch.has(commit.branch) ? [lastOnBranch.get(commit.branch)] : []);
@@ -336,7 +337,7 @@
       const links = parents.map((parentId) => {
         const parent = commitParts.get(parentId);
         if (!parent) {
-          throw new Error(`commit ${commit.id} names parent ${parentId}, which does not come before it`);
+          throw new Error(`The commit ${sayCommit(commit.id)} follows ${sayCommit(parentId)}, which does not come before it. Move ${sayCommit(commit.id)} later in the list, or choose another commit it follows.`);
         }
         const path = make("path", {d: buildPath(parent, place), fill: "none",
                                    stroke: laneColours[parent.lane % laneColours.length], "stroke-width": 7,
@@ -405,7 +406,7 @@
       stage.appendChild(element);
       kit.registerText(name === "HEAD" ? "head" : `tag:${name}`, element);
       gsap.set(element, {opacity: 0});
-      const tag = {element, width: element.offsetWidth, commitId: null};
+      const tag = {element, width: element.offsetWidth, commitId: null, freeAt: 0, moves: []};
       tags.set(name, tag);
       return tag;
     };
@@ -419,22 +420,32 @@
       return {x: part.x - tag.width / 2,
               y: part.y - radius - MESSAGE_GAP - (row + 1) * TAG_HEIGHT - row * TAG_GAP};
     };
+    // One tag's moves are played one after another: a step aside that began while the tag was still on its way was written over by the end of that way,
+    // and two tags stood on one place.
+    const takeTurn = (tag, at, seconds) => {
+      const begin = Math.max(at, tag.freeAt);
+      tag.freeAt = begin + seconds;
+      return begin;
+    };
     const restack = (commitId, at, movingName, scale) => {
       const part = commitParts.get(commitId);
       const stack = stackOn.get(commitId) || [];
       stack.forEach((name, row) => {
+        const tag = tags.get(name);
         if (name !== movingName) {
-          masterTimeline.to(tags.get(name).element, {...findSlot(part, tags.get(name), row, stack), duration: 0.4 * scale}, at);
+          masterTimeline.to(tag.element, {...findSlot(part, tag, row, stack), duration: 0.4 * scale}, takeTurn(tag, at, 0.4 * scale));
         }
       });
     };
-    // `scale` is how many times longer than today a tag's move takes (1: today's timing)
-    const moveTag = (name, commitId, at, scale = 1) => {
+    // `scale` is how many times longer than today a tag's move takes (1: today's timing); `event` is the action that moves it
+    const moveTag = (name, commitId, wantedAt, event, scale = 1) => {
       const tag = tags.get(name);
       const part = commitAt(commitId);
+      tag.moves.push({event, commitId, start: kit.findEventStart(timeline, event)});
       if (tag.commitId === commitId) {
         return;
       }
+      const at = takeTurn(tag, wantedAt, 0.6 * scale);
       if (tag.commitId !== null) {
         stackOn.set(tag.commitId, stackOn.get(tag.commitId).filter((other) => other !== name));
         restack(tag.commitId, at, name, scale);
@@ -535,13 +546,16 @@
           masterTimeline.fromTo(part.dot, {opacity: 0, scale: 0.3}, {opacity: 1, scale: 1, duration: 0.3 * showScale,
                                                                      ease: "back.out(2)"}, at + 0.3 * showScale);
           masterTimeline.to(part.message, {opacity: 1, duration: 0.3 * showScale}, at + 0.4 * showScale);
-          // a branch's name moves with each new commit on it, as git moves it
-          if (tags.has(part.branch) && tags.get(part.branch).commitId !== null) {
-            moveTag(part.branch, commitId, at + 0.3 * showScale, showScale);
+          // a branch's name moves with each new commit on it, as git moves it, and never back to an earlier one
+          const branchTag = tags.get(part.branch);
+          if (branchTag && branchTag.commitId !== null && commitAt(branchTag.commitId).column < part.column) {
+            // with another commit of its branch right behind, it is there before that one comes
+            const isFollowed = ids.slice(index + 1).some((laterId) => commitAt(laterId).branch === part.branch);
+            moveTag(part.branch, commitId, at + 0.3 * showScale, event, isFollowed ? Math.min(showScale, Math.max(showStep, 0.05) / TAG_MOVE_SECONDS) : showScale);
           }
         });
       } else if (event.action === "head") {
-        moveTag("HEAD", targets[0], start, kit.readEventSeconds(event, TAG_MOVE_SECONDS) / TAG_MOVE_SECONDS);
+        moveTag("HEAD", targets[0], start, event, kit.readEventSeconds(event, TAG_MOVE_SECONDS) / TAG_MOVE_SECONDS);
       } else if (event.action === "branch" || event.action === "fast_forward") {
         if (targets.length !== 2) {
           throw new Error(`${event.action} names a branch and a commit; it named ${targets}`);
@@ -553,7 +567,7 @@
         }
         showLane(lane, start);
         const tagSeconds = event.action === "branch" ? TAG_APPEAR_SECONDS : TAG_MOVE_SECONDS;     // what each action's tag does today
-        moveTag(name, commitId, start, kit.readEventSeconds(event, tagSeconds) / tagSeconds);
+        moveTag(name, commitId, start, event, kit.readEventSeconds(event, tagSeconds) / tagSeconds);
       } else if (event.action === "conflict") {
         buildConflict(event, start, kit.readEventSeconds(event, CONFLICT_SECONDS) / CONFLICT_SECONDS);
       } else if (event.action === "highlight") {
@@ -572,10 +586,46 @@
                         + "branch, fast_forward and conflict");
       }
     }
-    // In the studio a commit is pulled to the lane of another branch. Let go on a commit of its own branch it takes that one's place in the
-    // order, as in every list.
-    kit.setDragFilter(/^commits\.\d+$/);
+    // 6. In the studio HEAD and each branch's tag belong to the action that last put them somewhere (a commit shown takes its branch's tag along: the
+    // tag then still belongs to the action before it). They are pulled to another commit, by the action of the animation on the screen that put them
+    // there, or by a new one at its end.
+    const PLACING_ACTIONS = ["head", "branch", "fast_forward"];
+    let shownTime = 0;
+    const findPlacing = (tag) => {
+      const begunList = tag.moves.filter((move) => move.start <= shownTime);
+      return {last: begunList.at(-1), placing: begunList.findLast((move) => PLACING_ACTIONS.includes(move.event.action))};
+    };
+    const readTagField = (tag) => {
+      const {placing} = findPlacing(tag);
+      return placing ? kit.findEventPath(timeline, placing.event) : null;
+    };
+    kit.onSeek((time) => {
+      shownTime = time;
+      tags.forEach((tag, name) => kit.markField(tag.element, readTagField(tag), name === "HEAD" ? null : `branches.${laneOf.get(name)}`));
+    });
+    const pullTag = (name, tag, point) => {
+      const {last, placing} = findPlacing(tag);
+      const seenList = data.commits.filter((commit) => Number(gsap.getProperty(commitParts.get(commit.id).dot, "opacity")) > 0.5);
+      const awayOf = ({id}) => Math.hypot(isTall ? 0 : commitParts.get(id).x - point.x, commitParts.get(id).y - point.y);
+      const nearest = seenList.reduce((best, commit) => (best === null || awayOf(commit) < awayOf(best) ? commit : best), null);
+      if (nearest === null || nearest.id === last.commitId) {
+        return null;
+      }
+      const number = timeline.animations.findLast((animation) => animation.start <= shownTime + 0.001)?.index ?? placing.event.animation;
+      const note = `${name === "HEAD" ? "HEAD" : `The tag of ${name}`} moves to ${sayCommit(nearest.id)} in animation ${number}`;
+      if (last === placing && placing.event.animation === number) {
+        return {[`${kit.findEventPath(timeline, placing.event)}.targets.${name === "HEAD" ? 0 : 1}`]: nearest.id, note};
+      }
+      const path = `animations.${number - 1}.events.${timeline.events.filter((event) => event.animation === number).length}`;
+      return {[path]: name === "HEAD" ? {action: "head", targets: [nearest.id]} : {action: "fast_forward", targets: [name, nearest.id]}, picks: path, note};
+    };
+    // A commit is pulled to the lane of another branch. Let go on a commit of its own branch it takes that one's place in the order, as in every list.
+    kit.setDragFilter((field) => /^commits\.\d+$/.test(field) || [...tags.values()].some((tag) => readTagField(tag) === field));
     kit.onDrag((field, move) => {
+      const pulledTag = [...tags].find(([, tag]) => readTagField(tag) === field);
+      if (pulledTag) {
+        return pullTag(...pulledTag, kit.findDrawingPoint(svg, move));
+      }
       const part = commitParts.get(data.commits[Number(field.split(".")[1])].id);
       const end = kit.findDrawingPoint(svg, move);
       const start = kit.findDrawingPoint(svg, {x: move.x - move.dx, y: move.y - move.dy});

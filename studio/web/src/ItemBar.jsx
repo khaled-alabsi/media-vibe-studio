@@ -107,10 +107,12 @@ function JoinMenu({name, joins}) {
   );
 }
 
-function MoveButton({icon, words, isIconOnly, isDisabled, onMove}) {
+// `whyNot`: why it is off here (a commit follows the one before it); a press says so in the note, as a finger rests on no title.
+function MoveButton({icon, words, isIconOnly, isDisabled, whyNot, onStopped, onMove}) {
+  const stopped = whyNot ? {"data-disabled": "true", "aria-disabled": "true", title: whyNot, onClick: () => onStopped(whyNot)} : {title: words, onClick: onMove};
   return isIconOnly
-    ? <ActionIcon size={30} variant="default" aria-label={words} title={words} disabled={isDisabled} onClick={onMove}><Icon name={icon} /></ActionIcon>
-    : <Button size="compact-md" variant="default" leftSection={<Icon name={icon} />} disabled={isDisabled} onClick={onMove}>{words}</Button>;
+    ? <ActionIcon size={30} variant="default" aria-label={words} disabled={isDisabled} {...stopped}><Icon name={icon} /></ActionIcon>
+    : <Button size="compact-md" variant="default" leftSection={<Icon name={icon} />} disabled={isDisabled} {...stopped}>{words}</Button>;
 }
 
 // One less and one more of what the picked thing counts (an electron of a shell, a bit of a number).
@@ -197,8 +199,8 @@ export function ItemBar({fieldPick, onMoved, titleBottom = 0, itemTop, itemBotto
       {fieldPick.choiceList.map((choice) => <ChoiceMenu key={choice.path} choice={choice} isAlone={isUnder && choice.path === fieldPick.field} />)}
       {fieldPick.picture && <Button size="compact-md" variant="default" aria-label={fieldPick.picture.words} title={`${fieldPick.picture.words}, also by a double-click on it`}
                                     onClick={fieldPick.picture.onChoose}>{level < 2 ? fieldPick.picture.words : sayLastWords(fieldPick.picture.words)}</Button>}
-      {canMove && <MoveButton icon={backIcon} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} onMove={() => move(-1)} />}
-      {canMove && <MoveButton icon={onIcon} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} onMove={() => move(1)} />}
+      {canMove && <MoveButton icon={backIcon} words={backWords} isIconOnly={isNarrow} isDisabled={fieldPick.isFirst} whyNot={fieldPick.whyNotBack} onStopped={fieldPick.onStopped} onMove={() => move(-1)} />}
+      {canMove && <MoveButton icon={onIcon} words={onWords} isIconOnly={isNarrow} isDisabled={fieldPick.isLast} whyNot={fieldPick.whyNotOn} onStopped={fieldPick.onStopped} onMove={() => move(1)} />}
       {fieldPick.joins && <JoinMenu name={fieldPick.name} joins={fieldPick.joins} />}
       {place && !fieldPick.isPair && !fieldPick.isMadeByJoining && <Button size="compact-md" variant="default" disabled={fieldPick.isFull} title={fieldPick.isFull ? `No more can be added: ${fieldPick.whyFull}` : undefined} onClick={add}>{fieldPick.isFull && level < 2 ? `Add (${fieldPick.whyFull})` : "Add"}</Button>}
       {fieldPick.mark && (

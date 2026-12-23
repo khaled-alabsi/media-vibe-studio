@@ -2,6 +2,7 @@
 // picture, and how a typed value is put into the box, so the form's own rules, limits and Undo work as when it is typed there.
 
 import {writeNumberAsDigits} from "./counted_things.js";
+import {readTime, sayNotTime} from "./clock_times.js";
 import {findFieldAt,findFormBox, findShownElementAt, isNumberText, listBoxesOfText, listTextsAt, normaliseText, readOwnText} from "./stage_text.js";
 
 const TYPED_BOXES = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])";
@@ -241,6 +242,12 @@ export function writeTyped({box, wordsBox = null, isNumberSetByWords = false, di
       write(digits.box, made.digits);
     }
     return made.note ?? "";
+  }
+  if (box.dataset?.takesTime === "yes") {      // minutes and seconds: "5:" waits for the rest, "five" is said to be none
+    if (readTime(typed) !== null) {
+      write(box, typed);
+    }
+    return sayNotTime(typed, readTime(box.value));
   }
   if (box.type !== "number") {
     write(box, typed);

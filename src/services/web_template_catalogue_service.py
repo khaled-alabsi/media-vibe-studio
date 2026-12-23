@@ -229,6 +229,10 @@ def _is_word_of_the_studios_form(
                 and bool({"unset", "step", "in_frame"} & set(child)))      # `in_frame`: the keys are the middle of a picture in the frame's pixels
     if key == "counts":                     # a list whose items are a count at a place (the electrons of a shell): what the place, the unit and the box are called, and what a new one holds
         return isinstance(child, dict) and set(child) == {"place", "unit", "box", "start"}
+    if key == "shown_as":                   # seconds the picture writes as minutes and seconds: the box takes them so
+        return child == "minutes_seconds"
+    if key == "follows":                    # a list whose items follow one another (the commits of a git history): the box that names them, else the last one before with the same value
+        return isinstance(child, dict) and set(child) == {"box", "else_last_of"} and all(isinstance(name, str) for name in child.values())
     if key == "digits":                     # a text that is a row of digits: what one is called, and the digit that is added at its left end
         return isinstance(child, dict) and set(child) == {"unit", "add"}
     if key == "words_for":                # a box's title and hint for each choice of another box: {"effect": {"countdown": ["The number it starts at", "1 to 3"]}}

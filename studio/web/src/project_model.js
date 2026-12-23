@@ -4,7 +4,9 @@ import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, pickFie
 import {stripMoodTags} from "./mood_tags.js";
 import {hasDataStep, listLostDataSteps} from "./data_steps.js";
 import {carryContent} from "./look_content.js";
-import {carryKind} from "./kind_change.js";
+import {carryKind, keepHeldTimes} from "./kind_change.js";
+import {findNextTime} from "./clock_times.js";
+import {keepFollowed} from "./followed_items.js";
 import {followJoinedLinks, replaceLinkTargets, sayRejoined} from "./joined_links.js";
 import {isNamedLink, makeLink} from "./links.js";
 import {followScores} from "./score_follow.js";
@@ -1547,7 +1549,9 @@ export function changeSceneContent(entry, oldScene, changedData, {findFaces, isR
   const spoken = followSpeakers(entry, oldScene, followSaidWords(entry, oldScene, followed));
   const changed = isRemoval ? dropWritingActions(entry, oldScene, spoken) : spoken;      // the brush's word goes with the action that writes it
   const isPlaceMoved = JSON.stringify(data) !== JSON.stringify(changedData);
-  return isRemoval || isPlaceMoved || hasShorterList(before, changed.data) ? dropEmptiedAnimations(entry, oldScene, changed) : changed;
+  const settled = isRemoval || isPlaceMoved || hasShorterList(before, changed.data) ? dropEmptiedAnimations(entry, oldScene, changed) : changed;
+  keepHeldTimes(entry, oldScene, settled);
+  return settled;
 }
 
 // Give me the scene without the targets an action could name before and cannot any more, since the thing is of another kind now (`target_kinds`: the
@@ -1616,7 +1620,8 @@ function dropTakingOfLost(entry, scene, data) {
 function followSceneContent(entry, sceneBefore, changedData) {
   const oldScene = dropTakingOfLost(entry, sceneBefore, changedData);
   const taken = followTakenOver(entry.dataSchema, oldScene, changedData);
-  const {data: joined, replacedDict} = followJoinedLinks(entry.dataSchema, oldScene.data, followJoinedItems(entry.dataSchema, oldScene.data, followCopiedLists(entry.dataSchema, oldScene.data, taken.data)));
+  const withLines = keepFollowed(entry.dataSchema, oldScene.data, taken.data);
+  const {data: joined, replacedDict} = followJoinedLinks(entry.dataSchema, oldScene.data, followJoinedItems(entry.dataSchema, oldScene.data, followCopiedLists(entry.dataSchema, oldScene.data, withLines)));
   const scene = taken.animations === oldScene.animations && Object.keys(replacedDict).length === 0 ? oldScene
     : {...oldScene, animations: replaceLinkTargets(taken.animations, replacedDict, makeLinkRules(entry))};
   const isLinkNamed = taken.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).some((target) => replacedDict[target] !== undefined)));
@@ -2238,8 +2243,13 @@ export function isSlotValueHeld(slot, value, choiceList, positionList = []) {
 
 // Give me the value a new action starts a place of its `target_slots` with, for any kind but an id: its `default`, else the first of its
 // fixed names, the least of its range, the first position (the last one for a place that may go past the end), or null for a position
-// the list has none of when the place may be none.
-function startSlotValue(slot, positionList) {
+// the list has none of when the place may be none. A place whose value goes on from the one shown (`goes_on`: a clock's next time) starts there: `context`
+// holds the content and the targets of the last such action before it.
+function startSlotValue(slot, positionList, {data, lastValue} = {}) {
+  const next = slot.goes_on && data ? findNextTime(slot.goes_on, data[slot.goes_on.from], lastValue) : undefined;
+  if (next !== undefined) {
+    return next;
+  }
   switch (readSlotKind(slot)) {
     case "names":
       return slot.names[0];
@@ -2301,7 +2311,8 @@ export function arrangeTargetsInSlots(slotList, choiceList, targets, context = {
     } else {
       const isTaken = (position) => kind === "positions" && slotList.some((other, at) => at < place && other.positions?.list === slot.positions.list && arranged[at] === position);
       const freeList = positionList.filter((position) => !isTaken(position));      // two places of one list start as two different things (the cells of a swap)
-      arranged.push(carried !== undefined && isSlotValueHeld(slot, carried, choiceList, positionList) ? carried : startSlotValue(slot, freeList.length > 0 ? freeList : positionList));
+      arranged.push(carried !== undefined && isSlotValueHeld(slot, carried, choiceList, positionList) ? carried
+        : startSlotValue(slot, freeList.length > 0 ? freeList : positionList, {data: context.data, lastValue: context.lastTargets?.[place]}));
     }
   }
   return arranged;
@@ -2349,6 +2360,7 @@ export function arrangeEventTargets(entry, data, event, priorEvents = [], previo
     return event;
   }
   const context = {positionLists: listSlotPositionLists(entry, event.action, data, priorEvents),
+                   data, lastTargets: priorEvents.findLast((prior) => prior.action === event.action)?.targets,
                    previousSlotList: previousAction === event.action ? slotList : listTargetSlots(entry, previousAction, data)};
   return {...event, targets: arrangeTargetsInSlots(slotList, collectTargetChoices(entry, data), event.targets, context)};
 }

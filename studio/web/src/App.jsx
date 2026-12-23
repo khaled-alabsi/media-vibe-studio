@@ -28,6 +28,7 @@ import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as fieldPicking from "./field_pick.js";
 import {holdsUnit, readTypedNumber, sayNotNumber} from "./picture_typing.js";
+import {readTime, sayNotTime, sayTime} from "./clock_times.js";
 import {canResize, resizePicture} from "./picture_size.js";
 import {cleanDigits, listCountSteps} from "./counted_things.js";
 import {removeStep, sayPointer, sayStep} from "./picked_step.js";
@@ -792,7 +793,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       setNotice({label: settledLabel || label || fieldPicking.sayNothingMoved(sceneEntry.dataSchema, scene.data, pick.field, true), isUndone: true});
       return false;
     }
-    markUndo(settledLabel || label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written));
+    markUndo(settledLabel || label || fieldPicking.sayPull(sceneEntry.dataSchema, scene.data, changed.data, pick.field, written, sceneEntry.actions, scene));
     if (madeField) {
       setPickedField({field: madeField, textField: fieldPicking.findNamePath(sceneEntry.dataSchema, madeField), sceneId: scene.id});
     } else {
@@ -805,10 +806,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const fieldName = !fieldItem ? "This item" : sayStep(sceneEntry.dataSchema, scene, fieldItem.field, sceneEntry.actions)
     || sayPointer(sceneEntry.dataSchema, scene.data, fieldItem.field, fieldItem.textField, fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField))
     || fieldPicking.sayPickedName(sceneEntry.dataSchema, scene, fieldItem.field, fieldItem.textField, sceneEntry.actions);
+  // a time is typed as the picture writes it ("5:00"), any other number as a number
+  const isTimePicked = isNumberPicked && fieldPicking.isTimeAt(sceneEntry.dataSchema, scene, fieldItem.textField, sceneEntry.actions);
+  const readTyped = isTimePicked ? readTime : readTypedNumber;
   // the box keeps what is typed while it is no number yet ("", "12."), the picture keeping the number before it
   const readShownNumber = () => {
-    const typed = typedNumber?.field === fieldItem.textField ? readTypedNumber(typedNumber.text) : undefined;
-    return typed === null || (typed !== undefined && Number(typed) === fieldWords) ? typedNumber.text : String(fieldWords ?? "");      // "1.0" on the way to "1.05" is 1
+    const typed = typedNumber?.field === fieldItem.textField ? readTyped(typedNumber.text) : undefined;
+    return typed === null || (typed !== undefined && Number(typed) === fieldWords) ? typedNumber.text : isTimePicked ? sayTime(fieldWords ?? 0) : String(fieldWords ?? "");      // "1.0" on the way to "1.05" is 1
   };
   // a dot's two numbers are typed as a pair: "50, 60" (the box keeps what is typed while it is no pair yet)
   const pairText = fieldItem && fieldPicking.isNumberPair(readPickedValue(fieldItem.field)) && (fieldItem.textField || fieldItem.field) === fieldItem.field
@@ -851,11 +855,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const readNumberOrWord = (text) => fieldPicking.readNumberOrWord(sceneEntry.dataSchema, scene, fieldItem.textField, sceneEntry.actions, text);      // for a box that takes both
   const fieldText = fieldItem && (typeof fieldWords === "string" || isNumberPicked) && !fieldPicking.isPictureField(sceneEntry.dataSchema, fieldItem.textField)
     && !fieldPicking.isChoiceField(sceneEntry.dataSchema, fieldItem.textField)      // one of a list: the bar offers the list
-    ? {key: fieldItem.textField, beside: besideBox, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked && readNumberOrWord("") === undefined,
+    ? {key: fieldItem.textField, beside: besideBox, value: isNumberPicked ? readShownNumber() : fieldWords, isNew: false, isFormula: false, isNumber: isNumberPicked && !isTimePicked && readNumberOrWord("") === undefined,      // a phone's number keys have no ":"
        title: fieldPicking.sayActionNumber(scene, fieldItem.textField, sceneEntry.actions) || fieldPicking.sayMatrixPlace(sceneEntry.dataSchema, fieldItem.textField) || fieldPicking.readBoxSchema(sceneEntry.dataSchema, scene.data, fieldItem.textField).title,     // the form box's own name
        maxLength: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).maxLength,   // the form box's own limit
        sizeDict: fieldPicking.readFieldSchema(sceneEntry.dataSchema, fieldItem.textField).word_sizes,   // words the tool draws large or small
-       problem: isNumberPicked && readNumberOrWord("") === undefined && fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) === "" ? sayNotNumber(readShownNumber(), fieldWords) : "",
+       problem: isTimePicked ? sayNotTime(readShownNumber(), fieldWords) : isNumberPicked && readNumberOrWord("") === undefined && fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) === "" ? sayNotNumber(readShownNumber(), fieldWords) : "",
        onChange: (text) => {
          const numberOrWord = text.trim() === "" && mayHoldNothing(fieldItem.textField) ? null : readNumberOrWord(text);
          if (isNumberPicked || typeof numberOrWord === "number") {
@@ -864,7 +868,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
          // words in a number's place go to the box the tool has for them (a time: "5 h 30 min"), else the number stays
          const wordsPath = isNumberPicked ? fieldPicking.findWordsPath(sceneEntry.dataSchema, fieldItem.textField) : "";
          const isSetByWords = wordsPath !== "" && fieldPicking.readFieldSchema(sceneEntry.dataSchema, wordsPath).sets_number !== undefined && holdsUnit(text);
-         const typed = numberOrWord === undefined && isNumberPicked ? readTypedNumber(text) : text;
+         const typed = numberOrWord === undefined && isNumberPicked ? readTyped(text) : text;
          if (typed === null && (wordsPath === "" || text.trim() === "")) {
            return;
          }
@@ -936,6 +940,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        sayPull: (isMovable) => (isMovable && sceneEntry.actions?.[fieldPicking.readFieldValue(scene, fieldItem.field)?.action]?.pull_hint)
          || fieldPicking.sayPullHint(sceneEntry.dataSchema, scene.data, fieldItem.field, isMovable),
        ...listLimits,
+       onStopped: (reason) => setNotice({label: `Nothing moved. ${reason}`, isUndone: true}),
        count: countSteps && {less: makeCountButton(countSteps.less), more: makeCountButton(countSteps.more)},
        // what it does in the animation on the screen: a chalkboard has a bar and actions of its own
        here: sceneEntry.name === "chalkboard" ? null : {
@@ -1146,9 +1151,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       setPickedField((old) => (old ? {...old, field, textField: fieldPicking.followTextField(old.textField, old.field, field)} : old));
                     }}
                     onFieldReordered={sceneEntry ? (pick, targetField) => {   // a list's item dragged onto another takes its place;
-                      const unseen = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field);
-                      if (unseen) {
-                        setNotice({label: `Nothing moved. ${unseen}`, isUndone: true});
+                      const unmoved = fieldPicking.sayOrderUnseen(sceneEntry.dataSchema, pick.field) || fieldPicking.sayWhyStuck(sceneEntry.dataSchema, scene.data, pick.field, targetField);
+                      if (unmoved) {
+                        setNotice({label: `Nothing moved. ${unmoved}`, isUndone: true});
                         return;
                       }
                       const joined = fieldPicking.joinFieldItems(scene.data, pick.field, targetField, sceneEntry.dataSchema);   // a box is joined to it

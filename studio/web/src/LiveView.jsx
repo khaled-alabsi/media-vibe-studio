@@ -531,6 +531,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
   const [cutNote, setCutNote] = useState("");        // that the words just typed on the picture were longer than fits, once their box is closed
   useEffect(() => { setTyping(null); setTypeNote(""); setCutNote(""); }, [scene.id, scene.template, animationIndex]);
   useEffect(() => { setCutNote(""); }, [fieldPick?.field]);
+  useEffect(() => { setTypeNote(""); }, [scene.data]);      // it was about a picture that is another one now (a clock where a countdown stood)
   // what a pull of the picked thing does: the page says whether it moves the thing itself
   const pullHint = fieldPick?.sayPull?.(Boolean(frameRef.current?.contentDocument?.defaultView?.D2V?.canDragField?.(fieldPick.field))) || "";
   // what a click alone does on a page whose things change by it ("Click a cell to turn its bit over"), in place of the line for every page

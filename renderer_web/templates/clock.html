@@ -285,7 +285,7 @@
       drawValue(findValue(time));
       const {field, path} = findTimeBox();
       [hourHand, minuteHand, ring, ringTrack].forEach((element) => kit.markField(element, field, path));
-      kit.markField(readout, field, isClock ? path : null);      // seconds are written as minutes, so they are typed in the form
+      kit.markField(readout, field, path);      // the studio's box takes seconds as the readout writes them, "05:00"
     });
     kit.setDragFilter((field) => field === findTimeBox().field);
     kit.onDrag((field, move) => {

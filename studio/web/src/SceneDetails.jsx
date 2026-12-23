@@ -218,7 +218,7 @@ function SlotPicker({slotList, choiceList, positionLists, placeLabelLists = [], 
           }
           if (kind === "number") {
             const emptied = slot.optional !== undefined ? "" : null;      // a place that may be left out is left out; any other is empty (red), not a number made up
-            return boxOf(slot, place, {type: "number", minimum: slot.number.minimum, maximum: slot.number.maximum, ...(slot.default === undefined ? {} : {default: slot.default})},
+            return boxOf(slot, place, {type: "number", minimum: slot.number.minimum, maximum: slot.number.maximum, shown_as: slot.shown_as, ...(slot.default === undefined ? {} : {default: slot.default})},
                          held[place], (next) => changeAt(place, next === undefined ? emptied : next));
           }
           const isPosition = kind === "positions";

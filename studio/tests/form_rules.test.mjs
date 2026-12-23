@@ -265,7 +265,7 @@ test("a wrong kind of value, a stack's 11th cell and a clock's start are said in
   assert.equal(say(clock, {mode: "clock", start: "30"}, "clock: start: '30' does not match '^\\\\d{1,2}:\\\\d{2}$'"),
                "Time it starts at is not allowed: A time of day such as 09:00");
   assert.equal(say(clock, {mode: "countdown", start: "09:00"}, "clock: start: '09:00' is not of type 'number'"),
-               "Time it starts at needs a number: Seconds to count down from, such as 30");
+               "Time it starts at needs a number: Minutes and seconds to count down from, such as 5:00");
   assert.equal(say(clock, {mode: "stopwatch", start: {}}, "clock: start: {} is not of type 'number'"), "Time it starts at is not a value");
   assert.equal(say(clock, {mode: "countdown", start: 30}, "clock: start: 30 is not of type 'string'"), "",
                "a finding about a start the form takes as right has no words");

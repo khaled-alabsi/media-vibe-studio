@@ -11,7 +11,7 @@ import {PlaceNameField} from "./PlaceNameField.jsx";
 import {canHaveFaces, readKnownFaces} from "./photo_faces.js";
 import * as photoPlaces from "./photo_place.js";
 import {findPictureAddress, followFileKind, sayPictureName} from "./picture_choice.js";
-import {findListLimits, isNamedByItsWords} from "./field_pick.js";
+import {findListLimits, isNamedByItsWords, sayWhyStuck} from "./field_pick.js";
 import {sayItemMoved, sayPlainItem} from "./undo_words.js";
 import {followItemKeys} from "./item_keys.js";
 import {useUndoMark} from "./undo_mark.js";
@@ -28,6 +28,8 @@ import {
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
 import {cleanDigits, sayCount} from "./counted_things.js";
+import {isTimeBox, readTime, sayTime} from "./clock_times.js";
+import {listShownFollowed, listUnfollowable} from "./followed_items.js";
 import {carryKeyGroup} from "./kind_change.js";
 import {carryNumbers, nameKind, nameTypeKind} from "./value_kinds.js";
 import {dropStars} from "./word_sizes.js";
@@ -106,6 +108,35 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
                    onChange(Number(text));      // left as typed: the box shows red like any number outside
                  }
                }} />
+  );
+}
+
+// The box of a time the picture writes as minutes and seconds: "5:00" typed there is 300 seconds, a bare "90" is 90. What is half typed ("5:") waits and shows
+// red, and a text that is no time goes back to the time held once the box is left.
+export function TimeBox({label, ariaLabel, value, placeholder = "", onChange}) {
+  const shown = typeof value === "number" ? sayTime(value) : value === undefined || value === null ? "" : String(value);
+  const [typed, setTyped] = useState(shown);
+  const [lastValue, setLastValue] = useState(value);
+  if (lastValue !== value) {      // changed by this box, or from outside (Undo, a pull on the picture)
+    setLastValue(value);
+    if (readTime(typed) !== (value ?? null)) {
+      setTyped(shown);
+    }
+  }
+  const isWrong = typed.trim() !== "" && readTime(typed) === null;
+  return (
+    <TextInput label={label} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={typed} placeholder={placeholder === "" ? undefined : placeholder} autoComplete="off"
+               error={isWrong || typeof value !== "number" ? true : undefined} data-takes-time="yes"
+               onFocus={(event) => event.currentTarget.select()}
+               onChange={(event) => {
+                 const text = event.currentTarget.value;
+                 setTyped(text);
+                 const seconds = readTime(text);
+                 if (seconds !== null || text.trim() === "") {
+                   onChange(seconds ?? undefined);
+                 }
+               }}
+               onBlur={() => setTyped(shown)} />
   );
 }
 
@@ -201,6 +232,14 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
       <>
         <Checkbox label={name} aria-label={label} name={nameInput(label)} checked={Boolean(value ?? schema.default ?? false)}
                   onChange={(event) => onChange(event.currentTarget.checked)} />
+        {hint}
+      </>
+    );
+  }
+  if (isTimeBox(schema)) {
+    return (
+      <>
+        <TimeBox label={name} ariaLabel={label} value={value} onChange={onChange} />
         {hint}
       </>
     );
@@ -461,12 +500,16 @@ function MatrixField({label, schema, value, onChange}) {
 
 const NO_ITEMS = [];    // a list the scene leaves out: the same empty list at every drawing
 
-function ListField({label, fieldKey, schema, value, isRequired = true, onChange, newItem, idWord, exampleList, record}) {
+function ListField({label, fieldKey, schema: listSchema, value, isRequired = true, onChange, newItem, idWord, exampleList, record}) {
   const markUndo = useUndoMark();
   const listPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
+  // what a commit follows is chosen from the ones before it, each once; its box shows every line the picture draws
+  const followedIdList = listShownFollowed(contentContext.schema, contentContext.data, listPath);
+  const lateIdList = listUnfollowable(contentContext.schema, contentContext.data, listPath);
+  const schema = lateIdList === undefined ? listSchema : {...listSchema, uniqueItems: true, items: {...listSchema.items, exclude_choices: lateIdList}};
   const idWordByList = useContext(ListIdWordContext);
-  const itemList = Array.isArray(value) ? value : NO_ITEMS;
+  const itemList = followedIdList ?? (Array.isArray(value) ? value : NO_ITEMS);
   const [heldKeys, setHeldKeys] = useState(null);
   const cardKeys = followItemKeys(heldKeys, itemList);
   if (cardKeys !== heldKeys) {
@@ -476,12 +519,14 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const freeChoiceList = listFreeItemChoices(schema, itemList, contentContext.schema, contentContext.data);      // the words or the ids a list that may not repeat does not hold yet
   // each item of such a list offers the choices it does not hold yet and its own, so no two items name the same one
   const itemSchemaAt = (index) => (freeChoiceList !== undefined && itemSchema.choose_from !== undefined
-    ? {...itemSchema, exclude_choices: itemList.filter((_, place) => place !== index && itemList[place] !== itemList[index]).map(String)} : itemSchema);
+    ? {...itemSchema, exclude_choices: [...(itemSchema.exclude_choices || []), ...itemList.filter((_, place) => place !== index && itemList[place] !== itemList[index]).map(String)]} : itemSchema);
+  const followableList = lateIdList === undefined ? undefined : freeChoiceList.filter((id) => !lateIdList.includes(String(id)));
   const buildNewItem = () => (newItem ? newItem()
+    : followableList !== undefined ? followableList.at(-1)      // a merge brings in the commit made last before it
     : buildListItem({listSchema: schema, itemList, exampleList, idWord: idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), record,
                      faceList: fieldKey === "faces" && canHaveFaces(contentContext.data?.src) ? readKnownFaces(contentContext.data.src, madeFolder) : undefined,
                      dataSchema: contentContext.schema, data: contentContext.data, frame: contentContext.frame}));
-  const whyFull = sayWhyFull(schema, itemList, contentContext.schema, contentContext.data);
+  const whyFull = followableList?.length === 0 ? "nothing else stands before it" : sayWhyFull(schema, itemList, contentContext.schema, contentContext.data);
   const canAdd = whyFull === "";
   const canRemove = itemList.length > (schema.minItems || 0) || Array.isArray(schema.takes_over);      // one photo left goes back to the box it came from
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
@@ -562,10 +607,10 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
           {!isPlaceList && (
             <div className="item-buttons">
               {index > 0 && !schema.counts && (      /* a counted thing is known by its place: a shell never changes places with another */
-                <ItemIconButton icon="up" label={`Move ${label} ${index + 1} up`} onClick={() => moveItem(index, -1)} />
+                <ItemIconButton icon="up" label={`Move ${label} ${index + 1} up`} whyNot={sayWhyStuck(contentContext.schema, contentContext.data, joinFieldPath(listPath, index), joinFieldPath(listPath, index - 1))} onClick={() => moveItem(index, -1)} />
               )}
               {index < itemList.length - 1 && !schema.counts && (
-                <ItemIconButton icon="down" label={`Move ${label} ${index + 1} down`} onClick={() => moveItem(index, 1)} />
+                <ItemIconButton icon="down" label={`Move ${label} ${index + 1} down`} whyNot={sayWhyStuck(contentContext.schema, contentContext.data, joinFieldPath(listPath, index), joinFieldPath(listPath, index + 1))} onClick={() => moveItem(index, 1)} />
               )}
               {canRemove && (
                 <RemoveButton label={`Remove ${label} ${index + 1}`}

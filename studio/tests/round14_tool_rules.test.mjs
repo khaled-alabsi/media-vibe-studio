@@ -179,7 +179,7 @@ test("every action of the typed tools has a box of its own kind for each target 
   const kindsOf = (entry, action, data) => model.listTargetSlots(entry, action, data).map((slot) => model.readSlotKind(slot));
   assert.deepEqual(kindsOf(bits, "set"), ["positions", "number"]);
   assert.deepEqual(kindsOf(bits, "shift"), ["names", "number"]);
-  assert.deepEqual(kindsOf(clock, "run"), ["value"]);
+  assert.deepEqual(["clock", "countdown", "stopwatch"].map((mode) => kindsOf(clock, "run", {mode}).join()), ["value", "number", "number"]);
   assert.deepEqual(kindsOf(clock, "mark"), ["text"]);
   assert.deepEqual(kindsOf(cycle, "start"), ["ids"]);
   assert.deepEqual(kindsOf(cycle, "advance"), ["number"]);

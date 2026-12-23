@@ -4,11 +4,13 @@
 import {ActionIcon} from "@mantine/core";
 import {Icon} from "./icons.jsx";
 
-// `label` names what the button does ("Move animation 2 up"): the screen reader, the hover title and the keyboard read it.
-export function ItemIconButton({icon, label, color, onClick}) {
+// `label` names what the button does ("Move animation 2 up"): the screen reader, the hover title and the keyboard read it. `whyNot`: why it is off here
+// ("“add search box” follows “first page”, so it stays after it"), read from the mouse resting on it.
+export function ItemIconButton({icon, label, color, whyNot = "", onClick}) {
+  const isOff = whyNot !== "";
   return (
-    <ActionIcon className="item-icon-button" size="input-sm" variant="subtle" color={color} aria-label={label} title={label}
-                onClick={onClick}>
+    <ActionIcon className="item-icon-button" size="input-sm" variant="subtle" color={color} aria-label={label} title={isOff ? whyNot : label}
+                data-disabled={isOff ? "true" : undefined} aria-disabled={isOff ? "true" : undefined} onClick={isOff ? undefined : onClick}>
       <Icon name={icon} size={18} />
     </ActionIcon>
   );
