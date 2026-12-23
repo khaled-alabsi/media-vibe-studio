@@ -478,7 +478,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const buildNewItem = () => (newItem ? newItem()
     : buildListItem({listSchema: schema, itemList, exampleList, idWord: idWord ?? idWordByList[fieldKey] ?? sayIdWordOfKey(fieldKey), record,
                      faceList: fieldKey === "faces" && canHaveFaces(contentContext.data?.src) ? readKnownFaces(contentContext.data.src, madeFolder) : undefined,
-                     dataSchema: contentContext.schema, data: contentContext.data}));
+                     dataSchema: contentContext.schema, data: contentContext.data, frame: contentContext.frame}));
   const whyFull = sayWhyFull(schema, itemList, contentContext.schema, contentContext.data);
   const canAdd = whyFull === "";
   const canRemove = itemList.length > (schema.minItems || 0) || Array.isArray(schema.takes_over);      // one photo left goes back to the box it came from
@@ -500,7 +500,7 @@ function ListField({label, fieldKey, schema, value, isRequired = true, onChange,
   const shownSchema = (itemSchema.properties || {})[shownKey];
   const sayShown = (shown) => (Array.isArray(shownSchema?.prefix_choices) ? sayPictureName(shownSchema, shown, pictureList) : dropStars(String(shown)));
   const wordsOfItem = (index) => (sayKindName(schema.kind_names, itemList[index]) ? sayKindName(schema.kind_names, itemList[index])
-    : schema.item_name && isRecord(itemList[index]) ? sayNumberedItem(schema.item_name, itemList[index], index)
+    : schema.item_name && isRecord(itemList[index]) ? sayNumberedItem(schema.item_name, itemList[index], index, itemList)
     : isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? sayShown(itemList[index][shownKey])
     :sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
   // the numbers of a bar chart's case are headed by their measures' names; once each measure has its number, the

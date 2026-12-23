@@ -1225,9 +1225,15 @@
    "title": "The question to the viewer",
    "musicInPauses": "up",
    "context": "After his death and his wish: a photo of him not shown before, a pause, then the closing question alone.",
-   "template": "brush_photo",
+   "template": "depth_photo",
    "data": {
-    "src": "resource:2007-weir-stage-4x.jpg"
+    "src": "resource:2007-weir-stage-4x.jpg",
+    "face": {
+     "x": 0.1,
+     "y": 0.1,
+     "w": 0.38,
+     "h": 0.42
+    }
    },
    "animations": [
     {
@@ -1235,7 +1241,7 @@
      "seconds": 1.5,
      "events": [
       {
-       "action": "paint_in",
+       "action": "pop",
        "targets": [],
        "at": 0.0
       }

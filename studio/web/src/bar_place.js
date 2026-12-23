@@ -4,7 +4,11 @@ import {isShown} from "./stage_text.js";
 // there (`roomBelow`), so it covers nothing; else under the title ({top}), else, where it would hide the picked thing, right under that thing
 // ({top}), else at the frame's foot ({}). Of those that leave the picked thing free, the one is taken that covers
 // the fewest of the other drawn things (`drawnList`, each {top, bottom}). `barHeight` holds the bar with its room above and below.
-export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight = Infinity, roomBelow = 0, drawnList = []}) {
+// While a note stands at the foot (`isFootTaken`: why the scene cannot be drawn), the bar stays under the title.
+export function placeBar({titleBottom = 0, itemTop, itemBottom, barHeight = 0, frameHeight = Infinity, roomBelow = 0, drawnList = [], isFootTaken = false}) {
+  if (isFootTaken) {
+    return {top: titleBottom};
+  }
   if (barHeight > 0 && roomBelow >= barHeight) {
     return {top: frameHeight};
   }

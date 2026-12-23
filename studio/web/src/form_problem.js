@@ -126,6 +126,9 @@ function sayMissingTargetOfFinding(entry, data, text, animationList) {
 export function sayCheckerSentence(entry, finding) {
   const detail = String(finding.detail);
   const prefix = entry ? `${entry.name}: ` : "";
+  if (finding.code === "PICTURE_SEARCH_FAILED") {      // the sources' own error ("HTTP Error 429: Too many requests") says nothing a person can do
+    return "The photo search does not answer right now. Try again in a minute, or choose a picture of your own.";
+  }
   return finding.code === "OBJECT_OUTSIDE_FRAME" ? removeBackticks(prefix !== "" && detail.startsWith(prefix) ? detail.slice(prefix.length) : detail) : detail;
 }
 

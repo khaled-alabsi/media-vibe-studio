@@ -275,7 +275,7 @@ function passOnMarks(item, beside, itemProps) {
 // Give me the data with a new item after the list item at the path, as {data, field: the new item's path}, or null when the
 // path names no item of a list. A box of a flowchart ("nodes" joined by "edges") is also joined to the picked box; added at an arrow, a box stands in it.
 // `faceList` holds the faces found on the photo, for a list of faces: the new card stands on the next one without a card.
-export function addBeside(data, path, textKey, schema, faceList = []) {
+export function addBeside(data, path, textKey, schema, faceList = [], frame = undefined) {
   const partList = splitPath(path);
   const place = partList[partList.length - 1];
   const listPartList = partList.slice(0, -1);
@@ -307,7 +307,7 @@ export function addBeside(data, path, textKey, schema, faceList = []) {
   const built = buildNeighbour(data, list[place], key, needed, schema, path, {next: list[place + 1], previous: list[place - 1]});
   const continued = isRecord(built) && itemSchema ? continueSeries(built, {properties: listNextFields(itemSchema)}, list) : built;      // a period goes on from the ones before it
   const finished = schema ? finishNewItem({made: continued, listSchema: {...readFieldSchema(schema, listPartList.join(".")), items: itemSchema}, itemList: list, besideIndex: place,
-                                           dataSchema: schema, data}) : continued;
+                                           dataSchema: schema, data, frame}) : continued;
   const free = listPartList.at(-1) === "faces" && itemSchema ? placeOnFreeFace(itemSchema, finished, list, faceList) : finished;
   const named = makeNewNameUnique(free, key, list);
   const {item, beside} = isRecord(named) && isRecord(list[place]) ? passOnMarks(named, list[place], itemProps) : {item: named, beside: list[place]};
@@ -676,7 +676,7 @@ export function sayItemName(schema, data, path) {
     return kindName;
   }
   if (listSchema.item_name && isRecord(item)) {
-    return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()));
+    return sayNumberedItem(listSchema.item_name, item, Number(String(path).split(".").pop()), readFieldValue(data, String(path).slice(0, String(path).lastIndexOf("."))));
   }
   if (isNumberPair(item)) {                          // a dot is known by where it stands
     return item.join(", ");

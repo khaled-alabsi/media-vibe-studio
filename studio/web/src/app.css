@@ -179,6 +179,15 @@ small { font-size: var(--mantine-font-size-xs); }
 .picked-outline { position: absolute; z-index: 3; pointer-events: none; border-radius: 6px;
                   outline: calc(3px * var(--inverse-scale)) solid var(--mantine-primary-color-filled);
                   outline-offset: calc(2px * var(--inverse-scale)); }
+/* the corner a picked picture is made larger or smaller at: a small square to see, a finger's width to hit */
+.size-handle { position: absolute; right: calc(-14px * var(--inverse-scale)); bottom: calc(-14px * var(--inverse-scale)); width: calc(28px * var(--inverse-scale));
+               height: calc(28px * var(--inverse-scale)); pointer-events: auto; cursor: nwse-resize; touch-action: none; }
+.size-handle::after { content: ""; position: absolute; inset: calc(8px * var(--inverse-scale)); box-sizing: border-box; background: var(--mantine-color-body);
+                      border: calc(2px * var(--inverse-scale)) solid var(--mantine-primary-color-filled); }
+@media (pointer: coarse) {
+  .size-handle { right: calc(-22px * var(--inverse-scale)); bottom: calc(-22px * var(--inverse-scale)); width: calc(44px * var(--inverse-scale)); height: calc(44px * var(--inverse-scale)); }
+  .size-handle::after { inset: calc(14px * var(--inverse-scale)); }
+}
 /* the same round a line or a slanted thing, along its own shape */
 .picked-shape { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: 3; pointer-events: none; }
 .picked-shape path { fill: none; stroke: var(--mantine-primary-color-filled); stroke-width: calc(3px * var(--inverse-scale)); stroke-linejoin: round; }
@@ -706,6 +715,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .editor[data-tab=details] .panels { display: flex; flex-direction: column; }
   .editor[data-tab=details] .panel-view { display: flex; flex: none; height: 28dvh; }
   .editor[data-tab=details] .panel-details { flex: 1; min-height: 0; height: auto; }
+  .editor[data-form-fresh=true] .panel-details { pointer-events: none; }     /* the second of two quick taps on the picture presses no button of the form */
   .editor[data-tab=details] .panel-view > :not(.live-view),
   .editor[data-tab=details] .live-view > :not(.stage) { display: none; }
   .editor[data-tab=details] .live-view { overflow: hidden; grid-template-rows: minmax(0, 1fr); }
