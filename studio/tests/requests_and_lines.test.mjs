@@ -83,6 +83,14 @@ test("a drawn message needs one line of words, not a method defect", () => {
   assert.deepEqual(joined.messages.at(-1), {from: "app", to: "db", request: {path: "New"}, id: "app-db"});
 });
 
+test("a drawn message is sent after the row above it, the answer included defect", () => {
+  // Defect: it was sent between the last message and that one's answer, though it stands under both.
+  const data = {parties: PARTIES, messages: [MESSAGES.messages[0]]};
+  const scene = makeScene(REQUEST, data, [[{action: "send", targets: ["ask"]}], [{action: "reply", targets: ["ask"]}]]);
+  const joined = joinFieldItems(data, "parties.1", "parties.2", REQUEST.dataSchema);
+  assert.deepEqual(listTurns(changeSceneContent(REQUEST, scene, joined)), ["send ask", "reply ask", "send api-db"]);
+});
+
 test("a line added between two lines is typed between them defect", () => {
   // Defect: it stood second on the screen and was typed last. Fix: it takes its place among the lines the action names.
   const scene = makeExample(TERMINAL);

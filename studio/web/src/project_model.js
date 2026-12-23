@@ -1198,11 +1198,13 @@ function moveAnimationNumbers(schema, value, place, count) {
 // Give me the place among the animations where a new item comes in: right after the last animation that names the item beside it (by the last
 // of the actions that bring items in one after another (`comingList`), else by the first of them, else by any),else after the last one that brings an item in, else at the end; before a closing animation (an action with
 // `comes_last`: the camera goes back to the whole photo) that ends the scene.
-function findComingPlace(animationList, comingList, besideTarget, actionDict = {}) {
-  const [[actionName], lastStep] = [comingList[0], comingList.at(-1)];
+// `saidBy`: the list's actions that go together ("send, reply"): the new item waits for the last of them that the item beside it has.
+function findComingPlace(animationList, comingList, besideTarget, actionDict = {}, saidBy = "") {
+  const actionName = comingList[0][0];
+  const togetherList = saidBy.includes(",") ? saidBy.split(",").map((name) => name.trim()) : comingList.length > 1 ? comingList.at(-1) : [];
   const names = (event) => besideTarget !== undefined && (event.targets || []).map(String).includes(String(besideTarget));
   const findLast = (isWanted) => animationList.reduce((found, animation, at) => ((animation.events || []).some(isWanted) ? at : found), -1);
-  const isLastStep = (event) => comingList.length > 1 && lastStep.includes(event.action) && names(event);      // a second request waits for the first one's answer
+  const isLastStep = (event) => togetherList.includes(event.action) && names(event);     // a second request waits for the first one's answer
   const place = [isLastStep, (event) => event.action === actionName && names(event), names,(event) => event.action === actionName].map(findLast).find((at) => at >= 0);
   const isClosing = (animationList.at(-1)?.events || []).some((event) => actionDict[event.action]?.comes_last === true) && animationList.length > 1;
   return Math.min(place === undefined ? animationList.length : place + 1, isClosing ? animationList.length - 1 : animationList.length);
@@ -1240,7 +1242,7 @@ function followOneByOne(entry, scene, oldData) {
       } else if (current.animations.some((animation) => (animation.events || []).some((event) => (event.targets || []).map(String).includes(String(target))))) {
         continue;                       // an action is there already (the same request, now a message between two parties; the ring of a mark drawn on the photo)
       }
-      const at = findComingPlace(current.animations, comingList, place > 0 ? readTarget(place - 1) : undefined, entry.actions);
+      const at = findComingPlace(current.animations, comingList, place > 0 ? readTarget(place - 1) : undefined, entry.actions, field.said_by);
       const added = comingList.map((nameList) => ({words: "", mood: current.animations[at - 1]?.mood ?? "calm",
                                                    events: nameList.map((action) => completeEvent(entry, current.data, {action, targets: [target]}))}));
       current = {...current, data: moveAnimationNumbers(entry.dataSchema, current.data, at, added.length),
