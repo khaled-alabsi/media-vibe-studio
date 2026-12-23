@@ -60,6 +60,15 @@ def test_a_cropped_copy_with_a_page_of_its_own_is_refused_defect() -> None:
     assert len(refusal_list) == 1 and "(face.jpg)" in refusal_list[0], refusal_list
 
 
+def test_one_page_written_in_two_ways_is_one_photo_defect() -> None:
+    # Defect: one credit wrote an apostrophe as %27 and another as ', so the same photo passed as two.
+    # Fix: the pages are compared after their coded letters are read.
+    refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"river.jpg": f"{PAGE}Ann%27s_River.jpg"}),
+                                  sample=_build_project(words=FIRST_WORDS, file_dict={"water.jpg": f"{PAGE}Ann's_River.jpg"}))
+
+    assert len(refusal_list) == 1 and "(river.jpg)" in refusal_list[0], refusal_list
+
+
 def test_photos_of_its_own_and_a_shared_film_pass() -> None:
     film_dict = {"concert.mp4": "https://www.youtube.com/watch?v=concert"}
     refusal_list = _list_refusals(project=_build_project(words=OTHER_WORDS, file_dict={"sea.jpg": f"{PAGE}Sea.jpg"} | film_dict),

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import urllib.parse
 from pathlib import Path
 
 from services import photo_repeat_service
@@ -39,9 +40,10 @@ def _is_same_video(word_set: set[str],
 def _identify_photo(address: str) -> str:
     """Give me what is the same for every copy of the photo at this page: its Flickr number, or the page when it names none."""
 
-    flickr_number = FLICKR_NUMBER.search(address)
+    page = urllib.parse.unquote(address)                     # one page is written with %27 in one credit and with ' in another
+    flickr_number = FLICKR_NUMBER.search(page)
 
-    return flickr_number.group() if flickr_number else address
+    return flickr_number.group() if flickr_number else page
 
 
 def _find_shown_sources(project: dict) -> dict[str, str]:
