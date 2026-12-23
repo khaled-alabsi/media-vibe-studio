@@ -1329,7 +1329,7 @@ export function LiveView({project, scene, videoKind, entry, preview, isBuilding,
                                                                                         hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
           : (scene.template === "chalkboard" ? (isPhone ? "Tap a word, formula or sentence to change it." : "Tap a word, formula, arrow or sentence on the board to change it.")
-                                              : typeNote || cutNote || pullHint || (isPhone ? tapHint.replace(/^Click/, "Tap") : tapHint) || (isPhone ? "Tap the drawing to change it."
+                                              : typeNote || cutNote || pullHint || (isPhone ? tapHint.replace(/^Click/, "Tap").replace(/, double-click.*$/, ".") : tapHint) || (isPhone ? "Tap the drawing to change it."
                                                          : "Click the drawing to pick a thing, double-click its words to type on them."))}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
