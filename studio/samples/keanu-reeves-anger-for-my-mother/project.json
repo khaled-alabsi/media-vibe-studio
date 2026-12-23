@@ -647,8 +647,8 @@
    "id": "s06-thanks",
    "title": "His thanks",
    "titleIsDefault": true,
-   "context": "The play brought up an anger for his mother; now, ten years later, what he says to her in front of a crowd.",
-   "turn": "from an anger, to a thanks",
+   "context": "The play brought up an anger for his mother; now, ten years later, what he says to her in front of a crowd, and how he brings her to the Oscars.",
+   "turn": "from an anger, to a son beside his mother",
    "template": "year_ruler",
    "data": {
     "frames": [
@@ -672,6 +672,16 @@
       "id": "thanks",
       "src": "resource:2013-tiff-gabbot-portrait.jpg",
       "year": 2005
+     },
+     {
+      "id": "oscars",
+      "src": "resource:2025-tiff-01.jpg",
+      "year": 2020
+     },
+     {
+      "id": "carpet",
+      "src": "resource:2025-tiff-02.jpg",
+      "year": 2020
      }
     ]
    },
@@ -750,35 +760,7 @@
        "at": 0.0
       }
      ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s07-oscars",
-   "title": "The red carpet",
-   "titleIsDefault": true,
-   "context": "He thanked her before a crowd; now, fifteen years later, he brings her to the Oscars.",
-   "turn": "from a thanks, to a son beside his mother",
-   "template": "brush_photo",
-   "data": {
-    "photos": [
-     {
-      "src": "resource:2025-tiff-01.jpg",
-      "from_animation": 1
-     },
-     {
-      "src": "resource:2025-tiff-02.jpg",
-      "from_animation": 2
-     }
-    ],
-    "spots": []
-   },
-   "animations": [
+    },
     {
      "words": "In two thousand twenty, he brought her to the Oscars.",
      "mood": "neutral",
@@ -788,8 +770,10 @@
      },
      "events": [
       {
-       "action": "paint_in",
-       "targets": [],
+       "action": "show",
+       "targets": [
+        "oscars"
+       ],
        "at": 0.0
       }
      ]
@@ -801,7 +785,15 @@
       "kind": "goes_on",
       "picksUp": "he brought her to the Oscars"
      },
-     "events": []
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "carpet"
+       ],
+       "at": 0.0
+      }
+     ]
     }
    ],
    "avatar": {

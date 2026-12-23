@@ -794,8 +794,8 @@
    "id": "s07-two-films",
    "title": "The two films",
    "titleIsDefault": true,
-   "context": "The campfire scene was the best thing he had done; now both films come out, and the big one earns far more.",
-   "turn": "from the best scene, to the smaller sum",
+   "context": "The campfire scene was the best thing he had done; now both films come out, the big one earns far more, he says why he made the small one, and why he said the words.",
+   "turn": "from one or the other, to both",
    "template": "year_ruler",
    "data": {
     "frames": [
@@ -809,6 +809,22 @@
       "id": "wave",
       "src": "resource:2007-santa-cruz-surfer-wave-tall.jpg",
       "year": 1991
+     },
+     {
+      "id": "needed",
+      "src": "resource:2024-lana-primavera-tall.jpg",
+      "year": 2015,
+      "caption": "The Telegraph"
+     },
+     {
+      "id": "big",
+      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
+      "year": 2015
+     },
+     {
+      "id": "why",
+      "src": "resource:2024-dogstar-kentish-cropped.jpg",
+      "year": 2015
      }
     ]
    },
@@ -853,34 +869,7 @@
        "at": 0.0
       }
      ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s08-real-experience",
-   "title": "What he needed",
-   "titleIsDefault": true,
-   "context": "The small film earned far less; now his own words on why he made it.",
-   "turn": "from the money, to what he needed",
-   "template": "clipping_photo",
-   "data": {
-    "src": "resource:2024-lana-primavera-tall.jpg",
-    "face": {
-     "x": 0.214,
-     "y": 0.16,
-     "w": 0.593,
-     "h": 0.51
     },
-    "paper": "The Telegraph",
-    "year": 2015,
-    "quote": "I needed a real experience ..."
-   },
-   "animations": [
     {
      "words": "But he told the Telegraph why he had made the small one.",
      "mood": "neutral",
@@ -890,9 +879,18 @@
      },
      "events": [
       {
-       "action": "clip_in",
-       "targets": [],
-       "at": 0.8
+       "action": "show",
+       "targets": [
+        "needed"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "needed"
+       ],
+       "at": 0.35
       }
      ]
     },
@@ -903,42 +901,8 @@
       "kind": "question",
       "picksUp": "why he had made the small one"
      },
-     "events": [
-      {
-       "action": "clip_out",
-       "targets": [],
-       "at": 0.9
-      }
-     ]
-    }
-   ],
-   "avatar": {
-    "shape": "none",
-    "corner": "top-right",
-    "size": "small"
-   }
-  },
-  {
-   "id": "s09-why",
-   "title": "Why he said the words",
-   "titleIsDefault": true,
-   "context": "He needed the small film; now that he went on with big ones too, and that this is why he said the words.",
-   "turn": "from one or the other, to both",
-   "template": "brush_photo",
-   "data": {
-    "photos": [
-     {
-      "src": "resource:2014-john-wick-benavides-fists-tall.jpg",
-      "from_animation": 1
-     },
-     {
-      "src": "resource:2024-dogstar-kentish-cropped.jpg",
-      "from_animation": 2
-     }
-    ],
-    "spots": []
-   },
-   "animations": [
+     "events": []
+    },
     {
      "words": "Yet he went on making big films, and he called that very fun.",
      "mood": "neutral",
@@ -948,8 +912,10 @@
      },
      "events": [
       {
-       "action": "paint_in",
-       "targets": [],
+       "action": "show",
+       "targets": [
+        "big"
+       ],
        "at": 0.0
       }
      ]
@@ -961,7 +927,15 @@
       "kind": "cause",
       "picksUp": "he called that very fun"
      },
-     "events": []
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "why"
+       ],
+       "at": 0.0
+      }
+     ]
     }
    ],
    "avatar": {
