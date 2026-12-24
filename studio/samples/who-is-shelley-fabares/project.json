@@ -1,0 +1,1002 @@
+{
+ "name": "Who is Shelley Fabares",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "taste": "sound-picture",
+ "tasteReason": "The owner asked for this design for the next video; it also fits the story: a girl who does not trust her voice finds it, and one song outlives her.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "shelley-fabares-tender-courage",
+ "thread": "Shelley Fabares was sure she could not sing and could not speak in front of a star, and she did both all the same; at eighty she said what that had shown her, and the song she had nearly refused outlived her.",
+ "pictures": [
+  {
+   "file": "1994-shelley-emmys-4x.png",
+   "prompt": "Shelley Fabares after the Emmy Awards of 1994, cut to her alone and enlarged four times",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Shelley_Fabares_%26_Ken_(251555274).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1962-shelley-alone-4x.png",
+   "prompt": "Shelley Fabares in The Donna Reed Show, August 1962, cut to her alone and enlarged four times",
+   "credit": "ABC Television | public domain | https://commons.wikimedia.org/wiki/File:Shelley_Fabares_Paul_Petersen_Donna_Reed_Show_1962.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1966-shelley-magazine-4x.png",
+   "prompt": "Shelley Fabares about 1966, from a Japanese magazine, enlarged four times",
+   "credit": "Kokusai Johosha (国際情報社) | public domain | https://commons.wikimedia.org/wiki/File:Shelley-Fabares-1.png; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1958-shelley-alone-tall.png",
+   "prompt": "Shelley Fabares in The Donna Reed Show, 1958, cut to her alone and enlarged four times",
+   "credit": "ABC Television | public domain | https://commons.wikimedia.org/wiki/File:Shelley_Fabares_Paul_Petersen_Donna_Reed_Show_1958.JPG; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1958-shelley-father-tall.png",
+   "prompt": "Shelley Fabares and Carl Betz, her father in The Donna Reed Show, 1958, cut to the two and enlarged four times",
+   "credit": "ABC Television | public domain | https://commons.wikimedia.org/wiki/File:Donna_Reed_Show_cast_1958.JPG; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1961-donna-reed-large.jpg",
+   "prompt": "Donna Reed in 1961, enlarged",
+   "credit": "Unknown author | public domain | https://commons.wikimedia.org/wiki/File:Donna_Reed.jpg"
+  },
+  {
+   "file": "1960-shelley-alone-large.jpg",
+   "prompt": "Shelley Fabares in The Donna Reed Show, 1960, cut to her alone and enlarged",
+   "credit": "Batten, Barton, Durstine & Osborn | public domain | https://commons.wikimedia.org/wiki/File:Donna_Reed_Show_Cast_1960.JPG"
+  },
+  {
+   "file": "1960-donna-alone-tall.jpg",
+   "prompt": "Donna Reed in The Donna Reed Show, 1960, cut to her alone and enlarged",
+   "credit": "Batten, Barton, Durstine & Osborn | public domain | https://commons.wikimedia.org/wiki/File:Donna_Reed_Show_Cast_1960.JPG"
+  },
+  {
+   "file": "1959-darren-guitar-tall.jpg",
+   "prompt": "The singer James Darren with his guitar as a guest of The Donna Reed Show, 1959, cut to him and enlarged",
+   "credit": "ABC Television | public domain | https://commons.wikimedia.org/wiki/File:James_Darren_Shelley_Fabares_Donna_Reed_Show_1959.JPG"
+  },
+  {
+   "file": "1959-shelley-darren-large.jpg",
+   "prompt": "James Darren with his guitar and Shelley Fabares in The Donna Reed Show, 1959, enlarged",
+   "credit": "ABC Television | public domain | https://commons.wikimedia.org/wiki/File:James_Darren_Shelley_Fabares_Donna_Reed_Show_1959.JPG"
+  },
+  {
+   "file": "1962-shelley-paul-large.jpg",
+   "prompt": "Shelley Fabares and Paul Petersen in The Donna Reed Show, August 1962, enlarged",
+   "credit": "ABC Television | public domain | https://commons.wikimedia.org/wiki/File:Shelley_Fabares_Paul_Petersen_Donna_Reed_Show_1962.jpg"
+  },
+  {
+   "file": "1993-shelley-emmys-calm-4x.png",
+   "prompt": "Shelley Fabares after the Emmy Awards of 1993, cut to her alone and enlarged four times",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Ken_with_Shelley_Fabares_(251692239).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1957-elvis-presley.jpg",
+   "prompt": "Elvis Presley in a publicity photo for Jailhouse Rock, 1957",
+   "credit": "Metro-Goldwyn-Mayer | public domain | https://commons.wikimedia.org/wiki/File:Elvis_Presley_promoting_Jailhouse_Rock.jpg"
+  },
+  {
+   "file": "1968-elvis-alone.jpg",
+   "prompt": "Elvis Presley in a publicity photo for a film of 1968, cut to him alone and enlarged",
+   "credit": "Metro-Goldwyn-Mayer | public domain | https://commons.wikimedia.org/wiki/File:Stay_Away_Joe_-_Elvis_Presley.jpg"
+  },
+  {
+   "file": "1966-shelley-swing-large.jpg",
+   "prompt": "Shelley Fabares on a swing, 1966, enlarged",
+   "credit": "Youth Parade by Churchills | public domain | https://commons.wikimedia.org/wiki/File:Shelley_Fabares_1966.jpg"
+  },
+  {
+   "file": "1976-shelley-large.jpg",
+   "prompt": "Shelley Fabares in a press photo for The Practice, 1976, enlarged",
+   "credit": "NBC | public domain | https://commons.wikimedia.org/wiki/File:Shelley_Fabares_%22The_Practice%22_(1976_NBC_press_photo).jpg"
+  },
+  {
+   "file": "2022-piccolo-grave-tall.jpg",
+   "prompt": "The gravestone of the football player Brian Piccolo, whose illness the film Brian's Song tells, cut and enlarged",
+   "credit": "Nick Number | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Grave_of_Louis_Brian_Piccolo_(1943%E2%80%931970)_at_Saint_Mary_Catholic_Cemetery,_Evergreen_Park,_IL.jpg"
+  },
+  {
+   "file": "2026-mike-farrell-how-we-met.mp4",
+   "prompt": "Mike Farrell tells the Still Here Hollywood Podcast how he met Shelley Fabares, April 2026",
+   "credit": "Still Here Hollywood Podcast with Steve Kmetko | CC BY 3.0 | https://www.youtube.com/watch?v=dXLDDFCcnfo"
+  },
+  {
+   "file": "1975-mike-farrell-large.jpg",
+   "prompt": "Mike Farrell in M*A*S*H, 1975, enlarged",
+   "credit": "CBS Television | public domain | https://commons.wikimedia.org/wiki/File:Mike_Farrell_MASH_1975.JPG"
+  },
+  {
+   "file": "1990-congress-tall.jpg",
+   "prompt": "Congress in Washington, January 1990, cut to the speaker's desk",
+   "credit": "Architect of the Capitol | public domain | https://commons.wikimedia.org/wiki/File:1990_State_of_the_Union_(24352205876).jpg"
+  },
+  {
+   "file": "emmy-governors-ball-tall.jpg",
+   "prompt": "The Emmy on a white curtain at the Governors Ball, cut to the award and enlarged",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Governors_Ball_(2076430039).jpg"
+  },
+  {
+   "file": "1990s-pager-tall.jpg",
+   "prompt": "A pager of the 1990s, its plain backdrop made taller",
+   "credit": "Hades2k | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Motorola_Advisor.jpg"
+  },
+  {
+   "file": "1993-shelley-emmys-smile-4x.png",
+   "prompt": "Shelley Fabares smiling after the Emmy Awards of 1993, cut to her alone and enlarged four times",
+   "credit": "Alan Light | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Shelley_Fabares_at_the_1991_Emmy_Awards.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Shelley Fabares's face",
+   "context": "The first seconds: her face, the song everybody knows, the surprising fact that she had said she could not sing, and her name.",
+   "turn": "from a song everybody knows, to a girl who had said she could not sing it",
+   "template": "sound_bars",
+   "data": {
+    "photos": [
+     {
+      "id": "star",
+      "src": "resource:1994-shelley-emmys-4x.png",
+      "song": "Johnny Angel"
+     },
+     {
+      "id": "girl",
+      "src": "resource:1962-shelley-alone-4x.png",
+      "tint": "rose"
+     },
+     {
+      "id": "named",
+      "src": "resource:1966-shelley-magazine-4x.png",
+      "tint": "teal",
+      "name": "Shelley Fabares"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know the song Johnny Angel. The girl who sang it had told her producer she could not sing.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "song",
+       "targets": [
+        "star"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "girl"
+       ],
+       "at": 0.4
+      }
+     ]
+    },
+    {
+     "words": "Her name was Shelley Fabares.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The girl who sang it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "named"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [
+        "named"
+       ],
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-show",
+   "title": "The show",
+   "context": "The opening left open how a girl came to have a producer; now the television comedy she joined at fourteen, and the woman who played her mother.",
+   "turn": "from a girl of fourteen, to a daughter on television with a second mother",
+   "template": "sound_rings",
+   "data": {
+    "photos": [
+     {
+      "id": "fourteen",
+      "src": "resource:1958-shelley-alone-tall.png",
+      "tint": "violet",
+      "place": "Santa Monica",
+      "year": 1944
+     },
+     {
+      "id": "family",
+      "src": "resource:1958-shelley-father-tall.png",
+      "tint": "teal"
+     },
+     {
+      "id": "donna",
+      "src": "resource:1961-donna-reed-large.jpg",
+      "tint": "lilac"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At fourteen, Shelley joined that producer's comedy, The Donna Reed Show.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Shelley Fabares"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fourteen"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Born in Santa Monica in nineteen forty-four, she played Donna Reed's daughter. Donna became a second mother to her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Donna Reed Show"
+     },
+     "events": [
+      {
+       "action": "place",
+       "targets": [
+        "fourteen"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "year",
+       "targets": [
+        "fourteen"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "show",
+       "targets": [
+        "family"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "show",
+       "targets": [
+        "donna"
+       ],
+       "at": 0.68
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-then-sing",
+   "title": "Then sing",
+   "context": "Donna had become a second mother to her; now Donna's husband, the producer, asks Shelley for the one thing she thinks she cannot do.",
+   "turn": "from a girl who loves her show, to a girl who has to sing",
+   "template": "sound_string",
+   "data": {
+    "photos": [
+     {
+      "id": "cast",
+      "src": "resource:1960-donna-alone-tall.jpg",
+      "tint": "blue",
+      "year": 1961
+     },
+     {
+      "id": "asked",
+      "src": "resource:1960-shelley-alone-large.jpg",
+      "tint": "rose"
+     },
+     {
+      "id": "musician",
+      "src": "resource:1959-darren-guitar-tall.jpg",
+      "tint": "violet"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen sixty-one, the producer Tony Owen, Donna's husband, wanted Shelley to sing. He asked whether she loved the show. She did. He said, \"Then sing.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Donna"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cast"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "year",
+       "targets": [
+        "cast"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "show",
+       "targets": [
+        "asked"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "In the studio, she thought the musicians would walk out once she sang.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Then sing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "musician"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-song",
+   "title": "The song",
+   "context": "She expected the musicians to walk out once she sang; now the song she recorded all the same.",
+   "turn": "from a girl who fears the musicians, to a singer with a number one",
+   "template": "sound_wave",
+   "data": {
+    "songs": [
+     {
+      "id": "angel",
+      "src": "resource:1962-shelley-paul-large.jpg",
+      "tint": "teal",
+      "aim": {
+       "x": 0.4,
+       "y": 0.35
+      },
+      "title": "Johnny Angel",
+      "page": "lilac"
+     },
+     {
+      "id": "first",
+      "src": "resource:1959-shelley-darren-large.jpg",
+      "tint": "rose",
+      "aim": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "title": "Number one",
+      "year": 1962,
+      "page": "lemon"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But she recorded Johnny Angel. The song is about a girl whom Johnny does not notice.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the musicians would walk out"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "angel"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "title",
+       "targets": [
+        "angel"
+       ],
+       "at": 0.18
+      }
+     ]
+    },
+    {
+     "words": "Shelley sang it on the show, and it reached number one in nineteen sixty-two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Johnny Angel"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "title",
+       "targets": [
+        "first"
+       ],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-words",
+   "title": "Her words",
+   "context": "The song she had been afraid of was number one; more than sixty years later she looks back at those days and says what they showed her.",
+   "turn": "from a girl who was afraid, to a woman who knows what her fear was worth",
+   "template": "sound_quote",
+   "data": {
+    "src": "resource:1993-shelley-emmys-calm-4x.png",
+    "page": "sky",
+    "words": "Isn't it interesting what we find out about ourselves when we think we can't do something?",
+    "who": "Shelley Fabares"
+   },
+   "animations": [
+    {
+     "words": "At eighty, Shelley said this about those days.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Shelley sang it on the show"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "\"Isn't it interesting what we find out about ourselves when we think we can't do something?\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "said this about those days"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "words"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "print",
+       "targets": [
+        "who"
+       ],
+       "at": 0.7
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-elvis",
+   "title": "Elvis",
+   "context": "She had said what she learned from things she thought she could not do; now the next one, opening her mouth in front of Elvis Presley.",
+   "turn": "from a girl who cannot speak in front of a star, to his leading lady three times",
+   "template": "sound_rings",
+   "data": {
+    "photos": [
+     {
+      "id": "films",
+      "src": "resource:1966-shelley-magazine-4x.png",
+      "tint": "rose"
+     },
+     {
+      "id": "elvis",
+      "src": "resource:1957-elvis-presley.jpg",
+      "tint": "violet",
+      "place": "Elvis Presley"
+     },
+     {
+      "id": "watching",
+      "src": "resource:1968-elvis-alone.jpg",
+      "tint": "blue",
+      "place": "Girl Happy"
+     },
+     {
+      "id": "three",
+      "src": "resource:1966-shelley-swing-large.jpg",
+      "tint": "teal"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "After she left the show for films, Elvis Presley walked onto her set. She thought she would never open her mouth around him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "when we think we can't do something"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "films"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "elvis"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "place",
+       "targets": [
+        "elvis"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "Yet in Girl Happy, his character is hired to watch her, and they sing together. She was the only actress to make three films with him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never open her mouth"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "watching"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "place",
+       "targets": [
+        "watching"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "three"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-four-years",
+   "title": "Four years without work",
+   "context": "She had made three films with Elvis, more than any other actress, and the viewer expects her to go on; instead the work stops.",
+   "turn": "from a leading lady, to a woman without work who comes back",
+   "template": "sound_bars",
+   "data": {
+    "photos": [
+     {
+      "id": "waiting",
+      "src": "resource:1976-shelley-large.jpg",
+      "tint": "blue"
+     },
+     {
+      "id": "player",
+      "src": "resource:2022-piccolo-grave-tall.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But then, for four years, she got no work. The film Brian's Song gave her career new life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "three films with him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "waiting"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She played the wife of a football player dying of cancer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Brian's Song"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "player"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08-cable-car",
+   "title": "The cable car",
+   "context": "She had played a wife who stands by a dying man; now the man who will stand by her in her own life, told in his own voice.",
+   "turn": "from a woman who says she cannot, to a woman who turns back",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2026-mike-farrell-how-we-met.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 202.4,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "After a dinner in San Francisco, actor Mike Farrell offered her a cable car ride. He told a podcast what she said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "She played the wife"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "And she said, oh, I can't, I'm involved with. And I said, understood. And she turned away, and then she turned back and she said, sure, why not?",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "what she said"
+     },
+     "recording": "resource:2026-mike-farrell-how-we-met.mp4@202.4-210.3",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 1.2
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s09-illness",
+   "title": "The illness",
+   "context": "She turned back and said yes to the ride; now what came of it, and the years in which she lost her mother and nearly her own life.",
+   "turn": "from a wedding, to a wait for a liver",
+   "template": "sound_string",
+   "data": {
+    "photos": [
+     {
+      "id": "mike",
+      "src": "resource:1975-mike-farrell-large.jpg",
+      "tint": "teal"
+     },
+     {
+      "id": "congress",
+      "src": "resource:1990-congress-tall.jpg",
+      "place": "Congress"
+     },
+     {
+      "id": "emmy",
+      "src": "resource:emmy-governors-ball-tall.jpg"
+     },
+     {
+      "id": "ill",
+      "src": "resource:1993-shelley-emmys-smile-4x.png",
+      "tint": "violet",
+      "year": 1994
+     },
+     {
+      "id": "pager",
+      "src": "resource:1990s-pager-tall.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Her other romance ended, and she married Mike, a father of two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "I'm involved with"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mike"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her mother died of Alzheimer's disease, and Shelley told Congress about that illness.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she married Mike"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "congress"
+       ],
+       "at": 0.45
+      },
+      {
+       "action": "place",
+       "targets": [
+        "congress"
+       ],
+       "at": 0.65
+      }
+     ]
+    },
+    {
+     "words": "As a news anchor in the comedy Coach, she got two Emmy nominations.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Shelley"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "emmy"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "In nineteen ninety-four, Shelley fell through a floor, and tests showed her liver was ill.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "two Emmy nominations"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ill"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "year",
+       "targets": [
+        "ill"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "When it failed, only a donor's liver could save her. She waited twenty-two months, until her pager said one was there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "her liver was ill"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pager"
+       ],
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s10-death",
+   "title": "Her death",
+   "context": "The pager had told her that a liver was there; now how long it gave her, and what stays.",
+   "turn": "from a woman who was saved, to a song that stays",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:1994-shelley-emmys-4x.png",
+    "face": {
+     "x": 0.34,
+     "y": 0.2,
+     "w": 0.42,
+     "h": 0.33
+    },
+    "name": "Shelley Fabares",
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "That liver gave her almost twenty-six years, until she died of pneumonia.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "one was there"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.5,
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "words": "Mike lived on, and so did the song she nearly refused.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she died of pneumonia"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s11-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "The song she had nearly refused outlived her; after a pause over a calm photo of her, the video asks the viewer about a fear of their own.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1976-shelley-large.jpg",
+    "face": {
+     "x": 0.36,
+     "y": 0.1,
+     "w": 0.34,
+     "h": 0.42
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What did you do that you were sure you could not do?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}
