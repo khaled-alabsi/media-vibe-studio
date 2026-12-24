@@ -109,6 +109,7 @@ script validation, in which a separate reviewer judges every part of the words a
 | `tasks/` | Working notes of jobs done on the program, which uses nothing from it. |
 | `Containerfile`, `compose.yaml` | The container image and how its folders are mounted. Its start fills `assets/downloaded/` with `mvs fetch-assets`. |
 | `scripts/` | `setup_environment.py`, the one setup command on macOS, Windows and Linux: the `.venv/`, the program, the Node libraries, the browsers and `mvs fetch-assets`. |
+| `scripts/song-videos/` | Draws, checks and uploads the music videos of the song visualizer (the repository mvs-sp) on a second, Windows machine. |
 
 ## The Python layers
 
