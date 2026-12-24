@@ -30,12 +30,14 @@ WORDS = ("--id", "ann-lee-longing-cello", "--title", "Longing on the cello, for 
          "--mood", "a slow cello over warm piano; a story of a wish", "--description", "Slow cello over warm piano chords")
 
 
-def _build_wav(silent_from: int | None = None) -> bytes:
-    """Give me a tone of SECONDS seconds as a WAV, silent from second `silent_from` on when it is given."""
+def _build_wav(silent_from: int | None = None,
+               silent_seconds: float = SECONDS) -> bytes:
+    """Give me a tone of SECONDS seconds as a WAV, silent for `silent_seconds` from second `silent_from` on when it is given."""
 
     tone = 0.2 * np.sin(2 * np.pi * 220 * np.arange(SECONDS * SAMPLE_RATE) / SAMPLE_RATE)
     if silent_from is not None:
-        tone[silent_from * SAMPLE_RATE:] = 0.0
+        first = silent_from * SAMPLE_RATE
+        tone[first:first + int(silent_seconds * SAMPLE_RATE)] = 0.0
     buffer = io.BytesIO()
     soundfile.write(file=buffer, data=np.stack([tone, tone], axis=1), samplerate=SAMPLE_RATE, format="WAV", subtype="PCM_16")
 
@@ -125,6 +127,18 @@ def test_a_track_with_a_silent_stretch_is_made_again_and_never_kept():
                       exit_code == 1 and "silent" in printed and len(_StandInHandler.body_list) == music_library_service.MAX_TRIES, printed)
         harness.check("nothing is put into the library", (folder / "index.json").read_text(encoding="utf-8") == INDEX_TEXT
                       and list((folder / "music").iterdir()) == [])
+
+
+def test_a_gap_of_two_and_a_half_seconds_inside_the_track_is_refused_and_a_short_pause_is_kept_defect():
+    # The defect: a slow bolero went into the library with the music gone for about two seconds at 0:47, since only a gap that filled
+    # one of the fixed blocks of three seconds was seen.
+    # The fix: a window of two seconds slides over the whole track.
+    with _open_library(answer_list=[_build_wav(silent_from=8, silent_seconds=2.5), _build_wav()]) as (server_url, _):
+        exit_code, printed = _run(server_url, *WORDS, "--seconds", str(SECONDS))
+        harness.check("the track with the gap is made again", exit_code == 0 and len(_StandInHandler.body_list) == 2, printed)
+    with _open_library(answer_list=[_build_wav(silent_from=8, silent_seconds=1.0)]) as (server_url, _):
+        exit_code, printed = _run(server_url, *WORDS, "--seconds", str(SECONDS))
+        harness.check("a pause of one second is kept", exit_code == 0 and len(_StandInHandler.body_list) == 1, printed)
 
 
 def test_a_track_that_is_there_already_or_a_name_no_file_can_have_is_refused_before_the_model_works():

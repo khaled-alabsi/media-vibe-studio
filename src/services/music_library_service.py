@@ -38,8 +38,9 @@ EVEN_TRACK_WORDS = ("its own melody, even and steady loudness from start to end,
 EVEN_LOUDNESS_FILTER = "dynaudnorm=f=800:g=31:p=0.5:m=12:r=0.09,loudnorm=I=-20:TP=-2:LRA=7"
 SAMPLE_RATE = 44100                                           # the rate Stable Audio 3 makes and the library's files have
 MP3_BITRATE = "192k"                                          # as the library's own tracks
-SILENT_WINDOW_S = 3.0                                         # a gap this long is heard as the music stopping under a voice
-SILENT_BELOW_DB = -45.0                                       # an even track's quiet windows measured -31 to -15 dB (index.json); this is far under
+SILENT_WINDOW_S = 2.0                                       # a gap this long is heard as the music stopping under a voice
+SILENT_STEP_S = 0.25                                          # how far the window moves on, so a gap is found wherever it starts
+SILENT_BELOW_DB = -45.0                                       # the quietest 2 s of the library's good tracks measured -43 dB and up, a gap -47 and down
 MAX_TRIES = 3                                                 # each try makes other music from the same words; a choice, not measured
 FFMPEG_TIMEOUT_S = 600
 
@@ -95,7 +96,7 @@ def _find_silent_second(sound_file: Path) -> float | None:
 
     samples, rate = soundfile.read(file=str(sound_file), dtype="float32", always_2d=True)
     window_length = int(SILENT_WINDOW_S * rate)
-    for start in range(0, len(samples) - window_length + 1, window_length):
+    for start in range(0, len(samples) - window_length + 1, int(SILENT_STEP_S * rate)):
         window = samples[start:start + window_length]
         loudness = float(np.sqrt(np.mean(window ** 2)))       # the window's mean loudness, 1.0 the loudest a file holds
         if 20 * np.log10(max(loudness, 1e-9)) < SILENT_BELOW_DB:
