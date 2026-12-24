@@ -1,0 +1,1387 @@
+{
+ "name": "Who was Christopher Lee (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "christopher-lee-the-singer",
+ "thread": "A man with a singer's voice had no money for the opera and was called too tall for films; monsters who hardly speak made him a star, and at eighty-seven he sang after all.",
+ "drawingLook": "screen-print",
+ "pictures": [
+  {
+   "file": "role-1-laboratory.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "In a room of big white stones a tall pointed window shows a red sky with a white cloud and a white bolt of lightning. On each side of the window stands a black machine, a box with one round dial, a column of rings and a ball on top, and a white spark jumps from ball to ball. In front stands an empty white table with three black straps and buckles. A black bucket stands at the left and a glass bottle with red liquid on a stool at the right. Nobody is there.",
+   "review": {
+    "critic_saw": "a mad scientist's laboratory, Frankenstein",
+    "accepted": true,
+    "prompt_passes": [
+     "A spark jumps between two machines over an empty table with straps in an old laboratory.",
+     "An old laboratory in a stone room with a pointed window, lightning outside, two spark machines, a table with straps, a bucket and a glass bottle.",
+     "In a room of big white stones a tall pointed window shows a red sky with a white cloud and a white bolt of lightning. On each side of the window stands a black machine, a box with one round dial, a column of rings and a ball on top, and a white spark jumps from ball to ball. In front stands an empty white table with three black straps and buckles. A black bucket stands at the left and a glass bottle with red liquid on a stool at the right. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old laboratory where a spark jumps between two machines",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a mad scientist's laboratory",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-russian-palace.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with falling white snow stands a long white Russian palace with two rows of black windows, a big black gate and five towers with black onion domes, the middle one the tallest. White snow lies before it and a black fir stands on each side. In front, on a black sill, a tsar's crown, a black domed cap with stones and a white fur rim, stands on a red cushion, and a monk's knotted white cord with a plain white cross lies before it. Nobody is there.",
+   "review": {
+    "critic_saw": "a Russian palace with a crown, a tsar or Rasputin",
+    "accepted": true,
+    "prompt_passes": [
+     "A tsar's crown and a monk's knotted cord lie before a Russian palace in the snow.",
+     "A Russian palace with five onion domes in deep snow, a fir on each side; in front the tsar's crown with its fur rim on a cushion and a monk's knotted prayer cord with a wooden cross.",
+     "Under a red sky with falling white snow stands a long white Russian palace with two rows of black windows, a big black gate and five towers with black onion domes, the middle one the tallest. White snow lies before it and a black fir stands on each side. In front, on a black sill, a tsar's crown, a black domed cap with stones and a white fur rim, stands on a red cushion, and a monk's knotted white cord with a plain white cross lies before it. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a tsar's crown before a Russian palace in the snow",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the court of a Russian tsar",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-wicker-giant.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with two white clouds a giant figure woven from short black willow rods stands on a black cliff over a white sea, with a round head, two gaps for eyes, arms that hang at its sides and twigs on its head. On the white shore below the cliff stand four small white cottages with red roofs. A low black island lies on the horizon. Nobody is there.",
+   "review": {
+    "critic_saw": "a wicker man on a hill above a village, folk horror",
+    "accepted": true,
+    "prompt_passes": [
+     "A giant figure woven from willow stands on a cliff over the sea.",
+     "A giant figure of woven willow rods stands on an island's cliff over the sea, a small village at its feet.",
+     "Under a red sky with two white clouds a giant figure woven from short black willow rods stands on a black cliff over a white sea, with a round head, two gaps for eyes, arms that hang at its sides and twigs on its head. On the white shore below the cliff stand four small white cottages with red roofs. A low black island lies on the horizon. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a giant woven figure above a village by the sea",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "the figure is woven, with two arms and two legs; no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a wicker man over a village",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no real person, a woven figure",
+      "passed": true,
+      "score": 7
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-pistol-island.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun and a white cloud a tall broad black rock with a cap of leaves and two palms on its top stands in a white bay, a small rock at its right. A small black sailing boat lies at the left, and low black islands on the horizon. On a white table in front lies a red cushion, on it a long black pistol with a drum for its bullets, and one black bullet stands before it. Nobody is there.",
+   "review": {
+    "critic_saw": "a Bond villain's island",
+    "accepted": true,
+    "prompt_passes": [
+     "A pistol lies on a red cushion before a bay with a tall rock.",
+     "A long pistol lies on a cushion on a table by the sea, one bullet stands before it, a tall rock with palms on its top stands in the bay.",
+     "Under a red sky with a white sun and a white cloud a tall broad black rock with a cap of leaves and two palms on its top stands in a white bay, a small rock at its right. A small black sailing boat lies at the left, and low black islands on the horizon. On a white table in front lies a red cushion, on it a long black pistol with a drum for its bullets, and one black bullet stands before it. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a killer's pistol before an island in a bay",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a hired killer's island",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-castle.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky a black castle with four pointed towers, small white windows and a barred gate stands on a steep black rock before a huge white moon. Four black bats fly round it. A white road winds from the gate down to white ground in front, where a small black coach with one horse drives up towards it. A bare black tree stands on each side. Nobody is there.",
+   "review": {
+    "critic_saw": "a vampire's castle, Dracula",
+    "accepted": true,
+    "prompt_passes": [
+     "A black castle stands on a rock before a huge white moon, bats fly round it.",
+     "A castle with pointed towers stands on a steep rock before a huge full moon, bats in the air, a coach on the winding road that leads up to it.",
+     "Under a red sky a black castle with four pointed towers, small white windows and a barred gate stands on a steep black rock before a huge white moon. Four black bats fly round it. A white road winds from the gate down to white ground in front, where a small black coach with one horse drives up towards it. A bare black tree stands on each side. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a vampire's castle before a full moon",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Dracula's castle",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-wizard-tower.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun and two white clouds a tall black tower with a pointed roof, small white windows and a smaller tower at its side stands among sharp white mountains with black shadow sides. Tree stumps stand on the white plain before it. In front, a black wizard's staff that holds a white crystal stands before a wall of black stones, and a black raven and a black glass ball on a stand, with two red lines glowing in it, stand on the wall. Nobody is there.",
+   "review": {
+    "critic_saw": "a wizard's tower, an evil wizard",
+    "accepted": true,
+    "prompt_passes": [
+     "A wizard's staff and glass ball stand before a tall dark tower in the mountains.",
+     "A wizard's staff with a crystal, a dark glass ball on a stand and a raven at a stone wall, behind them a tall dark tower among sharp mountains and cut trees.",
+     "Under a red sky with a white sun and two white clouds a tall black tower with a pointed roof, small white windows and a smaller tower at its side stands among sharp white mountains with black shadow sides. Tree stumps stand on the white plain before it. In front, a black wizard's staff that holds a white crystal stands before a wall of black stones, and a black raven and a black glass ball on a stand, with two red lines glowing in it, stand on the wall. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the staff and the glass ball of an evil wizard before a dark tower",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an evil wizard's tower",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "him-2013.jpg",
+   "credit": "Christopher Lee at the Berlin International Film Festival, 2013 (cut, enlarged), Avda, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Christopher_Lee_at_the_Berlin_International_Film_Festival_2013.jpg"
+  },
+  {
+   "file": "dracula-1958.jpg",
+   "credit": "Christopher Lee in the trailer of Dracula, 1958 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Dracula_(1958)_trailer_-_Christopher_Lee.png"
+  },
+  {
+   "file": "london-1922.jpg",
+   "credit": "The Cenotaph and Whitehall, London, 1920s postcard (cut, enlarged), Leonard Bentley, CC BY-SA 2.0, https://www.flickr.com/photos/31363949@N02/9599466444/"
+  },
+  {
+   "file": "london-street.jpg",
+   "credit": "An old postcard of a London street with St Bride's Church (cut, enlarged), Simon Knott, CC0, https://www.flickr.com/photo.gne?id=23696996779"
+  },
+  {
+   "file": "him-raf-1944.jpg",
+   "credit": "Christopher Lee in Rome, 1944 (cut), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Christopher_Lee_1944.jpg"
+  },
+  {
+   "file": "denham.jpg",
+   "credit": "Denham Film Studios, 1941 (cut, enlarged), Ministry of Information, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "bjorling.jpg",
+   "credit": "Statue of Jussi Björling (cut), KenNet, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jussi_Björling_(statue).jpg"
+  },
+  {
+   "file": "opera-stockholm.jpg",
+   "credit": "The Opera in Stockholm on an old postcard (cut, enlarged), National Library of Norway, no known copyright restrictions, https://www.flickr.com/photo.gne?id=19424974513"
+  },
+  {
+   "file": "opera-drawing.jpg",
+   "credit": "The Opera terrace in Stockholm, old print (cut, enlarged), Swedish National Heritage Board, no known copyright restrictions, https://www.flickr.com/photo.gne?id=43419696312"
+  },
+  {
+   "file": "him-aubagne-1996.jpg",
+   "credit": "Christopher Lee in Aubagne, 1996 (cut), Charmich, CC BY-SA 3.0, Wikimedia Commons"
+  },
+  {
+   "file": "denham-crew.jpg",
+   "credit": "A film crew at Denham Film Studios, 1941 (cut, enlarged), Ministry of Information, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "lobby-card.jpg",
+   "credit": "Christopher Lee on a lobby card of Dracula, 1958 (cut, enlarged), Hammer, public domain, https://commons.wikimedia.org/wiki/File:ChristopherLeeDracula.jpg"
+  },
+  {
+   "file": "him-profile-2009.jpg",
+   "credit": "Christopher Lee in Vienna, 2009 (cut), Manfred Werner, CC BY-SA 3.0, Wikimedia Commons"
+  },
+  {
+   "file": "gitte.jpg",
+   "credit": "Gitte and Christopher Lee in Vienna, 2009 (cut), Manfred Werner, CC BY-SA 3.0, Wikimedia Commons"
+  },
+  {
+   "file": "horror-express.jpg",
+   "credit": "Christopher Lee in Horror Express, 1972 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Horror_express_gip.jpg"
+  },
+  {
+   "file": "satanic-rites.jpg",
+   "credit": "Christopher Lee in the trailer of The Satanic Rites of Dracula, 1973 (cut, enlarged), public domain, Wikimedia Commons"
+  },
+  {
+   "file": "wicker-fire.jpg",
+   "credit": "A burning wicker man (cut, enlarged), dullhunk, CC BY-SA 2.0, https://www.flickr.com/photo.gne?id=52860987644"
+  },
+  {
+   "file": "plockton.jpg",
+   "credit": "Plockton, Scotland (cut, enlarged), Alexandre Dulaunoy, CC BY-SA 2.0, https://www.flickr.com/photos/adulau/196396567/"
+  },
+  {
+   "file": "culzean.jpg",
+   "credit": "Culzean Castle, Scotland (cut, enlarged), jtweedie1976, CC BY 2.0, https://www.flickr.com/photo.gne?id=37014461000"
+  },
+  {
+   "file": "ring.jpg",
+   "credit": "A ring on a chain (cut, enlarged), tbiley, CC BY 2.0, https://www.flickr.com/photos/tbiley/8352369816/"
+  },
+  {
+   "file": "tolkien.jpg",
+   "credit": "J. R. R. Tolkien, about 1925 (cut), author unknown, public domain, https://commons.wikimedia.org/wiki/File:J._R._R._Tolkien,_ca._1925.jpg"
+  },
+  {
+   "file": "him-2008.jpg",
+   "credit": "Christopher Lee in Karlovy Vary (cut, enlarged), Petr Novák, CC BY-SA 2.5, https://commons.wikimedia.org/wiki/File:Christopher_Lee_KVIFF.jpg"
+  },
+  {
+   "file": "him-stage-2010.jpg",
+   "credit": "Christopher Lee on stage in London, 2010 (cut, enlarged), sezzles, CC BY 2.0, https://www.flickr.com/photo.gne?id=4715896244"
+  },
+  {
+   "file": "charlemagne.jpg",
+   "credit": "Statue of Charlemagne in Paris (cut, enlarged), lisafree54, CC0, https://www.flickr.com/photo.gne?id=23977108965"
+  },
+  {
+   "file": "him-signing.jpg",
+   "credit": "Christopher Lee at a book signing (cut, enlarged), foilman, CC BY-SA 2.0, https://www.flickr.com/photo.gne?id=3662917638"
+  },
+  {
+   "file": "him-2012.jpg",
+   "credit": "Christopher Lee at the Berlin International Film Festival, 2012 (cut, enlarged), Siebbi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Christopher_Lee_(Berlinale_2012)_2.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the wizard's tower of The Lord of the Rings last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "laboratory",
+      "src": "resource:role-1-laboratory.png"
+     },
+     {
+      "id": "palace",
+      "src": "resource:role-2-russian-palace.png"
+     },
+     {
+      "id": "giant",
+      "src": "resource:role-3-wicker-giant.png"
+     },
+     {
+      "id": "pistol",
+      "src": "resource:role-4-pistol-island.png"
+     },
+     {
+      "id": "castle",
+      "src": "resource:role-5-castle.png"
+     },
+     {
+      "id": "tower",
+      "src": "resource:role-6-wizard-tower.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the voice and the monsters",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man whose tower was the last drawing, his name, and the monster that made him known.",
+   "turn": "from a famous voice to a man made famous without it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "him",
+      "kind": "photo",
+      "src": "resource:him-2013.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "monster",
+      "kind": "photo",
+      "src": "resource:dracula-1958.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Christopher Lee",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as the wizard Saruman, from The Lord of the Rings.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "him"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Christopher Lee had the voice of a singer. But monsters who hardly speak made him a star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Saruman"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "monster"
+       ],
+       "at": 0.51
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening named a singer's voice; the life now says where that voice came from and what stood in its way.",
+   "turn": "from a boy of a singing family to a man who cannot pay for his dream",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "london",
+      "src": "resource:london-1922.jpg",
+      "year": 1922,
+      "caption": "London"
+     },
+     {
+      "id": "street",
+      "src": "resource:london-street.jpg",
+      "year": 1926
+     },
+     {
+      "id": "after_war",
+      "src": "resource:him-raf-1944.jpg",
+      "year": 1946
+     },
+     {
+      "id": "studio",
+      "src": "resource:denham.jpg",
+      "year": 1947,
+      "caption": "Denham Film Studios"
+     },
+     {
+      "id": "tenor",
+      "src": "resource:bjorling.jpg",
+      "year": 1948,
+      "caption": "Jussi Björling"
+     },
+     {
+      "id": "opera",
+      "src": "resource:opera-stockholm.jpg",
+      "year": 1948,
+      "caption": "Stockholm Opera"
+     },
+     {
+      "id": "terrace",
+      "src": "resource:opera-drawing.jpg",
+      "year": 1948
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He was born in London in nineteen twenty-two, and singing ran in his family.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the voice of a singer"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "london"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "His parents soon parted, and his father later died of pneumonia.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his family"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "After the war, his mother's cousin suggested acting, and the Rank company signed him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His parents"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "after_war"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "studio"
+       ],
+       "at": 0.6
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "studio"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "But the man who signed him thought him too tall to act.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "signed him"
+     },
+     "events": []
+    },
+    {
+     "words": "His singing, though, impressed the tenor Jussi Björling in nineteen forty-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "thought him too tall"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tenor"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "tenor"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "The Stockholm Opera would train him, if he paid for his food and room. But he had no money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "His singing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "opera"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "opera"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "terrace"
+       ],
+       "at": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-quote",
+   "title": "What he said of the opera",
+   "titleIsDefault": true,
+   "context": "He has just had to turn down the opera for lack of money; in his own words he now says what that meant to him an age later.",
+   "turn": "from a young man without money to an old man who regrets",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I would rather have been an opera singer than anything else.",
+    "author": "Christopher Lee, 2003",
+    "face": {
+     "src": "resource:him-signing.jpg",
+     "focus": 0
+    }
+   },
+   "animations": [
+    {
+     "words": "At eighty-one, he answered a newspaper reader about the opera. \"I greatly regret it. I would rather have been an opera singer than anything else.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he had no money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.48
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-monsters",
+   "title": "The monsters",
+   "titleIsDefault": true,
+   "context": "He has just said he would rather have been an opera singer; now comes what he did in its place.",
+   "turn": "from an actor nobody needs to a star who runs from his own monster",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "small_parts",
+      "kind": "photo",
+      "src": "resource:denham-crew.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "laboratory",
+      "kind": "photo",
+      "src": "resource:role-1-laboratory.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "castle",
+      "kind": "photo",
+      "src": "resource:role-5-castle.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "count",
+      "kind": "photo",
+      "src": "resource:lobby-card.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "old_age",
+      "kind": "photo",
+      "src": "resource:him-profile-2009.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "wife",
+      "kind": "photo",
+      "src": "resource:gitte.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "character",
+      "kind": "photo",
+      "src": "resource:horror-express.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "dracula_again",
+      "kind": "photo",
+      "src": "resource:satanic-rites.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "wicker",
+      "kind": "photo",
+      "src": "resource:wicker-fire.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "island",
+      "kind": "photo",
+      "src": "resource:plockton.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "lord",
+      "kind": "photo",
+      "src": "resource:culzean.jpg",
+      "move": "push_in",
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "gitte",
+      "text": "Gitte, his wife",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "With no opera, he played small film parts for ten years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "an opera singer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "small_parts"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At last, the Hammer studio wanted a tall man who could act without words. He became Frankenstein's monster.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "small film parts"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laboratory"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "His next monster film was Dracula, about a count who preys on a family. Lee got only seven hundred and fifty pounds for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Frankenstein's monster"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "castle"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "count"
+       ],
+       "at": 0.57
+      }
+     ]
+    },
+    {
+     "words": "The film made him famous. But asked in old age, he named nineteen sixty-one his best year. He married Gitte, a Danish painter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only seven hundred and fifty pounds"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "old_age"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "show",
+       "targets": [
+        "wife"
+       ],
+       "at": 0.72
+      },
+      {
+       "action": "text",
+       "targets": [
+        "gitte"
+       ],
+       "at": 0.79
+      }
+     ]
+    },
+    {
+     "words": "Their only child, Christina, grew up asking how his next character would die.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He married Gitte"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "character"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "To escape one character, Dracula, he worked on the film The Wicker Man. A policeman looks for a missing girl on an island. Lee is the island's lord. He worked for no pay because money was short.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his next character"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dracula_again"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "wicker"
+       ],
+       "at": 0.23
+      },
+      {
+       "action": "show",
+       "targets": [
+        "island"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lord"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-wizard",
+   "title": "The wizard and the singer",
+   "titleIsDefault": true,
+   "context": "He has just worked for no pay to get away from one character; now comes the film he dreamed of, and then the singing he had given up.",
+   "turn": "from a reader of a book to a wizard in its film, and at last to a singer",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:ring.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:tolkien.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:him-2008.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:role-6-wizard-tower.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:him-stage-2010.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:charlemagne.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "ring",
+      "x": 0.08,
+      "y": 0.38,
+      "w": 0.8,
+      "h": 0.34,
+      "named_by": "The Lord of the Rings"
+     },
+     {
+      "id": "writer",
+      "x": 0.05,
+      "y": 0.6,
+      "w": 0.9,
+      "h": 0.35,
+      "note": "J. R. R. Tolkien"
+     },
+     {
+      "id": "emperor",
+      "x": 0.05,
+      "y": 0.62,
+      "w": 0.9,
+      "h": 0.33,
+      "note": "Charlemagne"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The film he dreamed of was The Lord of the Rings.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "worked for no pay"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "ring"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "He once met the writer of the book, Tolkien, in a pub. In that book, a hobbit has to destroy an evil ring.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Lord of the Rings"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "writer"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Lee hoped to play the good wizard, Gandalf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that book"
+     },
+     "events": []
+    },
+    {
+     "words": "But the filmmakers thought him too old. So he became Saruman, the wizard who helps the enemy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Lee hoped to play the good wizard"
+     },
+     "events": []
+    },
+    {
+     "words": "His voice was still there, though.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "too old"
+     },
+     "events": []
+    },
+    {
+     "words": "At eighty-seven, Sir Christopher sang the emperor Charlemagne on a heavy metal album.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "His voice"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "emperor"
+       ],
+       "at": 0.45
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "At eighty-seven he has sung after all; now the video says how his life ended and what a director said of him.",
+   "turn": "from the man to what he leaves",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:him-aubagne-1996.jpg",
+    "face": {
+     "x": 0.32,
+     "y": 0.08,
+     "w": 0.42,
+     "h": 0.42
+    },
+    "name": "Christopher Lee",
+    "born": 1922,
+    "died": 2015
+   },
+   "animations": [
+    {
+     "words": "Christopher Lee died in two thousand fifteen. The BBC reported heart failure.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Sir Christopher"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 4.8
+      }
+     ]
+    },
+    {
+     "words": "George Lucas called him a true link to cinema's past.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "died in two thousand fifteen"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him smiling on the red carpet, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:him-2012.jpg",
+    "face": {
+     "x": 0.08,
+     "y": 0.18,
+     "w": 0.55,
+     "h": 0.42
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Christopher Lee film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}

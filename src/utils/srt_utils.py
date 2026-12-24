@@ -15,12 +15,18 @@ QUOTATION_MARKS =("“", "”", "„", "\"", "«", "»")
 GERMAN_MONTHS ="Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
 NOT_IN_GERMAN_DATE = rf"(?!(?<=\d\.)\s+(?:{GERMAN_MONTHS})\b)"  # "12. Dezember": that stop ends no sentence
 SPLIT_POINT = re.compile(rf"(?<=[.!?;:,]){NOT_IN_GERMAN_DATE}\s+")  # cues break after punctuation first
+SENTENCE_BREAK = re.compile(rf"(?<=[.!?]){NOT_IN_GERMAN_DATE}\s+")  # the space between two sentences
 
 
 def _find_even_cut(text: str) -> int:
     """Give me the place to end the first piece of a text over the limit, so that all its pieces are about the same length."""
 
     even_length = len(text) / math.ceil(len(text) / CUE_CHARS)
+    # "... a singer's voice. But | monsters made him" reads badly: a sentence's end near by is the better place
+    sentence_places = [found.start() for found in SENTENCE_BREAK.finditer(text)
+                       if SHORT_PIECE_CHARS <= found.start() <= CUE_CHARS and len(text) - found.end() >= SHORT_PIECE_CHARS]
+    if sentence_places:
+        return min(sentence_places, key=lambda place: abs(place - even_length))
     space_places = [place for place in range(1, CUE_CHARS + 1) if text[place] == " "]
     if not space_places:
         return CUE_CHARS

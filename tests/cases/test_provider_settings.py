@@ -186,6 +186,51 @@ def test_a_model_server_behind_https_is_checked_against_certifi_defect():
                   f"{len(held_set)} held, {len(wanted_set)} wanted")
 
 
+def _ask_for_a_voice_behind_a_gateway(outage_count: int) -> tuple[bytes, ModelEndpointError | None, int, list[float]]:
+    """Give me the sound, the error, the requests sent and the waits made, for a server whose gateway says 502 `outage_count` times."""
+
+    server = model_server_fakes.StandInServer(status=502, content_type="text/html", body=b"<h1>This service is not responding</h1>")
+    waited_list = []
+
+    def _wait_for_the_server(seconds: float) -> None:
+        waited_list.append(seconds)
+        if len(waited_list) == outage_count:
+            server.status, server.content_type, server.answer_body = 200, "audio/wav", b"RIFF the voice"
+
+    kept_wait = model_endpoint_client.wait_seconds
+    model_endpoint_client.wait_seconds = _wait_for_the_server
+    sound, error = b"", None
+    try:
+        with model_server_fakes.serving(server):
+            sound = model_endpoint_client.send_json_for_bytes(endpoint=_build_endpoint(url=server.build_url()),
+                                                              path="audio/speech", body={"input": "Hello"})
+    except ModelEndpointError as refused:
+        error = refused
+    finally:
+        model_endpoint_client.wait_seconds = kept_wait
+
+    return sound, error, len(server.request_list), waited_list
+
+
+def test_a_gateway_whose_server_restarts_is_asked_again_until_it_answers_defect():
+    # Defect: the home server's gateway said "This service is not responding" (HTTP 502) for some seconds, and a build ended
+    #   there with most of its lines spoken, though the server answered again 14 seconds later.
+    # Fix: a request answered with HTTP 502 is sent again after a pause, a fixed number of times, before the build ends.
+    sound, error, request_count, waited_list = _ask_for_a_voice_behind_a_gateway(outage_count=2)
+    harness.check("the voice comes with the third request", sound == b"RIFF the voice" and request_count == 3,
+                  f"{sound!r} after {request_count} requests, error {error}")
+    harness.check("it paused twice, each time for some seconds", len(waited_list) == 2 and min(waited_list) >= 5, str(waited_list))
+
+
+def test_a_gateway_whose_server_stays_away_ends_with_the_url_and_the_status():
+    sound, error, request_count, waited_list = _ask_for_a_voice_behind_a_gateway(outage_count=0)
+    harness.check("the error holds the status 502 and the address", error is not None and error.status == 502
+                  and "/audio/speech" in str(error), str(error))
+    harness.check("it asked once and then once after each pause", sound == b"" and waited_list
+                  and request_count == len(waited_list) + 1, f"{request_count} requests, {len(waited_list)} pauses")
+    harness.check("it gave the server at least two minutes", sum(waited_list) >= 120, str(sum(waited_list)))
+
+
 def test_a_refusal_names_the_url_and_the_status_and_an_absent_server_names_the_url():
     server = model_server_fakes.build_json_server(status=503, answer={"error": {"message": "model is loading"}})
     with model_server_fakes.serving(server):

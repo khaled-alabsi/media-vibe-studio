@@ -7,6 +7,7 @@ import math
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -394,10 +395,11 @@ def _narrate_checked_scene(scene: dict,
                            speakers: SceneSpeakerSpec,
                            lead_in_s: float,
                            run_state: VoiceCheckRunState,
-                           silent_rate: int | None = None) -> dict:
+                           silent_rate: int | None = None,
+                           report_line: Callable[[str], None] | None = None) -> dict:
     """Give me `narrate_scene`'s timing, with each animation's voice-line check kept in `run_state`, which a narration pass
     shares between its scenes so a server that does not answer is asked about once. `silent_rate` is the rate a scene with no
-    word at all is laid at."""
+    word at all is laid at. `report_line` is told each line as soon as it is spoken."""
 
     slug, animations = scene["id"], scene["animations"]
     narration = config.settings.narration
@@ -438,6 +440,8 @@ def _narrate_checked_scene(scene: dict,
             check_result = _write_checked_animation_audio(animation=animation, language=animation_language,
                                                           voice=speakers.voices.get(speaker), animation_path=animation_path,
                                                           run_state=run_state, personality=speakers.personality)
+        if report_line:
+            report_line(f"{slug}: line {index} of {len(animations)} is spoken")
         samples, sample_rate = _read_wav(animation_path)
         # a character's voice may record at another rate than the narrator's: its animation is brought to the scene's rate
         if sample_rate != rate:
@@ -537,7 +541,8 @@ def narrate_script(script: dict,
                    face_voice: str = "",
                    face_looks: dict[str, dict[str, str]] | None = None,
                    personality: str = "",
-                   lead_in_s: float | None = None) -> dict:
+                   lead_in_s: float | None = None,
+                   report_line: Callable[[str], None] | None = None) -> dict:
     """Give me phase 3's file: every scene's timing, in script order, and the narration's total length; the first word
     comes after `lead_in_s` seconds of silence (None for `narration.lead_in_s`). The narrator
     speaks with the presenter face's own voice `face_voice` when the narration is English and its engine takes it, and
@@ -545,7 +550,8 @@ def narrate_script(script: dict,
     settings of the voice personality `personality` (the default table for none). With `narration.voiceLineCheck`
     on, each spoken animation is written down by the transcription server and compared with its script line, and a line
     that was skipped, repeated or garbled is spoken again at another pace; the result is each animation's `voiceCheck`
-    (`passed`, `failed` after every saying, or `not_run` when no server answers)."""
+    (`passed`, `failed` after every saying, or `not_run` when no server answers). `report_line` is told each line as soon
+    as it is spoken, so a build with a slow voice server is never silent."""
 
     characters = script.get("characters") or []
     speaker_voices = tts_service.find_speaker_voices(characters=characters, language=language, face_voice=face_voice,
@@ -561,7 +567,7 @@ def narrate_script(script: dict,
                                     personality=personality)
     scenes = [_narrate_checked_scene(scene=scene, language=language, output_root=output_root, speakers=speakers,
                                      lead_in_s=lead_in_s if number == 0 else 0.0, run_state=run_state,
-                                     silent_rate=silent_rate)
+                                     silent_rate=silent_rate, report_line=report_line)
               for number, scene in enumerate(script["scenes"])]
     total = round(sum(scene["duration"] for scene in scenes), 3)
 

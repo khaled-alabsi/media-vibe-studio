@@ -18,7 +18,8 @@
   #card { position: absolute; color: #fff; width: max-content; opacity: 0; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7); }
   #card .rule { width: 96px; height: 4px; background: var(--accent, #d9b25f); transform-origin: left center; margin-bottom: 22px; }
   #card .kicker { font: 600 34px/1.1 "Inter", system-ui, sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(255, 255, 255, 0.86); }
-  #card .big { font: 300 112px/1.0 "Georgia", "Times New Roman", serif; letter-spacing: 0.02em; margin-top: 10px; }
+  /* the room below the letters keeps the tail of a "g" or a "p" inside the mask of its line */
+  #card .big { font: 300 112px/1.0 "Georgia", "Times New Roman", serif; letter-spacing: 0.02em; margin-top: 10px; padding-bottom: 0.12em; }
   /* a person's own words over the photo: a see-through dark band that fades out upwards, so the photo shows through */
   .sp-quote { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 120px 12% 70px; opacity: 0;
               color: #fff; text-align: center; font: italic 500 56px/1.25 "Georgia", "Times New Roman", serif;

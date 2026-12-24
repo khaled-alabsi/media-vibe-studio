@@ -11,6 +11,8 @@ import base64
 import json
 import os
 import ssl
+import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -24,6 +26,10 @@ from models.model_endpoint_errors import ModelEndpointError
 
 FAL_KEY_SCHEME = "Key"                                        # fal.ai's `Authorization: Key <FAL_KEY>`; the others take Bearer
 ERROR_DETAIL_CHARS = 500                                     # how much of a server's refusal is kept in the message
+GATEWAY_OUTAGE_STATUS = 502                                  # what a gateway answers while the server behind it is away
+OUTAGE_PAUSES_S = (5, 10, 15, 30, 60, 60)                    # the pauses before each new request during such an outage
+
+wait_seconds = time.sleep                                    # the pause before a request is sent again; a test replaces it
 
 
 def _build_url(endpoint: ModelEndpointSpec,
@@ -88,15 +94,24 @@ def _send(endpoint: ModelEndpointSpec,
         header_dict["Authorization"] = f"{FAL_KEY_SCHEME if endpoint.style == 'fal' else 'Bearer'} {key}"
     method = "GET" if body is None else "POST"
     request = urllib.request.Request(url=url, data=body, headers=header_dict, method=method)
-    try:
-        with urllib.request.urlopen(url=request, timeout=endpoint.timeout_s, context=build_certificate_context()) as response:
-            return response.read()
-    except urllib.error.HTTPError as refused:
-        raise ModelEndpointError(url=url, status=refused.code, detail=_read_refusal(refused)) from refused
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as unreachable:
-        # nobody answered (refused, reset, timed out): the error names the URL, and the caller decides what is next
-        reason = getattr(unreachable, "reason", unreachable)
-        raise ModelEndpointError(url=url, status=None, detail=str(reason)) from unreachable
+    outage_count = 0
+    while True:
+        try:
+            with urllib.request.urlopen(url=request, timeout=endpoint.timeout_s, context=build_certificate_context()) as response:
+                return response.read()
+        except urllib.error.HTTPError as refused:
+            # only a gateway answers 502: the model server behind it is starting again, and has not done the work asked for
+            if refused.code != GATEWAY_OUTAGE_STATUS or outage_count == len(OUTAGE_PAUSES_S):
+                raise ModelEndpointError(url=url, status=refused.code, detail=_read_refusal(refused)) from refused
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as unreachable:
+            # nobody answered (refused, reset, timed out): the error names the URL, and the caller decides what is next
+            reason = getattr(unreachable, "reason", unreachable)
+            raise ModelEndpointError(url=url, status=None, detail=str(reason)) from unreachable
+        pause = OUTAGE_PAUSES_S[outage_count]
+        outage_count += 1
+        print(f"note: {url} is not responding (HTTP {GATEWAY_OUTAGE_STATUS}); asking again in {pause} seconds "
+              f"({outage_count} of {len(OUTAGE_PAUSES_S)})", file=sys.stderr)
+        wait_seconds(pause)
 
 
 def _parse_json_answer(endpoint: ModelEndpointSpec,
