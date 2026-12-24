@@ -1,0 +1,1187 @@
+{
+ "name": "Who is Mike Love (Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "mike-love-bittersweet-harmony",
+ "thread": "Mike Love wrote words for the songs he made with his cousin and wanted his name on them; his name was left off, he took that cousin to court to get it back, and he entered the Songwriters Hall of Fame the day after the news that the cousin was dead.",
+ "pictures": [
+  {
+   "file": "2012-love-new-orleans.jpg",
+   "prompt": "Mike Love at the New Orleans Jazz Festival, April 2012",
+   "credit": "Takahiro Kyono | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_(7314675622)_(cropped).jpg"
+  },
+  {
+   "file": "2017-love-dark-stage.jpg",
+   "prompt": "Mike Love on a dark stage, August 2017",
+   "credit": "Drussel1 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_2017.jpg"
+  },
+  {
+   "file": "2017-love-standing.jpg",
+   "prompt": "Mike Love standing on a dark stage, his eyes down, August 2017",
+   "credit": "Drussel1 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_2017.jpg"
+  },
+  {
+   "file": "2009-love-stage-4x.jpg",
+   "prompt": "Mike Love on stage with a tambourine, August 2009",
+   "credit": "Louise Palanker | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_Beach_Boys.jpg"
+  },
+  {
+   "file": "2006-love-birmingham.jpg",
+   "prompt": "Mike Love singing in Birmingham, June 2006",
+   "credit": "Brian Peters | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Mike_Love.jpg"
+  },
+  {
+   "file": "1959-love-school-smooth.jpg",
+   "prompt": "Mike Love's school portrait, 1959",
+   "credit": "Dorsey High School | Public domain | https://commons.wikimedia.org/wiki/File:Mike_Love_-_Dorsey_-_1959.jpg"
+  },
+  {
+   "file": "1961-love-brian-smooth.jpg",
+   "prompt": "Mike Love and Brian Wilson in the band's first photo, New Year's Eve 1961",
+   "credit": "Unknown photographer | CC0 | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_1961.jpg"
+  },
+  {
+   "file": "1961-first-photo-smooth.jpg",
+   "prompt": "Mike Love, Brian and Carl Wilson in the band's first photo, New Year's Eve 1961",
+   "credit": "Unknown photographer | CC0 | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_1961.jpg"
+  },
+  {
+   "file": "1964-love-looking-down-4x.jpg",
+   "prompt": "Mike Love in a suit, looking down, about 1964",
+   "credit": "Unknown photographer | Public domain | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_1964_Ford_promo.png"
+  },
+  {
+   "file": "1963-band-gym-4x.jpg",
+   "prompt": "The young Beach Boys playing in a school gym, about 1963",
+   "credit": "Taft High School students | Public domain | https://commons.wikimedia.org/wiki/File:Beach_Boys_1963.jpg"
+  },
+  {
+   "file": "1962-band.jpg",
+   "prompt": "Brian, Carl and Dennis Wilson, David Marks and Mike Love, one above the other",
+   "credit": "Capitol Records | Public domain | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_1962.jpg"
+  },
+  {
+   "file": "2019-love-upright.jpg",
+   "prompt": "Mike Love on stage in Germany, June 2019",
+   "credit": "Stefan Brending (2eight) | CC BY-SA 3.0 de | https://commons.wikimedia.org/wiki/File:2019_The_Beach_Boys_-_by_2eight_-_DSC4904.jpg"
+  },
+  {
+   "file": "1967-love-beach-4x.jpg",
+   "prompt": "Mike Love looking down on a beach, 1967",
+   "credit": "Capitol Records | Public domain | https://commons.wikimedia.org/wiki/File:Beach_Boys_1967_(Mike)_restored.jpg"
+  },
+  {
+   "file": "1983-love-white-house-4x.jpg",
+   "prompt": "Mike Love at the White House, June 1983",
+   "credit": "Ronald Reagan Presidential Library | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_1983.png"
+  },
+  {
+   "file": "2000-love-portrait.jpg",
+   "prompt": "Mike Love looking into the camera, 22 April 2000",
+   "credit": "Kingkongphoto & www.celebrity-photos.com | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_Earth_Day.jpg"
+  },
+  {
+   "file": "2013-love-premiere-4x.jpg",
+   "prompt": "Mike Love at a film premiere, November 2013",
+   "credit": "Msubrizi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Greg_Reitman,_Mike_Love,_John_Koch_at_LA_Rooted_in_Peace_Premiere.jpg"
+  },
+  {
+   "file": "1965-brian-4x.jpg",
+   "prompt": "Brian Wilson, 1965",
+   "credit": "Capitol Records | Public domain | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_(1965).png"
+  },
+  {
+   "file": "2009-brian-keyboard-4x.jpg",
+   "prompt": "Brian Wilson at a keyboard at his own concert, 2009",
+   "credit": "wonker | CC BY 2.0 | https://www.flickr.com/photos/94056408@N00/3885857736/"
+  },
+  {
+   "file": "1971-carl-singing-4x.jpg",
+   "prompt": "Carl Wilson singing in Central Park, July 1971",
+   "credit": "ABC Television | Public domain | https://commons.wikimedia.org/wiki/File:Beach_Boys_Good_Vibrations_from_Central_Park_1971.jpg"
+  },
+  {
+   "file": "1968-carl-4x.jpg",
+   "prompt": "Carl Wilson, 1968",
+   "credit": "Capitol Records | Public domain | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_1968.jpg"
+  },
+  {
+   "file": "1968-love-4x.jpg",
+   "prompt": "Mike Love, 1968",
+   "credit": "Capitol Records | Public domain | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_1968.jpg"
+  },
+  {
+   "file": "2012-love-and-brian-4x.jpg",
+   "prompt": "Mike Love and Brian Wilson on stage together, May 2012",
+   "credit": "Louise Palanker | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Beach_Boys_Reunion_IV.jpg"
+  },
+  {
+   "file": "1962-brian-4x.jpg",
+   "prompt": "Brian Wilson as a young man in a suit",
+   "credit": "Capitol Records | Public domain | https://commons.wikimedia.org/wiki/File:The_Beach_Boys_1962.jpg"
+  },
+  {
+   "file": "2022-love-stage.jpg",
+   "prompt": "Mike Love on stage with a microphone, March 2022",
+   "credit": "Drussel1 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_2022_(cropped).jpg"
+  },
+  {
+   "file": "2012-love-blue-shirt.jpg",
+   "prompt": "Mike Love with his head bowed on stage, May 2012",
+   "credit": "Louise Palanker | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_2012.jpg"
+  },
+  {
+   "file": "2019-love-singing.jpg",
+   "prompt": "Mike Love singing, leaning forward, June 2019",
+   "credit": "Stefan Brending (2eight) | CC BY-SA 3.0 de | https://commons.wikimedia.org/wiki/File:2019_The_Beach_Boys_-_by_2eight_-_DSC4867.jpg"
+  },
+  {
+   "file": "2010-love-portrait.jpg",
+   "prompt": "Mike Love, a calm close portrait",
+   "credit": "John Mathew Smith & www.celebrity-photos.com | CC BY-SA 2.0 | https://www.flickr.com/photos/36277035@N06/5139160575/"
+  },
+  {
+   "file": "2018-love-striped-shirt.jpg",
+   "prompt": "Mike Love on stage at Christmas, December 2018",
+   "credit": "Drussel1 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mike_Love_2018.jpg"
+  },
+  {
+   "file": "2024-our-movie-guide-premiere-interviews.mp4",
+   "prompt": "Mike Love speaks on the red carpet of the film The Beach Boys, May 2024",
+   "credit": "Our Movie Guide | CC BY 3.0 | https://www.youtube.com/watch?v=qrALCcwBtdY"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Mike Love's face",
+   "context": "The first seconds: his face, the song everybody knows, the surprising way its words were made, and his name.",
+   "turn": "from a song everybody knows, to the man who made up its words in a car",
+   "template": "stage_bar",
+   "data": {
+    "src": "resource:2012-love-new-orleans.jpg",
+    "face": {
+     "x": 0.35,
+     "y": 0.2,
+     "w": 0.31,
+     "h": 0.27
+    },
+    "genre": "pop",
+    "kicker": "Known for",
+    "song": "Good Vibrations",
+    "name": "Mike Love",
+    "shots": [
+     {
+      "src": "resource:2017-love-dark-stage.jpg",
+      "from": {
+       "x": 0.6,
+       "y": 0.55
+      },
+      "to": {
+       "x": 0.66,
+       "y": 0.4
+      }
+     },
+     {
+      "src": "resource:2006-love-birmingham.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.6
+      },
+      "to": {
+       "x": 0.58,
+       "y": 0.42
+      }
+     },
+     {
+      "src": "resource:2009-love-stage-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.58,
+       "y": 0.2
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "You know Good Vibrations, the song by the Beach Boys.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "bar",
+       "targets": [],
+       "at": 0.1
+      },
+      {
+       "action": "print",
+       "targets": [
+        "song"
+       ],
+       "at": 0.17
+      }
+     ],
+     "subtitle": "Du kennst „Good Vibrations“, das Lied der Beach Boys."
+    },
+    {
+     "words": "The man who wrote its words thought of them while he was driving.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Good Vibrations"
+     },
+     "events": [],
+     "subtitle": "Der Mann, der den Text schrieb, erfand ihn beim Autofahren."
+    },
+    {
+     "words": "He was called Mike Love.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The man who wrote its words"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "name"
+       ],
+       "at": 0.58
+      }
+     ],
+     "subtitle": "Er hieß Mike Love."
+    }
+   ]
+  },
+  {
+   "id": "s02-home",
+   "title": "Home",
+   "context": "The opening left open how he came to write for the Beach Boys; now the family that sang, the cousin, and what stood in the way at nineteen.",
+   "turn": "from a boy who sings with his cousin, to a young man with no prospects and a baby on the way",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1959-love-school-smooth.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1961-love-brian-smooth.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1964-love-looking-down-4x.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "brian-face",
+      "x": 0.5,
+      "y": 0.02,
+      "w": 0.27,
+      "h": 0.2,
+      "person": true,
+      "named_by": "his cousin Brian Wilson"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Mike was born in Los Angeles in nineteen forty-one, and his singing began at home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Mike Love"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Mike kam 1941 in Los Angeles zur Welt, und zu Hause fing er an zu singen."
+    },
+    {
+     "words": "At family parties, he sang together with his cousin Brian Wilson.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his singing began at home"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "brian-face"
+       ],
+       "at": 0.69,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "Auf Familienfeiern sang er mit seinem Cousin Brian Wilson."
+    },
+    {
+     "words": "But at nineteen, Mike had a baby on the way and no prospects.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he sang together"
+     },
+     "events": [],
+     "subtitle": "Doch mit neunzehn hatte Mike keine Aussichten, und ein Baby war unterwegs."
+    }
+   ]
+  },
+  {
+   "id": "s03-band",
+   "title": "The band",
+   "context": "He had no prospects, and the viewer wonders how he gets out; the singing at home becomes a band, and his uncle runs it.",
+   "turn": "from a young man with no prospects, to a singer whose name is missing",
+   "template": "tour_photos",
+   "data": {
+    "genre": "pop",
+    "stops": [
+     {
+      "id": "gym",
+      "src": "resource:1963-band-gym-4x.jpg",
+      "from": {
+       "x": 0.45,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "band",
+      "src": "resource:1962-band.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.6
+      }
+     },
+     {
+      "id": "first-photo",
+      "src": "resource:1961-first-photo-smooth.jpg",
+      "year": 1961,
+      "from": {
+       "x": 0.45,
+       "y": 0.4
+      },
+      "to": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "beach",
+      "src": "resource:1967-love-beach-4x.jpg",
+      "from": {
+       "x": 0.5,
+       "y": 0.55
+      },
+      "to": {
+       "x": 0.5,
+       "y": 0.45
+      }
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Still, singing with his family became his job.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "no prospects"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "gym"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Trotzdem wurde das Singen mit der Familie sein Beruf."
+    },
+    {
+     "words": "In nineteen sixty-one, Mike, Brian, Brian's brothers and a friend started the Beach Boys.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "singing with his family"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "band"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "stop",
+       "targets": [
+        "first-photo"
+       ],
+       "at": 0.64
+      }
+     ],
+     "subtitle": "1961 gründeten Mike, Brian, dessen Brüder und ein Freund die Beach Boys."
+    },
+    {
+     "words": "Mike later said that his uncle Murry, their manager, left his name off songs he wrote.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "started the Beach Boys"
+     },
+     "events": [
+      {
+       "action": "stop",
+       "targets": [
+        "beach"
+       ],
+       "at": 0.24
+      }
+     ],
+     "subtitle": "Mike sagte später, sein Onkel Murry, der Manager, habe bei Liedern, die Mike geschrieben hatte, dessen Namen weggelassen."
+    }
+   ]
+  },
+  {
+   "id": "s04-songs",
+   "title": "The songs",
+   "context": "His uncle left his name off songs, and the viewer wonders which; one of them hangs on the wall now, beside the number one he had without Brian.",
+   "turn": "from a writer of hits, to a man the record does not name",
+   "template": "gold_disc_wall",
+   "data": {
+    "genre": "pop",
+    "artist": "The Beach Boys",
+    "records": [
+     {
+      "id": "girls",
+      "title": "California Girls",
+      "year": 1965,
+      "certified": "platinum"
+     },
+     {
+      "id": "kokomo",
+      "title": "Kokomo",
+      "year": 1988,
+      "certified": "platinum"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "He wrote nearly every word of California Girls, Mike said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "songs he wrote"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "girls"
+       ],
+       "at": 0.52
+      }
+     ],
+     "subtitle": "Fast jedes Wort von „California Girls“ stamme von ihm, sagte Mike."
+    },
+    {
+     "words": "But only Brian was named on the record.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wrote nearly every word"
+     },
+     "events": [],
+     "subtitle": "Doch auf der Platte stand nur Brian."
+    },
+    {
+     "words": "In nineteen eighty-eight came Kokomo, a number one that Mike co-wrote without Brian.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only Brian was named"
+     },
+     "events": [
+      {
+       "action": "award",
+       "targets": [
+        "kokomo"
+       ],
+       "at": 0.36
+      }
+     ],
+     "hold": 0.7,
+     "subtitle": "1988 kam „Kokomo“, ein Nummer-eins-Hit, den Mike ohne Brian mitschrieb."
+    }
+   ]
+  },
+  {
+   "id": "s05-case",
+   "title": "The case",
+   "context": "The new hit carried his name and the old songs did not; now he fights for it, and what he still feels when he has won.",
+   "turn": "from a man who is not named, to a man who has his name back and still feels robbed",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1983-love-white-house-4x.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:2000-love-portrait.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2017-love-standing.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2013-love-premiere-4x.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "But Mike took Brian to court over the old songs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Mike co-wrote"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch wegen der alten Lieder zog Mike gegen Brian vor Gericht."
+    },
+    {
+     "words": "A jury gave Mike his name on thirty-five songs in nineteen ninety-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "took Brian to court"
+     },
+     "events": [],
+     "subtitle": "1994 sprach eine Jury Mike zu, dass sein Name bei 35 Liedern steht."
+    },
+    {
+     "words": "Yet in twenty sixteen, Mike told a reporter these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "gave Mike his name"
+     },
+     "events": [],
+     "subtitle": "Trotzdem sagte Mike 2016 einem Reporter diese Worte."
+    },
+    {
+     "words": "\"I was cheated and stolen from by my uncle and my cousin.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [],
+     "subtitle": "„Ich wurde von meinem Onkel und meinem Cousin betrogen und bestohlen.“"
+    }
+   ]
+  },
+  {
+   "id": "s06-wedding",
+   "title": "The wedding",
+   "context": "He called his cousin a thief, and the viewer wonders whether the family was lost to him; now the wedding in the middle of the case, and the other cousin's goodbye.",
+   "turn": "from a family that sings at his wedding, to a cousin's last goodbye",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "brian",
+      "kind": "photo",
+      "src": "resource:1965-brian-4x.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "keyboard",
+      "kind": "photo",
+      "src": "resource:2009-brian-keyboard-4x.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.35
+     },
+     {
+      "id": "carl-sings",
+      "kind": "photo",
+      "src": "resource:1971-carl-singing-4x.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "carl",
+      "kind": "photo",
+      "src": "resource:1968-carl-4x.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "mike",
+      "kind": "photo",
+      "src": "resource:1968-love-4x.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.35
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "But while they fought in court, that cousin had come to Mike's wedding.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "my cousin"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brian"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch während sie vor Gericht stritten, war dieser Cousin zu Mikes Hochzeit gekommen."
+    },
+    {
+     "words": "The lawyer who had questioned Brian for seventeen days was the best man.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Mike's wedding"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "keyboard"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Trauzeuge war der Anwalt, der Brian siebzehn Tage lang befragt hatte."
+    },
+    {
+     "words": "For the couple, Brian's brother Carl sang.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Brian"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "carl-sings"
+       ],
+       "at": 0.38
+      }
+     ],
+     "subtitle": "Für das Paar sang Brians Bruder Carl."
+    },
+    {
+     "words": "Carl died of lung cancer in nineteen ninety-eight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Carl sang"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "carl"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1998 starb Carl an Lungenkrebs."
+    },
+    {
+     "words": "Carl's goodbye after the last concert was hard, Mike later said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Carl died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mike"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Carls Abschied nach dem letzten Konzert sei schwer gewesen, sagte Mike später."
+    }
+   ]
+  },
+  {
+   "id": "s07-brian",
+   "title": "What he would tell Brian",
+   "context": "One cousin is dead and never heard more; the viewer wonders what Mike still wants to say to Brian, and he answers it.",
+   "turn": "from a man who feels cheated by his cousin, to a man who says he loves him",
+   "template": "face_tour",
+   "data": {
+    "src": "resource:2012-love-and-brian-4x.jpg",
+    "faces": [
+     {
+      "id": "brian",
+      "name": "Brian Wilson",
+      "x": 0.647,
+      "y": 0.27,
+      "w": 0.065,
+      "h": 0.09
+     },
+     {
+      "id": "mike",
+      "name": "Mike Love",
+      "x": 0.09,
+      "y": 0.195,
+      "w": 0.1,
+      "h": 0.125
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "In twenty sixteen, Mike's wife asked what he would say to Brian. This was his answer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Carl's goodbye"
+     },
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "brian"
+       ],
+       "at": 0.68
+      }
+     ],
+     "subtitle": "2016 fragte Mikes Frau, was er Brian sagen würde. Das war seine Antwort."
+    },
+    {
+     "words": "\"I'd probably say, I love you.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his answer"
+     },
+     "events": [
+      {
+       "action": "visit",
+       "targets": [
+        "mike"
+       ],
+       "at": 0.1
+      }
+     ],
+     "hold": 0.3,
+     "subtitle": "„Ich würde wohl sagen: Ich hab dich lieb.“"
+    }
+   ]
+  },
+  {
+   "id": "s08-recording",
+   "title": "His own voice",
+   "context": "He had said he would tell Brian he loves him; eight years later, at a film premiere, he speaks in his own voice of the music they made together.",
+   "turn": "from words he only would say, to praise he speaks aloud",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2024-our-movie-guide-premiere-interviews.mp4",
+    "recording_width": 960,
+    "recording_height": 540,
+    "layout": "tv",
+    "clip_start": 78.8,
+    "speed": 1,
+    "film_sound": false
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Mike still praised the band's music at a premiere in twenty twenty-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I love you"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Auf einer Premiere im Jahr 2024 lobte Mike noch immer die Musik der Band."
+    },
+    {
+     "words": "The music that we created together, which is literally good vibrations, and fun, fun, fun around the world.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the band's music"
+     },
+     "recording": "resource:2024-our-movie-guide-premiere-interviews.mp4@78.8-88.1",
+     "events": [
+      {
+       "action": "clear",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 1.2,
+     "subtitle": "„Die Musik, die wir zusammen geschaffen haben, das sind im wahrsten Sinne gute Schwingungen und Spaß, Spaß, Spaß auf der ganzen Welt.“"
+    }
+   ]
+  },
+  {
+   "id": "s09-hall",
+   "title": "The Hall of Fame",
+   "context": "He had just praised what they created together, and the viewer wonders how long the two had; now Brian's death and the honour the day after its news.",
+   "turn": "from a name that was missing, to a songwriter who is honoured without the cousin he wrote with",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "brian-young",
+      "kind": "photo",
+      "src": "resource:1962-brian-4x.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "upright",
+      "kind": "photo",
+      "src": "resource:2019-love-upright.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "cap",
+      "kind": "photo",
+      "src": "resource:2022-love-stage.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "bowed",
+      "kind": "photo",
+      "src": "resource:2012-love-blue-shirt.jpg",
+      "move": "push_in",
+      "x": 0.35,
+      "y": 0.35
+     },
+     {
+      "id": "singing",
+      "kind": "photo",
+      "src": "resource:2019-love-singing.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "But the next year, Brian died of an infection.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "we created together"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brian-young"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Doch im Jahr darauf starb Brian an einer Infektion."
+    },
+    {
+     "words": "Mike mourned his music partner that day.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Brian died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bowed"
+       ],
+       "at": 0.12
+      }
+     ],
+     "subtitle": "An diesem Tag trauerte Mike um seinen musikalischen Partner."
+    },
+    {
+     "words": "The day after the news, Mike entered the Songwriters Hall of Fame.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his music partner"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cap"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Am Tag nach der Nachricht wurde Mike in die Songwriters Hall of Fame aufgenommen."
+    },
+    {
+     "words": "That spring, Mike's brother had died after a long illness, and his sister died too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the news"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "upright"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "In jenem Frühjahr war Mikes Bruder nach langer Krankheit gestorben, und auch seine Schwester starb."
+    },
+    {
+     "words": "But Mike went on singing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his sister died too"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "singing"
+       ],
+       "at": 0.36
+      }
+     ],
+     "subtitle": "Doch Mike sang weiter."
+    }
+   ]
+  },
+  {
+   "id": "s10-death",
+   "title": "His death",
+   "context": "He went on singing after all these deaths, and the viewer wonders how long he could; now his own death and what he leaves.",
+   "turn": "from a singer who would not leave the stage, to a man who is dead",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:2010-love-portrait.jpg",
+    "face": {
+     "x": 0.2,
+     "y": 0.38,
+     "w": 0.5,
+     "h": 0.43
+    },
+    "name": "Mike Love",
+    "died": 2026
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "Mike had cancer and heart disease. In November twenty twenty-six, he died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "went on singing"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.47,
+       "seconds": 5
+      }
+     ],
+     "subtitle": "Mike hatte Krebs und eine Herzkrankheit. Im November 2026 starb er."
+    },
+    {
+     "words": "He left songs like Good Vibrations, a wife and eight children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he died"
+     },
+     "events": [],
+     "subtitle": "Er hinterließ Lieder wie „Good Vibrations“, eine Frau und acht Kinder."
+    }
+   ]
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "context": "The viewer has seen what the fight for his name cost him and his cousin; after a pause over a last photo of him, the video asks what they would do.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2018-love-striped-shirt.jpg",
+    "face": {
+     "x": 0.43,
+     "y": 0.07,
+     "w": 0.16,
+     "h": 0.14
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true,
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Would you take your cousin to court to get your name on your work?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2,
+     "subtitle": "Würdest du deinen Cousin verklagen, damit dein Name auf deinem Werk steht?"
+    }
+   ]
+  }
+ ],
+ "burnSubtitles": true
+}
