@@ -343,6 +343,109 @@ Actions:
 {"template":"clock","header":"Clock","web_data":{"mode":"countdown","start":30,"caption":"the session times out"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"run","targets":[0]}]},{"animation":3,"events":[{"action":"mark","targets":["logged out"]}]}]}
 ```
 
+## `comic_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the comic look: the photo fills the tall frame; at the words of the death (`remember`) its print goes back into dots from the bottom up until bare paper is left there, and on the paper stand the name, a yellow bar, the years (born to died) and the place; after that up to two more photos (the funeral, a friend, the grave) may be printed over the first one in the upper part at their `show`, while the name stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin. Fits only the death of the video's own person, once in a video; in a light look without comic print use `memorial_fade`, in a dark look `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person that fills the tall frame, the face in its upper part: the print stays whole in the upper two fifths of the frame"},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they are printed","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, about as wide as high, at least 550 pixels each way; what it shows stands in its upper three quarters"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the print of the photo that fills the frame goes back into dots from the bottom up while the camera draws back a little, until its lower part is bare paper; then the name, a yellow bar, the years and the place come in on the paper one after the other and stay to the scene's end. Put it on the words of the death; before it the photo fills the frame. The words come in the last third of its seconds, so leave at least 3 seconds of the scene after them Event settings, optional: `seconds` (how long the print takes to go, 3.2 s without it).
+- `show` (targets: one photo id): the named photo is printed over the photo before it in the upper part, in growing dots, while the name and the years stay. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner
+
+```json
+{"template":"comic_farewell","header":"Comic farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `comic_page`
+
+Use for: the events of a life or of one part of it in time order, one photo to an event, in the comic look: all events are the panels of one comic page with leaning edges; the camera stands before one panel, whose photo is printed in growing dots while a yellow box slams in with its year; at each `show` it moves to the event's panel, at `caption` a second yellow box slams in with a place or a name, and at `whole` it draws back until the whole page fills the frame, every panel with its year. Tall video only. Needs two to sixteen photos as the request's pictures (`resource:<file>`), each with the year the voice says over it; 4, 9 or 16 photos give panels of the frame's own shape, any other number gives some rows wider panels, which take the widest photos. In a light look without comic panels use `year_ruler`, in a dark look `film_reel`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":2,"maxItems":16,"description":"the photos in time order, one to an event, which is also their reading order on the page; the first is on screen from the scene's start","items":{"required":["id","src","year"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the tall frame; a wide photo is cut tall around its subject first, unless its row has wider panels"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year of the event the voice tells over this photo, as the voice says it"},"caption":{"type":"string","maxLength":22,"description":"a place or a name of this event for its second box: one the voice says over this photo or leaves out, never the sentence's own words"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `show` (targets: one frame id): the camera moves over the page to the named event's panel, its photo is printed in growing dots, and its year slams in at the top of the photo about half a second later. Put it on the word that starts the event. The first event's photo is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)
+- `caption` (targets: one frame id): the named event's yellow box slams in low in its panel with its place or name and leaves as the camera moves on. Put it on the word that names the place or the person
+- `whole` (targets: none): the camera draws back in about two seconds until the whole comic page fills the frame, each event with its year, and holds it. Use it once, on the scene's last sentence, which sums the events up or leads on from them; leave at least 4 seconds after it
+
+```json
+{"template":"comic_page","header":"Comic page","web_data":{"frames":[{"id":"start","src":"sample:example-photo.jpg","year":1958,"caption":"Lisbon"},{"id":"break","src":"sample:example-young.jpg","year":1967},{"id":"later","src":"sample:example-later.jpg","year":1972,"caption":"Rome"},{"id":"last","src":"sample:example-photo.jpg","year":1980}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]},{"action":"caption","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["break"]},{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"show","targets":["last"]},{"action":"whole","targets":[]}]}]}
+```
+
+## `comic_photo`
+
+Use for: one to six photos that each fill the tall frame in the comic look, the opening on the person's face above all: a photo comes in as dots of ink that grow from the upper left to the lower right until they join and the photo is whole, then it comes slowly closer; the next photo is printed over it the same way at its `show`; a yellow box with an ink edge slams in from the side with a name or a place at its `caption`. Tall video only. Needs photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a life's events in time order use `comic_page`; for a photo that a part of needs a closer look, `spotlight_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order they are printed; the first is printed as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); a wide photo is cut tall around its subject first"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the photo's yellow box, as the voice says it; it shows only at its own `caption` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the named photo is printed over the photo before it: dots of ink grow from the upper left to the lower right in about a second until they join. The first photo is printed as the scene starts; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows
+- `caption` (targets: one photo id): the named photo's yellow box slams in from the left with its name or place and stays until the next photo is printed; it stands low in the frame, above the subtitles, or higher when a face stands there. Put it on the word that says the name
+
+```json
+{"template":"comic_photo","header":"Comic photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `comic_quote`
+
+Use for: the person's own words in the comic look: the photo fills the tall frame while the voice leads into the quote; at `show` it closes into a panel in the lower part, a speech balloon opens above it whose tail runs down beside the face to the mouth, and the words come into the balloon line by line. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half, with room beside it. For words with no photo, or in another look, use `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, large enough to fill the tall frame, with some room beside the face for the balloon's tail"},"text":{"type":"string","minLength":8,"maxLength":180,"description":"the person's exact words, without quotation marks: the balloon writes them itself"},"mouth":{"required":["x","y"],"description":"where the person's mouth is on the photo, for the balloon's tail; leave it out when the program finds the face by itself, and give it for a face it does not find (a hat, a profile, a mask)","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"as a share of the photo's width from its left edge"},"y":{"type":"number","minimum":0,"maximum":1,"description":"as a share of the photo's height from its top"}}}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the photo closes from the whole frame into a panel in the lower part, the speech balloon opens above it, and from about 0.7 seconds on the words come in line by line over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the lines take to come in, 2.4 s without it).
+
+```json
+{"template":"comic_quote","header":"Comic quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to.","mouth":{"x":0.45,"y":0.32}},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `comic_roles`
+
+Use for: the opening run over a person's best known roles in the comic look, with no words and only the music: each drawing slams in from the side as a panel with leaning edges until one comic page is full, then the last panel, the best known role, opens until it fills the whole frame, and the camera closes in on it slowly to the scene's end. Tall video only. Needs four to eight drawings made for this video as the request's pictures (`resource:<file>`), in the order they land, the best known role last. One animation with empty words; in a light look without comic panels use `role_run`, in a dark look `sketch_strip`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":4,"maxItems":8,"description":"the pictures in the order they land, the best known role last; an even number fills the page's rows evenly","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a drawing of one role made for this video, with no margin round it; a panel is a little taller than wide, and the last drawing opens to the whole tall frame, so draw that one 9:16"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the pictures slam in one after the other in their order, each from its own side, and fill one comic page of two panels a row; in the last sixth of the run's seconds the last panel opens to the whole frame and stays, while the camera closes in on it slowly until the scene ends. With six pictures and 4 seconds one lands about every half second Event settings, optional: `seconds` (how long the whole run takes, 4 s without it).
+
+```json
+{"template":"comic_roles","header":"Comic roles","web_data":{"frames":[{"id":"first","src":"sample:example-photo.jpg"},{"id":"second","src":"sample:example-young.jpg"},{"id":"third","src":"sample:example-later.jpg"},{"id":"fourth","src":"sample:example-young.jpg"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `conveyor`
 
 Use for: items flowing through stations on a belt, piling up in front of the slowest one: a bottleneck, a queue, a pipeline.

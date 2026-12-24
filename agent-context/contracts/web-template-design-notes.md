@@ -56,6 +56,40 @@
 - The quote is the press's own words from the research note, never words of your own: a clipping shows what was printed.
 - The year on the clipping is the year the voice says over it.
 
+## `comic_farewell`
+
+- Choose a photo with the face in its upper half and the chest under it: the print stays whole only down to two fifths of the frame, and a chin below that is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `comic_page`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a panel of another year.
+- Each event's `year` is the year the voice says over it. A photo taken in another year than its event is not shown with that event.
+- End the scene with `whole`: the viewer sees all events together, and the page is what makes this tool. A panel no `show` named is printed only then and has no year, so name every event.
+- Choose 4 or 9 events when the story allows it: every panel then has the tall frame's shape. With another number the wide panels need photos of about 1000 pixels of width.
+- Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. No box ever stands on a face: a portrait so close that no place is left is refused, so cut such a photo wider round the person.
+- The camera goes to a panel only for its own event, so an event the voice stays on for more than about 8 seconds is told as two events with two photos.
+
+## `comic_photo`
+
+- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- The box never stands on a face: a portrait so close that the face fills every height is refused, so cut such a photo wider or give it no caption.
+
+## `comic_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The photo before `show` carries the lead-in, which says who said the words, when and to whom. Keep it on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `comic_roles`
+
+- Draw every picture for this page: large shapes with ink outlines and few strong colours, one role each, known by its sign (a car, a mask, a place), and any person seen from behind. The panel's leaning edges take a little off each side, so keep the sign in the middle.
+- Draw the last picture tall (9:16), since it fills the whole frame; the others a little taller than wide (1080 x 1280).
+- Six pictures in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.
+- Put the best known role last: the scene after it prints the person's photo over it.
+
 ## `depth_photo`
 
 - Look at the drawn scene once the person has come forward: when an ear is lost or a stranger came along, take another photo of the person, one where they stand clear of the others.

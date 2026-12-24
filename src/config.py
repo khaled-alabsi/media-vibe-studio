@@ -511,17 +511,22 @@ class RenderSettings(_Overlayable):
         "transform_plane", "versus", "duel_rows", "lineup", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet", "arcade_machine", "laptop_xray",
         "svg_drawing", "film_reel", "face_tour", "brush_photo", "spotlight_photo", "memorial_photo", "clipping_photo", "depth_photo", "sketch_strip", "split_title",
         "video_shelf", "lobby_wall", "film_cans", "film_archive", "place_dive", "footage_mix",
-        "role_run", "set_take", "transcript_quote", "year_ruler", "memorial_fade", "stage_bar", "tour_photos", "record_crate", "gold_disc_wall"])
+        "role_run", "set_take", "transcript_quote", "year_ruler", "memorial_fade", "stage_bar", "tour_photos", "record_crate", "gold_disc_wall",
+        "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell"])
     # the templates drawn for the tall frame alone: in a wide one the first two refuse a photo whose chin leaves no room under it, the
     # shelves stand as a strip in the middle third, and the wall's lower record runs under the edge (seen in the Studio, each with its own
-    # example). A wide run and a wide project do not offer them. A template is taken out here when it is made wide.
-    tall_only_templates: list[str] = Field(default_factory=lambda: ["set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall"])
+    # example); the comic pages are laid out for the tall frame alone. A wide run and a wide project do not offer them. A template is taken
+    # out here when it is made wide.
+    tall_only_templates: list[str] = Field(default_factory=lambda: [
+        "set_take", "stage_bar", "video_shelf", "film_cans", "gold_disc_wall",
+        "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell"])
     # the templates whose picture fills the whole frame: their page is given no headline, which would lie over a face or a frame, and the
     # Studio offers no line under it there. `test_headline_tools --integration` draws every template and compares.
     no_headline_templates: list[str] = Field(default_factory=lambda: [
         "split_title", "face_off", "footage_mix", "laptop_xray", "arcade_machine", "face_tour", "depth_photo", "spotlight_photo",
         "tour_photos", "set_take", "year_ruler", "memorial_photo", "memorial_fade", "lobby_wall", "record_crate", "gold_disc_wall", "film_cans",
-        "film_archive", "video_shelf", "role_run", "sketch_strip", "stage_bar", "transcript_quote", "place_dive"])
+        "film_archive", "video_shelf", "role_run", "sketch_strip", "stage_bar", "transcript_quote", "place_dive",
+        "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell"])
 
 
 class ImageSettings(_Overlayable):

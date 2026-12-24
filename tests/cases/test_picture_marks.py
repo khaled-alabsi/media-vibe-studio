@@ -97,6 +97,11 @@ MARKED_AT_THE_END = {
     "tour_photos": ["stops.1", "stops.1.year", "stops.1.place"],
     "year_ruler": ["frames.2", "frames.2.year", "frames.2.caption"],
     "role_run": ["frames.2", "frames.2.src"],
+    "comic_roles": ["frames.3"],
+    "comic_photo": ["photos.1", "photos.1.caption"],
+    "comic_page": ["frames.0", "frames.0.year", "frames.3", "frames.3.year"],
+    "comic_quote": ["src", "text"],
+    "comic_farewell": ["photos.0", "name", "born", "died", "place"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out

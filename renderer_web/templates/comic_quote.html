@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>comic_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/comic_kit.css">
+<style>
+  /* A person's own words as a page of a comic book: the photo fills the frame while the voice leads in; then it closes into a panel in
+     the lower part, and over it a speech balloon opens whose tail runs down beside the face to the mouth, and the words come into it
+     line by line. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f6ecd6; }
+  #quoteCanvas { position: absolute; inset: 0; }
+  #words { position: absolute; left: 0; width: 100%; text-align: center; color: #15110f; font-family: "Bangers", "Inter", sans-serif; line-height: 1.17; text-transform: uppercase; }
+  #words > div { width: fit-content; margin: 0 auto; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="quoteCanvas"></canvas><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/comic_kit.js"></script>
+<script>
+  // data: {src, text, mouth: {x, y}}: the photo, the person's words, and the mouth as shares of the photo (without it, the face the
+  // program found tells where it is).
+  // events: show (none: the photo closes into its panel, the balloon opens, the words come line by line over the event's seconds).
+  const {INK, PAPER, YELLOW, clamp, mix, findShare, smoothstep, slam, drawPanel, loadPicture, listFaces, loadLetters, LETTER_FACE} = ComicKit;
+  const EDGE_PX = 24;                      // the paper round the page
+  const LINE_PX = 14;
+  const BALLOON_LINE_PX = 13;
+  const BALLOON_WHITE = "#fffdf6";
+  const LEAN_PX = 90;                      // the photo panel's upper edge leans by this much, as in the draft the owner accepted
+  const CLOSE_SECONDS = 0.55;              // the photo closes into its panel in this long
+  const BALLOON_DELAY_SECONDS = 0.4;
+  const BALLOON_SECONDS = 0.4;
+  const FIRST_LINE_SECONDS = 0.65;         // the first line comes this long after the `show`
+  const LINE_SECONDS = 0.25;
+  const PUSH_IN_SHARE = 0.04;
+  const REST_MIDDLE = {x: 0.5, y: 0.42};
+  const LETTER_SIZE_LIST = [104, 92, 82, 72, 64, 56, 48];  // the words' letters, the largest first whose lines fit the balloon
+  const WORDS_WIDTH_PX = 780;              // the widest a line may be, so the balloon stands inside the side margins
+  const WORDS_HEIGHT_PX = 470;             // the highest the lines together may be, so the photo keeps half the frame
+  const BALLOON_SIDE_PX = 84;              // the white round the words, at the sides ...
+  const BALLOON_TOP_PX = 66;               // ... and above and below them
+  const BALLOON_ROUNDNESS = 3;             // 2 is an ellipse, more is nearer a box with round corners
+  const PANEL_GAP_PX = 40;                 // from the balloon's lower edge to the photo panel's highest point
+  const TAIL_WIDTH_PX = 120;               // where the tail leaves the balloon
+  const FACE_ROOM_PX = 26;                 // the tail stays this far beside the face
+  const MOUTH_HEIGHT_SHARE = 0.78;         // where the mouth is in a found face, from its brow down
+  const SECONDS = {show: 2.4};             // from the first line to the last when the event gives no length
+  const MIN_SECONDS = {show: 0.5};
+  const MAX_SECONDS = {show: 8};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = document.getElementById("quoteCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    kit.markField(canvas, "src", "src");
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 1. The words: broken into lines in the largest letters that fit the balloon.
+    const measureContext = document.createElement("canvas").getContext("2d");
+    const quoteText = `“${data.text.replace(/^[“"]|[”"]$/g, "")}”`.toUpperCase();
+    const breakLines = (sizePx) => {
+      measureContext.font = `${sizePx}px ${LETTER_FACE}`;
+      const lineList = [""];
+      for (const word of quoteText.split(/\s+/)) {
+        const longer = lineList.at(-1) ? `${lineList.at(-1)} ${word}` : word;
+        if (measureContext.measureText(longer).width <= WORDS_WIDTH_PX) {
+          lineList[lineList.length - 1] = longer;
+        } else {
+          lineList.push(word);
+        }
+      }
+
+      return lineList;
+    };
+    const lineHeightOf = (sizePx) => sizePx * 1.17;
+    const letterSize = LETTER_SIZE_LIST.find((sizePx) => {
+      const lineList = breakLines(sizePx);
+
+      return lineList.length * lineHeightOf(sizePx) <= WORDS_HEIGHT_PX && lineList.every((line) => measureContext.measureText(line).width <= WORDS_WIDTH_PX);
+    });
+    if (!letterSize) {
+      throw new Error(`comic_quote: the words (${data.text.length} letters) do not fit the balloon in the smallest letters; choose a shorter passage`);
+    }
+    const lineList = breakLines(letterSize);
+    const words = document.getElementById("words");
+    words.style.fontSize = `${letterSize}px`;
+    words.style.top = `${area.top}px`;
+    const lineElementList = lineList.map((line) => {
+      const element = Object.assign(document.createElement("div"), {textContent: line});
+      words.append(element);
+
+      return element;
+    });
+    kit.registerText("quote", words);
+    kit.markField(words, "text", "text");
+    const wordsWidth = Math.max(...lineElementList.map((element) => element.offsetWidth));
+    const wordsHeight = words.offsetHeight;
+    const balloon = {left: FRAME_W / 2 - wordsWidth / 2 - BALLOON_SIDE_PX, right: FRAME_W / 2 + wordsWidth / 2 + BALLOON_SIDE_PX,
+                     top: area.top - BALLOON_TOP_PX, bottom: area.top + wordsHeight + BALLOON_TOP_PX};
+
+    // 2. The photo: it fills the frame, then its panel under the balloon, its face whole in both.
+    const picture = await loadPicture(data.src);
+    kit.findCoverScale(picture.width, picture.height, FRAME_W, FRAME_H, data.src);
+    const faceList = listFaces(data, data.src);
+    const FULL = [[-LINE_PX, -LINE_PX], [FRAME_W + LINE_PX, -LINE_PX], [FRAME_W + LINE_PX, FRAME_H + LINE_PX], [-LINE_PX, FRAME_H + LINE_PX]];
+    const panelTop = balloon.bottom + PANEL_GAP_PX;
+    const PANEL = [[EDGE_PX, panelTop + LEAN_PX], [FRAME_W - EDGE_PX, panelTop], [FRAME_W - EDGE_PX, FRAME_H - EDGE_PX], [EDGE_PX, FRAME_H - EDGE_PX]];
+    const UPPER = [[EDGE_PX, EDGE_PX], [FRAME_W - EDGE_PX, EDGE_PX], [FRAME_W - EDGE_PX, panelTop - EDGE_PX], [EDGE_PX, panelTop + LEAN_PX - EDGE_PX]];
+    const holdFace = (width, height, topLost) => {
+      const scale = Math.max(width / picture.width, height / picture.height) * (1 + PUSH_IN_SHARE);
+      const shown = {x: Math.min(1, width / (picture.width * scale)), y: Math.min(1, (height - topLost) / (picture.height * scale))};
+
+      return PhotoCameraKit.holdFacesWhole({toolName: "comic_quote", photoName: "the photo", move: {from: REST_MIDDLE, to: REST_MIDDLE}, faceList, wideShown: shown, closeShown: shown}).to;
+    };
+    const fullMiddle = holdFace(FRAME_W, FRAME_H, 0);
+    const panelHeld = holdFace(FRAME_W - 2 * EDGE_PX, FRAME_H - EDGE_PX - panelTop, 2 * LEAN_PX);
+    const placeIn = (box, closed, time) => {
+      const scale = Math.max(box.width / picture.width, box.height / picture.height) * (1 + PUSH_IN_SHARE * findShare(time, 0, sceneEnd));
+      const place = PhotoCameraKit.placePhoto({photoWidth: picture.width, photoHeight: picture.height, scale, middleX: mix(fullMiddle.x, panelHeld.x, closed),
+                                               middleY: mix(fullMiddle.y, panelHeld.y, closed), areaWidth: box.width, areaHeight: box.height});
+
+      return {left: box.left + place.left, top: box.top + place.top, width: place.width, height: place.height};
+    };
+
+    // 3. The tail: it leaves the balloon on the side of the face with more room and ends beside the mouth, never on the face.
+    const mainFace = faceList.reduce((found, face) => (!found || face.w * face.h > found.w * found.h ? face : found), null);
+    if (!mainFace && !data.mouth) {
+      throw new Error("comic_quote: no face was found on the photo; give `mouth`, the place of the person's mouth as shares of the photo");
+    }
+    const mouth = data.mouth || {x: mainFace.x + mainFace.w / 2, y: mainFace.y + mainFace.h * MOUTH_HEIGHT_SHARE};
+    const findTail = (place) => {
+      const mouthAt = {x: place.left + mouth.x * place.width, y: place.top + mouth.y * place.height};
+      const face = mainFace ? {left: place.left + mainFace.x * place.width, right: place.left + (mainFace.x + mainFace.w) * place.width} : {left: mouthAt.x, right: mouthAt.x};
+      const isLeft = face.left > FRAME_W - face.right;
+      const tip = {x: isLeft ? Math.max(EDGE_PX + LINE_PX, face.left - FACE_ROOM_PX) : Math.min(FRAME_W - EDGE_PX - LINE_PX, face.right + FACE_ROOM_PX), y: mouthAt.y};
+      const rootX = mix(balloon.left, balloon.right, isLeft ? 0.24 : 0.76);
+
+      return {tip, rootX, isLeft};
+    };
+    // the balloon's outline and its tail, as one path
+    const traceBalloon = ({tip, rootX}) => {
+      const middle = {x: (balloon.left + balloon.right) / 2, y: (balloon.top + balloon.bottom) / 2};
+      const half = {x: (balloon.right - balloon.left) / 2, y: (balloon.bottom - balloon.top) / 2};
+      const power = 2 / BALLOON_ROUNDNESS;
+      const pointAt = (angle) => ({x: middle.x + half.x * Math.sign(Math.cos(angle)) * Math.abs(Math.cos(angle)) ** power,
+                                   y: middle.y + half.y * Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** power});
+      let isTailDrawn = false;
+      context.beginPath();
+      for (let step = 0; step <= 180; step += 1) {
+        const point = pointAt(step / 180 * 2 * Math.PI);
+        const isUnderTail = point.y > middle.y && Math.abs(point.x - rootX) < TAIL_WIDTH_PX / 2;
+        if (isUnderTail) {
+          if (!isTailDrawn) {
+            // both sides of the tail bend the same way, so it swings down to its tip
+            const lift = (tip.y - point.y) * 0.45;
+            context.lineTo(rootX + TAIL_WIDTH_PX / 2, point.y);
+            context.quadraticCurveTo(rootX + TAIL_WIDTH_PX / 3, point.y + lift, tip.x, tip.y);
+            context.quadraticCurveTo(rootX - TAIL_WIDTH_PX / 2, point.y + lift, rootX - TAIL_WIDTH_PX / 2, point.y);
+            isTailDrawn = true;
+          }
+          continue;
+        }
+        if (step === 0) {
+          context.moveTo(point.x, point.y);
+        } else {
+          context.lineTo(point.x, point.y);
+        }
+      }
+      context.closePath();
+    };
+
+    const show = timeline.events.filter((event) => event.action === "show")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event),
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.show), MIN_SECONDS.show, MAX_SECONDS.show)}))[0]
+      || {event: null, start: Infinity, duration: SECONDS.show};
+    const lineStep = lineList.length > 1 ? show.duration / (lineList.length - 1) : 0;
+
+    // 4. One moment.
+    const drawMoment = (time) => {
+      const closed = smoothstep(findShare(time, show.start, CLOSE_SECONDS));
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = PAPER;
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      if (closed > 0) {
+        drawPanel(context, UPPER, {printed: 0, ground: YELLOW, hasGroundDots: true, linePx: LINE_PX, stepPx: 30, drawPicture: () => {}});
+      }
+      const points = FULL.map(([x, y], corner) => [mix(x, PANEL[corner][0], closed), mix(y, PANEL[corner][1], closed)]);
+      let place = null;
+      drawPanel(context, points, {ground: PAPER, linePx: LINE_PX, drawPicture: (box) => {
+        place = placeIn(box, closed, time);
+        context.drawImage(picture.image, place.left, place.top, place.width, place.height);
+      }});
+      const tail = findTail(place);
+      const opened = findShare(time, show.start + BALLOON_DELAY_SECONDS, BALLOON_SECONDS);
+      if (opened > 0) {
+        // the balloon grows out of the mouth's side
+        const size = slam(opened);
+        context.setTransform(size, 0, 0, size, tail.tip.x * (1 - size), tail.tip.y * (1 - size));
+        traceBalloon(tail);
+        context.fillStyle = BALLOON_WHITE;
+        context.fill();
+        context.strokeStyle = INK;
+        context.lineWidth = BALLOON_LINE_PX;
+        context.lineJoin = "round";
+        context.stroke();
+        context.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      words.style.visibility = time >= show.start + FIRST_LINE_SECONDS ? "visible" : "hidden";
+      lineElementList.forEach((element, number) => {
+        const shown = findShare(time, show.start + FIRST_LINE_SECONDS + lineStep * number, LINE_SECONDS);
+        element.style.opacity = String(shown);
+        element.style.transform = `translateY(${(1 - shown) * 14}px)`;
+      });
+      // what a test or a reviewer reads off the page
+      window.comicQuoteState = {time, closed, opened, balloon, tail, letterSize, lineList, photoPlace: place,
+                                shownLineCount: lineElementList.filter((element) => Number(element.style.opacity) === 1).length,
+                                face: mainFace && {left: place.left + mainFace.x * place.width, top: place.top + mainFace.y * place.height,
+                                                   right: place.left + (mainFace.x + mainFace.w) * place.width, bottom: place.top + (mainFace.y + mainFace.h) * place.height},
+                                frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`comic_quote: ${lineList.length} lines of ${letterSize} px`);
+
+    // 5. The layout report looks at the page once every line stands.
+    kit.addLayoutMoment((show.event || {animation: timeline.animations[0].index}).animation,
+                        Math.min(sceneEnd - 0.1, show.event ? show.start + FIRST_LINE_SECONDS + show.duration + LINE_SECONDS + 0.1 : 0.3));
+  });
+</script>
+</body>
+</html>

@@ -86,7 +86,36 @@ const readLife = (key, readItem = () => ({})) => (data) => ({items: data[key].ma
 
 const sparePicture = () => ({src: NO_PICTURE});
 
+// A look that shows each event with its year as a number, in time order; its first photo stands there from the start.
+function writeYears(entry, content, {isFirstShown = false, closing = []} = {}) {
+  const items = content.items.map((item) => ({...item, year: readYear(item.year)})).filter((item) => item.year !== undefined).sort((one, other) => one.year - other.year);
+  const limits = listLimits(entry, "frames");
+  if (items.length < limits.minItems) {
+    return null;
+  }
+  const frames = writeItems(limits, items, (item) => ({src: item.src, year: item.year, caption: item.label}));
+  const events = placeOneByOne(frames, items, (one, at) => [...(at > 0 || isFirstShown ? [{action: "show", targets: [one.id]}] : []),
+                                                           ...(one.caption ? [{action: "caption", targets: [one.id]}] : [])]);
+  events[events.length - 1].push(...closing);
+  return {data: {frames}, events};
+}
+
 const LIFE = {
+  comic_page: {
+    read: readLife("frames", (one) => ({year: one.year, label: one.caption})),
+    write: (entry, content) => writeYears(entry, content, {isFirstShown: true, closing: [{action: "whole", targets: []}]}),
+  },
+  comic_roles: {
+    read: readLife("frames"),
+    write: (entry, {items}) => ({data: {frames: writeItems(listLimits(entry, "frames"), items, (item) => ({src: item.src}), sparePicture)}, events: [[{action: "run", targets: []}]]}),
+  },
+  comic_photo: {
+    read: readLife("photos", (one) => ({label: one.caption})),
+    write: (entry, {items}) => {
+      const photos = writeItems(listLimits(entry, "photos"), items, (item) => ({src: item.src, caption: item.label}), sparePicture);
+      return {data: {photos}, events: placeOneByOne(photos, items, (one) => [{action: "show", targets: [one.id]}, ...(one.caption ? [{action: "caption", targets: [one.id]}] : [])])};
+    },
+  },
   film_reel: {
     read: readLife("frames", (one) => ({year: one.year, label: one.caption, keep: one.keep})),
     write: (entry, {items}) => {
@@ -97,17 +126,7 @@ const LIFE = {
   },
   year_ruler: {
     read: readLife("frames", (one) => ({year: one.year, label: one.caption})),
-    write: (entry, content) => {
-      const items = content.items.map((item) => ({...item, year: readYear(item.year)})).filter((item) => item.year !== undefined).sort((one, other) => one.year - other.year);
-      const limits = listLimits(entry, "frames");
-      if (items.length < limits.minItems) {
-        return null;
-      }
-      const frames = writeItems(limits, items, (item) => ({src: item.src, year: item.year, caption: item.label}));
-      const events = placeOneByOne(frames, items, (one, at) => [...(at > 0 ? [{action: "show", targets: [one.id]}] : []),      // the first photo stands there from the start
-                                                               ...(one.caption ? [{action: "caption", targets: [one.id]}] : [])]);
-      return {data: {frames}, events};
-    },
+    write: (entry, content) => writeYears(entry, content),
   },
   tour_photos: {
     read: readLife("stops", (one) => ({year: one.year, label: one.place})),
@@ -240,7 +259,9 @@ const WHO = {
 };
 
 const readMemorial = (data) => ({...data, items: []});
-const writeMemorial = (entry, {items, ...data}) => ({data, events: null});
+const writeMemorial = (entry, {items, photos, ...data}) => ({data, events: null});
+// the comic farewell finds the face by itself, and its further photos stay with it
+const writeFarewell = (entry, {items, face, photos, ...data}) => ({data, events: [[{action: "remember", targets: []}]]});
 
 const withJob = (job, lookDict) => Object.fromEntries(Object.entries(lookDict).map(([name, look]) => [name, {job, settings: [], ...look}]));
 
@@ -251,5 +272,6 @@ export const PHOTO_LOOKS = {
   ...withJob("photo", PHOTO_PLACES),
   ...withJob("words", WORDS),
   ...withJob("who", WHO),
-  ...withJob("memorial", {memorial_photo: {read: readMemorial, write: writeMemorial}, memorial_fade: {read: readMemorial, write: writeMemorial}}),
+  ...withJob("memorial", {memorial_photo: {read: readMemorial, write: writeMemorial}, memorial_fade: {read: readMemorial, write: writeMemorial},
+                          comic_farewell: {read: readMemorial, write: writeFarewell}}),
 };

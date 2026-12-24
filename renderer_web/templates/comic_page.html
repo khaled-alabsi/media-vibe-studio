@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>comic_page</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/comic_kit.css">
+<style>
+  /* A life's events as one page of a comic book: every event has a panel with leaning edges. The camera stands before one panel, whose
+     photo is printed in growing dots while a yellow box slams in with its year; it moves on to the next panel, and at the end it draws
+     back until the whole page fills the frame, each panel with its year. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f6ecd6; }
+  #pageCanvas { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="pageCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/comic_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, year, caption}]}: the events' photos in time order; `caption` is a place or a name.
+  // events: show (one frame: the camera moves to its panel, its photo is printed, its year slams in; the first photo is there from the
+  // scene's start), caption (one frame: its second box slams in), whole (none: the camera draws back to the whole page).
+  // Lengths called "page" are measured on the comic page, which is `rowCount` times as wide and as high as the frame.
+  const {INK, PAPER, YELLOW, clamp, mix, findShare, smoothstep, findBox, tracePanel, drawPanel, layOutPage, loadPicture, listFaces, makeBox, placeBox, loadLetters} = ComicKit;
+  const EDGE_PX = 20;                      // the paper round the page and between two panels, in the whole view; chosen on the draft the owner accepted
+  const LINE_PX = 8.5;                     // the ink edge in the whole view, as in the draft
+  const DOT_STEP_PX = 54;                  // from one dot to the next on the screen
+  const VISIT_SCALE = 0.97;                // before a panel the camera stands this close, so the panel's edges show; before a wider one it stands farther off, so it is seen whole
+  const VEIL_SHARE = 0.55;                 // the other panels lie under this much ink while the camera stands before one
+  const LEAN_ROOM_SHARE = 0.92;            // a leaning edge takes up to this much off a panel's width: a face stays inside the rest
+  const MOVE_SECONDS = 0.8;                // the camera's way to the next panel
+  const WHOLE_SECONDS = 1.7;               // and back to the whole page
+  const FAR_MOVE_DIP = 0.3;                // on the way to a panel that is not beside the last one the camera draws back by this share
+  const PRINT_DELAY_SECONDS = 0.3;         // a photo's dots start to grow while the camera still moves
+  const PRINT_SECONDS = 0.9;
+  const LATE_PRINT_STEP_SECONDS = 0.25;    // panels no `show` named are printed one after the other as the camera draws back
+  const YEAR_DELAY_SECONDS = 0.55;         // the year slams in this long after its `show`
+  const BOX_SECONDS = 0.35;
+  const LEAVE_SECONDS = 0.25;              // a panel's boxes fade in this long as the camera leaves it
+  const PUSH_IN_SHARE = 0.05;              // a photo comes this much closer while the camera stands before it
+  const REST_MIDDLE = {x: 0.5, y: 0.42};   // the point of a photo that rests in its panel's middle, moved only to keep a face whole
+  const YEAR_PX = 150;                     // the year's letters before a panel ...
+  const WHOLE_YEAR_PX = 70;                // ... and in the whole view, when the panel is wide enough
+  const LEAST_LETTER_PX = 46;              // Bangers capitals this large stand 34 px tall, a Short's least (constitution rule 8)
+  const WHOLE_YEAR_SHARE = 0.17;           // of the panel's width in the whole view, so a year fits a narrow panel
+  const CAPTION_SIZE_LIST = [120, 104, 90, 78, 66];  // a caption's letters, the largest first that fits
+  const WHOLE_LOWEST_PX = 1560;            // a year of the last of four rows stands down to here, still above the subtitles
+  const YEAR_TOP_PX = 120;                // a year stands at the top of its picture, this far from the frame's top at least
+  const BOX_ROOM_PX = 24;                  // the room kept between a box and a face, and between a box and its panel's edge
+  const HAIR_SHARE = 0.3;                  // the hair stands this share of a found face's height above it
+  const PLACE_COUNT = 6;                  // how many places across, and how many down, are tried for a box
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+    const canvas = document.getElementById("pageCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 1. The page: as many rows as make its panels nearly the frame's own shape.
+    const pictureList = [];
+    for (const frame of data.frames) {
+      pictureList.push(await loadPicture(frame.src));
+    }
+    const rowCount = Math.ceil(Math.sqrt(data.frames.length));
+    const page = {width: FRAME_W * rowCount, height: FRAME_H * rowCount};
+    const panelList = layOutPage({aspectList: pictureList.map((one) => one.aspect), rowCount, width: page.width, height: page.height,
+                                  margin: EDGE_PX * rowCount, gap: EDGE_PX * rowCount});
+    const wholeView = {x: page.width / 2, y: page.height / 2, scale: 1 / rowCount};
+
+    // 2. The panels: each photo covers its panel, its faces whole where the camera stands.
+    const frameList = data.frames.map((frame, number) => {
+      const picture = pictureList[number];
+      const points = panelList[number];
+      const box = findBox(points);
+      const visitScale = Math.min(VISIT_SCALE, FRAME_W / (box.width + EDGE_PX * rowCount));
+      const baseScale = kit.findCoverScale(picture.width, picture.height, box.width * visitScale, box.height * visitScale, frame.src) / visitScale;
+      const shownAt = (scale) => ({x: Math.min(1, box.width * LEAN_ROOM_SHARE / (picture.width * scale)), y: Math.min(1, box.height * LEAN_ROOM_SHARE / (picture.height * scale))});
+      const faceList = listFaces(data, frame.src);
+      const middle = PhotoCameraKit.holdFacesWhole({toolName: "comic_page", photoName: `the photo of ${frame.id}`, move: {from: REST_MIDDLE, to: REST_MIDDLE}, faceList,
+                                                    wideShown: shownAt(baseScale), closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))}).to;
+
+      // the camera never looks past the page's upper or lower edge
+      const halfSeen = FRAME_H / visitScale / 2;
+      const middleY = visitScale < VISIT_SCALE ? clamp(box.top + box.height / 2, halfSeen, page.height - halfSeen) : box.top + box.height / 2;
+
+      return {...frame, ...picture, number, points, box, baseScale, faceList, middle, start: Infinity, end: sceneEnd, printAt: Infinity, yearAt: Infinity, captionAt: Infinity,
+              view: {x: box.left + box.width / 2, y: middleY, scale: visitScale}};
+    });
+    // where a panel's photo stands from the panel's upper left corner, `zoom` times as large as it covers the panel
+    function placeInPanel(frame, zoom) {
+      return PhotoCameraKit.placePhoto({photoWidth: frame.width, photoHeight: frame.height, scale: frame.baseScale * zoom, middleX: frame.middle.x,
+                                        middleY: frame.middle.y, areaWidth: frame.box.width, areaHeight: frame.box.height});
+    }
+
+    // 3. The camera's stops, in time order. The first photo is there from the scene's start; its `show` brings its year.
+    const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
+    const first = frameList[0];
+    Object.assign(first, {start: 0, printAt: -PRINT_SECONDS / 2, yearAt: YEAR_DELAY_SECONDS});
+    const stopList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "whole") {
+        stopList.push({start, seconds: WHOLE_SECONDS, view: wholeView, isWhole: true});
+        continue;
+      }
+      const frame = frameById.get(event.targets[0]);
+      if (event.action === "caption") {
+        frame.captionAt = start;
+      } else if (frame === first && stopList.length === 0) {
+        frame.yearAt = start;
+      } else {
+        stopList.push({start, seconds: MOVE_SECONDS, view: frame.view, frame, isWhole: false});
+        if (frame.start === Infinity) {
+          Object.assign(frame, {start, printAt: start + PRINT_DELAY_SECONDS, yearAt: start + YEAR_DELAY_SECONDS});
+        }
+      }
+    }
+    stopList.sort((one, other) => one.start - other.start);
+    const wholeStart = stopList.find((stop) => stop.isWhole)?.start ?? Infinity;
+    frameList.filter((frame) => frame.printAt === Infinity)
+      .forEach((frame, order) => { frame.printAt = wholeStart + LATE_PRINT_STEP_SECONDS * (order + 1); });
+    // the first and the last moment the camera stands before each panel
+    let standing = first;
+    for (const stop of stopList) {
+      if (standing) {
+        standing.end = stop.start;
+      }
+      standing = stop.isWhole ? null : stop.frame;
+      if (standing) {
+        standing.end = sceneEnd;
+      }
+    }
+
+    const findView = (time) => {
+      let view = {...first.view, wholeShare: 0};
+      let before = first;
+      for (const stop of stopList) {
+        const share = smoothstep(findShare(time, stop.start, stop.seconds));
+        if (share > 0) {
+          const isBeside = stop.isWhole || !before || Math.hypot(stop.view.x - before.view.x, stop.view.y - before.view.y) < 1.4 * Math.max(before.box.width, before.box.height);
+          const dip = isBeside ? 0 : FAR_MOVE_DIP * Math.sin(Math.PI * share);
+          view = {x: mix(view.x, stop.view.x, share), y: mix(view.y, stop.view.y, share), wholeShare: mix(view.wholeShare, stop.isWhole ? 1 : 0, share),
+                  scale: Math.exp(mix(Math.log(view.scale), Math.log(stop.view.scale), share)) * (1 - dip)};
+        }
+        before = stop.isWhole ? null : stop.frame;
+      }
+
+      return view;
+    };
+    const toScreen = (view, x, y) => ({x: FRAME_W / 2 + (x - view.x) * view.scale, y: FRAME_H / 2 + (y - view.y) * view.scale});
+    const findZoom = (frame, time) => 1 + PUSH_IN_SHARE * (frame.start === Infinity ? 0 : findShare(time, frame.start, Math.max(0.1, frame.end - frame.start)));
+
+    // 4. The boxes' places: a year at the top of its picture, a caption low in it, neither ever on a face, before the panel and in the
+    // whole view. A place is the box's upper left corner on the screen.
+    const listFaceBoxes = (frame, view, zoom) => {
+      const place = placeInPanel(frame, zoom);
+
+      return frame.faceList.map((face) => {
+        // a found face starts at the brow: the hair above it belongs to the head a box keeps clear of
+        const corner = toScreen(view, frame.box.left + place.left + face.x * place.width, frame.box.top + place.top + (face.y - HAIR_SHARE * face.h) * place.height);
+
+        return {left: corner.x, top: corner.y, right: corner.x + face.w * place.width * view.scale, bottom: corner.y + (1 + HAIR_SHARE) * face.h * place.height * view.scale};
+      });
+    };
+    const isApart = (one, other) => one.right + BOX_ROOM_PX <= other.left || other.right + BOX_ROOM_PX <= one.left || one.bottom + BOX_ROOM_PX <= other.top
+      || other.bottom + BOX_ROOM_PX <= one.top;
+    // the room a box may stand in: its panel on the screen, inside the frame's side margins and above its lowest line
+    const findRoom = (frame, view, size, topMost) => {
+      const upper = toScreen(view, frame.box.left, frame.box.top);
+      const lower = toScreen(view, frame.box.right, frame.box.bottom);
+
+      return {left: Math.max(area.left, upper.x + BOX_ROOM_PX), right: Math.min(FRAME_W - area.left, lower.x - BOX_ROOM_PX) - size.width,
+              top: Math.max(topMost, upper.y + BOX_ROOM_PX), bottom: Math.min(view === wholeView ? WHOLE_LOWEST_PX : area.bottom, lower.y - BOX_ROOM_PX) - size.height};
+    };
+    const findPlace = ({frame, view, size, topMost, fromBottom, takenList, what}) => {
+      const space = findRoom(frame, view, size, topMost);
+      const blockedList = [...listFaceBoxes(frame, view, 1), ...listFaceBoxes(frame, view, 1 + PUSH_IN_SHARE), ...takenList];
+      for (let down = 0; down < PLACE_COUNT; down += 1) {
+        const share = down / (PLACE_COUNT - 1);
+        const top = mix(space.top, space.bottom, fromBottom ? 1 - share : share);
+        for (let across = 0; across < PLACE_COUNT; across += 1) {
+          const left = mix(space.left, space.right, across / (PLACE_COUNT - 1));
+          const box = {left, top, right: left + size.width, bottom: top + size.height};
+          if (space.right >= space.left && space.bottom >= space.top && blockedList.every((one) => isApart(box, one))) {
+            return {left, top};
+          }
+        }
+      }
+      throw new Error(`comic_page: ${what} of ${frame.id} finds no place beside the faces of its photo; choose a photo cut wider round the person`
+                      + (what === "the caption" ? ", or leave the caption out" : ""));
+    };
+    for (const frame of frameList) {
+      if (frame.yearAt < Infinity) {
+        const yearBox = makeBox(room, String(frame.year), YEAR_PX);
+        const size = {width: yearBox.offsetWidth, height: yearBox.offsetHeight};
+        const wholeShare = clamp(frame.box.width / rowCount * WHOLE_YEAR_SHARE, LEAST_LETTER_PX, WHOLE_YEAR_PX) / YEAR_PX;
+        Object.assign(frame, {yearBox, wholeShare, yearSize: size,
+          yearPlace: findPlace({frame, view: frame.view, size, topMost: YEAR_TOP_PX, fromBottom: false, takenList: [], what: "the year"})});
+        if (wholeStart < Infinity) {
+          frame.wholeYearPlace = findPlace({frame, view: wholeView, size: {width: size.width * wholeShare, height: size.height * wholeShare}, topMost: YEAR_TOP_PX,
+                                            fromBottom: false, takenList: [], what: "the year in the whole view"});
+        }
+        kit.registerText(`year-${frame.id}`, yearBox);
+        kit.markField(yearBox, `frames.${frame.number}`, `frames.${frame.number}.year`);
+      }
+      if (frame.caption && frame.captionAt < frame.end) {
+        const captionBox = makeBox(room, frame.caption, CAPTION_SIZE_LIST[0]);
+        const isFitting = CAPTION_SIZE_LIST.some((sizePx) => {
+          captionBox.style.fontSize = `${sizePx}px`;
+
+          return captionBox.offsetWidth <= FRAME_W - 2 * area.left;
+        });
+        if (!isFitting) {
+          throw new Error(`comic_page: the caption "${frame.caption}" is wider than the frame between its side margins in the smallest letters; shorten it`);
+        }
+        const taken = frame.yearPlace ? [{...frame.yearPlace, right: frame.yearPlace.left + frame.yearSize.width, bottom: frame.yearPlace.top + frame.yearSize.height}] : [];
+        Object.assign(frame, {captionBox, captionPlace: findPlace({frame, view: frame.view, size: {width: captionBox.offsetWidth, height: captionBox.offsetHeight},
+                                                                   topMost: area.top, fromBottom: true, takenList: taken, what: "the caption"})});
+        kit.registerText(`caption-${frame.id}`, captionBox);
+        kit.markField(captionBox, `frames.${frame.number}`, `frames.${frame.number}.caption`);
+      }
+    }
+
+    // 5. One moment.
+    const showMarks = kit.makeMarkLayer(canvas);
+    const drawMoment = (time) => {
+      const view = findView(time);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = PAPER;
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      const markList = [];
+      const shownIdList = [];
+      for (const frame of frameList) {
+        const upper = toScreen(view, frame.box.left, frame.box.top);
+        const lower = toScreen(view, frame.box.right, frame.box.bottom);
+        const isInView = lower.x > 0 && lower.y > 0 && upper.x < FRAME_W && upper.y < FRAME_H;
+        if (isInView) {
+          const printed = smoothstep(findShare(time, frame.printAt, PRINT_SECONDS));
+          const place = placeInPanel(frame, findZoom(frame, time));
+          const points = frame.points.map(([x, y]) => Object.values(toScreen(view, x, y)));
+          drawPanel(context, points, {printed, ground: YELLOW, hasGroundDots: true, linePx: LINE_PX * rowCount * view.scale, stepPx: DOT_STEP_PX,
+                                      drawPicture: (box) => context.drawImage(frame.image, box.left + place.left * view.scale, box.top + place.top * view.scale,
+                                                                              place.width * view.scale, place.height * view.scale)});
+          // the panels the camera does not stand before step back under ink, and come up again in the whole view
+          const visited = smoothstep(findShare(time, frame.start === 0 ? -MOVE_SECONDS : frame.start, MOVE_SECONDS)) * (1 - smoothstep(findShare(time, frame.end, MOVE_SECONDS)));
+          const veil = VEIL_SHARE * (1 - visited) * (1 - view.wholeShare);
+          if (veil > 0) {
+            tracePanel(context, points);
+            context.globalAlpha = veil;
+            context.fillStyle = INK;
+            context.fill();
+            context.globalAlpha = 1;
+          }
+          markList.push({field: `frames.${frame.number}`, textField: `frames.${frame.number}.src`,
+                         box: {left: upper.x, top: upper.y, width: lower.x - upper.x, height: lower.y - upper.y}});
+          shownIdList.push(frame.id);
+        }
+        // before its panel a box stands still on the screen; as the camera leaves it fades, and in the whole view the years come back
+        const isVisited = time >= frame.start && time < frame.end + LEAVE_SECONDS;
+        const leaving = 1 - findShare(time, frame.end, LEAVE_SECONDS);
+        if (frame.yearBox) {
+          const isBack = view.wholeShare > 0.6 && time >= wholeStart && frame.wholeYearPlace;
+          if (isBack) {
+            placeBox(frame.yearBox, {...frame.wholeYearPlace, share: 1, scale: frame.wholeShare, opacity: findShare(view.wholeShare, 0.6, 0.4)});
+          } else {
+            placeBox(frame.yearBox, {...frame.yearPlace, share: isVisited ? findShare(time, frame.yearAt, BOX_SECONDS) : 0, opacity: leaving});
+          }
+        }
+        if (frame.captionBox) {
+          placeBox(frame.captionBox, {...frame.captionPlace, share: isVisited ? findShare(time, frame.captionAt, BOX_SECONDS) : 0, opacity: leaving});
+        }
+      }
+      showMarks(markList);
+      // what a test or a reviewer reads off the page
+      const visited = frameList.find((frame) => time >= frame.start && time < frame.end);
+      window.comicPageState = {time, view, rowCount, visitedId: visited?.id ?? null, shownIdList,
+                               panelList: frameList.map((frame) => ({id: frame.id, ...findBox(frame.points.map(([x, y]) => Object.values(toScreen(view, x, y)))),
+                                                                     printed: smoothstep(findShare(time, frame.printAt, PRINT_SECONDS)),
+                                                                     faceBoxList: listFaceBoxes(frame, view, findZoom(frame, time))})),
+                               frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`comic_page: ${frameList.length} panels in ${rowCount} rows, ${stopList.length} camera moves`);
+
+    // 6. The layout report looks at the page once each panel is printed, once each caption stands and once the whole page is in view.
+    const settleSeconds = {show: YEAR_DELAY_SECONDS + BOX_SECONDS + PRINT_SECONDS, caption: BOX_SECONDS, whole: WHOLE_SECONDS};
+    for (const event of timeline.events) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, kit.findEventStart(timeline, event) + settleSeconds[event.action] + 0.1));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, YEAR_DELAY_SECONDS + BOX_SECONDS + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>comic_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/comic_kit.css">
+<style>
+  /* The death of the person the video is about, in the comic look: the photo fills the frame, then its print goes back into dots from
+     the bottom up until bare paper is left there, and on the paper stand the name, a yellow bar and the years. Up to two more photos
+     may be printed over the first one in the upper part, while the name stays. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f6ecd6; }
+  #photoCanvas { position: absolute; inset: 0; }
+  #words { position: absolute; left: 0; width: 100%; color: #15110f; font-family: "Bangers", "Inter", sans-serif; line-height: 1; }
+  #words > div { width: fit-content; margin: 0 auto; white-space: nowrap; }
+  #words .name { font-size: 180px; text-transform: uppercase; }
+  #words .bar { width: 600px; height: 14px; margin: 14px auto 22px; background: #ffc61a; }
+  #words .years { font-size: 104px; }
+  #words .place { font-size: 54px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/comic_kit.js"></script>
+<script>
+  // data: {src, name, born, died, place, photos: [{id, src}]}.
+  // events: remember (none: the print goes back into dots, then the words stand on the paper), show (one of `photos`: it is printed
+  // over the photo before it in the upper part).
+  const {PAPER, clamp, mix, findShare, smoothstep, traceDots, loadPicture, listFaces, loadLetters} = ComicKit;
+  const DOT_STEP_PX = 46;                  // from one dot to the next, as in the draft the owner accepted
+  const PHOTO_WHOLE_SHARE = 0.42;          // the print is whole down to here, as a share of the frame's height ...
+  const LOWEST_WHOLE_SHARE = 0.505;        // ... or, for a close portrait, down to its chin, at most here
+  const PHOTO_END_SHARE = 0.555;           // its last dots stand here; the paper is bare below, so the words end above the lower 420 px
+  const WORDS_TOP_SHARE = 0.57;
+  const FACE_MIDDLE_SHARE = 0.23;          // a face's middle rests here in the upper part, when its photo has the room
+  const START_ZOOM = 1.05;                 // the photo starts this much larger, so the camera can draw back
+  const HAIR_SHARE = 0.35;                 // the hair stands this share of a found face's height above it
+  const PRINT_SECONDS = 1.1;               // a further photo's dots take this long to join
+  const PUSH_IN_SHARE = 0.04;              // and it comes this much closer while it stands
+  const GO_SHARE = 0.7;                    // the share of `remember`'s time the print takes to go; the words come after it
+  const WORD_SECONDS = 0.7;
+  const WORD_STAGGER = 0.3;
+  const SECONDS = {remember: 3.2};         // the values of memorial_fade, so either tool fits the same words
+  const MIN_SECONDS = {remember: 1.2};
+  const MAX_SECONDS = {remember: 5};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const upperHeight = FRAME_H * PHOTO_END_SHARE + DOT_STEP_PX;
+    const wholeHeight = FRAME_H * PHOTO_WHOLE_SHARE;
+
+    // 1. Where each photo stands in the upper part: it covers it, every face above the line where the dots begin.
+    const findUpperPlace = (picture, faceList, zoom, name) => {
+      const scale = kit.findCoverScale(picture.width, picture.height, FRAME_W, upperHeight, name) * zoom;
+      const width = picture.width * scale;
+      const height = picture.height * scale;
+      const aim = PhotoCameraKit.aimAtFaces({faceList, aim: {x: 0.5, y: 0.42}, shown: {x: Math.min(1, FRAME_W / width), y: Math.min(1, wholeHeight / height)}});
+      const chin = faceList.length ? Math.max(...faceList.map((face) => face.y + face.h)) * height : 0;
+      const hair = faceList.length ? Math.max(0, Math.min(...faceList.map((face) => face.y - HAIR_SHARE * face.h))) * height : 0;
+      const wantedTop = Math.min(Math.max(FRAME_H * FACE_MIDDLE_SHARE - aim.y * height, -hair), faceList.length ? wholeHeight - chin : 0);
+      const top = clamp(wantedTop, upperHeight - height, 0);
+      const lowestWhole = FRAME_H * LOWEST_WHOLE_SHARE;
+      if (faceList.length && top + chin > lowestWhole) {
+        throw new Error(`comic_farewell: ${name}: the chin stands at row ${Math.round(top + chin)} of the frame, where the print goes into dots (row ${Math.round(lowestWhole)}); `
+                        + "choose a photo with more room under the face, or cut it wider round the person");
+      }
+
+      return {left: clamp(FRAME_W / 2 - aim.x * width, FRAME_W - width, 0), top, width, height, wholeTo: Math.max(wholeHeight, top + chin)};
+    };
+    const main = {...await loadPicture(data.src), faceList: listFaces(data, data.src), src: data.src, field: "src"};
+    const mainEnd = findUpperPlace(main, main.faceList, 1, "the photo");
+    // it starts filling the whole frame, its face held whole
+    const startScale = kit.findCoverScale(main.width, main.height, FRAME_W, FRAME_H, data.src) * START_ZOOM;
+    const startShown = {x: Math.min(1, FRAME_W / (main.width * startScale)), y: Math.min(1, FRAME_H / (main.height * startScale))};
+    const startMiddle = PhotoCameraKit.aimAtFaces({faceList: main.faceList, aim: {x: 0.5, y: 0.42}, shown: startShown});
+    const mainStart = PhotoCameraKit.placePhoto({photoWidth: main.width, photoHeight: main.height, scale: startScale, middleX: startMiddle.x, middleY: startMiddle.y,
+                                                 areaWidth: FRAME_W, areaHeight: FRAME_H});
+    const photoList = [];
+    for (const [number, photo] of (data.photos || []).entries()) {
+      const picture = await loadPicture(photo.src);
+      const faceList = listFaces(data, photo.src);
+      const name = `the photo ${photo.id}`;
+      photoList.push({...photo, ...picture, faceList, field: `photos.${number}`, start: Infinity, farPlace: findUpperPlace(picture, faceList, 1, name),
+                      nearPlace: findUpperPlace(picture, faceList, 1 + PUSH_IN_SHARE, name)});
+    }
+
+    // 2. The words: the name, the yellow bar, the years, the place, each on one line between the side margins.
+    const words = document.getElementById("words");
+    words.style.top = `${FRAME_H * WORDS_TOP_SHARE}px`;
+    const yearsText = [data.born, data.died].filter((year) => year !== undefined && year !== null).join(" – ");
+    const lineList = [["name", data.name], ["bar", ""], ["years", yearsText], ["place", data.place || ""]].filter(([className, text]) => className === "bar" || text)
+      .map(([className, text]) => {
+        const element = Object.assign(document.createElement("div"), {className, textContent: text});
+        words.append(element);
+        if (className === "years") {
+          kit.writeLifeYears(element, data);
+        } else if (className !== "bar") {
+          kit.markField(element, className, className);
+        }
+        if (className !== "bar") {
+          kit.fitLine(element, area.width);
+          kit.registerText(className, element);
+        }
+
+        return element;
+      });
+
+    const remember = timeline.events.filter((event) => event.action === "remember")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event),
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.remember), MIN_SECONDS.remember, MAX_SECONDS.remember)}))[0] || null;
+    const photoById = new Map(photoList.map((photo) => [photo.id, photo]));
+    const showList = timeline.events.filter((event) => event.action === "show").map((event) => {
+      const photo = photoById.get(event.targets[0]);
+      photo.start = kit.findEventStart(timeline, event);
+      if (!remember || photo.start < remember.start + remember.duration * GO_SHARE) {
+        throw new Error(`comic_farewell: the photo ${photo.id} is shown before the print of the first photo has gone from the paper; put its \`show\` after the words of the death`);
+      }
+
+      return photo;
+    }).sort((one, other) => one.start - other.start);
+
+    // 3. One moment.
+    const EVERYWHERE = {left: 0, top: 0, right: FRAME_W, bottom: FRAME_H};
+    const UPPER_PART = {left: 0, top: 0, right: FRAME_W, bottom: upperHeight};
+    // how large the dots are at a height once the print has gone: whole above, none on the paper
+    const findPaperDot = (y, wholeTo) => clamp((FRAME_H * PHOTO_END_SHARE - y) / (FRAME_H * PHOTO_END_SHARE - wholeTo));
+    const drawDotted = (photo, place, box, findSize) => {
+      context.save();
+      traceDots(context, box, DOT_STEP_PX, findSize);
+      context.clip();
+      context.drawImage(photo.image, place.left, place.top, place.width, place.height);
+      context.restore();
+    };
+    const drawMoment = (time) => {
+      const gone = remember ? smoothstep(findShare(time, remember.start, remember.duration * GO_SHARE)) : 0;
+      const now = showList.reduce((found, photo, number) => (photo.start <= time ? number : found), -1);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = PAPER;
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      const placeOf = (photo) => PhotoCameraKit.mixPlaces(photo.farPlace, photo.nearPlace, findShare(time, photo.start, Math.max(0.1, sceneEnd - photo.start)));
+      const mainPlace = PhotoCameraKit.mixPlaces(mainStart, mainEnd, gone);
+      const printed = now < 0 ? 1 : smoothstep(findShare(time, showList[now].start, PRINT_SECONDS));
+      if (gone <= 0) {
+        context.drawImage(main.image, mainPlace.left, mainPlace.top, mainPlace.width, mainPlace.height);
+      } else if (now < 1 && (now < 0 || printed < 1)) {
+        // the edge where the dots begin climbs from under the frame to its place
+        const climb = mix(FRAME_H * (1 - PHOTO_WHOLE_SHARE), 0, gone);
+        drawDotted(main, mainPlace, EVERYWHERE, (x, y) => findPaperDot(y - climb, mainEnd.wholeTo));
+      }
+      if (now >= 1 && printed < 1) {
+        drawDotted(showList[now - 1], placeOf(showList[now - 1]), UPPER_PART, (x, y) => findPaperDot(y, showList[now - 1].nearPlace.wholeTo));
+      }
+      if (now >= 0 && printed > 0) {
+        drawDotted(showList[now], placeOf(showList[now]), UPPER_PART,
+                   (x, y) => Math.min(findPaperDot(y, showList[now].nearPlace.wholeTo), clamp(printed * 2 - (x + y) / (FRAME_W + upperHeight))));
+      }
+      const wordStart = remember ? remember.start + remember.duration * GO_SHARE : Infinity;
+      lineList.forEach((element, number) => {
+        const come = smoothstep(findShare(time, wordStart + WORD_STAGGER * number, WORD_SECONDS));
+        element.style.opacity = String(come);
+        element.style.visibility = come > 0 ? "visible" : "hidden";
+        element.style.transform = element.className === "bar" ? `scaleX(${come})` : `translateY(${(1 - come) * 16}px)`;
+      });
+      const shown = now < 0 ? main : showList[now];
+      kit.markField(canvas, shown.field, `${now < 0 ? "" : `${shown.field}.`}src`);
+      const place = now < 0 ? mainPlace : placeOf(shown);
+      const wordsBox = words.getBoundingClientRect();
+      // what a test or a reviewer reads off the page
+      window.comicFarewellState = {time, gone, printed, photo: now < 0 ? "main" : shown.id, wholeHeight,
+                                   faceBoxList: shown.faceList.map((face) => ({left: place.left + face.x * place.width, top: place.top + face.y * place.height,
+                                                                               right: place.left + (face.x + face.w) * place.width, bottom: place.top + (face.y + face.h) * place.height})),
+                                   wordsBox: {left: wordsBox.left, top: wordsBox.top, width: wordsBox.width, height: wordsBox.height}, yearsText,
+                                   frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`comic_farewell: ${lineList.length} lines, ${showList.length} further photos`);
+
+    // 4. The layout report looks at the picture once the words stand, and once each further photo is printed.
+    const wordsDoneAt = remember ? remember.start + remember.duration * GO_SHARE + WORD_STAGGER * (lineList.length - 1) + WORD_SECONDS : 0.2;
+    for (const event of timeline.events) {
+      const settleAt = event.action === "remember" ? wordsDoneAt : kit.findEventStart(timeline, event) + PRINT_SECONDS;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, settleAt + 0.1));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, 0.3));
+    }
+  });
+</script>
+</body>
+</html>
