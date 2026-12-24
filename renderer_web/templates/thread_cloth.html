@@ -376,7 +376,7 @@
         item.shakeAt = item.kind === "line" ? findStart("shake", spec.id) ?? Infinity : null;
         item.isCord = item.shakeAt !== null && item.shakeAt !== Infinity;
         item.rows = item.word ? K.planRows([{x: item.left, y: item.baseline, width: item.word.width, ascent: item.word.ascent, colour: item.colour, row: 0,
-                                             from: item.from + Math.min(K.PULL_SECONDS, 0.4 * (item.to - item.from)), to: item.to}]) : null;   // the needle comes up first
+                                             from: item.from + Math.min(K.PULL_SECONDS, 0.4 * (item.to - item.from)), to: item.to}], photo.faceBoxList) : null;   // the needle comes up first
         item.fillAt = item.kind === "heart" ? findStart("fill", spec.id) ?? Infinity : null;
         if (item.textList.length === 0) {
           const figure = Object.assign(document.createElement("div"), {className: "figure"});
@@ -429,7 +429,7 @@
       pen.restore();
     };
     const drawItem = (pen, item, time, hasNeedle) => {
-      const style = {colour: item.colour, width: item.lineWidth, hasNeedle, isScript: item.kind === "written"};
+      const style = {colour: item.colour, width: item.lineWidth, hasNeedle, isScript: item.kind === "written", faceBoxList: item.photo.faceBoxList};
       if (item.inWay) {
         K.drawSewing(pen, time, item.inWay, item.inFrom, item.inTo, style);
       }

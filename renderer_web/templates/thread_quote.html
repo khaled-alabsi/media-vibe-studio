@@ -125,7 +125,7 @@
     const torn = tornIndex >= 0 ? wordList[tornIndex] : null;
     const held = heldIndex >= 0 ? wordList[heldIndex] : null;
     // the line that holds runs on out of the picture, to the story; under a word with other lines below it, it stays
-    const rows = K.planRows(wordList.map((word) => ({...word, ascent: size * CAPITAL_SHARE})));
+    const rows = K.planRows(wordList.map((word) => ({...word, ascent: size * CAPITAL_SHARE})), photo.faceBoxList);
     const heldLine = held && [K.curve([[held.x - 12, held.y + UNDERLINE_DROP_PX], [held.x + held.width * 0.5, held.y + UNDERLINE_DROP_PX + 4], [held.x + held.width + 14, held.y + UNDERLINE_DROP_PX - 2],
       ...(held.row === lineList.length - 1 && heldIndex === wordList.length - 1 ? [[K.mix(held.x + held.width, width, 0.5), held.y + 58], [width + 60, held.y - 40]] : [])])];
 

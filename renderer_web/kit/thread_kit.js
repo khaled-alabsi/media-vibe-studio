@@ -412,16 +412,17 @@ const ThreadKit = (() => {
   const LOOP_PX = {back: 16, up: 84};                // how far the loose loop stands off the straight way between its two holes
 
   // Where the needle is at `u` (0 to 1) of its way from hole `a` to hole `b`: its eye, its direction and which part of it is over the cloth, from its eye on.
-  function findNeedlePose([ax, ay], [bx, by], u, needlePx) {
+  // `over` is the side of the seam it stands on: 1 above it, -1 below it.
+  function findNeedlePose([ax, ay], [bx, by], u, needlePx, over = 1) {
     const side = bx - ax < -20 ? -1 : 1;
-    const look = (angle) => [side * Math.cos(angle), Math.sin(angle)];
+    const look = (angle) => [side * Math.cos(angle), over * Math.sin(angle)];
     if (u < RISE_END) {
       const out = easeOut(u / RISE_END), [ux, uy] = look(mix(NEEDLE_ANGLES.up, NEEDLE_ANGLES.over, out)), hidden = needlePx * (1 - out);
       return {phase: "rise", side, eye: [ax - ux * hidden, ay - uy * hidden], ux, uy, from: hidden, to: needlePx};
     }
     if (u < DIVE_START) {
       const along = share(u, RISE_END, DIVE_START), [ux, uy] = look(mix(NEEDLE_ANGLES.over, NEEDLE_ANGLES.down, along)), [endX, endY] = look(NEEDLE_ANGLES.down);
-      return {phase: "over", side, eye: [mix(ax, bx - endX * needlePx, along), mix(ay, by - endY * needlePx, along) - 26 * Math.sin(Math.PI * along)], ux, uy, from: 0, to: needlePx};
+      return {phase: "over", side, eye: [mix(ax, bx - endX * needlePx, along), mix(ay, by - endY * needlePx, along) - over * 26 * Math.sin(Math.PI * along)], ux, uy, from: 0, to: needlePx};
     }
     const down = Math.pow(share(u, DIVE_START, 1), 1.4), [ux, uy] = look(mix(NEEDLE_ANGLES.down, NEEDLE_ANGLES.under, down)), left = needlePx * (1 - down);
 
@@ -429,9 +430,9 @@ const ThreadKit = (() => {
   }
 
   // The loose thread from one place to another; `slack` goes from 1 (as the needle left it) to 0 (tight).
-  function drawLoop(context, [ax, ay], [bx, by], slack, style) {
+  function drawLoop(context, [ax, ay], [bx, by], slack, over, style) {
     const side = bx - ax < -20 ? -1 : 1;
-    const middle = [(ax + bx) / 2 - side * LOOP_PX.back * slack, (ay + by) / 2 - LOOP_PX.up * 2 * slack * Math.min(1, 0.45 + Math.hypot(bx - ax, by - ay) / 260)];
+    const middle = [(ax + bx) / 2 - side * LOOP_PX.back * slack, (ay + by) / 2 - over * LOOP_PX.up * 2 * slack * Math.min(1, 0.45 + Math.hypot(bx - ax, by - ay) / 260)];
     const points = resample(Array.from({length: 25}, (_, k) => {
       const t = k / 24, rest = 1 - t;
       return [0, 1].map((axis) => rest * rest * [ax, ay][axis] + 2 * rest * t * middle[axis] + t * t * [bx, by][axis]);
@@ -459,14 +460,26 @@ const ThreadKit = (() => {
     context.restore();
   }
 
-  function drawNeedle(context, a, b, u, needlePx, style) {
-    const pose = findNeedlePose(a, b, u, needlePx);
+  // Which side of the seam a pull stands on: below it only when the needle or its thread would lie over a face above it. {over, count}: how often it still does.
+  const FACE_LOOKS = [0.2, 0.34, 0.45, 0.55, 0.64, 0.8];
+  function findFreeSide(a, b, needlePx, faceBoxList) {
+    const countOn = (over) => FACE_LOOKS.filter((u) => {
+      const {eye: [x, y], ux, uy, from, to} = findNeedlePose(a, b, u, needlePx, over);
+      return touchesFace(resample([u > RISE_END ? a : [x + ux * from, y + uy * from], [x + ux * from, y + uy * from], [x + ux * to, y + uy * to]], 20), faceBoxList, NEEDLE_FACE_ROOM_PX);
+    }).length;
+    const above = countOn(1), below = above ? countOn(-1) : 0;
+
+    return below < above ? {over: -1, count: below} : {over: 1, count: above};
+  }
+
+  function drawNeedle(context, a, b, u, needlePx, over, style) {
+    const pose = findNeedlePose(a, b, u, needlePx, over);
     const {eye: [x, y], ux, uy, from, to, side} = pose, half = NEEDLE_WIDTH_PX / 2;
 
     // 1. its shadow falls on the cloth, the further away the higher that part of the needle stands
     const toCloth = (at) => {
-      const px = x + ux * at, py = y + uy * at, high = Math.max(0, mix(a[1], b[1], share(px, a[0], b[0] === a[0] ? a[0] + 1 : b[0])) - py);
-      return [px + 0.3 * high + 4, py + 0.86 * high + 6];
+      const px = x + ux * at, py = y + uy * at, high = Math.abs(mix(a[1], b[1], share(px, a[0], b[0] === a[0] ? a[0] + 1 : b[0])) - py);
+      return [px + 0.3 * high + 4, py + (over > 0 ? 0.86 : 0.3) * high + 6];
     };
     context.save();
     context.filter = "blur(4px)";
@@ -480,7 +493,7 @@ const ThreadKit = (() => {
       drawHole(context, pose.phase === "rise" ? a : b, 1);
     }
     if (pose.phase !== "rise") {
-      drawLoop(context, a, [x + ux * 9, y + uy * 9], pose.phase === "dive" ? 1 : share(u, RISE_END, DIVE_START), style);
+      drawLoop(context, a, [x + ux * 9, y + uy * 9], pose.phase === "dive" ? 1 : share(u, RISE_END, DIVE_START), over, style);
     }
 
     // 3. the steel, as much of it as is over the cloth
@@ -520,9 +533,10 @@ const ThreadKit = (() => {
     return pose.phase;
   }
 
-  // The holes of a seam sewn between two moments: [{point, at, when}], the needle dives into hole k + 1 at the moment hole k's stitches begin to be pulled.
+  // The holes of a seam sewn between two moments: [{point, at, when, over, count}], the needle dives into hole k + 1 at the moment hole k's stitches begin to
+  // be pulled; `over` and `count` are of the pull that starts at the hole.
   const PULL_PX = 180;                                 // without moments: this far from hole to hole
-  function planHoles(seam, seconds) {
+  function planHoles(seam, seconds, needlePx, faceBoxList) {
     const lead = Math.min(PULL_SECONDS, seconds * 0.4);
     const count = Math.max(1, Math.round((seconds - lead) / PULL_SECONDS));
     const startList = seam.partList.flatMap((part) => part.stitchList.map(([start]) => ({part, at: start})));
@@ -536,29 +550,28 @@ const ThreadKit = (() => {
     }
     holeList.push({part: seam.partList[seam.partList.length - 1], at: seam.length});
 
-    return holeList.map(({part, at}, k) => ({at, point: cutPart(part, at, at)[0], when: lead + (seconds - lead) * k / (holeList.length - 1)}));
+    const pointList = holeList.map(({part, at}) => cutPart(part, at, at)[0]);
+    return holeList.map(({at}, k) => ({at, point: pointList[k], when: lead + (seconds - lead) * k / (holeList.length - 1),
+                                       ...(pointList[k + 1] ? findFreeSide(pointList[k], pointList[k + 1], needlePx, faceBoxList) : {over: 1, count: 0})}));
   }
 
   // How often the needle would lie over a face or right beside it while it sews one stroke: the way round with fewer is taken.
   function countNeedleOnFaces(points, faceBoxList) {
     const seam = planSeam([points], LINE_STITCH);
-    const holeList = planHoles(seam, (seam.length / PULL_PX + 1) * PULL_SECONDS);
 
-    return holeList.slice(1).flatMap((hole, k) => [0.2, 0.34, 0.45, 0.55, 0.64, 0.8].filter((u) => {
-      const {eye: [x, y], ux, uy, from, to} = findNeedlePose(holeList[k].point, hole.point, u, NEEDLE_PX);
-      return touchesFace(resample([[x + ux * from, y + uy * from], [x + ux * to, y + uy * to]], 20), faceBoxList, NEEDLE_FACE_ROOM_PX);
-    })).length;
+    return planHoles(seam, (seam.length / PULL_PX + 1) * PULL_SECONDS, NEEDLE_PX, faceBoxList).reduce((sum, hole) => sum + hole.count, 0);
   }
 
   // A needle that sews `strokes` between two moments, pull after pull. The same list gives the same stitches at every call. `isScript` is for letters.
   const seamByStrokes = new WeakMap();
-  function drawSewing(context, time, strokes, from, to, {hasNeedle = true, isScript = false, ...style} = {}) {
+  function drawSewing(context, time, strokes, from, to, {hasNeedle = true, isScript = false, faceBoxList = [], ...style} = {}) {
     if (time < from) {
       return;
     }
+    const needlePx = isScript ? SCRIPT_NEEDLE_PX : NEEDLE_PX;
     if (!seamByStrokes.has(strokes)) {
       const seam = planSeam(strokes, isScript ? SCRIPT_STITCH : LINE_STITCH);
-      seamByStrokes.set(strokes, {seam, holeList: planHoles(seam, to - from)});
+      seamByStrokes.set(strokes, {seam, holeList: planHoles(seam, to - from, needlePx, faceBoxList)});
     }
     const {seam, holeList} = seamByStrokes.get(strokes);
     const now = time - from;
@@ -573,11 +586,11 @@ const ThreadKit = (() => {
     if (number >= 0 && next && hasNeedle) {
       const part = seam.partList.findLast((one) => one.start <= front);
       const place = Math.min(front, part.end);
-      drawLoop(context, cutPart(part, place, place)[0], next.point, 1 - tight, style);
+      drawLoop(context, cutPart(part, place, place)[0], next.point, 1 - tight, here.over, style);
     }
     const target = holeList[number + 2];
     if (hasNeedle && next && target) {
-      drawNeedle(context, next.point, target.point, share(now, number < 0 ? 0 : here.when, next.when), isScript ? SCRIPT_NEEDLE_PX : NEEDLE_PX, style);
+      drawNeedle(context, next.point, target.point, share(now, number < 0 ? 0 : here.when, next.when), needlePx, next.over, style);
     }
   }
 
@@ -592,7 +605,7 @@ const ThreadKit = (() => {
   // `wordList` holds {x, y, width, ascent, colour, row, from, to} in the order they are sewn. A pull: {row, start, end, leaveAt, from, to, colour}: the needle
   // flies from `start` to `end` between `leaveAt` and `from`, and the letters between them are pulled tight between `from` and `to`.
   const ROW_THREAD_PX = 9;                             // the letters are sewn with a finer thread than the lines
-  function planRows(wordList) {
+  function planRows(wordList, faceBoxList) {
     const rowList = [];
     for (const word of wordList) {
       if (!rowList.length || rowList[rowList.length - 1].row !== word.row) {
@@ -608,7 +621,8 @@ const ThreadKit = (() => {
         const from = mix(first, last, k / count), to = mix(first, last, (k + 1) / count);
         const before = pullList[pullList.length - 1];
         const colour = row.momentList.find((moment) => moment.at >= (from + to) / 2).colour;
-        pullList.push({row, colour, from, to, start: [findRowFront(row, from), row.y], end: [findRowFront(row, to), row.y],
+        const start = [findRowFront(row, from), row.y], end = [findRowFront(row, to), row.y];
+        pullList.push({row, colour, from, to, start, end, over: findFreeSide(start, end, NEEDLE_PX, faceBoxList).over,
                        leaveAt: Math.max(from - PULL_SECONDS, before ? before.from : -Infinity)});
       }
     }
@@ -632,11 +646,11 @@ const ThreadKit = (() => {
     const pull = pullList.find((one) => time >= one.from && time < one.to);
     if (pull) {
       const front = [Math.min(pull.end[0], findRowFront(pull.row, time)), pull.end[1]];
-      drawLoop(context, front, pull.end, 1 - easeInOut(share(time, pull.from, pull.to)), {width: ROW_THREAD_PX, colour: pull.colour});
+      drawLoop(context, front, pull.end, 1 - easeInOut(share(time, pull.from, pull.to)), pull.over, {width: ROW_THREAD_PX, colour: pull.colour});
     }
     const flight = pullList.find((one) => time >= one.leaveAt && time < one.from);
 
-    return flight ? drawNeedle(context, flight.start, flight.end, share(time, flight.leaveAt, flight.from), NEEDLE_PX, {width: ROW_THREAD_PX, colour: flight.colour}) : null;
+    return flight ? drawNeedle(context, flight.start, flight.end, share(time, flight.leaveAt, flight.from), NEEDLE_PX, flight.over, {width: ROW_THREAD_PX, colour: flight.colour}) : null;
   }
 
   // A tight thread from (x0, y) to (x1, y), pulled across from the second `from`, that trembles, tears at `x` in the second `tear` and springs
@@ -722,5 +736,5 @@ const ThreadKit = (() => {
   }
 
   return {RED, NAVY, CREAM, STEP, CLOSER_SHARE, PULL_SECONDS, clamp, mix, easeInOut, easeOut, share, noise, resample, curve, circle, writeText, drawYarn, drawStrokes, drawFray,
-          stitchWord, buildWeave, loadScript, printPhoto, isInBox, touchesFace, findNeedlePose, countNeedleOnFaces,drawSewing, drawCord, planRows, findRowFront, drawRowNeedle, drawTearing, drawStitched, makeUnseenText, setCamera};
+          stitchWord, buildWeave, loadScript, printPhoto, isInBox, touchesFace, findNeedlePose, findFreeSide, countNeedleOnFaces, drawSewing, drawCord, planRows, findRowFront, drawRowNeedle, drawTearing, drawStitched, makeUnseenText, setCamera};
 })();

@@ -135,6 +135,16 @@ def test_the_needle_comes_out_of_the_cloth_and_dives_into_it_again_at_every_pull
     harness.check("and is gone under the cloth", gone["shown"] == 0, str(gone))
 
 
+def test_the_needle_stands_below_a_seam_that_runs_under_a_chin_defect():
+    # The defect: the needle that sewed along a collar rose over the person's mouth.
+    # The fix: a pull that would lie over a face stands on the seam's other side.
+    script = ("const face = [{left: 200, right: 600, top: 300, bottom: 900}];"
+              "return [ThreadKit.findFreeSide([300, 980], [440, 980], 190, face), ThreadKit.findFreeSide([300, 1400], [440, 1400], 190, face)];")
+    [[under_chin, far_below]] = page_probe.probe([_make_case("thread_quote", {"src": _write_photo(), "words": QUOTE}, [(1, _event("sew"))], script)])
+    harness.check("under a chin the needle stands below the seam, off the face", under_chin == {"over": -1, "count": 0}, str(under_chin))
+    harness.check("far from a face it stands above the seam", far_below == {"over": 1, "count": 0}, str(far_below))
+
+
 def test_the_still_cloth_shows_every_word_from_its_first_moment():
     data = {"src": _write_photo(), "words": QUOTE, "still": True}
     [first, last] = page_probe.probe([_make_case("thread_quote", data, [(1, _event("sew"))], READ_QUOTE, time=time) for time in (0.0, 8.0)])
