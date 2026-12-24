@@ -36,6 +36,19 @@ def test_a_short_end_after_a_comma_is_not_shown_alone_defect():
                   len(opening_pieces) == 2 and min(len(piece) for piece in opening_pieces) >= 30, str(opening_pieces))
 
 
+def test_a_cut_near_a_sentence_end_goes_to_the_sentence_end_defect():
+    # Defect: a subtitle read "Christopher Lee hatte die Stimme eines Sängers. Doch", with the next sentence's first word on it.
+    # Fix: a line that must be cut in the middle is cut where a sentence ends, when both parts are long enough to read.
+    pieces = _split_line(text="Christopher Lee hatte die Stimme eines Sängers. Doch zum Star machten ihn Monster, die kaum sprechen.")
+    dated_pieces = _split_line(text="Am kalten Abend des 12. Dezember stand er zum ersten Mal in seinem Leben auf einer Bühne, ohne Text.")
+
+    harness.check("the first part ends with its sentence",
+                  pieces == ["Christopher Lee hatte die Stimme eines Sängers.",
+                             "Doch zum Star machten ihn Monster, die kaum sprechen."], str(pieces))
+    harness.check("the stop of a German date is not taken for a sentence's end",
+                  len(dated_pieces) == 2 and not dated_pieces[0].endswith("12."), str(dated_pieces))
+
+
 def test_a_short_sentence_of_its_own_stays_alone():
     pieces = _split_line(text="He read the scene again from the first page to the last while the class was waiting. He left.")
 
