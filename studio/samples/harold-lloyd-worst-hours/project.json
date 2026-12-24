@@ -1,0 +1,1088 @@
+{
+ "name": "Harold Lloyd: Hope in the worst hours (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "harold-lloyd-hopeful-piano-strings",
+ "thread": "He wanted to go on making comedies; a real bomb took his sight and part of his hand; in the dark he planned what a blind man could still do, and when he could see again, he told his readers that hope comes in the worst hours.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Harold Lloyd's words over his portrait, before anything is said about them.",
+   "turn": "from the worst hours, to hope in them",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:h01-calm-1931.jpg",
+    "face": {
+     "x": 0.1,
+     "y": 0.04,
+     "w": 0.7,
+     "h": 0.51
+    },
+    "words": "When things come, they can be borne and hope and light come to you somehow in the worst hours."
+   },
+   "animations": [
+    {
+     "words": "\"When things come, they can be borne and hope and light come to you somehow in the worst hours.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it, and the bridge",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, when and where, and which worst hours he meant.",
+   "turn": "from words with no owner, to a comedian with an accident behind him",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:h02-straw-hat-1928.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:h03-young-1918.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:h18-smile-1932.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "lloyd",
+      "x": 0.2,
+      "y": 0.18,
+      "w": 0.6,
+      "h": 0.42,
+      "note": "Harold Lloyd"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The film comedian Harold Lloyd wrote these words in an American magazine in nineteen twenty-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the worst hours"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "lloyd"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "The worst hours he meant were his own, after an accident in nineteen nineteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": []
+    },
+    {
+     "words": "This is the story of that accident, and of the hope that came.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an accident"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-bomb",
+   "title": "The bomb",
+   "titleIsDefault": true,
+   "context": "The narrator just promised the story of the accident; now the funny photo that led to it, in Los Angeles in 1919.",
+   "turn": "from a comedian whose films go well, to a man who only just lives",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "grin",
+      "src": "resource:h15-herald-1922.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "advert",
+      "src": "resource:h06-advert-1919.jpg",
+      "keep": {
+       "x": 0.18,
+       "y": 0.06,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "bomb",
+      "src": "resource:h40-comic-bomb-1909.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "column",
+      "src": "resource:h30-column-bombs-1924.jpg",
+      "keep": {
+       "x": 0.13,
+       "y": 0.1,
+       "w": 0.74,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "face",
+      "src": "resource:h07-cap-1922.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.03,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "camera",
+      "src": "resource:h41-cameraman-1917.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "alive",
+      "src": "resource:h23-straw-hat-1931.jpg",
+      "keep": {
+       "x": 0.25,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Before that accident, his comedies from Los Angeles were going well.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that accident"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "grin"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was asked for funny photos to advertise them, and the team had an idea.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his comedies"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "advert"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He would light a cigarette from the fuse of a fake bomb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "had an idea"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bomb"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "But three real bombs had got into the box of fake ones.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a fake bomb"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "column"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Without knowing it, he held a real one in front of his face.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "three real bombs"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He lowered it to say something to the cameraman, and it went off. That small movement saved his life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "in front of his face"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "camera"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "alive"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-dark",
+   "title": "The dark",
+   "titleIsDefault": true,
+   "context": "The bomb went off and he only just lived; now what it did to him, and the hospital where he could not see.",
+   "turn": "from alive, to blind and afraid that it will stay so",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "hand",
+      "kind": "photo",
+      "src": "resource:h47-serious-advert-1919.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.45
+     },
+     {
+      "id": "stern",
+      "kind": "photo",
+      "src": "resource:h08-stern-1913.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "shadow",
+      "kind": "photo",
+      "src": "resource:h09-looks-away-1932.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     },
+     {
+      "id": "radio",
+      "kind": "photo",
+      "src": "resource:h12-radio-1924.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "But his right thumb was gone, and with it part of a finger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "saved his life"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hand"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His face was cut and burned, and he could not see.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his right thumb was gone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stern"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In the hospital he held his father's hand and tried to see through the darkness.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he could not see"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "shadow"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He believed that he would probably never see again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "through the darkness"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "radio"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-plan",
+   "title": "The plan",
+   "titleIsDefault": true,
+   "context": "He believes that he will never see again; now what he plans in that dark.",
+   "turn": "from no hope, to a work that he can do in the dark",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "thinks",
+      "src": "resource:h19-eyes-aside.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "megaphone",
+      "src": "resource:h10-megaphone-1925.jpg",
+      "keep": {
+       "x": 0.08,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "papers",
+      "src": "resource:h11-reads-1922.jpg",
+      "keep": {
+       "x": 0.05,
+       "y": 0.15,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "column",
+      "src": "resource:h32-column-hope-1924.jpg",
+      "keep": {
+       "x": 0.13,
+       "y": 0.1,
+       "w": 0.74,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But right away, he began to plan. If he could see only a little, he would direct comedies.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never see again"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "thinks"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "megaphone"
+       ],
+       "at": 0.68
+      }
+     ]
+    },
+    {
+     "words": "If he could not see at all, he might write them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "see only a little"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "papers"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "In the magazine, this plan follows his words on hope.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he might write them"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "column"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-sight",
+   "title": "The sight comes back",
+   "titleIsDefault": true,
+   "context": "He has planned for a life in the dark; now his sight comes back and he can stand before a camera again.",
+   "turn": "from a plan for the dark, to the camera",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:lloyd-glasses-1932.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0,
+    "speed": 0.9,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "But his sight came back, and he returned to the camera.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "this plan"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-clock",
+   "title": "The clock",
+   "titleIsDefault": true,
+   "context": "He is back in front of the camera; now the hidden hand, and the clock that made him famous in 1923.",
+   "turn": "from a patient, to the man on the clock",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:h22-hat-over-hand-1928.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:h43-clock-1923.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:h45-shop-clerk-1923.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:h20-locomotive-1932.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:h13-volendam-1932.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "A glove with false fingers hid his right hand in the films.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "returned to the camera"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen twenty-three, he hung from a big clock in the comedy Safety Last.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in the films"
+     },
+     "events": []
+    },
+    {
+     "words": "He plays a shop clerk who climbs the outside of the store to win money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the comedy Safety Last"
+     },
+     "events": []
+    },
+    {
+     "words": "Lloyd feared heights himself, and needed about two days to get used to them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "climbs the outside of the store"
+     },
+     "events": []
+    },
+    {
+     "words": "But that climb is what people remember him for.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "feared heights himself"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-children",
+   "title": "The children",
+   "titleIsDefault": true,
+   "context": "People remember his climb; now the work of his later years that few of them know.",
+   "turn": "from a man who was helped, to one who helps",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stands",
+      "kind": "photo",
+      "src": "resource:h21-full-figure-1922.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.35
+     },
+     {
+      "id": "fez",
+      "kind": "photo",
+      "src": "resource:h14-fez-1946.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "children",
+      "kind": "photo",
+      "src": "resource:h44-hospital-children-1920s.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "girls",
+      "kind": "photo",
+      "src": "resource:h46-two-girls-1928.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "man",
+      "kind": "photo",
+      "src": "resource:h04-calm-glasses.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Climbing was not all he did. In later years, he worked for children's hospitals.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "that climb"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stands"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "fez"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-five, he told an interviewer of three new ones for burned children. He had been burned himself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "children's hospitals"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "children"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "girls"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "show",
+       "targets": [
+        "man"
+       ],
+       "at": 0.77
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why the words were written",
+   "titleIsDefault": true,
+   "context": "He had been burned himself and later helped burned children; now what had helped him, and why he wrote it down.",
+   "turn": "from an accident, to a lesson for others",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "before",
+      "src": "resource:h05-laughs-1920.jpg",
+      "year": 1920
+     },
+     {
+      "id": "readers",
+      "src": "resource:h16-straw-hat-1924.jpg",
+      "year": 1924
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In his own worst hours, hope had come before his sight returned.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He had been burned himself"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "before"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he gave his readers these words about hope.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "hope had come before"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "readers"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a comfort, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:h01-calm-1931.jpg",
+    "face": {
+     "x": 0.1,
+     "y": 0.04,
+     "w": 0.7,
+     "h": 0.51
+    },
+    "words": "When things come, they can be borne and hope and light come to you somehow in the worst hours.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Hope came to him in the dark; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:h17-tailcoat.jpg",
+    "face": {
+     "x": 0.12,
+     "y": 0.02,
+     "w": 0.7,
+     "h": 0.55
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What gave you hope in a bad hour of your own life?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "h01-calm-1931.jpg",
+   "credit": "Harold Lloyd, 1931 (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-dd44-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "h02-straw-hat-1928.jpg",
+   "credit": "Harold Lloyd in a straw hat, about 1928 (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-ca56-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "h03-young-1918.jpg",
+   "credit": "Harold Lloyd, 1918 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Brewster Publications, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd,_1918.jpg"
+  },
+  {
+   "file": "h04-calm-glasses.jpg",
+   "credit": "Harold Lloyd with glasses, undated (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-ca55-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "h05-laughs-1920.jpg",
+   "credit": "Harold Lloyd, 1920 (cut), Who's Who on the Screen, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_Portrait_in_Who%27s_Who_on_the_Screen.jpg"
+  },
+  {
+   "file": "h06-advert-1919.jpg",
+   "credit": "Advertisement for Harold Lloyd Comedies, 1919 (cut, letters painted over), Moving Picture World, artist unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_1919.jpg"
+  },
+  {
+   "file": "h07-cap-1922.jpg",
+   "credit": "Harold Lloyd, December 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Exhibitors Trade Review, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_-_Dec_1922_ETR.jpg"
+  },
+  {
+   "file": "h08-stern-1913.jpg",
+   "credit": "Harold Lloyd, about 1913 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), The New Movie Magazine 1930, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_-_The_New_Movie_Sep._1930_01.jpg"
+  },
+  {
+   "file": "h09-looks-away-1932.jpg",
+   "credit": "Harold Lloyd, October 1932 (cut), Modern Screen, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_-_Modern_Screen,_October_1932.jpg"
+  },
+  {
+   "file": "h10-megaphone-1925.jpg",
+   "credit": "Harold Lloyd with his director Sam Taylor, 1925 (cut), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Sam_Taylor_and_Harold_Lloyd_-_1925.png"
+  },
+  {
+   "file": "h11-reads-1922.jpg",
+   "credit": "Harold Lloyd in his room, July 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Photoplay, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_in_His_Room,_1922.jpg"
+  },
+  {
+   "file": "h12-radio-1924.jpg",
+   "credit": "Harold Lloyd on the ship Leviathan, August 1924 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), International Newsreel, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_1924.jpg"
+  },
+  {
+   "file": "h13-volendam-1932.jpg",
+   "credit": "Harold Lloyd in Volendam, 28 November 1932 (cut), Vereenigde Fotobureaux, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da5-ea05-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "h14-fez-1946.jpg",
+   "credit": "Harold Lloyd as a Shriner, December 1946 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Kudner Agency, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_Shriner_1946.JPG"
+  },
+  {
+   "file": "h15-herald-1922.jpg",
+   "credit": "Harold Lloyd, February 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Exhibitors Herald, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_-_Feb_1922_EH.jpg"
+  },
+  {
+   "file": "h16-straw-hat-1924.jpg",
+   "credit": "Harold Lloyd, about 1924 (cut), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_-_A_Pictorial_History_of_the_Silent_Screen.jpg"
+  },
+  {
+   "file": "h17-tailcoat.jpg",
+   "credit": "Harold Lloyd in white tie, undated (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-ca57-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "h18-smile-1932.jpg",
+   "credit": "Harold Lloyd, 1932 (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-dd3f-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "h19-eyes-aside.jpg",
+   "credit": "Harold Lloyd, undated (cut), photographer unknown, Arquivo Nacional of Brazil, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd,_sem_data.tif"
+  },
+  {
+   "file": "h20-locomotive-1932.jpg",
+   "credit": "Harold Lloyd on the Golden Arrow, 1932 (cut), Planet News, Gallica / Bibliothèque nationale de France, public domain, https://gallica.bnf.fr/ark:/12148/btv1b90366410"
+  },
+  {
+   "file": "h21-full-figure-1922.jpg",
+   "credit": "Harold Lloyd, 1922 (cut), J. Willis Sayre Collection, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd,_silent_film_actor_(SAYRE_5081).jpg"
+  },
+  {
+   "file": "h22-hat-over-hand-1928.jpg",
+   "credit": "Harold Lloyd on a golf course, 1928 (cut), Los Angeles Times, UCLA Library, CC BY 4.0, https://digital.library.ucla.edu/catalog/ark:/21198/zz002cm2sk"
+  },
+  {
+   "file": "h30-column-bombs-1924.jpg",
+   "credit": "Harold Lloyd's own story, Photoplay, June 1924, page 110 (a few lines, quoted), https://archive.org/details/pho26chic/page/n827/mode/1up"
+  },
+  {
+   "file": "h23-straw-hat-1931.jpg",
+   "credit": "Harold Lloyd in a straw hat, 1931 (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-dd45-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "h32-column-hope-1924.jpg",
+   "credit": "Harold Lloyd's own story, Photoplay, June 1924, page 111 (a few lines, quoted), https://archive.org/details/pho26chic/page/n828/mode/1up"
+  },
+  {
+   "file": "h40-comic-bomb-1909.jpg",
+   "credit": "Newspaper cartoon, 29 June 1909 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), John T. McCutcheon, public domain, https://commons.wikimedia.org/wiki/File:Is_this_why_the_police_don%27t_catch_the_bank_thieves%3F,_June_29,_1909_(NBY_1422).jpg"
+  },
+  {
+   "file": "h41-cameraman-1917.jpg",
+   "credit": "A cameraman of the Essanay Studios, May 1917 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Arthur_Berthelet_directing_scene_for_Essanay_Studios,_1917.jpg"
+  },
+  {
+   "file": "h43-clock-1923.jpg",
+   "credit": "Advertisement for Safety Last, 31 March 1923 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Motion Picture News, artist unknown, public domain, https://commons.wikimedia.org/wiki/File:Safety_Last_-_Motion_Picture_News,_March_31,_1923.jpg"
+  },
+  {
+   "file": "h44-hospital-children-1920s.jpg",
+   "credit": "Children in a Shriners hospital, 1920s (cut), Norton and Peel, public domain, https://commons.wikimedia.org/wiki/File:Hospital_Room_at_Shriners_Hospital_-_DPLA_-_39410747f69ec94aa7e3a3dcc574c5dc.jpg"
+  },
+  {
+   "file": "h45-shop-clerk-1923.jpg",
+   "credit": "Poster for Safety Last, 1923 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), artist unknown, public domain, https://commons.wikimedia.org/wiki/File:Safety_last_poster.jpg"
+  },
+  {
+   "file": "h46-two-girls-1928.jpg",
+   "credit": "Children in a Shriners hospital, 1928 (cut), Miller Studios, public domain, https://commons.wikimedia.org/wiki/File:Children_at_Shriners_Hospital_-_DPLA_-_864f5f911d6ab17c2dfb20da4a1f63bf.jpg"
+  },
+  {
+   "file": "h47-serious-advert-1919.jpg",
+   "credit": "Advertisement for Harold Lloyd Comedies, 7 June 1919 (cut), Moving Picture World, artist unknown, public domain, https://commons.wikimedia.org/wiki/File:Harold_lloyd_advertisement,_Moving_Picture_World_7_Jun_1919.jpg"
+  },
+  {
+   "file": "lloyd-glasses-1932.mp4",
+   "credit": "Harold Lloyd visits the Netherlands, November 1932 (cut), Polygoon Hollands Nieuws, Netherlands Institute for Sound and Vision, public domain, https://commons.wikimedia.org/wiki/File:Harold_Lloyd_bezoekt_ons_land.webm"
+  }
+ ]
+}
