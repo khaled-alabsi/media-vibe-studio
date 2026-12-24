@@ -41,6 +41,16 @@ QUOTATION_LINE_HEIGHT = 1.2              # transcript_quote.html #words font: a 
 QUOTATION_PUSH_IN_SHARE = 0.05           # transcript_quote.html PUSH_IN_SHARE: how much the photo grows over the scene
 QUOTATION_LETTER_WIDTH_PX = 768 / 41     # measured: at the smallest size a line of 768 px held 37 letters of a quotation and not the 42 with its next word
 QUOTATION_WORD_COUNT = 4                 # a line of fewer words than this may stand in a quotation by chance
+LINEN_TOOL = "thread_quote"              # the tool that stitches the opening's quotation into linen under the chin
+OPENING_QUOTATION_TOOLS = (QUOTATION_TOOL, LINEN_TOOL)   # the tools a video opens on a quotation with
+LINEN_SIDE_PX = 140                      # thread_quote.html SIDE_PX
+LINEN_WORDS_BOTTOM_PX = 1476             # thread_quote.html WORDS_BOTTOM_PX
+LINEN_LOWEST_CHIN_PX = 830               # thread_quote.html LOWEST_CHIN_Y: the photo is moved up until the chin stands here, as far as it reaches
+LINEN_CHIN_GAP_PX = 120                  # thread_quote.html LINE_UNDER_CHIN_PX
+LINEN_LEAST_WORDS_PX = 50                # thread_quote.html WORDS_PX.least
+LINEN_LINE_STEP = 1.25                  # thread_quote.html LINE_STEP
+LINEN_CAPITAL_SHARE = 0.76               # thread_quote.html CAPITAL_SHARE
+LINEN_LETTER_WIDTH_PX = 27               # measured: a line of 22 letters of the 68 px words took 806 px, so a letter of the smallest words takes 27
 MEMORIAL_TOOL = "memorial_fade"         # the tool whose paper comes up over the photo's lower part, under the name
 MEMORIAL_FACE_MIDDLE_SHARE = 0.26        # memorial_fade.html FACE_MIDDLE_Y_SHARE: where the face's middle rests in the frame
 MEMORIAL_CHIN_SHARE = 0.44               # memorial_fade.html CHIN_MOST_SHARE: the photo is drawn smaller until the chin can end here
@@ -207,6 +217,47 @@ def list_quotation_room_refusals(scene_list: list[dict],
     return refusal_list
 
 
+def list_linen_room_refusals(scene_list: list[dict],
+                             media_dir: Path,
+                             frame_width: int,
+                             frame_height: int) -> list[str]:
+    """Give me every `thread_quote` scene whose words are too long for the linen under the chin the program finds on its photo, one
+    sentence each. A photo on which it finds no face is left to the page."""
+
+    letters_per_line = (frame_width - 2 * LINEN_SIDE_PX) // LINEN_LETTER_WIDTH_PX
+    refusal_list = []
+    for scene in scene_list:
+        data = scene.get("data") or {}
+        source = str(data.get("src") or "")
+        name = source.removeprefix(RESOURCE_PREFIX)
+        if scene.get("template") != LINEN_TOOL or not source.startswith(RESOURCE_PREFIX) or not (media_dir / name).is_file():
+            continue                                          # the check that names missing files refuses a missing one
+        found_list = photo_face_service.find_photo_faces(photo=media_dir / name)
+        if not found_list:
+            continue
+        with Image.open(media_dir / name) as image:
+            width, height = image.size
+
+        # the page draws the photo closer and moves it up until the chin stands high enough, as far as the head has room
+        face = found_list[0]
+        chin_share = face["y"] + face["h"]
+        fill_scale = max(frame_width / width, frame_height / height)
+        needed_scale = (frame_height - LINEN_LOWEST_CHIN_PX) / (max(1 - chin_share, 0.001) * height)
+        head_scale = min(frame_width / ((1 + 2 * FACE_SIDE_ROOM_SHARE) * face["w"] * width),
+                         LINEN_LOWEST_CHIN_PX / ((1 + HAIR_ROOM_SHARE) * face["h"] * height))
+        shown_height = height * max(fill_scale, min(needed_scale, MAX_FILL_SCALE, head_scale))
+        photo_top = min((frame_height - shown_height) / 2, max(frame_height - shown_height, LINEN_LOWEST_CHIN_PX - chin_share * shown_height))
+        room = LINEN_WORDS_BOTTOM_PX - LINEN_CHIN_GAP_PX - photo_top - chin_share * shown_height
+        line_count = len(textwrap.wrap(text=str(data.get("words") or ""), width=letters_per_line))
+        needed_room = ((line_count - 1) * LINEN_LINE_STEP + LINEN_CAPITAL_SHARE) * LINEN_LEAST_WORDS_PX
+        if needed_room > room:
+            refusal_list.append(f"the scene {scene.get('id')!r}: the stitched quotation needs {round(needed_room)} pixels of linen under the "
+                                f"chin on {name!r} and has {max(round(room), 0)}: choose a photo with the head higher up or a wider cut of "
+                                "this one, or cut the quotation to its strongest sentence")
+
+    return refusal_list
+
+
 def _read_plain_words(text: str) -> str:
     """Give me the words of `text` in small letters with one space between them and no marks, so two spellings compare."""
 
@@ -214,7 +265,7 @@ def _read_plain_words(text: str) -> str:
 
 
 def list_repeated_quotation_refusals(scene_list: list[dict]) -> list[str]:
-    """Give me every scene that speaks the quotation of an earlier `transcript_quote` scene again, or writes it again on a
+    """Give me every scene that speaks the quotation of an earlier opening scene (`OPENING_QUOTATION_TOOLS`) again, or writes it again on a
     card that is not the silent `still` card of the ending, one sentence each."""
 
     refusal_list = []
@@ -233,7 +284,7 @@ def list_repeated_quotation_refusals(scene_list: list[dict]) -> list[str]:
         if is_still and card_words not in quotation_list:
             refusal_list.append(f"the scene {scene.get('id')!r} is a silent `still` card whose words are not the opening's: "
                                 "it brings the opening's words back, word for word")
-        if scene.get("template") == QUOTATION_TOOL and card_words:
+        if scene.get("template") in OPENING_QUOTATION_TOOLS and card_words:
             quotation_list.append(card_words)
 
     return refusal_list

@@ -1,0 +1,198 @@
+"""The red-thread look's web templates (`thread_quote`, `thread_cloth`), read off the drawn pages: the words are stitched as they are
+spoken and stay inside a phone's picture, the thread keeps off every face, a thing is sewn only while its photo is on the screen, and any
+number of photos hangs together. The contract, list and room cases need no page."""
+
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+import config
+from graph.nodes import finalize_run_node
+from models.validation_report import ValidationReport
+from services import photo_face_service
+from services import quote_face_service
+from services import timeline_compile_service
+from services import unchanged_picture_service
+from services import web_template_contract_service
+
+THREAD_TOOL_LIST = ["thread_quote", "thread_cloth"]
+SIDE_MARGIN = 120                                              # what a phone's player cuts off each side of a tall video (constitution rule 8)
+LOWEST_LINE = 1500                                             # the subtitles' and buttons' room starts here
+FACE = {"x": 0.35, "y": 0.2, "w": 0.3, "h": 0.2}               # its chin at 0.4 of the photo's height
+QUOTE = "Every time I tried to do anything for myself it was a failure and every time I tried to do something for others it was a success."
+READ_QUOTE = ("return {state: window.threadQuoteState, boxes: [...document.querySelectorAll('#words > div')].filter((one) => getComputedStyle(one).visibility === 'visible')"
+              ".map((one) => one.getBoundingClientRect()).map(({left, right, top, bottom}) => ({left, right, top, bottom}))};")
+READ_CLOTH = "return {state: window.threadClothState, shown: D2V.listShownTexts()};"
+
+
+@lru_cache(maxsize=None)
+def _write_photo(shade: int = 90) -> str:
+    """Give me the path of a plain tall picture."""
+
+    path = Path(tempfile.mkdtemp()) / f"photo-{shade}.png"
+    Image.new(mode="RGB", size=(1080, 1920), color=(shade, shade, shade)).save(path)
+
+    return str(path)
+
+
+def _event(action: str, *target_list: str, at: float = 0.0) -> dict:
+    return {"action": action, "targets": list(target_list), "at": at}
+
+
+def _make_case(tool: str, data: dict, event_list: list[tuple[int, dict]], script: str, time: float = page_probe.LATE, face: dict | None = FACE) -> dict:
+    """Give me a probe case of the tall frame, the same face on each of its photos."""
+
+    case = page_probe.make_case(tool, data, event_list, script, time=time, resolution=page_probe.TALL)
+    source_list = [data["src"]] if "src" in data else [photo["src"] for photo in data["photos"]]
+    case["timeline"]["data"]["photo_faces"] = [{"src": source, "faces": [face]} for source in dict.fromkeys(source_list)] if face else []
+
+    return case
+
+
+def _make_cloth(*item_list: dict, photo_count: int = 1) -> dict:
+    """Give me a cloth of `photo_count` photos, the items on its first one."""
+
+    photo_list = [{"id": f"photo-{number}", "src": _write_photo()} for number in range(photo_count)]
+    if item_list:
+        photo_list[0]["items"] = list(item_list)
+
+    return {"photos": photo_list}
+
+
+def test_each_thread_contract_holds_and_every_list_knows_its_tool():
+    contract_dict = web_template_contract_service.load_web_template_contracts()
+    for tool in THREAD_TOOL_LIST:
+        contract = contract_dict[tool]
+        report = ValidationReport(subject=tool)
+        web_template_contract_service.check_scene(template=tool, scene_data=contract.example["data"], events=contract.example["events"], report=report)
+        harness.check(f"{tool}: the example passes its own contract", report.ok, str(report.as_dict()))
+        harness.check(f"{tool}: its photos come with the faces found on them", tool in photo_face_service.FACE_READING_TOOLS)
+        render = config.settings.render
+        harness.check(f"{tool}: it is offered in a tall video alone and with no headline",
+                      tool in render.tall_templates and tool in render.tall_only_templates and tool in render.no_headline_templates)
+    harness.check("the stitched words get no subtitles over them", "thread_quote" in finalize_run_node.WORD_WRITING_TEMPLATES)
+    harness.check("the stitched words come when they are spoken", "thread_quote" in timeline_compile_service.SPOKEN_WORD_TEMPLATES)
+    harness.check("the stitched words change the picture all the while", "thread_quote" in unchanged_picture_service.ALWAYS_CHANGING_TOOLS)
+
+
+def test_a_long_quotation_under_a_low_chin_is_refused_before_the_voice():
+    with tempfile.TemporaryDirectory() as folder:
+        Image.new(mode="RGB", size=(1080, 1920)).save(Path(folder) / "portrait.jpg")
+        scene = {"id": "s01-words", "template": "thread_quote", "data": {"src": "resource:portrait.jpg", "words": QUOTE}}
+        found_dict = {}
+        find_faces = photo_face_service.find_photo_faces
+        try:
+            for name, face in {"high": FACE, "low": {"x": 0.1, "y": 0.2, "w": 0.8, "h": 0.5}}.items():
+                photo_face_service.find_photo_faces = lambda photo, face=face: [face]
+                found_dict[name] = quote_face_service.list_linen_room_refusals(scene_list=[scene], media_dir=Path(folder), frame_width=1080, frame_height=1920)
+        finally:
+            photo_face_service.find_photo_faces = find_faces
+    harness.check("words with room under the chin pass", found_dict["high"] == [], str(found_dict["high"]))
+    harness.check("words with no room are refused, naming the scene and the photo", len(found_dict["low"]) == 1 and "'s01-words'" in found_dict["low"][0]
+                  and "'portrait.jpg'" in found_dict["low"][0], str(found_dict["low"]))
+
+
+def test_the_linen_room_check_measures_with_the_pages_own_numbers():
+    page_text = (config.WEB_TEMPLATES_DIR / "thread_quote.html").read_text(encoding="utf-8")
+    for name, line in {"LINEN_SIDE_PX": "const SIDE_PX = {};", "LINEN_WORDS_BOTTOM_PX": "const WORDS_BOTTOM_PX = {};", "LINEN_LOWEST_CHIN_PX": "const LOWEST_CHIN_Y = {};",
+                       "LINEN_CHIN_GAP_PX": "const LINE_UNDER_CHIN_PX = {};", "LINEN_LEAST_WORDS_PX": "least: {}}};", "LINEN_LINE_STEP": "const LINE_STEP = {};",
+                       "LINEN_CAPITAL_SHARE": "const CAPITAL_SHARE = {};"}.items():
+        harness.check(f"{name} is the page's", line.format(getattr(quote_face_service, name)) in page_text)
+
+
+def test_the_words_are_stitched_as_they_are_spoken_inside_a_phones_picture():
+    data = {"src": _write_photo(), "words": QUOTE, "torn_word": "failure", "held_word": "success"}
+    case_list = [_make_case("thread_quote", data, [(1, _event("sew"))], READ_QUOTE, time=time) for time in (0.05, 4.0, 8.9)]
+    [first, middle, last] = page_probe.probe(case_list)
+    harness.check("the words come one after the other", first["state"]["shownCount"] == 0 < middle["state"]["shownCount"] < 27 == last["state"]["shownCount"], str(middle["state"])[:200])
+    harness.check("the line under the failed word is torn at the end", last["state"]["isTorn"])
+    harness.check("no word is stitched on the chin", min(box["top"] for box in last["boxes"]) > last["state"]["chin"], str(last["boxes"][:2]))
+    harness.check("every word stands inside a phone's picture, also when the camera is closest",
+                  all(box["left"] >= SIDE_MARGIN and box["right"] <= 1080 - SIDE_MARGIN + 25 and box["bottom"] <= LOWEST_LINE + 45 for box in last["boxes"]), str(last["boxes"])[:500])
+
+
+def test_the_still_cloth_shows_every_word_from_its_first_moment():
+    data = {"src": _write_photo(), "words": QUOTE, "still": True}
+    [first, last] = page_probe.probe([_make_case("thread_quote", data, [(1, _event("sew"))], READ_QUOTE, time=time) for time in (0.0, 8.0)])
+    harness.check("all 27 words stand there at once", first["state"]["shownCount"] == 27)
+    harness.check("nothing moves", first["boxes"] == last["boxes"])
+
+
+def test_a_word_that_is_not_in_the_quotation_is_refused():
+    [result] = page_probe.probe_results([_make_case("thread_quote", {"src": _write_photo(), "words": QUOTE, "torn_word": "money"}, [(1, _event("sew"))], READ_QUOTE)])
+    harness.check("the page names the word it does not find", "money" in result.get("error", ""), str(result)[:300])
+
+
+def test_any_number_of_photos_hangs_together_and_each_is_shown_at_its_word():
+    for count in (1, 2, 5, 16):
+        data = _make_cloth(photo_count=count)
+        event_list = [(1 + 3 * number // count, _event("show", f"photo-{number}", at=round(3 * number / count % 1, 3))) for number in range(count)]
+        [found] = page_probe.probe([_make_case("thread_cloth", data, event_list, READ_CLOTH)])
+        harness.check(f"{count} photos: the camera ends on the last one", found["state"]["shown"] == f"photo-{count - 1}", str(found["state"])[:200])
+        harness.check(f"{count} photos: it stands still there", count > 9 or not found["state"]["isMoving"], str(found["state"])[:200])
+
+
+def test_no_thread_lies_over_a_face_and_no_word_in_the_strip_a_phone_cuts():
+    refused_dict = {"a name over the face": ({"id": "it", "kind": "written", "text": "Ada Example", "y": 0.3}, "face"),
+                    "a heart over the face": ({"id": "it", "kind": "heart", "y": 0.3}, "face"),
+                    "a tight thread over the face": ({"id": "it", "kind": "tear", "y": 0.3}, "face"),
+                    "a year at the frame's edge": ({"id": "it", "kind": "stitched", "text": "1924", "x": 0.95}, "phone"),
+                    "a word with no text": ({"id": "it", "kind": "stitched"}, "text")}
+    event_list = [(1, _event("sew", "it", at=0.2))]
+    result_list = page_probe.probe_results([_make_case("thread_cloth", _make_cloth(item), event_list, READ_CLOTH) for item, _ in refused_dict.values()])
+    for (name, (_, word)), result in zip(refused_dict.items(), result_list):
+        harness.check(f"{name} is refused, naming the item", '"it"' in result.get("error", "") and word in result["error"], str(result)[:300])
+
+
+def test_every_kind_is_sewn_whole_beside_the_face():
+    kind_dict = {"stitched": {"text": "1924"}, "written": {"text": "Ada Example"}, "band": {"text": "Twenty Minutes in Shirt-waists"}, "person": {}, "pair": {}, "heart": {}, "star": {},
+                 "bow": {}, "ring": {}, "cross": {}, "envelope": {}, "rays": {"y": 0.35}, "line": {"points": [{"x": 0.2, "y": 0.6}, {"x": 0.5, "y": 0.7}, {"x": 0.8, "y": 0.6}]}, "rain": {}, "tear": {}}
+    schema = web_template_contract_service.load_web_template_contracts()["thread_cloth"].data_schema
+    offered_list = schema["properties"]["photos"]["items"]["properties"]["items"]["items"]["properties"]["kind"]["enum"]
+    harness.check("this test draws every kind the contract offers", sorted(kind_dict) == sorted(offered_list), str(offered_list))
+    case_list = [_make_case("thread_cloth", _make_cloth({"id": "it", "kind": kind, **more}), [(1, _event("sew", "it", at=0.2))], READ_CLOTH) for kind, more in kind_dict.items()]
+    for kind, found in zip(kind_dict, page_probe.probe(case_list)):
+        harness.check(f"{kind}: it stands whole at the end", found is not None and found["state"]["items"][0]["share"] == 1, str(found)[:300])
+        text = kind_dict[kind].get("text")
+        shown_text = " ".join(one["text"] for one in found["shown"]) if found else ""
+        harness.check(f"{kind}: the page's checks see its words", shown_text == (text or ""), shown_text)
+
+
+def test_only_a_heart_that_is_filled_is_filled_defect():
+    # Defect: a person's body and a bow's loop were filled with thread as soon as they were sewn. Fix: only a heart with a `fill` is.
+    script = ("const pen = document.getElementById('picture').getContext('2d'); const {box} = window.threadClothState.items[0];"
+              "return [...pen.getImageData(Math.round((box.left + box.right) / 2), Math.round(box.top + 0.65 * (box.bottom - box.top)), 1, 1).data].slice(0, 3);")   # under the heart's notch
+    fill_list = [(1, _event("sew", "it", at=0.2)), (2, _event("fill", "it"))]
+    [person, heart, filled] = page_probe.probe([_make_case("thread_cloth", _make_cloth({"id": "it", "kind": "person"}), fill_list[:1], script),
+                                                _make_case("thread_cloth", _make_cloth({"id": "it", "kind": "heart"}), fill_list[:1], script),
+                                                _make_case("thread_cloth", _make_cloth({"id": "it", "kind": "heart"}), fill_list, script)])
+    harness.check("a person's body shows the photo", person[0] < 120, str(person))
+    harness.check("a heart with no fill shows the photo", heart[0] < 120, str(heart))
+    harness.check("a filled heart is red thread", filled[0] > 120 and filled[0] > 2 * filled[1], str(filled))
+
+
+def test_a_thing_is_sewn_only_while_its_photo_is_on_the_screen():
+    data = _make_cloth({"id": "it", "kind": "star"}, photo_count=2)
+    late_list = [(1, _event("show", "photo-0")), (2, _event("show", "photo-1")), (3, _event("sew", "it"))]
+    [result] = page_probe.probe_results([_make_case("thread_cloth", data, late_list, READ_CLOTH)])
+    harness.check("a thing sewn after its photo has left is refused", '"it"' in result.get("error", "") and "not on the screen" in result["error"], str(result)[:300])
+
+
+def test_stitched_letters_stand_out_from_a_dark_and_from_a_light_photo_defect():
+    # Defect: letters with no colour given were cream on every photo and could not be read on a light one. Fix: they are navy there.
+    script = ("const pen = document.getElementById('picture').getContext('2d'); const {box} = window.threadClothState.items[0];"
+              "const {data} = pen.getImageData(Math.round(box.left), Math.round(box.top), Math.round(box.right - box.left), Math.round(box.bottom - box.top));"
+              "let dark = 0, light = 0; for (let at = 0; at < data.length; at += 4) { if (data[at] < 70 && data[at + 2] > data[at]) dark += 1; if (data[at] > 215) light += 1; }"
+              "return {dark: dark * 4 / data.length, light: light * 4 / data.length};")
+    found_list = []
+    for shade in (60, 200):
+        data = {"photos": [{"id": "photo-0", "src": _write_photo(shade), "items": [{"id": "it", "kind": "stitched", "text": "1924"}]}]}
+        found_list += page_probe.probe([_make_case("thread_cloth", data, [(1, _event("sew", "it", at=0.2))], script)])
+    [on_dark, on_light] = found_list
+    harness.check("light letters on a dark photo", on_dark["light"] > 0.15, str(on_dark))
+    harness.check("dark letters on a light photo", on_light["dark"] > 0.15, str(on_light))

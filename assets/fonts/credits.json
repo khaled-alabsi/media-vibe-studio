@@ -2,6 +2,20 @@
   "about": "Fonts the web templates load from this folder, tracked in git (the Inter files the kit loads are fetched by `mvs fetch-assets` into assets/downloaded/fonts/).",
   "fonts": [
     {
+      "file": "EMSAllure.svg",
+      "name": "EMS Allure",
+      "kind": "a single-line SVG font in a flowing script: each glyph is the path a pen follows, with a move (`M`) at every pen lift, so a thread can write it in one go",
+      "author": "Sheldon B. Michaels (EMS fonts); SVG font conversion by Windell H. Oskay",
+      "derived_from": "Allura, by Rob Leuschke (TypeSETit)",
+      "licence": "SIL Open Font License 1.1 (stated in the file's own metadata)",
+      "licence_url": "http://scripts.sil.org/OFL",
+      "source_url": "https://fonts.google.com/specimen/Allura",
+      "covers": "the letters of English, digits and punctuation; a letter it lacks (ä, ö, ü, ß) is refused by name",
+      "used_by": "the `thread_cloth` web template: the words the thread writes",
+      "changed": null,
+      "credit": null
+    },
+    {
       "file": "EMSCasualHand.svg",
       "name": "EMS Casual Hand",
       "kind": "a single-line SVG font: each glyph is the path a pen follows, with a move (`M`) at every pen lift, so the `chalkboard` template draws every letter stroke by stroke",

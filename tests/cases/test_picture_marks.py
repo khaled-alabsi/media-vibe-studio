@@ -108,6 +108,8 @@ MARKED_AT_THE_END = {
     "poster_column": ["photos.2"],
     "poster_wall": ["posters.0", "posters.0.title", "posters.0.year", "posters.0.foot", "posters.1", "posters.1.title", "posters.2", "posters.3"],
     "poster_quote": ["src", "words", "who"],
+    "thread_quote": ["src", "words"],
+    "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out

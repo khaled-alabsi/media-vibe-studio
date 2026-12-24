@@ -27,7 +27,7 @@ TEMPLATE_ACTIONS = {"title": set(), "bullets": set(), "diagram": {"connect", "se
 TARGET_ACTIONS = {"show", "hide", "highlight", "cross_out", "focus", "connect", "write", "box", "plot", "set_value", "say",
                   "mark", "flag"}  # take a `targets` list
 SCREEN_TRACKED_TEMPLATES = {"diagram", "log"}                 # templates whose events must act on what is on screen
-SPOKEN_WORD_TEMPLATES = {"transcript_quote"}                # templates that write each word as the voice says it
+SPOKEN_WORD_TEMPLATES = {"transcript_quote", "thread_quote"}   # templates that write each word as the voice says it
 MAX_SAY_CHARS = 40                                           # a speech bubble holds two short lines
 MAX_VALUE_CHARS = 12                                         # a value badge on a box's corner: a number and a word
 MAX_CAPTION_CHARS = 60                                       # a caption is one line in the bottom strip

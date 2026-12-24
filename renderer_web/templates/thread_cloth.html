@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>thread_cloth</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* Photos printed on linen and sewn together, with one thread that draws on them. The thread draws every letter; the words in #texts are the
+     same ones at the same place, unseen, for the page's checks and for a tap in the studio. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #e9dfcd; }
+  #picture, #texts { position: absolute; left: 0; top: 0; }
+  #texts { transform-origin: 0 0; }
+  #texts .figure { position: absolute; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/thread_kit.js"></script>
+<script>
+  // data: {photos: [{id, src, aim?, way?, items?: [{id, kind, text?, x?, y?, width?, colour?, filled?, points?, lead?}]}]}
+  // events: show (a photo: the camera goes over the seam to it), sew (an item), tear (a `tear` item), shake (a `line` item), fill (a `heart` item).
+  // Places are shares of the frame, read on the photo as it stands there. The first photo is on screen from the scene's start.
+  const K = ThreadKit;
+  const MOVE_SECONDS = 0.95;               // the camera's way from one photo to the next
+  const MOVE_LEAD_SECONDS = 0.4;           // it starts this long before the word of its `show`
+  const SEW_PX_PER_SECOND = 420;           // slow enough to see each pull of the needle leave its stitch
+  const SEW_SECONDS = {least: 0.8, most: 3.6};
+  const TEXT_SECONDS = 0.95;               // a stitched word is sewn in this long
+  const BAND_SECONDS = 0.7;
+  const FILL_SECONDS = 1.2;
+  const SHAKE_SECONDS = 1.3;
+  const REST_BEFORE_MOVE_SECONDS = 0.15;   // everything on a photo is sewn this long before the camera leaves it
+  const LEAD_SECONDS = 1.1;               // the thread that runs on to the next photo starts this long before the camera follows it
+  const SEAM_PLACE = {right: 0.7, down: 0.55};   // where the thread crosses a seam: share of the height, or of the width
+  const SAFE = {left: 140, right: 940, top: 240, bottom: 1500};   // where words may stand: a Short's safe frame, also when the camera is closest
+  const FIGURE_OVER_PX = 70;               // a figure without words may reach this far out of it
+  const FACE_ROOM_PX = 10;                 // thread keeps this far from a face
+  const COLOURS = {red: K.RED, navy: K.NAVY, cream: K.CREAM};
+  const FIGURE_WIDTHS = {person: 0.21, pair: 0.42, heart: 0.21, star: 0.23, bow: 0.4, ring: 0.34, cross: 0.24, envelope: 0.42, rays: 0.86};
+  const STITCHED_PX = {usual: 124, least: 50, most: 260};
+  const WRITTEN_PX = {least: 120, most: 400};
+  const BAND_PX = {least: 64, most: 104, rows: 2};
+  const LINE_WIDTHS = {written: 10, line: 14, tear: 14, bow: 16};
+  const RAIN = {columnPx: 92, dropPx: 62, stepPx: 330, pxPerSecond: 620, lineWidth: 9};
+  const LIGHT_CLOTH = 0.5;                 // letters on a part of a photo brighter than this (0 black, 1 white) are navy, else cream
+  const RAY_COUNT = 24;
+
+  // ---------- the figures, each round (0, 0) at a width of 1: a list of strokes, each a list of points or of corners ----------
+  const ellipse = (x, y, radius, from = -90, turn = 360) => K.circle(x, y, radius, from, turn);
+  const scaleStroke = (points, scale, moveX = 0, moveY = 0) => points.map(([x, y]) => [x * scale + moveX, y * scale + moveY]);
+  // a person as a tailor's outline: arms and head in one go, then the dress; 224 wide, its middle at (0, 60)
+  const PERSON = [
+    {soft: true, points: [[-112, 74], [-66, 20], [-26, 2], [-9, -14], ...ellipse(0, -52, 38, 100, 340).slice(1, -1), [9, -14], [26, 2], [66, 20], [112, 74]]},
+    {soft: false, points: ellipse(0, -104, 15, 90)},
+    {soft: false, points: [[-26, 6], [-20, 78], [-78, 236], [-39, 222], [0, 238], [39, 222], [78, 236], [20, 78], [26, 6]]},
+  ];
+  const moveStrokes = (strokeList, moveX, moveY) => strokeList.map((stroke) => ({...stroke, points: scaleStroke(stroke.points, 1, moveX, moveY)}));
+  const FIGURES = {
+    person: {span: 224, strokes: moveStrokes(PERSON, 0, -60)},
+    pair: {span: 448, strokes: [...moveStrokes(PERSON, -112, -60), ...moveStrokes(PERSON, 112, -60)]},
+    heart: {span: 184, strokes: [{soft: true, points: [[0, -16], [-14, -50], [-52, -82], [-92, -56], [-84, -2], [-40, 46], [0, 82], [40, 46], [84, -2], [92, -56], [52, -82], [14, -50], [0, -16]]}]},
+    star: {span: 200, strokes: [{soft: false, points: Array.from({length: 11}, (_, k) => {
+      const angle = (-90 + 36 * k) * Math.PI / 180, reach = k % 2 ? 44 : 100;
+      return [reach * Math.cos(angle), reach * Math.sin(angle)];
+    })}]},
+    bow: {span: 430, strokes: [[[0, 0], [-70, -78], [-176, -96], [-214, -24], [-150, 44], [-60, 30], [0, 0]], [[0, 0], [70, -84], [184, -92], [216, -16], [146, 48], [58, 32], [0, 0]],
+      [[-4, 0], [-40, 70], [-98, 140], [-96, 214]], [[4, 0], [46, 66], [82, 142], [132, 196]], [[-16, -26], [14, -22], [22, 8], [2, 28], [-22, 14], [-18, -14]]].map((points) => ({soft: true, points}))},
+    ring: {span: 200, strokes: [{soft: true, points: ellipse(0, 0, 100, -90, 372)}]},
+    cross: {span: 180, strokes: [{soft: false, points: [[-30, -90], [30, -90], [30, -30], [90, -30], [90, 30], [30, 30], [30, 90], [-30, 90], [-30, 30], [-90, 30], [-90, -30], [-30, -30], [-30, -90]]}]},
+    envelope: {span: 300, strokes: [{soft: false, points: [[-150, -95], [150, -95], [150, 95], [-150, 95], [-150, -95], [0, 28], [150, -95]]}]},
+  };
+
+  // Two photos' edges, folded and sewn together with a cream running stitch.
+  const SEAM_PX = 160;
+  function buildSeam(isUpright, long) {
+    const canvas = Object.assign(document.createElement("canvas"), isUpright ? {width: SEAM_PX, height: long} : {width: long, height: SEAM_PX});
+    const pen = canvas.getContext("2d");
+    if (!isUpright) {
+      pen.translate(0, SEAM_PX);
+      pen.rotate(-Math.PI / 2);
+    }
+    const fold = pen.createLinearGradient(20, 0, 140, 0);
+    [[0, "rgba(0,0,0,0)"], [0.42, "rgba(20,10,5,0.35)"], [0.5, "rgba(10,5,2,0.75)"], [0.53, "rgba(255,250,240,0.35)"], [0.62, "rgba(255,250,240,0.10)"], [1, "rgba(0,0,0,0)"]]
+      .forEach(([stop, tone]) => fold.addColorStop(stop, tone));
+    pen.fillStyle = fold;
+    pen.fillRect(20, 0, 120, long);
+    for (let y = 14; y < long; y += 62) {
+      K.drawYarn(pen, K.resample([[118, y], [118, y + 38]], 3), {width: 9, colour: K.CREAM, lift: 0.4});
+      K.drawYarn(pen, K.resample([[42, y + 20], [42, y + 58]], 3), {width: 9, colour: K.CREAM, lift: 0.4});
+    }
+
+    return canvas;
+  }
+
+  // A band of linen with a word or two stitched on it, wider than the frame; {canvas, middleX, middleY}.
+  function buildBand(text, frameWidth) {
+    const pen = document.createElement("canvas").getContext("2d");
+    const toFont = (size) => `italic 700 ${size}px Georgia, serif`;
+    const setRows = (size) => {
+      pen.font = toFont(size);
+      const rows = [""];
+      text.split(/\s+/).forEach((word) => {
+        const longer = `${rows[rows.length - 1]} ${word}`.trim();
+        if (pen.measureText(longer).width > SAFE.right - SAFE.left && rows[rows.length - 1]) {
+          rows.push(word);
+        } else {
+          rows[rows.length - 1] = longer;
+        }
+      });
+      return rows;
+    };
+    let letterPx = BAND_PX.most;
+    let rowList = setRows(letterPx);
+    const isTooWide = () => rowList.length > BAND_PX.rows || rowList.some((row) => pen.measureText(row).width > SAFE.right - SAFE.left);
+    while (isTooWide() && letterPx > BAND_PX.least) {
+      letterPx -= 2;
+      rowList = setRows(letterPx);
+    }
+    if (isTooWide()) {
+      throw new Error(`thread_cloth: "${text}" is too long for a band: at most ${BAND_PX.rows} rows fit on it. Make it shorter`);
+    }
+    const font = toFont(letterPx), linePx = Math.round(letterPx * 1.08), edgePx = 46;
+    const canvas = Object.assign(document.createElement("canvas"), {width: frameWidth + 200, height: rowList.length * linePx + 2 * edgePx + 90});
+    const cloth = canvas.getContext("2d");
+    const top = 40, clothHeight = canvas.height - 90;
+    cloth.save();
+    Object.assign(cloth, {shadowColor: "rgba(15,8,4,0.55)", shadowBlur: 24, shadowOffsetY: 14, fillStyle: "#efe5d2"});
+    cloth.fillRect(-40, top, canvas.width + 80, clothHeight);
+    cloth.restore();
+    cloth.globalCompositeOperation = "multiply";
+    cloth.fillStyle = K.buildWeave(cloth, {strength: 1.4});
+    cloth.fillRect(0, top, canvas.width, clothHeight);
+    cloth.globalCompositeOperation = "source-over";
+    for (let x = 6; x < canvas.width; x += 60) {
+      K.drawYarn(cloth, K.resample([[x, top + 22], [x + 36, top + 22]], 3), {width: 8, lift: 0.3});
+      K.drawYarn(cloth, K.resample([[x, top + clothHeight - 22], [x + 36, top + clothHeight - 22]], 3), {width: 8, lift: 0.3});
+    }
+    rowList.forEach((row, number) => {
+      const word = K.stitchWord(row, font, K.NAVY, number + 3);
+      K.drawStitched(cloth, word, (canvas.width - word.width) / 2, top + edgePx + (number + 0.78) * linePx);
+    });
+
+    return {canvas, rowList, font, letterPx, linePx, height: clothHeight, middleX: canvas.width / 2, middleY: top + clothHeight / 2};
+  }
+
+  const findBox = (strokeList) => {
+    const pointList = strokeList.flat();
+    const xs = pointList.map((point) => point[0]), ys = pointList.map((point) => point[1]);
+
+    return {left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys)};
+  };
+  const findLength = (strokeList) => strokeList.reduce((sum, points) => sum + points.slice(1).reduce((total, point, k) => total + Math.hypot(point[0] - points[k][0], point[1] - points[k][1]), 0), 0);
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+    const textsBlock = document.getElementById("texts");
+    const hasWriting = data.photos.some((photo) => (photo.items || []).some((item) => item.kind === "written"));
+    const script = hasWriting ? await K.loadScript() : null;
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start;
+
+    // 1. The photos on the cloth, each to the right of the one before or under it, and when the camera leaves for each.
+    const photoList = [];
+    for (const [index, spec] of data.photos.entries()) {
+      const start = index === 0 ? 0 : findStart("show", spec.id);
+      if (start === undefined) {
+        kit.sayNote(`The photo "${spec.id}" is never shown: give it a "show" on the word it belongs to.`);
+        continue;
+      }
+      const before = photoList[photoList.length - 1];
+      const way = spec.way || (index % 3 === 2 ? "down" : "right");
+      const moveAt = before ? Math.max(before.moveAt + 0.2, start - MOVE_LEAD_SECONDS) : 0;
+      if (before && start <= before.start) {
+        throw new Error(`thread_cloth: the photo "${spec.id}" is shown before "${before.id}", which stands before it on the cloth: put the photos in the order they are shown`);
+      }
+      photoList.push({...spec, index, start, moveAt, way, x: before ? before.x + (way === "right" ? width : 0) : 0, y: before ? before.y + (way === "down" ? height : 0) : 0,
+                      ...await K.printPhoto({kit, data, src: spec.src, aim: spec.aim, width, height})});
+    }
+    photoList.forEach((photo, number) => {
+      photo.next = photoList[number + 1] || null;
+      photo.leaveAt = photo.next ? photo.next.moveAt : sceneEnd + 1;
+      photo.arriveAt = number === 0 ? 0 : photo.moveAt + MOVE_SECONDS;
+    });
+    const seams = {right: buildSeam(true, height), down: buildSeam(false, width)};
+
+    // 2. The thread's way over a photo to an item, and from an item on to the next photo: past the faces.
+    const seamPoint = (way, isLeaving) => (way === "right" ? [isLeaving ? width + 40 : -40, height * SEAM_PLACE.right] : [width * SEAM_PLACE.down, isLeaving ? height + 40 : -40]);
+    const findWay = (photo, fromPoint, toPoint, name) => {
+      const middleX = (fromPoint[0] + toPoint[0]) / 2, middleY = (fromPoint[1] + toPoint[1]) / 2;
+      const candidateList = [
+        [fromPoint, [middleX - 30, middleY + 46], toPoint],
+        [fromPoint, [middleX, height * 0.78], toPoint],
+        ...[0.07, 0.93].map((side) => [fromPoint, [width * side, K.mix(fromPoint[1], toPoint[1], 0.3)], [width * side, K.mix(fromPoint[1], toPoint[1], 0.72)], toPoint]),
+      ].map((points) => K.curve(points));
+      const found = candidateList.find((points) => !K.touchesFace(points, photo.faceBoxList, FACE_ROOM_PX));
+      if (!found) {
+        throw new Error(`thread_cloth: the thread cannot reach the item "${name}" on the photo "${photo.id}" without lying over a face: leave its \`lead\` out or place it lower`);
+      }
+
+      return found;
+    };
+
+    // cream or navy, the one that stands out from the photo at this box
+    const findReadableColour = (photo, {left, right, top, bottom}) => {
+      const [x, y] = [left, top].map((value) => Math.max(0, Math.floor(value)));
+      const {data: pixels} = photo.canvas.getContext("2d").getImageData(x, y, Math.max(1, Math.ceil(right) - x), Math.max(1, Math.ceil(bottom) - y));
+      let sum = 0, count = 0;
+      for (let at = 0; at < pixels.length; at += 4 * 37) {
+        sum += 0.3 * pixels[at] + 0.59 * pixels[at + 1] + 0.11 * pixels[at + 2];
+        count += 1;
+      }
+
+      return sum / count / 255 > LIGHT_CLOTH ? K.NAVY : K.CREAM;
+    };
+
+    // 3. The items of each photo: what is drawn, where, and when.
+    const itemList = [];
+    const addText = (item, text, font, left, baseline, ascentPx, field) => {
+      const element = K.makeUnseenText({parent: textsBlock, text, font, left, baseline, ascentPx});
+      element.style.visibility = "hidden";
+      kit.markField(element, field, `${field}.text`);
+      item.textList.push(element);
+
+      return element;
+    };
+    const buildItem = (photo, spec, index) => {
+      const field = `photos.${photo.index}.items.${index}`;
+      const middleX = (spec.x ?? 0.5) * width, middleY = (spec.y ?? 0.68) * height;
+      const colour = spec.colour || !["stitched", "rain"].includes(spec.kind) ? COLOURS[spec.colour || "red"]
+        : findReadableColour(photo, spec.kind === "rain" ? {left: 0, right: width, top: 0, bottom: height} : {left: middleX - 160, right: middleX + 160, top: middleY - 60, bottom: middleY + 60});
+      const item = {...spec, field, photo, colour, textList: [], strokeList: [], lineWidth: LINE_WIDTHS[spec.kind] || 13};
+      const needText = () => {
+        if (!spec.text) {
+          throw new Error(`thread_cloth: the item "${spec.id}" is ${spec.kind} and has no \`text\``);
+        }
+        return spec.text;
+      };
+      if (spec.kind === "stitched") {
+        const pen = document.createElement("canvas").getContext("2d");
+        pen.font = "700 100px Georgia, serif";
+        const widthAt100 = pen.measureText(needText()).width;
+        const size = spec.width ? Math.min(STITCHED_PX.most, 100 * spec.width * width / widthAt100) : Math.min(STITCHED_PX.usual, 100 * (SAFE.right - SAFE.left) / widthAt100);
+        if (size < STITCHED_PX.least) {
+          throw new Error(`thread_cloth: "${spec.text}" would be stitched ${Math.round(size)} pixels high, too small for a phone: make it wider or shorter`);
+        }
+        const font = `700 ${size}px Georgia, serif`;
+        item.word = K.stitchWord(spec.text, font, colour, index + 3);
+        item.left = middleX - item.word.width / 2;
+        item.baseline = middleY + item.word.ascent / 2;
+        item.box = {left: item.left, right: item.left + item.word.width, top: item.baseline - item.word.ascent, bottom: item.baseline + item.word.descent};
+        addText(item, spec.text, font, item.left, item.baseline, size * 0.86, field);
+      } else if (spec.kind === "written") {
+        const probe = findBox(K.writeText(script, needText(), 0, 0, 100).strokes);
+        const size = Math.min(WRITTEN_PX.most, 100 * (spec.width ?? 0.74) * width / (probe.right - probe.left));
+        if (size < WRITTEN_PX.least) {
+          throw new Error(`thread_cloth: "${spec.text}" would be written too small for a phone: make it wider or shorter`);
+        }
+        const share = size / 100;
+        item.strokeList = K.writeText(script, spec.text, middleX - share * (probe.left + probe.right) / 2, middleY - share * (probe.top + probe.bottom) / 2, size).strokes;
+        item.box = findBox(item.strokeList);
+        const lettersPx = Math.min(size * 0.5, 180);
+        const element = addText(item, spec.text, `400 ${lettersPx}px Georgia, serif`, item.box.left, item.box.bottom - size * 0.2, lettersPx * 0.86, field);
+        // the unseen letters are of another font: they are drawn as wide as the thread's own
+        element.style.transformOrigin = "0 50%";
+        element.style.transform = `scaleX(${(item.box.right - item.box.left) / element.offsetWidth})`;
+      } else if (spec.kind === "band") {
+        item.band = buildBand(needText(), width);
+        item.middle = [width / 2, middleY];
+        item.box = {left: 0, right: width, top: middleY - item.band.height / 2 - 24, bottom: middleY + item.band.height / 2 + 24};
+        const firstBase = middleY - item.band.height / 2 + 46 + 0.78 * item.band.linePx;
+        item.band.rowList.forEach((row, number) => {
+          const element = addText(item, row, item.band.font, 0, firstBase + number * item.band.linePx, item.band.letterPx * 0.86, field);
+          element.style.left = `${(width - element.offsetWidth) / 2}px`;
+        });
+      } else if (spec.kind === "tear") {
+        item.box = {left: -30, right: width + 30, top: middleY - 14, bottom: middleY + 14};
+        item.middle = [middleX, middleY];
+      } else if (spec.kind === "line") {
+        if (!spec.points) {
+          throw new Error(`thread_cloth: the item "${spec.id}" is a line and has no \`points\``);
+        }
+        item.strokeList = [K.curve(spec.points.map((point) => [point.x * width, point.y * height]))];
+        item.box = findBox(item.strokeList);
+      } else if (spec.kind === "rain") {
+        item.box = {left: 0, right: width, top: 0, bottom: height};
+      } else if (spec.kind === "rays") {
+        // the rays stand round the middle, each as long as it stays off every face
+        const radius = (spec.width ?? FIGURE_WIDTHS.rays) * width / 2;
+        item.strokeList = Array.from({length: RAY_COUNT}, (_, k) => {
+          const angle = k * 2 * Math.PI / RAY_COUNT - Math.PI / 2, from = radius * (k % 2 ? 0.62 : 0.54), to = radius * (k % 2 ? 0.86 : 1);
+          return K.resample([[middleX + from * Math.cos(angle), middleY + from * Math.sin(angle)], [middleX + to * Math.cos(angle), middleY + to * Math.sin(angle)]]);
+        }).filter((points) => !K.touchesFace(points, photo.faceBoxList, FACE_ROOM_PX));
+        item.box = findBox(item.strokeList);
+      } else {
+        const figure = FIGURES[spec.kind];
+        const scale = (spec.width ?? FIGURE_WIDTHS[spec.kind]) * width / figure.span;
+        item.strokeList = figure.strokes.map(({soft, points}) => (soft ? K.curve : K.resample)(scaleStroke(points, scale, middleX, middleY), 3));
+        // each closed line is sewn round the way that keeps the needle off a face
+        item.strokeList = item.strokeList.map((points) => {
+          const isClosed = Math.hypot(points[0][0] - points[points.length - 1][0], points[0][1] - points[points.length - 1][1]) < 12;
+          const back = points.slice().reverse();
+          return isClosed && K.countNeedleOnFaces(back, photo.faceBoxList) < K.countNeedleOnFaces(points, photo.faceBoxList) ? back : points;
+        });
+        item.box = findBox(item.strokeList);
+        if (spec.kind === "bow") {
+          // two loose ends come from the two sides and are tied
+          item.endList = [[[-40, middleY - 160], [middleX * 0.3, middleY - 90], [middleX * 0.66, middleY + 30], [middleX, middleY]],
+                          [[width + 40, middleY - 180], [K.mix(width, middleX, 0.3), middleY - 80], [K.mix(width, middleX, 0.66), middleY + 40], [middleX, middleY]]].map((points) => K.curve(points));
+        }
+      }
+      return item;
+    };
+    const checkPlace = (item) => {
+      const {photo, box, id} = item;
+      const faceText = `thread_cloth: the item "${id}" lies over a face on the photo "${photo.id}": place it lower, higher or beside the face`;
+      if (item.kind === "line" || item.kind === "rain" || item.kind === "rays") {
+        return;                                          // a line is drawn along what the photo shows, and the other two keep off the faces themselves
+      }
+      const isBlock = item.textList.length > 0 || item.kind === "tear";
+      const isOnFace = isBlock ? photo.faceBoxList.some((face) => box.left < face.right && box.right > face.left && box.top < face.bottom && box.bottom > face.top)
+        : K.touchesFace([...item.strokeList, ...(item.endList || [])].flat(), photo.faceBoxList, FACE_ROOM_PX);
+      if (isOnFace) {
+        throw new Error(faceText);
+      }
+      if (item.kind === "tear") {
+        return;                                          // it crosses the whole width
+      }
+      const over = item.textList.length ? 2 : FIGURE_OVER_PX;
+      const isPastSide = item.kind !== "band" && (box.left < SAFE.left - over || box.right > SAFE.right + over);
+      if (isPastSide || box.top < SAFE.top - over || box.bottom > SAFE.bottom + (item.kind === "band" ? 30 : over)) {
+        throw new Error(`thread_cloth: the item "${id}" on the photo "${photo.id}" reaches out of the part of the frame a phone shows free: place it nearer to the middle or make it narrower`);
+      }
+    };
+    for (const photo of photoList) {
+      for (const [index, spec] of (photo.items || []).entries()) {
+        const sewAt = findStart("sew", spec.id);
+        if (sewAt === undefined) {
+          kit.sayNote(`The thread never sews "${spec.id}": give it a "sew" on the word it belongs to.`);
+          continue;
+        }
+        const lastSecond = Math.min(photo.leaveAt, sceneEnd) - REST_BEFORE_MOVE_SECONDS;
+        if (sewAt < photo.moveAt - 0.05 || sewAt >= lastSecond) {
+          throw new Error(`thread_cloth: the item "${spec.id}" is sewn while its photo "${photo.id}" is not on the screen: put its "sew" between that photo's "show" and the next one`);
+        }
+        const item = buildItem(photo, spec, index);
+        checkPlace(item);
+
+        // the thread that comes in over the seam is there before the item begins
+        const lead = spec.lead || "none";
+        const firstPoint = (item.endList || item.strokeList)[0]?.[0];
+        item.from = sewAt;
+        if ((lead === "in" || lead === "both") && firstPoint && photo.index > 0) {
+          item.inWay = [findWay(photo, seamPoint(photo.way, false), firstPoint, spec.id)];
+          item.inFrom = photo.moveAt + 0.35;
+          item.from = Math.min(lastSecond - 0.3, Math.max(sewAt, item.inFrom + 0.5));
+          item.inTo = item.from;
+        }
+        const wanted = item.word ? TEXT_SECONDS : item.band ? BAND_SECONDS : item.kind === "tear" ? 0.7
+          : K.clamp(findLength([...item.strokeList, ...(item.endList || []).slice(0, 1)]) / SEW_PX_PER_SECOND, SEW_SECONDS.least, SEW_SECONDS.most);
+        item.to = Math.min(lastSecond, item.from + wanted);
+        if ((lead === "on" || lead === "both") && item.strokeList.length && photo.next) {
+          const lastStroke = item.strokeList[item.strokeList.length - 1];
+          item.onWay = [findWay(photo, lastStroke[lastStroke.length - 1], seamPoint(photo.next.way, true), spec.id)];
+          item.onFrom = Math.max(item.to, photo.leaveAt - LEAD_SECONDS);
+          item.onTo = Math.max(item.onFrom + 0.5, photo.leaveAt + 0.45);
+        }
+        item.tearAt = item.kind === "tear" ? findStart("tear", spec.id) ?? Infinity : null;
+        item.shakeAt = item.kind === "line" ? findStart("shake", spec.id) ?? Infinity : null;
+        item.isCord = item.shakeAt !== null && item.shakeAt !== Infinity;
+        item.rows = item.word ? K.planRows([{x: item.left, y: item.baseline, width: item.word.width, ascent: item.word.ascent, colour: item.colour, row: 0, from: item.from, to: item.to}]) : null;
+        item.fillAt = item.kind === "heart" ? findStart("fill", spec.id) ?? Infinity : null;
+        if (item.textList.length === 0) {
+          const figure = Object.assign(document.createElement("div"), {className: "figure"});
+          Object.assign(figure.style, {left: `${item.box.left}px`, top: `${item.box.top}px`, width: `${item.box.right - item.box.left}px`, height: `${item.box.bottom - item.box.top}px`, visibility: "hidden"});
+          textsBlock.appendChild(figure);
+          kit.markField(figure, item.field, null);
+          item.figure = figure;
+        }
+        item.textList.forEach((element, row) => kit.registerText(item.textList.length > 1 ? `${item.id}:${row + 1}` : item.id, element));
+        itemList.push(item);
+      }
+      photo.itemList = itemList.filter((item) => item.photo === photo);
+    }
+
+    // 4. Drawing one item at one second, in its photo's own coordinates.
+    const drawRain = (pen, item, time) => {
+      const began = K.share(time, item.from, item.from + 0.8);
+      for (let column = 0; column * RAIN.columnPx < width + 200; column += 1) {
+        const speed = RAIN.pxPerSecond * (0.85 + 0.3 * K.noise(column + 5));
+        const shift = (K.noise(column) * RAIN.stepPx + (time - item.from) * speed) % RAIN.stepPx;
+        for (let y = shift - RAIN.stepPx; y < height * began; y += RAIN.stepPx) {
+          const x = column * RAIN.columnPx + 30 * K.noise(column * 7 + 2) - y * 0.12 + 60;
+          const drop = K.resample([[x, y], [x - RAIN.dropPx * 0.12, y + RAIN.dropPx]]);
+          if (!K.touchesFace(drop, item.photo.faceBoxList, FACE_ROOM_PX)) {
+            K.drawYarn(pen, drop, {width: RAIN.lineWidth, colour: item.colour, lift: 0.6, fuzz: false});
+          }
+        }
+      }
+    };
+    const drawFill = (pen, item, time) => {
+      if (item.fillAt === null) {
+        return;
+      }
+      const share = K.easeInOut(K.share(time, item.fillAt, item.fillAt + FILL_SECONDS));
+      if (share <= 0) {
+        return;
+      }
+      // threads lie side by side in the part of the heart that is filled, from the left
+      const {left, right, top, bottom} = item.box;
+      pen.save();
+      pen.beginPath();
+      item.strokeList[0].forEach(([x, y], k) => (k ? pen.lineTo(x, y) : pen.moveTo(x, y)));
+      pen.clip();
+      pen.beginPath();
+      pen.rect(left, top, (right - left) * (item.filled ?? 1), (bottom - top) * share);
+      pen.clip();
+      for (let y = top; y < top + (bottom - top) * share + 12; y += 9) {
+        K.drawYarn(pen, K.resample([[left, y + 14], [right, y - 14]]), {width: 10, colour: item.colour, lift: 0, fuzz: false});
+      }
+      pen.restore();
+    };
+    const drawItem = (pen, item, time, hasNeedle) => {
+      const style = {colour: item.colour, width: item.lineWidth, hasNeedle, isScript: item.kind === "written"};
+      if (item.inWay) {
+        K.drawSewing(pen, time, item.inWay, item.inFrom, item.inTo, style);
+      }
+      if (time < item.from) {
+        return;
+      }
+      if (item.word) {
+        K.drawStitched(pen, item.word, item.left, item.baseline, K.share(K.findRowFront(item.rows.rowList[0], time), item.left, item.left + item.word.width));
+        if (hasNeedle && time < item.to) {
+          K.drawRowNeedle(pen, time, item.rows);
+        }
+      } else if (item.band) {
+        const slide = K.easeOut(K.share(time, item.from, item.to));
+        pen.save();
+        pen.translate(item.middle[0] - (width + 220) * (1 - slide), item.middle[1]);
+        pen.rotate(-0.03);
+        pen.drawImage(item.band.canvas, -item.band.middleX, -item.band.middleY);
+        pen.restore();
+      } else if (item.kind === "tear") {
+        K.drawTearing(pen, time, {x0: -30, x1: width + 30, x: item.middle[0], y: item.middle[1], from: item.from, tear: item.tearAt, width: item.lineWidth, colour: item.colour, tremble: 8,
+                                  fall: Math.min(250, SAFE.bottom + 60 - item.middle[1])});
+      } else if (item.kind === "rain") {
+        drawRain(pen, item, time);
+      } else if (item.kind === "rays") {
+        item.strokeList.forEach((points, k) => {
+          const share = K.easeOut(K.clamp(K.share(time, item.from, item.to) * 1.5 - 0.5 * K.noise(k)));
+          K.drawYarn(pen, points.slice(0, Math.ceil(points.length * share)), {width: item.lineWidth, colour: item.colour});
+        });
+      } else {
+        drawFill(pen, item, time);
+        const shake = item.shakeAt === null ? 0 : K.share(time, item.shakeAt, item.shakeAt + 0.08) * (1 - K.share(time, item.shakeAt + SHAKE_SECONDS - 0.3, item.shakeAt + SHAKE_SECONDS));
+        const strokeList = shake > 0 ? item.strokeList.map((points) => points.map(([x, y], k) => [x, y + shake * 9 * Math.sin(k * 0.12 - time * 60)])) : item.strokeList;
+        const tieAt = item.endList ? K.mix(item.from, item.to, 0.4) : item.from;
+        // a bow and a line that trembles are loose cords; everything else is sewn into the cloth, stitch by stitch
+        (item.endList || []).forEach((points) => K.drawCord(pen, time, [points], item.from, tieAt, style));
+        const draw = item.endList || item.isCord ? K.drawCord : K.drawSewing;
+        draw(pen, time, strokeList, tieAt, item.to, style);
+      }
+      if (item.onWay) {
+        K.drawSewing(pen, time, item.onWay, item.onFrom, item.onTo, style);
+      }
+    };
+    // the second from which an item stands and never changes again; Infinity for one that always moves
+    const findSettledSecond = (item) => {
+      if (item.kind === "rain" || item.kind === "tear") {
+        return Infinity;
+      }
+      const lastEffect = [item.shakeAt, item.fillAt].filter((second) => second !== null && second !== Infinity).map((second) => second + Math.max(SHAKE_SECONDS, FILL_SECONDS));
+
+      return Math.max(item.to, item.onTo ?? 0, ...lastEffect) + 0.4;
+    };
+    // what stands on a photo already is kept as one picture, so a frame draws only the thread that moves
+    const drawWork = (photo, time) => {
+      const settledList = photo.itemList.filter((item) => time >= findSettledSecond(item));
+      const key = settledList.map((item) => item.id).join(" ");
+      if (settledList.length && photo.keptKey !== key) {
+        photo.kept = Object.assign(document.createElement("canvas"), {width: width + 80, height: height + 80});
+        const pen = photo.kept.getContext("2d");
+        pen.translate(40, 40);
+        settledList.forEach((item) => drawItem(pen, item, time, false));
+        photo.keptKey = key;
+      }
+      if (settledList.length) {
+        context.drawImage(photo.kept, -40, -40);
+      }
+      photo.itemList.filter((item) => !settledList.includes(item)).forEach((item) => drawItem(context, item, time, true));
+    };
+
+    // 5. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const findCamera = (time) => {
+      const number = Math.max(0, photoList.findLastIndex((photo) => time >= photo.moveAt));
+      const photo = photoList[number], before = photoList[number - 1] || photo;
+      const share = number === 0 ? 1 : K.easeInOut(K.share(time, photo.moveAt, photo.arriveAt));
+      // while a photo stands the camera comes a little closer to it, and it draws back on the way to the next
+      const closer = K.CLOSER_SHARE * Math.max(K.share(time, K.mix(photo.moveAt, photo.arriveAt, 0.6), Math.min(photo.leaveAt, sceneEnd)), number === 0 ? 0 : 1 - share);
+
+      return {photo, x: K.mix(before.x, photo.x, share), y: K.mix(before.y, photo.y, share), closer, isMoving: share < 1};
+    };
+    const drawMoment = (time) => {
+      const camera = findCamera(time);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = "#e9dfcd";
+      context.fillRect(0, 0, width, height);
+      K.setCamera(context, width, height, camera.closer, camera.x, camera.y);
+      const nearList = photoList.filter((photo) => Math.abs(photo.x - camera.x) < width * 1.05 && Math.abs(photo.y - camera.y) < height * 1.05);
+      nearList.forEach((photo) => context.drawImage(photo.canvas, photo.x, photo.y));
+      nearList.filter((photo) => photo.next).forEach((photo) => {
+        const isUpright = photo.next.way === "right";
+        context.drawImage(seams[photo.next.way], photo.x + (isUpright ? width - SEAM_PX / 2 : 0), photo.y + (isUpright ? 0 : height - SEAM_PX / 2));
+      });
+      for (const photo of nearList) {
+        context.save();
+        context.translate(photo.x, photo.y);
+        drawWork(photo, time);
+        context.restore();
+      }
+      textsBlock.style.transform = K.setCamera(document.createElement("canvas").getContext("2d"), width, height, camera.closer);
+      for (const item of itemList) {
+        const isShown = item.photo === camera.photo && !camera.isMoving && time >= K.mix(item.from, item.to, 0.6);
+        [...item.textList, item.figure].filter(Boolean).forEach((element) => { element.style.visibility = isShown ? "visible" : "hidden"; });
+      }
+      kit.markField(canvas, `photos.${camera.photo.index}`, `photos.${camera.photo.index}.src`);
+      window.threadClothState = {time, shown: camera.photo.id, isMoving: camera.isMoving, x: camera.x, y: camera.y,
+                                 items: itemList.map(({id, kind, photo, box, from, to, tearAt}) => ({id, kind, photo: photo.id, box, from, to, share: K.share(time, from, to), isTorn: tearAt !== null && time >= tearAt}))};
+      window.threadClothFaces = camera.isMoving ? [] : camera.photo.faceBoxList;
+    };
+    kit.setFaceBoxProvider(() => window.threadClothFaces.map((box) => ({box: [box.left, box.top, box.right, box.bottom]})));
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 6. The layout report looks at each photo once it stands, at each item once it is sewn, and never while the camera is on its way.
+    for (const {event, start} of eventList) {
+      const item = itemList.find((one) => one.id === event.targets[0]);
+      const photo = item ? item.photo : photoList.find((one) => one.id === event.targets[0]);
+      const settled = event.action === "show" || !item ? photo?.arriveAt ?? start : Math.max(item.to, start) + 0.1;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, settled + 0.05));
+    }
+    for (const animation of timeline.animations) {
+      const leaving = photoList.find((photo) => photo.next && animation.end > photo.leaveAt && animation.end < photo.next.arriveAt);
+      if (leaving) {
+        kit.setMeasureMoment(animation.index, leaving.leaveAt - 0.05);
+        kit.setAnimationMoment(animation.index, leaving.leaveAt - 0.05);
+      }
+    }
+  });
+</script>
+</body>
+</html>

@@ -122,7 +122,26 @@ const POSTER_RUN = {
   },
 };
 
+// The cloth shows a photo's year and its name or place as two stitched things, each at its own action; what the thread draws stays behind.
+const CLOTH_YEAR_Y = 0.6;
+const CLOTH_LABEL_Y = 0.72;
+const sayStitched = (photo, isYear) => (photo.items || []).find((item) => item.text && /^\d{4}$/.test(item.text) === isYear)?.text;
+const CLOTH_RUN = {
+  read: readLife("photos", (one) => ({year: sayStitched(one, true), label: sayStitched(one, false)})),
+  write: (entry, content) => {
+    const photos = writeItems(listLimits(entry, "photos"), content.items, (item) => ({src: item.src}), sparePicture).map((photo, at) => {
+      const {year, label} = content.items[at] ?? {};
+      const items = [[sayYear(readYear(year)), CLOTH_YEAR_Y], [label, CLOTH_LABEL_Y]].filter(([text]) => text)
+        .map(([text, y], number) => ({id: `words-${at + 1}-${number + 1}`, kind: "stitched", text, y}));
+      return items.length ? {...photo, items} : photo;
+    });
+    const events = placeOneByOne(photos, content.items, (one) => [{action: "show", targets: [one.id]}, ...(one.items || []).map((item) => ({action: "sew", targets: [item.id]}))]);
+    return {data: {photos}, events};
+  },
+};
+
 const LIFE = {
+  thread_cloth: CLOTH_RUN,
   poster_fold: POSTER_RUN,
   poster_tear: POSTER_RUN,
   poster_column: POSTER_RUN,
@@ -261,6 +280,11 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
     write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
     settings: ["genre", "paper"],
+  },
+  thread_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
+    settings: ["still"],
   },
 };
 

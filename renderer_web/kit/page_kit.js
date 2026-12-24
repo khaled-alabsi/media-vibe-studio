@@ -566,6 +566,42 @@
     return event.start;
   }
 
+  // When the voice says each word of `textList`, a quotation the scene's last spoken lines hold word for word: [{from, to}], none before
+  // `earliest`. Each word has its share of the letters of its own spoken line, so nothing comes in during the pause between two lines. The
+  // lines are counted back from the scene's last one: a sentence said before the quotation is no part of it. A scene whose voice is not
+  // made yet has no word counts, and its words share the time from `earliest`.
+  const WORDS_DONE_BEFORE_END_SECONDS = 0.3;   // the last word is in this long before the last spoken line ends, so it is read whole
+  function findSpokenWordMoments(timeline, textList, earliest) {
+    const lineList = [];
+    if (timeline.animations.every((one) => one.wordCount !== undefined)) {
+      let wordsLeft = textList.length;
+      for (const one of [...timeline.animations].reverse()) {
+        if (wordsLeft <= 0) break;
+        lineList.unshift({start: one.speechStart, end: one.speechEnd, count: one.wordCount});
+        wordsLeft -= one.wordCount;
+      }
+      if (wordsLeft !== 0) {
+        throw new Error(`the card's words "${textList.join(" ").slice(0, 40)}..." are ${textList.length} words, and the scene's last `
+                        + "spoken lines do not hold just those; write in `words` the quotation exactly as the voice says it");
+      }
+    } else {
+      lineList.push({start: earliest, end: Math.max(...timeline.animations.map((one) => one.end)) - WORDS_DONE_BEFORE_END_SECONDS, count: textList.length});
+    }
+    const momentList = [];
+    for (const line of lineList) {
+      const lineTextList = textList.slice(momentList.length, momentList.length + line.count);
+      const letterTotal = lineTextList.reduce((total, text) => total + text.length, 0);
+      const findMoment = (letterCount) => Math.max(earliest, line.start + (line.end - line.start) * (letterCount / letterTotal));
+      let lettersBefore = 0;
+      for (const text of lineTextList) {
+        momentList.push({from: findMoment(lettersBefore), to: findMoment(lettersBefore + text.length)});
+        lettersBefore += text.length;
+      }
+    }
+
+    return momentList;
+  }
+
   // The step whose result stands on the screen at `time`: the last one begun of this action that `isOwn` takes, or null.
   function findLastEvent(timeline, action, time, isOwn = () => true) {
     const begunList = timeline.events.filter((event) => event.action === action && isOwn(event) && findEventStart(timeline, event) <= time);
@@ -1669,6 +1705,7 @@
     findStoreStep,
     roundToStep,
     findLastEvent,
+    findSpokenWordMoments,
     canDrag() { return dragHandler !== null; },
     setDragFilter,
     readArrowPull,

@@ -368,6 +368,23 @@
 - Nothing in the window plays: a still stage photo with a moving camera promises no sound, as the singer's own recordings are never played.
 - Name the kind of music once for the video, and give every scene that takes `genre` the same one.
 
+## `thread_cloth`
+
+- The thread means the same in the whole video: whole and tied is help, love or success; torn is what failed or ended. It shows only what the sentence says at that moment, never a decoration.
+- One thing on a photo, or two when the sentence names two; none on a photo that says enough alone. A photo that stays longer than about 6 seconds needs something sewn or another photo.
+- Read every place on the photo as it fills the tall frame. Words and figures never lie over a face: the page refuses it. The free part of a portrait is under the chin, between 0.6 and 0.78 of the height.
+- Put `stitched` letters where the photo is evenly dark or evenly light, never half on each.
+- Give a `tear` its `sew` a second or more before its `tear`, so the viewer sees the thread hold first.
+- Let the thread run from photo to photo (`lead`) where one sentence leads to the next, not on every photo.
+
+## `thread_quote`
+
+- Choose a photo with the head in its upper half: the words need the linen under the chin. A quotation that does not fit there is refused by name: cut it to its strongest sentence, marked with "...".
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- `torn_word` and `held_word` show the quotation's own opposition (failure against success, alone against together). Give one or both only when the words hold it, never to decorate.
+- Never write where or when the words were said here: the next scene says it, at the sentence that names it.
+- Use it for the opening, and once more at the end with `still` true: the same `src`, `words`, `torn_word` and `held_word`, one animation with `words` "", `seconds` 5 (7 for 80 characters or more) and `sew` at 0.
+
 ## `tour_photos`
 
 - One photo to an event, in time order; the year on the pass is the year the voice says over the photo, so a photo of another year is shown only when it shows the person or the place of that sentence.

@@ -1,0 +1,167 @@
+{
+  "template": "thread_cloth",
+  "hint": "Photos sewn together to one cloth, and a red thread that writes, ties and tears on them at the words",
+  "use_for": "a part of a story told over photos, in the red-thread look: each photo is printed on linen, fills the tall frame and is sewn to the next one; at each `show` the camera goes over the seam to the right or down, with no blur. On each photo a thread shows what the sentence tells, at its word (`sew`): it writes a name, stitches a year or a place, draws a person, two people hand in hand, a heart, a star, a bow tied from two loose ends, a cross, an envelope, follows the outline of a thing in the photo, falls as rain, or is pulled tight and tears (`tear`) when something fails. Tall video only. Needs one to sixteen photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a film clip use `footage_mix`; for photos with no thread use `footage_mix` or `year_ruler`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The photos",
+        "comes_with": "show", "said_by": "show", "pull_hint": "",
+        "item_name": {"word": "Photo", "boxes": []},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "shown_text": "id",
+        "description": "the photos in the order the voice tells them; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills the frame",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"
+            },
+            "aim": {
+              "title": "What stands in the middle",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "description": "the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+            },
+            "way": {
+              "title": "Where the camera goes to reach it",
+              "type": "string",
+              "enum": ["right", "down"],
+              "enum_titles": {"right": "To the right", "down": "Down"},
+              "description": "the side of the photo before that this one is sewn to; left out: two to the right, then one down. The first photo has none"
+            },
+            "items": {
+              "title": "What the thread makes on it",
+              "comes_with": "sew", "said_by": "sew, tear, shake, fill", "pull_hint": "",
+              "item_name": {"word": "Thread work", "boxes": ["text"]},
+              "type": "array",
+              "maxItems": 6,
+              "shown_text": "text",
+              "description": "the things the thread sews on this photo, each at its own word; none on a photo that says enough alone",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "kind"],
+                "properties": {
+                  "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                  "kind": {
+                    "title": "What it is",
+                    "type": "string",
+                    "enum": ["stitched", "written", "band", "person", "pair", "heart", "star", "bow", "ring", "cross", "envelope", "rays", "line", "rain", "tear"],
+                    "enum_titles": {"stitched": "Stitched letters", "written": "A word the thread writes", "band": "A band of linen with words", "person": "A person", "pair": "Two people hand in hand", "heart": "A heart", "star": "A star", "bow": "Two loose ends, tied to a bow", "ring": "A ring round something", "cross": "A medical cross", "envelope": "A letter", "rays": "Rays round the middle", "line": "A line you draw", "rain": "Rain", "tear": "A thread that tears"},
+                    "description": "`stitched`: a year, a number or a place in sewn letters; `written`: a name or one short word written by the thread in one go; `band`: a title of up to about 30 letters on a band that slides in; `line`: along `points`, to follow the outline of a thing in the photo or to be a wire or a cord; `rain`: short stitches fall over the whole photo and keep off faces; `tear`: a thread across the whole width that is pulled tight at `sew` and tears at `tear`; the others are figures"
+                  },
+                  "text": {"title": "The words", "type": "string", "maxLength": 34, "hint": "For example 1924", "description": "for `stitched`, `written` and `band`: words the voice says at this moment"},
+                  "x": {"title": "Middle, from the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5, "description": "the middle of the thing, as a share of the frame's width; for `tear` the place where it tears. Left out: 0.5"},
+                  "y": {"title": "Middle, from the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.68, "description": "the middle of the thing, as a share of the frame's height; 0.13 to 0.78 is free on a phone. Left out: 0.68"},
+                  "width": {"title": "Its width", "type": "number", "minimum": 0.1, "maximum": 1, "description": "the width of the thing as a share of the frame's width; left out: the usual size of its kind"},
+                  "colour": {
+                    "title": "Colour",
+                    "type": "string",
+                    "enum": ["red", "navy", "cream"],
+                    "enum_titles": {"red": "Red", "navy": "Navy", "cream": "Cream"},
+                    "description": "left out: stitched letters and rain take cream on a dark photo and navy on a light one by themselves, and everything else is red"
+                  },
+                  "filled": {"title": "How much of the heart is filled", "type": "number", "minimum": 0.1, "maximum": 1, "description": "for a `heart` with a `fill` action: 0.5 fills its left half"},
+                  "points": {
+                    "title": "The line's points",
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 40,
+                    "description": "for `line`: the points a soft line runs through, in shares of the frame, read on the photo as it fills the frame",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["x", "y"],
+                      "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": -0.1, "maximum": 1.1}, "y": {"title": "From the top edge", "type": "number", "minimum": -0.1, "maximum": 1.1}}
+                    }
+                  },
+                  "lead": {
+                    "title": "The thread to its neighbours",
+                    "type": "string",
+                    "enum": ["none", "in", "on", "both"],
+                    "enum_titles": {"none": "None", "in": "Comes in from the photo before", "on": "Runs on to the next photo", "both": "Comes in and runs on"},
+                    "description": "`in`: the thread comes over the seam from the photo before and begins this thing; `on`: it runs on over the next seam just before the camera follows it. For a figure, a line or a written word; left out: none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id", "item": "photos[].items[].id"},
+  "actions": {
+    "show": {
+      "hint": "The camera goes over the seam to this photo",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the camera goes over the seam to the named photo in about a second, to the right or down, and starts a little before the word. Put it on the word the photo belongs to. The first photo is there from the scene's start; name it in a `show` of the first animation when nothing is sewn on it there, since a scene's first animation needs an action"
+    },
+    "sew": {
+      "hint": "The thread makes this thing",
+      "targets": "one item id",
+      "target_ids": "item",
+      "does": "the thread sews the named thing in half a second to about two and a half, by its length, and it stays on its photo. Put it a little before the word that says it, between its photo's `show` and the next one"
+    },
+    "tear": {
+      "hint": "The tight thread tears",
+      "targets": "one item id of the kind tear",
+      "target_ids": "item",
+      "does": "the thread pulled across the photo by its `sew` trembles, its fibres open, it tears and springs back to both sides. Put it on the word that says what failed or ended, at least a second after its `sew`"
+    },
+    "shake": {
+      "hint": "The line trembles",
+      "targets": "one item id of the kind line",
+      "target_ids": "item",
+      "does": "the named line trembles for a little more than a second, as a telephone's cord when it rings. Put it on the word that says it"
+    },
+    "fill": {
+      "hint": "The heart is filled with thread",
+      "targets": "one item id of the kind heart",
+      "target_ids": "item",
+      "does": "threads fill the named heart side by side from the top down in about a second, all of it or its part `filled`. Put it on the word that says how much"
+    }
+  },
+  "design_notes": [
+    "The thread means the same in the whole video: whole and tied is help, love or success; torn is what failed or ended. It shows only what the sentence says at that moment, never a decoration.",
+    "One thing on a photo, or two when the sentence names two; none on a photo that says enough alone. A photo that stays longer than about 6 seconds needs something sewn or another photo.",
+    "Read every place on the photo as it fills the tall frame. Words and figures never lie over a face: the page refuses it. The free part of a portrait is under the chin, between 0.6 and 0.78 of the height.",
+    "Put `stitched` letters where the photo is evenly dark or evenly light, never half on each.",
+    "Give a `tear` its `sew` a second or more before its `tear`, so the viewer sees the thread hold first.",
+    "Let the thread run from photo to photo (`lead`) where one sentence leads to the next, not on every photo."
+  ],
+  "example": {
+    "data": {
+      "photos": [
+        {"id": "start", "src": "sample:example-young-tall.jpg", "items": [{"id": "name", "kind": "written", "text": "Ada Example", "y": 0.7, "lead": "on"}]},
+        {"id": "help", "src": "sample:example-later-tall.jpg", "way": "right", "items": [{"id": "tie", "kind": "bow", "y": 0.68}]},
+        {"id": "loss", "src": "sample:example-young-tall.jpg", "way": "down", "items": [{"id": "year", "kind": "stitched", "text": "1961", "y": 0.62}, {"id": "thread", "kind": "tear", "x": 0.55, "y": 0.72}]}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "sew", "targets": ["name"], "at": 0.1},
+      {"animation": 2, "action": "show", "targets": ["help"]},
+      {"animation": 2, "action": "sew", "targets": ["tie"], "at": 0.3},
+      {"animation": 3, "action": "show", "targets": ["loss"]},
+      {"animation": 3, "action": "sew", "targets": ["year"], "at": 0.3},
+      {"animation": 3, "action": "sew", "targets": ["thread"], "at": 0.35},
+      {"animation": 3, "action": "tear", "targets": ["thread"], "at": 0.7}
+    ]
+  }
+}

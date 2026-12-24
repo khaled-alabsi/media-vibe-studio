@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>thread_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A person's own words, stitched into linen under their photo. The thread draws the letters; the words here are the same ones, unseen. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #ece2cf; }
+  #picture, #words { position: absolute; left: 0; top: 0; }
+  #words { transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/thread_kit.js"></script>
+<script>
+  // data: {src, aim?, words, torn_word?, held_word?, still?}; events: sew (none: the words are stitched while they are spoken).
+  // The photo is printed on linen and runs out into bare linen under the chin, where the words stand.
+  const K = ThreadKit;
+  const SIDE_PX = 140;                     // the words keep this far from the frame's sides, so they stay in a Short's safe frame when the camera is closest
+  const WORDS_BOTTOM_PX = 1476;            // and the last line's letters end here
+  const LOWEST_CHIN_Y = 830;               // the photo is moved up until the chin stands here, as far as it reaches
+  const LINE_UNDER_CHIN_PX = 120;          // the first line begins at least this far under the chin, where the photo has nearly run out
+  const NO_FACE_LINEN_TOP = 900;
+  const FADE_PX = 150;                     // the photo runs out into linen over this height
+  const WORDS_PX = {most: 86, least: 50};  // the words' size, as large as the linen allows
+  const LINE_STEP = 1.25;                  // room for the line under a word
+  const CAPITAL_SHARE = 0.76;              // a capital's height, of the letters' size
+  const LINEN = "#ece2cf";
+  const UNDERLINE_DROP_PX = 17;
+  const HELD_LINE_SECONDS = 1.7;           // the line that holds is sewn in this long
+  const TEAR_AFTER_SECONDS = 0.45;        // the line under the torn word gives way this long after the word is said
+  const toBareWord = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu, "");
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const isStill = data.still === true;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+    const photo = await K.printPhoto({kit, data, src: data.src, aim: data.aim, lowestChinY: LOWEST_CHIN_Y, width, height});
+    const chin = photo.faceBoxList[0] ? Math.max(...photo.faceBoxList.map((box) => box.bottom)) : NO_FACE_LINEN_TOP - 30;
+
+    // 1. The words in lines, as large as the linen under the chin allows.
+    const textList = String(data.words).trim().split(/\s+/);
+    const pen = document.createElement("canvas").getContext("2d");
+    const highest = chin + LINE_UNDER_CHIN_PX;
+    const setLines = (size) => {
+      pen.font = `700 ${size}px Georgia, serif`;
+      const gap = pen.measureText(" ").width;
+      const lineList = [[]];
+      let x = 0;
+      for (const text of textList) {
+        const wordWidth = pen.measureText(text).width;
+        if (x > 0 && x + wordWidth > width - 2 * SIDE_PX) {
+          lineList.push([]);
+          x = 0;
+        }
+        lineList[lineList.length - 1].push({text, x: SIDE_PX + x, width: wordWidth});
+        x += wordWidth + gap;
+      }
+
+      return lineList;
+    };
+    const findTop = (size, lineCount) => WORDS_BOTTOM_PX - (lineCount - 1) * size * LINE_STEP - size * CAPITAL_SHARE;
+    let size = WORDS_PX.most;
+    let lineList = setLines(size);
+    while (size > WORDS_PX.least && findTop(size, lineList.length) < highest) {
+      size -= 2;
+      lineList = setLines(size);
+    }
+    if (findTop(size, lineList.length) < highest) {
+      const lineCount = Math.max(0, Math.floor((WORDS_BOTTOM_PX - size * CAPITAL_SHARE - highest) / (size * LINE_STEP)) + 1);
+      throw new Error(`“The person's words” are too long for the linen under the face: they take ${lineList.length} lines and ${lineCount} fit there. `
+        + "Cut the quotation to its strongest sentence, or choose a photo with the head higher up.");
+    }
+    const face = `700 ${size}px Georgia, serif`;
+    const tornIndex = data.torn_word ? textList.findIndex((text) => toBareWord(text) === toBareWord(data.torn_word)) : -1;
+    const heldIndex = data.held_word ? textList.findLastIndex((text) => toBareWord(text) === toBareWord(data.held_word)) : -1;
+    for (const [name, index] of [["torn_word", tornIndex], ["held_word", heldIndex]]) {
+      if (data[name] && index < 0) {
+        throw new Error(`the word "${data[name]}" (${name}) is not in the person's words: write it as it stands there`);
+      }
+    }
+    const wordsBlock = document.getElementById("words");
+    const wordList = lineList.flatMap((line, row) => line.map((word) => ({...word, y: WORDS_BOTTOM_PX - (lineList.length - 1 - row) * size * LINE_STEP, row})))
+      .map((word, index) => {
+        const colour = index === tornIndex || index === heldIndex ? K.RED : K.NAVY;
+        const element = K.makeUnseenText({parent: wordsBlock, text: `${word.text} `, font: face, left: word.x, baseline: word.y, ascentPx: size * 0.86});
+
+        return {...word, element, colour, stitched: K.stitchWord(word.text, face, colour, index)};
+      });
+    kit.registerText("words", wordsBlock);
+    [[canvas, "src"], [wordsBlock, "words"], ...wordList.map((word) => [word.element, "words"])].forEach(([element, key]) => kit.markField(element, key, key));
+
+    // 2. The bare linen the photo runs out into.
+    const linen = Object.assign(document.createElement("canvas"), {width, height});
+    const cloth = linen.getContext("2d");
+    cloth.fillStyle = LINEN;
+    cloth.fillRect(0, 0, width, height);
+    cloth.globalCompositeOperation = "multiply";
+    cloth.fillStyle = K.buildWeave(cloth, {strength: 1.5});
+    cloth.fillRect(0, 0, width, height);
+    cloth.globalCompositeOperation = "destination-in";
+    // the linen begins just over the words, never on the chin
+    const linenTop = Math.max(chin + 30, wordList[0].y - size * CAPITAL_SHARE - FADE_PX);
+    const fade = cloth.createLinearGradient(0, linenTop, 0, linenTop + FADE_PX);
+    fade.addColorStop(0, "rgba(0, 0, 0, 0)");
+    fade.addColorStop(1, "rgba(0, 0, 0, 1)");
+    cloth.fillStyle = fade;
+    cloth.fillRect(0, 0, width, height);
+
+    // 3. When each word is stitched: while the voice says it.
+    const sewEvent = timeline.events.find((event) => event.action === "sew");
+    const sewStart = sewEvent ? kit.findEventStart(timeline, sewEvent) : Infinity;
+    const momentList = isStill ? wordList.map(() => ({from: -10, to: -9})) : kit.findSpokenWordMoments(timeline, textList, sewStart);
+    wordList.forEach((word, index) => Object.assign(word, momentList[index]));
+    const wordsEnd = wordList[wordList.length - 1].to;
+    const torn = tornIndex >= 0 ? wordList[tornIndex] : null;
+    const held = heldIndex >= 0 ? wordList[heldIndex] : null;
+    // the line that holds runs on out of the picture, to the story; under a word with other lines below it, it stays
+    const rows = K.planRows(wordList.map((word) => ({...word, ascent: size * CAPITAL_SHARE})));
+    const heldLine = held && [K.curve([[held.x - 12, held.y + UNDERLINE_DROP_PX], [held.x + held.width * 0.5, held.y + UNDERLINE_DROP_PX + 4], [held.x + held.width + 14, held.y + UNDERLINE_DROP_PX - 2],
+      ...(held.row === lineList.length - 1 && heldIndex === wordList.length - 1 ? [[K.mix(held.x + held.width, width, 0.5), held.y + 58], [width + 60, held.y - 40]] : [])])];
+
+    // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const now = isStill ? 0 : time;
+      const transform = K.setCamera(context, width, height, isStill ? 0 : K.CLOSER_SHARE * K.share(time, 0, sceneEnd));
+      wordsBlock.style.transform = transform;
+      context.drawImage(photo.canvas, 0, 0);
+      context.drawImage(linen, 0, 0);
+      wordList.forEach((word) => {
+        const shown = K.share(K.findRowFront(rows.rowList[word.row], now), word.x, word.x + word.width);
+        K.drawStitched(context, word.stitched, word.x, word.y, shown);
+        word.element.style.visibility = shown >= 0.5 ? "visible" : "hidden";
+      });
+      if (torn && now > torn.to - 0.6) {
+        K.drawTearing(context, now, {x0: torn.x - 12, x1: torn.x + torn.width + 12, y: torn.y + UNDERLINE_DROP_PX, x: torn.x + torn.width * 0.56, from: torn.to - 0.6,
+                                     tear: torn.to + TEAR_AFTER_SECONDS, width: 7, tremble: 3, fall: 5});
+      }
+      // a line under a word is sewn once the needle has nothing left to sew above it
+      const lineFrom = held ? Math.max(held.to, heldIndex === wordList.length - 1 ? 0 : wordsEnd) : 0;
+      if (held) {
+        K.drawSewing(context, now, heldLine, lineFrom, lineFrom + HELD_LINE_SECONDS, {hasNeedle: !isStill});
+      }
+      if (!isStill && now < wordsEnd) {
+        K.drawRowNeedle(context, now, rows);
+      }
+      window.threadQuoteState = {time, size, lineCount: lineList.length, chin, linenTop, shownCount: wordList.filter((word) => now >= word.to).length, wordCount: wordList.length,
+                                 isTorn: Boolean(torn) && now >= torn.to + TEAR_AFTER_SECONDS,
+                                 words: wordList.map(({text, x, y, width: wordWidth, from, to}) => ({text, left: x, right: x + wordWidth, top: y - size * CAPITAL_SHARE, bottom: y, from, to}))};
+    };
+    kit.setFaceBoxProvider(() => photo.faceBoxList.map((box) => ({box: [box.left, box.top, box.right, box.bottom]})));
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 5. The layout report looks at the picture once every word stands.
+    const lastAnimation = timeline.animations.reduce((last, one) => (one.end > last.end ? one : last));
+    kit.addLayoutMoment(lastAnimation.index, Math.min(sceneEnd - 0.1, Math.max(0.1, wordsEnd + 0.1)));
+  });
+</script>
+</body>
+</html>

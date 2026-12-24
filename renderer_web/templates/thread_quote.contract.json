@@ -1,0 +1,82 @@
+{
+  "template": "thread_quote",
+  "hint": "A person's own words, stitched into linen under their photo while they are spoken",
+  "use_for": "the opening of a video that starts on a person's own words, in the red-thread look: the photo is printed on linen, fills the tall frame and runs out into bare linen under the chin; from `sew` on, a needle stitches the words there large, each word while the voice says it. One word can be underlined by a thread that tears (`torn_word`: what went wrong) and one by a thread that holds and leads on into the story (`held_word`). No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin, and the words as they are spoken. In any other look use `transcript_quote`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file; it fills the frame",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a tall photo of the person who said the words, the head in its upper half; the program finds the face itself"
+      },
+      "aim": {
+        "title": "What stands in the middle",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y"],
+        "description": "the point of the photo wanted in the frame's middle, in shares of its width and height, for a photo that shows no face. Left out: the largest face",
+        "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 160,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks: it is stitched word by word as it is spoken. Never a lead-in sentence the narrator says before the words"
+      },
+      "torn_word": {
+        "title": "The word whose line tears",
+        "type": "string",
+        "maxLength": 24,
+        "hint": "For example: failure",
+        "description": "one word of the quotation that names what went wrong: it is stitched in red, and the thread under it tears. Leave it out when no word says that"
+      },
+      "held_word": {
+        "title": "The word whose line holds",
+        "type": "string",
+        "maxLength": 24,
+        "hint": "For example: success",
+        "description": "one word of the quotation that names what mattered: it is stitched in red, and the thread under it holds; under the quotation's last word it runs on out of the picture into the story. Leave it out when no word carries the quotation"
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the cloth that brings the words back at the end of the video: they stand whole from the first moment on the same photo as the opening, nothing moves, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "sew": {
+      "hint": "The needle starts to stitch the words",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the needle stitches the person's words into the linen one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "Choose a photo with the head in its upper half: the words need the linen under the chin. A quotation that does not fit there is refused by name: cut it to its strongest sentence, marked with \"...\".",
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "`torn_word` and `held_word` show the quotation's own opposition (failure against success, alone against together). Give one or both only when the words hold it, never to decorate.",
+    "Never write where or when the words were said here: the next scene says it, at the sentence that names it.",
+    "Use it for the opening, and once more at the end with `still` true: the same `src`, `words`, `torn_word` and `held_word`, one animation with `words` \"\", `seconds` 5 (7 for 80 characters or more) and `sew` at 0."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-young-tall.jpg",
+      "words": "I never wanted to be famous. I wanted to be great.",
+      "torn_word": "famous",
+      "held_word": "great"
+    },
+    "events": [
+      {"animation": 1, "action": "sew", "targets": []}
+    ]
+  }
+}

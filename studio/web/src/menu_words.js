@@ -89,6 +89,8 @@ const TOOL_ACTION_WORDS = {
   stage_bar: {bar: "Bring the bar in", print: "Print on the bar"},
   stat_blocks: {count: "Count up", focus: "Put a frame round", highlight: "Give the BEST tag"},
   text_card: {show: "Show the card", author: "Show who said it", meaning: "Show the meaning", example: "Show the example", stamp: "Stamp it a myth", fact: "Show the fact", think: "Give time to think", reveal: "Show the right one"},
+  thread_cloth: {show: "Go to a photo", sew: "Sew a thing", tear: "Tear the thread", shake: "Shake the line", fill: "Fill the heart"},
+  thread_quote: {sew: "Stitch the words"},
   tour_photos: {stop: "Next photo"},
   transcript_quote: {mark: "Bring the words in"},
   transform_plane: {hide: "Hide", stretch: "Stretch", squeeze: "Squeeze", shear: "Slant (shear)", rotate: "Turn", flip: "Mirror", project: "Press flat (project)", matrix: "Move by a matrix",
