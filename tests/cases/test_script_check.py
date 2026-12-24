@@ -110,6 +110,21 @@ def test_the_person_s_own_recording_counts_by_its_seconds_defect():
                      _find_faults(quoted, 'catch me." (E2, a recording of 1960)', narration_seconds=17), "47 spoken words")
 
 
+def test_a_short_cut_into_many_lines_is_too_long_defect():
+    # Defect: a script of 374 words in 28 lines passed the check and was refused after its voice was made, at 182.2 seconds: the pause
+    # after each line and each scene was not counted.
+    # Fix: the check adds the pauses, so the same number of words passes in few lines and is named in many.
+    sentence = "She trained at night with Paul over the ring."                                     # 9 words
+    head = "THREAD: she wanted to fly.\n\n## Scene 1: the night\n\nTURN: from a wish, to a partner.\n"
+    link_list = [""] + [' · goes_on: "with Paul"'] * 39
+    many_text = "\n".join(f"{number}. {sentence} (E2){link}" for number, link in enumerate([*link_list, link_list[-1]], start=1))
+    few_text = "\n".join(f"{number}. {sentence} {sentence} (E2){link}" for number, link in enumerate(link_list[:20], start=1))
+    _check_one_fault("369 words in 41 lines are too long", script_check_service.find_script_faults(script_text=head + many_text),
+                     "with the pauses of its 41 lines")
+    few_list = script_check_service.find_script_faults(script_text=head + few_text)
+    harness.check("360 words in 20 lines fit", few_list == [], str(few_list))
+
+
 def test_the_command_says_so_in_its_exit_code():
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as printed:
         script_file = Path(folder) / "script.md"

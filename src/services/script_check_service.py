@@ -27,6 +27,10 @@ NAME_BEFORE_TOO = re.compile(r"\b([A-Z][a-z]+) too\b")       # "Keanu too ethnic
 MAX_SENTENCE_WORDS = 15                                      # about 6 s of speech, the longest one picture is held
 WORDS_PER_SECOND = 2.2                                       # the whole narration, its pauses included
 SHORT_NARRATION_S = 170.0
+SPOKEN_WORDS_PER_SECOND = 2.73                               # speech alone, the median of 25 finished Shorts (2.53 to 2.91)
+PAUSE_S = 0.9                                                # what the build leaves after each line, and once more after each scene
+SILENT_S = 5.5                                               # the silent opening of 4 s and the pause before the closing question
+SHORT_LENGTH_S = 176.0                                       # the build refuses 180 s, and a voice's pace can differ by some seconds
 
 
 def _read_script(script_text: str) -> dict:
@@ -115,8 +119,17 @@ def find_script_faults(script_text: str,
         else:
             word_count += len(SPOKEN_WORD.findall(animation["words"]))
     word_limit = int(narrator_seconds * WORDS_PER_SECOND)
-    fault_list = [] if word_count <= word_limit else [f"the script has {word_count} spoken words, more than the {word_limit} that fit "
-                                                      f"{narrator_seconds:.0f} s: take out the event with the lowest score"]
+    line_count = sum(len(scene["animations"]) for scene in scene_list)
+    recorded_seconds = narration_seconds - narrator_seconds
+    pause_seconds = PAUSE_S * (line_count + len(scene_list)) + SILENT_S
+    length_seconds = word_count / SPOKEN_WORDS_PER_SECOND + recorded_seconds + pause_seconds
+    fault_list = []
+    if word_count > word_limit:
+        fault_list.append(f"the script has {word_count} spoken words, more than the {word_limit} that fit {narrator_seconds:.0f} s: "
+                          "take out the event with the lowest score")
+    elif narration_seconds == SHORT_NARRATION_S and length_seconds > SHORT_LENGTH_S:
+        fault_list.append(f"the script lasts about {length_seconds:.0f} s with the pauses of its {line_count} lines, more than "
+                          f"{SHORT_LENGTH_S:.0f} s: join two short lines into one, or take out the event with the lowest score")
     fault_list += script_validation_service.list_refusals({"thread": script["thread"], "scenes": scene_list})
 
     return fault_list + _find_scene_faults(scene_list)
