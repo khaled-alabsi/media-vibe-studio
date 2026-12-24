@@ -140,3 +140,13 @@ def test_an_entry_is_added_as_the_last_line_of_the_library():
     added_text = music_library_service.add_entry_to_index_text(index_text=INDEX_TEXT, track=track)
     harness.check("one line more, the last one of the list", [sound["id"] for sound in json.loads(added_text)["sounds"]] == ["calm-jazzy-piano", "b"]
                   and len(added_text.split("\n")) == len(INDEX_TEXT.split("\n")) + 1, added_text)
+
+
+def test_an_entry_goes_into_a_list_whose_bracket_stands_on_the_last_entrys_line_defect():
+    # The defect: a new track was written behind the list's closing bracket, so no build could read the library any more.
+    # The fix: what stands behind the last entry moves to a line of its own, below the new entry.
+    track = LibraryTrackSpec(track_id="b", title="B", feeling="joy", mood="light", description="Light piano", seconds=20)
+    glued_text = INDEX_TEXT.replace(FIRST_ENTRY + "\n  ]", FIRST_ENTRY + "  ]")
+    harness.check("the bracket stands on the entry's line", FIRST_ENTRY + "  ]" in glued_text and len(json.loads(glued_text)["sounds"]) == 1, glued_text)
+    added_text = music_library_service.add_entry_to_index_text(index_text=glued_text, track=track)
+    harness.check("the library reads again, the new track last", [sound["id"] for sound in json.loads(added_text)["sounds"]] == ["calm-jazzy-piano", "b"], added_text)

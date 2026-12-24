@@ -78,10 +78,16 @@ def add_entry_to_index_text(index_text: str,
              "seconds": track.seconds, "mood": f"{track.feeling}: {track.mood}", "credit": MUSIC_MODEL.credit_line}
     line_list = index_text.split("\n")
     last_number = max(number for number, line in enumerate(line_list) if line.strip().startswith('{"id": '))
-    line_list[last_number] = line_list[last_number].rstrip().removesuffix(",") + ","
-    line_list.insert(last_number + 1, "    " + json.dumps(entry, ensure_ascii=False))
+    last_entry = line_list[last_number].strip()
+    _, entry_end = json.JSONDecoder().raw_decode(last_entry)
+    text_behind = last_entry[entry_end:].strip().removeprefix(",").strip()    # a hand edit can leave the list's bracket on the entry's line
+    new_line_list = ["    " + last_entry[:entry_end] + ",", "    " + json.dumps(entry, ensure_ascii=False)]
+    if text_behind:
+        new_line_list.append("  " + text_behind)
+    added_text = "\n".join(line_list[:last_number] + new_line_list + line_list[last_number + 1:])
+    json.loads(added_text)                                    # a list that no longer reads stops here, before it is written: every build reads it
 
-    return "\n".join(line_list)
+    return added_text
 
 
 def _find_silent_second(sound_file: Path) -> float | None:
