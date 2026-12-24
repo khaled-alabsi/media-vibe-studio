@@ -340,7 +340,11 @@ const WHO = {
 };
 
 const readMemorial = (data) => ({...data, items: []});
-const writeMemorial = (entry, {items, photos, ...data}) => ({data, events: null});
+// a comic farewell brings no face box: the memorial starts with one the user moves onto the face
+const writeMemorial = (entry, {items, photos, ...data}) => {
+  const faceSchema = entry.dataSchema.properties.face;
+  return {data: {...data, face: data.face ?? buildStartPlace(faceSchema, findPlaceKeys(faceSchema))}, events: null};
+};
 // the comic farewell finds the face by itself, and its further photos stay with it
 const writeFarewell = (entry, {items, face, photos, ...data}) => ({data, events: [[{action: "remember", targets: []}]]});
 
