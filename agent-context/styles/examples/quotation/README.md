@@ -14,8 +14,8 @@ video of this style starts as a copy of `template/` in `output/<name>/`: put the
 `media/` and write the words. The words open the video in every video; every other scene is guidance and can be
 redesigned to the person's story.
 
-Example and template are in the design `cinema`. The design `red-thread` (`agent-context/tastes/quotation/red-thread.md`) has no
-template: take the order of the parts from here and the tools from its file.
+Example and template are in the design `cinema`. The design `red-thread` (`agent-context/tastes/quotation/red-thread.md`) has its own
+example and template in `tastes/red-thread/`.
 
 | Scene | Tool | What it holds |
 |---|---|---|

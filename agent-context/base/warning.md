@@ -239,7 +239,8 @@ when it is relevant to your work. The constitution's opening says what this file
   newspaper column came back with words nobody printed. Fetch the page's full scan instead (the Internet Archive gives it
   through its picture address, `.../full/max/0/default.jpg`), and cut the column from that. A photo scanned from a printed page or taken off a screen carries a
   pattern of dots or a mesh, and the enlarger draws it sharper: smooth the small photo first (`ffmpeg -i <photo> -vf
-  "gblur=sigma=1.2" <smoothed>`), enlarge that one, and look at it at full size. In a cut under about 200 px wide the
+  "gblur=sigma=1.2" <smoothed>`), enlarge that one, and look at it at full size. A colour scan of a black and white print has pink and
+  green dots, which come out as coloured specks over faces and which a contact sheet hides: turn it grey first. In a cut under about 200 px wide the
   enlarger can invent such a mesh itself, over grass or seats, where the small photo has none: then enlarge it plainly
   (`ffmpeg -i <photo> -vf "scale=1080:-2:flags=bicubic,gblur=sigma=1.6,unsharp=11:11:0.7,noise=alls=5:allf=t" <large>`).
   `footage_mix` refuses the same, and fills the whole 1080 x 1920 frame, so a photo there needs at least 960 px of

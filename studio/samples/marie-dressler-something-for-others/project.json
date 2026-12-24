@@ -1,0 +1,1625 @@
+{
+ "name": "Marie Dressler: something for others (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "taste": "red-thread",
+ "tasteReason": "She was a warm, generous woman who wrapped a stranger in her own coat, and that kindness came back: the thread tears at her own failures and is tied wherever somebody is helped.",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "marie-dressler-warm-strings-piano",
+ "thread": "She wanted success of her own, and her own shows failed; what she did for a friend and for a young reporter went well; when she had hardly any work, that reporter brought her back.",
+ "pictures": [
+  {
+   "file": "d01-portrait-1922.jpg",
+   "credit": "Marie Dressler, about 1922 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_LCCN2014715298.jpg"
+  },
+  {
+   "file": "d02-ship-laughs.jpg",
+   "credit": "Marie Dressler on a ship, about 1924 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_LCCN2014717675.jpg"
+  },
+  {
+   "file": "d18-coat.jpg",
+   "credit": "Marie Dressler in her coat, about 1924 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Maire_Dressler_LCCN2014717674.jpg"
+  },
+  {
+   "file": "d08-hidden-1909.jpg",
+   "credit": "Marie Dressler in a hat, 1909 (cut), photographer unknown, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler,_head-and-shoulders_portrait,_facing_front,_wearing_lamp_shade_style_hat_on_her_head_LCCN00650789.jpg"
+  },
+  {
+   "file": "d07-hat-1909.jpg",
+   "credit": "Marie Dressler in a hat, 1909 (cut), photographer unknown, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler,_head-and-shoulders_portrait,_facing_front,_wearing_hat_LCCN00650790.jpg"
+  },
+  {
+   "file": "d03-star-1900.jpg",
+   "credit": "Marie Dressler, about 1900 (cut), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler,_actress.jpg"
+  },
+  {
+   "file": "d06-snow-1906.jpg",
+   "credit": "Marie Dressler, 1906 (cut), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_-_WWOTS1906.jpg"
+  },
+  {
+   "file": "f07-jester-stage-1915.jpg",
+   "credit": "Marie Dressler in costume, 1910s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_LOC_15733711722.jpg"
+  },
+  {
+   "file": "d10-jester-1915.jpg",
+   "credit": "Marie Dressler in costume, 1910s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_LOC_15112779163.jpg"
+  },
+  {
+   "file": "f08-telephone-1923.jpg",
+   "credit": "A telephone, 1923 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Smiling_woman_with_candlestick_telephone.jpg"
+  },
+  {
+   "file": "f09-despair-1924.jpg",
+   "credit": "Marie Dressler on her book's jacket, 1924 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_Life_Story_of_an_Ugly_Duckling.jpg"
+  },
+  {
+   "file": "f17-at-desk-1924.jpg",
+   "credit": "Marie Dressler on her book's jacket, 1924 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_Life_Story_of_an_Ugly_Duckling.jpg"
+  },
+  {
+   "file": "d13-laughs-1929.jpg",
+   "credit": "Marie Dressler, about 1929 (cut), J. Willis Sayre Collection, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Actress_Marie_Dressler_(SAYRE_23842).jpg"
+  },
+  {
+   "file": "f11-shirtwaist-1900.jpg",
+   "credit": "A woman in a shirtwaist, about 1900 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Eugène Trutat, Bibliothèque de Toulouse, no known copyright restrictions, https://www.flickr.com/photos/bibliothequedetoulouse/7948461840/"
+  },
+  {
+   "file": "market-street-1906.mp4",
+   "credit": "A Trip Down Market Street, San Francisco, 1906 (cut), Harry Miles, public domain, https://archive.org/details/TripDownMarketStreetrBeforeTheFire"
+  },
+  {
+   "file": "f13-marion-1918.jpg",
+   "credit": "Frances Marion, 1918 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Frances_Marion_1918.JPG"
+  },
+  {
+   "file": "f15-marion-uniform-1918.jpg",
+   "credit": "Frances Marion in uniform, 1918 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Frances_Marion_in_war_uniform.jpg"
+  },
+  {
+   "file": "f16-garden-1910.jpg",
+   "credit": "Marie Dressler with friends, 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Mrs._Augustus_McCune,_James_H._Dalton,_Wm._Raymond_Sill,_Marie_Dressler,_Nellie_Beaumont,_Rose_Beaumont_1910.jpg"
+  },
+  {
+   "file": "f18-empty-theatre.jpg",
+   "credit": "An empty theatre, about 1930 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, Tasmanian Archive, no known copyright restrictions, https://www.flickr.com/photos/107895189@N03/26755716591/"
+  },
+  {
+   "file": "f19-marion-1926.jpg",
+   "credit": "Frances Marion, about 1926 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Frances_Marion.png"
+  },
+  {
+   "file": "f20-marion-at-work-1917.jpg",
+   "credit": "Frances Marion at work, 1917 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Marshall_Neilan,_Mary_Pickford,_and_Frances_Marion.png"
+  },
+  {
+   "file": "f21-deck-1925.jpg",
+   "credit": "Marie Dressler on a ship, about 1925 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_and_Jane_Miller_LCCN2014718427.jpg"
+  },
+  {
+   "file": "f26-band-1925.jpg",
+   "credit": "Marie Dressler among friends on a ship, about 1925 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_and_Jane_Miller_(American_Woman%27s_Assoc.)_LCCN2014718428.jpg"
+  },
+  {
+   "file": "f22-marion-laughs-1918.jpg",
+   "credit": "Frances Marion, 1918 (cut, in gray, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Allan_Dwan,_Frances_Marion,_and_Douglas_Fairbanks.jpg"
+  },
+  {
+   "file": "f23-ship-1924.jpg",
+   "credit": "Marie Dressler, about 1924 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler_%26_R._Stracciari_LCCN2014718775.jpg"
+  },
+  {
+   "file": "f24-friends.jpg",
+   "credit": "Marie Dressler and Anne Morgan (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler,_Anne_Morgan_%26_Jules_Bache_LOC_30024718515.jpg"
+  },
+  {
+   "file": "f27-street-1917.jpg",
+   "credit": "Marie Dressler at a stall, 1917 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Marie_Dressler,_G.T._Kirby_LOC_17969023415.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Marie Dressler's words under her portrait, before anything is said about them.",
+   "turn": "from failure, to success with others",
+   "template": "thread_quote",
+   "data": {
+    "src": "resource:d01-portrait-1922.jpg",
+    "words": "Every time I tried to do anything for myself it was a failure and every time I tried to do something for others it was a success.",
+    "torn_word": "failure",
+    "held_word": "success"
+   },
+   "animations": [
+    {
+     "words": "\"Every time I tried to do anything for myself it was a failure and every time I tried to do something for others it was a success.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "sew",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-herself-and-a-friend",
+   "title": "For herself, and for a friend",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them and when, how her own shows failed in New York and London, and the act she put on for a friend.",
+   "turn": "from words with no owner, to an actress whose own shows failed and whose act for a friend was a success",
+   "template": "thread_cloth",
+   "data": {
+    "photos": [
+     {
+      "id": "ship",
+      "src": "resource:d02-ship-laughs.jpg",
+      "items": [
+       {
+        "id": "name",
+        "kind": "written",
+        "text": "Marie Dressler",
+        "y": 0.7,
+        "lead": "on"
+       },
+       {
+        "id": "y1924",
+        "kind": "stitched",
+        "text": "1924",
+        "x": 0.72,
+        "y": 0.29
+       }
+      ]
+     },
+     {
+      "id": "hidden",
+      "src": "resource:d08-hidden-1909.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "two",
+        "kind": "pair",
+        "x": 0.38,
+        "y": 0.66,
+        "lead": "both"
+       }
+      ]
+     },
+     {
+      "id": "star",
+      "src": "resource:d03-star-1900.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "y1900",
+        "kind": "written",
+        "text": "1900",
+        "x": 0.42,
+        "y": 0.7,
+        "width": 0.56
+       },
+       {
+        "id": "fame",
+        "kind": "star",
+        "x": 0.21,
+        "y": 0.18
+       },
+       {
+        "id": "debt",
+        "kind": "tear",
+        "x": 0.55,
+        "y": 0.56
+       }
+      ]
+     },
+     {
+      "id": "snow",
+      "src": "resource:d06-snow-1906.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "loved",
+        "kind": "heart",
+        "x": 0.81,
+        "y": 0.32
+       }
+      ]
+     },
+     {
+      "id": "failed",
+      "src": "resource:d07-hat-1909.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "y1909",
+        "kind": "stitched",
+        "text": "1909",
+        "x": 0.3,
+        "y": 0.64
+       },
+       {
+        "id": "show1",
+        "kind": "tear",
+        "x": 0.35,
+        "y": 0.71
+       },
+       {
+        "id": "show2",
+        "kind": "tear",
+        "x": 0.67,
+        "y": 0.76
+       }
+      ]
+     },
+     {
+      "id": "stage",
+      "src": "resource:f07-jester-stage-1915.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "tie",
+        "kind": "bow",
+        "y": 0.66
+       }
+      ]
+     },
+     {
+      "id": "phone",
+      "src": "resource:f08-telephone-1923.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "city",
+        "kind": "stitched",
+        "text": "New York",
+        "x": 0.5,
+        "y": 0.72,
+        "width": 0.56,
+        "colour": "navy"
+       },
+       {
+        "id": "ring",
+        "kind": "rays",
+        "x": 0.53,
+        "y": 0.27
+       }
+      ]
+     },
+     {
+      "id": "refuses",
+      "src": "resource:f09-despair-1924.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "no",
+        "kind": "written",
+        "text": "No!",
+        "x": 0.31,
+        "y": 0.6,
+        "width": 0.34
+       },
+       {
+        "id": "half",
+        "kind": "heart",
+        "x": 0.74,
+        "y": 0.6,
+        "width": 0.26,
+        "filled": 0.5
+       }
+      ]
+     },
+     {
+      "id": "gives-in",
+      "src": "resource:d13-laughs-1929.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "one",
+        "kind": "person",
+        "x": 0.39,
+        "y": 0.68
+       },
+       {
+        "id": "other",
+        "kind": "person",
+        "x": 0.61,
+        "y": 0.68
+       }
+      ]
+     },
+     {
+      "id": "blouse",
+      "src": "resource:f11-shirtwaist-1900.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "outline",
+        "kind": "line",
+        "points": [
+         {
+          "x": 0.42,
+          "y": 0.385
+         },
+         {
+          "x": 0.3,
+          "y": 0.42
+         },
+         {
+          "x": 0.2,
+          "y": 0.49
+         },
+         {
+          "x": 0.1,
+          "y": 0.6
+         },
+         {
+          "x": 0.09,
+          "y": 0.665
+         },
+         {
+          "x": 0.2,
+          "y": 0.7
+         },
+         {
+          "x": 0.33,
+          "y": 0.66
+         },
+         {
+          "x": 0.36,
+          "y": 0.615
+         },
+         {
+          "x": 0.55,
+          "y": 0.62
+         },
+         {
+          "x": 0.72,
+          "y": 0.615
+         },
+         {
+          "x": 0.8,
+          "y": 0.7
+         },
+         {
+          "x": 0.89,
+          "y": 0.75
+         },
+         {
+          "x": 0.93,
+          "y": 0.66
+         },
+         {
+          "x": 0.88,
+          "y": 0.54
+         },
+         {
+          "x": 0.79,
+          "y": 0.45
+         },
+         {
+          "x": 0.66,
+          "y": 0.39
+         },
+         {
+          "x": 0.54,
+          "y": 0.4
+         },
+         {
+          "x": 0.42,
+          "y": 0.385
+         }
+        ]
+       },
+       {
+        "id": "waist",
+        "kind": "stitched",
+        "text": "shirt-waist",
+        "x": 0.5,
+        "y": 0.755,
+        "width": 0.52
+       }
+      ]
+     },
+     {
+      "id": "jester",
+      "src": "resource:d10-jester-1915.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "act",
+        "kind": "band",
+        "text": "Twenty Minutes in Shirt-waists",
+        "y": 0.69
+       },
+       {
+        "id": "joy",
+        "kind": "rays",
+        "x": 0.45,
+        "y": 0.234
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The comic actress Marie Dressler wrote these words in nineteen twenty-four, in her life story.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I tried to do"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ship"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "name"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1924"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "The failures were her own shows. This story tells of them and two people she helped.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hidden"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "two"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "In nineteen hundred, Dressler, a New York star, started her own theatre company.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her own shows"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "star"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1900"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "fame"
+       ],
+       "at": 0.46
+      }
+     ]
+    },
+    {
+     "words": "Its show failed, and she could not pay her debts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her own theatre company"
+     },
+     "events": [
+      {
+       "action": "sew",
+       "targets": [
+        "debt"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "debt"
+       ],
+       "at": 0.27
+      }
+     ]
+    },
+    {
+     "words": "But London audiences loved her. Still, by nineteen hundred nine, two of her shows there had failed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Its show failed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "snow"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "loved"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "show",
+       "targets": [
+        "failed"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1909"
+       ],
+       "at": 0.46
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "show1"
+       ],
+       "at": 0.56
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "show2"
+       ],
+       "at": 0.6
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "show1"
+       ],
+       "at": 0.78
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "show2"
+       ],
+       "at": 0.92
+      }
+     ]
+    },
+    {
+     "words": "Once, she put on an act for a friend instead.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "two of her shows"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "tie"
+       ],
+       "at": 0.04
+      }
+     ]
+    },
+    {
+     "words": "The friend was in her New York apartment when a theatre called with work.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "for a friend"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "phone"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "city"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "ring"
+       ],
+       "at": 0.74
+      }
+     ]
+    },
+    {
+     "words": "Dressler refused, but her friend said she would give half her life for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "called with work"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "refuses"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "no"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "half"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "fill",
+       "targets": [
+        "half"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "So Dressler called back. She would work, but not alone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "give half her life for it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gives-in"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "one"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "other"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "But her friend had no stage clothes, only a blouse, called a shirt-waist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "not alone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "blouse"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "outline"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "waist"
+       ],
+       "at": 0.76
+      }
+     ]
+    },
+    {
+     "words": "So the friends named the act Twenty Minutes in Shirt-waists. Dressler called it a tremendous success.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "only a blouse, called a shirt-waist"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "jester"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "act"
+       ],
+       "at": 0.14
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "joy"
+       ],
+       "at": 0.8
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-reporter",
+   "title": "The reporter",
+   "titleIsDefault": true,
+   "context": "The act for her friend was a success; now the second person she helped, a young reporter in San Francisco in the early 1910s.",
+   "turn": "from a friend, to a stranger in the rain",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "street",
+      "kind": "clip",
+      "src": "resource:market-street-1906.mp4",
+      "clip_start": 0.0,
+      "clip_end": 1.95,
+      "speed": 0.5
+     },
+     {
+      "id": "writing",
+      "kind": "photo",
+      "src": "resource:f20-marion-at-work-1917.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "marion",
+      "kind": "photo",
+      "src": "resource:f13-marion-1918.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "city",
+      "text": "San Francisco",
+      "place": "bottom"
+     },
+     {
+      "id": "name",
+      "text": "Frances Marion",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She also helped a stranger. In San Francisco, a young reporter interviewed her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the friends"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "city"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "show",
+       "targets": [
+        "writing"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "The reporter, Frances Marion, had no coat in heavy rain.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a young reporter"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "marion"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.2
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-the-coat",
+   "title": "The coat, and what came of it",
+   "titleIsDefault": true,
+   "context": "The young reporter stood in the rain without a coat; now what Dressler did for her there and in New York in 1916, and what Marion did for Dressler from 1927 on.",
+   "turn": "from the one who helps, to the one who is helped back and wins the highest prize for an actress",
+   "template": "thread_cloth",
+   "data": {
+    "photos": [
+     {
+      "id": "coat",
+      "src": "resource:d18-coat.jpg",
+      "items": [
+       {
+        "id": "rain",
+        "kind": "rain"
+       },
+       {
+        "id": "wrapped",
+        "kind": "pair",
+        "x": 0.5,
+        "y": 0.66
+       }
+      ]
+     },
+     {
+      "id": "ill",
+      "src": "resource:f15-marion-uniform-1918.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "y1916",
+        "kind": "stitched",
+        "text": "1916",
+        "x": 0.4,
+        "y": 0.74
+       }
+      ]
+     },
+     {
+      "id": "garden",
+      "src": "resource:f16-garden-1910.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "hospital",
+        "kind": "cross",
+        "x": 0.74,
+        "y": 0.3
+       },
+       {
+        "id": "nursed",
+        "kind": "heart",
+        "x": 0.25,
+        "y": 0.7
+       }
+      ]
+     },
+     {
+      "id": "desk",
+      "src": "resource:f17-at-desk-1924.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "y1920s",
+        "kind": "stitched",
+        "text": "1920s",
+        "x": 0.5,
+        "y": 0.57
+       }
+      ]
+     },
+     {
+      "id": "theatre",
+      "src": "resource:f18-empty-theatre.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "savings",
+        "kind": "tear",
+        "x": 0.55,
+        "y": 0.5
+       }
+      ]
+     },
+     {
+      "id": "letter",
+      "src": "resource:f19-marion-1926.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "y1927",
+        "kind": "stitched",
+        "text": "1927",
+        "x": 0.32,
+        "y": 0.64
+       },
+       {
+        "id": "mail",
+        "kind": "envelope",
+        "x": 0.62,
+        "y": 0.74,
+        "width": 0.36
+       }
+      ]
+     },
+     {
+      "id": "night",
+      "src": "resource:f20-marion-at-work-1917.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "coat-word",
+        "kind": "written",
+        "text": "the coat",
+        "x": 0.5,
+        "y": 0.7,
+        "width": 0.62
+       }
+      ]
+     },
+     {
+      "id": "hired",
+      "src": "resource:f21-deck-1925.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "hollywood",
+        "kind": "stitched",
+        "text": "Hollywood",
+        "x": 0.5,
+        "y": 0.2,
+        "width": 0.62
+       },
+       {
+        "id": "films",
+        "kind": "star",
+        "x": 0.21,
+        "y": 0.47
+       }
+      ]
+     },
+     {
+      "id": "wrote",
+      "src": "resource:f22-marion-laughs-1918.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "film",
+        "kind": "band",
+        "text": "Min and Bill",
+        "y": 0.72
+       },
+       {
+        "id": "girl",
+        "kind": "pair",
+        "x": 0.5,
+        "y": 0.53,
+        "width": 0.36
+       }
+      ]
+     },
+     {
+      "id": "award",
+      "src": "resource:f27-street-1917.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "prize",
+        "kind": "rays",
+        "x": 0.6,
+        "y": 0.31
+       },
+       {
+        "id": "y1931",
+        "kind": "stitched",
+        "text": "1931",
+        "x": 0.28,
+        "y": 0.54
+       }
+      ]
+     },
+     {
+      "id": "friends",
+      "src": "resource:f24-friends.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "y1934",
+        "kind": "stitched",
+        "text": "1934",
+        "x": 0.28,
+        "y": 0.55
+       },
+       {
+        "id": "owes",
+        "kind": "written",
+        "text": "my friends",
+        "x": 0.5,
+        "y": 0.7,
+        "width": 0.66
+       }
+      ]
+     },
+     {
+      "id": "reason",
+      "src": "resource:d06-snow-1906.jpg",
+      "way": "down",
+      "items": [
+       {
+        "id": "tied",
+        "kind": "bow",
+        "y": 0.7
+       }
+      ]
+     },
+     {
+      "id": "again",
+      "src": "resource:f26-band-1925.jpg",
+      "way": "right",
+      "items": [
+       {
+        "id": "true",
+        "kind": "written",
+        "text": "true again",
+        "x": 0.5,
+        "y": 0.68,
+        "width": 0.68
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Dressler wrapped Marion in hers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had no coat"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "coat"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "rain"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "wrapped"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixteen, in New York, Marion was overworked and fell badly ill.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Marion"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ill"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1916"
+       ],
+       "at": 0.04
+      }
+     ]
+    },
+    {
+     "words": "Dressler visited her daily in hospital, then nursed her at home until she recovered.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "fell badly ill"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "garden"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "nursed"
+       ],
+       "at": 0.54
+      }
+     ]
+    },
+    {
+     "words": "But in the nineteen twenties, Dressler needed help herself. Theatres wanted new faces.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "nursed her at home"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "desk"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1920s"
+       ],
+       "at": 0.16
+      },
+      {
+       "action": "show",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "For years she had hardly any work, and her savings were almost gone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "wanted new faces"
+     },
+     "events": [
+      {
+       "action": "sew",
+       "targets": [
+        "savings"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "tear",
+       "targets": [
+        "savings"
+       ],
+       "at": 0.86
+      }
+     ]
+    },
+    {
+     "words": "In nineteen twenty-seven, a mutual friend wrote about this to Marion, now a film writer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her savings were almost gone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "letter"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1927"
+       ],
+       "at": 0.04
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "mail"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "Marion remembered the coat. She sat up all night making a film role bigger for Dressler.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "wrote about this to Marion"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "night"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "coat-word"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "A Hollywood studio hired Dressler for it, and more films followed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a film role bigger for Dressler"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hired"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "hollywood"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "films"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "Marion wrote one of them, Min and Bill. Dressler plays an innkeeper who raises a girl.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "more films followed"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wrote"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "film"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "girl"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "The film won her the Academy Award in nineteen thirty-one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Min and Bill"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "award"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "prize"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1931"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "In nineteen thirty-four, she wrote these words about her second chance. \"I owe everything to my friends.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "won her the Academy Award"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "friends"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "y1934"
+       ],
+       "at": 0.06
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "owes"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "She had written about failure and success because of the act with her friend.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "my friends"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reason"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "tied"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "In nineteen twenty-seven, Marion made those words true again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "She had written about failure and success"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "again"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "sew",
+       "targets": [
+        "true"
+       ],
+       "at": 0.36
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said how the words came true again; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a remark, to the words understood",
+   "template": "thread_quote",
+   "data": {
+    "src": "resource:d01-portrait-1922.jpg",
+    "words": "Every time I tried to do anything for myself it was a failure and every time I tried to do something for others it was a success.",
+    "torn_word": "failure",
+    "held_word": "success",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "sew",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about someone they helped.",
+   "turn": "from her life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:f23-ship-1924.jpg",
+    "face": {
+     "x": 0.45,
+     "y": 0.18,
+     "w": 0.34,
+     "h": 0.22
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Whom did you help once, and what came of it?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}

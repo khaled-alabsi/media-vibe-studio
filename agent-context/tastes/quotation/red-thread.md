@@ -7,6 +7,9 @@ printed on linen and sewn to the next one, a needle stitches the person's words 
 thread runs through the story and shows what each sentence tells. The order of the parts, the words, the voice and the music stay
 the style's.
 
+Example and template: `agent-context/styles/examples/quotation/tastes/red-thread/` (its `README.md` names the sample, and
+`template/` is the start of a new video).
+
 Atmosphere: an evening at home with a sewing box and a family album. Linen, soft old photos, navy letters and one red thread that a
 hand could have sewn: warm, tender and quiet, slow enough to look, with a small pain when the thread tears and comfort when it is
 tied again.

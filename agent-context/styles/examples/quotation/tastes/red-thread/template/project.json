@@ -1,0 +1,1561 @@
+{
+  "name": "Quotation, red thread: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "whiteboard",
+  "concept": "who-is",
+  "videoStyle": "quotation",
+  "taste": "red-thread",
+  "tasteReason": "",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-words-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-10.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-first-story-11.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-second-person-1.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-second-person-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-second-person-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-9.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-10.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-11.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-12.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-story-13.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-words-again-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-words",
+      "title": "The words, stitched under the chin",
+      "titleIsDefault": true,
+      "context": "The first seconds: the person's own words, nothing before them.",
+      "turn": "from nothing, to words the viewer wants explained",
+      "template": "thread_quote",
+      "data": {
+        "src": "resource:template-s01-words-1.jpg",
+        "words": "The quotation, word for word: something failed, something held.",
+        "torn_word": "failed",
+        "held_word": "held"
+      },
+      "animations": [
+        {
+          "words": "\"The quotation, word for word: something failed, something held.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "sew",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s02-first-story",
+      "title": "Who said it, and the first story",
+      "titleIsDefault": true,
+      "context": "The words were just heard; now who wrote or said them and when, then the first part of the story behind them.",
+      "turn": "from words with no owner, to the person and what the words speak of",
+      "template": "thread_cloth",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s02-first-story-1.jpg",
+            "items": [
+              {
+                "id": "item-1",
+                "kind": "written",
+                "text": "a few words",
+                "y": 0.7,
+                "lead": "on"
+              },
+              {
+                "id": "item-2",
+                "kind": "stitched",
+                "text": "1900",
+                "x": 0.72,
+                "y": 0.29
+              }
+            ]
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s02-first-story-2.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-3",
+                "kind": "pair",
+                "x": 0.38,
+                "y": 0.66,
+                "lead": "both"
+              }
+            ]
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s02-first-story-3.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-4",
+                "kind": "written",
+                "text": "1900",
+                "x": 0.42,
+                "y": 0.7,
+                "width": 0.56
+              },
+              {
+                "id": "item-5",
+                "kind": "star",
+                "x": 0.21,
+                "y": 0.18
+              },
+              {
+                "id": "item-6",
+                "kind": "tear",
+                "x": 0.55,
+                "y": 0.56
+              }
+            ]
+          },
+          {
+            "id": "photo-4",
+            "src": "resource:template-s02-first-story-4.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-7",
+                "kind": "heart",
+                "x": 0.81,
+                "y": 0.32
+              }
+            ]
+          },
+          {
+            "id": "photo-5",
+            "src": "resource:template-s02-first-story-5.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-8",
+                "kind": "stitched",
+                "text": "1900",
+                "x": 0.3,
+                "y": 0.64
+              },
+              {
+                "id": "item-9",
+                "kind": "tear",
+                "x": 0.35,
+                "y": 0.71
+              },
+              {
+                "id": "item-10",
+                "kind": "tear",
+                "x": 0.67,
+                "y": 0.76
+              }
+            ]
+          },
+          {
+            "id": "photo-6",
+            "src": "resource:template-s02-first-story-6.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-11",
+                "kind": "bow",
+                "y": 0.66
+              }
+            ]
+          },
+          {
+            "id": "photo-7",
+            "src": "resource:template-s02-first-story-7.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-12",
+                "kind": "stitched",
+                "text": "Place",
+                "x": 0.5,
+                "y": 0.72,
+                "width": 0.56,
+                "colour": "navy"
+              },
+              {
+                "id": "item-13",
+                "kind": "rays",
+                "x": 0.53,
+                "y": 0.27
+              }
+            ]
+          },
+          {
+            "id": "photo-8",
+            "src": "resource:template-s02-first-story-8.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-14",
+                "kind": "written",
+                "text": "a few words",
+                "x": 0.31,
+                "y": 0.6,
+                "width": 0.34
+              },
+              {
+                "id": "item-15",
+                "kind": "heart",
+                "x": 0.74,
+                "y": 0.6,
+                "width": 0.26,
+                "filled": 0.5
+              }
+            ]
+          },
+          {
+            "id": "photo-9",
+            "src": "resource:template-s02-first-story-9.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-16",
+                "kind": "person",
+                "x": 0.39,
+                "y": 0.68
+              },
+              {
+                "id": "item-17",
+                "kind": "person",
+                "x": 0.61,
+                "y": 0.68
+              }
+            ]
+          },
+          {
+            "id": "photo-10",
+            "src": "resource:template-s02-first-story-10.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-18",
+                "kind": "line",
+                "points": [
+                  {
+                    "x": 0.42,
+                    "y": 0.385
+                  },
+                  {
+                    "x": 0.3,
+                    "y": 0.42
+                  },
+                  {
+                    "x": 0.2,
+                    "y": 0.49
+                  },
+                  {
+                    "x": 0.1,
+                    "y": 0.6
+                  },
+                  {
+                    "x": 0.09,
+                    "y": 0.665
+                  },
+                  {
+                    "x": 0.2,
+                    "y": 0.7
+                  },
+                  {
+                    "x": 0.33,
+                    "y": 0.66
+                  },
+                  {
+                    "x": 0.36,
+                    "y": 0.615
+                  },
+                  {
+                    "x": 0.55,
+                    "y": 0.62
+                  },
+                  {
+                    "x": 0.72,
+                    "y": 0.615
+                  },
+                  {
+                    "x": 0.8,
+                    "y": 0.7
+                  },
+                  {
+                    "x": 0.89,
+                    "y": 0.75
+                  },
+                  {
+                    "x": 0.93,
+                    "y": 0.66
+                  },
+                  {
+                    "x": 0.88,
+                    "y": 0.54
+                  },
+                  {
+                    "x": 0.79,
+                    "y": 0.45
+                  },
+                  {
+                    "x": 0.66,
+                    "y": 0.39
+                  },
+                  {
+                    "x": 0.54,
+                    "y": 0.4
+                  },
+                  {
+                    "x": 0.42,
+                    "y": 0.385
+                  }
+                ]
+              },
+              {
+                "id": "item-19",
+                "kind": "stitched",
+                "text": "Place",
+                "x": 0.5,
+                "y": 0.755,
+                "width": 0.52
+              }
+            ]
+          },
+          {
+            "id": "photo-11",
+            "src": "resource:template-s02-first-story-11.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-20",
+                "kind": "band",
+                "text": "A Title",
+                "y": 0.69
+              },
+              {
+                "id": "item-21",
+                "kind": "rays",
+                "x": 0.45,
+                "y": 0.234
+              }
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who said these words, when and where, in plain words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-1"
+              ],
+              "at": 0.02
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-2"
+              ],
+              "at": 0.66
+            }
+          ]
+        },
+        {
+          "words": "The bridge: what the words leave open, and what the story will explain.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-3"
+              ],
+              "at": 0.36
+            }
+          ]
+        },
+        {
+          "words": "How the story began, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-4"
+              ],
+              "at": 0.02
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-5"
+              ],
+              "at": 0.46
+            }
+          ]
+        },
+        {
+          "words": "What went wrong.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "sew",
+              "targets": [
+                "item-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "tear",
+              "targets": [
+                "item-6"
+              ],
+              "at": 0.27
+            }
+          ]
+        },
+        {
+          "words": "What was good, and then what failed too, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-7"
+              ],
+              "at": 0.05
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-5"
+              ],
+              "at": 0.36
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-8"
+              ],
+              "at": 0.46
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-9"
+              ],
+              "at": 0.56
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-10"
+              ],
+              "at": 0.6
+            },
+            {
+              "action": "tear",
+              "targets": [
+                "item-9"
+              ],
+              "at": 0.78
+            },
+            {
+              "action": "tear",
+              "targets": [
+                "item-10"
+              ],
+              "at": 0.92
+            }
+          ]
+        },
+        {
+          "words": "What was different one time.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-11"
+              ],
+              "at": 0.04
+            }
+          ]
+        },
+        {
+          "words": "Where the other person comes in, with the place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-7"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-12"
+              ],
+              "at": 0.3
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-13"
+              ],
+              "at": 0.74
+            }
+          ]
+        },
+        {
+          "words": "What the two said to each other.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-8"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-14"
+              ],
+              "at": 0.04
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-15"
+              ],
+              "at": 0.42
+            },
+            {
+              "action": "fill",
+              "targets": [
+                "item-15"
+              ],
+              "at": 0.8
+            }
+          ]
+        },
+        {
+          "words": "What the person decided.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-9"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-16"
+              ],
+              "at": 0.2
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-17"
+              ],
+              "at": 0.66
+            }
+          ]
+        },
+        {
+          "words": "What stood in the way.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-10"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-18"
+              ],
+              "at": 0.12
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-19"
+              ],
+              "at": 0.76
+            }
+          ]
+        },
+        {
+          "words": "How it ended.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-11"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-20"
+              ],
+              "at": 0.14
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-21"
+              ],
+              "at": 0.8
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s03-second-person",
+      "title": "The next person of the story",
+      "titleIsDefault": true,
+      "context": "The first story has ended; now the next person comes in, with a film of the place and a photo of their own.",
+      "turn": "from somebody known, to somebody new",
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "clip",
+            "src": "resource:template-s03-second-person-1.mp4",
+            "clip_start": 0.0,
+            "clip_end": 1.95,
+            "speed": 0.5
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s03-second-person-2.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.35
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s03-second-person-3.jpg",
+            "move": "push_in",
+            "x": 0.5,
+            "y": 0.35
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "City",
+            "place": "bottom"
+          },
+          {
+            "id": "label-2",
+            "text": "Full Name",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Where the next person came into the story, over a film of the place in its time.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.44
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "The person's name, and what they needed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.2
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s04-second-story",
+      "title": "What came of it",
+      "titleIsDefault": true,
+      "context": "Takes up what the next person needed; tells what the person did, how it came back, and why the words were said.",
+      "turn": "from the one who helps, to the one who is helped back",
+      "template": "thread_cloth",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s04-second-story-1.jpg",
+            "items": [
+              {
+                "id": "item-1",
+                "kind": "rain"
+              },
+              {
+                "id": "item-2",
+                "kind": "pair",
+                "x": 0.5,
+                "y": 0.66
+              }
+            ]
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s04-second-story-2.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-3",
+                "kind": "stitched",
+                "text": "1900",
+                "x": 0.4,
+                "y": 0.74
+              }
+            ]
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s04-second-story-3.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-4",
+                "kind": "cross",
+                "x": 0.74,
+                "y": 0.3
+              },
+              {
+                "id": "item-5",
+                "kind": "heart",
+                "x": 0.25,
+                "y": 0.7
+              }
+            ]
+          },
+          {
+            "id": "photo-4",
+            "src": "resource:template-s04-second-story-4.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-6",
+                "kind": "stitched",
+                "text": "1900",
+                "x": 0.5,
+                "y": 0.57
+              }
+            ]
+          },
+          {
+            "id": "photo-5",
+            "src": "resource:template-s04-second-story-5.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-7",
+                "kind": "tear",
+                "x": 0.55,
+                "y": 0.5
+              }
+            ]
+          },
+          {
+            "id": "photo-6",
+            "src": "resource:template-s04-second-story-6.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-8",
+                "kind": "stitched",
+                "text": "1900",
+                "x": 0.32,
+                "y": 0.64
+              },
+              {
+                "id": "item-9",
+                "kind": "envelope",
+                "x": 0.62,
+                "y": 0.74,
+                "width": 0.36
+              }
+            ]
+          },
+          {
+            "id": "photo-7",
+            "src": "resource:template-s04-second-story-7.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-10",
+                "kind": "written",
+                "text": "a few words",
+                "x": 0.5,
+                "y": 0.7,
+                "width": 0.62
+              }
+            ]
+          },
+          {
+            "id": "photo-8",
+            "src": "resource:template-s04-second-story-8.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-11",
+                "kind": "stitched",
+                "text": "Place",
+                "x": 0.5,
+                "y": 0.2,
+                "width": 0.62
+              },
+              {
+                "id": "item-12",
+                "kind": "star",
+                "x": 0.21,
+                "y": 0.47
+              }
+            ]
+          },
+          {
+            "id": "photo-9",
+            "src": "resource:template-s04-second-story-9.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-13",
+                "kind": "band",
+                "text": "A Title",
+                "y": 0.72
+              },
+              {
+                "id": "item-14",
+                "kind": "pair",
+                "x": 0.5,
+                "y": 0.53,
+                "width": 0.36
+              }
+            ]
+          },
+          {
+            "id": "photo-10",
+            "src": "resource:template-s04-second-story-10.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-15",
+                "kind": "rays",
+                "x": 0.6,
+                "y": 0.31
+              },
+              {
+                "id": "item-16",
+                "kind": "stitched",
+                "text": "1900",
+                "x": 0.28,
+                "y": 0.54
+              }
+            ]
+          },
+          {
+            "id": "photo-11",
+            "src": "resource:template-s04-second-story-11.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-17",
+                "kind": "stitched",
+                "text": "1900",
+                "x": 0.28,
+                "y": 0.55
+              },
+              {
+                "id": "item-18",
+                "kind": "written",
+                "text": "a few words",
+                "x": 0.5,
+                "y": 0.7,
+                "width": 0.66
+              }
+            ]
+          },
+          {
+            "id": "photo-12",
+            "src": "resource:template-s04-second-story-12.jpg",
+            "way": "down",
+            "items": [
+              {
+                "id": "item-19",
+                "kind": "bow",
+                "y": 0.7
+              }
+            ]
+          },
+          {
+            "id": "photo-13",
+            "src": "resource:template-s04-second-story-13.jpg",
+            "way": "right",
+            "items": [
+              {
+                "id": "item-20",
+                "kind": "written",
+                "text": "a few words",
+                "x": 0.5,
+                "y": 0.68,
+                "width": 0.68
+              }
+            ]
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person did, in one short sentence.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-2"
+              ],
+              "at": 0.2
+            }
+          ]
+        },
+        {
+          "words": "What happened years later, with its year and place.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-3"
+              ],
+              "at": 0.04
+            }
+          ]
+        },
+        {
+          "words": "What the person did then.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-4"
+              ],
+              "at": 0.28
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-5"
+              ],
+              "at": 0.54
+            }
+          ]
+        },
+        {
+          "words": "How the person's own luck turned.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-6"
+              ],
+              "at": 0.16
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-5"
+              ],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "What it cost.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "sew",
+              "targets": [
+                "item-7"
+              ],
+              "at": 0.28
+            },
+            {
+              "action": "tear",
+              "targets": [
+                "item-7"
+              ],
+              "at": 0.86
+            }
+          ]
+        },
+        {
+          "words": "Who heard of it, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-8"
+              ],
+              "at": 0.04
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-9"
+              ],
+              "at": 0.42
+            }
+          ]
+        },
+        {
+          "words": "What the other one did, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-7"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-10"
+              ],
+              "at": 0.12
+            }
+          ]
+        },
+        {
+          "words": "What came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-8"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-11"
+              ],
+              "at": 0.06
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-12"
+              ],
+              "at": 0.62
+            }
+          ]
+        },
+        {
+          "words": "The best-known work of that time, and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-9"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-13"
+              ],
+              "at": 0.3
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-14"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "What it won, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-10"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-15"
+              ],
+              "at": 0.3
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-16"
+              ],
+              "at": 0.6
+            }
+          ]
+        },
+        {
+          "words": "When and about what the next words were said. \"One short sentence.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-11"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-17"
+              ],
+              "at": 0.06
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-18"
+              ],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "Why the words of the opening were said.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-12"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-19"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "How they came true again.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-13"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "sew",
+              "targets": [
+                "item-20"
+              ],
+              "at": 0.36
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s05-words-again",
+      "title": "The words again, still and silent",
+      "titleIsDefault": true,
+      "context": "The narrator has just said why the words were said; they come back once on the opening's photo.",
+      "turn": "from words heard, to words understood",
+      "template": "thread_quote",
+      "data": {
+        "src": "resource:template-s05-words-again-1.jpg",
+        "words": "The quotation, word for word: something failed, something held.",
+        "torn_word": "failed",
+        "held_word": "held",
+        "still": true
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 7.0,
+          "events": [
+            {
+              "action": "sew",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    },
+    {
+      "id": "s06-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "context": "After the words: a pause on a new photo of the person, then the closing question alone.",
+      "turn": "from the person's life, to the viewer's own",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s06-question-1.jpg",
+        "face": {
+          "x": 0.45,
+          "y": 0.18,
+          "w": 0.34,
+          "h": 0.22
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question on the viewer's own life, from something the story told.",
+          "mood": "neutral",
+          "events": []
+        }
+      ],
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      }
+    }
+  ]
+}

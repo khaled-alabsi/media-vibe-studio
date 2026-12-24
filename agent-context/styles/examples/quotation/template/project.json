@@ -431,7 +431,7 @@
     },
     {
       "id": "s06-later-quote",
-      "title": "Part 6: the person's words on what those years left",
+      "title": "Part 6: the person's words on those years",
       "template": "text_card",
       "context": "After the years between: what the person said of them later, on a quote card over a new photo.",
       "data": {
@@ -470,7 +470,7 @@
     },
     {
       "id": "s07-choices",
-      "title": "Part 7: the choices behind the words, one photo to each",
+      "title": "Part 7: the choices, one photo to each",
       "template": "spotlight_photo",
       "context": "The choices the words speak of, one photo to each, each with its year and place.",
       "data": {
