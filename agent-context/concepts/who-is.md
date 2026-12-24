@@ -561,7 +561,8 @@ you found: the scene, the old words, what was wrong, the new words.
   low-cut evening dress. ✅ A quiet portrait with the eyes lowered. When no such photo is left, swap it in from the scene that uses it.
 - A photo with a stranger in it, beside the subject or alone (a visitor in front of a wall, a passer-by), is not shown at words
   that speak of somebody, by name or not ("a friend said"): a viewer takes the stranger for that person. Cut the stranger out of
-  the photo, or take another.
+  the photo, or take another. The same holds for a co-star the words do not name (a kiss in a film, an arm round the shoulder) at
+  words of the person's own marriage or children: a viewer takes the co-star for the husband or the wife.
 - Read every word that can be read in the photo (a name card on a table, a badge, a poster behind him). When it names another
   person, or another film than the sentence speaks of, cut it out of the photo or take another photo: a viewer takes a name card
   before a person for that person's name. ❌ An actor at a table behind the card "Carl Rinsch, director". A sign or a name that is
@@ -1041,8 +1042,8 @@ touches, look at those scenes, and send the video.
   name or not ("a man asked him"), while the face of the person before is still shown: read every sentence with a family
   word, another person's name or a person with no name beside its stills, and ask whose face a viewer would take it for.
 - Refuse as `major` a photo with a stranger in it, beside the subject or alone, at words that speak of somebody else ("a friend
-  said"), and a caption over lettering in
-  the photo.
+  said"), a co-star the words do not name (a kiss in a film) at words of the subject's own marriage or children, and a caption
+  over lettering in the photo.
 - Refuse as `major` a sweep, a flash or another effect the constitution allows once that is seen twice (rule 37): count it on the
   stills of the whole video.
 - Refuse as `major` a photo at a death that a family would not put on the funeral card (a party, a laugh, revealing clothes).
