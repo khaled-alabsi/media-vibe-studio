@@ -1,0 +1,1438 @@
+{
+ "name": "Who was James Earl Jones (film set, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "james-earl-jones-voice-returns",
+ "thread": "A boy who could not get his words out missed speaking; a teacher's doubt gave him his voice back, his father's words kept him acting, and the theater where he got stuck on a word now has his name.",
+ "drawingLook": "screen-print",
+ "pictures": [
+  {
+   "file": "role-1-boxing-ring.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun stands an empty boxing ring in the open air. Three black ropes run round four black posts above a white floor. A small stool and a bucket stand at the far side of the floor. A pair of round black boxing gloves hangs by its lace over the lowest front rope. Behind the ring rise the empty rows of a wooden stand. Nobody is there.",
+   "review": {
+    "critic_saw": "a boxing ring before or after a fight",
+    "accepted": true,
+    "prompt_passes": [
+     "An empty boxing ring in the open air with a pair of old boxing gloves on its rope.",
+     "An open-air boxing ring of the 1910s with thick posts and three ropes, a stool and a bucket in its far corner, a pair of old round leather gloves hung over the front rope, empty wooden stands behind.",
+     "Under a red sky with a white sun stands an empty boxing ring in the open air. Three black ropes run round four black posts above a white floor. A small stool and a bucket stand at the far side of the floor. A pair of round black boxing gloves hangs by its lace over the lowest front rope. Behind the ring rise the empty rows of a wooden stand. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old open-air boxing ring with gloves on the rope",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a boxing ring",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-bomber.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun and white clouds a long black jet bomber, seen from below, climbs to the upper left. Two pairs of engines hang under each swept wing. The doors of its bomb bay stand open, and one plain black bomb lies in the white bay. Below it rise sharp white mountains with black shadow sides, and small black firs stand in the snow in front. Nobody is there.",
+   "review": {
+    "critic_saw": "a Cold War bomber with a bomb",
+    "accepted": true,
+    "prompt_passes": [
+     "A big jet bomber with an open bomb bay flies over sharp snowy mountains.",
+     "A long black jet bomber of the 1960s, seen from below, with swept wings, engines in pairs under them and its bomb bay open on one bomb, flies over sharp snowy mountains with firs in front.",
+     "Under a red sky with a white sun and white clouds a long black jet bomber, seen from below, climbs to the upper left. Two pairs of engines hang under each swept wing. The doors of its bomb bay stand open, and one plain black bomb lies in the white bay. Below it rise sharp white mountains with black shadow sides, and small black firs stand in the snow in front. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a jet bomber with an open bomb bay over snowy mountains",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the plane touched the peaks; it was moved clear of them as asked",
+      "passed": true,
+      "score": 5
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a bomber on its way to its target",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-king-s-throne.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "In a red palace hall with three tall white arched windows a tall black throne stands on three white steps. A white crown with a black outline stands on its red cushion. A potted palm stands on each side of it and a thick black column at each edge of the picture. A long red carpet runs down the steps towards us over a white tiled floor. Nobody is there.",
+   "review": {
+    "critic_saw": "an empty throne in a royal palace",
+    "accepted": true,
+    "prompt_passes": [
+     "A tall empty throne with a crown on its seat.",
+     "A tall carved throne with a crown on its seat stands on three steps in a palace hall between columns and palms, a long carpet leads up to it.",
+     "In a red palace hall with three tall white arched windows a tall black throne stands on three white steps. A white crown with a black outline stands on its red cushion. A potted palm stands on each side of it and a thick black column at each edge of the picture. A long red carpet runs down the steps towards us over a white tiled floor. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the throne of a rich king with his crown on it",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a king's throne",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-baseball-field.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun a white path runs between tall black corn with ears on both sides to a black barn with a white door. At the near end of the path lies a black home plate, and two black base lines run from it towards the corn. A white ball and a black bat lie in front. Nobody is there.",
+   "review": {
+    "critic_saw": "a baseball field in a cornfield",
+    "accepted": true,
+    "prompt_passes": [
+     "A baseball home plate, a bat and a ball on a farm between tall rows of corn.",
+     "On a farm a path between tall rows of corn leads to a barn; at its near end lie a home plate with two base lines, a bat and a ball.",
+     "Under a red sky with a white sun a white path runs between tall black corn with ears on both sides to a black barn with a white door. At the near end of the path lies a black home plate, and two black base lines run from it towards the corn. A white ball and a black bat lie in front. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a baseball field on a corn farm",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "baseball in the corn",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-lion-and-cub.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "On a white grassy plain a big black lion with a thick pointed mane and a white face lies and looks at us, and a small black cub with a white face sits on his left and leans its head towards him. Behind them a large white sun hangs low in a red sky, and a wide black tree with a flat crown grows on the right on a low black hill. Tufts of black grass stand in front.",
+   "review": {
+    "critic_saw": "a lion father and his cub on the African savanna",
+    "accepted": true,
+    "prompt_passes": [
+     "A big lion with a cub on a grassy plain.",
+     "A big male lion with a thick mane lies beside a small sitting cub on an African plain, a wide flat tree and a low sun behind them.",
+     "On a white grassy plain a big black lion with a thick pointed mane and a white face lies and looks at us, and a small black cub with a white face sits on his left and leans its head towards him. Behind them a large white sun hangs low in a red sky, and a wide black tree with a flat crown grows on the right on a low black hill. Tufts of black grass stand in front."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a lion and his cub on a plain",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "two whole animals, no person, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "a branch stood apart from the trunk; it was joined to it as asked",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a lion father with his cub",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-dark-lord.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Seen from behind, his head facing straight away from us, a tall broad man in a long black cape with a high collar stands alone before a wide window with two black posts. His head is bare, and black boots show below the cape. Outside, in red space with white stars, a big black ship of plain boxes shoots at a small black ship that flees to the left, and a white planet with red stripes hangs on the right. A low black rail stands before the window, and the white floor has thin black lines that run towards him. Only his back shows.",
+   "review": {
+    "critic_saw": "a space villain on the bridge of his starship",
+    "accepted": true,
+    "prompt_passes": [
+     "A dark villain in a long black cape watches from a spaceship's window as a small ship is hunted.",
+     "A tall broad man in a long black cape with a high collar, seen from behind, his short-haired head bare, stands alone at a wide window of a spaceship; outside a big ship shoots at a small one that flees.",
+     "Seen from behind, his head facing straight away from us, a tall broad man in a long black cape with a high collar stands alone before a wide window with two black posts. His head is bare, and black boots show below the cape. Outside, in red space with white stars, a big black ship of plain boxes shoots at a small black ship that flees to the left, and a white planet with red stripes hangs on the right. A low black rail stands before the window, and the white floor has thin black lines that run towards him. Only his back shows."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a dark lord watches a hunt in space",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "an invented villain from behind, no real person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one head from behind, two boots, arms under the cape, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the villain of a space film",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "one figure from behind, whole",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "him-2001.jpg",
+   "credit": "James Earl Jones in Baltimore, 2001 (cut), Kingkongphoto, www.celebrity-photos.com, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_Baltimore.jpg"
+  },
+  {
+   "file": "him-1961.jpg",
+   "credit": "James Earl Jones, 1961 (cut), Carl Van Vechten, public domain, https://commons.wikimedia.org/wiki/File:Jones,_James_Earl_3.jpg"
+  },
+  {
+   "file": "mississippi-field.jpg",
+   "credit": "Day laborers picking cotton near Clarksdale, Mississippi, November 1939 (cut, enlarged), Marion Post Wolcott, Library of Congress, no known copyright restrictions, https://www.flickr.com/photos/library_of_congress/2178270083/"
+  },
+  {
+   "file": "father-1939.jpg",
+   "credit": "Robert Earl Jones in the film Lying Lips, 1939 (cut, enlarged), Micheaux Film Corporation, public domain, https://commons.wikimedia.org/wiki/File:Robert_Earl_Jones_in_Lying_Lips.jpg"
+  },
+  {
+   "file": "mississippi-cotton.jpg",
+   "credit": "Day laborers picking cotton near Clarksdale, Mississippi, November 1939 (cut, enlarged), Marion Post Wolcott, Library of Congress, no known copyright restrictions, https://www.flickr.com/photos/library_of_congress/2178269351/"
+  },
+  {
+   "file": "grapefruit.jpg",
+   "credit": "Grapefruit (cut, enlarged), tkksummers, CC BY-SA 2.0, https://www.flickr.com/photos/tkksummers/3348589508/"
+  },
+  {
+   "file": "schoolroom.jpg",
+   "credit": "Old-time schoolroom, Mitte Museum, Berlin, 2015 (cut, enlarged), quinet, CC BY 2.0, https://www.flickr.com/photos/quinet/30163429713/"
+  },
+  {
+   "file": "class-desks.jpg",
+   "credit": "Schoolroom at Burnaby Village Museum (cut, enlarged), Ruth and Dave, CC BY 2.0, https://www.flickr.com/photos/ruthanddave/35912105273/"
+  },
+  {
+   "file": "michigan-union-1940.jpg",
+   "credit": "Michigan Union Building, University of Michigan, postcard, about 1940 (cut, enlarged), Tichnor Brothers, public domain, https://commons.wikimedia.org/wiki/File:Michigan_Union_Building,_University_of_Michigan,_Ann_Arbor,_Michigan_(68207).jpg"
+  },
+  {
+   "file": "ramsdell-theatre.jpg",
+   "credit": "Ramsdell Theatre, Manistee, Michigan, 2012 (cut, enlarged), Cbl62, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Ramsdell_Theatre,_Manistee,_Michigan.JPG"
+  },
+  {
+   "file": "father-1938.jpg",
+   "credit": "Robert Earl Jones, 1938 (cut), Carl Van Vechten, public domain, https://commons.wikimedia.org/wiki/Category:Robert_Earl_Jones"
+  },
+  {
+   "file": "cort-theatre.jpg",
+   "credit": "Inside the James Earl Jones Theatre, the former Cort Theatre, New York, April 2025 (cut), Epicgenius, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/Category:James_Earl_Jones_Theatre"
+  },
+  {
+   "file": "him-profile-1961.jpg",
+   "credit": "James Earl Jones, 1961 (cut), Carl Van Vechten, public domain, https://commons.wikimedia.org/wiki/File:Jones,_James_Earl_6.jpg"
+  },
+  {
+   "file": "him-cap-smile-2013.jpg",
+   "credit": "James Earl Jones at a rehearsal in Sydney, 2013 (cut), Eva Rinaldi, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_(8356216260).jpg"
+  },
+  {
+   "file": "jack-johnson-1910.jpg",
+   "credit": "The boxer Jack Johnson, about 1910 (cut), Bain News Service, public domain, https://commons.wikimedia.org/wiki/File:Jack_Johnson_boxer.jpg"
+  },
+  {
+   "file": "tony-award.jpg",
+   "credit": "Tony Award (cut), PhilipRomanoPhoto, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:TonyAward-byPhilipRomano.jpg"
+  },
+  {
+   "file": "oscar-1988.jpg",
+   "credit": "Oscar statue at the Academy Awards, 1988 (cut, enlarged), Alan Light, CC BY 2.0, https://www.flickr.com/photos/alan-light/2086730428/"
+  },
+  {
+   "file": "george-lucas.jpg",
+   "credit": "George Lucas (cut, enlarged), James Santelli, Neon Tommy, CC BY-SA 2.0, https://www.flickr.com/photos/neontommy/6339542462/"
+  },
+  {
+   "file": "him-1991.jpg",
+   "credit": "James Earl Jones at the Emmy Governors Ball, 1991 (cut, enlarged), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:James_Earl_Jones.jpg"
+  },
+  {
+   "file": "him-medal-1992.jpg",
+   "credit": "James Earl Jones receives the National Medal of Arts, 1992 (cut, enlarged), George H. W. Bush Presidential Library, public domain, https://commons.wikimedia.org/wiki/Category:James_Earl_Jones"
+  },
+  {
+   "file": "him-laughing-2010.jpg",
+   "credit": "James Earl Jones laughing, 2010 (cut), John Mathew Smith, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:A_laughing_James_Earl_Jones.jpg"
+  },
+  {
+   "file": "othello-1829.jpg",
+   "credit": "Othello and Desdemona, painting, 1829 (cut, enlarged), Alexandre-Marie Colin, public domain, https://commons.wikimedia.org/wiki/Category:Alexandre-Marie_Colin"
+  },
+  {
+   "file": "othello-1971.jpg",
+   "credit": "James Earl Jones as Othello, 1971 (cut), Kathleen Ballard, Los Angeles Times, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:JonesClayburghOthello1971.jpg"
+  },
+  {
+   "file": "theater-2022.jpg",
+   "credit": "James Earl Jones Theatre, New York, 2022 (cut, enlarged), Philip Romano, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:JamesEarlJonesTheatre.jpg"
+  },
+  {
+   "file": "him-2010.jpg",
+   "credit": "James Earl Jones, 2010 (cut), Stuart Crawford, CC BY 2.0, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_2010.jpg"
+  },
+  {
+   "file": "him-2002.jpg",
+   "credit": "James Earl Jones with Congressman Vern Ehlers, 2002 (cut, enlarged), Office of Congressman Vern Ehlers, public domain, https://commons.wikimedia.org/wiki/File:Vern_Ehlers_and_James_Earl_Jones.jpg"
+  },
+  {
+   "file": "2009-white-house-othello.mp4",
+   "credit": "James Earl Jones performs Shakespeare at the White House Poetry Jam, 2009 (cut), The White House, public domain, https://commons.wikimedia.org/wiki/File:James_Earl_Jones_Performs_Shakespeare_at_the_White_House_Poetry_Jam-_(3_of_8).webm"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the dark lord of Star Wars last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "ring",
+      "src": "resource:role-1-boxing-ring.png"
+     },
+     {
+      "id": "bomber",
+      "src": "resource:role-2-bomber.png"
+     },
+     {
+      "id": "throne",
+      "src": "resource:role-3-king-s-throne.png"
+     },
+     {
+      "id": "field",
+      "src": "resource:role-4-baseball-field.png"
+     },
+     {
+      "id": "lion",
+      "src": "resource:role-5-lion-and-cub.png"
+     },
+     {
+      "id": "dark_lord",
+      "src": "resource:role-6-dark-lord.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the voice",
+   "titleIsDefault": true,
+   "context": "After the roles: the face behind the voice of the last drawing's villain, then the boy who hardly spoke, and his name.",
+   "turn": "from the most famous voice of a villain to a boy who does not speak",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "voice",
+      "kind": "photo",
+      "src": "resource:him-2001.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:him-1961.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "James Earl Jones",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know his voice from Star Wars, as Darth Vader's.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "voice"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Du kennst seine Stimme aus „Star Wars“, als die von Darth Vader."
+    },
+    {
+     "words": "As a child, James Earl Jones hardly spoke for years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his voice"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.2
+      }
+     ],
+     "subtitle": "Als Kind sprach James Earl Jones jahrelang kaum ein Wort."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a boy who hardly spoke; the life now starts with what silenced him.",
+   "turn": "from a silent boy to an actor who thinks of giving up",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "mississippi",
+      "src": "resource:mississippi-field.jpg",
+      "year": 1931,
+      "caption": "Mississippi"
+     },
+     {
+      "id": "father_gone",
+      "src": "resource:father-1939.jpg",
+      "year": 1931,
+      "caption": "Robert Earl Jones"
+     },
+     {
+      "id": "leaving",
+      "src": "resource:mississippi-cotton.jpg",
+      "year": 1936
+     },
+     {
+      "id": "grapefruit",
+      "src": "resource:grapefruit.jpg",
+      "year": 1945
+     },
+     {
+      "id": "school",
+      "src": "resource:schoolroom.jpg",
+      "year": 1945
+     },
+     {
+      "id": "aloud",
+      "src": "resource:class-desks.jpg",
+      "year": 1945
+     },
+     {
+      "id": "university",
+      "src": "resource:michigan-union-1940.jpg",
+      "year": 1949,
+      "caption": "University of Michigan"
+     },
+     {
+      "id": "acting",
+      "src": "resource:ramsdell-theatre.jpg",
+      "year": 1952,
+      "caption": "Ramsdell Theatre"
+     },
+     {
+      "id": "father",
+      "src": "resource:father-1938.jpg",
+      "year": 1952
+     },
+     {
+      "id": "broadway",
+      "src": "resource:cort-theatre.jpg",
+      "year": 1958,
+      "caption": "Cort Theatre, New York"
+     },
+     {
+      "id": "stuck",
+      "src": "resource:him-profile-1961.jpg",
+      "year": 1958
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "It began when he had to move. He was born in nineteen thirty-one, after his father left. His grandparents raised him. Leaving Mississippi broke his heart, and he started to stutter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "hardly spoke"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "mississippi"
+       ],
+       "at": 0.14
+      },
+      {
+       "action": "show",
+       "targets": [
+        "father_gone"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "father_gone"
+       ],
+       "at": 0.41
+      },
+      {
+       "action": "show",
+       "targets": [
+        "leaving"
+       ],
+       "at": 0.66
+      }
+     ],
+     "subtitle": "Es begann mit einem Umzug. Er kam 1931 zur Welt, nachdem sein Vater gegangen war. Seine Großeltern zogen ihn auf. Der Abschied von Mississippi brach ihm das Herz, und er begann zu stottern."
+    },
+    {
+     "words": "So he wrote, even a poem on grapefruit. His teacher, Donald Crouch, said it was too good to be his.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he started to stutter"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "grapefruit"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Also schrieb er, sogar ein Gedicht über Grapefruits. Sein Lehrer Donald Crouch sagte, es sei zu gut, um von ihm zu sein."
+    },
+    {
+     "words": "To prove it was his, Jones said it aloud. He did not stutter.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "too good to be his"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aloud"
+       ],
+       "at": 0.04
+      }
+     ],
+     "subtitle": "Um zu beweisen, dass es von ihm war, sagte Jones es laut auf. Er stotterte nicht."
+    },
+    {
+     "words": "He had missed talking. At university, medicine was too hard, and he chose acting. His parents' families were enemies, so he was twenty-one when he first met his father, an actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "said it aloud"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "university"
+       ],
+       "at": 0.13
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "university"
+       ],
+       "at": 0.17
+      },
+      {
+       "action": "show",
+       "targets": [
+        "acting"
+       ],
+       "at": 0.38
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "acting"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "show",
+       "targets": [
+        "father"
+       ],
+       "at": 0.7
+      }
+     ],
+     "subtitle": "Das Sprechen hatte ihm gefehlt. An der Universität war Medizin zu schwer, und er wählte die Schauspielerei. Die Familien seiner Eltern waren verfeindet, und so traf er seinen Vater, einen Schauspieler, erst mit 21."
+    },
+    {
+     "words": "On Broadway, his first speaking part was a servant. There he got stuck on one word.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "acting"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "broadway"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "broadway"
+       ],
+       "at": 0.28
+      },
+      {
+       "action": "show",
+       "targets": [
+        "stuck"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Am Broadway war seine erste Sprechrolle ein Diener. Dort blieb er an einem Wort hängen."
+    },
+    {
+     "words": "He thought about quitting, until his father saw him in a play.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "got stuck"
+     },
+     "events": [],
+     "subtitle": "Er dachte ans Aufhören, bis sein Vater ihn in einem Stück sah."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-quote",
+   "title": "What his father told him",
+   "titleIsDefault": true,
+   "context": "His father has just seen him in a play while he thought of quitting; he tells in his own words what his father said.",
+   "turn": "from a man who doubts to a son who has heard what he needed",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "He said, 'You can act.' ... Father to son, that's all I needed to hear.",
+    "author": "James Earl Jones, 2009",
+    "face": {
+     "src": "resource:him-2010.jpg",
+     "focus": 0
+    }
+   },
+   "animations": [
+    {
+     "words": "At seventy-eight, Jones told a newspaper about it in these words. \"He said, 'You can act.' Father to son, that's all I needed to hear.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his father saw him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.46
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8,
+     "subtitle": "Mit 78 erzählte Jones einer Zeitung davon: „Er sagte: ‚Du kannst spielen.‘ Vom Vater zum Sohn, mehr musste ich nicht hören.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-works",
+   "title": "The works",
+   "titleIsDefault": true,
+   "context": "His father's words have just kept him acting; now come the play that made him a star and the two fathers he gave his voice to.",
+   "turn": "from an actor who doubts to the voice of two fathers",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "ring",
+      "kind": "photo",
+      "src": "resource:role-1-boxing-ring.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "champion",
+      "kind": "photo",
+      "src": "resource:jack-johnson-1910.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "tony",
+      "kind": "photo",
+      "src": "resource:tony-award.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:oscar-1988.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "lucas",
+      "kind": "photo",
+      "src": "resource:george-lucas.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "vader",
+      "kind": "photo",
+      "src": "resource:role-6-dark-lord.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "lying",
+      "kind": "photo",
+      "src": "resource:him-1991.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "family",
+      "kind": "photo",
+      "src": "resource:him-2002.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "lion",
+      "kind": "photo",
+      "src": "resource:role-5-lion-and-cub.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "dopey",
+      "kind": "photo",
+      "src": "resource:him-laughing-2010.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "boxer",
+      "text": "Jack Johnson, boxing champion",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He went on acting. His big break was The Great White Hope. It is about a Black boxing champion, hunted because he loves a white woman.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "You can act"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ring"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "champion"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "text",
+       "targets": [
+        "boxer"
+       ],
+       "at": 0.58
+      }
+     ],
+     "subtitle": "Er spielte weiter. Sein Durchbruch war „Die große weiße Hoffnung“. Es geht um einen schwarzen Boxmeister, der gejagt wird, weil er eine weiße Frau liebt."
+    },
+    {
+     "words": "Jones played him, and took home Tonys for it and for the play Fences. Later he got an honorary Oscar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "champion"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tony"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.78
+      }
+     ],
+     "subtitle": "Jones spielte ihn und gewann dafür und für das Stück „Fences“ je einen Tony. Später bekam er einen Ehrenoscar."
+    },
+    {
+     "words": "Before that, George Lucas was looking for a dark voice for Darth Vader, who hunts the rebels. Jones gave him one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an honorary Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lucas"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "vader"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Davor suchte George Lucas eine dunkle Stimme für Darth Vader, der die Rebellen jagt. Jones gab sie ihm."
+    },
+    {
+     "words": "Vader says he is the hero's father. Jones thought that Vader was lying.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Darth Vader"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lying"
+       ],
+       "at": 0.52
+      }
+     ],
+     "subtitle": "Vader sagt, er sei der Vater des Helden. Jones dachte, dass Vader lügt."
+    },
+    {
+     "words": "Jones was a father himself. He met Cecilia Hart in a police series, and married her. Flynn is their son.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "father"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "family"
+       ],
+       "at": 0.03
+      }
+     ],
+     "subtitle": "Jones war selbst Vater. Er lernte Cecilia Hart in einer Polizeiserie kennen und heiratete sie. Flynn ist ihr Sohn."
+    },
+    {
+     "words": "In The Lion King, Jones is King Mufasa, a father killed by his own brother. Jones said that his king became a dopey dad.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a father"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "lion"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "dopey"
+       ],
+       "at": 0.66
+      }
+     ],
+     "subtitle": "In „Der König der Löwen“ ist Jones König Mufasa, ein Vater, den der eigene Bruder tötet. Jones sagte, sein König sei ein alberner Papa geworden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-his-voice",
+   "title": "His own voice at the White House",
+   "titleIsDefault": true,
+   "context": "The viewer has only heard of his voice as two kings of the screen; now he is seen and heard himself, as a general who says that he speaks badly.",
+   "turn": "from a hidden voice to a man who speaks at the White House",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2009-white-house-othello.mp4",
+    "recording_width": 1280,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 0.3,
+    "speed": 1,
+    "film_sound": false,
+    "crop": {
+     "x": 0.17,
+     "y": 0.02,
+     "width": 0.66,
+     "height": 0.66
+    }
+   },
+   "animations": [
+    {
+     "words": "At the White House, he played Othello, Shakespeare's general. Othello says that he speaks badly.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his king"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Im Weißen Haus spielte er Othello, den General bei Shakespeare. Othello sagt, er rede schlecht."
+    },
+    {
+     "words": "Rude am I in my speech, and little blessed with the soft phrase of peace.",
+     "mood": "neutral",
+     "recording": "resource:2009-white-house-othello.mp4@0.3-6.6",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "speaks badly"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Ich bin von rauem Wort und schlecht begabt mit sanfter Friedensrede.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-theater",
+   "title": "The wife and the theater",
+   "titleIsDefault": true,
+   "context": "Othello has just begun his speech on the White House stage; the speech is about his wife, and leads to the woman who played her beside Jones.",
+   "turn": "from a widower to a man with his name on a theater",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:othello-1829.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:othello-1971.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:theater-2022.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "othello",
+      "x": 0.42,
+      "y": 0.13,
+      "w": 0.24,
+      "h": 0.12,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Othello then tells how he won his wife.",
+     "mood": "neutral",
+     "take": 42,
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "my speech"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "othello"
+       ],
+       "at": 0.05
+      }
+     ],
+     "subtitle": "Dann erzählt Othello, wie er seine Frau gewann."
+    },
+    {
+     "words": "Cecilia had played her, beside Jones on Broadway. She died of cancer in twenty sixteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his wife"
+     },
+     "events": [],
+     "subtitle": "Cecilia hatte sie gespielt, neben Jones am Broadway. Sie starb 2016 an Krebs."
+    },
+    {
+     "words": "Broadway named a theater after Jones in twenty twenty-two. There he had once got stuck on a word.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "on Broadway"
+     },
+     "events": [],
+     "subtitle": "Der Broadway benannte 2022 ein Theater nach Jones. Dort war er einst an einem Wort hängen geblieben."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "A theater has just been given his name; two years later he dies, and another great actor says what he was to him.",
+   "turn": "from a man with his name on a theater to another actor's hero",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:him-medal-1992.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.06,
+     "w": 0.36,
+     "h": 0.24
+    },
+    "name": "James Earl Jones",
+    "born": 1931,
+    "died": 2024
+   },
+   "animations": [
+    {
+     "words": "Jones died in twenty twenty-four. Afterwards, Denzel Washington called him his hero.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a theater after Jones"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.08,
+       "seconds": 4.8
+      }
+     ],
+     "subtitle": "Jones starb 2024. Danach nannte Denzel Washington ihn seinen Helden."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him smiling under a cap, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:him-cap-smile-2013.jpg",
+    "face": {
+     "x": 0.16,
+     "y": 0.02,
+     "w": 0.76,
+     "h": 0.52
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which James Earl Jones film do you like best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6,
+     "subtitle": "Welcher Film mit James Earl Jones gefällt dir am besten?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
