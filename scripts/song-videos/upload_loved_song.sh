@@ -19,6 +19,9 @@ folder="$(cd "$(dirname "$0")" && pwd)"
 texts="$folder/../../internal/works/song-visualizer/youtube"
 videos="$HOME/projects/mvs-sp/temp/films/pc"
 [ -d /Volumes/SSD120/d2v ] && videos="/Volumes/SSD120/d2v/song-videos-1080p"      # the Mac's own disk is nearly full
+# The home server's drive goes before both. macOS may refuse a program the mounted folder, which only listing it shows
+network_videos="/Volumes/drive-1tb/song-videos/1080p"
+mkdir -p "$network_videos" 2>/dev/null && ls "$network_videos" >/dev/null 2>&1 && videos="$network_videos"
 mkdir -p "$videos"
 pc_videos="pc:C:/Users/Khale/song-visualizer/out"
 schedule="internal/works/upload-schedule/upload_schedule.py"

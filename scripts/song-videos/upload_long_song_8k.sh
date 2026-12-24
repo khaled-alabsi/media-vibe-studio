@@ -7,7 +7,7 @@
 #        2. bash upload_long_song_8k.sh upload <song> <effect> "<song title>" "<tags, comma>"      (fetches the video when it is not here)
 #             the video is called "<song title> - PJ ABSI" on YouTube, with no words that explain it: give the song's own title alone.
 # It needs <song>-<effect>-8k.mp4 and -8k-mvs.mp4 on the PC (render_8k_queue_pc.cmd), and in youtube/ <song>-<effect>.txt and -thumbnail.jpg.
-# The PC keeps both videos; the copies on the external SSD SSD120 (on the Mac's disk without it) are deleted at the end. It ends with CHECKED, UPLOAD ENDED, or STOPPED and the reason.
+# The PC keeps both videos; the copies on the home server's drive (else on the SSD SSD120, else on the Mac's disk) are deleted at the end. It ends with CHECKED, UPLOAD ENDED, or STOPPED and the reason.
 set -u
 export PATH="/opt/homebrew/bin:$PATH"
 song="$2"
@@ -16,6 +16,9 @@ folder="$(cd "$(dirname "$0")" && pwd)"
 texts="$folder/../../internal/works/song-visualizer/youtube"
 videos="$HOME/projects/mvs-sp/temp/films/8k"
 [ -d /Volumes/SSD120/d2v ] && videos="/Volumes/SSD120/d2v/song-videos-8k"      # the Mac's own disk is nearly full
+# The home server's drive goes before both. macOS may refuse a program the mounted folder, which only listing it shows
+network_videos="/Volumes/drive-1tb/song-videos/8k"
+mkdir -p "$network_videos" 2>/dev/null && ls "$network_videos" >/dev/null 2>&1 && videos="$network_videos"
 pc_videos="pc:D:/song-videos-8k"
 marked_video="$videos/$name-8k-mvs.mp4"
 raw_video="$videos/$name-8k.mp4"
