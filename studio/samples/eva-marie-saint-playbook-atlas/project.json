@@ -1,0 +1,768 @@
+{
+ "name": "Who was Eva Marie Saint (Atlas of Everything, German subtitles)",
+ "thread": "Eva Marie Saint wanted to act without growing old alone like the unmarried older actresses she met; being judged too new, and then films that pulled her from her children, stood in the way, and keeping both cost her big parts and in the end the husband who had stood beside both.",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "concept": "who-is",
+ "style": "black",
+ "videoStyle": "who-is-actor",
+ "taste": "film-reel",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "eva-marie-saint-bittersweet",
+ "pictures": [
+  {
+   "file": "submarine-island.png",
+   "prompt": "Seen strictly from behind, a slim woman of about forty, of medium height, with a graceful narrow build and short wavy blonde hair that curls under at the nape, as in the reference photo. She wears a plain knee-length 1960s summer dress and a light cardigan. She stands on a rocky New England island shore on a bright morning, and far in front of her a dark grey submarine lies run aground in the shallows near the beach, tilted on the rocks. Her head faces straight ahead, away from us. No other people. We see only her back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "covered-wagon.png",
+   "prompt": "Seen strictly from behind, a slim woman of about fifty, of medium height, with a sturdy narrow build and chin-length silver-blonde hair under a plain cotton bonnet, as in the reference photo. She wears a long faded pioneer dress with a shawl over her shoulders, and stands on the open grass prairie at golden hour. Far in front of her a canvas-topped covered wagon with big wooden wheels stands on the plain, and nobody is near it. Her head faces straight ahead, away from us. No other people. We see only her back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "kansas-farmhouse.png",
+   "prompt": "Seen strictly from behind, a slim elderly woman of about eighty, of medium height, with a slight build and a soft chin-length bob of blonde and white hair, as in the reference photo. She wears a simple pale cotton blouse and a long cardigan. She stands at the edge of a cornfield in Kansas at sunset, and ahead of her a white wooden farmhouse with a porch stands among the tall corn, with a red cape draped over the porch rail. Her head faces straight ahead, away from us. No other people. We see only her back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "water-bender.png",
+   "prompt": "Seen strictly from behind, an elderly woman in painterly animated style, of about eighty, small and slim, with white hair as in the reference photo, worn in a low bun with two long loose strands. She wears long blue and white robes of a northern water tribe with a fur-trimmed collar, and stands on a snowy cliff at dusk above a calm sea. Both of her raised hands are lifted in front of her, drawing a glowing ribbon of water up through the air in a long curve. Her head faces straight ahead, away from us. No other people. We see only her back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "mount-rushmore.png",
+   "prompt": "A wide view of Mount Rushmore in South Dakota. The whole upper half of the picture is the famous granite mountain with its four colossal carved stone heads of presidents side by side in one row: George Washington, Thomas Jefferson, Theodore Roosevelt and Abraham Lincoln. The heads are part of the mountain's cliff, bigger than houses, with broken rock below them. Low in the picture, small against the mountain, one slim young woman of about thirty-five with short wavy blonde hair, as in the reference photo, stands on a bare rock ledge with her back to us and looks up at the four stone heads. She wears a plain fitted 1950s travelling suit, a short jacket and a knee-length skirt. Her head faces straight ahead, away from us, so we see only her hair and her back. She is the only living person.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "dockside-glove.png",
+   "prompt": "Seen strictly from behind, a slim young woman of about thirty, of medium height, with a slight build and shoulder-length wavy blonde hair swept back from the face, as in the reference photo. She wears a plain long light-grey 1950s wool cloth coat that reaches below her knees, and flat shoes. In her lowered right hand she holds one white glove, bright white against the coat; both her hands are bare. She stands on the wooden planks of a foggy 1950s harbor pier, with a tall iron fence ahead of her, and behind the fence the high, plain, evenly dark side of a cargo ship, seen from its middle with bow and stern outside the picture, and two harbor cranes. Her head faces straight ahead, away from us. No other people. We see only her back.",
+   "credit": "Picture made by FLUX.2 klein 4B (Black Forest Labs), Apache 2.0",
+   "drawn": true
+  },
+  {
+   "file": "005-eva-marie-saint-promo-portrait-c-1951.jpg",
+   "prompt": "005-eva-marie-saint-promo-portrait-c-1951",
+   "credit": "Eva Marie Saint Promo Portrait, c. 1951.jpg, 20th Century Fox. Photographer not credited, Public domain, https://commons.wikimedia.org/wiki/File:Eva_Marie_Saint_Promo_Portrait,_c._1951.jpg"
+  },
+  {
+   "file": "004-eva-marie-saint-in-her-cheerleader-unifo.jpg",
+   "prompt": "004-eva-marie-saint-in-her-cheerleader-unifo",
+   "credit": "Eva Marie Saint in her cheerleader uniform in Bethlehem Central High School, 1942.jpg, Albert Howd (unknown lifetime), Public domain, https://commons.wikimedia.org/wiki/File:Eva_Marie_Saint_in_her_cheerleader_uniform_in_Bethlehem_Central_High_School,_1942.jpg"
+  },
+  {
+   "file": "photo-179-reel.jpg",
+   "prompt": "179-mister-roberts-broadway-1951",
+   "credit": "Mister Roberts Broadway 1951.jpg, Photo by Arthur Zinn- \"Arthur\", Public domain, https://commons.wikimedia.org/wiki/File:Mister_Roberts_Broadway_1951.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "photo-2-reel.jpg",
+   "prompt": "002-eva-marie-saint-donald-briggs-in-suspens",
+   "credit": "Eva Marie Saint-Donald Briggs in Suspense (The Comic Strip Murder).jpg, TV episode screenshot (CBS), Public domain, https://commons.wikimedia.org/wiki/File:Eva_Marie_Saint-Donald_Briggs_in_Suspense_(The_Comic_Strip_Murder).jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "007-eva-marie-saint-1951.jpg",
+   "prompt": "007-eva-marie-saint-1951",
+   "credit": "Eva Marie Saint (1951).jpg, 20th Century Fox. Photographer not credited, Public domain, https://commons.wikimedia.org/wiki/File:Eva_Marie_Saint_(1951).jpg"
+  },
+  {
+   "file": "photo-88-reel.jpg",
+   "prompt": "088-jack-garfein-carroll-baker-and-elia-kaza",
+   "credit": "Jack Garfein, Carroll Baker, and Elia Kazan.png, Unknown author Unknown author, Public domain, https://commons.wikimedia.org/wiki/File:Jack_Garfein,_Carroll_Baker,_and_Elia_Kazan.png. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "photo-8-reel.jpg",
+   "prompt": "008-eva-marie-saint-marlon-brando-waterfront",
+   "credit": "Eva marie saint marlon brando waterfront 1.jpg, Trailer screenshot trailer at IMDB, Public domain, https://commons.wikimedia.org/wiki/File:Eva_marie_saint_marlon_brando_waterfront_1.jpg"
+  },
+  {
+   "file": "photo-93-reel.jpg",
+   "prompt": "093-karl-malden-eva-marie-saint-waterfront-2",
+   "credit": "Karl malden eva marie saint waterfront 2.jpg, Trailer screenshot trailer at IMDB, Public domain, https://commons.wikimedia.org/wiki/File:Karl_malden_eva_marie_saint_waterfront_2.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "photo-20-reel.jpg",
+   "prompt": "020-north-by-northwest-movie-trailer-screens",
+   "credit": "North by Northwest movie trailer screenshot (21).jpg, Trailer screenshot, Public domain, https://commons.wikimedia.org/wiki/File:North_by_Northwest_movie_trailer_screenshot_(21).jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "041-eva-marie-saint-cary-grant-north-by-nort.jpg",
+   "prompt": "041-eva-marie-saint-cary-grant-north-by-nort",
+   "credit": "Eva Marie Saint Cary Grant North by Northwest.jpg, Motion Picture Daily name at top of page, Public domain, https://commons.wikimedia.org/wiki/File:Eva_Marie_Saint_Cary_Grant_North_by_Northwest.jpg"
+  },
+  {
+   "file": "photo-31-reel.jpg",
+   "prompt": "031-saint-talking-in-train-from-north-by-nort",
+   "credit": "Saint talking in train from North by Northwest trailer 1.jpg, Trailer screenshot, Public domain, https://commons.wikimedia.org/wiki/File:Saint_talking_in_train_from_North_by_Northwest_trailer_1.jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "photo-36-reel.jpg",
+   "prompt": "036-eva-marie-saint-with-husband-jeffrey-hay",
+   "credit": "Eva Marie Saint with husband Jeffrey Hayden (2082307214).jpg, Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Eva_Marie_Saint_with_husband_Jeffrey_Hayden_(2082307214).jpg"
+  },
+  {
+   "file": "quote-tall.jpg",
+   "prompt": "037-norman-jewison-eve-marie-saint-and-carl",
+   "credit": "Norman Jewison, Eve Marie Saint and Carl Reiner at \"A Tribute to Norman Jewison\" at LACMA in Los Angeles on April 16, 2009. Photo by George Pimentel. (48198893346).jpg, Canadian Film Centre from Toronto, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Norman_Jewison,_Eve_Marie_Saint_and_Carl_Reiner_at_%22A_Tribute_to_Norman_Jewison%22_at_LACMA_in_Los_Angeles_on_April_16,_2009._Photo_by_George_Pimentel._(48198893346).jpg"
+  },
+  {
+   "file": "038-eve-marie-saint-at-a-tribute-to-norman-j.jpg",
+   "prompt": "038-eve-marie-saint-at-a-tribute-to-norman-j",
+   "credit": "Eve Marie Saint at \"A Tribute to Norman Jewison\" at LACMA in Los Angeles on April 16, 2009. Photo by George Pimentel. (48198893346).jpg, Canadian Film Centre from Toronto, Canada, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Eve_Marie_Saint_at_%22A_Tribute_to_Norman_Jewison%22_at_LACMA_in_Los_Angeles_on_April_16,_2009._Photo_by_George_Pimentel._(48198893346).jpg. Enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "259-cary-grant-eva-marie-saint-north-by-nort.jpg",
+   "prompt": "259-cary-grant-eva-marie-saint-north-by-nort",
+   "credit": "Cary Grant Eva Marie Saint North by Northwest Still.jpg, Metro-Goldwyn-Mayer, Public domain, https://commons.wikimedia.org/wiki/File:Cary_Grant_Eva_Marie_Saint_North_by_Northwest_Still.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "roles",
+   "title": "Her roles in drawings, Edie Doyle last",
+   "titleIsDefault": true,
+   "context": "Nothing is known yet; the drawings end on Edie Doyle, the role the opening names first.",
+   "turn": "",
+   "template": "sketch_strip",
+   "data": {
+    "look": "negative",
+    "old_film": true,
+    "sketches": [
+     {
+      "id": "submarine-island",
+      "src": "resource:submarine-island.png"
+     },
+     {
+      "id": "covered-wagon",
+      "src": "resource:covered-wagon.png"
+     },
+     {
+      "id": "kansas-farmhouse",
+      "src": "resource:kansas-farmhouse.png"
+     },
+     {
+      "id": "water-bender",
+      "src": "resource:water-bender.png"
+     },
+     {
+      "id": "mount-rushmore",
+      "src": "resource:mount-rushmore.png"
+     },
+     {
+      "id": "dockside-glove",
+      "src": "resource:dockside-glove.png"
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [
+        "dockside-glove"
+       ],
+       "seconds": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "opening",
+   "title": "Edie Doyle, her first film and an Oscar",
+   "titleIsDefault": true,
+   "context": "The last drawing was Edie Doyle on the pier; the first sentence names that role.",
+   "turn": "From a face the viewer knows only as Edie to a newcomer whose very first film part won an Oscar, and to her name.",
+   "template": "spotlight_photo",
+   "data": {
+    "src": "resource:005-eva-marie-saint-promo-portrait-c-1951.jpg",
+    "spots": [
+     {
+      "id": "face",
+      "x": 0.206,
+      "y": 0.164,
+      "w": 0.492,
+      "h": 0.513,
+      "person": true
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "You may know her as Edie Doyle from On the Waterfront.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ihr kennt sie vielleicht als Edie Doyle aus \"Die Faust im Nacken\"."
+    },
+    {
+     "words": "It was Edie who pushed Marlon Brando's character, a former boxer, to testify against the mob.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Edie Doyle"
+     },
+     "subtitle": "Edie brachte Marlon Brandos Figur, einen früheren Boxer, dazu, gegen die Mafia auszusagen."
+    },
+    {
+     "words": "Edie was her very first part in a film, and it won her an Oscar.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "pushed Marlon Brando's character"
+     },
+     "subtitle": "Edie war ihre allererste Filmrolle, und sie bekam dafür einen Oscar."
+    },
+    {
+     "words": "Her name was Eva Marie Saint.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "question",
+      "picksUp": "it won her an Oscar"
+     },
+     "subtitle": "Ihr Name war Eva Marie Saint."
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "title": "From a dare to Hitchcock, beside Jeffrey Hayden",
+   "titleIsDefault": true,
+   "context": "The viewer knows her name, Edie and the Oscar for her first film; the life opens on the name the opening ended on, tells how she got there, says her wish not to grow old alone at the marriage, and ends on her husband and her work joined, which the quote then explains.",
+   "turn": "From a student meant to teach, made understudy as too new, to an Oscar winner and Hitchcock's leading lady who kept her husband and children beside her work into her eighties.",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "photo-4",
+      "src": "resource:004-eva-marie-saint-in-her-cheerleader-unifo.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-179",
+      "src": "resource:photo-179-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-2",
+      "src": "resource:photo-2-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-7",
+      "src": "resource:007-eva-marie-saint-1951.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-88",
+      "src": "resource:photo-88-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-8",
+      "src": "resource:photo-8-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-93",
+      "src": "resource:photo-93-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-20",
+      "src": "resource:photo-20-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-41",
+      "src": "resource:041-eva-marie-saint-cary-grant-north-by-nort.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-31",
+      "src": "resource:photo-31-reel.jpg",
+      "focus": 30
+     },
+     {
+      "id": "photo-36",
+      "src": "resource:photo-36-reel.jpg",
+      "focus": 30
+     }
+    ]
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "She was born in Newark, New Jersey, in nineteen twenty-four, and she meant to teach.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-4"
+       ],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Eva Marie Saint"
+     },
+     "subtitle": "Sie wurde 1924 in Newark, New Jersey, geboren und wollte Lehrerin werden."
+    },
+    {
+     "words": "But at college, someone dared her to go on stage.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she meant to teach"
+     },
+     "subtitle": "Doch eine Mutprobe am College brachte sie auf die Bühne."
+    },
+    {
+     "words": "From that stage, her way led to Broadway.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-179"
+       ],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "dared her to go on stage"
+     },
+     "subtitle": "Von dieser Bühne führte ihr Weg an den Broadway."
+    },
+    {
+     "words": "She won her first part there in nineteen forty-seven, in Mister Roberts, with Henry Fonda.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-2"
+       ],
+       "at": 0.95
+      }
+     ],
+     "link": {
+      "kind": "question",
+      "picksUp": "led to Broadway"
+     },
+     "subtitle": "1947 bekam sie dort ihre erste Rolle, in \"Mister Roberts\" mit Henry Fonda."
+    },
+    {
+     "words": "But she was judged too new and made the understudy, and on the subway she swore: never again.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she won her first part"
+     },
+     "subtitle": "Doch sie galt als zu unerfahren und wurde nur die Zweitbesetzung. In der U-Bahn schwor sie sich: nie wieder."
+    },
+    {
+     "words": "She stayed all the same, and reached live television in Suspense.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-7"
+       ],
+       "at": 0.74
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "on the subway she swore: never again"
+     },
+     "subtitle": "Sie blieb trotzdem und kam mit \"Suspense\" ins Live-Fernsehen."
+    },
+    {
+     "words": "In nineteen fifty-one, at NBC television, she met Jeffrey Hayden.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "reached live television"
+     },
+     "subtitle": "1951 lernte sie beim Fernsehsender NBC Jeffrey Hayden kennen."
+    },
+    {
+     "words": "She did not want to grow old alone, and she married him that October.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-88"
+       ],
+       "at": 0.59
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she met Jeffrey Hayden"
+     },
+     "subtitle": "Sie wollte nicht allein alt werden und heiratete ihn noch im Oktober."
+    },
+    {
+     "words": "As a wife she kept acting, and in nineteen fifty-three Elia Kazan saw her on Broadway.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she married him that October"
+     },
+     "subtitle": "Auch als Ehefrau spielte sie weiter, und 1953 sah Elia Kazan sie am Broadway."
+    },
+    {
+     "words": "Kazan cast her as Edie.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-8"
+       ],
+       "at": 0.22
+      }
+     ],
+     "link": {
+      "kind": "cause",
+      "picksUp": "Elia Kazan saw her"
+     },
+     "subtitle": "Kazan gab ihr die Rolle der Edie."
+    },
+    {
+     "words": "In Edie's love scene she felt exposed, until Kazan whispered a single word to her: Jeffrey.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "cast her as Edie"
+     },
+     "subtitle": "In Edies Liebesszene fühlte sie sich schutzlos, bis Kazan ihr ein einziges Wort zuflüsterte: Jeffrey."
+    },
+    {
+     "words": "Jeffrey took her to the Oscars in nineteen fifty-five, heavily pregnant and expecting nothing.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-93"
+       ],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a single word to her: Jeffrey"
+     },
+     "subtitle": "1955 begleitete Jeffrey sie zur Oscarverleihung. Sie war hochschwanger und erwartete nichts."
+    },
+    {
+     "words": "She won, and joked that she might have the baby right there.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-20"
+       ],
+       "at": 0.95
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "expecting nothing"
+     },
+     "subtitle": "Sie gewann und scherzte, das Baby käme vielleicht gleich hier zur Welt."
+    },
+    {
+     "words": "Her son Darrell was born two days later.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "have the baby right there"
+     },
+     "subtitle": "Zwei Tage später kam ihr Sohn Darrell zur Welt."
+    },
+    {
+     "words": "She turned down big parts for her children.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "cause",
+      "picksUp": "Her son Darrell was born"
+     },
+     "subtitle": "Für ihre Kinder lehnte sie große Rollen ab."
+    },
+    {
+     "words": "But in nineteen fifty-nine, over lunch, Alfred Hitchcock made her his Eve Kendall.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-41"
+       ],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she turned down big parts"
+     },
+     "subtitle": "Doch 1959 machte Alfred Hitchcock sie bei einem Mittagessen zu seiner Eve Kendall."
+    },
+    {
+     "words": "Eve was a double agent in North by Northwest.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his Eve Kendall"
+     },
+     "subtitle": "Eve war eine Doppelagentin in \"Der unsichtbare Dritte\"."
+    },
+    {
+     "words": "Laurette, their baby daughter, was brought to that set for her bottle.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-31"
+       ],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "In North by Northwest"
+     },
+     "subtitle": "Ihre kleine Tochter Laurette wurde an diesen Drehort gebracht, um ihr Fläschchen zu bekommen."
+    },
+    {
+     "words": "Jeffrey joined her work too, and directed her on stage.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "photo-36"
+       ],
+       "at": 0.0
+      }
+     ],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "was brought to that set"
+     },
+     "subtitle": "Auch Jeffrey wurde Teil ihrer Arbeit und führte bei ihr auf der Bühne Regie."
+    },
+    {
+     "words": "Together they toured the play Love Letters, into their eighties.",
+     "mood": "neutral",
+     "events": [],
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "directed her on stage"
+     },
+     "subtitle": "Gemeinsam gingen sie mit dem Stück \"Love Letters\" auf Tournee, bis in ihre Achtziger."
+    }
+   ]
+  },
+  {
+   "id": "quote",
+   "title": "Why she married",
+   "titleIsDefault": true,
+   "context": "The life ended on her and Jeffrey touring Love Letters into their eighties; the quote from 2014 tells why she married at all.",
+   "turn": "From the work and marriage she kept side by side to the reason behind them: the lonely older actresses she would not become.",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I met older actresses who never married, never had children. That's not for me.",
+    "author": "Eva Marie Saint, 2014",
+    "face": {
+     "src": "resource:quote-tall.jpg",
+     "focus": 25
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "In twenty fourteen she was still acting, and she told the Associated Press why she married Jeffrey. \"I met older actresses who never married, never had children. That's not for me.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.43
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.86
+      }
+     ],
+     "hold": 2.0,
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they toured the play Love Letters"
+     },
+     "subtitle": "2014 spielte sie noch immer und erzählte der Associated Press, warum sie Jeffrey geheiratet hatte. „Ich traf ältere Schauspielerinnen, die nie geheiratet und nie Kinder bekommen hatten. Das ist nichts für mich.“"
+    }
+   ]
+  },
+  {
+   "id": "death",
+   "title": "Her husband's death and hers at one hundred and two",
+   "titleIsDefault": true,
+   "context": "The quote ended on the older actresses who never married or had children; the death answers it: sixty-five years married, then widowed, then her own death with children, grandchildren and great-grandchildren left behind.",
+   "turn": "From a wife of sixty-five years to a widow, and from that loss to a death that left four generations: she did not grow old alone.",
+   "template": "memorial_photo",
+   "data": {
+    "src": "resource:038-eve-marie-saint-at-a-tribute-to-norman-j.jpg",
+    "face": {
+     "x": 0.21,
+     "y": 0.088,
+     "w": 0.594,
+     "h": 0.634
+    },
+    "name": "Eva Marie Saint",
+    "born": 1924,
+    "died": 2026
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "After sixty-five years of marriage, she lost Jeffrey to cancer on Christmas Eve in twenty sixteen. She died without him in twenty twenty-six, of natural causes, at one hundred and two. But two children, four grandchildren and two great-grandchildren were left: she had not grown old alone.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.48
+      }
+     ],
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never married"
+     },
+     "subtitle": "Nach 65 Jahren Ehe verlor sie Jeffrey an Heiligabend 2016 an den Krebs. 2026 starb sie ohne ihn eines natürlichen Todes, mit 102 Jahren. Doch sie hinterließ zwei Kinder, vier Enkel und zwei Urenkel: Sie war nicht allein alt geworden."
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "title": "The closing question",
+   "titleIsDefault": true,
+   "context": "The whole life has been told; the viewer is asked for a favourite film.",
+   "turn": "",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:259-cary-grant-eva-marie-saint-north-by-nort.jpg",
+    "face": {
+     "x": 0.573,
+     "y": 0.152,
+     "w": 0.128,
+     "h": 0.151
+    }
+   },
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Eva Marie Saint film is your favourite?",
+     "mood": "neutral",
+     "hold": 3.0,
+     "events": [],
+     "subtitle": "Welcher Film mit Eva Marie Saint ist euer Lieblingsfilm?"
+    }
+   ]
+  }
+ ]
+}
