@@ -1,0 +1,1080 @@
+{
+ "name": "Who is place, horror: Devil's Island",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "devils-island-dread-guiana",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "France hid an innocent man on a rock where he could speak to nobody, and today rockets fly over his empty hut.",
+ "people": [
+  {
+   "name": "Alfred Dreyfus",
+   "pictures": [
+    "degradation.jpg",
+    "dreyfus.jpg",
+    "silence.jpg",
+    "locked.jpg",
+    "decoration.jpg"
+   ]
+  },
+  {
+   "name": "Émile Zola",
+   "pictures": [
+    "zola.jpg"
+   ]
+  },
+  {
+   "name": "Albert Londres",
+   "pictures": [
+    "londres.jpg"
+   ]
+  },
+  {
+   "name": "Henri Charrière",
+   "pictures": [
+    "charriere.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Devil's Island",
+  "French Guiana",
+  "South America",
+  "Paramaribo",
+  "Suriname",
+  "Salvation Islands",
+  "Saint-Joseph",
+  "Guiana",
+  "Salvation Army",
+  "Kourou",
+  "Paris",
+  "France",
+  "Papillon",
+  "Captain Alfred"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the rock in the sea with the hut on it, said with its name, then the man who was held there and what was forbidden to him.",
+   "turn": "from a bare rock to a man who may speak to nobody",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:hut.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:dreyfus.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "island",
+      "x": 0.1,
+      "y": 0.25,
+      "w": 0.7,
+      "h": 0.4,
+      "note": "Devil's Island"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "On Devil's Island, France held an innocent man for four years.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "island"
+       ],
+       "at": 0.05,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "He was forbidden to speak to anyone.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "an innocent man"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows that an innocent man was held on a rock: now where the rock lies, and how far it is from a city.",
+   "turn": "from an unknown name to a rock far off in the sea",
+   "template": "place_dive",
+   "data": {
+    "name": "Devil's Island",
+    "lat": 5.2938,
+    "lon": -52.583,
+    "city": {
+     "name": "Paramaribo",
+     "lat": 5.8242,
+     "lon": -55.1663
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:space-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w11",
+      "src": "resource:space-11km.jpg",
+      "width_km": 11
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The island lies off French Guiana, in South America.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He was forbidden"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "Paramaribo, the capital of Suriname, is about two hundred and ninety kilometres from the island.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The island"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.5,
+       "seconds": 1.1
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.7,
+       "seconds": 1.1
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w11"
+       ],
+       "at": 0.86,
+       "seconds": 1.1
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.86
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-the-prison-colony",
+   "title": "The prison colony",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows where the island lies: now what it was before the man came, first a refuge from fever, then a prison colony that few left alive.",
+   "turn": "from a refuge to a place few came home from",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "map",
+      "kind": "photo",
+      "src": "resource:map.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "horizon",
+      "kind": "photo",
+      "src": "resource:horizon.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "embarking",
+      "kind": "photo",
+      "src": "resource:embarking.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "sentenced",
+      "kind": "photo",
+      "src": "resource:sentenced.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "cells",
+      "kind": "photo",
+      "src": "resource:cells.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "searched",
+      "kind": "photo",
+      "src": "resource:searched.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Long before its prison, settlers dying of fever fled there and to two neighbouring islands.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the island"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "map"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They found them healthier and named them the Salvation Islands.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "two neighbouring islands"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "horizon"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "By eighteen fifty-two, French port prisons were full, so convicts came here.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the Salvation Islands"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "embarking"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "By law, a man sentenced to eight years could never go home. France wanted such men to settle there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "convicts came here"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sentenced"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Those who broke the rules could be locked alone on the next island, Saint-Joseph.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to settle there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cells"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Many convicts never left Guiana alive. Historians estimate that at least a quarter of the convicts died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Those who broke the rules"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "searched"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-the-innocent-man",
+   "title": "The innocent man",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard how the convicts lived and died: now who the innocent man of the opening was, what was done to him in his hut, and how he came home.",
+   "turn": "from an officer to a voice nobody hears, and back to a free man",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "convicted",
+      "src": "resource:degradation.jpg",
+      "year": 1895,
+      "caption": "Alfred Dreyfus"
+     },
+     {
+      "id": "guards",
+      "src": "resource:house.jpg",
+      "year": 1895
+     },
+     {
+      "id": "silence",
+      "src": "resource:locked.jpg",
+      "year": 1895
+     },
+     {
+      "id": "nights",
+      "src": "resource:silence.jpg",
+      "year": 1895
+     },
+     {
+      "id": "minister",
+      "src": "resource:lebon.jpg",
+      "year": 1896
+     },
+     {
+      "id": "zola",
+      "src": "resource:zola.jpg",
+      "year": 1898
+     },
+     {
+      "id": "warship",
+      "src": "resource:boat.jpg",
+      "year": 1899
+     },
+     {
+      "id": "cleared",
+      "src": "resource:decoration.jpg",
+      "year": 1906
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The man held on Devil's Island was Captain Alfred Dreyfus, convicted of treason.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the convicts"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "convicted"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "From eighteen ninety-five, guards at his stone hut never let him out of sight.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Captain Alfred Dreyfus"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guards"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That December, he wrote these words about silence in his diary.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "eighteen ninety-five"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "silence"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"And always this silence of the grave, without hearing a human voice.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words about silence"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "nights"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The next year, his nights got worse. After an escape rumour, a minister had him chained to his bed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "this silence of the grave"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "minister"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "For nearly two months, the irons wounded his ankles.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "chained to his bed"
+     },
+     "events": []
+    },
+    {
+     "words": "But in eighteen ninety-eight, the writer Émile Zola spoke up in Paris. In an open letter, he called Dreyfus innocent.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "wounded his ankles"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "zola"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The next year, a warship took him home for a new trial. The President then pardoned him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Dreyfus innocent"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "warship"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Seven years later, France's highest court cleared him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "pardoned him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cleared"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05-the-end-of-the-colony",
+   "title": "The end of the colony",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen Dreyfus go free: now the men who stayed behind, who helped end the colony, the book that made it famous, and what is allowed there today.",
+   "turn": "from a tomb of the living to islands with day visitors",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "reporter",
+      "kind": "photo",
+      "src": "resource:londres.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "politician",
+      "kind": "photo",
+      "src": "resource:monnerville.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "convoy",
+      "kind": "photo",
+      "src": "resource:dormitory.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "author",
+      "kind": "photo",
+      "src": "resource:charriere.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "air",
+      "kind": "photo",
+      "src": "resource:aerial.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "currents",
+      "kind": "photo",
+      "src": "resource:shore.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "boats",
+      "kind": "photo",
+      "src": "resource:harbour.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "launch",
+      "kind": "photo",
+      "src": "resource:rocket.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1923",
+      "text": "1923",
+      "place": "top_left"
+     },
+     {
+      "id": "y1953",
+      "text": "1953",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "But the convicts stayed. In nineteen twenty-three, reporter Albert Londres called Devil's Island a tomb of the living.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "cleared him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reporter"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1923"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "Reporters, politicians and the Salvation Army helped end the prison colony.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "reporter Albert Londres"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "politician"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "The last convoy went home in nineteen fifty-three, though some men stayed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "helped end the prison colony"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "convoy"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1953"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "Years later, former convict Henri Charrière wrote the book Papillon. In it, he escapes from Devil's Island.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "went home"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "author"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "French records say he was never held there.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he escapes from Devil's Island"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "air"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Today, landing there is forbidden, partly because of strong currents.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "never held there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "currents"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Boats from Kourou stop at the two larger islands.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "landing there is forbidden"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boats"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "And before every rocket launch from Kourou, all three islands are cleared.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Kourou"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "launch"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that rockets start from Kourou: the camera rises from the islands back up to the earth, while one sentence goes back to the hut and the silence of the opening.",
+   "turn": "from a hut hidden from the world to a hut under the rockets",
+   "template": "place_dive",
+   "data": {
+    "name": "Devil's Island",
+    "lat": 5.2938,
+    "lon": -52.583,
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The rockets then fly over the restored hut where Dreyfus was forbidden to speak.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "rocket launch"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "hut.jpg",
+   "prompt": "",
+   "credit": "The hut of Alfred Dreyfus on Devil's Island, Christian F5UII, 2015 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Case_sur_Ile_du_Diable_-_Iles_du_Salut_-_Guyane_Fran%C3%A7aise.jpg"
+  },
+  {
+   "file": "dreyfus.jpg",
+   "prompt": "",
+   "credit": "Alfred Dreyfus, Bibliothèque nationale de France (cut), public domain, https://commons.wikimedia.org/wiki/File:Dreyfus_(Alfred),_Buste,_3-4_%C3%A0_dr_-_btv1b10112166g.jpg"
+  },
+  {
+   "file": "space-40km.jpg",
+   "prompt": "",
+   "credit": "The Salvation Islands and the coast of Kourou from space, contains modified Copernicus Sentinel data 2026, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-22km.jpg",
+   "prompt": "",
+   "credit": "The Salvation Islands from space, contains modified Copernicus Sentinel data 2026, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-11km.jpg",
+   "prompt": "",
+   "credit": "The Salvation Islands from space, closer, contains modified Copernicus Sentinel data 2026, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "map.jpg",
+   "prompt": "",
+   "credit": "Map of the Salvation Islands, about 1764 (cut, a title and a stamp covered), public domain, https://commons.wikimedia.org/wiki/File:Iles_du_Salut-Carte_1764.png"
+  },
+  {
+   "file": "horizon.jpg",
+   "prompt": "",
+   "credit": "The Salvation Islands seen from Kourou, Don-vip, 2022 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:%C3%8Eles_du_Salut_depuis_la_Pointe_Pollux.jpg"
+  },
+  {
+   "file": "embarking.jpg",
+   "prompt": "",
+   "credit": "Men going aboard for the penal colony at La Rochelle, postcard, 1913 (cut), public domain, https://commons.wikimedia.org/wiki/Category:Eug%C3%A8ne_Dieudonn%C3%A9"
+  },
+  {
+   "file": "sentenced.jpg",
+   "prompt": "",
+   "credit": "Marius Jacob, later a convict on the Salvation Islands, police photo, 1903 (cut), public domain, https://commons.wikimedia.org/wiki/File:Alexandre_Marius_Jacob.jpg"
+  },
+  {
+   "file": "cells.jpg",
+   "prompt": "",
+   "credit": "The gate of the solitary cells on Saint-Joseph, mike from New York, 2019 (cut), CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Solitary_Confinement,_%C3%8Ele_Saint-Joseph_(39911018333).jpg"
+  },
+  {
+   "file": "searched.jpg",
+   "prompt": "",
+   "credit": "Convicts being searched in French Guiana, 1929 (cut), public domain, https://commons.wikimedia.org/wiki/Category:%C3%8Ele_du_Diable"
+  },
+  {
+   "file": "degradation.jpg",
+   "prompt": "",
+   "credit": "The stripping of Alfred Dreyfus's rank, Henri Meyer, Le Petit Journal, 13 January 1895 (cut), public domain, https://commons.wikimedia.org/wiki/File:D%C3%A9gradation_d%27Alfred_Dreyfus_-_Le_Petit_Journal_(janvier_1895).jpg"
+  },
+  {
+   "file": "house.jpg",
+   "prompt": "",
+   "credit": "The house where Dreyfus was held, print, about 1898, scan by Manioc (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Manioc.org_-_La_maison_habit%C3%A9e_par_Dreyfus_.jpg"
+  },
+  {
+   "file": "silence.jpg",
+   "prompt": "",
+   "credit": "Dreyfus on Devil's Island, Fortuné Méaulle, Le Petit Journal, 27 September 1896 (cut), public domain, https://commons.wikimedia.org/wiki/File:Dreyfus_%C3%A0_l%27%C3%AEle_du_Diable_(Suppl%C3%A9ment_illustr%C3%A9_du_Petit_Journal,_1896-09-27).jpg"
+  },
+  {
+   "file": "locked.jpg",
+   "prompt": "",
+   "credit": "Captain Dreyfus locked up on Devil's Island, postcard drawing, 1899 (cut), public domain, https://commons.wikimedia.org/wiki/File:Carte_postale,_dessin_repr%C3%A9sentant_le_capitaine_Dreyfus_enferm%C3%A9_%C3%A0_l%27%C3%AEle_au_diable.jpg"
+  },
+  {
+   "file": "lebon.jpg",
+   "prompt": "",
+   "credit": "André Lebon, minister of the colonies, Atelier Nadar (cut), public domain, https://commons.wikimedia.org/wiki/File:M._Lebon._(Ministre_des_Colonies)_-_btv1b53211769k.jpg"
+  },
+  {
+   "file": "zola.jpg",
+   "prompt": "",
+   "credit": "Émile Zola, 1902 (cut), public domain, https://commons.wikimedia.org/wiki/File:Emile_Zola_1902.jpg"
+  },
+  {
+   "file": "boat.jpg",
+   "prompt": "",
+   "credit": "The boats that brought Dreyfus from the island to the cruiser Sfax, June 1899 (cut), public domain, https://commons.wikimedia.org/wiki/Category:Le_capitaine_Dreyfus_sur_le_croiseur_Sfax"
+  },
+  {
+   "file": "decoration.jpg",
+   "prompt": "",
+   "credit": "Alfred Dreyfus after his decoration, 21 July 1906 (cut), public domain, https://commons.wikimedia.org/wiki/File:D%C3%A9coration_d%27Alfred_Dreyfus_le_21_juillet_1906.jpg"
+  },
+  {
+   "file": "londres.jpg",
+   "prompt": "",
+   "credit": "Albert Londres, 1923 (cut), public domain, https://commons.wikimedia.org/wiki/File:Albert_Londres_en_1923.jpg"
+  },
+  {
+   "file": "monnerville.jpg",
+   "prompt": "",
+   "credit": "Gaston Monnerville, deputy of French Guiana, Agence Mondial, 1932 (cut), public domain, https://commons.wikimedia.org/wiki/File:Monnerville-D%C3%A9put%C3%A9-1932.jpg"
+  },
+  {
+   "file": "dormitory.jpg",
+   "prompt": "",
+   "credit": "A convict dormitory in French Guiana, 1929 (cut), public domain, https://commons.wikimedia.org/wiki/Category:%C3%8Ele_du_Diable"
+  },
+  {
+   "file": "charriere.jpg",
+   "prompt": "",
+   "credit": "Henri Charrière, 1971 (cut), public domain, https://commons.wikimedia.org/wiki/File:Henri_Charriere_(1971)_(cropped).jpg"
+  },
+  {
+   "file": "aerial.jpg",
+   "prompt": "",
+   "credit": "The Salvation Islands from the air, Photothèque Nationale, IGN, 18 October 1955 (cut), CC BY 4.0, https://commons.wikimedia.org/wiki/File:IGNF_PVA_1-0_1955-10-18_C55IGN9735_1955_IGN973_3665.tif"
+  },
+  {
+   "file": "shore.jpg",
+   "prompt": "",
+   "credit": "The shore of Saint-Joseph with Devil's Island behind it, Cayambe, 2013 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ile_St-Joseph_et_%C3%AEle_du_Diable.jpg"
+  },
+  {
+   "file": "harbour.jpg",
+   "prompt": "",
+   "credit": "The harbour of Royale, Cayambe, 2013 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ile_Royale_port_2013.jpg"
+  },
+  {
+   "file": "rocket.jpg",
+   "prompt": "",
+   "credit": "The launch of an Ariane 5 with the James Webb Space Telescope from Kourou, 25 December 2021 (cut), NASA/Bill Ingalls, https://images.nasa.gov/details/NHQ202112250015"
+  }
+ ]
+}
