@@ -3,12 +3,15 @@
 Fits: a short biography of one singer or band, told by a narrator over photos, as a tall YouTube Short of up to three
 minutes. An actor has `who-is-actor`, a place `who-is-place`.
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `concert-poster`, printed
-concert posters in daylight colours, with its own tools for the opening, the life, the songs, the quote and the death
-(`agent-context/tastes/who-is-singer/`). A project with no taste is made as this file says.
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes, each a design of the whole video
+(`agent-context/tastes/who-is-singer/`): `stage-and-records`, the look this file describes, and `concert-poster`, printed
+concert posters in daylight colours, with its own tools for the opening, the life, the songs, the quote and the death.
+A project with no taste is made as this file says.
 
-Default taste: `concert-poster`. A new video of this style is made in it unless the owner names another look: set the
-project's `taste`, and read the taste's file with this one. The owner, accepting its draft: "Next video [in the] new design".
+Draw the design of every new video at random before its scene plan: run `mvs pick-design who-is-singer --project
+<project.json>`, take the design it prints, and read that taste's file with this one. When the owner names a design, give it
+with `--design <name>`. A new version of a finished video keeps the design it has. A new design joins the list
+(`random_designs` in `who-is-singer.workflow.json`) once the owner accepted its draft.
 
 Every rule of the concept holds: the eight parts, the face from the first second, one narrator with no moods, music
 made new for the person, real photos before drawings, the closing question in its own scene. This file adds only what

@@ -44,6 +44,7 @@ from cli import skill_mode_setup_command
 from cli import step_command
 from cli import story_check_command
 from cli import tall_check_command
+from cli import video_design_command
 from cli import workflow_command
 from cli import voice_sample_command
 from models import output_kind
@@ -64,6 +65,7 @@ HANDLERS = {
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
     "find-faces": face_find_command.cmd_find_faces,  # where the faces of each photo stand, as JSON
     "draw": draw_command.cmd_draw,           # a video's list of drawings, each from a real photo of its person, timed
+    "pick-design": video_design_command.cmd_pick_design,  # the design of a new video, drawn at random from those its style has
     "pick-drawing-look": drawing_look_command.cmd_pick_drawing_look,  # the look of a video's drawings, drawn at random once for the video
     "paint-drawings": drawing_look_command.cmd_paint_drawings,  # flat drawings made by code, painted by hand in that look
     "make-music": make_music_command.cmd_make_music,  # a new track that follows a story's feeling, put into the sound library
@@ -245,6 +247,11 @@ def build_parser() -> argparse.ArgumentParser:
                                       "look and a real photo of its person, and print each one's seconds; starts the "
                                       "model server when nobody answers")
     draw_command.add_draw_arguments(draw)
+    pick_design = subparsers.add_parser("pick-design", parents=[COMMON],
+                                        help="draw at random the design of a new video from those its style has, and print its "
+                                             "file and its template; with --project the design is written into the project, "
+                                             "and a second call keeps it")
+    video_design_command.add_pick_design_arguments(pick_design)
     pick_look = subparsers.add_parser("pick-drawing-look", parents=[COMMON],
                                       help="draw at random the look of a video's drawings (screen print, pencil, watercolour) "
                                            "from those its style or taste names, write it into the project and print the "

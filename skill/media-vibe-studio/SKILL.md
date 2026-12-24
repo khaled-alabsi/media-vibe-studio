@@ -283,6 +283,10 @@ show <id>`), and draw at the frame's size. A real person of the video still goes
 The drawing gets the same review in the project as a model's drawing, with a credit that starts "Illustration made by
 code with Code2Image Master, style <id>".
 
+A style can have several designs, each a taste of its own. When its file says so, run `mvs pick-design <style> --project
+<project.json>` before the scene plan of a new video: it draws one at random, keeps it in the project, and prints the
+taste's file to read and the template to start from. `--design <name>` takes the one the user names.
+
 A style or a taste can give its videos several looks for their drawings. Run `mvs pick-drawing-look <project.json>` before
 the first drawing: it draws one at random, keeps it in the project and prints the sentence that opens every prompt. In
 the looks `pencil` and `watercolour`, draw each picture flat by code (natural colours, thin outlines, hard edges), then

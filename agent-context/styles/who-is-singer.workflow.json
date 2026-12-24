@@ -1,5 +1,5 @@
 {
   "settings": {
-    "design": {"photo_sweeps_kept": true}
+    "design": {"photo_sweeps_kept": true, "random_designs": ["stage-and-records", "concert-poster"]}
   }
 }
