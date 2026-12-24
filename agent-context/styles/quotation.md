@@ -7,9 +7,10 @@ words are ones the person really said and quotation sites do not list. Not for a
 stuff that never shown as quotation. That is our goal. And then we try to find the story behind it and then go deeper
 in the character."
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). No tastes yet: the style as written here is drawn in the light
-film set look of `who-is-actor`'s `film-set` taste (`agent-context/tastes/who-is-actor/film-set.md`), whose tools and
-paper colours it takes.
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: two designs of the whole video
+(`agent-context/tastes/quotation/`), `cinema`, the look this file describes, with photos that fill the screen, a film reel and
+real film; and `red-thread`, photos printed on linen and sewn together, on which one red thread shows what each sentence tells.
+The scene plan chooses one of them by the person and the story.
 
 A project of this style names it (`"videoStyle": "quotation"`). Follow the concept's rules for every worker first;
 this style adds what is its own and replaces the parts headed `(replaces)`. The constitution's rules 43 and 33 hold
@@ -247,6 +248,24 @@ outside the card; when the sentence is only what happened, take the sentence the
 - The owner's rule on stories over facts holds: "if you have to decide to use the time between a fact or a story, try
   to choose the story."
 
+## Scene plan
+
+Choose the design of every new video before you plan its first scene, by its person and the story, never at random and never because
+the last video had it or had another. The owner: "make the worker choose which design to use depending on the character".
+
+1. Run `mvs pick-design quotation`. It prints each design's atmosphere, the themes it fits and the stories it is not for.
+2. Write two sentences: what kind of person this was (loud or quiet, proud or modest, on stage or at home), and which feeling the
+   story leaves.
+3. Take the design whose atmosphere has that feeling and whose themes hold that person, and none whose "Not for" names the story.
+   ❌ "The last video was sewn, so this one is cinema." ✅ "She was a warm woman who wrapped a stranger in her own coat, and the
+   thread ties the two together."
+4. Run `mvs pick-design quotation --project <project.json> --design <name> --why "<what of the person and the story it fits>"`, and
+   read that taste's file with this one. The build refuses a new video with no design or no reason.
+
+When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design it
+has. A new design joins the list (`video_designs` in `quotation.workflow.json`) once the owner accepted its draft, with its own
+`Atmosphere:`, `Themes:` and `Not for:` lines.
+
 ## Scriptwriter (replaces)
 
 - The video's first words are the chosen quotation itself, word for word, inside quotation marks, with
@@ -315,6 +334,8 @@ outside the card; when the sentence is only what happened, take the sentence the
 
 ## Scene review
 
+- Refuse as `major` a design whose atmosphere does not fit the person: read `tasteReason` in the project beside the design's
+  `Atmosphere:` and `Not for:` lines, and ask whether a viewer who knew the person would find the look right.
 - Refuse as `major` a quotation said a second time after the opening, a quotation card after the opening that is not the
   silent `still` card of the ending (the build refuses it too), and an ending that does not say why the person said it.
 - Refuse as `major` an opening quotation that holds no belief, wish, lesson or turning point of the person, or whose

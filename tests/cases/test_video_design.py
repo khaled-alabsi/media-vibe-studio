@@ -45,6 +45,24 @@ def test_every_design_of_the_singer_style_says_its_atmosphere_and_its_themes():
     harness.check("no two designs fit the same stories", len({theme_dict["themes"] for theme_dict in theme_list}) == len(name_list), "")
 
 
+def test_a_quotation_video_has_two_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
+    name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="quotation")
+    harness.check("the first design and the sewn one are there to choose from", set(name_list) == {"cinema", "red-thread"}, str(name_list))
+    theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="quotation", design_name=name)
+                  for name in name_list]
+    thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
+    harness.check("each one says its atmosphere, its stories and those it is not for", thin_list == [], str(thin_list))
+    harness.check("the two do not feel the same", len({theme_dict["atmosphere"] for theme_dict in theme_list}) == len(name_list), "")
+    project = {"concept": "who-is", "videoStyle": "quotation", "name": "Bärbel: a kind word", "scenes": [{"id": "words"}]}
+    with tempfile.TemporaryDirectory() as folder:
+        bare_list = studio_project_service.list_design_choice_refusals(project=project, project_dir=Path(folder))
+        harness.check("a video with no design is refused, and told how to choose",
+                      len(bare_list) == 1 and "pick-design quotation" in bare_list[0], str(bare_list))
+        chosen_project = {**project, "taste": "red-thread", "tasteReason": "she helped a stranger, and the thread ties the two together"}
+        chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=Path(folder))
+        harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
+
+
 def test_the_command_lists_the_designs_and_chooses_none_by_itself():
     with tempfile.TemporaryDirectory() as folder:
         project_file = Path(folder) / "project.json"

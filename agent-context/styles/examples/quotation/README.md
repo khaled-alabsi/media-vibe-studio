@@ -14,7 +14,8 @@ video of this style starts as a copy of `template/` in `output/<name>/`: put the
 `media/` and write the words. The words open the video in every video; every other scene is guidance and can be
 redesigned to the person's story.
 
-The video draws in the film-set look of the who-is actor style: light photos, and drawings in three colours.
+Example and template are in the design `cinema`. The design `red-thread` (`agent-context/tastes/quotation/red-thread.md`) has no
+template: take the order of the parts from here and the tools from its file.
 
 | Scene | Tool | What it holds |
 |---|---|---|
