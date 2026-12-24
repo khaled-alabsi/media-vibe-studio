@@ -31,4 +31,4 @@ made from it, both in this folder, in the same change that keeps the video.
 | who-is-place | `who-is-place/` | the samples of the Lake Nyos and Bikini Atoll Shorts in `studio/samples/` | one per taste, `who-is-place/tastes/<taste>/template/` |
 | who-is-place_long_15 | none | the project `who-is-place-bikini-atoll-long`, kept as the sample `studio/samples/who-is-place-bikini-atoll-long/` | none |
 | who-is-politician | none | none: the style is empty until its first video | none |
-| who-is-singer | `who-is-singer/` | the taste concert poster: the sample `studio/samples/who-is-mike-love-concert-posters/`; the taste stage and records: the draft its style file names | `tastes/concert-poster/template/`; none for stage and records |
+| who-is-singer | `who-is-singer/` | the taste concert poster: the sample `studio/samples/who-is-mike-love-concert-posters/`; the taste sound picture: the sample `studio/samples/who-is-bob-weir-sound-picture/`; the taste stage and records: the draft its style file names | `tastes/concert-poster/template/`, `tastes/sound-picture/template/`; none for stage and records |

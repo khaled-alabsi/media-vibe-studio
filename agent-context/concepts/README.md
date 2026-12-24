@@ -61,8 +61,9 @@ search after it.
   words or more in `otherNames`), `photo_sweeps_kept` (the life scene of the
   style may sweep to every photo, which constitution rule 37 allows once elsewhere), `drawing_looks` (the looks of
   `agent-context/base/drawing-looks.json` a video of the level draws one from at random with `mvs pick-drawing-look`; the project
-  names it in `drawingLook`), `random_designs` (the tastes of the style that are a design of the whole video, of which a new video
-  draws one at random with `mvs pick-design <style>`; the project names it in `taste`), `tools_left_out` (the tools no scene is made with) and
+  names it in `drawingLook`), `video_designs` (the tastes of the style that are a design of the whole video, of which the worker
+  of a new video chooses one by the theme of its story: `mvs pick-design <style>` lists each with the `Atmosphere:`, `Themes:` and
+  `Not for:` lines of its file; the project names it in `taste` and the reason in `tasteReason`), `tools_left_out` (the tools no scene is made with) and
   `opening_film_strip` (the first scene is a `sketch_strip`).
 - **Reads:** `"reads": {"<step>": ["<run file>", ...]}` adds run files to what a step reads, for a level whose earlier
   steps write files the shared step does not know (who-is research reaches the planner and the scriptwriter this

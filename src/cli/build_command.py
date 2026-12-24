@@ -253,6 +253,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             refusal_list += studio_project_service.list_step_file_refusals(project=project,
                                                                            project_dir=media_dir.parent,
                                                                            is_voice_only=args.is_voice_only)
+            refusal_list += studio_project_service.list_design_choice_refusals(project=project, project_dir=media_dir.parent)
             refusal_list += studio_project_service.list_worker_tool_refusals(project)
             refusal_list += studio_project_service.list_shared_picture_refusals(project=project,
                                                                                 project_dir=media_dir.parent,

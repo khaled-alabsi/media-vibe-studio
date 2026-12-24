@@ -1,28 +1,43 @@
-"""The design of a video: the tastes of its style that are designs of one kind of video, and the one drawn at random for it."""
+"""The design of a video: the tastes of its style that are designs of the whole video, chosen by the theme of its story."""
 
 from __future__ import annotations
 
-import random
+import re
 from pathlib import Path
 
 from models.video_design_errors import VideoDesignError
 from services import workflow_compile_service
 
-DESIGNS_SETTING = "random_designs"                            # a style's design setting: the tastes its videos draw one from
+DESIGNS_SETTING = "video_designs"                             # a style's design setting: the tastes that are designs of its whole video
 TASTE_KEY = "taste"                                           # the design of a video, in its project
+REASON_KEY = "tasteReason"                                    # why the design fits the video's story, in its project
+SMALLEST_REASON_WORDS = 8                                     # "it fits" is no reason: it names something of the story and of the design
 TEMPLATE_PROJECT = "styles/examples/{style}/tastes/{design}/template/project.json"   # a design's template, under `agent-context/`
+THEME_LINES = {"atmosphere": re.compile(r"^Atmosphere: (.+?)(?:\n\n|\Z)", re.M | re.S),   # each up to the blank line after it
+               "themes": re.compile(r"^Themes: (.+?)(?:\n\n|\Z)", re.M | re.S),
+               "not_for": re.compile(r"^Not for: (.+?)(?:\n\n|\Z)", re.M | re.S)}
+
+
+def _find_reason_fault(reason: str) -> str:
+    """Tell me what is missing in the reason a design was chosen for; empty when nothing is."""
+
+    if len(reason.split()) >= SMALLEST_REASON_WORDS:
+        return ""
+
+    return (f"say in at least {SMALLEST_REASON_WORDS} words why the design fits this story: name something of the story, "
+            "and what in the design's atmosphere or themes it matches")
 
 
 def list_design_names(context_dir: Path,
                       style: str) -> list[str]:
-    """Give me the designs a new video of the style draws one from."""
+    """Give me the designs the worker of a new video of the style chooses one from."""
 
     if workflow_compile_service.find_style_concept(context_dir=context_dir, style=style) is None:
         raise VideoDesignError(f"there is no style {style!r}")
     workflow = workflow_compile_service.compile_workflow(context_dir=context_dir, style=style)
     design_name_list = list(workflow.design.get(DESIGNS_SETTING) or [])
     if not design_name_list:
-        raise VideoDesignError(f"the style {style} names no designs to draw from (`{DESIGNS_SETTING}` in styles/{style}.workflow.json)")
+        raise VideoDesignError(f"the style {style} names no designs to choose from (`{DESIGNS_SETTING}` in styles/{style}.workflow.json)")
     known_name_list = [taste["name"] for taste in workflow_compile_service.list_style_tastes(context_dir=context_dir, style=style)]
     missing_list = [name for name in design_name_list if name not in known_name_list]
     if missing_list:
@@ -31,20 +46,33 @@ def list_design_names(context_dir: Path,
     return design_name_list
 
 
-def pick_video_design(design_name_list: list[str],
-                      asked_name: str = "",
-                      kept_name: str = "",
-                      chance: random.Random | None = None) -> str:
-    """Give me the design of this video: the one asked for, else the one it already has, else one drawn at random."""
+def load_design_themes(context_dir: Path,
+                       style: str,
+                       design_name: str) -> dict[str, str]:
+    """Give me what the design feels like (`atmosphere`), the stories it fits (`themes`) and those it does not (`not_for`)."""
 
-    if asked_name and asked_name not in design_name_list:
+    design_text = (context_dir / "tastes" / style / f"{design_name}.md").read_text(encoding="utf-8")
+    theme_dict = {}
+    for name, line in THEME_LINES.items():
+        found = line.search(design_text)
+        if found is None:
+            line_name = name.replace("_", " ").capitalize()
+            raise VideoDesignError(f"the design {design_name} has no line `{line_name}: ...`: write it into tastes/{style}/{design_name}.md")
+        theme_dict[name] = " ".join(found.group(1).split())
+
+    return theme_dict
+
+
+def check_design_choice(design_name_list: list[str],
+                        asked_name: str,
+                        reason: str) -> None:
+    """Refuse a design the style does not have, and a choice that does not say why it fits the story."""
+
+    if asked_name not in design_name_list:
         raise VideoDesignError(f"there is no design {asked_name!r} for this video: its designs are {', '.join(design_name_list)}")
-    if asked_name:
-        return asked_name
-    if kept_name:                                             # a second call must not give a half-made video another design
-        return kept_name
-
-    return (chance or random.SystemRandom()).choice(design_name_list)
+    reason_fault = _find_reason_fault(reason)
+    if reason_fault:
+        raise VideoDesignError(reason_fault)
 
 
 def find_template_project(context_dir: Path,
@@ -55,3 +83,19 @@ def find_template_project(context_dir: Path,
     template_file = context_dir / TEMPLATE_PROJECT.format(style=style, design=design_name)
 
     return template_file if template_file.is_file() else None
+
+
+def list_refusals(project: dict,
+                  design_name_list: list[str]) -> list[str]:
+    """Give me what a new video's project lacks about its design, when its style has several, one sentence each."""
+
+    command = f"`mvs pick-design {project.get('videoStyle')}` lists each design with its atmosphere and themes"
+    design_name = str(project.get(TASTE_KEY) or "")
+    if design_name not in design_name_list:
+        return [f"nobody chose a design for this video: its style has {', '.join(design_name_list)}, and {command}; "
+                "take the one that fits the story"]
+    reason_fault = _find_reason_fault(str(project.get(REASON_KEY) or ""))
+    if reason_fault:
+        return [f"the project does not say why the design {design_name} was chosen (`{REASON_KEY}`): {reason_fault}; {command}"]
+
+    return []

@@ -7,6 +7,14 @@ shapes of sound, in clear daylight colours: the opening portraits stand in colum
 the life spread out in rings or come in behind a plucked string, the songs are photos in the shape of a sound wave, and round heavy
 letters jump up one after the other. The order of the scenes, the words, the voice and the music stay the style's.
 
+Atmosphere: music made visible in clear daylight. Violet, mint, sky blue and pink, round letters that jump up one by one, rings
+that spread and strings that swing: bright, gentle and warm, and light enough to carry a sad part without getting dark.
+
+Themes: a voice or an instrument at the heart of the story; somebody who finds the voice he or she did not trust; a friendship
+made through music; a search for a parent, a home or a name; one song that outlives the singer; a personal story told quietly.
+
+Not for: a story of violence, scandal or excess, or a hard rock or metal singer whose world is the dark stage.
+
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
@@ -14,7 +22,7 @@ Example and template: `agent-context/styles/examples/who-is-singer/tastes/sound-
 `template/` is the project a new video starts as a copy of).
 
 The owner, of the second draft this taste was built from: "Yes save it and make the full video". Of the first draft: "Look ok /
-Reduce the movement of the columns in the first 2 scenes".
+Reduce the movement of the columns in the first 2 scenes". Of the first whole video, Bob Weir's: "Yes i like it".
 
 ## Every worker
 
