@@ -286,12 +286,9 @@ mistakes.
   don't like it, it is annoying; just use something classical and make the sound very low, hard to hear".
 - The sound effects are the ones the program lays on its own, at most one for each animation and quiet under the voice.
   The style uses only these.
-  - A soft whoosh on the first animation of every scene (a new scene arrives): the opening, the verdict card, each
-    step scene (the PC screenshot sliding in carries this one), the points and the score card.
-  - A short whoosh when a picture `move`s in a later animation: the phone screenshot sliding in makes this sound, so
-    every step scene has two sounds of its own.
   - A clear ding on a `highlight` in a later animation of a scene, at most two in the video: the verdict card and the
-    score card. A `highlight` in a scene's first animation gets the arrival whoosh and no ding.
+    score card. A `highlight` in a scene's first animation gets no ding.
+  - A scene that arrives and a picture that slides in make no sound.
 - A broken branch or a good point has no sound of its own. The program has no failure sound and no success chime to lay
   from a plan (the library holds `error-buzz` and `confirm-chime`, but nothing in a plan can ask for them), so a broken
   branch is carried by the words, the serious mood, the `flag`ged row and the pulse of its screenshot. Never write a
@@ -314,7 +311,7 @@ mistakes.
   in the points and the score card.
 - A scene that shows words alone (no screenshot, no diagram, no result) is `other` and `major`: its fix is to cut it.
   A sentence that explains a term of the field or what a model is, or a welcome, is `other` and `minor`.
-- Listen to the video: the music is low under the voice and never covers a word, each scene starts with a whoosh, a
-  screenshot sliding in has a short whoosh, and the two dings fall on the verdict and the score card.
+- Listen to the video: the music is low under the voice and never covers a word, a scene that arrives and a
+  screenshot that slides in make no sound, and the two dings fall on the verdict and the score card.
 - Check that the video opens on the verdict, that good and bad points are both there, and that it ends on the score card
   and the verdict said again.

@@ -574,7 +574,7 @@ def make_preview(project: dict,
         scene_start += len(track) / OUTPUT_SAMPLE_RATE
     voice_track = np.concatenate(track_list)
     sound_track = add_sound_effects(scene_list=effect_scene_list, track=voice_track,
-                                    sound_set=str(project.get("soundSet") or ""))
+                                    sound_set=studio_project_service.find_sound_set(project))
 
     # 4. The clips and the voice joined into the one video; a scene that plays its recording's own sound has the music off.
     report("join", 0, 1, "Joining the video")

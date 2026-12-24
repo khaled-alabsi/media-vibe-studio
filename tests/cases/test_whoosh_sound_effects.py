@@ -1,42 +1,57 @@
-"""The whoosh a video hears when a scene or a photo comes in: quiet, and once per scene after its arrival at most. The
-timeline below has the shape the scene compile gives a `motion` scene (animations with a start, `data` with its moves)."""
+"""No video has a whoosh, and a video whose concept has no sound effects has none at all. The timeline below has the shape
+the scene compile gives a `motion` scene (animations with a start, `data` with its moves)."""
 
 from __future__ import annotations
-
-import numpy as np
 
 from support import harness
 
 from services import sound_effect_service
+from services import studio_project_service
 
 SCENE_START = 10.0
-RATE = 8000
+WHO_IS_PROJECT = {"concept": "who-is", "videoStyle": "quotation", "music": "a-track", "scenes": []}
 
 
 def _motion_scene() -> dict:
     animation_list = [{"index": number, "start": 3.0 * (number - 1), "end": 3.0 * number} for number in range(1, 5)]
-    move_list = [{"object": "photo", "animation": number, "kind": "move"} for number in range(2, 5)]
+    move_list = [{"object": "photo", "animation": number, "kind": "move"} for number in range(2, 4)]
+    event_list = [{"animation": 4, "action": "highlight", "start": 9.0}]
 
-    return {"template": "motion", "animations": animation_list, "events": [], "data": {"moves": move_list}}
+    return {"template": "motion", "animations": animation_list, "events": event_list, "data": {"moves": move_list}}
 
 
-def test_a_scene_whose_photos_move_in_every_animation_whooshes_once_after_its_arrival_defect():
-    # Defect: the owner heard a wind sound on every scene and every photo that moved in ("too loud and used too
-    # much"); a motion scene of four animations whooshed four times. The fix keeps the arrival whoosh and one more.
+def test_no_scene_arrival_no_moving_photo_and_no_set_of_effects_makes_a_whoosh_defect():
+    # Defect: every video whooshed as a scene opened and as a photo moved in. It was made quieter once, and the owner heard
+    # it again in a finished Short: "never use the hoosh sound effect". The fix takes the sound out of every set.
     planned = sound_effect_service.build_effect_plan(scene_list=[{"start": SCENE_START, "timeline": _motion_scene()}])
-    whoosh_list = [effect for _, effect in planned if effect in sound_effect_service.WHOOSH_EFFECTS]
-    harness.check("the arrival and one move whoosh, the other two moves are quiet", len(whoosh_list) == 2,
-                  str(planned))
+    harness.check("the scene arrives and its photos move in with no sound, and the highlight still dings",
+                  planned == [(SCENE_START + 9.0, "glass-ding")], str(planned))
+    whoosh_list = [(set_id, effect) for set_id, sound_set in sound_effect_service.SOUND_SETS.items()
+                   for effect in [sound_set["arrival"], *sound_set["actions"].values(), *sound_set["verdict"].values()]
+                   if "whoosh" in effect or "swoosh" in effect]
+    harness.check("no set of sound effects holds a whoosh or a swoosh", whoosh_list == [], str(whoosh_list))
 
 
-def test_a_whoosh_is_28_db_under_the_voice_and_a_ding_stays_18_db_under_it_defect():
-    # Defect: the whoosh was 18 dB under the narration's peak and the owner heard it as too loud. The fix lays every
-    # whoosh 10 dB lower (half as loud to a listener); a ding and an arcade bleep keep their level.
-    voice = np.zeros(RATE * 4, dtype=np.float32)
-    voice[0] = 1.0
-    for effect_id, expected_db in (("whoosh-soft", -28), ("glass-ding", -18)):
-        mixed = sound_effect_service.add_effects(narration=voice, rate=RATE, planned=[(1.0, effect_id)])
-        effect_peak = float(np.max(np.abs(mixed[RATE:])))
-        measured_db = round(20 * np.log10(effect_peak), 1)
-        harness.check(f"{effect_id} peaks {expected_db} dB under the voice", abs(measured_db - expected_db) < 0.2,
-                      f"measured {measured_db} dB")
+def test_a_video_whose_concept_has_no_sound_effects_is_built_with_none_defect():
+    # Defect: the who-is concept said "No sound effects", and the build laid the standard set on every video of it all the
+    # same. The fix: its workflow sets `no_sound_effects`, and the build and the preview take the silent set for it.
+    direction = studio_project_service._build_direction({**WHO_IS_PROJECT, "style": "whiteboard"}, [])
+    harness.check("the build's direction of a who-is video names the silent set", direction.get("soundSet") == "none",
+                  str(direction.get("soundSet")))
+    planned = sound_effect_service.build_effect_plan(scene_list=[{"start": SCENE_START, "timeline": _motion_scene()}],
+                                                     sound_set=direction["soundSet"])
+    harness.check("the silent set lays nothing, not even a ding", planned == [], str(planned))
+    harness.check("a project with no concept keeps the set it chose",
+                  studio_project_service.find_sound_set({"soundSet": "arcade"}) == "arcade", "")
+    harness.check("a project with no concept and no choice keeps the standard set",
+                  studio_project_service.find_sound_set({}) == "", "")
+
+
+def test_a_who_is_project_that_asks_for_sound_effects_is_refused():
+    refusal_list = studio_project_service.list_concept_design_refusals({**WHO_IS_PROJECT, "soundSet": "arcade"})
+    harness.check("the refusal names the set and the concept that has none",
+                  any("'arcade'" in refusal and "the concept who-is" in refusal for refusal in refusal_list), str(refusal_list))
+    for allowed in ("", "none"):
+        refusal_list = studio_project_service.list_concept_design_refusals({**WHO_IS_PROJECT, "soundSet": allowed})
+        harness.check(f"the choice {allowed!r} is not refused", not any("sound effects" in refusal for refusal in refusal_list),
+                      str(refusal_list))

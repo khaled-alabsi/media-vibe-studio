@@ -1512,12 +1512,13 @@ def test_prepared_parts_make_no_sound_and_a_video_s_seed_decides_the_sound():
                   and np.allclose(mixed[:int(0.4 * RATE)], 0.3))
 
 
-def test_the_chalkboard_is_a_tall_template_and_the_scene_arrival_whoosh_is_left_out():
+def test_the_chalkboard_is_a_tall_template_and_the_scene_arrival_effect_is_left_out():
     harness.check("a tall run may offer the chalkboard", "chalkboard" in config.settings.render.tall_templates)
     animations = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.0, "end": 4.0}]
     planned = sound_effect_service.build_effect_plan([{"start": 5.0, "timeline": {"template": "chalkboard", "animations": animations,
-                                                                                  "events": [{"animation": 1, "action": "write"}]}}])
-    harness.check("the board's arrival makes no whoosh: the board carries over", planned == [], str(planned))
+                                                                                  "events": [{"animation": 1, "action": "write"}]}}],
+                                                     sound_set="arcade")
+    harness.check("the board's arrival makes no sound: the board carries over", planned == [], str(planned))
     sound_list = json.loads((config.PLAYBOOK_ROOT / "assets" / "sound" / "index.json").read_text(encoding="utf-8"))["sounds"]
     ids = {sound["id"] for sound in sound_list}
     harness.check("both chalk recordings are in the sound library with their files",

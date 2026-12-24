@@ -62,6 +62,10 @@ when it is relevant to your work. The constitution's opening says what this file
   ("Didn't I tell you don't add any?") as "no music", removed the background music from the concept and the project,
   and the owner: "This is background music. It was always there." Never remove a video's background music unless the
   owner names the music itself.
+- A rule of a concept that forbids something the program adds by itself is broken by every build until the program reads the
+  rule: the who-is concept said "No sound effects", and every video of it had them, since the build laid its standard set
+  when a project named none. When you write or read such a rule, look at what the program does when the project says
+  nothing, and make the rule a design setting of the concept's workflow (`concepts/README.md`, "Settings").
 - A fix to how an inserted voice ends can still sound like a hard cut: a tail faded twice, or faded from its first
   moment, is barely heard. The owner had to give the same feedback twice. Listen to the second after the chosen words
   in the built video, not only in a test: the person must be heard clearly going on before the fade.

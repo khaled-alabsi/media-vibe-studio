@@ -695,7 +695,9 @@ you found: the scene, the old words, what was wrong, the new words.
   music, makes it equally loud from start to end, refuses a track with a silent part, and puts it into the sound library.
   The owner, of a story of deaths over a warm, mysterious track made
   for an actor of fantasy series: "Background music dont fit to the sad video".
-  No sound effects. The owner, of a video built with no music:
+  No sound effects. The owner: "never use the hoosh sound effect". Leave `soundSet` out of the project: the build lays no
+  effect on what moves in any video of this concept, and refuses a project that asks for a set. The owner, of a video
+  built with no music:
   "No background's music", then "Its a muss in this concept", and that it belongs here, not in the constitution.
 - Never Qwen3-TTS. **Why:** the owner: "Dont use qwen".
 - The default of every style of this concept is ZONOS3-Mini's voice Savannah (profile `harness-zonos3`; in a Studio
@@ -1008,6 +1010,8 @@ touches, look at those scenes, and send the video.
 
 - Refuse as `major` music that does not fit the story: read the track's `mood` in `assets/sound/index.json` beside the one word
   for the story's feeling, and refuse a track made for another person, or one of 30 seconds that repeats under the whole video.
+- Refuse as `major` a sound effect on what moves (a whoosh as a scene opens or a photo slides in, a ding, a pin drop): read
+  `soundSet` in the build folder's `direction.json`, which is `none`, and listen to the first two seconds of three scenes.
 - Refuse as `major` a video about a person with no film and no sound of them when `flow/research-enhancement.md` names one, or
   names fewer places searched than "Research enhancement" lists. Send it back too when a film is written off there because no
   sentence spoke of what it shows.

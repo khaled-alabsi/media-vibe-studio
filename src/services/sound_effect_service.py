@@ -17,16 +17,11 @@ from services import music_bed_service
 from utils import json_store_utils
 
 EFFECT_UNDER_VOICE_DB = -18                                   # an effect's peak against the narration's peak
-# the owner heard the whoosh as wind, "too loud and used too much": 10 dB lower is half as loud to a listener
-WHOOSH_UNDER_VOICE_DB = -28
-WHOOSH_EFFECTS = ("whoosh-soft", "whoosh-short", "swoosh-long")
-MAX_ACTION_WHOOSHES_PER_SCENE = 1                             # besides the scene's arrival
 MAX_HIGHLIGHT_DINGS = 2                                       # a ding on every highlight becomes noise
-SCENE_ARRIVAL_EFFECT = "whoosh-soft"                          # a new scene's picture sliding in
-# an action seen on screen -> its effect; the first such action of an animation sets the animation's one effect
-ACTION_EFFECTS = {"mark": "pin-drop", "pin": "pin-drop", "route": "swoosh-long", "arc": "swoosh-long",
-                  "send": "whoosh-short", "travel": "whoosh-short", "fly": "whoosh-short", "move": "whoosh-short",
-                  "play": "whoosh-short", "pour": "whoosh-short", "highlight": "glass-ding"}
+NO_EFFECT = ""                                                # a moment its set leaves quiet
+# an action seen on screen -> its effect; the first such action of an animation sets the animation's one effect. No set
+# holds a whoosh or a swoosh: the owner, "never use the hoosh sound effect"
+ACTION_EFFECTS = {"mark": "pin-drop", "pin": "pin-drop", "highlight": "glass-ding"}
 # the same moments as retro arcade bleeps (assets/sound/effects/arcade-*.wav), for a retro gaming video
 ARCADE_ACTION_EFFECTS = {"mark": "arcade-select", "pin": "arcade-select", "route": "arcade-hop", "arc": "arcade-hop",
                          "send": "arcade-hop", "travel": "arcade-hop", "fly": "arcade-hop", "move": "arcade-hop",
@@ -34,13 +29,17 @@ ARCADE_ACTION_EFFECTS = {"mark": "arcade-select", "pin": "arcade-select", "route
                          "highlight": "arcade-power-up"}
 # the sets of sound effects a video may choose (the Studio's "Sound effects" menu): its name on the page, the effect of a
 # scene's arrival, the effect of each action, and the effects of a verdict (a good result sounds bright, a bad one low);
-# "standard" is the set every video had before there was a choice. The arcade library has no truly low effect: its
+# "standard" is the set of a video that chose none, and a scene arrives quietly in it; "none" lays no effect at all.
+# The arcade library has no truly low effect: its
 # nearest to one is the falling "arcade-bit-drop". "game" is the arcade set for a video about games: the same bleeps on
 # what moves, the level-up fanfare for a good result and the falling bit-drop for a bad one.
 ARCADE_SOUND_SET = {"title": "Retro arcade bleeps", "arrival": "arcade-open", "actions": ARCADE_ACTION_EFFECTS,
                     "verdict": {"good": "arcade-power-up", "bad": "arcade-bit-drop"}}
-SOUND_SETS = {"standard": {"title": "Soft whooshes and dings", "arrival": SCENE_ARRIVAL_EFFECT, "actions": ACTION_EFFECTS,
+SILENT_SOUND_SET = "none"
+SOUND_SETS = {"standard": {"title": "Soft dings and pin drops", "arrival": NO_EFFECT, "actions": ACTION_EFFECTS,
                            "verdict": {"good": "confirm-chime", "bad": "impact-soft"}},
+              SILENT_SOUND_SET: {"title": "No sound effects", "arrival": NO_EFFECT, "actions": {},
+                                 "verdict": {"good": NO_EFFECT, "bad": NO_EFFECT}},
               "arcade": ARCADE_SOUND_SET,
               "game": {**ARCADE_SOUND_SET, "title": "Game sounds: level-up and drop",
                        "verdict": {"good": "arcade-level-up", "bad": "arcade-bit-drop"}},
@@ -174,14 +173,15 @@ def build_effect_plan(scene_list: list[dict],
     then per later animation its first action that has an effect, in the effects of `sound_set` (an id of SOUND_SETS),
     and each verdict (a lineup's result, a game cabinet's stamp) as its set's bright effect for good and low one for bad.
     An arrival or verdict effect starts EFFECT_LEAD_SECONDS before the word or stamp it marks, never before the scene
-    starts. `scene_list` holds each scene's start in the video and its timeline."""
+    starts. A moment the set leaves quiet (NO_EFFECT) is not in the plan. `scene_list` holds each scene's start in the
+    video and its timeline."""
 
     if sound_set not in SOUND_SETS:
         raise ValueError(f"no set of sound effects called {sound_set!r}; the sets are {', '.join(SOUND_SETS)}")
     arrival_effect = SOUND_SETS[sound_set]["arrival"]
     action_effects = SOUND_SETS[sound_set]["actions"]
     verdict_effects = SOUND_SETS[sound_set]["verdict"]
-    highlight_effect = action_effects["highlight"]            # the effect a video hears at most MAX_HIGHLIGHT_DINGS times
+    highlight_effect = action_effects.get("highlight", NO_EFFECT)   # the effect a video hears at most MAX_HIGHLIGHT_DINGS times
     planned, dings = [], 0
     for scene in scene_list:
         timeline = scene["timeline"]
@@ -199,14 +199,13 @@ def build_effect_plan(scene_list: list[dict],
         for move in (timeline.get("data") or {}).get("moves", []) if isinstance(timeline.get("data"), dict) else []:
             actions_by_animation.setdefault(int(move.get("animation", 1)), []).append(str(move.get("kind") or "move"))
         cut_in_animation_list = _find_cut_in_animations(timeline=timeline, actions_by_animation=actions_by_animation)
-        action_whooshes = 0
         for animation_index in sorted(start_by_animation):
             time = scene["start"] + start_by_animation[animation_index]
             if animation_index in cut_in_animation_list:
                 planned.append((max(scene["start"], time - EFFECT_LEAD_SECONDS), arrival_effect))
                 continue
             if animation_index == min(start_by_animation):
-                # a photo painted in by the brush has the brush's sound for its arrival, not a whoosh as well
+                # a photo painted in by the brush has the brush's sound for its arrival, not the set's effect as well
                 is_painted_in = timeline.get("template") == "brush_photo" and "paint_in" in actions_by_animation.get(animation_index, [])
                 if not is_painted_in:
                     planned.append((max(scene["start"], time - EFFECT_LEAD_SECONDS), arrival_effect))
@@ -217,14 +216,10 @@ def build_effect_plan(scene_list: list[dict],
                 if dings >= MAX_HIGHLIGHT_DINGS:
                     continue
                 dings += 1
-            if effect in WHOOSH_EFFECTS:
-                if action_whooshes >= MAX_ACTION_WHOOSHES_PER_SCENE:
-                    continue
-                action_whooshes += 1
             if effect:
                 planned.append((time, effect))
 
-    return planned
+    return [(time, effect) for time, effect in planned if effect != NO_EFFECT]
 
 
 def read_pen_strokes(scene_dir: Path) -> list[dict]:
@@ -512,8 +507,7 @@ def add_effects(narration: np.ndarray,
         if effect_id not in effect_cache:
             effect = _load_effect(effect_id=effect_id, rate=rate)
             effect_peak = float(np.max(np.abs(effect))) or 1.0
-            under_voice_db = WHOOSH_UNDER_VOICE_DB if effect_id in WHOOSH_EFFECTS else EFFECT_UNDER_VOICE_DB
-            effect_cache[effect_id] = effect * (voice_peak * 10 ** (under_voice_db / 20) / effect_peak)
+            effect_cache[effect_id] = effect * (voice_peak * 10 ** (EFFECT_UNDER_VOICE_DB / 20) / effect_peak)
         effect = effect_cache[effect_id]
         first = int(round(time * rate))
         last = min(len(mixed), first + len(effect))

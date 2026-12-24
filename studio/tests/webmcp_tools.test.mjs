@@ -21,7 +21,7 @@ function readEntry(name) {
 
 const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods: ["calm", "happy", "serious"], styles: ["clean", "sketch"],
                    faces: ["kenji", "maria"],
-                   soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}],
+                   soundSets: [{id: "standard", title: "Soft dings and pin drops"}, {id: "arcade", title: "Retro arcade bleeps"}],
                    music: [{id: "calm-piano", title: "Calm piano", mood: "calm; soft"}, {id: "bright-pop", title: "Bright pop", mood: "happy; upbeat"}],
                    voiceEffects: [{id: "megaphone", title: "Megaphone"}, {id: "broadcast", title: "Broadcast"}],
                    personalities: [{id: "iri", title: "Iri", summary: "Level-headed and curious."},
