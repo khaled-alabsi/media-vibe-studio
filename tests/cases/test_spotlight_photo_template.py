@@ -37,6 +37,12 @@ const words = range.getBoundingClientRect();
 return {...state, faceBrightness: brightness(face.left + face.width / 2, face.top + face.height / 2), cornerBrightness: brightness(8, state.frame.height - 8),
         centreBrightness: brightness(state.frame.width / 2, state.frame.height / 2),
         cardWords: {left: words.left, right: words.right},
+        // how far each line's mask goes below the letters' own box, their tails included
+        cardTailRoomList: [...document.querySelectorAll("#card .line")].map((line) => {
+          const letters = document.createRange();
+          letters.selectNodeContents(line.firstElementChild);
+          return line.getBoundingClientRect().bottom - letters.getBoundingClientRect().bottom;
+        }),
         cardWordPx: parseFloat(getComputedStyle(document.querySelector("#card .big") || document.body).fontSize)};
 """
 
@@ -386,6 +392,15 @@ def test_a_long_name_under_a_big_face_is_set_smaller_until_it_leaves_the_chin_de
     harness.check("a long name under a big face stands on no face", "TEXT_ON_FACE" not in codes, str(codes))
     (clear,) = _read_pages(photo_size=(2160, 3840), event_list=[{"action": "label", "targets": ["man"]}], time_list=[2.5], extra_data={"spots": [spot]})
     harness.check("the same name with no face under it keeps its full size", clear["cardWordPx"] == FULL_WORD_PX, str(clear["cardWordPx"]))
+
+
+def test_a_label_shows_the_tails_of_its_letters_whole_defect():
+    # Defect: the label "The emperor Charlemagne" stood on a photo with the tail of its "g" cut off, since the mask its words rise out
+    # of ended at the letters' foot. Fix: the mask goes on below the last line, as far as the letters' tails reach.
+    spot = {"id": "emperor", "x": 0.1, "y": 0.6, "w": 0.8, "h": 0.3, "note": "The emperor Charlemagne"}
+    (labelled,) = _read_pages(photo_size=(2160, 3840), event_list=[{"action": "label", "targets": ["emperor"]}], time_list=[2.5], extra_data={"spots": [spot]})
+    harness.check("the label holds one large line", len(labelled["cardTailRoomList"]) == 1, str(labelled["cardTailRoomList"]))
+    harness.check("the label's mask ends below the letters' tails", min(labelled["cardTailRoomList"]) >= 0, str(labelled["cardTailRoomList"]))
 
 
 def test_photos_that_do_not_start_at_rising_animations_are_refused():
