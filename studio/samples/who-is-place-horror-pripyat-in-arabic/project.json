@@ -1,0 +1,974 @@
+{
+ "name": "Who is place, horror: Pripyat in Arabic",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "pripyat-dread-ukrainian",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "طلب من مدينة كاملة أن تغادر نحو ثلاثة أيام، والآن تنمو الأشجار بين بيوتها.",
+ "people": [
+  {
+   "name": "ألكسندر سيروتا",
+   "pictures": [
+    "alexander-2007.jpg"
+   ]
+  },
+  {
+   "name": "ميخائيل غورباتشوف",
+   "pictures": [
+    "gorbachev-2007.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Pripyat",
+  "Belarus",
+  "Chernobyl",
+  "Kyiv",
+  "Minsk",
+  "Soviet"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the city of Pripyat as it looked when people lived there, said with its name and with what its people were told, then the same city empty.",
+   "turn": "من غياب قصير إلى مدينة خالية",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "before",
+      "kind": "photo",
+      "src": "resource:city-before.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.45
+     },
+     {
+      "id": "square",
+      "kind": "photo",
+      "src": "resource:square-2021.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "بريبيات",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "فِي ظَهِيرَةٍ رَبِيعِيَّةٍ، طُلِبَ مِنْ سُكَّانِ بْرِيبْيَاتَ أَنْ يُغَادِرُوا نَحْوَ ثَلَاثَةِ أَيَّامْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "before"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "في ظهيرة ربيعية، طلب من سكان بريبيات أن يغادروا نحو ثلاثة أيام."
+    },
+    {
+     "words": "وَالْيَوْمَ لَا يَسْكُنُهَا أَحَدْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "نحو ثلاثة أيام"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "square"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "واليوم لا يسكنها أحد."
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the city's name and that nobody lives there today: now where it lies, and what stood three kilometres away.",
+   "turn": "من اسم مجهول إلى مدينة قرب مفاعل",
+   "template": "place_dive",
+   "data": {
+    "name": "بريبيات",
+    "lat": 51.4061,
+    "lon": 30.0572,
+    "city": {
+     "name": "مينسك",
+     "lat": 53.9,
+     "lon": 27.559
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:space-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w11",
+      "src": "resource:space-11km.jpg",
+      "width_km": 11
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَقَعُ بْرِيبْيَاتُ فِي شَمَالِ أُوكْرَانِيَا، قُرْبَ بِيلَارُوسْيَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "لا يسكنها أحد"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "تقع بريبيات في شمال أوكرانيا، قرب بيلاروسيا."
+    },
+    {
+     "words": "وَتَبْعُدُ عَنْهَا مِينْسْكُ، عَاصِمَةُ بِيلَارُوسْيَا، نَحْوَ ثَلَاثِمِئَةٍ وَخَمْسَةٍ وَعِشْرِينَ كِيلُومِتْرًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "قرب بيلاروسيا"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.03,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.86,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "وتبعد عنها مينسك، عاصمة بيلاروسيا، نحو ثلاثمئة وخمسة وعشرين كيلومترا."
+    },
+    {
+     "words": "لَكِنَّ مَحَطَّةَ تْشِيرْنُوبِلَ النَّوَوِيَّةَ تَبْعُدُ عَنْ بْرِيبْيَاتَ نَحْوَ ثَلَاثَةِ كِيلُومِتْرَاتٍ فَقَطْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وتبعد عنها"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w11"
+       ],
+       "at": 0.4,
+       "seconds": 1.4
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.82
+      }
+     ],
+     "subtitle": "لكن محطة تشيرنوبل النووية تبعد عن بريبيات نحو ثلاثة كيلومترات فقط."
+    }
+   ]
+  },
+  {
+   "id": "s03-the-city-and-the-day",
+   "title": "The city, and the day nobody warned it",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen how close the nuclear plant stands: now who lived beside it, what had already reached them once, and how the day after the explosion began like any other.",
+   "turn": "من مدينة شابة إلى طفل يلعب في الخارج بعد انفجار",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:blocks-before.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:reactor.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:classroom-2011.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:slide-2009.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "plant",
+      "x": 0.45,
+      "y": 0.28,
+      "w": 0.5,
+      "h": 0.3,
+      "note": "1970"
+     },
+     {
+      "id": "hole",
+      "x": 0.25,
+      "y": 0.35,
+      "w": 0.45,
+      "h": 0.3,
+      "note": "أبريل 1986"
+     },
+     {
+      "id": "desk",
+      "x": 0.1,
+      "y": 0.4,
+      "w": 0.7,
+      "h": 0.3
+     },
+     {
+      "id": "slide",
+      "x": 0.2,
+      "y": 0.35,
+      "w": 0.6,
+      "h": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَأَسَّسَتِ الْمَدِينَةُ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَسَبْعِينَ لِعُمَّالِ الْمَحَطَّةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "محطة تشيرنوبل النووية"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "plant"
+       ],
+       "at": 0.42,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "تأسست المدينة عام ألف وتسعمئة وسبعين لعمال المحطة."
+    },
+    {
+     "words": "وَفِي لَيْلَةٍ مِنْ أَبْرِيلَ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَسِتَّةٍ وَثَمَانِينَ، انْفَجَرَ مُفَاعِلٌ فِي الْمَحَطَّةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "لعمال المحطة"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "hole"
+       ],
+       "at": 0.3,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وفي ليلة من أبريل عام ألف وتسعمئة وستة وثمانين، انفجر مفاعل في المحطة."
+    },
+    {
+     "words": "وَلَمْ يُحَذِّرْ أَحَدٌ الْمَدِينَةَ، وَفِي الصَّبَاحِ ذَهَبَ أَطْفَالُهَا إِلَى الْمَدْرَسَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "انفجر مفاعل"
+     },
+     "events": [],
+     "subtitle": "ولم يحذر أحد المدينة، وفي الصباح ذهب أطفالها إلى المدرسة."
+    },
+    {
+     "words": "وَبَعْدَ الْمَدْرَسَةِ، لَعِبَ فَتًى فِي التَّاسِعَةِ قُرْبَ جَدْوَلٍ حَتَّى الْمَسَاءِ تَقْرِيبًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ذهب أطفالها إلى المدرسة"
+     },
+     "events": [],
+     "subtitle": "وبعد المدرسة، لعب فتى في التاسعة قرب جدول حتى المساء تقريبا."
+    }
+   ]
+  },
+  {
+   "id": "s04-the-message-and-the-buses",
+   "title": "The message, and the buses",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen a boy play outside after the explosion: now what was in the streets, who argued about it, and the radio message that sent the whole city away.",
+   "turn": "من مدينة تنتظر إلى مدينة ترحل",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "hospital",
+      "kind": "photo",
+      "src": "resource:hospital-2017.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "check",
+      "kind": "photo",
+      "src": "resource:medical-check.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "aerial",
+      "kind": "photo",
+      "src": "resource:aerial-2019.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:panorama-2009.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "soldier",
+      "kind": "photo",
+      "src": "resource:soldier.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.45
+     },
+     {
+      "id": "evacuees",
+      "kind": "photo",
+      "src": "resource:evacuees.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "balcony",
+      "kind": "photo",
+      "src": "resource:balcony-2018.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "wire",
+      "kind": "photo",
+      "src": "resource:wire-1986.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "لَكِنَّ الْإِشْعَاعَ كَانَ فِي بَعْضِ الشَّوَارِعِ، وَأُصِيبَ الْعَشَرَاتُ بِالصُّدَاعْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "لعب فتى"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hospital"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن الإشعاع كان في بعض الشوارع، وأصيب العشرات بالصداع."
+    },
+    {
+     "words": "وَفِي الْيَوْمِ التَّالِي، طَلَبَتِ امْرَأَةٌ عَبْرَ الْإِذَاعَةِ مِنَ النَّاسِ أَنْ يُغَادِرُوا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وأصيب العشرات بالصداع"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "check"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وفي اليوم التالي، طلبت امرأة عبر الإذاعة من الناس أن يغادروا."
+    },
+    {
+     "words": "В связи с аварией на Чернобыльской атомной электростанции в городе Припяти складывается неблагоприятная радиационная обстановка.",
+     "subtitle": "«بسبب الحادث في محطة تشيرنوبل للطاقة النووية، ينشأ في مدينة بريبيات وضع إشعاعي غير ملائم.»",
+     "mood": "neutral",
+     "recording": "resource:radio-message-1986.wav@20.3-33.0",
+     "link": {
+      "kind": "question",
+      "picksUp": "امرأة عبر الإذاعة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "aerial"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "وَصَفَتِ الْإِجْلَاءَ بِأَنَّهُ مُؤَقَّتٌ، وَلَمْ تَذْكُرْ أَنَّ الْإِشْعَاعَ خَطَرٌ عَلَى الْحَيَاةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "неблагоприятная радиационная обстановка"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "soldier"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وصفت الإجلاء بأنه مؤقت، ولم تذكر أن الإشعاع خطر على الحياة."
+    },
+    {
+     "words": "فَأَخَذَ النَّاسُ الْقَلِيلَ، وَنَقَلَتْهُمُ الْحَافِلَاتُ إِلَى مَنَاطِقَ قَرِيبَةٍ وَإِلَى كْيِيفْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "بأنه مؤقت"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "evacuees"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "فأخذ الناس القليل، ونقلتهم الحافلات إلى مناطق قريبة وإلى كييف."
+    },
+    {
+     "words": "وَتَتَذَكَّرُ امْرَأَةٌ مَا قَالَتْهُ لِبَيْتِهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ونقلتهم الحافلات"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "balcony"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وتتذكر امرأة ما قالته لبيتها."
+    },
+    {
+     "words": "وَدَاعًا يَا بَيْتِي الصَّغِيرَ، سَنَعُودُ قَرِيبًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ما قالته لبيتها"
+     },
+     "events": [],
+     "subtitle": "«وداعا يا بيتي الصغير، سنعود قريبا.»"
+    },
+    {
+     "words": "لَكِنَّ خَبِيرًا حُكُومِيًّا قَالَ لَاحِقًا إِنَّهُ عَرَفَ أَنَّهُمْ يَرْحَلُونَ إِلَى الْأَبَدْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "سنعود قريبا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wire"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "لكن خبيرا حكوميا قال لاحقا إنه عرف أنهم يرحلون إلى الأبد."
+    }
+   ]
+  },
+  {
+   "id": "s05-what-came-of-them",
+   "title": "What came of them",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the people were leaving for ever: now what came of the firefighters, of the region's children, of the boy by the stream, of the country, and of the empty city.",
+   "turn": "من الموتى والمرضى إلى مدينة أغلقت أمام الجميع",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:train-1990.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:alexander-2007.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:gorbachev-2007.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:hall-2009.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:ride-2016.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "baby",
+      "x": 0.35,
+      "y": 0.4,
+      "w": 0.4,
+      "h": 0.35,
+      "person": true
+     },
+     {
+      "id": "son",
+      "x": 0.3,
+      "y": 0.17,
+      "w": 0.6,
+      "h": 0.42,
+      "person": true
+     },
+     {
+      "id": "leader",
+      "x": 0.06,
+      "y": 0.09,
+      "w": 0.88,
+      "h": 0.66,
+      "person": true
+     },
+     {
+      "id": "ride",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "2022"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَبِسَبَبِ الْإِشْعَاعِ، أُصِيبَ آلَافٌ مِنْ أَطْفَالِ الْمِنْطَقَةِ لَاحِقًا بِسَرَطَانِ الْغُدَّةِ الدَّرَقِيَّةِ، وَمَاتَ مِنْهُمْ خَمْسَةَ عَشَرْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "يرحلون إلى الأبد"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وبسبب الإشعاع، أصيب آلاف من أطفال المنطقة لاحقا بسرطان الغدة الدرقية، ومات منهم خمسة عشر."
+    },
+    {
+     "words": "أَمَّا فَتَى الْجَدْوَلِ، أَلِكْسَنْدَر سِيرُوتَا، فَكَبِرَ وَعَادَ لِيُصَوِّرَ الْأَطْلَالْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ومات منهم خمسة عشر"
+     },
+     "events": [],
+     "subtitle": "أما فتى الجدول، ألكسندر سيروتا، فكبر وعاد ليصور الأطلال."
+    },
+    {
+     "words": "وَبَعْدَ عِشْرِينَ عَامًا، كَتَبَ الزَّعِيمُ السُّوفْيِيتِيُّ السَّابِقُ مِيخَائِيل غُورْبَاتْشُوف عَنْ تْشِيرْنُوبِلْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ليصور الأطلال"
+     },
+     "events": [],
+     "subtitle": "وبعد عشرين عاما، كتب الزعيم السوفييتي السابق ميخائيل غورباتشوف عن تشيرنوبل."
+    },
+    {
+     "words": "وَقَالَ إِنَّهَا رُبَّمَا كَانَتِ السَّبَبَ الرَّئِيسِيَّ لِانْهِيَارِ بِلَادِهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "عن تشيرنوبل"
+     },
+     "events": [],
+     "subtitle": "وقال إنها ربما كانت السبب الرئيسي لانهيار بلاده."
+    },
+    {
+     "words": "ثُمَّ زَارَ السُّيَّاحُ بْرِيبْيَاتَ، حَتَّى أَوْقَفَهُمُ الْغَزْوُ الرُّوسِيُّ عَامَ أَلْفَيْنِ وَاثْنَيْنِ وَعِشْرِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "لانهيار بلاده"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "ride"
+       ],
+       "at": 0.72,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "ثم زار السياح بريبيات، حتى أوقفهم الغزو الروسي عام ألفين واثنين وعشرين."
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that even the tourists are gone: the camera rises from the city back up to the earth, while one sentence goes back to the three days of the opening.",
+   "turn": "من ثلاثة أيام إلى غابة",
+   "template": "place_dive",
+   "data": {
+    "name": "بريبيات",
+    "lat": 51.4061,
+    "lon": 30.0572,
+    "pictures": [
+     {
+      "id": "w20",
+      "src": "resource:space-20km.jpg",
+      "width_km": 20
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "ظَنَّ أَهْلُ بْرِيبْيَاتَ أَنَّهُمْ سَيَغِيبُونَ نَحْوَ ثَلَاثَةِ أَيَّامٍ، وَالْآنَ تَنْمُو الْأَشْجَارُ بَيْنَ بُيُوتِهِمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "زار السياح بريبيات"
+     },
+     "events": [],
+     "subtitle": "ظن أهل بريبيات أنهم سيغيبون نحو ثلاثة أيام، والآن تنمو الأشجار بين بيوتهم."
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "city-before.jpg",
+   "prompt": "",
+   "credit": "Pripyat before the accident (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790026_(5613123694).jpg"
+  },
+  {
+   "file": "square-2021.jpg",
+   "prompt": "",
+   "credit": "The central square of Pripyat from the air, XEvansGambitx, 14 November 2021 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Plac_centralny_Prype%C4%87.jpg"
+  },
+  {
+   "file": "space-40km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the land around it from space, 18 August 2022, contains modified Copernicus Sentinel data 2022, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-22km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the plant from space, 18 August 2022, contains modified Copernicus Sentinel data 2022, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-11km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the plant from space, closer, 18 August 2022, contains modified Copernicus Sentinel data 2022, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-20km.jpg",
+   "prompt": "",
+   "credit": "Pripyat and the plant from space, 2016 (lightened), Sentinel-2 cloudless by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016, CC BY 4.0, https://tiles.maps.eox.at"
+  },
+  {
+   "file": "blocks-before.jpg",
+   "prompt": "",
+   "credit": "Pripyat before the accident (cut to its right part), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790026_(5613123694).jpg"
+  },
+  {
+   "file": "plant.jpg",
+   "prompt": "",
+   "credit": "The Chernobyl nuclear power plant behind young trees, 1980s (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790022_(5612542985).jpg"
+  },
+  {
+   "file": "children.jpg",
+   "prompt": "",
+   "credit": "Children of Pripyat on May Day, before the accident (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790029_(5612545925).jpg"
+  },
+  {
+   "file": "roofs-2005.jpg",
+   "prompt": "",
+   "credit": "Pripyat with the plant behind it, 2 August 2005 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:A_bird%27s_eye_view_of_the_town_of_Pripyat_(02710022).jpg"
+  },
+  {
+   "file": "reactor.jpg",
+   "prompt": "",
+   "credit": "The destroyed reactor from a helicopter, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790015_(5613115146).jpg"
+  },
+  {
+   "file": "classroom-2011.jpg",
+   "prompt": "",
+   "credit": "Abandoned classroom in Pripyat, Shanomag, 23 May 2011 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pripyat_Abandoned_School.jpg"
+  },
+  {
+   "file": "slide-2009.jpg",
+   "prompt": "",
+   "credit": "A playground slide in Pripyat, Timm Suess, 26 March 2009 (cut), CC BY 4.0, https://archive.org/details/chernobyl_prypiat_streets"
+  },
+  {
+   "file": "hospital-2017.jpg",
+   "prompt": "",
+   "credit": "Medicine bottles in Pripyat's hospital, Jorge Franganillo, 4 November 2017 (cut), CC BY 2.0, https://commons.wikimedia.org/wiki/File:Pripyat_Hospital_N%C2%BA_126_(51144097326).jpg"
+  },
+  {
+   "file": "experts.jpg",
+   "prompt": "",
+   "credit": "At the clean-up of the Chernobyl accident, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790038_(5612539449).jpg"
+  },
+  {
+   "file": "medical-check.jpg",
+   "prompt": "",
+   "credit": "A medical check after a shift, 15 May 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790011_(5613120994).jpg"
+  },
+  {
+   "file": "aerial-2019.jpg",
+   "prompt": "",
+   "credit": "Pripyat from the air, Omar David Sandoval Sida, 22 August 2019 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Aerial_view_of_Pripyat.jpg"
+  },
+  {
+   "file": "panorama-2009.jpg",
+   "prompt": "",
+   "credit": "Pripyat from a roof, Matti Paavonen, 13 May 2009 (cut), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Pripyat_panorama_2009-001.jpg"
+  },
+  {
+   "file": "radio-message-1986.wav",
+   "prompt": "",
+   "credit": "The evacuation message on Pripyat's radio, 27 April 1986, read by Nina Melnik (cut), public domain, https://commons.wikimedia.org/wiki/File:Pripyat_1986.ogg"
+  },
+  {
+   "file": "soldier.jpg",
+   "prompt": "",
+   "credit": "A soldier at the clean-up of the Chernobyl accident, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790030_(5613125186).jpg"
+  },
+  {
+   "file": "evacuees.jpg",
+   "prompt": "",
+   "credit": "A new village for evacuated people near Kyiv, late 1980s (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790016_(5612536305).jpg"
+  },
+  {
+   "file": "hall-2009.jpg",
+   "prompt": "",
+   "credit": "The ruined hall of Pripyat's palace of culture, Timm Suess, 26 March 2009 (cut), CC BY 4.0, https://archive.org/details/chernobyl_prypiat_palace_of_culture"
+  },
+  {
+   "file": "balcony-2018.jpg",
+   "prompt": "",
+   "credit": "A ruined balcony of the hotel in Pripyat, Bas Meijer, 10 June 2018 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chernobyl_Hotel_with_reactor_in_background.jpg"
+  },
+  {
+   "file": "wire-1986.jpg",
+   "prompt": "",
+   "credit": "Pripyat behind barbed wire after the accident (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790027_(5612545017).jpg"
+  },
+  {
+   "file": "unit4.jpg",
+   "prompt": "",
+   "credit": "Unit 4 as the first clean-up force saw it, 1986 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790024_(5612544127).jpg"
+  },
+  {
+   "file": "train-1990.jpg",
+   "prompt": "",
+   "credit": "Children from contaminated areas leaving for treatment abroad, 1990 (cut), IAEA Imagebank, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:IAEA_02790020_(5612542129).jpg"
+  },
+  {
+   "file": "alexander-2007.jpg",
+   "prompt": "",
+   "credit": "Alexander Sirota in Pripyat, Orantas, 2007 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Alexander_Sirota_Pripyat_2007.JPG"
+  },
+  {
+   "file": "gorbachev-2007.jpg",
+   "prompt": "",
+   "credit": "Mikhail Gorbachev in Berlin, Bernd vdB, 15 May 2007 (cut, enlarged), CC SA 1.0, https://commons.wikimedia.org/wiki/File:Gorbatschow_DR-Forum_129_b2.jpg"
+  },
+  {
+   "file": "ride-2016.jpg",
+   "prompt": "",
+   "credit": "A ride in Pripyat's amusement park, Kirill578, 12 August 2016 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Pripyat_amusement_park_Paratrooper.jpg"
+  }
+ ],
+ "burnSubtitles": true
+}
