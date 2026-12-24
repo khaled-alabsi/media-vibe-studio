@@ -4,8 +4,9 @@ Fits: a short biography of one singer or band, told by a narrator over photos, a
 minutes. An actor has `who-is-actor`, a place `who-is-place`.
 
 Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes, each a design of the whole video
-(`agent-context/tastes/who-is-singer/`): `stage-and-records`, the look this file describes, and `concert-poster`, printed
-concert posters in daylight colours, with its own tools for the opening, the life, the songs, the quote and the death.
+(`agent-context/tastes/who-is-singer/`): `stage-and-records`, the look this file describes; `concert-poster`, printed
+concert posters in daylight colours; and `sound-picture`, photos in the shapes of sound (columns, rings, a plucked string,
+a wave). The last two have their own tools for the opening, the life, the songs, the quote and the death.
 A project with no taste is made as this file says.
 
 Draw the design of every new video at random before its scene plan: run `mvs pick-design who-is-singer --project

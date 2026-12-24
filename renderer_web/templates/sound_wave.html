@@ -91,7 +91,7 @@
       });
       top += hasSmallRow ? findLineGap(font, size, SMALL_PX) : 0;
       if (yearLine) {
-        wordList.push({line: yearLine, action: "title", key: "year", id: "year", left: SAFE.side, top, delay: titleList.length * 0.2});
+        wordList.push({line: yearLine, action: "title", key: "year", id: "year", left: SAFE.side, top, delay: titleList.length * 0.2 + PRINT_SECONDS});   // once the title has landed, which jumps up through this row
       }
       if (footLine) {
         wordList.push({line: footLine, action: "foot", key: "foot", id: "foot", left: SAFE.side + (yearLine ? yearLine.width + 40 : 0), top, delay: 0});
