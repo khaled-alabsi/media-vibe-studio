@@ -199,14 +199,16 @@ def test_the_quotation_room_check_measures_with_the_cards_own_numbers():
         harness.check(f"{name} is the page's", check_value == page_value, f"{check_value} against {page_value}")
 
 
-def _list_memorial_refusals(face_height: float,
+def _list_memorial_refusals(face_top: float,
+                            face_height: float,
+                            size: tuple[int, int] = (1080, 1920),
                             template: str = "memorial_fade") -> list[str]:
-    """Give me the check's refusals of a memorial scene whose face starts at a tenth of a tall photo and is this high."""
+    """Give me the check's refusals of a memorial scene whose face starts and ends at these shares of a photo of this size."""
 
     with tempfile.TemporaryDirectory() as folder:
         media_dir = Path(folder)
-        _write_photo(path=media_dir / "portrait.jpg", size=(1080, 1920))
-        data = {"src": "resource:portrait.jpg", "face": {"x": 0.2, "y": 0.1, "w": 0.6, "h": face_height}, "name": "The actor"}
+        _write_photo(path=media_dir / "portrait.jpg", size=size)
+        data = {"src": "resource:portrait.jpg", "face": {"x": 0.35, "y": face_top, "w": 0.3, "h": face_height}, "name": "The actor"}
         project = {"resolution": TALL, "scenes": [{"id": "s07-death", "template": template, "data": data}]}
 
         return studio_project_service.list_papered_face_refusals(project=project, media_dir=media_dir)
@@ -216,13 +218,22 @@ def test_a_memorial_whose_paper_hides_the_mouth_is_refused_before_the_voice_defe
     # The defect: a memorial scene showed a drawing whose head filled the frame, so the paper that comes up under the name
     # hid the mouth and the chin, and half a face stood over the name. The fix: the build works out where the chin comes to
     # rest and refuses a photo whose chin lies in the paper.
-    large_list = _list_memorial_refusals(face_height=0.6)
-    harness.check("a face that reaches into the paper is refused, naming its scene and photo",
-                  len(large_list) == 1 and "'s07-death'" in large_list[0] and "'portrait.jpg'" in large_list[0], str(large_list))
-    small_list = _list_memorial_refusals(face_height=0.3)
+    low_list = _list_memorial_refusals(face_top=0.4, face_height=0.6)
+    harness.check("a chin at the photo's lower edge is refused, naming its scene and photo",
+                  len(low_list) == 1 and "'s07-death'" in low_list[0] and "'portrait.jpg'" in low_list[0], str(low_list))
+    small_list = _list_memorial_refusals(face_top=0.1, face_height=0.3)
     harness.check("a face that ends above the paper passes", small_list == [], str(small_list))
-    other_list = _list_memorial_refusals(face_height=0.6, template="spotlight_photo")
+    other_list = _list_memorial_refusals(face_top=0.4, face_height=0.6, template="spotlight_photo")
     harness.check("a tool with no paper is not looked at", other_list == [], str(other_list))
+
+
+def test_a_large_face_the_memorial_draws_smaller_is_not_refused_defect():
+    # The defect: a wide photo with a large face was refused although the scene draws it smaller until the chin stands clear
+    # of the paper. The fix: the check works out the photo's last size and place as the scene does.
+    wide_list = _list_memorial_refusals(face_top=0.28, face_height=0.531, size=(2400, 1600))
+    harness.check("a wide photo with a large face passes", wide_list == [], str(wide_list))
+    tall_list = _list_memorial_refusals(face_top=0.1, face_height=0.6)
+    harness.check("a tall photo with a large face passes", tall_list == [], str(tall_list))
 
 
 def _list_quote_paper_refusals(crop_share: float,
@@ -280,6 +291,12 @@ def test_the_memorial_check_measures_with_the_tools_own_numbers():
 
     harness.check("the face rests where the tool rests it", quote_face_service.MEMORIAL_FACE_MIDDLE_SHARE == face_middle,
                   f"{quote_face_service.MEMORIAL_FACE_MIDDLE_SHARE} against {face_middle}")
+    page_dict = {"MEMORIAL_CHIN_SHARE": float(re.search(r"const CHIN_MOST_SHARE = ([\d.]+);", page_text).group(1)),
+                 "MEMORIAL_HAIR_SHARE": float(re.search(r"const HAIR_SHARE = ([\d.]+);", page_text).group(1)),
+                 "MEMORIAL_PAPER_FULL_SHARE": paper_full}
+    for name, page_value in page_dict.items():
+        check_value = getattr(quote_face_service, name)
+        harness.check(f"{name} is the page's", check_value == page_value, f"{check_value} against {page_value}")
     harness.check("the lowest chin allowed lies where the paper only starts to show",
                   paper_start <= quote_face_service.MEMORIAL_LOWEST_CHIN_SHARE < (paper_start + paper_full) / 2,
                   f"{quote_face_service.MEMORIAL_LOWEST_CHIN_SHARE} against {paper_start} to {paper_full}")

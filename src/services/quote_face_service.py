@@ -43,7 +43,10 @@ QUOTATION_LETTER_WIDTH_PX = 768 / 41     # measured: at the smallest size a line
 QUOTATION_WORD_COUNT = 4                 # a line of fewer words than this may stand in a quotation by chance
 MEMORIAL_TOOL = "memorial_fade"         # the tool whose paper comes up over the photo's lower part, under the name
 MEMORIAL_FACE_MIDDLE_SHARE = 0.26        # memorial_fade.html FACE_MIDDLE_Y_SHARE: where the face's middle rests in the frame
-MEMORIAL_LOWEST_CHIN_SHARE = 0.5         # a chin below this share of the frame's height lies in the paper, which shows from 0.46 and hides all from 0.585
+MEMORIAL_CHIN_SHARE = 0.44               # memorial_fade.html CHIN_MOST_SHARE: the photo is drawn smaller until the chin can end here
+MEMORIAL_HAIR_SHARE = 0.35               # memorial_fade.html HAIR_SHARE: the hair stands this share of the face's height above it
+MEMORIAL_PAPER_FULL_SHARE = 0.585        # memorial_fade.html PAPER_FULL_SHARE: the photo's lower edge stays under this line
+MEMORIAL_LOWEST_CHIN_SHARE = 0.5        # a chin below this share of the frame's height lies in the paper, which shows from 0.46 and hides all from 0.585
 
 
 def _find_needed_size(frame_width: int,
@@ -297,14 +300,20 @@ def list_papered_face_refusals(scene_list: list[dict],
         with Image.open(path) as image:
             width, height = image.size
 
-        # the photo fills the frame, its face's middle at the tool's height, as far as the photo's edges allow
-        shown_height = height * max(frame_width / width, frame_height / height)
-        wished_top = MEMORIAL_FACE_MIDDLE_SHARE * frame_height - (box["y"] + box["h"] / 2) * shown_height
-        photo_top = min(0, max(frame_height - shown_height, wished_top))
-        chin_share = (photo_top + (box["y"] + box["h"]) * shown_height) / frame_height
+        # the photo is drawn smaller until the head with its hair fits above the paper, and its lower edge stays under the paper
+        hair_top = max(0, box["y"] - MEMORIAL_HAIR_SHARE * box["h"])
+        chin = min(1, box["y"] + box["h"])
+        fill_scale = max(frame_width / width, frame_height / height)
+        head_scale = MEMORIAL_CHIN_SHARE * frame_height / ((chin - hair_top) * height)
+        shown_height = height * min(fill_scale, MAX_FILL_SCALE, head_scale)
+        wished_top = max(MEMORIAL_FACE_MIDDLE_SHARE * frame_height - (box["y"] + box["h"] / 2) * shown_height, -hair_top * shown_height)
+        wished_top = min(wished_top, MEMORIAL_CHIN_SHARE * frame_height - chin * shown_height)
+        highest_top = min(0, MEMORIAL_PAPER_FULL_SHARE * frame_height - shown_height)
+        photo_top = min(0, max(highest_top, wished_top))
+        chin_share = (photo_top + chin * shown_height) / frame_height
         if chin_share > MEMORIAL_LOWEST_CHIN_SHARE:
             refusal_list.append(f"the memorial scene {scene.get('id')!r}: the chin on {name!r} comes to rest at {chin_share:.2f} of the "
                                 f"frame's height, where the paper under the name hides it (it must end above {MEMORIAL_LOWEST_CHIN_SHARE}): "
-                                "choose a photo where the person stands further away, or a wider cut of this one")
+                                "choose a photo with more room under the chin, or a wider cut of this one")
 
     return refusal_list
