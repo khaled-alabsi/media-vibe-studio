@@ -221,8 +221,10 @@ when it is relevant to your work. The constitution's opening says what this file
   the video. A draft told an earthquake over a windmill with such a note in its script, and the owner sent it
   back.
 - The photo tools that fill their frame (`film_reel`, `spotlight_photo`, `memorial_photo`) refuse a photo they must enlarge more than 2 times: a small archive photo may not fit a frame, so
-  check its size before you plan it. Never drop a small free photo for it: send it to the model server's photo enlarger
-  first (`curl -F image=@photo.jpg <server>/v1/images/upscale | jq -r '.data[0].b64_json' | base64 -D -o
+  check its size before you plan it. A research folder often holds only a smaller copy (1280 px wide) of a photo whose original is
+  three times as wide: ask Wikimedia Commons for the original's size (`prop=imageinfo&iiprop=url|size`) and cut from the original,
+  which is sharper than any enlarging and needs no model. Never drop a free photo whose original is small: send it to the model
+  server's photo enlarger first (`curl -F image=@photo.jpg <server>/v1/images/upscale | jq -r '.data[0].b64_json' | base64 -D -o
   photo-4x.png`, 4xNomos8kDAT: it answers JSON with the picture in base64, never the picture itself), which gives it
   back four times as wide and as tall without blocks, about 30 s a photo on the owner's Mac, and plan the enlarged file. Credit it in the
   description: "Photos enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0". The owner, shown a 517 px photo
