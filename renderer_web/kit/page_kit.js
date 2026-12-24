@@ -853,6 +853,18 @@
     return Math.min(animationMomentDict.get(animationIndex) ?? endSeconds, endSeconds);
   }
 
+  // The second the layout of an animation is measured at, for an animation at whose end the page's camera is on its way: words pass the frame's
+  // edge then, so the page names the last second its camera stood still. Any other animation is measured at the renderer's own second.
+  const measureMomentDict = new Map();
+
+  function setMeasureMoment(animationIndex, timeSeconds) {
+    measureMomentDict.set(animationIndex, timeSeconds);
+  }
+
+  function findMeasureMoment(animationIndex, timeSeconds) {
+    return Math.min(measureMomentDict.get(animationIndex) ?? timeSeconds, timeSeconds);
+  }
+
   // The seconds a thing of the content stands on the picture only inside an animation (a period a race passes through): the studio goes there
   // while that thing's box is edited, since the animation's end shows another.
   const fieldMomentList = [];
@@ -1676,6 +1688,8 @@
     listLayoutMoments,
     setAnimationMoment,
     findAnimationMoment,
+    setMeasureMoment,
+    findMeasureMoment,
     addFieldMoment,
     listFieldMoments,
     findCrossings,

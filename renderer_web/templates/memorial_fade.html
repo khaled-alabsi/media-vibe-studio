@@ -208,6 +208,8 @@
         element.style.transform = element.classList.contains("rule") ? `scaleX(${rise})` : `translateY(${(1 - rise) * WORD_RISE_SHARE * 100}%)`;
         element.style.clipPath = element.classList.contains("rule") ? "" : `inset(0 0 ${(1 - rise) * 100}% 0)`;
         element.style.opacity = element.classList.contains("rule") ? String(rise) : "";
+        // a line its clip still hides is not on the screen: the reading-time check counted a name from the scene's first second
+        element.style.visibility = rise > 0 ? "visible" : "hidden";
       });
       const wordsBox = words.getBoundingClientRect();
       // what a test or a reviewer reads off the page

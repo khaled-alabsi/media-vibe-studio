@@ -15,6 +15,11 @@
       "name": "watercolour",
       "sentence": "A loose hand-painted watercolour on white paper, transparent washes of natural colours with soft wet edges, fine dark pen lines, visible paper grain, clearly a painting and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
       "paint": "watercolour"
+    },
+    {
+      "name": "comic",
+      "sentence": "A panel of a printed comic: large simple shapes with thick black ink outlines, flat areas of warm paper, yellow, red and dark teal, and round print dots for the shadows, clearly a drawing and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
+      "paint": ""
     }
   ]
 }

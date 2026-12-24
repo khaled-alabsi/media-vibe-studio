@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>comic_roles</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/comic_kit.css">
+<style>
+  /* A person's best known roles as one page of a comic book, with no words: one drawing after the other slams in from the side as a
+     panel with leaning edges, the page shakes a little as it lands, and when the page is full its last panel opens until it fills the
+     whole frame. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #f6ecd6; }
+  #runCanvas { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="runCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/comic_kit.js"></script>
+<script>
+  // data: {frames: [{id, src}]}, in the order they land, the best known role last.
+  // events: run (none: every drawing lands once, then the last one opens). Its seconds are the whole run's length.
+  const {INK, PAPER, clamp, mix, findShare, smoothstep, slam, drawPanel, layOutPage, loadPicture, listFaces} = ComicKit;
+  const PANELS_IN_A_ROW = 2;               // the page has a row for every two drawings; chosen on the draft the owner accepted
+  const MARGIN_PX = 24;                    // the paper round the page
+  const GAP_PX = 22;                       // the paper between two panels
+  const LINE_PX = 14;
+  const LAND_SHARE = 0.8;                  // a drawing takes this share of its time to land; the rest it stands before the next comes
+  const OPEN_SHARE = 0.17;                 // the last panel opens in this last share of the run
+  const COMES_FROM_PX = 1200;
+  const SHAKE_PX = 9;                      // the page moves this far as a drawing lands ...
+  const SHAKE_SECONDS = 0.22;              // ... for this long
+  const REST_ZOOM = 1.05;                  // how far the camera closes in on the last drawing by the scene's end
+  const BLEED_PX = 20;                     // the open panel's edges stand this far outside the frame
+  const SECONDS = {run: 4};                // how long `run` takes when its event gives no length (the style's 4 seconds of roles)
+  const MIN_SECONDS = {run: 3};            // the shortest: under it a drawing cannot be read before the next lands
+  const MAX_SECONDS = {run: 8};            // the longest an event may ask for
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The drawings and the page they fill. The last one must be large enough to fill the whole frame.
+    const pictureList = [];
+    for (const frame of data.frames) {
+      pictureList.push({...frame, ...await loadPicture(frame.src), faceList: listFaces(data, frame.src)});
+    }
+    const last = pictureList.at(-1);
+    kit.findCoverScale(last.width, last.height, FRAME_W, FRAME_H, last.src);
+    const panelList = layOutPage({aspectList: pictureList.map((one) => one.aspect), rowCount: Math.ceil(pictureList.length / PANELS_IN_A_ROW),
+                                  width: FRAME_W, height: FRAME_H, margin: MARGIN_PX, gap: GAP_PX});
+    const canvas = document.getElementById("runCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 2. When each drawing lands, and when the last one opens.
+    const run = timeline.events.filter((event) => event.action === "run")
+      .map((event) => ({start: kit.findEventStart(timeline, event), event,
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.run), MIN_SECONDS.run, MAX_SECONDS.run)}))[0]
+      || {start: 0, duration: SECONDS.run, event: null};
+    const openSeconds = run.duration * OPEN_SHARE;
+    const openStart = run.start + run.duration - openSeconds;
+    const slotSeconds = (run.duration - openSeconds) / pictureList.length;
+    const landSeconds = slotSeconds * LAND_SHARE;
+    const findLandStart = (number) => run.start + slotSeconds * number;
+
+    const FULL = [[-BLEED_PX, -BLEED_PX], [FRAME_W + BLEED_PX, -BLEED_PX], [FRAME_W + BLEED_PX, FRAME_H + BLEED_PX], [-BLEED_PX, FRAME_H + BLEED_PX]];
+    const showMarks = kit.makeMarkLayer(canvas);      // a drawing is picked by its own panel, never by the paper round it
+
+    // 3. One moment.
+    const drawMoment = (time) => {
+      const opened = smoothstep(findShare(time, openStart, openSeconds));
+      const shake = pictureList.reduce((sum, _, number) => {
+        const since = time - findLandStart(number) - landSeconds * 0.57;
+
+        return since > 0 && since < SHAKE_SECONDS ? SHAKE_PX * (1 - since / SHAKE_SECONDS) * Math.sin(since * 90) : sum;
+      }, 0);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.fillStyle = PAPER;
+      context.fillRect(0, 0, FRAME_W, FRAME_H);
+      context.setTransform(1, 0, 0, 1, 0, shake * (1 - opened));
+      const markList = [];
+      pictureList.forEach((picture, number) => {
+        const share = findShare(time, findLandStart(number), landSeconds);
+        if (share <= 0) {
+          return;
+        }
+        const isLast = number === pictureList.length - 1;
+        const away = (1 - slam(share)) * COMES_FROM_PX;
+        // the drawings of the page's last row come from below, the others from their own side
+        const isLastRow = number >= pictureList.length - PANELS_IN_A_ROW;
+        const middleX = panelList[number].reduce((sum, point) => sum + point[0], 0) / 4;
+        const [awayX, awayY] = isLastRow ? [0, away] : [middleX < FRAME_W / 2 ? -away : away, 0];
+        const points = panelList[number].map(([x, y], corner) => {
+          const place = [x + awayX, y + awayY];
+
+          return isLast ? [mix(place[0], FULL[corner][0], opened), mix(place[1], FULL[corner][1], opened)] : place;
+        });
+        const zoom = isLast ? 1 + (REST_ZOOM - 1) * findShare(time, openStart, Math.max(0.1, sceneEnd - openStart)) : 1;
+        drawPanel(context, points, {ground: PAPER, linePx: LINE_PX, drawPicture: (box) => {
+          const scale = Math.max(box.width / picture.width, box.height / picture.height) * zoom;
+          const aim = PhotoCameraKit.aimAtFaces({faceList: picture.faceList, aim: {x: 0.5, y: 0.5},
+                                                 shown: {x: Math.min(1, box.width / (picture.width * scale)), y: Math.min(1, box.height / (picture.height * scale))}});
+          const place = PhotoCameraKit.placePhoto({photoWidth: picture.width, photoHeight: picture.height, scale, middleX: aim.x, middleY: aim.y,
+                                                   areaWidth: box.width, areaHeight: box.height});
+          context.drawImage(picture.image, box.left + place.left, box.top + place.top, place.width, place.height);
+        }});
+        const box = ComicKit.findBox(points);
+        markList.push({field: `frames.${number}`, textField: `frames.${number}.src`, box: {left: box.left, top: box.top, width: box.width, height: box.height}});
+      });
+      showMarks(opened > 0.5 ? markList.slice(-1) : markList);
+      // what a test or a reviewer reads off the page
+      window.comicRolesState = {time, landedCount: pictureList.filter((_, number) => time >= findLandStart(number) + landSeconds).length, opened,
+                                panelList: panelList.map(ComicKit.findBox), frame: {width: FRAME_W, height: FRAME_H}, ink: INK};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`comic_roles: ${pictureList.length} drawings, one lands every ${slotSeconds.toFixed(2)} s, the last opens from ${openStart.toFixed(2)} s`);
+
+    // 4. The second each drawing has landed: the Studio shows it while that drawing is edited.
+    pictureList.forEach((_, number) => {
+      const at = findLandStart(number) + landSeconds;
+      kit.addFieldMoment(`frames.${number}`, (timeline.animations.find((one) => at < one.end) || timeline.animations.at(-1)).index, at);
+    });
+
+    // 5. The layout report looks at the drawing that fills the frame.
+    kit.addLayoutMoment((run.event || {animation: timeline.animations[0].index}).animation, Math.min(sceneEnd - 0.1, openStart + openSeconds + 0.1));
+  });
+</script>
+</body>
+</html>

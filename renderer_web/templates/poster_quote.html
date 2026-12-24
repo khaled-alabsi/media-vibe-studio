@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poster_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script>
+  // A person's own words on a poster: the photo fills the frame while the narrator leads in; at `open` the camera draws back until the photo
+  // stands whole across the top and coloured paper comes up under it; at `print` the words are printed there line by line, then who said them.
+  // data: {src, genre, tint, aim, paper, words, who}; events: open (none), print (one of "words", "who").
+  const {INK, SAFE, PRINT_SECONDS, clamp, ease, toCss, makeCanvas, makeLine, breakLargest} = PosterKit;
+  const PAPERS = {coral: INK.coral, navy: [30, 74, 140], teal: [24, 138, 140], plum: [128, 44, 104]};
+  const OPEN_SECONDS = 1.3;
+  const PHOTO_HEIGHT = {least: 880, most: 960};   // the photo's part of the poster, in the frame's pixels
+  const PUSH_SHARE = 0.05;                 // the slow push in over the whole photo before the poster opens
+  const WHO_PX = 84;
+  const MOST_WORDS_PX = 240;
+  const PAPER_GAP_PX = 50;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const font = await PosterKit.loadLettering(data.genre);
+    const room = document.getElementById("room");
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+    const grain = PosterKit.makeGrain(width, height);
+    const paper = PAPERS[data.paper || "coral"];
+
+    // 1. The photo's two places: filling the frame round the aim, and across the top of the poster.
+    const full = await PosterKit.makePhoto({kit, data, src: data.src, tint: data.tint, aim: data.aim, width, height, push: PUSH_SHARE});
+    const photoHeight = clamp((width * full.image.naturalHeight) / full.image.naturalWidth, PHOTO_HEIGHT.least, PHOTO_HEIGHT.most);
+    const top = await PosterKit.makePhoto({kit, data, src: data.src, tint: "natural", aim: null, width, height: photoHeight, push: 0});
+    const topPlace = top.placeAt(0);
+
+    // 2. The words, as large as the paper between the photo and the safe frame's end allows.
+    const wordsTop = photoHeight + PAPER_GAP_PX;
+    const whoGap = Math.max(14, PosterKit.findLineGap(font, MOST_WORDS_PX, WHO_PX));
+    const whoHeight = data.who ? WHO_PX * PosterKit.readRowShare(font) + whoGap : 0;
+    const {lineList, size} = breakLargest({text: data.words, font, width: width - 2 * SAFE.side, height: SAFE.bottom - wordsTop - whoHeight, mostLines: 6, mostSize: MOST_WORDS_PX});
+    const wordList = lineList.map((text) => makeLine({parent: room, text, font, size, width: width - 2 * SAFE.side}));
+    let row = wordsTop + (SAFE.bottom - wordsTop - whoHeight - wordList.reduce((sum, line) => sum + line.height, 0)) / 2;
+    wordList.forEach((line, number) => {
+      Object.assign(line.element.style, {left: `${SAFE.side}px`, top: `${row}px`});
+      row += line.height;
+      kit.registerText(`words:${number + 1}`, line.element);
+      kit.markField(line.element, "words", "words");
+    });
+    const who = data.who ? makeLine({parent: room, text: data.who, font, size: WHO_PX, width: width - 2 * SAFE.side, className: "is-yellow"}) : null;
+    if (who) {
+      Object.assign(who.element.style, {left: `${SAFE.side}px`, top: `${row + whoGap}px`});
+      kit.registerText("who", who.element);
+      kit.markField(who.element, "who", "who");
+    }
+    kit.markField(canvas, "src", "src");
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const openStart = eventList.find((entry) => entry.event.action === "open")?.start ?? Infinity;
+    const findPrint = (target) => eventList.find((entry) => entry.event.action === "print" && entry.event.targets[0] === target);
+    const wordsEvent = findPrint("words");
+    // the lines are printed over the time the voice speaks them
+    const wordsEnd = wordsEvent ? timeline.animations.find((one) => one.index === wordsEvent.event.animation).end : 0;
+    const lineStep = wordsEvent ? Math.max(0.15, (0.75 * (wordsEnd - wordsEvent.start)) / wordList.length) : 0;
+    const drawMoment = (time) => {
+      const open = ease((time - openStart) / OPEN_SECONDS);
+      const place = PhotoCameraKit.mixPlaces(full.placeAt(time / Math.min(openStart, sceneEnd)), topPlace, open);
+      const edge = height + (photoHeight - height) * open;
+      context.fillStyle = toCss(paper);
+      context.fillRect(0, 0, width, height);
+      context.save();
+      context.beginPath();
+      context.rect(0, 0, width, edge);
+      context.clip();
+      context.drawImage(full.canvas, place.left, place.top, place.width, place.height);
+      context.restore();
+      if (open > 0) {
+        context.fillStyle = toCss(INK.cream);
+        context.fillRect(0, edge - 7, width, 14);
+      }
+      context.drawImage(grain, 0, 0);
+      wordList.forEach((line, number) => line.setShown(wordsEvent ? (time - wordsEvent.start - number * lineStep) / PRINT_SECONDS : 0));
+      who?.setShown((time - (findPrint("who")?.start ?? Infinity)) / PRINT_SECONDS);
+      window.posterState = {time, open, place, photoHeight, wordsTop, frame: {width, height}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 4. The layout report looks at the poster once it is open and once its words stand.
+    for (const {event, start} of eventList) {
+      const seconds = event.action === "open" ? OPEN_SECONDS : PRINT_SECONDS + (event.targets[0] === "words" ? lineStep * (wordList.length - 1) : 0);
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + seconds + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

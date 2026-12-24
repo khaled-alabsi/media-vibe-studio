@@ -250,7 +250,8 @@ const ITEM_LISTS = {
   retro_dialogue: "lines", dialogue: "lines", pie: "slices", funnel: "levels", flowchart: "nodes", state_machine: "states", process_path: "steps", cycle: "stages",
   agenda: "stops", board_path: "stops", versus: "sides", face_off: "sides", lineup: "sides", score_screen: "rows", duel_rows: "rows", breakdown: "parts",
   lobby_wall: "frames", video_shelf: "boxes", film_archive: "cans", film_cans: "cans", record_crate: "records", gold_disc_wall: "records",
-  film_reel: "frames", year_ruler: "frames", tour_photos: "stops", sketch_strip: "sketches", role_run: "frames", spotlight_photo: "spots", brush_photo: "spots",
+  film_reel: "frames", year_ruler: "frames", tour_photos: "stops", sketch_strip: "sketches", role_run: "frames", comic_page: "frames", comic_roles: "frames", comic_photo: "photos",
+  poster_fold: "photos", poster_tear: "photos", poster_column: "photos", poster_wall: "posters", spotlight_photo: "spots", brush_photo: "spots",
   face_tour: "faces", arcade_machine: "games", map: "places", globe: "places", bar_panels: "cases", racing_bars: "items", results_table: "rows",
   heat_map: "rows", data_structure: "values", linked_list: "values",
 };

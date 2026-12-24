@@ -1,0 +1,84 @@
+{
+  "template": "comic_page",
+  "hint": "A life as one page of a comic book: the camera goes from panel to panel, then shows the whole page",
+  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the comic look: all events are the panels of one comic page with leaning edges; the camera stands before one panel, whose photo is printed in growing dots while a yellow box slams in with its year; at each `show` it moves to the event's panel, at `caption` a second yellow box slams in with a place or a name, and at `whole` it draws back until the whole page fills the frame, every panel with its year. Tall video only. Needs two to sixteen photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one; 4, 9 or 16 photos give panels of the frame's own shape, any other number gives some rows wider panels, which take the widest photos. In a light look without comic panels use `year_ruler`, in a dark look `film_reel`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The events' photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Event", "boxes": ["year", "caption"]},
+        "adds_line": {"words": "Add a place", "box": "caption"},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 16,
+        "shown_text": "id",
+        "description": "the photos in time order, one to an event, which is also their reading order on the page; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "A photo of this event; it fills the event's panel",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the tall frame; a wide photo is cut tall around its subject first, unless its row has wider panels"
+            },
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the panel then has no year"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its second box: one the voice says over this photo or leaves out, never the sentence's own words"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "show": {
+      "hint": "The camera moves to the event's panel and its photo is printed",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the camera moves over the page to the named event's panel, its photo is printed in growing dots, and its year slams in at the top of the photo about half a second later. Put it on the word that starts the event. The first event's photo is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)"
+    },
+    "caption": {
+      "hint": "The event's second box slams in",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the named event's yellow box slams in low in its panel with its place or name and leaves as the camera moves on. Put it on the word that names the place or the person"
+    },
+    "whole": {
+      "hint": "The camera draws back until the whole page fills the picture",
+      "targets": "none",
+      "does": "the camera draws back in about two seconds until the whole comic page fills the frame, each event with its year, and holds it. Use it once, on the scene's last sentence, which sums the events up or leads on from them; leave at least 4 seconds after it"
+    }
+  },
+  "design_notes": [
+    "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a panel of another year.",
+    "Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the panel a `caption` instead. A photo taken in another year than its event is not shown with that event.",
+    "End the scene with `whole`: the viewer sees all events together, and the page is what makes this tool. A panel no `show` named is printed only then and has no year, so name every event.",
+    "Choose 4 or 9 events when the story allows it: every panel then has the tall frame's shape. With another number the wide panels need photos of about 1000 pixels of width.",
+    "Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. No box ever stands on a face: a portrait so close that no place is left is refused, so cut such a photo wider round the person.",
+    "The camera goes to a panel only for its own event, so an event the voice stays on for more than about 8 seconds is told as two events with two photos."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon"},
+      {"id": "break", "src": "sample:example-young.jpg", "year": 1967},
+      {"id": "later", "src": "sample:example-later.jpg", "year": 1972, "caption": "Rome"},
+      {"id": "last", "src": "sample:example-photo.jpg", "year": 1980}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["start"]},
+      {"animation": 1, "action": "caption", "targets": ["start"]},
+      {"animation": 2, "action": "show", "targets": ["break"]},
+      {"animation": 2, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "show", "targets": ["last"]},
+      {"animation": 3, "action": "whole", "targets": []}
+    ]
+  }
+}

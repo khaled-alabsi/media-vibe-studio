@@ -72,6 +72,19 @@ def test_no_rising_line_of_words_lies_over_another_line_at_any_moment_defect():
     harness.check("no line's box lies over the next line's while the words rise", overlap_list == [], str(overlap_list[:5]))
 
 
+def test_the_name_counts_as_shown_only_once_it_rises_defect():
+    # Defect: the words were hidden by a clip alone, so the page listed the name as on the screen from the first moment, and the
+    # reading-time check passed a Short whose name and years stood for one second. Fix: a line is hidden until it rises.
+    script = "return D2V.listShownTexts().map((one) => one.id);"
+    event_list = [(1, {"action": "remember", "targets": [], "at": 0.0, "seconds": 3})]
+    photo = str(_write_photo() / "photo.png")
+    case_list = [page_probe.make_case(template="memorial_fade", data={**DATA, "src": photo}, event_list=event_list, script=script,
+                                      resolution=page_probe.TALL, time=time) for time in (0.5, 4.5)]
+    [early, late] = page_probe.probe(case_list)
+    harness.check("no word is listed before it rises", early == [], str(early))
+    harness.check("the name, the year and the place are listed once they stand", late == ["name", "years", "place"], str(late))
+
+
 def test_the_words_are_dark_on_the_light_paper_in_a_dark_style_defect():
     # Defect: the words took the style's own text colour, which is nearly white in a dark style, and the paper under them is always
     # light: nobody could read the name. Fix: a pale text colour gives way to a dark ink on this paper.

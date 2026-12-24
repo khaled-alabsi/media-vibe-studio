@@ -1,0 +1,61 @@
+{
+  "template": "comic_roles",
+  "hint": "A person's best known roles with no words: drawings slam in as the panels of one comic page",
+  "use_for": "the opening run over a person's best known roles in the comic look, with no words and only the music: each drawing slams in from the side as a panel with leaning edges until one comic page is full, then the last panel, the best known role, opens until it fills the whole frame, and the camera closes in on it slowly to the scene's end. Tall video only. Needs four to eight drawings made for this video as the request's pictures (`resource:<file>`), in the order they land, the best known role last. One animation with empty words; in a light look without comic panels use `role_run`, in a dark look `sketch_strip`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The pictures, in the order they land",
+        "item_name": {"word": "Picture"}, "pull_hint": "",
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the pictures in the order they land, the best known role last; an even number fills the page's rows evenly",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The picture",
+              "type": "string",
+              "hint": "A drawing of one role; the last one also fills the whole picture",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a drawing of one role made for this video, with no margin round it; a panel is a little taller than wide, and the last drawing opens to the whole tall frame, so draw that one 9:16"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "Every picture lands as a panel, then the last one opens to the whole picture",
+      "silent_seconds": {"rest": 1},
+      "targets": "none",
+      "does": "the pictures slam in one after the other in their order, each from its own side, and fill one comic page of two panels a row; in the last sixth of the run's seconds the last panel opens to the whole frame and stays, while the camera closes in on it slowly until the scene ends. With six pictures and 4 seconds one lands about every half second",
+      "event_fields": {"seconds": {"title": "How long the whole run takes", "type": "number", "minimum": 3, "maximum": 8, "default": 4}}
+    }
+  },
+  "design_notes": [
+    "Draw every picture for this page: large shapes with ink outlines and few strong colours, one role each, known by its sign (a car, a mask, a place), and any person seen from behind. The panel's leaning edges take a little off each side, so keep the sign in the middle.",
+    "Draw the last picture tall (9:16), since it fills the whole frame; the others a little taller than wide (1080 x 1280).",
+    "Six pictures in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.",
+    "Put the best known role last: the scene after it prints the person's photo over it."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "first", "src": "sample:example-photo.jpg"},
+      {"id": "second", "src": "sample:example-young.jpg"},
+      {"id": "third", "src": "sample:example-later.jpg"},
+      {"id": "fourth", "src": "sample:example-young.jpg"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}

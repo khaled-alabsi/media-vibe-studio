@@ -146,6 +146,7 @@ async function main() {
   //    animation, just before each of its later events starts.
   const snapshotList = [];
   for (const snapshotTime of calculateSnapshotTimes(timeline)) {
+    snapshotTime.time = await page.evaluate(({animation, time}) => window.D2V.findMeasureMoment(animation, time), snapshotTime);
     await page.evaluate((time) => window.D2V.seek(time), snapshotTime.time);
     const layout = await page.evaluate(() => window.D2V.measureLayout());
     snapshotList.push({animation: snapshotTime.animation, time: Number(snapshotTime.time.toFixed(3)), ...layout});

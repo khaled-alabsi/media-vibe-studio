@@ -1,0 +1,122 @@
+{
+  "template": "poster_wall",
+  "hint": "A singer's songs as posters rolled down on a sunlit wall",
+  "use_for": "a singer's best-known songs in the concert-poster look: each song is a coloured poster with a photo, rolled down on a light plaster wall at the words that start it (`paste`); its title and year are printed at the title's word (`title`), a last line such as who the record named or a number one at its own word (`foot`); the camera goes from one poster to the next and at the end out to all of them (`whole`). Tall video only. Needs one photo to a song as the request's pictures (`resource:<file>`), two to six posters. In a dark look, or to show gold and platinum records, use `gold_disc_wall`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["posters"],
+    "properties": {
+      "genre": {
+        "title": "Kind of music (sets the lettering)",
+        "type": "string",
+        "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
+        "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
+        "description": "the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"
+      },
+      "posters": {
+        "title": "The posters",
+        "comes_with": "paste", "said_by": "paste, title, foot", "pull_hint": "",
+        "item_name": {"word": "Poster", "boxes": ["title", "year", "foot"]},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 6,
+        "shown_text": "title",
+        "description": "the songs in the order the voice names them, then posters that hang on the wall from the start (`hangs`)",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src", "title"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "The singer or the band in the song's time",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, the singer or the band in the time of the song; it is shown as a square"
+            },
+            "title": {"title": "The song", "type": "string", "maxLength": 32, "hint": "For example Summer Rain", "description": "the song's title, as the voice names it"},
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the song's own year"},
+            "foot": {"title": "Last line", "type": "string", "maxLength": 24, "hint": "For example Number one", "description": "a few words the voice says about the song: who the record named, a number one, an award"},
+            "paper": {
+              "title": "The paper",
+              "type": "string",
+              "enum": ["yellow", "teal", "coral", "peach", "blue", "cream"],
+              "enum_titles": {"yellow": "Yellow", "teal": "Teal", "coral": "Coral", "peach": "Peach", "blue": "Light blue", "cream": "Cream"},
+              "description": "the poster's paper, another one for each poster; left out: the next one of the list"
+            },
+            "tint": {
+              "title": "Printed in",
+              "type": "string",
+              "enum": ["natural", "sun", "rose", "lagoon", "sea", "peach", "plum"],
+              "enum_titles": {"natural": "Its own colours", "sun": "Navy on yellow", "rose": "Wine on rose", "lagoon": "Navy on light blue", "sea": "Teal on cream", "peach": "Navy on peach", "plum": "Plum on yellow"},
+              "description": "the two inks a black and white photo is printed in; `natural`, or left out, for a colour photo"
+            },
+            "aim": {
+              "title": "What stands in the middle",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "description": "the point of the photo wanted in the square's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+            },
+            "hangs": {"title": "Hangs there from the start", "type": "boolean", "description": "true for a poster of a song the video named in an earlier scene: it hangs on the wall from the start, is never pasted, and is seen when the camera draws back"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"poster": "posters[].id"},
+  "actions": {
+    "paste": {
+      "hint": "The poster is rolled down on the wall",
+      "targets": "one poster id",
+      "target_ids": "poster",
+      "does": "the camera goes to the named poster's place and the poster is rolled down there in about a second, its title still missing. Put it on the first word of the song's sentence"
+    },
+    "title": {
+      "hint": "The title and the year are printed",
+      "targets": "one poster id",
+      "target_ids": "poster",
+      "does": "the song's title and its year are printed on the named poster. Put it on the word that names the song"
+    },
+    "foot": {
+      "hint": "The last line is printed",
+      "targets": "one poster id",
+      "target_ids": "poster",
+      "does": "the named poster's last line is printed at its foot. Put it on the words that say it"
+    },
+    "whole": {
+      "hint": "The camera draws back to all posters",
+      "targets": "none",
+      "does": "the camera draws back in about a second until all posters stand in the frame, and holds. Use it once, after the last song's words; leave at least 2 seconds after it"
+    }
+  },
+  "design_notes": [
+    "Two songs told well are enough: add two posters of songs or a band the video named before with `hangs`, so the closing view fills the wall with four.",
+    "The photo of a poster is the singer or the band near the song's year. A photo already used in another scene may stand on a `hangs` poster once more.",
+    "The wall shows no award: a sentence that says a prize goes to a scene that shows it. A `foot` says in words what the voice says.",
+    "Keep the time between `paste` and `title` under about 2 seconds, or the poster stands there without its song."
+  ],
+  "example": {
+    "data": {
+      "genre": "pop",
+      "posters": [
+        {"id": "rain", "src": "sample:example-young.jpg", "tint": "sun", "title": "Summer Rain", "year": 1965, "foot": "Ada Example"},
+        {"id": "home", "src": "sample:example-later.jpg", "title": "Home", "year": 1988, "foot": "Number one"},
+        {"id": "road", "src": "sample:example-photo.jpg", "title": "The Long Road", "hangs": true},
+        {"id": "band", "src": "sample:example-young.jpg", "tint": "sea", "title": "The Examples", "hangs": true}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "paste", "targets": ["rain"]},
+      {"animation": 1, "action": "title", "targets": ["rain"]},
+      {"animation": 2, "action": "foot", "targets": ["rain"]},
+      {"animation": 2, "action": "paste", "targets": ["home"]},
+      {"animation": 3, "action": "title", "targets": ["home"]},
+      {"animation": 3, "action": "foot", "targets": ["home"]},
+      {"animation": 3, "action": "whole", "targets": []}
+    ]
+  }
+}

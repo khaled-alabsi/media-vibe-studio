@@ -56,6 +56,40 @@
 - The quote is the press's own words from the research note, never words of your own: a clipping shows what was printed.
 - The year on the clipping is the year the voice says over it.
 
+## `comic_farewell`
+
+- Choose a photo with the face in its upper half and the chest under it: the print stays whole only down to two fifths of the frame, and a chin below that is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `comic_page`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a panel of another year.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the panel a `caption` instead. A photo taken in another year than its event is not shown with that event.
+- End the scene with `whole`: the viewer sees all events together, and the page is what makes this tool. A panel no `show` named is printed only then and has no year, so name every event.
+- Choose 4 or 9 events when the story allows it: every panel then has the tall frame's shape. With another number the wide panels need photos of about 1000 pixels of width.
+- Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. No box ever stands on a face: a portrait so close that no place is left is refused, so cut such a photo wider round the person.
+- The camera goes to a panel only for its own event, so an event the voice stays on for more than about 8 seconds is told as two events with two photos.
+
+## `comic_photo`
+
+- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- The box never stands on a face: a portrait so close that the face fills every height is refused, so cut such a photo wider or give it no caption.
+
+## `comic_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The photo before `show` carries the lead-in, which says who said the words, when and to whom. Keep it on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `comic_roles`
+
+- Draw every picture for this page: large shapes with ink outlines and few strong colours, one role each, known by its sign (a car, a mask, a place), and any person seen from behind. The panel's leaning edges take a little off each side, so keep the sign in the middle.
+- Draw the last picture tall (9:16), since it fills the whole frame; the others a little taller than wide (1080 x 1280).
+- Six pictures in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.
+- Put the best known role last: the scene after it prints the person's photo over it.
+
 ## `depth_photo`
 
 - Look at the drawn scene once the person has come forward: when an ear is lost or a stranger came along, take another photo of the person, one where they stand clear of the others.
@@ -217,6 +251,48 @@
 - Give the steps in their order: `country`, `city` when the scene names the nearest city, `map`, one `zoom` per picture, `name`, `photo`; each at the word that names what it shows. The scene's words and the camera then fall together.
 - The photo at the end shows the place on the ground; it is a picture of this scene only (constitution rule 28).
 - A closing scene that goes back to where the video began gives the same pictures and one `rise` step at its first word: the camera rises from the closest picture to the earth while the closing line is spoken.
+
+## `poster_column`
+
+- Give a black and white photo a tint and each photo that follows it another one; keep a colour photo natural. A tint is the look of the print and says nothing about the photo.
+- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
+- Several people of one story go here: give each person's photo a `place` with the name at the word that says it.
+- Give a `place` and a `year` only where the voice says them.
+
+## `poster_fold`
+
+- Give a black and white photo a tint and each photo that follows it another one; keep a colour photo natural. A tint is the look of the print and says nothing about the photo.
+- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
+- Two photos of the scene are never of one shoot, and a photo whose face fills the whole frame leaves no place for words: leave its place and year out.
+- Give a `place` and a `year` only where the voice says them.
+
+## `poster_print`
+
+- Open the portrait's file and look at it before you write the face box: it is read off the picture, never guessed. The words take the frame from row 1,000 to row 1,500, so choose a portrait whose chin stands above that; one with almost nothing under the chin is refused.
+- Choose a portrait with strong light and a coloured background: the print lives from large areas of colour. A face half in deep shadow is hard to know again in one ink.
+- Give all three inks, each on its own sentence, so the picture changes with every sentence. `photo` comes last: nobody has seen the portrait's own colours before the name is said.
+- Use this tool for the first scene of a singer's video, once.
+- Name the kind of music once for the video, and give every scene that takes `genre` the same one.
+
+## `poster_quote`
+
+- The words are printed only after `open`, and the whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Put `open` close before the words: the paper under the photo is empty until they come.
+- Only words that say something special go on a poster: a belief, a wish, a turning point. The scene before tells the story they belong to.
+
+## `poster_tear`
+
+- Give a black and white photo a tint and each photo that follows it another one; keep a colour photo natural. A tint is the look of the print and says nothing about the photo.
+- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
+- A tear runs across the photo that leaves, its face too. Never tear off a photo while the voice tells that this person died or grieves: take `poster_column` or `poster_fold` for such a sentence.
+- Give a `place` and a `year` only where the voice says them.
+
+## `poster_wall`
+
+- Two songs told well are enough: add two posters of songs or a band the video named before with `hangs`, so the closing view fills the wall with four.
+- The photo of a poster is the singer or the band near the song's year. A photo already used in another scene may stand on a `hangs` poster once more.
+- The wall shows no award: a sentence that says a prize goes to a scene that shows it. A `foot` says in words what the voice says.
+- Keep the time between `paste` and `title` under about 2 seconds, or the poster stands there without its song.
 
 ## `record_crate`
 

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poster_print</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script>
+  // The opening of a singer's video as a screen print: the portrait stands there in one ink from the first second, each further ink is pulled
+  // down over the paper at its word, and the last pull leaves the photo in its own colours. The song and the name are printed under the chin.
+  // data: {src, face: {x, y, w, h}, genre, song, name}. `face` is the face's box in shares of the photo, hairline to chin.
+  // events: ink (one of "yellow", "blue", "photo"), print (one of "song", "name").
+  const {INK, SAFE, PRINT_SECONDS, clamp, ease, toCss, makeCanvas, makeLine, breakLargest} = PosterKit;
+  const PULL_SECONDS = 1.5;                // one ink is pulled down over the frame in this long
+  const PUSH_SHARE = 0.07;                 // the portrait is this much larger at the scene's end
+  const DOT_CELL_PX = 11;                  // the dots of the print stand this far apart
+  const BLEED_PX = 160;                    // the inks are printed this far past the frame, so no paper edge shows while the portrait is still smaller
+  const WORDS_HEIGHT_PX = 500;            // the room for the song and the name above the safe frame's end
+  const CHIN_GAP_PX = 30;
+  const NAME_PX = 104;
+  const MOST_SONG_PX = 250;
+  // each ink: its colour, the angle of its dots, and how much of it a point of the photo needs (0 to 1)
+  const PLATE_LIST = [
+    {id: "first", ink: INK.coral, angle: 0.26, readNeed: (r, g) => 0.94 * clamp(1.03 - g / 235) ** 1.25},
+    {id: "yellow", ink: INK.yellow, angle: 0, readNeed: (r, g, b) => (1 - b / 255) ** 1.4},
+    {id: "blue", ink: INK.blue, angle: 1.31, readNeed: (r) => 0.8 * (1 - r / 255) ** 1.7},
+  ];
+
+  // One ink of the print: dots that grow where the photo needs it.
+  const makePlate = ({data, width, height}, {ink, angle, readNeed}) => {
+    const plate = makeCanvas(width, height);
+    const context = plate.getContext("2d");
+    context.fillStyle = toCss(ink);
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    const reach = Math.ceil((width + height) / DOT_CELL_PX);
+    for (let row = -reach; row < reach; row += 1) {
+      for (let column = -reach; column < reach; column += 1) {
+        const x = (column * cos - row * sin) * DOT_CELL_PX;
+        const y = (column * sin + row * cos) * DOT_CELL_PX;
+        if (x < -DOT_CELL_PX || y < -DOT_CELL_PX || x >= width + DOT_CELL_PX || y >= height + DOT_CELL_PX) {
+          continue;
+        }
+        const at = (Math.floor(clamp(y, 0, height - 1)) * width + Math.floor(clamp(x, 0, width - 1))) * 4;
+        const need = readNeed(data[at], data[at + 1], data[at + 2]);
+        if (need > 0.03) {
+          context.beginPath();
+          context.arc(x, y, DOT_CELL_PX * 0.76 * Math.sqrt(need), 0, 7);
+          context.fill();
+        }
+      }
+    }
+
+    return plate;
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const font = await PosterKit.loadLettering(data.genre);
+    const room = document.getElementById("room");
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+
+    // 1. The portrait, its chin above the words from the first moment to the last.
+    const image = await PosterKit.loadImage(data.src);
+    const coverScale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, width, height, data.src);
+    const wordsTop = SAFE.bottom - WORDS_HEIGHT_PX;
+    const chinPlace = {photoWidth: image.naturalWidth, photoHeight: image.naturalHeight, face: data.face, lowestChinY: wordsTop - CHIN_GAP_PX, areaWidth: width, areaHeight: height};
+    const baseScale = PhotoCameraKit.findScaleForChin({...chinPlace, scale: coverScale, mostScale: kit.MAX_FILL_SCALE / (1 + PUSH_SHARE)});
+    let shownFace = data.face;             // another one while the photo is pulled in the studio
+    const placeAt = (share) => PhotoCameraKit.placeWithChinAbove({...chinPlace, face: shownFace, scale: baseScale * (1 + PUSH_SHARE * clamp(share))});
+    const readChin = (place) => place.top + (data.face.y + data.face.h) * place.height;
+    const chinY = Math.max(readChin(placeAt(0)), readChin(placeAt(1)));
+    if (chinY + CHIN_GAP_PX > wordsTop + 0.5) {
+      throw new Error("This photo leaves no room under the face for the song and the name. Choose a photo with the head higher up.");
+    }
+
+    // 2. The inks, made once from the portrait at its largest, so a dot never grows blurred.
+    const rest = placeAt(1);
+    const printed = makeCanvas(width + 2 * BLEED_PX, height + 2 * BLEED_PX);
+    const printedContext = printed.getContext("2d", {willReadFrequently: true});
+    printedContext.drawImage(image, rest.left + BLEED_PX, rest.top + BLEED_PX, rest.width, rest.height);
+    const picture = printedContext.getImageData(0, 0, printed.width, printed.height);
+    const plateById = new Map(PLATE_LIST.map((plate) => [plate.id, makePlate(picture, plate)]));
+    const grain = PosterKit.makeGrain(width, height);
+
+    // 3. The words under the chin, as large as their room allows.
+    const nameHeight = NAME_PX * PosterKit.readRowShare(font) + PosterKit.findLineGap(font, MOST_SONG_PX, NAME_PX);
+    const {lineList, size} = breakLargest({text: data.song, font, width: width - 2 * SAFE.side, height: WORDS_HEIGHT_PX - nameHeight, mostLines: 3, mostSize: MOST_SONG_PX});
+    const lineBox = {song: [], name: []};
+    lineList.forEach((text) => lineBox.song.push(makeLine({parent: room, text, font, size, width: width - 2 * SAFE.side})));
+    lineBox.name.push(makeLine({parent: room, text: data.name, font, size: NAME_PX, width: width - 2 * SAFE.side, className: "is-yellow"}));
+    let row = SAFE.bottom;
+    [...lineBox.song, ...lineBox.name].reverse().forEach((line) => {
+      row -= line.height;
+      Object.assign(line.element.style, {left: `${SAFE.side}px`, top: `${row}px`});
+      row -= line === lineBox.name[0] ? PosterKit.findLineGap(font, size, NAME_PX) : 0;
+    });
+    lineBox.song.forEach((line, number) => kit.registerText(`song:${number + 1}`, line.element));
+    kit.registerText("name", lineBox.name[0].element);
+    [...lineBox.song.map((line) => [line, "song"]), [lineBox.name[0], "name"]].forEach(([line, key]) => kit.markField(line.element, key, key));
+    kit.markField(canvas, "src", "src");
+
+    // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action, target) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === target)?.start ?? Infinity;
+    const readFront = (time, id) => ease((time - findStart("ink", id)) / PULL_SECONDS) * height;
+    // what is printed at the photo's largest is drawn at the size the photo has now
+    const drawPrinted = (layer, place) => {
+      const share = place.width / rest.width;
+      context.drawImage(layer, place.left - (rest.left + BLEED_PX) * share, place.top - (rest.top + BLEED_PX) * share, layer.width * share, layer.height * share);
+    };
+    const drawUnder = (front, draw) => {
+      if (front <= 0) {
+        return;
+      }
+      context.save();
+      context.beginPath();
+      context.rect(0, 0, width, front);
+      context.clip();
+      draw();
+      context.restore();
+    };
+    const drawWetEdge = (front, ink) => {
+      if (front <= 0 || front >= height) {
+        return;
+      }
+      const edge = context.createLinearGradient(0, front - 70, 0, front + 14);
+      [[0, 0], [0.75, 0.85], [1, 1]].forEach(([at, alpha]) => edge.addColorStop(at, toCss(ink, alpha)));
+      context.fillStyle = edge;
+      context.fillRect(0, front - 70, width, 84);
+      context.fillStyle = "rgba(255, 255, 255, 0.55)";
+      context.fillRect(0, front - 12, width, 5);
+    };
+    const drawMoment = (time) => {
+      const place = placeAt(time / sceneEnd);
+      const photoFront = readFront(time, "photo");
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.globalCompositeOperation = "source-over";
+      context.fillStyle = toCss(INK.cream);
+      context.fillRect(0, 0, width, height);
+      if (photoFront < height) {
+        context.globalCompositeOperation = "multiply";
+        PLATE_LIST.forEach((plate) => drawUnder(plate.id === "first" ? height : readFront(time, plate.id), () => drawPrinted(plateById.get(plate.id), place)));
+        context.globalCompositeOperation = "source-over";
+      }
+      drawUnder(photoFront, () => context.drawImage(image, place.left, place.top, place.width, place.height));
+      PLATE_LIST.forEach((plate) => drawWetEdge(plate.id === "first" ? 0 : readFront(time, plate.id), plate.ink));
+      drawWetEdge(photoFront, INK.navy);
+      context.drawImage(grain, 0, 0);
+      for (const key of ["song", "name"]) {
+        lineBox[key].forEach((line, number) => line.setShown((time - findStart("print", key) - number * 0.2) / PRINT_SECONDS));
+      }
+      window.posterState = {time, chinY: readChin(place), wordsTop: row, photoShare: photoFront / height, place, frame: {width, height}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    PhotoCameraKit.pullPhotoSideways({kit, face: data.face, areaWidth: width, readPlace: () => window.posterState.place, draw: (pulledFace) => {
+      shownFace = pulledFace;
+      drawMoment(window.posterState.time);
+      shownFace = data.face;
+    }});
+
+    // 5. The layout report looks at the picture once each event's change is done.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (event.action === "ink" ? PULL_SECONDS : PRINT_SECONDS + 0.4) + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

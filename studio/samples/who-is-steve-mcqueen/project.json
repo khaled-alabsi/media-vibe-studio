@@ -1,0 +1,1612 @@
+{
+ "name": "Who was Steve McQueen (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "steve-mcqueen-lonesome",
+ "drawingLook": "watercolour",
+ "thread": "A boy whom nobody kept was turned round by one long walk with the head of his reform school; he became a star, and never let go of that school.",
+ "pictures": [
+  {
+   "file": "role-1-jelly.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "A huge shiny red jelly with bubbles in it pushes out of the entrance of a small-town cinema, under its red awning with a row of round bulbs, onto the grey street and bends the street lamp on the pavement beside it; houses with lit windows stand left and right under a pale moon in a blue evening sky.",
+   "review": {
+    "critic_saw": "a giant red jelly squeezing out of a small-town cinema, 1950s monster film",
+    "accepted": true,
+    "prompt_passes": [
+     "A red jelly from space swallows a town.",
+     "A red jelly from space swallows a small American town of the 1950s, in the evening.",
+     "A huge shiny red jelly with bubbles in it pushes out of the entrance of a small-town cinema, under its red awning with a row of round bulbs, onto the grey street and bends the street lamp on the pavement beside it; houses with lit windows stand left and right under a pale moon in a blue evening sky."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a red jelly monster comes out of a cinema",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a monster film of the 1950s",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-bounty-hunter.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "A brown leather saddle with a stirrup, and a light cowboy hat lie on a wooden hitching rail in the sandy street of a western town, and a rifle with a wooden stock and a lever leans on the rail; wooden houses stand left and right, a red hill behind, under the sun.",
+   "review": {
+    "critic_saw": "a cowboy come to a frontier town, Old West",
+    "accepted": true,
+    "prompt_passes": [
+     "A bounty hunter stops in a western town.",
+     "A bounty hunter stops in a wooden western town, about 1880, at noon.",
+     "A brown leather saddle with a stirrup, and a light cowboy hat lie on a wooden hitching rail in the sandy street of a western town, and a rifle with a wooden stock and a lever leans on the rail; wooden houses stand left and right, a red hill behind, under the sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a gunman's saddle, hat and rifle in a western town",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a gunman in a western town",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-seven-hats.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "Seven wide hats in different colours hang on pegs on a white village wall, three above and four below, and three rifles lean on the wall under them; above the wall's red tiles rises a small white church tower with a bell and a cross, brown hills behind, under the sun.",
+   "review": {
+    "critic_saw": "a western about seven gunfighters defending a Mexican village",
+    "accepted": true,
+    "prompt_passes": [
+     "Seven gunmen guard a village.",
+     "Seven gunmen guard a Mexican village, about 1880.",
+     "Seven wide hats in different colours hang on pegs on a white village wall, three above and four below, and three rifles lean on the wall under them; above the wall's red tiles rises a small white church tower with a bell and a cross, brown hills behind, under the sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "seven gunmen's hats on a Mexican village wall",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "seven gunmen and their village",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-gunboat.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "A small old white gunboat with a red hull, a gun on its bow and one tall yellow funnel that smokes lies on a wide yellow river between steep green hills; a Chinese boat with a ribbed red sail lies behind it, under a red sun.",
+   "review": {
+    "critic_saw": "a navy story in China, early 1900s",
+    "accepted": true,
+    "prompt_passes": [
+     "A sailor serves on an old gunboat in China.",
+     "A sailor serves on an old gunboat on a Chinese river, 1926.",
+     "A small old white gunboat with a red hull, a gun on its bow and one tall yellow funnel that smokes lies on a wide yellow river between steep green hills; a Chinese boat with a ribbed red sail lies behind it, under a red sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old gunboat on a Chinese river",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a gunboat in China",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-car-chase.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "Seen from below, a steep city street with two tram rails climbs to a sharp top edge; a dark green car flies over that edge, tilted, its wheels in the air; tall coloured houses stand on both sides.",
+   "review": {
+    "critic_saw": "a green 1960s muscle car leaping over a hill crest, car chase in San Francisco",
+    "accepted": true,
+    "prompt_passes": [
+     "A policeman chases killers in his car.",
+     "A policeman chases killers in his car in San Francisco, 1968.",
+     "Seen from below, a steep city street with two tram rails climbs to a sharp top edge; a dark green car flies over that edge, tilted, its wheels in the air; tall coloured houses stand on both sides."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a car jumps over a San Francisco hill",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a car chase over the hills of San Francisco",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-island.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "A high cliff with a palm tree stands over a blue sea; far below, a raft of round sacks tied together floats on the waves; in front, a big blue butterfly sits on the grass between the two ends of a broken iron chain.",
+   "review": {
+    "critic_saw": "an escape from an island prison, tropics",
+    "accepted": true,
+    "prompt_passes": [
+     "A prisoner plans his way off an island.",
+     "A prisoner plans his way off a prison island in the tropics, about 1940.",
+     "A high cliff with a palm tree stands over a blue sea; far below, a raft of round sacks tied together floats on the waves; in front, a big blue butterfly sits on the grass between the two ends of a broken iron chain."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an escape from an island, a butterfly on a broken chain",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "readable for a simple drawing",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an escape from an island prison",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-motorcycle.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "An old army-green motorcycle with a brown seat stands in a mountain meadow before a high barbed wire fence on crossed wooden posts; behind it lie green hills and three mountains with snow, under the sun.",
+   "review": {
+    "critic_saw": "a wartime escape from a prison camp by motorbike near the Alps",
+    "accepted": true,
+    "prompt_passes": [
+     "A prisoner flees on a motorcycle.",
+     "A prisoner flees on a motorcycle over a meadow in the Alps, 1944.",
+     "An old army-green motorcycle with a brown seat stands in a mountain meadow before a high barbed wire fence on crossed wooden posts; behind it lie green hills and three mountains with snow, under the sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a war motorcycle before a barbed wire fence",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a flight by motorcycle at a fence near the Alps",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "office-paddle.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "A wooden paddle with holes lies unused on a big desk beside a green lamp; behind the desk the door stands wide open, and a sunny path runs out between two rows of orange trees towards blue hills; a round clock without numbers hangs on the wall.",
+   "review": {
+    "critic_saw": "a reform school office and a way out",
+    "accepted": true,
+    "prompt_passes": [
+     "A school's head does not beat a boy but takes him for a walk.",
+     "The head of a reform school on a farm in California, 1945, does not beat a boy but takes him for a walk.",
+     "A wooden paddle with holes lies unused on a big desk beside a green lamp; behind the desk the door stands wide open, and a sunny path runs out between two rows of orange trees towards blue hills; a round clock without numbers hangs on the wall."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an office with a paddle, the door open to an orchard",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, the clock has strokes and no numbers",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the beating that does not come, and the walk outside",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "school.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "A brown suitcase with a handle and two straps, a boy's blue cap on its corner, stands alone on a sandy path that leads to a long low white school house with a red roof and an American flag; beside the path hangs a big brass bell between two posts, orange trees stand left and right, blue hills behind, under the sun; nobody is there.",
+   "review": {
+    "critic_saw": "a boy arrives at a new school",
+    "accepted": true,
+    "prompt_passes": [
+     "A boy is sent to a reform school.",
+     "A boy of fourteen is sent to a reform school on a farm in California, 1944.",
+     "A brown suitcase with a handle and two straps, a boy's blue cap on its corner, stands alone on a sandy path that leads to a long low white school house with a red roof and an American flag; beside the path hangs a big brass bell between two posts, orange trees stand left and right, blue hills behind, under the sun; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy's suitcase and cap on the path to a school",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a boy alone comes to a school in the country",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "stairs.png",
+   "drawn": true,
+   "credit": "Illustration made by code, painted as a watercolour by the program",
+   "prompt": "Seen from the side, a brown wooden staircase with a rail goes down from an open door with a warm lit room at the top left to a wooden floor, before a wall of grey boards; a boy's blue cap and a red laced shoe tumble down through the air above the rail, each with the curved strokes of its flight behind it, and the other red shoe has just landed on the floor; nobody is there.",
+   "review": {
+    "critic_saw": "a fall down the stairs",
+    "accepted": true,
+    "prompt_passes": [
+     "A stepfather knocks a boy down the stairs.",
+     "A stepfather knocks a boy down the wooden stairs of a house, about 1944.",
+     "Seen from the side, a brown wooden staircase with a rail goes down from an open door with a warm lit room at the top left to a wooden floor, before a wall of grey boards; a boy's blue cap and a red laced shoe tumble down through the air above the rail, each with the curved strokes of its flight behind it, and the other red shoe has just landed on the floor; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a boy's cap and shoes fly down a staircase",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a watercolour with ink outlines",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a child's fall down the stairs",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "1965-portrait.jpg",
+   "credit": "Steve McQueen, 1965 (cut), Eiga Joho, April 1965, public domain, https://commons.wikimedia.org/wiki/File:Steve-McQueen-1965-1.jpg"
+  },
+  {
+   "file": "1964-evening.jpg",
+   "credit": "Steve McQueen at a party, 1964 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Luci_Baines_Johnson_dancing_with_Steve_McQueen.jpg"
+  },
+  {
+   "file": "indianapolis.jpg",
+   "credit": "State Soldiers' and Sailors' Monument, Indianapolis, early 1930s (cut), Historic American Buildings Survey, Library of Congress, public domain"
+  },
+  {
+   "file": "missouri-barn.jpg",
+   "credit": "A barn in Ste. Genevieve, Missouri (cut), Piaget-van Ravenswaay Collection, Historic American Buildings Survey, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Front_and_Side_Photograph_of_the_Jean_Baptiste_Valle_Barn_in_Ste_Genevieve_MO.jpg"
+  },
+  {
+   "file": "marines.jpg",
+   "credit": "US Marines on amphibious tractors, Korea, 20 September 1950 (cut), US Army, public domain, https://commons.wikimedia.org/wiki/File:SC_348703_-_U.S._Marines_loaded_on_amtracs_use_the_roadbed_of_a_railroad_track_as_road_as_they_move_up_to_the_Han_River_in_Korea._20_September,_1950._(52533888768).jpg"
+  },
+  {
+   "file": "playhouse-door.jpg",
+   "credit": "The Neighborhood Playhouse School of the Theatre, New York, 2017 (cut, without its colour), Elisa.rolle, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:I_Neighborhood_Playhouse,_NYC,_NY.jpg"
+  },
+  {
+   "file": "lyceum.jpg",
+   "credit": "The Lyceum Theatre on Broadway, New York, 2009 (cut, without its colour), Jim.henderson, public domain, https://commons.wikimedia.org/wiki/File:Lyceum_45_sun_jeh.JPG"
+  },
+  {
+   "file": "neile-dancer.jpg",
+   "credit": "Neile Adams, 1960 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Neile_Adams_1960.JPG"
+  },
+  {
+   "file": "1958-bounty-hunter.jpg",
+   "credit": "Steve McQueen in Wanted: Dead or Alive, 1958 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Steve_McQueen_%22Wanted_Dead_or_Alive%22_1958_Press_Photo.jpg"
+  },
+  {
+   "file": "1959-worried.jpg",
+   "credit": "Steve McQueen in Wanted: Dead or Alive, 1959 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Steve_McQueen_Virginia_Gregg_Wanted_Dead_or_Alive_1959.JPG"
+  },
+  {
+   "file": "1960-jaguar.jpg",
+   "credit": "Steve McQueen in his Jaguar, 1960 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Steve_McQueen_1960.JPG"
+  },
+  {
+   "file": "1960-seven.jpg",
+   "credit": "Steve McQueen and Yul Brynner in The Magnificent Seven, 1960 (cut), studio photo, public domain, https://commons.wikimedia.org/wiki/File:The_Magnificent_Seven_cast_publicity_photo.jpg"
+  },
+  {
+   "file": "1960-seven-him.jpg",
+   "credit": "Steve McQueen in The Magnificent Seven, 1960 (cut), studio photo, public domain, https://commons.wikimedia.org/wiki/File:The_Magnificent_Seven_cast_publicity_photo.jpg"
+  },
+  {
+   "file": "camp-tower.jpg",
+   "credit": "A watchtower at the site of the prison camp Stalag Luft III, 2023 (cut), Marek Mróz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2023-08_Stalag_Luft_3_(5).jpg"
+  },
+  {
+   "file": "camp-tunnel.jpg",
+   "credit": "The line of the tunnel Harry at the prison camp Stalag Luft III, 2023 (cut), Marek Mróz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2023-08_Stalag_Luft_3_(11).jpg"
+  },
+  {
+   "file": "mustang.jpg",
+   "credit": "The Ford Mustang of the film Bullitt, Detroit, 2018 (cut), F. D. Richards, CC BY-SA 2.0, https://www.flickr.com/photos/50697352@N00/24987090467"
+  },
+  {
+   "file": "1960-couple.jpg",
+   "credit": "Steve McQueen and Neile Adams, 1960 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Steve_McQueen_Neile_Adams_1960.JPG"
+  },
+  {
+   "file": "jeans-rack.jpg",
+   "credit": "A rack of jeans (cut), Peter Griffin, CC0, https://commons.wikimedia.org/wiki/File:Clothing_Rack_of_Jeans.jpg"
+  },
+  {
+   "file": "1959-quote.jpg",
+   "credit": "Steve McQueen in Wanted: Dead or Alive, 1959 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Steve_McQueen_1959.jpg"
+  },
+  {
+   "file": "1965-close.jpg",
+   "credit": "Steve McQueen, 1965 (cut closer), Eiga Joho, April 1965, public domain, https://commons.wikimedia.org/wiki/File:Steve-McQueen-1965-1.jpg"
+  },
+  {
+   "file": "1958-hat.jpg",
+   "credit": "Steve McQueen in Wanted: Dead or Alive, 1958 (cut), CBS Television, public domain, https://commons.wikimedia.org/wiki/File:Steve_McQueen_%22Wanted_Dead_or_Alive%22_1958_Press_Photo.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: seven of his roles pass before his face, the motorcycle of the prisoner last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "jelly",
+      "src": "resource:role-1-jelly.png"
+     },
+     {
+      "id": "bounty",
+      "src": "resource:role-2-bounty-hunter.png"
+     },
+     {
+      "id": "hats",
+      "src": "resource:role-3-seven-hats.png"
+     },
+     {
+      "id": "gunboat",
+      "src": "resource:role-4-gunboat.png"
+     },
+     {
+      "id": "chase",
+      "src": "resource:role-5-car-chase.png"
+     },
+     {
+      "id": "island",
+      "src": "resource:role-6-island.png"
+     },
+     {
+      "id": "motorcycle",
+      "src": "resource:role-7-motorcycle.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the prisoner and the reform school",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man from the last drawing's film, the boy he was, then his name.",
+   "turn": "from the prisoner of a film to a boy who was sent away himself",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:1965-close.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "evening",
+      "kind": "photo",
+      "src": "resource:1964-evening.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Steve McQueen",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as the prisoner on a motorcycle in The Great Escape. As a boy, he was sent to a reform school. The actor is Steve McQueen.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "evening"
+       ],
+       "at": 0.49
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.88
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a famous man who was once sent to a reform school; the life now says how he came there and how he became an actor.",
+   "turn": "from a boy nobody kept to a man who becomes famous too late for his father",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "indiana",
+      "src": "resource:indianapolis.jpg",
+      "year": 1930,
+      "caption": "Indiana"
+     },
+     {
+      "id": "barn",
+      "src": "resource:missouri-barn.jpg",
+      "year": 1933
+     },
+     {
+      "id": "stairs",
+      "src": "resource:stairs.png",
+      "year": 1944
+     },
+     {
+      "id": "school",
+      "src": "resource:school.png",
+      "year": 1944
+     },
+     {
+      "id": "marines",
+      "src": "resource:marines.jpg",
+      "year": 1947
+     },
+     {
+      "id": "playhouse",
+      "src": "resource:playhouse-door.jpg",
+      "year": 1951
+     },
+     {
+      "id": "broadway",
+      "src": "resource:lyceum.jpg",
+      "year": 1955,
+      "caption": "Lyceum Theatre"
+     },
+     {
+      "id": "neile",
+      "src": "resource:neile-dancer.jpg",
+      "year": 1956,
+      "caption": "Neile Adams"
+     },
+     {
+      "id": "bounty",
+      "src": "resource:1958-bounty-hunter.jpg",
+      "year": 1958
+     },
+     {
+      "id": "worried",
+      "src": "resource:1959-worried.jpg",
+      "year": 1959,
+      "focus": {
+       "x": 0.3,
+       "y": 0.13,
+       "w": 0.32,
+       "h": 0.27,
+       "named_by": "Steve traced him"
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His story began in Indiana in nineteen thirty. His father left six months later.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he was sent to a reform school"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "indiana"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "show",
+       "targets": [
+        "indiana"
+       ],
+       "at": 0.38
+      }
+     ]
+    },
+    {
+     "words": "Because his mother could not support him, relatives raised him. When she took him back, a stepfather knocked him down the stairs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "His father left"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "barn"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "show",
+       "targets": [
+        "stairs"
+       ],
+       "at": 0.67
+      }
+     ]
+    },
+    {
+     "words": "Steve swore to kill him if it happened again. His mother signed him into a reform school at fourteen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a stepfather knocked him down the stairs"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "After odd jobs and the Marines, an actress told him he'd make a great actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "at fourteen"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "marines"
+       ],
+       "at": 0.22
+      }
+     ]
+    },
+    {
+     "words": "He took lessons. While acting on Broadway, he met the dancer Neile Adams, and married her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he'd make a great actor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "playhouse"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "broadway"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "broadway"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "show",
+       "targets": [
+        "neile"
+       ],
+       "at": 0.56
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "neile"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "Acting made him famous as a bounty hunter in the series Wanted: Dead or Alive. He still wondered why his father had left.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "acting on Broadway"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bounty"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "worried"
+       ],
+       "at": 0.65
+      }
+     ]
+    },
+    {
+     "words": "When Steve traced him, liver disease had killed the man three months earlier.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He still wondered why his father had left"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "worried"
+       ],
+       "at": 0.08
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-seven",
+   "title": "The Magnificent Seven",
+   "titleIsDefault": true,
+   "context": "His series has made him famous; now a film director wants him, and the makers of the series stand in the way.",
+   "turn": "from a man tied to a television series to a star of the cinema",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1960-jaguar.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1960-seven.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:role-3-seven-hats.png",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1960-seven-him.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "car",
+      "x": 0.35,
+      "y": 0.58,
+      "w": 0.5,
+      "h": 0.3,
+      "named_by": "a car accident"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Director John Sturges wanted Steve for a film. Steve staged a car accident because the makers of his series refused.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Steve"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "car"
+       ],
+       "at": 0.52
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty he pretended to be hurt and made The Magnificent Seven.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Steve staged a car accident"
+     },
+     "events": []
+    },
+    {
+     "words": "Seven gunmen defend a village.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Magnificent Seven"
+     },
+     "events": []
+    },
+    {
+     "words": "He plays the one broke from gambling.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Seven gunmen"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-escape",
+   "title": "The Great Escape and Bullitt",
+   "titleIsDefault": true,
+   "context": "He has just made his first film with Sturges; now comes their next one, with the motorcycle the viewer knows him for.",
+   "turn": "from the praise for a jump to a man who says it was not his",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "tower",
+      "kind": "photo",
+      "src": "resource:camp-tower.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "tunnel",
+      "kind": "photo",
+      "src": "resource:camp-tunnel.jpg",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "motorcycle",
+      "kind": "photo",
+      "src": "resource:role-7-motorcycle.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "chase",
+      "kind": "photo",
+      "src": "resource:role-5-car-chase.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "mustang",
+      "kind": "photo",
+      "src": "resource:mustang.jpg",
+      "move": "push_in",
+      "y": 0.5
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Sturges's film The Great Escape came out in nineteen sixty-three. Prisoners dig their way out of a German camp.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He plays the one"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tower"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "tunnel"
+       ],
+       "at": 0.59
+      }
+     ]
+    },
+    {
+     "words": "On television, McQueen was praised for the film's motorcycle jump. He said his friend Bud Ekins made it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Great Escape"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "motorcycle"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But in Bullitt's car chase, McQueen drove for the close-ups. He plays a policeman hunting killers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "his friend Bud Ekins made it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "chase"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "mustang"
+       ],
+       "at": 0.29
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-school",
+   "title": "The school",
+   "titleIsDefault": true,
+   "context": "The films are told; now his life off screen, a marriage that ends and the one tie that lasts.",
+   "turn": "from a marriage that breaks to a tie that lasts",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1960-couple.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:school.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:jeans-rack.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:office-paddle.png",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "neile",
+      "x": 0.6665,
+      "y": 0.1449,
+      "w": 0.123,
+      "h": 0.0951,
+      "person": true,
+      "named_by": "Neile divorced him"
+     },
+     {
+      "id": "path",
+      "x": 0.36,
+      "y": 0.2,
+      "w": 0.4,
+      "h": 0.5,
+      "named_by": "a two-hour walk"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Off screen, he had affairs, and Neile divorced him in nineteen seventy-two. They had two children, Terry and Chad.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He plays a policeman"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "neile"
+       ],
+       "at": 0.28
+      }
+     ]
+    },
+    {
+     "words": "One tie lasted all his life: his old reform school.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Neile divorced him"
+     },
+     "events": []
+    },
+    {
+     "words": "He went back, and brought the boys razors and jeans.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his old reform school"
+     },
+     "events": []
+    },
+    {
+     "words": "After a fight there, Steve expected a beating from the school's head. Instead, the man took him for a two-hour walk.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the boys"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "path"
+       ],
+       "at": 0.84
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-quote",
+   "title": "His words on the walk",
+   "titleIsDefault": true,
+   "context": "The head of the school has just walked with him in place of a beating; years later he says what that walk saved him from.",
+   "turn": "from the walk to what it saved him from",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I was walking the raw edge and I could have gone either way—right or wrong. I could be in prison today.",
+    "author": "Steve McQueen",
+    "face": {
+     "src": "resource:1959-quote.jpg",
+     "focus": 2
+    }
+   },
+   "animations": [
+    {
+     "words": "In nineteen fifty-nine, McQueen told a magazine this about that walk. \"I was walking the raw edge and I could have gone either way—right or wrong. I could be in prison today.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a two-hour walk"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.36
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He has just said what the school saved him from; now the video says how he thanked it, and how his life ended.",
+   "turn": "from the man to what he left the school",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:1965-portrait.jpg",
+    "face": {
+     "x": 0.3011,
+     "y": 0.1607,
+     "w": 0.3036,
+     "h": 0.2326
+    },
+    "name": "Steve McQueen",
+    "born": 1930,
+    "died": 1980
+   },
+   "animations": [
+    {
+     "words": "In his will, he left that school money. Its recreation center bears his name. McQueen died in nineteen eighty, of a heart attack after cancer surgery.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "told a magazine this about that walk"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.52,
+       "seconds": 5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him in his cowboy hat, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:1958-hat.jpg",
+    "face": {
+     "x": 0.4142,
+     "y": 0.2885,
+     "w": 0.3742,
+     "h": 0.267
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Steve McQueen film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}

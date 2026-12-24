@@ -1,0 +1,8 @@
+/* The comic look's letters and its yellow box, for the pages that load comic_kit.js. */
+@font-face { font-family: "Bangers"; src: url("../../assets/downloaded/fonts/Bangers-Regular.ttf"); }
+
+/* a yellow box with an ink edge and an ink shadow, its letters in the comic face; comic_kit.js puts it into its place */
+.comic-box { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; background: #ffc61a; color: #15110f;
+             border: 0.07em solid #15110f; box-shadow: 0.1em 0.1em 0 #15110f; padding: 0.1em 0.3em 0.06em; line-height: 1;
+             font-family: "Bangers", "Inter", sans-serif; will-change: transform; }
+.comic-box-words { display: inline-block; }

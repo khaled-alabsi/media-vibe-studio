@@ -72,6 +72,10 @@ ASSET_FILES = (
     AssetFileSpec("fonts/Bungee-Regular.ttf",
                   "https://github.com/google/fonts/raw/main/ofl/bungee/Bungee-Regular.ttf",
                   "c4f5361ce120af3e6b9156d0bf379fa19cda2ea0cd18ac01fd99596c6bf66e3f"),
+    # the letters of the comic look's boxes and balloons (`renderer_web/kit/comic_kit.css`), OFL-1.1
+    AssetFileSpec("fonts/Bangers-Regular.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/bangers/Bangers-Regular.ttf",
+                  "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824"),
     # the letters of an Arabic video's subtitles and on-screen words (Inter has none): Amiri (OFL-1.1, The Amiri Project
     # Authors), which holds every joined letter form the subtitle pictures are drawn with
     AssetFileSpec("fonts/Amiri-Regular.ttf",

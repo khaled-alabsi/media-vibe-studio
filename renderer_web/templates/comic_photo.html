@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>comic_photo</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/comic_kit.css">
+<style>
+  /* Photos printed like a comic book: a photo comes in as dots of ink that grow from the upper left to the lower right until they
+     join and the photo is whole; it fills the frame and comes slowly closer. The next photo is printed over it the same way. A yellow
+     box with a name or a place slams in from the side and tilts a little. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #ffc61a; }
+  #photoCanvas { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="photoCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/comic_kit.js"></script>
+<script>
+  // data: {photos: [{id, src, caption}]}, in the order they are printed; the first is printed as the scene starts.
+  // events: show (one photo: it is printed over the one before), caption (one photo: its yellow box slams in).
+  const {YELLOW, clamp, findShare, smoothstep, drawPanel, loadPicture, listFaces, makeBox, placeBox, loadLetters} = ComicKit;
+  const PRINT_SECONDS = 1.1;               // a photo's dots take this long to join; chosen on the draft the owner accepted
+  const DOT_STEP_PX = 54;                  // from one dot to the next
+  const PUSH_IN_SHARE = 0.05;              // a photo is this much larger at its end than at its start
+  const BOX_SECONDS = 0.4;                 // a box slams in in this long
+  const REST_MIDDLE = {x: 0.5, y: 0.42};   // the point of a photo that rests in the frame's middle, moved only to keep a face whole
+  const LETTER_SIZE_LIST = [180, 150, 124, 100, 84, 70];  // a box's letters, the largest first that fits between the side margins
+  const BOX_ROOM_PX = 24;                  // the paper kept between a box and a face
+  const PLACE_COUNT = 9;                   // how many heights are tried for a box, from low to high
+  const FACE_LOOK_COUNT = 6;               // at how many moments of a box's stay its place is compared with the faces
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+    const canvas = document.getElementById("photoCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const FULL = [[0, 0], [FRAME_W, 0], [FRAME_W, FRAME_H], [0, FRAME_H]];
+
+    // 1. The photos: each fills the frame with its faces whole; the kit refuses one that would be enlarged too far.
+    const photoList = [];
+    for (const photo of data.photos) {
+      const picture = await loadPicture(photo.src);
+      const baseScale = kit.findCoverScale(picture.width, picture.height, FRAME_W, FRAME_H, photo.src);
+      const faceList = listFaces(data, photo.src);
+      const shownAt = (scale) => ({x: Math.min(1, FRAME_W / (picture.width * scale)), y: Math.min(1, FRAME_H / (picture.height * scale))});
+      const held = PhotoCameraKit.holdFacesWhole({toolName: "comic_photo", photoName: `the photo ${photo.id}`, move: {from: REST_MIDDLE, to: REST_MIDDLE}, faceList,
+                                                  wideShown: shownAt(baseScale), closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))});
+      photoList.push({...photo, ...picture, baseScale, faceList, middle: held.to, start: 0, captionAt: Infinity});
+    }
+    const photoById = new Map(photoList.map((photo) => [photo.id, photo]));
+    for (const event of timeline.events) {
+      const photo = photoById.get(event.targets[0]);
+      if (event.action === "show" && photo === photoList[0]) {
+        continue;                            // the first photo is printed as the scene starts, whatever word its `show` stands on
+      }
+      if (event.action === "show") {
+        photo.start = kit.findEventStart(timeline, event);
+      } else if (event.action === "caption") {
+        photo.captionAt = kit.findEventStart(timeline, event);
+      }
+    }
+    // the first photo is printed as the scene starts, each later one at its `show`; one with no `show` stays out
+    const shownList = photoList.filter((photo, number) => number === 0 || photo.start > 0).sort((one, other) => one.start - other.start);
+    shownList.forEach((photo, number) => { photo.end = number + 1 < shownList.length ? shownList[number + 1].start : sceneEnd; });
+
+    const findPlace = (photo, time) => {
+      const share = findShare(time, photo.start, Math.max(0.1, photo.end + PRINT_SECONDS - photo.start));
+
+      return PhotoCameraKit.placePhoto({photoWidth: photo.width, photoHeight: photo.height, scale: photo.baseScale * (1 + PUSH_IN_SHARE * share),
+                                        middleX: photo.middle.x, middleY: photo.middle.y, areaWidth: FRAME_W, areaHeight: FRAME_H});
+    };
+
+    // 2. The boxes: the largest letters that fit, as low in the frame as no face lies under them while they stand.
+    for (const photo of shownList.filter((one) => one.caption && one.captionAt < one.end)) {
+      const box = makeBox(room, photo.caption, LETTER_SIZE_LIST[0]);
+      const size = LETTER_SIZE_LIST.find((sizePx) => {
+        box.style.fontSize = `${sizePx}px`;
+
+        return box.offsetWidth <= area.width;
+      });
+      if (!size) {
+        throw new Error(`comic_photo: the caption "${photo.caption}" is wider than the frame between its side margins in the smallest letters; shorten it`);
+      }
+      const isOnFace = (top) => Array.from({length: FACE_LOOK_COUNT}, (_, number) => photo.captionAt + (photo.end - photo.captionAt) * number / (FACE_LOOK_COUNT - 1)).some((time) => {
+        const place = findPlace(photo, time);
+
+        return photo.faceList.some((face) => {
+          const [left, faceTop] = [place.left + face.x * place.width, place.top + face.y * place.height];
+
+          return left < area.left + box.offsetWidth + BOX_ROOM_PX && left + face.w * place.width > area.left - BOX_ROOM_PX
+            && faceTop < top + box.offsetHeight + BOX_ROOM_PX && faceTop + face.h * place.height > top - BOX_ROOM_PX;
+        });
+      });
+      const [highest, lowest] = [area.top, area.bottom - box.offsetHeight];
+      const top = Array.from({length: PLACE_COUNT}, (_, number) => lowest + (highest - lowest) * number / (PLACE_COUNT - 1)).find((one) => !isOnFace(one));
+      if (top === undefined) {
+        throw new Error(`comic_photo: the box "${photo.caption}" would lie on a face at every height of ${photo.id}; choose a photo cut wider round the person, or leave its caption out`);
+      }
+      Object.assign(photo, {box, boxTop: top});
+      kit.registerText(`caption-${photo.id}`, box);
+      const at = `photos.${photoList.indexOf(photo)}`;
+      kit.markField(box, at, `${at}.caption`);
+    }
+
+    // 3. One moment.
+    const drawPhoto = (photo, time, printed) => {
+      const place = findPlace(photo, time);
+      drawPanel(context, FULL, {printed, ground: YELLOW, hasGroundDots: true, linePx: 0, stepPx: DOT_STEP_PX,
+                                drawPicture: () => context.drawImage(photo.image, place.left, place.top, place.width, place.height)});
+    };
+    const drawMoment = (time) => {
+      const number = shownList.reduce((found, photo, index) => (photo.start <= time ? index : found), 0);
+      const photo = shownList[number];
+      const printed = smoothstep(findShare(time, photo.start, PRINT_SECONDS));
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      if (printed < 1 && number > 0) {
+        // the photo before stays under the new one's dots
+        const before = shownList[number - 1];
+        const place = findPlace(before, time);
+        context.drawImage(before.image, place.left, place.top, place.width, place.height);
+        if (printed > 0) {
+          const now = findPlace(photo, time);
+          context.save();
+          ComicKit.traceDots(context, {left: 0, top: 0, right: FRAME_W, bottom: FRAME_H}, DOT_STEP_PX, (x, y) => clamp(printed * 2 - (x + y) / (FRAME_W + FRAME_H)));
+          context.clip();
+          context.drawImage(photo.image, now.left, now.top, now.width, now.height);
+          context.restore();
+        }
+      } else {
+        drawPhoto(photo, time, printed);
+      }
+      for (const one of shownList.filter((other) => other.box)) {
+        const isOn = one === photo;
+        placeBox(one.box, {left: area.left, top: one.boxTop, share: isOn ? findShare(time, one.captionAt, BOX_SECONDS) : 0});
+      }
+      const at = `photos.${photoList.indexOf(photo)}`;
+      kit.markField(canvas, at, `${at}.src`);
+      // what a test or a reviewer reads off the page
+      window.comicPhotoState = {time, photoId: photo.id, printed, place: findPlace(photo, time), box: photo.box && time >= photo.captionAt ? {top: photo.boxTop, text: photo.caption} : null,
+                                frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`comic_photo: ${shownList.length} of ${photoList.length} photos printed`);
+
+    // 4. The layout report looks at the picture once each photo is whole and once each box stands.
+    for (const event of timeline.events) {
+      const seconds = event.action === "show" ? PRINT_SECONDS : BOX_SECONDS;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, kit.findEventStart(timeline, event) + seconds + 0.1));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, PRINT_SECONDS + 0.1));
+    }
+  });
+</script>
+</body>
+</html>
