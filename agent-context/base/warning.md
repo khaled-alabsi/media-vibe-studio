@@ -53,7 +53,9 @@ when it is relevant to your work. The constitution's opening says what this file
   3:4 photo's), so words printed near a photo's sides (a shrine's name sign, a box's lettering) are cut through: cut a
   tall copy that holds each such word whole, or leaves it wholly out, before the build. A camera move cuts words the same way: a move on
   a map stopped with the town's name cut by the frame's edge, and no check saw it. Look at the last frame of each move on
-  a map or a sign.
+  a map or a sign. A camera move towards one person of a group cuts the face of the one at the edge the same way: cut the
+  photo tighter first, so that person is left out. A photo made taller by mirroring its own edge shows a pattern where
+  there are leaves, stones or water: fill the added rows from another part of the photo, and look at them at full size.
 - A Short's narration must stay under 180 seconds: the build refuses a longer one, so a script near the limit is cut
   before the voice is made, not after.
 - A who-is video always has background music. A session read the owner's words against an emotional voice mood
