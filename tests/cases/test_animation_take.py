@@ -96,6 +96,21 @@ def test_a_scenes_first_line_is_asked_of_the_voice_once_defect():
     harness.check("the first line is asked for once, with its take", len(first_list) == 1 and first_list[0].get("seed") == 43, str(first_list))
 
 
+def test_the_narration_reports_each_line_once_it_is_spoken_defect():
+    # Defect: phase 3 printed nothing until its last line was spoken, so a program that watches the build took a slow voice server
+    # for a hanging build and stopped it after 15 minutes, with 11 lines spoken. Fix: each line is reported as soon as it is spoken.
+    script = {"scenes": [{"id": "s01-song", "animations": [
+        {"index": 1, "text": "He wrote a song.", "cue": "", "mood": "neutral"},
+        {"index": 2, "text": "It was about his father.", "cue": "", "mood": "neutral"}]}]}
+    event_list: list[str] = []
+    with _SpeechServer():
+        model_endpoint_client.send_json_for_bytes = lambda endpoint, path, body: event_list.append(body["input"]) or _make_spoken_wav()
+        narration_service.narrate_script(script=script, language="en", output_root=Path(tempfile.mkdtemp()),
+                                         face_voice="zonos3:Thaddeus", report_line=event_list.append)
+    expected_list = ["He wrote a song.", "s01-song: line 1 of 2 is spoken", "It was about his father.", "s01-song: line 2 of 2 is spoken"]
+    harness.check("each line is reported right after it is spoken", event_list == expected_list, str(event_list))
+
+
 def test_a_voice_with_a_chosen_seed_speaks_every_line_with_it_defect():
     # Defect: the owner picked seed 42 of five samples for the "Who is" narrator, and only a line that carried its own take could
     # be spoken with it; every other line kept the program's seed 7. Fix: `narration.zonos3.voiceSeeds` names a voice's seed,
