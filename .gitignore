@@ -18,6 +18,8 @@ tasks/youtube-upload-from-telegram/**/*.mp4
 media/
 # the pictures a sample's scenes show are part of the sample
 !studio/samples/*/media/
+# a sample whose saving stopped halfway
+studio/samples/*.writing/
 # so are the placeholder pictures of a style's template, and of each of its tastes' templates
 !agent-context/styles/examples/*/template/media/
 !agent-context/styles/examples/*/tastes/*/template/media/
