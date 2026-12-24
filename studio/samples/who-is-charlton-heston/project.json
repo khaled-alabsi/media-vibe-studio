@@ -1,0 +1,1434 @@
+{
+ "name": "Who was Charlton Heston (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "charlton-heston-farewell-cello-strings",
+ "drawingLook": "pencil",
+ "thread": "A lonely boy acted every part of his books alone, then found an audience as Moses and Ben-Hur; when an illness was about to take that audience from him, he said goodbye to it himself.",
+ "pictures": [
+  {
+   "file": "role-1-circus.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "Inside a big striped circus tent, a beam of light falls from the roof past an empty trapeze into the round ring; in the ring stands a round stand with three stars, and on it lie a tall top hat with a light band and a megaphone.",
+   "review": {
+    "critic_saw": "a circus ring with a ringmaster's top hat and megaphone",
+    "accepted": true,
+    "prompt_passes": [
+     "The boss of a circus runs the show.",
+     "The boss of a travelling tent circus of about 1950 runs the show.",
+     "Inside a big striped circus tent, a beam of light falls from the roof past an empty trapeze into the round ring; in the ring stands a round stand with three stars, and on it lie a tall top hat with a light band and a megaphone."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a circus ring with a ringmaster's hat and megaphone",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough, all parts are there",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the objects read well, the space is a little muddled",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a circus boss's world, no film's own design",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-border.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "A striped barrier closes a road at night beside a guard booth with a brightly lit window; a closed briefcase stands on the road before the barrier; two oil derricks stand on dark hills under a crescent moon and stars.",
+   "review": {
+    "critic_saw": "a border checkpoint at night with a briefcase, a spy or smuggling thriller",
+    "accepted": true,
+    "prompt_passes": [
+     "A detective works at a border town.",
+     "A detective works at a border crossing in oil country, about 1957, at night.",
+     "A striped barrier closes a road at night beside a guard booth with a brightly lit window; a closed briefcase stands on the road before the barrier; two oil derricks stand on dark hills under a crescent moon and stars."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a border crossing at night with a briefcase",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough, the derricks read as towers",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "readable, nothing floats",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the border and the night come through",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-knight.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "A tall pointed shield with a light chevron and a sword stand in small heaps of sand on a beach beside a pointed helmet with a nose guard; behind them a walled castle with three towers and a flag stands on a rock in the sea, under the sun.",
+   "review": {
+    "critic_saw": "a knight's shield, sword and helmet before a castle by the sea",
+    "accepted": true,
+    "prompt_passes": [
+     "A Spanish knight fights for a city by the sea.",
+     "A Spanish knight of the eleventh century fights for a city by the sea.",
+     "A tall pointed shield with a light chevron and a sword stand in small heaps of sand on a beach beside a pointed helmet with a nose guard; behind them a walled castle with three towers and a flag stands on a rock in the sea, under the sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a knight's shield, sword and helmet before a castle",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a medieval knight and a city by the sea",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-earthquake.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "A wide black crack runs up a city street between a tall office house and a much lower house that lean apart, each with a broken top and a black gap down its wall; a car tips over the crack's edge, bricks lie about and a street lamp leans over.",
+   "review": {
+    "critic_saw": "an earthquake splits a city street",
+    "accepted": true,
+    "prompt_passes": [
+     "An earthquake breaks a big city.",
+     "An earthquake breaks a street of a big city, about 1974.",
+     "A wide black crack runs up a city street between a tall office house and a much lower house that lean apart, each with a broken top and a black gap down its wall; a car tips over the crack's edge, bricks lie about and a street lamp leans over."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an earthquake splits a city street",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close, all parts are there",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "readable for a simple drawing",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an earthquake in a city",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-astronaut.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "A space helmet with a dark visor lies in desert sand beside a line of ape footprints whose big toe stands apart like a thumb; behind it a crashed space capsule lies tilted in a heap of sand, thick smoke rising from it, before high rocks under a pale sun.",
+   "review": {
+    "critic_saw": "an astronaut stranded on a strange planet with apes",
+    "accepted": true,
+    "prompt_passes": [
+     "An astronaut lands where apes rule.",
+     "An astronaut lands in a desert on another world where apes rule.",
+     "A space helmet with a dark visor lies in desert sand beside a line of ape footprints whose big toe stands apart like a thumb; behind it a crashed space capsule lies tilted in a heap of sand, thick smoke rising from it, before high rocks under a pale sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an astronaut's helmet and ape footprints in a desert",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close to close enough",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "helmet and smoke clear, the sand heap weaker",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an astronaut's landing where apes live",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-chariot.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "An empty racing chariot with one big spoked wheel stands on the sand of an ancient arena; its pole and four reins run out of the picture to the right; a broken wheel lies beside it; rows of arches and steps for the crowd behind, under the sun.",
+   "review": {
+    "critic_saw": "a racing chariot in a Roman arena",
+    "accepted": true,
+    "prompt_passes": [
+     "A chariot race in an arena.",
+     "A chariot race in an ancient Roman arena.",
+     "An empty racing chariot with one big spoked wheel stands on the sand of an ancient arena; its pole and four reins run out of the picture to the right; a broken wheel lies beside it; rows of arches and steps for the crowd behind, under the sun."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a chariot in a Roman arena",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close, all parts are there",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the chariot race of Ben-Hur's world",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-parted-sea.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "Two towering walls of water with waves, fish and curling white crests stand left and right of a dry path with some stones that runs to the horizon; a wooden shepherd's staff with a bent top leans in a heap of sand on the path; the sun shines between dark clouds above.",
+   "review": {
+    "critic_saw": "the sea parted for Moses",
+    "accepted": true,
+    "prompt_passes": [
+     "The sea opens for Moses.",
+     "The Red Sea opens for Moses in Bible times.",
+     "Two towering walls of water with waves, fish and curling white crests stand left and right of a dry path with some stones that runs to the horizon; a wooden shepherd's staff with a bent top leans in a heap of sand on the path; the sun shines between dark clouds above."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the sea parted for Moses, his staff on the path",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "readable for a simple drawing",
+      "passed": true,
+      "score": 6
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Moses at the Red Sea",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "boy-books.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil sketch by the program",
+   "prompt": "In a clearing of a pine wood an open book lies on two closed books on a big tree stump, a toy wooden sword leans on the stump; on a small stump to the left stands a paper crown, on a small stump to the right a hat with a feather; nobody is there.",
+   "review": {
+    "critic_saw": "a child's make-believe in the woods: a book of tales, a crown, a wooden sword and a feathered hat",
+    "accepted": true,
+    "prompt_passes": [
+     "A boy with nobody to play with reads books and acts them out alone, playing every part.",
+     "A lonely boy reads books and acts them out alone in the Michigan woods, about 1930.",
+     "In a clearing of a pine wood an open book lies on two closed books on a big tree stump, a toy wooden sword leans on the stump; on a small stump to the left stands a paper crown, on a small stump to the right a hat with a feather; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an open book, a crown, a toy sword and a hat in a wood",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "a pencil sketch with hatching",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "nothing is missing",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "nothing floats, small faults only",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the books are the reading, crown, sword and hat the parts he plays alone",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "1953-portrait.jpg",
+   "credit": "Charlton Heston, 1953 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), 20th Century Fox, public domain, https://commons.wikimedia.org/wiki/File:Charlton_Heston_-_1953_(re-cropped).jpg"
+  },
+  {
+   "file": "1960-smile.jpg",
+   "credit": "Charlton Heston at home, 1960 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Heston,1960.jpg"
+  },
+  {
+   "file": "1900-camp.jpg",
+   "credit": "A logging camp in Ontonagon County, Michigan (cut), W. J. Beal, US Forest Service, public domain, https://commons.wikimedia.org/wiki/File:Logging_Camps_and_Crews_-_Michigan_-_DPLA_-_c8e8f3faa19caf3a92c05206cf2b9b54.jpg"
+  },
+  {
+   "file": "1935-houses.jpg",
+   "credit": "Houses in Kipling, Michigan, 1935 (cut, sky cleaned), US Forest Service, National Archives, public domain, https://commons.wikimedia.org/wiki/File:Photograph_of_Community_of_Kipling,_Michigan_-_NARA_-_2127685.jpg"
+  },
+  {
+   "file": "newtrier.jpg",
+   "credit": "New Trier Township High School, Winnetka, Illinois, early 20th century (cut), Newberry Library, public domain, https://commons.wikimedia.org/wiki/File:New_Trier_Township_High_School,_Winnetka,_Illinois,_early_20th_century_(NBY_877).jpg"
+  },
+  {
+   "file": "northwestern.jpg",
+   "credit": "Northwestern University from the air, about 1907 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), George R. Lawrence, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Birds_eye_view_northwestern_university_6a34575u.tif"
+  },
+  {
+   "file": "1960-lydia.jpg",
+   "credit": "Lydia Clarke at home, 1960 (cut), Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Heston,1960.jpg"
+  },
+  {
+   "file": "1954-couple.jpg",
+   "credit": "Lydia and Charlton Heston, 1954 (cut), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Lydia_and_Charlton_Heston,_1954.jpg"
+  },
+  {
+   "file": "1950-antony.jpg",
+   "credit": "Charlton Heston as Antony, 1950 (cut), Chalmers Butterfield, CC BY 2.5, https://commons.wikimedia.org/wiki/File:Charlton_Heston_as_Antony,_1950,_B%26W_image_by_Chalmers_Butterfield.jpg"
+  },
+  {
+   "file": "1959-wallis.jpg",
+   "credit": "Hal B. Wallis, 1959 (cut), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Hal_B._Wallis_and_Elvis_relax_between_scenes_of_%27G.I._Blues%27,_1959.jpg"
+  },
+  {
+   "file": "1937-demille.jpg",
+   "credit": "Cecil B. DeMille, 1937 (cut), CBS, public domain, https://commons.wikimedia.org/wiki/File:Cecil_B_DeMille_1937.JPG"
+  },
+  {
+   "file": "1951-parade.jpg",
+   "credit": "A circus parade filmed for The Greatest Show on Earth, Sarasota, 1951 (cut, without its colour), State Library and Archives of Florida, no known copyright restrictions, https://www.flickr.com/photos/floridamemory/9248520400/"
+  },
+  {
+   "file": "1959-benhur.jpg",
+   "credit": "Marina Berti and Charlton Heston in Ben-Hur, 1959 (cut), MGM, public domain, https://commons.wikimedia.org/wiki/File:Marina_Berti-Charlton_Heston_in_Ben-Hur.jpg"
+  },
+  {
+   "file": "oscar.jpg",
+   "credit": "An Oscar statuette in the hand of Carl Laemmle, 1930 (cut), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Carl_Laemmle_holding_an_Oscar_trophy,_1930.jpg"
+  },
+  {
+   "file": "1963-march.jpg",
+   "credit": "Charlton Heston at the March on Washington, 28 August 1963 (cut), Rowland Scherman, US Information Agency, public domain, https://commons.wikimedia.org/wiki/File:Charlton_Heston_Civil_Rights_March_1963.jpg"
+  },
+  {
+   "file": "1963-hollywood-roundtable.mp4",
+   "prompt": "Charlton Heston speaks at a round table on the day of the March on Washington, 28 August 1963",
+   "credit": "Film: Hollywood Roundtable, US Information Agency, 28 August 1963, US government work, https://catalog.archives.gov/id/48331"
+  },
+  {
+   "file": "1968-portrait.jpg",
+   "credit": "Charlton Heston in Amsterdam, 1968 (cut), Jack de Nijs, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Charlton_Heston_in_Amsterdam._Charlton_Heston,_Bestanddeelnr_921-2292.jpg"
+  },
+  {
+   "file": "2001-portrait.jpg",
+   "credit": "Charlton Heston, 2001 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Heston.jpg"
+  },
+  {
+   "file": "2003-medal.jpg",
+   "credit": "Charlton Heston receives the Presidential Medal of Freedom, 2003 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), White House photo, public domain, https://commons.wikimedia.org/wiki/File:President_George_W._Bush_Presents_the_Presidential_Medal_of_Freedom_to_Charlton_Heston.jpg"
+  },
+  {
+   "file": "1997-portrait.jpg",
+   "credit": "Charlton Heston in Baltimore, 1997 (cut), John Mathew Smith, celebrity-photos.com, CC BY-SA 2.0, https://www.flickr.com/photos/kingkongphoto/5112579501/"
+  },
+  {
+   "file": "1963-thoughtful.jpg",
+   "credit": "Charlton Heston in the Netherlands, 1963 (cut), Anefo, CC0, https://commons.wikimedia.org/wiki/File:Charlton_Heston_in_Nederland_om_premiere_film_55_Dagen_Peking_(55_Days_at_Pek,_Bestanddeelnr_915-2788.jpg"
+  },
+  {
+   "file": "1981-gala.jpg",
+   "credit": "Charlton Heston speaks at the inauguration gala, 1981 (cut), Greg Mathison, US Department of Defense, public domain, https://commons.wikimedia.org/wiki/File:CharltonHeston1981.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: seven of his roles pass before his face, the parted sea of Moses last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "circus",
+      "src": "resource:role-1-circus.png"
+     },
+     {
+      "id": "border",
+      "src": "resource:role-2-border.png"
+     },
+     {
+      "id": "knight",
+      "src": "resource:role-3-knight.png"
+     },
+     {
+      "id": "earthquake",
+      "src": "resource:role-4-earthquake.png"
+     },
+     {
+      "id": "astronaut",
+      "src": "resource:role-5-astronaut.png"
+     },
+     {
+      "id": "chariot",
+      "src": "resource:role-6-chariot.png"
+     },
+     {
+      "id": "sea",
+      "src": "resource:role-7-parted-sea.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Moses and his son",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man from the last drawing's film, the baby who plays beside him, then his name.",
+   "turn": "from the famous Moses to a father whose baby plays beside him",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:1953-portrait.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "smile",
+      "kind": "photo",
+      "src": "resource:1960-smile.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Charlton Heston",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Moses in The Ten Commandments. The baby Moses is his own son. The actor is Charlton Heston.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.83
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a father whose baby plays Moses beside him; the life now says where that father came from and how he became Moses.",
+   "turn": "from a boy with nobody to play with to the Moses of a great film",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "camp",
+      "src": "resource:1900-camp.jpg",
+      "year": 1923,
+      "caption": "Michigan"
+     },
+     {
+      "id": "books",
+      "src": "resource:boy-books.png",
+      "year": 1930
+     },
+     {
+      "id": "houses",
+      "src": "resource:1935-houses.jpg",
+      "year": 1933
+     },
+     {
+      "id": "school",
+      "src": "resource:newtrier.jpg",
+      "year": 1933
+     },
+     {
+      "id": "campus",
+      "src": "resource:northwestern.jpg",
+      "year": 1941,
+      "caption": "Northwestern"
+     },
+     {
+      "id": "lydia",
+      "src": "resource:1960-lydia.jpg",
+      "year": 1941,
+      "caption": "Lydia Clarke"
+     },
+     {
+      "id": "couple",
+      "src": "resource:1954-couple.jpg",
+      "year": 1944
+     },
+     {
+      "id": "acting",
+      "src": "resource:1950-antony.jpg",
+      "year": 1950
+     },
+     {
+      "id": "wallis",
+      "src": "resource:1959-wallis.jpg",
+      "year": 1950,
+      "caption": "Hal Wallis"
+     },
+     {
+      "id": "demille",
+      "src": "resource:1937-demille.jpg",
+      "year": 1950,
+      "caption": "Cecil DeMille"
+     },
+     {
+      "id": "parade",
+      "src": "resource:1951-parade.jpg",
+      "year": 1951
+     },
+     {
+      "id": "sea",
+      "src": "resource:role-7-parted-sea.png",
+      "year": 1956
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That baby's father was born in nineteen twenty-three. His childhood began in the Michigan woods.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his own son"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "camp"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "camp"
+       ],
+       "at": 0.56
+      }
+     ]
+    },
+    {
+     "words": "With no children his age to play with, he read books. Then he acted them out, playing every part himself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His childhood began in the Michigan woods"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "books"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "He was ten when his parents divorced. His mother then married Chester Heston. The boy took that name to hide the divorce.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "no children his age"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "houses"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.64
+      }
+     ]
+    },
+    {
+     "words": "As Charlton Heston, he won a drama scholarship to Northwestern University. There, he proposed to student Lydia Clarke every week.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The boy took that name"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "campus"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "campus"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lydia"
+       ],
+       "at": 0.6
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "lydia"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "She married him in nineteen forty-four. Her husband then acted on television, and producer Hal Wallis hired him for films.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he proposed to student Lydia Clarke"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "couple"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "acting"
+       ],
+       "at": 0.33
+      },
+      {
+       "action": "show",
+       "targets": [
+        "wallis"
+       ],
+       "at": 0.64
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wallis"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "After his first film, he drove past director Cecil DeMille in a convertible.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "hired him for films"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "demille"
+       ],
+       "at": 0.4
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "demille"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "DeMille liked his look, and cast him as a circus boss. Next came the part of Moses.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he drove past director Cecil DeMille"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "parade"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "sea"
+       ],
+       "at": 0.66
+      }
+     ]
+    },
+    {
+     "words": "Moses leads his people out of slavery in Egypt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the part of Moses"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-benhur",
+   "title": "Ben-Hur and the march",
+   "titleIsDefault": true,
+   "context": "The life has just reached the part of Moses; now comes the part that won him the Oscar, and what he did off screen.",
+   "turn": "from a man cast for his look to one who trains for a race and marches for a cause",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "prince",
+      "kind": "photo",
+      "src": "resource:1959-benhur.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "chariot",
+      "kind": "photo",
+      "src": "resource:role-6-chariot.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:oscar.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "march",
+      "kind": "photo",
+      "src": "resource:1963-march.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "After Moses came Ben-Hur, in nineteen fifty-nine. Heston plays a prince who is betrayed and made a slave.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Moses leads his people"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "prince"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Heston trained three hours a day for the film's chariot race. The role won him an Oscar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Heston plays a prince"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "chariot"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "Off screen, he marched in Washington in nineteen sixty-three, for Black Americans' rights.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The role won him an Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "march"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-his-voice",
+   "title": "His own voice on the day of the march",
+   "titleIsDefault": true,
+   "context": "He has just marched in Washington; on that same day he says in his own voice why he did.",
+   "turn": "from a man who only talked about a cause to one who marches for it",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1963-hollywood-roundtable.mp4",
+    "recording_width": 960,
+    "recording_height": 720,
+    "layout": "tv",
+    "clip_start": 2.2,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "There, he told a camera why.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "marched in Washington"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "I could no longer pay only lip service to a cause that was so urgently right.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he told a camera why"
+     },
+     "recording": "resource:1963-hollywood-roundtable.mp4@2.2-7.9",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-apes",
+   "title": "The apes and the illness",
+   "titleIsDefault": true,
+   "context": "His own words said why he marched; now the video goes back to the screen, then to what he did and learned in his later years.",
+   "turn": "from a film the studio doubts to an illness that takes the memory",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1968-portrait.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:role-5-astronaut.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1997-portrait.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:2003-medal.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "Back on screen, he acted in a test film for Planet of the Apes. It persuaded the studio to make the film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a cause that was so urgently right"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In nineteen sixty-eight, he played an astronaut on a planet where apes rule.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "persuaded the studio to make the film"
+     },
+     "events": []
+    },
+    {
+     "words": "Off screen, he later led the National Rifle Association, a gun owners' group.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a planet where apes rule"
+     },
+     "events": []
+    },
+    {
+     "words": "During that time, doctors told him he might have Alzheimer's disease, which takes the memory.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he later led"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-goodbye",
+   "title": "His goodbye",
+   "titleIsDefault": true,
+   "context": "He has just learned of an illness that takes the memory; before it takes his audience from him, he says goodbye to it.",
+   "turn": "from a man who leads others to one who has to say goodbye",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "For an actor there's no greater loss than the loss of his audience. I can part the Red Sea, but I can't part with you.",
+    "author": "Charlton Heston",
+    "face": {
+     "src": "resource:1981-gala.jpg",
+     "focus": 2
+    }
+   },
+   "animations": [
+    {
+     "words": "He filmed a goodbye to his viewers in two thousand two. \"For an actor there's no greater loss than the loss of his audience. I can part the Red Sea, but I can't part with you.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "which takes the memory"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.3
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He has just said goodbye to his viewers; now the video says how his life ended and what his family says of him.",
+   "turn": "from the man to what his family says of him",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:1963-thoughtful.jpg",
+    "face": {
+     "x": 0.4824,
+     "y": 0.2227,
+     "w": 0.2644,
+     "h": 0.2049
+    },
+    "name": "Charlton Heston",
+    "born": 1923,
+    "died": 2008
+   },
+   "animations": [
+    {
+     "words": "Charlton Heston died in two thousand eight, with his wife Lydia beside him. He left two children, Fraser and Holly. At the funeral, Fraser, once baby Moses, called his father the finest man he knew.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "I can't part with you"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.24,
+       "seconds": 5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him smiling in his late years, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2001-portrait.jpg",
+    "face": {
+     "x": 0.3124,
+     "y": 0.0982,
+     "w": 0.3651,
+     "h": 0.2697
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Charlton Heston film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
