@@ -20,6 +20,7 @@
   const PUSH_SHARE = 0.06;                 // a photo is this much larger at its end than at its start
   const PRINT_SECONDS = 0.45;              // a line of words is printed in this long
   const LABEL_SECONDS = 3;                 // a place or a year leaves again after this long
+  const LEAVE_SECONDS = 0.3;               // and is gone in this long
   const LABEL_PX = {place: 118, year: 100, yearAlone: 230};
   const ROW_OF_BOX = 0.88;                 // rows of words stand this share of the font's own box apart; the scene check allows boxes 15% in common
   const LABEL_GAP_PX = 36;                // between a place and a year on one line
@@ -251,7 +252,8 @@
       // 2. The words of a photo (its place and its year): under the faces, or above them when a face stands low.
       const labelList = [];
       for (const run of runList) {
-        const saidList = look.labelList.map((label) => ({...label, start: run[label.key] ? findStart(label.key, run.id) : undefined})).filter((label) => label.start !== undefined);
+        const saidList = look.labelList.map((label) => ({...label, start: run[label.key] ? findStart(label.key, run.id) : undefined})).filter((label) => label.start !== undefined)
+          .sort((one, other) => one.start - other.start);      // the word said last stands lowest, so letters that jump up into their row cross no word that stands
         const lineList = saidList.map(({key, px, alonePx, className = "", start}) => {
           const line = look.makeLine({parent: room, text: String(run[key]), font, size: saidList.length === 1 ? alonePx ?? px : px, width: width - 2 * SAFE.side, className});
           kit.registerText(`${run.id}:${key}`, line.element);
@@ -329,7 +331,10 @@
           context.drawImage(grain, 0, 0);
         }
         kit.markField(canvas, `photos.${run.index}`, `photos.${run.index}.src`);
-        labelList.forEach((line) => line.setShown(Math.min((time - line.start) / PRINT_SECONDS, (line.leaveAt - time) / 0.3)));
+        labelList.forEach((line) => {
+          const staying = (line.leaveAt - time) / LEAVE_SECONDS;
+          line.setShown(Math.min((time - line.start) / PRINT_SECONDS, staying), staying);
+        });
         window.posterState = {time, shown: run.id, share, faceBoxes: run.picture.listFaceBoxes(readPush(run, time)), frame: {width, height},
                               labels: labelList.map(({runId, key, top, left, height: lineHeight, width: lineWidth}) => ({runId, key, top, bottom: top + lineHeight, left, right: left + lineWidth}))};
       };

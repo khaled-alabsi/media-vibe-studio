@@ -132,7 +132,11 @@ def test_no_word_overlaps_or_stands_where_a_phone_cuts_it_off_defect():
         for place in ("Rome", "San Francisco", "Jerry Garcia"):
             case_dict[f"{tool}, {place}"] = _make_case(tool, {"photos": [{"id": "one", "src": photo, "place": place, "year": 1947}]}, [(1, _event("place", "one", at=0.2)), (1, _event("year", "one", at=0.4))])
         case_dict[f"{tool}, a year alone"] = _make_case(tool, {"photos": [{"id": "one", "src": photo, "year": 1995}]}, [(1, _event("year", "one", at=0.4))])
-    case_dict["sound_bars"] = _make_case("sound_bars", {"photos": [{"id": "one", "src": photo, "song": "Good Vibrations", "name": "Ada Example"}]},
+        # Defect: a place said after its year jumped up through the year that stood under it. Fix: the word said last stands lowest.
+        for at in (0.5, 0.7, 0.9):
+            case_dict[f"{tool}, the place at {at} after the year"] = _make_case(tool, {"photos": [{"id": "one", "src": photo, "place": "Jerry Garcia", "year": 1963}]},
+                                                                                [(1, _event("year", "one", at=0.2)), (1, _event("place", "one", at=at))])
+    case_dict["sound_bars"] =_make_case("sound_bars", {"photos": [{"id": "one", "src": photo, "song": "Good Vibrations", "name": "Ada Example"}]},
                                          [(1, _event("song", "one", at=0.2)), (2, _event("name", "one", at=0.2))])
     case_dict["sound_wave"] = _make_case("sound_wave", {"songs": [{"id": "one", "src": photo, "title": "Sugar Magnolia", "year": 1970, "foot": "Number one"}, {"id": "two", "src": photo, "title": "Cassidy"}]},
                                          [(1, _event("show", "one")), (1, _event("title", "one", at=0.3)), (2, _event("foot", "one")), (3, _event("show", "two")), (3, _event("title", "two", at=0.5))])

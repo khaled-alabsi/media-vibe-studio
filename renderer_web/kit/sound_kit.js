@@ -110,8 +110,10 @@
       letter.style.opacity = own > 0 ? "1" : "0";
     };
 
-    return {...made, setShown: (share) => {
-      const shown = clamp(share);
+    // `staying` runs from 1 to 0 while the line leaves: it fades where it stands, since letters that fell back would cross the line below
+    return {...made, setShown: (share, staying = 1) => {
+      const shown = staying > 0 && staying < 1 ? 1 : clamp(share);
+      made.element.style.opacity = String(clamp(staying));
       made.element.style.visibility = shown > 0 ? "visible" : "hidden";
       made.element.style.clipPath = shown >= 1 ? "none" : "inset(-30% -10% -12% -10%)";
       if (shown > 0) {
