@@ -1,4 +1,5 @@
-"""Where this machine's ffmpeg is, so a program started from a shell whose search path lacks that folder still finds it."""
+"""Where this machine's ffmpeg is, so a program started from a shell whose search path lacks that folder still finds it, and
+how many processor threads an ffmpeg command may use."""
 
 from __future__ import annotations
 
@@ -6,7 +7,7 @@ import os
 import shutil
 from pathlib import Path
 
-__all__ = ["FFMPEG_FOLDER_LIST", "add_ffmpeg_folder_to_search_path"]
+__all__ = ["FFMPEG_FOLDER_LIST", "add_ffmpeg_folder_to_search_path", "limit_threads"]
 
 FFMPEG_FOLDER_LIST = [Path("/opt/homebrew/bin"),  # Homebrew on an Apple Silicon Mac (scripts/setup_environment.py installs it there)
                       Path("/usr/local/bin")]     # Homebrew on an Intel Mac, and a hand install on Linux
@@ -25,3 +26,19 @@ def add_ffmpeg_folder_to_search_path() -> Path | None:
             return folder
 
     return None
+
+
+def limit_threads(command: list[str],
+                  thread_count: int) -> list[str]:
+    """Give me this ffmpeg command, which writes one output named last, with every part of it held to `thread_count` threads:
+    reading each input, the filters and writing the output. 0 leaves the command as it is, so ffmpeg takes every core."""
+
+    if thread_count == 0:
+        return command
+
+    count = str(thread_count)
+    limited = [command[0], "-filter_threads", count, "-filter_complex_threads", count]
+    for argument in command[1:-1]:
+        limited += ["-threads", count, argument] if argument == "-i" else [argument]
+
+    return [*limited, "-threads", count, command[-1]]
