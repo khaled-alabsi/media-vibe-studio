@@ -1,0 +1,1504 @@
+{
+ "name": "Who was Robin Williams (film set, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "robin-williams-tenderness-piano",
+ "drawingLook": "screen-print",
+ "thread": "A lonely boy found that comedy brought him close to others; he wanted to act although his father advised welding as a back-up, and he gave the laughter to friends, soldiers and viewers.",
+ "pictures": [
+  {
+   "file": "role-1-alien.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A round black flying saucer with a white dome and five white lamps hangs in a red sky with a few white stars. Its wide white beam ends in a pool of light on a red lawn. A small white house with a black roof, a chimney, one window and a door stands at the right, a round black tree at the left. In the light stands a big wide black suitcase with a handle and a white stud in each corner. Above it one whole pair of wide trouser braces, white with a red stripe, floats down in the beam: a short strap at the top, a black leather patch, and two long bowed straps below it, each with a black buckle, and a white clip with teeth at all three ends. Nobody is there.",
+   "review": {
+    "critic_saw": "a UFO beaming down suspenders and a suitcase, Mork & Mindy",
+    "accepted": true,
+    "prompt_passes": [
+     "A flying saucer has set a visitor's suitcase down in front of a family house.",
+     "A round flying saucer hangs over a small house and shines its beam on the lawn, where a visitor's packed suitcase stands and a pair of wide striped braces floats down after it.",
+     "A round black flying saucer with a white dome and five white lamps hangs in a red sky with a few white stars. Its wide white beam ends in a pool of light on a red lawn. A small white house with a black roof, a chimney, one window and a door stands at the right, a round black tree at the left. In the light stands a big wide black suitcase with a handle and a white stud in each corner. Above it one whole pair of wide trouser braces, white with a red stripe, floats down in the beam: a short strap at the top, a black leather patch, and two long bowed straps below it, each with a black buckle, and a white clip with teeth at all three ends. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a flying saucer sets down a suitcase and a pair of braces by a house",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the braces can be named, nothing broken or merged",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Mork coming to live on Earth",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody, no face, no letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-radio.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A big old radio microphone, white with black bars and one red band, stands on a white desk. At the left lie black headphones with red pads, at the right a stack of five black records with a red label on top. Behind the desk two tall black palms stand on a dark hill under a red sky with a big white sun, and a black helicopter flies past at the top left. Nobody is there.",
+   "review": {
+    "critic_saw": "a radio studio in the Vietnam war, Good Morning, Vietnam",
+    "accepted": true,
+    "prompt_passes": [
+     "A radio microphone stands before palms and an army helicopter.",
+     "A big radio microphone of the nineteen sixties on a desk with headphones and a stack of records, palms and a helicopter behind it.",
+     "A big old radio microphone, white with black bars and one red band, stands on a white desk. At the left lie black headphones with red pads, at the right a stack of five black records with a red label on top. Behind the desk two tall black palms stand on a dark hill under a red sky with a big white sun, and a black helicopter flies past at the top left. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a radio microphone before palms and a helicopter",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "army radio in Vietnam",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-school.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A tall pointed window with dark bars shows a red sky, a white sun, a bare tree and dark hills. Black columns stand at both sides of it and run down behind the desk. In front stands a wide teacher's desk with a red top and two black doors. On the desk stand a pile of four books at the left, two whole black laced shoes from the side in the middle, one a little behind the other, their toes to the right, and a white candle with a red flame on a plate at the right. Nobody is there.",
+   "review": {
+    "critic_saw": "shoes on a teacher's desk in an old school, Dead Poets Society",
+    "accepted": true,
+    "prompt_passes": [
+     "Shoes stand on a teacher's desk in an old school hall.",
+     "A pair of black laced shoes stands on a teacher's desk beside a pile of old books and a burning candle, before the tall pointed window of an old school.",
+     "A tall pointed window with dark bars shows a red sky, a white sun, a bare tree and dark hills. Black columns stand at both sides of it and run down behind the desk. In front stands a wide teacher's desk with a red top and two black doors. On the desk stand a pile of four books at the left, two whole black laced shoes from the side in the middle, one a little behind the other, their toes to the right, and a white candle with a red flame on a plate at the right. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "shoes standing on a teacher's desk in an old school",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a teacher who stands on his desk in an old school",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-lamp.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "An old black oil lamp with a red lid, five white studs and a round handle stands on white desert sand with a few black grains. A thick white curl of smoke climbs out of its spout at the left and winds up into a red sky with a big white sun. At the right, far behind the dune, stands a black palace with three whole towers under round domes. Nobody is there.",
+   "review": {
+    "critic_saw": "a magic lamp in the desert, Aladdin",
+    "accepted": true,
+    "prompt_passes": [
+     "Thick smoke rises from the spout of an old oil lamp in the desert.",
+     "An old oil lamp lies on the desert sand and a thick curl of smoke climbs out of its spout high into the sky, the domes of a palace far behind.",
+     "An old black oil lamp with a red lid, five white studs and a round handle stands on white desert sand with a few black grains. A thick white curl of smoke climbs out of its spout at the left and winds up into a red sky with a big white sun. At the right, far behind the dune, stands a black palace with three whole towers under round domes. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a magic lamp with smoke in the desert",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the spirit of a magic lamp",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-board-game.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A white board game with one winding path of red fields and a round black hole in its middle lies on a white floor, two white dice flat on the floor before it. Three thick black vines with big black leaves climb out of the hole, up both sides and through the middle, before a red wall with a big white moon. Nobody is there.",
+   "review": {
+    "critic_saw": "a jungle grows out of a board game, Jumanji",
+    "accepted": true,
+    "prompt_passes": [
+     "A jungle grows out of a board game.",
+     "Vines with big leaves climb out of an open board game with two dice on the floor of a room.",
+     "A white board game with one winding path of red fields and a round black hole in its middle lies on a white floor, two white dice flat on the floor before it. Three thick black vines with big black leaves climb out of the hole, up both sides and through the middle, before a red wall with a big white moon. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "vines growing out of a board game",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the jungle of a board game",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-therapist.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "Two all-black armchairs stand face to face on a red floor, seen from the side. Between them stands a small round white table with a red box of tissues, one white tissue stands up out of it in a point. A janitor's mop with a long black handle and thick white strings spread on the floor leans on the right chair. On the white wall behind hang a window with four panes, a red sky and white rain at the left, and a bookcase with three full shelves at the right. Nobody is there.",
+   "review": {
+    "critic_saw": "a therapist's office with a mop, Good Will Hunting",
+    "accepted": true,
+    "prompt_passes": [
+     "A janitor's mop leans on one of the two armchairs of a therapist's room.",
+     "Two armchairs stand face to face in a room with a rainy window and a full bookcase, a box of tissues on a small table between them, a janitor's mop leans on one chair.",
+     "Two all-black armchairs stand face to face on a red floor, seen from the side. Between them stands a small round white table with a red box of tissues, one white tissue stands up out of it in a point. A janitor's mop with a long black handle and thick white strings spread on the floor leans on the right chair. On the white wall behind hang a window with four panes, a red sky and white rain at the left, and a bookcase with three full shelves at the right. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two armchairs face to face with a janitor's mop",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the chairs and the mop read clearly",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the therapy sessions of a janitor",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody, no face, no letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-nanny.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A white curly wig with a round bun and a red band sits on a plain red egg-shaped wig stand with a black foot and no face, a closed string of white pearls round its neck. Behind it stands a white dressing room mirror with thirteen round bulbs before a red wall. On the white table a black feather duster leans at the left, a red teapot stands in front, a black handbag at the right, and a pair of round glasses with clear lenses, its arms folded, lies before the handbag. Nobody is there.",
+   "review": {
+    "critic_saw": "an old lady disguise kit, Mrs. Doubtfire",
+    "accepted": true,
+    "prompt_passes": [
+     "An old nanny's white wig sits on a wig stand before a dressing room mirror.",
+     "A curly white nanny's wig with a bun sits on a wig stand before an actor's mirror with bulbs, with pearls, a feather duster, a teapot, a handbag and round glasses around it.",
+     "A white curly wig with a round bun and a red band sits on a plain red egg-shaped wig stand with a black foot and no face, a closed string of white pearls round its neck. Behind it stands a white dressing room mirror with thirteen round bulbs before a red wall. On the white table a black feather duster leans at the left, a red teapot stands in front, a black handbag at the right, and a pair of round glasses with clear lenses, its arms folded, lies before the handbag. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old lady's wig and things before a dressing room mirror",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the wig reads as worn by the stand",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the nanny in disguise",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody, the stand is blank",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "2008-gala.jpg",
+   "credit": "Robin Williams at the USO World Gala, 2008 (cut), Chad J. McNeeley, U.S. Navy, public domain, https://commons.wikimedia.org/wiki/File:Robin_Williams_in_2008.jpg"
+  },
+  {
+   "file": "1978-portrait.jpg",
+   "credit": "Robin Williams, 1978 (cut), ABC, public domain, https://commons.wikimedia.org/wiki/File:Robin_Williams_1978.jpg"
+  },
+  {
+   "file": "welder.jpg",
+   "credit": "A mariner welds aboard USS Mount Whitney (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), U.S. Navy, public domain, https://commons.wikimedia.org/wiki/File:A_civil_service_mariner_welds_aboard_USS_Mount_Whitney_at_Shipyard_in_Rijeka,_Croatia_(33050289772).jpg"
+  },
+  {
+   "file": "1951-chicago.jpg",
+   "credit": "A street in Pilsen, Chicago, 1951 (cut), Joe+Jeanette Archie, CC BY 2.0, https://commons.wikimedia.org/wiki/File:1951%2BA016006_(3552546471).jpg"
+  },
+  {
+   "file": "toy-soldier.jpg",
+   "credit": "Toy soldiers at the Bartow-Pell Mansion (cut), Brett Whysel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bartow-Pell_Mansion-_Toy_Soldiers.jpg"
+  },
+  {
+   "file": "toy-soldiers.jpg",
+   "credit": "Antique toy soldiers in battle (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Thomas Quine, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Antique_toy_soldiers_in_battle_(26437148962).jpg"
+  },
+  {
+   "file": "juilliard.jpg",
+   "credit": "The Juilliard School, New York (cut), Kidfly182, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Juilliard_School_001.jpg"
+  },
+  {
+   "file": "1978-reeve.jpg",
+   "credit": "Christopher Reeve, 1978 (cut), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_%26_Margot_Kidder.jpg"
+  },
+  {
+   "file": "1976-san-francisco.jpg",
+   "credit": "The Great American Music Hall, San Francisco, April 1976 (cut, in black and white, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Antarctic96, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Great_American_Music_Hall_(April_1976).jpg"
+  },
+  {
+   "file": "1983-onstage.jpg",
+   "credit": "Robin Williams on stage with Chicago City Limits, 1983 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Del Forsberg, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Robin_Williams_onstage_with_CCL._(%2783).jpg"
+  },
+  {
+   "file": "garry-marshall.jpg",
+   "credit": "Garry Marshall, 2013 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Louise Palanker, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Garry_Marshall_BW_January_2013.jpg"
+  },
+  {
+   "file": "1978-fonzie.jpg",
+   "credit": "Henry Winkler and Robin Williams, 1978 (cut), ABC, public domain, https://commons.wikimedia.org/wiki/File:Mork_and_Fonzie_1978.jpg"
+  },
+  {
+   "file": "1978-mork.jpg",
+   "credit": "Robin Williams as Mork, 1978 (cut), ABC, public domain, https://commons.wikimedia.org/wiki/File:Robin_Williams_%22Mork_%26_Mindy%22_(1978_ABC_press_photo).jpg"
+  },
+  {
+   "file": "1978-mindy.jpg",
+   "credit": "Robin Williams and Pam Dawber, 1978 (cut, enlarged), ABC, public domain, https://commons.wikimedia.org/wiki/File:Robin_Williams_and_Pam_Dawber_1978.jpg"
+  },
+  {
+   "file": "1989-red-carpet.jpg",
+   "credit": "Robin Williams at the Academy Awards, 1989 (cut, enlarged), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Robin_Williams_%26_wife_Marcia_(252960394).jpg"
+  },
+  {
+   "file": "film-camera.jpg",
+   "credit": "A Panavision film camera (cut), Bubba73 (Jud McCranie), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Panavision_movie_camera.JPG"
+  },
+  {
+   "file": "2004-stage.jpg",
+   "credit": "Robin Williams in Baghdad, 2004 (cut), U.S. Department of Defense, public domain, https://commons.wikimedia.org/wiki/File:Robin_Williams_Iraq_2.jpg"
+  },
+  {
+   "file": "1985-reeve.jpg",
+   "credit": "Christopher Reeve, 1985 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jbfrankel, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:C_Reeve_in_Marriage_of_Figaro_Opening_night_1985.jpg"
+  },
+  {
+   "file": "1990-surgeon.jpg",
+   "credit": "A surgeon at the Fitzsimons Army Medical Center, 1990 (cut), U.S. Department of Defense, public domain, https://commons.wikimedia.org/wiki/File:Surgeon_operating,_Fitzsimons_Army_Medical_Center,_circa_1990.JPEG"
+  },
+  {
+   "file": "2009-ted.jpg",
+   "credit": "Robin Williams, 2009 (cut), Veni, CC BY 2.0, https://commons.wikimedia.org/wiki/File:TED2009_Sarah_Jones_and_Robin_Williams_(3264530660).jpg"
+  },
+  {
+   "file": "barbara-walters.jpg",
+   "credit": "Barbara Walters, 1976 (cut), ABC, public domain, https://commons.wikimedia.org/wiki/File:Barbara_Walters_(1976_ABC_press_photo).jpg"
+  },
+  {
+   "file": "reeve-portrait.jpg",
+   "credit": "Christopher Reeve at the Cable ACE Awards (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), TwinsofSedona, CC0, https://commons.wikimedia.org/wiki/File:Christopher_Reeve_Cable_ACE_Awards_137kb.jpg"
+  },
+  {
+   "file": "2005-ted.jpg",
+   "credit": "Robin Williams, 2005 (cut), jasonshellen, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Robin_Williams_and_Tom_Rielly_(3260344).jpg"
+  },
+  {
+   "file": "oscar.jpg",
+   "credit": "A giant Oscar statue, 2012 (cut), The Conmunity - Pop Culture Geek, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Preparing_for_the_84th_Annual_Academy_Awards_-_giant_Oscar_statue_(6787512754).jpg"
+  },
+  {
+   "file": "2007-speicher.jpg",
+   "credit": "Robin Williams at Speicher, Iraq, 2007 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), U.S. Department of Defense, public domain, https://commons.wikimedia.org/wiki/File:Williams,_Rock_Stop_at_COB_Speicher_DVIDS69606.jpg"
+  },
+  {
+   "file": "2007-calm.jpg",
+   "credit": "Robin Williams in Iraq, 2007 (cut), U.S. Department of Defense, public domain, https://commons.wikimedia.org/wiki/File:Robin_Williams_With_Troops_in_Iraq_DVIDS69764.jpg"
+  },
+  {
+   "file": "2007-aviano.jpg",
+   "credit": "Robin Williams at Aviano Air Base, 2007 (cut), U.S. Air Force, public domain, https://commons.wikimedia.org/wiki/File:Robin_Williams_Aviano.jpg"
+  },
+  {
+   "file": "2014-uso-tribute-film.mp4",
+   "credit": "Robin Williams tribute video, DVIDS, U.S. Department of Defense, public domain, https://www.dvidshub.net/video/354881/robin-williams-tribute-video-you-dont-want-miss"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: seven of his roles pass before his face, the nanny Mrs. Doubtfire last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "alien",
+      "src": "resource:role-1-alien.png"
+     },
+     {
+      "id": "school",
+      "src": "resource:role-3-school.png"
+     },
+     {
+      "id": "lamp",
+      "src": "resource:role-4-lamp.png"
+     },
+     {
+      "id": "game",
+      "src": "resource:role-5-board-game.png"
+     },
+     {
+      "id": "radio",
+      "src": "resource:role-2-radio.png"
+     },
+     {
+      "id": "therapist",
+      "src": "resource:role-6-therapist.png"
+     },
+     {
+      "id": "nanny",
+      "src": "resource:role-7-nanny.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the nanny and the welder",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man behind the nanny's wig that was the last drawing, then his name and his father's advice.",
+   "turn": "from a famous film nanny to a young man whose father doubts his plan",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:2008-gala.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "young",
+      "kind": "photo",
+      "src": "resource:1978-portrait.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "welder",
+      "kind": "photo",
+      "src": "resource:welder.jpg",
+      "move": "push_in",
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Robin Williams",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him from Mrs. Doubtfire, as the nanny. When Robin Williams decided to act, his father advised learning welding, just in case.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.37
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.41
+      },
+      {
+       "action": "show",
+       "targets": [
+        "welder"
+       ],
+       "at": 0.79
+      }
+     ],
+     "subtitle": "Du kennst ihn aus „Mrs. Doubtfire“, als Kindermädchen. Als Robin Williams Schauspieler werden wollte, riet ihm sein Vater, für alle Fälle Schweißen zu lernen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a careful father and a son who wants to act; the life now says who that son was and how comedy became his work.",
+   "turn": "from a lonely boy to a star of television",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "chicago",
+      "src": "resource:1951-chicago.jpg",
+      "year": 1951,
+      "caption": "Chicago, 1951"
+     },
+     {
+      "id": "soldier",
+      "src": "resource:toy-soldier.jpg",
+      "year": 1960
+     },
+     {
+      "id": "soldiers",
+      "src": "resource:toy-soldiers.jpg",
+      "year": 1960
+     },
+     {
+      "id": "juilliard",
+      "src": "resource:juilliard.jpg",
+      "year": 1973
+     },
+     {
+      "id": "reeve",
+      "src": "resource:1978-reeve.jpg",
+      "year": 1973,
+      "caption": "Christopher Reeve"
+     },
+     {
+      "id": "hall",
+      "src": "resource:1976-san-francisco.jpg",
+      "year": 1976
+     },
+     {
+      "id": "comic",
+      "src": "resource:1983-onstage.jpg",
+      "year": 1978
+     },
+     {
+      "id": "marshall",
+      "src": "resource:garry-marshall.jpg",
+      "year": 1978
+     },
+     {
+      "id": "happy",
+      "src": "resource:1978-fonzie.jpg",
+      "year": 1978
+     },
+     {
+      "id": "head",
+      "src": "resource:1978-mork.jpg",
+      "year": 1978
+     },
+     {
+      "id": "mindy",
+      "src": "resource:1978-mindy.jpg",
+      "year": 1978
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Robin was born in Chicago in nineteen fifty-one, the son of a car executive.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his father"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "chicago"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Robin kam 1951 in Chicago zur Welt, als Sohn eines Automanagers."
+    },
+    {
+     "words": "He played by himself, with two thousand toy soldiers. Bullied at school, he reached others through comedy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the son of a car executive"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "soldier"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "soldiers"
+       ],
+       "at": 0.26
+      }
+     ],
+     "subtitle": "Er spielte allein, mit 2000 Spielzeugsoldaten. In der Schule wurde er schikaniert. Mit Komik fand er Zugang zu den anderen."
+    },
+    {
+     "words": "Grown up, he studied acting at Juilliard with no money for food, and his classmate Christopher Reeve fed him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "at school"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "juilliard"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "reeve"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "reeve"
+       ],
+       "at": 0.74
+      }
+     ],
+     "subtitle": "Als Erwachsener studierte er Schauspiel an der Juilliard School, ohne Geld für Essen, und sein Mitschüler Christopher Reeve gab ihm zu essen."
+    },
+    {
+     "words": "After Juilliard, Williams found no work as an actor, and tried a comedy workshop.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he studied acting at Juilliard"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hall"
+       ],
+       "at": 0.02
+      }
+     ],
+     "subtitle": "Nach der Juilliard School fand Williams keine Arbeit als Schauspieler und versuchte es mit einem Comedy-Workshop."
+    },
+    {
+     "words": "In nineteen seventy-eight, he got onto television. Garry Marshall wanted an alien for his series Happy Days. His son had seen Star Wars.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a comedy workshop"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "comic"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "marshall"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "show",
+       "targets": [
+        "happy"
+       ],
+       "at": 0.63
+      }
+     ],
+     "subtitle": "1978 kam er ins Fernsehen. Garry Marshall wollte einen Außerirdischen für seine Serie „Happy Days“. Sein Sohn hatte „Star Wars“ gesehen."
+    },
+    {
+     "words": "Asked to take a seat at the audition, Williams sat on his head and won the part. The alien got his own series, Mork and Mindy, and Williams became a star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "wanted an alien"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "head"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "mindy"
+       ],
+       "at": 0.53
+      }
+     ],
+     "subtitle": "Beim Vorsprechen sollte Williams sich setzen. Er setzte sich auf den Kopf und bekam die Rolle. Der Außerirdische bekam eine eigene Serie, „Mork vom Ork“, und Williams wurde zum Star."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-films",
+   "title": "The films",
+   "titleIsDefault": true,
+   "context": "Television has just made him a star; now come the films he made as one, and the jokes he brought to them.",
+   "turn": "from a television alien to a film star whose jokes need four cameras",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1989-red-carpet.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:role-2-radio.png",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:2005-ted.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:role-7-nanny.png",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:film-camera.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "In nineteen eighty-seven, the star made Good Morning, Vietnam.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a star"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "1987 drehte der Star „Good Morning, Vietnam“."
+    },
+    {
+     "words": "On army radio in Saigon, he jokes, against the rules.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Good Morning, Vietnam"
+     },
+     "events": [],
+     "subtitle": "Im Armeeradio in Saigon macht er Witze, gegen die Vorschriften."
+    },
+    {
+     "words": "He invented jokes on set. In Mrs. Doubtfire, he did it again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he jokes"
+     },
+     "events": [],
+     "subtitle": "Am Set erfand er Witze. Bei „Mrs. Doubtfire“ tat er es wieder."
+    },
+    {
+     "words": "He plays a divorced father, in disguise to be with his children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Mrs. Doubtfire"
+     },
+     "events": [],
+     "subtitle": "Er spielt einen geschiedenen Vater, der sich verkleidet, um bei seinen Kindern zu sein."
+    },
+    {
+     "words": "It took four cameras to keep up with his jokes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He plays"
+     },
+     "events": [],
+     "subtitle": "Vier Kameras waren nötig, um mit seinen Witzen mitzuhalten."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-friend",
+   "title": "The friend",
+   "titleIsDefault": true,
+   "context": "Four cameras have just followed his jokes; now he jokes where the video has told of no camera, for the classmate who once fed him.",
+   "turn": "from a friend who cannot move to a friend who laughs again",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "robin",
+      "kind": "photo",
+      "src": "resource:2004-stage.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "before",
+      "kind": "photo",
+      "src": "resource:1985-reeve.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "doctor",
+      "kind": "photo",
+      "src": "resource:1990-surgeon.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "visitor",
+      "kind": "photo",
+      "src": "resource:2007-speicher.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "walters",
+      "kind": "photo",
+      "src": "resource:barbara-walters.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "speaks",
+      "kind": "photo",
+      "src": "resource:reeve-portrait.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He also joked for friends. In nineteen ninety-five, a riding accident paralysed Christopher Reeve.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his jokes"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "robin"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "before"
+       ],
+       "at": 0.4
+      }
+     ],
+     "subtitle": "Auch für Freunde machte er Witze. 1995 wurde Christopher Reeve durch einen Reitunfall gelähmt."
+    },
+    {
+     "words": "Into his hospital room came a doctor with a Russian accent. The doctor was Williams. Reeve laughed again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "paralysed Christopher Reeve"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "doctor"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "visitor"
+       ],
+       "at": 0.56
+      }
+     ],
+     "subtitle": "In sein Krankenzimmer kam ein Arzt mit russischem Akzent. Der Arzt war Williams. Reeve lachte wieder."
+    },
+    {
+     "words": "Later, Reeve told this to Barbara Walters. \"I knew then: if I could laugh, I could live.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Reeve laughed again"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "walters"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Später erzählte Reeve es Barbara Walters: „Da wusste ich: Wenn ich lachen kann, kann ich leben.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-therapist",
+   "title": "The therapist",
+   "titleIsDefault": true,
+   "context": "Laughing has just helped Reeve to live; now Williams helps on screen, as a therapist, and wins an Oscar for it.",
+   "turn": "from a man who helps a friend to a man with an Oscar",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:role-6-therapist.png",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:oscar.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "On screen, Williams helped too, as a hurt young man's therapist in Good Will Hunting.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "if I could laugh, I could live"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Auch auf der Leinwand half Williams, als Therapeut eines verletzten jungen Mannes in „Good Will Hunting“."
+    },
+    {
+     "words": "In nineteen ninety-eight, the part won him an Oscar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a hurt young man's therapist"
+     },
+     "events": [],
+     "subtitle": "1998 gewann er mit der Rolle einen Oscar."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-quote",
+   "title": "What he said of his father",
+   "titleIsDefault": true,
+   "context": "He has just won the Oscar; in his speech he answers the father who told him to study welding.",
+   "turn": "from the advice of a doubting father to thanks for it",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "The man who when I said I wanted to be an actor, he said, 'Wonderful, just have a back-up profession like welding.'",
+    "author": "Robin Williams, 1998",
+    "face": {
+     "src": "resource:2009-ted.jpg",
+     "focus": 70
+    }
+   },
+   "animations": [
+    {
+     "words": "With these words, he thanked his father. \"The man who when I said I wanted to be an actor, he said, 'Wonderful, just have a back-up profession like welding.'\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "won him an Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.25
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.8
+      }
+     ],
+     "hold": 0.8,
+     "subtitle": "Mit diesen Worten dankte er seinem Vater: „Der Mann, der, als ich sagte, ich wolle Schauspieler werden, sagte: ‚Wunderbar, hab nur einen Ersatzberuf, zum Beispiel Schweißer.‘“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-soldiers",
+   "title": "The soldiers, in his own voice",
+   "titleIsDefault": true,
+   "context": "His father wanted a back-up profession for him; he never needed it, and now he gives his comedy to people far from home and says why.",
+   "turn": "from a man with an Oscar to a man who flies to soldiers far from home",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2014-uso-tribute-film.mp4",
+    "recording_width": 854,
+    "recording_height": 480,
+    "layout": "tv",
+    "clip_start": 344,
+    "speed": 1,
+    "film_sound": false,
+    "clips": [
+     {
+      "id": "troops",
+      "src": "resource:2014-uso-tribute-film.mp4",
+      "clip_start": 346.0
+     },
+     {
+      "id": "interview",
+      "src": "resource:2014-uso-tribute-film.mp4",
+      "clip_start": 53.0
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Williams never needed one. From two thousand two, he brought comedy to soldiers in Iraq and Afghanistan.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a back-up profession"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "next",
+       "targets": [
+        "troops"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Williams brauchte nie einen. Ab 2002 brachte er Soldaten im Irak und in Afghanistan zum Lachen."
+    },
+    {
+     "words": "He said why on camera.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he brought comedy to soldiers"
+     },
+     "events": [
+      {
+       "action": "next",
+       "targets": [
+        "interview"
+       ],
+       "at": 0
+      },
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0
+      }
+     ],
+     "subtitle": "Warum, sagte er vor einer Kamera."
+    },
+    {
+     "words": "I meet amazing people. I get great energy back, and I think it's just saying, hey, people care.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He said why on camera"
+     },
+     "recording": "resource:2014-uso-tribute-film.mp4@53.0-60.0",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Ich treffe großartige Menschen. Ich bekomme viel Energie zurück, und ich glaube, es sagt einfach: Hey, ihr seid den Menschen wichtig."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He has just said that people care; now the video says how his life ended and what he left.",
+   "turn": "from the man to what he leaves",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2007-calm.jpg",
+    "face": {
+     "x": 0.3739,
+     "y": 0.2799,
+     "w": 0.2526,
+     "h": 0.5309
+    },
+    "name": "Robin Williams",
+    "born": 1951,
+    "died": 2014,
+    "place": "California"
+   },
+   "animations": [
+    {
+     "words": "In twenty fourteen, Robin Williams died by suicide. He left three children, Zak, Zelda and Cody. When Williams died, his wife, Susan, hoped people would think of the laughter he gave.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "people care"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.24,
+       "seconds": 5
+      }
+     ],
+     "subtitle": "2014 starb Robin Williams durch Suizid. Er hinterließ drei Kinder, Zak, Zelda und Cody. Als Williams starb, hoffte seine Frau Susan, dass die Menschen an das Lachen denken, das er ihnen schenkte."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him on a stage before soldiers, leaning towards the viewer, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2007-aviano.jpg",
+    "face": {
+     "x": 0.462,
+     "y": 0.0473,
+     "w": 0.2423,
+     "h": 0.18
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Robin Williams film do you like best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6,
+     "subtitle": "Welcher Film mit Robin Williams gefällt dir am besten?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
