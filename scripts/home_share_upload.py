@@ -101,20 +101,19 @@ def _send_file(server_url: str,
     """Send one file into the share under `file_name`, in pieces of the server's size; every piece after the first
     names its file."""
 
-    file_bytes = file_path.read_bytes()
-    piece_count = max(1, -(-len(file_bytes) // chunk_bytes))
+    piece_count = max(1, -(-file_path.stat().st_size // chunk_bytes))
     file_id = None
-    for piece_index in range(piece_count):
-        query_dict = {"name": file_name, "chunkIndex": piece_index, "totalChunks": piece_count}
-        if file_id:
-            query_dict["id"] = file_id
-        piece = file_bytes[piece_index * chunk_bytes:(piece_index + 1) * chunk_bytes]
-        answer = _call(url=f"{server_url}/api/shares/{share_id}/files?{urlencode(query_dict)}",
-                       body=piece,
-                       token=token,
-                       content_type="application/octet-stream",
-                       wait_seconds=PIECE_SECONDS)
-        file_id = answer["id"]
+    with file_path.open("rb") as opened_file:                 # a video is never held whole in memory
+        for piece_index in range(piece_count):
+            query_dict = {"name": file_name, "chunkIndex": piece_index, "totalChunks": piece_count}
+            if file_id:
+                query_dict["id"] = file_id
+            answer = _call(url=f"{server_url}/api/shares/{share_id}/files?{urlencode(query_dict)}",
+                           body=opened_file.read(chunk_bytes),
+                           token=token,
+                           content_type="application/octet-stream",
+                           wait_seconds=PIECE_SECONDS)
+            file_id = answer["id"]
 
 
 def build_share_id(name: str) -> str:

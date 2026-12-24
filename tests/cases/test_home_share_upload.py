@@ -90,6 +90,29 @@ def _load_share_module(server: FakeServer,
     return module
 
 
+class PieceOnlyPath(type(Path())):
+    """A file that may be opened and read in pieces, never read whole into memory."""
+
+    def read_bytes(self):
+        raise AssertionError(f"{self.name} was read whole into memory")
+
+
+def test_a_video_is_read_in_pieces_and_never_whole_into_memory_defect():
+    # Defect: a 145 MB video was read whole into memory before its first piece went out, on a Mac that had no memory free, and the
+    # system wrote the rest of its memory to the full disk. Fix: each piece is read from the file right before it is sent.
+    server = FakeServer()
+    with tempfile.TemporaryDirectory() as folder_name:
+        share_module = _load_share_module(server=server, folder=Path(folder_name))
+        video_path = PieceOnlyPath(folder_name) / "video.mp4"
+        video_path.write_bytes(b"0123456789abcdefghi")
+        empty_path = PieceOnlyPath(folder_name) / "empty.txt"
+        empty_path.write_bytes(b"")
+        share_module.store_files(share_id="my-video", file_dict={"video.mp4": video_path, "empty.txt": empty_path},
+                                 description="a test")
+    harness.check("the pieces make the whole file again, and an empty file is stored empty",
+                  server.file_dict == {"video.mp4": b"0123456789abcdefghi", "empty.txt": b""}, str(server.file_dict))
+
+
 def test_files_are_stored_whole_in_one_share():
     server = FakeServer()
     with tempfile.TemporaryDirectory() as folder_name:
