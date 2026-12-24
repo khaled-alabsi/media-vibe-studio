@@ -65,7 +65,7 @@
 ## `comic_page`
 
 - One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a panel of another year.
-- Each event's `year` is the year the voice says over it. A photo taken in another year than its event is not shown with that event.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the panel a `caption` instead. A photo taken in another year than its event is not shown with that event.
 - End the scene with `whole`: the viewer sees all events together, and the page is what makes this tool. A panel no `show` named is printed only then and has no year, so name every event.
 - Choose 4 or 9 events when the story allows it: every panel then has the tall frame's shape. With another number the wide panels need photos of about 1000 pixels of width.
 - Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. No box ever stands on a face: a portrait so close that no place is left is refused, so cut such a photo wider round the person.

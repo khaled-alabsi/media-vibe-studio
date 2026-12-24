@@ -20,7 +20,8 @@
 <script src="../kit/photo_camera_kit.js"></script>
 <script src="../kit/comic_kit.js"></script>
 <script>
-  // data: {frames: [{id, src, year, caption}]}: the events' photos in time order; `caption` is a place or a name.
+  // data: {frames: [{id, src, year, caption}]}: the events' photos in time order; `caption` is a place or a name;
+  // an event whose year the voice never says has no `year`, and its panel no year box.
   // events: show (one frame: the camera moves to its panel, its photo is printed, its year slams in; the first photo is there from the
   // scene's start), caption (one frame: its second box slams in), whole (none: the camera draws back to the whole page).
   // Lengths called "page" are measured on the comic page, which is `rowCount` times as wide and as high as the frame.
@@ -201,7 +202,7 @@
                       + (what === "the caption" ? ", or leave the caption out" : ""));
     };
     for (const frame of frameList) {
-      if (frame.yearAt < Infinity) {
+      if (frame.year !== undefined && frame.yearAt < Infinity) {
         const yearBox = makeBox(room, String(frame.year), YEAR_PX);
         const size = {width: yearBox.offsetWidth, height: yearBox.offsetHeight};
         const wholeShare = clamp(frame.box.width / rowCount * WHOLE_YEAR_SHARE, LEAST_LETTER_PX, WHOLE_YEAR_PX) / YEAR_PX;

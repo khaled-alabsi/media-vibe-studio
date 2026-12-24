@@ -6,17 +6,18 @@ owner: "we make it actor style ... maybe we make a style for actors, another one
 current one to actors."
 
 Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `film-reel`, the style as it
-is written here, on black with the film strip and the reel, and `film-set`, a light look set on a film set in
-daylight, with its own tools for five scenes (`agent-context/tastes/who-is-actor/`).
+is written here, on black with the film strip and the reel, `film-set`, a light look set on a film set in
+daylight, with its own tools for five scenes, and `comic`, the life as a printed comic page, with its own tools for six
+scenes (`agent-context/tastes/who-is-actor/`).
 
-Default taste: `film-set`. A new video of this style is made in the film set taste unless the owner names `film-reel`:
+Default taste: `film-set`. A new video of this style is made in the film set taste unless the owner names another:
 set the project's `taste` to the one you make it in, and read that taste's file with this one. The owner: "Make the
 newest the default."
 
 Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
 sample "Who was Patrick Stewart" (`studio/samples/who-is-patrick-stewart-v4/`); read its `project.json` before you plan.
-Start a new video as a copy of its taste's template (constitution rule 39): the film set taste's
-`tastes/film-set/template/` in that folder, or the folder's own `template/` for the film reel taste. Seven steps take something
+Start a new video as a copy of its taste's template (constitution rule 39): the film set and the comic taste's
+`tastes/<taste>/template/` in that folder, or the folder's own `template/` for the film reel taste. Seven steps take something
 from them again, each as its own part below says: the story, the scriptwriter, the scene plan, the words-against-plan
 check, the drawing of the strip's pictures, the scene designer and the scene review. The other steps take nothing from them.
 

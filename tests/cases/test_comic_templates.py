@@ -97,6 +97,15 @@ def test_a_first_year_waits_for_its_word():
     harness.check("the year stands once it is said", [box["text"] for box in after["boxes"]] == ["1950"], str(after["boxes"]))
 
 
+def test_an_event_with_no_spoken_year_has_no_year_on_its_panel_defect():
+    # Defect: every event had to carry a year, so a page showed years the voice never says. Fix: an event may leave its year out.
+    frame_list = _make_frames(4)
+    frame_list[1].pop("year")
+    event_list = [(1, _show(frame["id"], number / 4)) for number, frame in enumerate(frame_list)] + [(2, {"action": "whole", "targets": []})]
+    [found] = page_probe.probe([page_probe.make_case("comic_page", {"frames": frame_list}, event_list, READ_BOXES.replace("STATE", "comicPageState"), resolution=page_probe.TALL)])
+    harness.check("the page shows the three spoken years alone", sorted(box["text"] for box in found["boxes"]) == ["1950", "1952", "1953"], str(found["boxes"])[:300])
+
+
 def test_the_words_of_a_quote_stand_in_the_balloon_and_its_tail_beside_the_face():
     script = ("const words = document.getElementById('words').getBoundingClientRect(); const lines = [...document.querySelectorAll('#words > div')].map((one) => one.getBoundingClientRect());"
               "return {state: window.comicQuoteState, top: words.top, bottom: words.bottom, left: Math.min(...lines.map((one) => one.left)), right: Math.max(...lines.map((one) => one.right))};")

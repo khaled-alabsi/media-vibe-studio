@@ -1,7 +1,7 @@
 {
   "template": "comic_page",
   "hint": "A life as one page of a comic book: the camera goes from panel to panel, then shows the whole page",
-  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the comic look: all events are the panels of one comic page with leaning edges; the camera stands before one panel, whose photo is printed in growing dots while a yellow box slams in with its year; at each `show` it moves to the event's panel, at `caption` a second yellow box slams in with a place or a name, and at `whole` it draws back until the whole page fills the frame, every panel with its year. Tall video only. Needs two to sixteen photos as the request's pictures (`resource:<file>`), each with the year the voice says over it; 4, 9 or 16 photos give panels of the frame's own shape, any other number gives some rows wider panels, which take the widest photos. In a light look without comic panels use `year_ruler`, in a dark look `film_reel`",
+  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the comic look: all events are the panels of one comic page with leaning edges; the camera stands before one panel, whose photo is printed in growing dots while a yellow box slams in with its year; at each `show` it moves to the event's panel, at `caption` a second yellow box slams in with a place or a name, and at `whole` it draws back until the whole page fills the frame, every panel with its year. Tall video only. Needs two to sixteen photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one; 4, 9 or 16 photos give panels of the frame's own shape, any other number gives some rows wider panels, which take the widest photos. In a light look without comic panels use `year_ruler`, in a dark look `film_reel`",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -20,7 +20,7 @@
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "src", "year"],
+          "required": ["id", "src"],
           "properties": {
             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
             "src": {
@@ -30,7 +30,7 @@
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
               "description": "`resource:<file>`: one of the request's pictures, a photo of this event, large enough to fill the tall frame; a wide photo is cut tall around its subject first, unless its row has wider panels"
             },
-            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it"},
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the panel then has no year"},
             "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its second box: one the voice says over this photo or leaves out, never the sentence's own words"}
           }
         }
@@ -59,7 +59,7 @@
   },
   "design_notes": [
     "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a panel of another year.",
-    "Each event's `year` is the year the voice says over it. A photo taken in another year than its event is not shown with that event.",
+    "Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the panel a `caption` instead. A photo taken in another year than its event is not shown with that event.",
     "End the scene with `whole`: the viewer sees all events together, and the page is what makes this tool. A panel no `show` named is printed only then and has no year, so name every event.",
     "Choose 4 or 9 events when the story allows it: every panel then has the tall frame's shape. With another number the wide panels need photos of about 1000 pixels of width.",
     "Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. No box ever stands on a face: a portrait so close that no place is left is refused, so cut such a photo wider round the person.",
