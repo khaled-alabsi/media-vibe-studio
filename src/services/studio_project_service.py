@@ -45,6 +45,7 @@ from services import narration_service
 from services import recording_trim_service
 from services import run_input_service
 from services import script_validation_service
+from services import sound_effect_service
 from services import space_picture_service
 from services import step_file_service
 from services import subtitle_image_service
@@ -97,6 +98,7 @@ STORY_CHECK_PASS = "story"                                     # picture-protoco
 DRAWING_SELF_CHECK_QUESTIONS = ("shows", "scene", "person", "look", "body")  # picture-protocol.md part 6: the questions the drawing's maker answers about its own picture before a critic sees it
 BACKGROUND_MUSIC_SETTING = "background_music_required"         # a concept's design setting: every video of it has background music, each its own track
 PLAIN_NARRATOR_SETTING = "narrator_without_moods"              # a concept's design setting: every line is spoken in the narrator's own plain reading
+NO_SOUND_EFFECTS_SETTING = "no_sound_effects"                  # a concept's design setting: no video of it has a sound effect
 PLAIN_MOOD = "neutral"                                         # the mood that asks the voice for none
 WELCOME_SETTING = "welcome_scene"                              # a style's design setting: true, the greeting is a scene of its own right after the introduction; false, the video has no such scene
 WELCOME_TOOL = "agenda"                                        # the tool that draws that welcome: the video's stops as a route
@@ -439,10 +441,23 @@ def _build_direction(project: dict,
         direction["screen_filter"] = project["screenFilter"]        # a filter over every scene, such as "old_screen"
     if project.get("voiceEffect"):
         direction["voiceEffect"] = project["voiceEffect"]           # a treatment on the voice, such as "cyberpunk"
-    if project.get("soundSet"):
-        direction["soundSet"] = project["soundSet"]                 # the video's sound effects, such as "arcade"
+    sound_set = find_sound_set(project)
+    if sound_set:
+        direction["soundSet"] = sound_set                           # the video's sound effects, such as "arcade"
 
     return direction
+
+
+def find_sound_set(project: dict) -> str:
+    """Give me the id of the project's set of sound effects: the silent one when its concept, style or taste has no sound
+    effects (`no_sound_effects` in its workflow), else the set the project chose, or "" for the standard one."""
+
+    if project.get("concept"):
+        workflow, _, _ = _compile_project_workflow(project)
+        if workflow is not None and workflow.design.get(NO_SOUND_EFFECTS_SETTING):
+            return sound_effect_service.SILENT_SOUND_SET
+
+    return str(project.get("soundSet") or "")
 
 
 def _build_avatar_look(project: dict,
@@ -974,6 +989,9 @@ def list_concept_design_refusals(project: dict) -> list[str]:
         refusal_list.append(f"the project has no background music, while {setting_source_dict[BACKGROUND_MUSIC_SETTING]} asks "
                             f"every video of it for music that fits its person: set the project's music to a track of the "
                             f"sound library, or make a new one")
+    if workflow.design.get(NO_SOUND_EFFECTS_SETTING) and project.get("soundSet") not in (None, "", sound_effect_service.SILENT_SOUND_SET):
+        refusal_list.append(f"the project asks for the sound effects {project['soundSet']!r}, while "
+                            f"{setting_source_dict[NO_SOUND_EFFECTS_SETTING]} has none in every video of it: take `soundSet` out of the project")
     if workflow.design.get(PLAIN_NARRATOR_SETTING):
         moody_list = [f"{scene.get('id')} ({animation['mood']!r})" for scene in project["scenes"]
                       for animation in scene.get("animations", [])

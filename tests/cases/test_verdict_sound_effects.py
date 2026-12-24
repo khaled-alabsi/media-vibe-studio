@@ -60,8 +60,8 @@ def test_a_scene_arrival_effect_starts_just_before_the_first_word_so_it_is_not_h
     harness.check("a word heard before the lead is over does not move the bleep before the scene starts",
                   early_word[0] == (SCENE_START, "arcade-open"), str(early_word))
     standard = _plan(_lineup(["good", "good"], ["side1"]), sound_set="standard")
-    harness.check("the standard set's arrival whoosh is laid before the word as well", standard[0][1] == "whoosh-soft"
-                  and standard[0][0] == round(SCENE_START + FIRST_WORD - LEAD, 3), str(standard))
+    harness.check("a scene of the standard set arrives with no sound, and its good result still chimes",
+                  [effect for _, effect in standard] == ["confirm-chime"], str(standard))
 
 
 def test_a_good_lineup_result_sounds_bright_and_a_bad_one_low_in_the_arcade_set_defect():
@@ -120,7 +120,7 @@ def test_the_standard_set_has_a_bright_and_a_low_verdict_effect_and_every_verdic
     harness.check("the standard set sounds its chime for a good stamp", (verdict_time, "confirm-chime") in good, str(good))
     harness.check("the standard set sounds its thud for a bad stamp", (verdict_time, "impact-soft") in bad, str(bad))
     missing_list = [effect for sound_set in sound_effect_service.SOUND_SETS.values() for effect in sound_set["verdict"].values()
-                    if not sound_effect_service._find_effect_file(effect).is_file()]
+                    if effect != sound_effect_service.NO_EFFECT and not sound_effect_service._find_effect_file(effect).is_file()]
     harness.check("every verdict effect of every set is a file of the sound library", not missing_list, str(missing_list))
     harness.check("every set names a good and a bad verdict effect",
                   all(set(sound_set["verdict"]) == {"good", "bad"} for sound_set in sound_effect_service.SOUND_SETS.values()))

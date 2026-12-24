@@ -157,7 +157,7 @@ in the Scriptwriter section of a request folder, although German has no man's vo
 in the narrator's.
 
 Under the narration, one of 10 music tracks plays looped and lowered, and quiet sound effects,
-like a whoosh or a pop, mark what happens on screen, at most one for each sentence.
+like a ding or a pin drop, mark what happens on screen, at most one for each sentence.
 The director picks the track.
 Change the voices, their speed, and the sound in [Settings](~/settings/).
 

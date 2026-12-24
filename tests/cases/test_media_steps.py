@@ -316,8 +316,8 @@ def test_effects_mark_what_the_viewer_sees_at_most_one_per_animation():
     card = {"template": "card", "animations": animations, "events": [{"animation": 1, "action": "show"}]}
     planned = sound_effect_service.build_effect_plan([{"start": 10.0, "timeline": map_scene},
                                                 {"start": 30.0, "timeline": card}])
-    harness.check("the scene arrives with a whoosh, the pin drops, highlights ding at most twice", planned ==
-                  [(10.0, "whoosh-soft"), (12.0, "pin-drop"), (14.0, "glass-ding"), (16.0, "glass-ding")], str(planned))
+    harness.check("the scene arrives quietly, the pin drops, highlights ding at most twice", planned ==
+                  [(12.0, "pin-drop"), (14.0, "glass-ding"), (16.0, "glass-ding")], str(planned))
     narration = np.zeros(24000 * 20, dtype=np.float32)
     narration[:100] = 0.5
     mixed = sound_effect_service.add_effects(narration=narration, rate=24000, planned=[(10.0, "pin-drop")])
@@ -337,10 +337,10 @@ def test_a_video_in_the_arcade_set_hears_arcade_bleeps_on_the_same_moments():
                   [(0.0, "arcade-open"), (2.0, "arcade-charge-up"), (4.0, "arcade-power-up"), (6.0, "arcade-power-up")],
                   str(arcade_plan))
     standard_plan = sound_effect_service.build_effect_plan(scene_list=[{"start": 0.0, "timeline": stack}])
-    harness.check("the standard set is the one every video had: no sound on a fill", standard_plan ==
-                  [(0.0, "whoosh-soft"), (4.0, "glass-ding"), (6.0, "glass-ding")], str(standard_plan))
+    harness.check("the standard set has no sound on an arrival or a fill", standard_plan ==
+                  [(4.0, "glass-ding"), (6.0, "glass-ding")], str(standard_plan))
     every_effect_set = {effect for sound_set in sound_effect_service.SOUND_SETS.values()
-                        for effect in [sound_set["arrival"], *sound_set["actions"].values()]}
+                        for effect in [sound_set["arrival"], *sound_set["actions"].values()]} - {sound_effect_service.NO_EFFECT}
     missing_list = [effect for effect in sorted(every_effect_set) if not sound_effect_service._find_effect_file(effect).is_file()]
     harness.check("every effect a set names is a file of the sound library", not missing_list, str(missing_list))
 

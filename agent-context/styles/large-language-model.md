@@ -370,9 +370,8 @@ mistakes.
   three minutes. Never `mysterious-documentary` or `slow-cinematic-piano`.
 - The sound effects are the ones the program lays on its own, at most one for each animation and quiet under the voice.
   The style uses only these.
-  - A soft whoosh on the first animation of every scene (a new scene arrives): the opening, each table, each model
-    card, each branch card, each recording scene, the points and the score card.
   - A clear ding on the first two `highlight`s of the video, in a later animation of their scene; no ding after them.
+  - A scene that arrives makes no sound.
 - A broken branch or a good point has no sound of its own: the program has no failure sound and no success chime to lay
   from a plan. A broken branch is carried by the words, the serious mood, the `flagged` row and the red mark on its
   recording. Never write a request for a sound the program cannot lay.
@@ -399,7 +398,7 @@ mistakes.
   verdict the notes give.
 - Check that each branch card shows the mark the notes give for that model, and that the same mark appears in the
   ranking table, the points and the score card.
-- Listen to the video: the music is low under the voice and never covers a word, each scene starts with a whoosh, the
+- Listen to the video: the music is low under the voice and never covers a word, a scene that arrives makes no sound, the
   two dings fall on the winner's rows, and every model's name is said the same way each time.
 - Check that the video opens on the task and the ranking, that every model has good and bad points, and that it ends on
   the score card and the winner named again.

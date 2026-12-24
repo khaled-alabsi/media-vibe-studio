@@ -51,7 +51,7 @@ search after it.
   `{"replace": S, "with": T}` or `{"move": S, "before": T}`, applied in order to the parent's list.
 - **Settings:** keyed by step, each holding only the keys this level changes; a key set to `null` goes back to the
   step's default. The key `design` holds the look every step shares (colours, theme, voice, music), and what the
-  build checks on every project of the level: `background_music_required`, `closing_question_scene` (the closing
+  build checks on every project of the level: `background_music_required`, `no_sound_effects` (no sound effect is laid on what moves), `closing_question_scene` (the closing
   question has its own last scene), `closing_question_tool` (the tool that shows that scene's photo), `no_scene_titles` (no scene prints its title), `script_validated` (the project holds the script's
   `thread`, each scene's `turn` and each spoken line's `link`), `video_style_named` (the project names its style in `videoStyle`), `step_files_kept`
   (each step before the build leaves its result in `flow/<step>.md` beside the project, and the words check ends on "Rules broken: 0"; a new

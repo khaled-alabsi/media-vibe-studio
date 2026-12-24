@@ -1,0 +1,1039 @@
+{
+ "name": "Stan Laurel: A few good laughs (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "stan-laurel-warm-clarinet-piano",
+ "thread": "He wanted to cheer up a sick man and his wife; his own illness had ended his work; laughing had helped him, so he sent them jokes, and he still joked shortly before he died.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Stan Laurel's words over his portrait, before anything is said about them.",
+   "turn": "from ill health, to laughing in it",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:l01-signed-1929.jpg",
+    "face": {
+     "x": 0.1,
+     "y": 0.08,
+     "w": 0.8,
+     "h": 0.44
+    },
+    "words": "I myself being a victim of ill health, realise the importance of a few good laughs."
+   },
+   "animations": [
+    {
+     "words": "\"I myself being a victim of ill health, realise the importance of a few good laughs.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it, and the bridge",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, when and where, and for which sick man.",
+   "turn": "from words with no owner, to a comedian who cheers up a sick couple",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:l02-duo.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:t03-letters.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:l13-bowler-1930s.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "laurel",
+      "x": 0.24,
+      "y": 0.05,
+      "w": 0.28,
+      "h": 0.28,
+      "note": "Stan Laurel"
+     },
+     {
+      "id": "year",
+      "x": 0.3,
+      "y": 0.4,
+      "w": 0.3,
+      "h": 0.25,
+      "note": "1961"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Stan Laurel, of the comedy pair Laurel and Hardy, wrote these words in nineteen sixty-one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "ill health"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "laurel"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "label",
+       "targets": [
+        "year"
+       ],
+       "at": 0.76
+      }
+     ]
+    },
+    {
+     "words": "His letter from Santa Monica went to a man whose father was ill.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wrote these words"
+     },
+     "events": []
+    },
+    {
+     "words": "For years, Laurel had tried to cheer up that father and his wife.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "whose father was ill"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-stroke",
+   "title": "His own illness",
+   "titleIsDefault": true,
+   "context": "Laurel had tried to cheer up a sick man; now the illness he had been through himself, in California in 1955.",
+   "turn": "from a man who works with his whole body, to one who has only his jokes left",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "serious",
+      "src": "resource:l03-colour-1938.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.06,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "bed",
+      "src": "resource:t06-leg-in-bed.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "pulley",
+      "src": "resource:t09-therapy-room.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "bicycle",
+      "src": "resource:t08-bicycle.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "theatre",
+      "src": "resource:l11-theatre-1929.jpg",
+      "keep": {
+       "x": 0.23,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "guests",
+      "src": "resource:l05-evening-1934.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "statue",
+      "src": "resource:l04-overalls.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.0,
+       "w": 0.75,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Laurel had been ill himself. A stroke had paralyzed his left arm and leg.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "tried to cheer up that father"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "serious"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That was in nineteen fifty-five. For a while, he thought he'd never walk again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "paralyzed his left arm and leg"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bed"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So he pulled a weight on a pulley, and rode an indoor bicycle.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "never walk again"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "pulley"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The bicycle helped his legs, and soon he could stand without a cane.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "rode an indoor bicycle"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bicycle"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But he was too weak to act, and his film days were over.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he could stand"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "theatre"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Four years later, he joked about that with other film makers. \"I'm available, but only for statue roles.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his film days were over"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "guests"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "statue"
+       ],
+       "at": 0.56
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-jack",
+   "title": "Jack and Jennie",
+   "titleIsDefault": true,
+   "context": "His film days are over and he has only his jokes; now the sick man he sends them to, in 1959.",
+   "turn": "from two sick men, to one who teaches the other to laugh",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:t11-mail.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:t12-patient.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:t07-pulley.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:l15-counter-1939.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:l09-bow-tie-1930.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "But he could still send jokes by mail, to that sick father, Jack Racey.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "only for statue roles"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Jack was ill and helpless, and his wife Jennie took care of him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Jack Racey"
+     },
+     "events": []
+    },
+    {
+     "words": "Laurel advised him on the exercise with the pulley.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "ill and helpless"
+     },
+     "events": []
+    },
+    {
+     "words": "But Jack had bad days, so in nineteen fifty-nine Laurel wrote him some advice.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "advised him on the exercise"
+     },
+     "events": []
+    },
+    {
+     "words": "\"No matter what happens, Jack, look at the funny side of it.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "some advice"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-cane",
+   "title": "The cane",
+   "titleIsDefault": true,
+   "context": "Laurel wrote to Jack to look at the funny side; now what happened that autumn, and the joke that came with the advice.",
+   "turn": "from advice, to laughing about the trouble",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "cane",
+      "kind": "photo",
+      "src": "resource:t16-cane.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "walk",
+      "kind": "clip",
+      "src": "resource:laurel-stands-1928.mp4",
+      "clip_start": 0.0,
+      "clip_end": 4.2,
+      "speed": 0.9
+     },
+     {
+      "id": "faces",
+      "kind": "clip",
+      "src": "resource:laurel-funny-face-1928.mp4",
+      "clip_start": 0.0,
+      "clip_end": 3.7,
+      "speed": 0.68
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "That autumn, Jack was better, and began to walk with a cane.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Jack"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cane"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Laurel told him to try walking without it sometimes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "with a cane"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "walk"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then came the funny side. \"Try sliding down the ramp!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "try walking without it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "faces"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-son",
+   "title": "The son's letter",
+   "titleIsDefault": true,
+   "context": "Laurel joked with Jack about the ramp; now what Jack's son wrote about such letters, and what had happened to Laurel by then.",
+   "turn": "from the helper, to a sick man who laughs at his own illness",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "letter",
+      "src": "resource:t19-typing.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "eye",
+      "src": "resource:l14-profile-1938.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "seen",
+      "src": "resource:l07-points.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Jack's son Lincoln wrote to Laurel that the letters helped keep his parents cheerful.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the funny side"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "letter"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "By nineteen sixty-one, a bleed had left Laurel with only one good eye.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "cheerful"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "eye"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He answered Lincoln that one would do for now. \"After all, I've seen everything!\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "only one good eye"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "seen"
+       ],
+       "at": 0.12
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-nurse",
+   "title": "The nurse",
+   "titleIsDefault": true,
+   "context": "Laurel joked about his one good eye; now the joke that Dick Van Dyke told at his funeral in 1965.",
+   "turn": "from joking for others, to a joke at his own bedside",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "old",
+      "kind": "photo",
+      "src": "resource:l08-television-1954.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.25
+     },
+     {
+      "id": "golf",
+      "kind": "clip",
+      "src": "resource:laurel-golf-1928.mp4",
+      "clip_start": 0.4,
+      "clip_end": 3.1,
+      "speed": 0.5
+     },
+     {
+      "id": "nurse",
+      "kind": "photo",
+      "src": "resource:t23-nurse.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "skiers",
+      "kind": "photo",
+      "src": "resource:t24-skiers.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "village",
+      "kind": "photo",
+      "src": "resource:t25-skiers-village.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "smile",
+      "kind": "clip",
+      "src": "resource:laurel-smiles-1928.mp4",
+      "clip_start": 0.0,
+      "clip_end": 1.6,
+      "speed": 0.42
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Laurel joked shortly before he died of a heart attack, in nineteen sixty-five. The actor Dick Van Dyke told one of Laurel's jokes at the funeral.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I've seen everything"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "old"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "golf"
+       ],
+       "at": 0.53
+      }
+     ]
+    },
+    {
+     "words": "As Van Dyke told it, a nurse came to treat Laurel. He would rather be skiing, he said.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "one of Laurel's jokes"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "nurse"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "skiers"
+       ],
+       "at": 0.58
+      }
+     ]
+    },
+    {
+     "words": "The nurse asked if he skied. No, he said, but he would rather do that than this.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "He would rather be skiing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "village"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.65
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why the words were written",
+   "titleIsDefault": true,
+   "context": "Laurel joked at his own bedside; now why laughing mattered so much to him, and why he wrote it to Jack's son.",
+   "turn": "from the jokes, to the reason behind them",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "helped",
+      "src": "resource:l17-duo-close.jpg",
+      "year": 1955
+     },
+     {
+      "id": "wrote",
+      "src": "resource:l16-both-1930.jpg",
+      "year": 1961
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Laughing had helped him after his stroke, and he passed that on to Jack.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he would rather do that than this"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "helped"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he wrote to Jack's son about a few good laughs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he passed that on to Jack"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "wrote"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a remark, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:l01-signed-1929.jpg",
+    "face": {
+     "x": 0.1,
+     "y": 0.08,
+     "w": 0.8,
+     "h": 0.44
+    },
+    "words": "I myself being a victim of ill health, realise the importance of a few good laughs.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.0,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "The words stood on the screen once more; now one question to the viewer about laughing in an illness.",
+   "turn": "from his life, to the viewer's own",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:l06-armchair.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.04,
+     "w": 0.42,
+     "h": 0.34
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Who makes you laugh when you are ill?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "l01-signed-1929.jpg",
+   "credit": "Stan Laurel, signed portrait, 1929 (cut, dark paper added below), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Filmgeschiedenis,_komieken,_SFA003010424.jpg"
+  },
+  {
+   "file": "l02-duo.jpg",
+   "credit": "Stan Laurel and Oliver Hardy, 1930s (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-ca4e-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "l03-colour-1938.jpg",
+   "credit": "Stan Laurel, 1938 (cut), Harry Warnecke, National Portrait Gallery, CC0, https://commons.wikimedia.org/wiki/File:Stan_Laurel_and_Oliver_Hardy_-_1938.jpg"
+  },
+  {
+   "file": "l04-overalls.jpg",
+   "credit": "Stan Laurel, 1930s (cut), ANP, photographer unknown, Nationaal Archief, public domain, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-1026-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "l05-evening-1934.jpg",
+   "credit": "Stan Laurel, 1934 (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-d4d2-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "l06-armchair.jpg",
+   "credit": "Stan Laurel reading, undated (cut), J. Willis Sayre Collection, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Stan_Laurel,_silent_film_actor_(SAYRE_5363).jpg"
+  },
+  {
+   "file": "l07-points.jpg",
+   "credit": "Stan Laurel, undated (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, Arquivo Nacional of Brazil, public domain, https://commons.wikimedia.org/wiki/File:Hardy_%26_Laurel,_sem_data.tif"
+  },
+  {
+   "file": "l08-television-1954.jpg",
+   "credit": "Stan Laurel on This Is Your Life, 1954 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), NBC, public domain, https://commons.wikimedia.org/wiki/File:Laurel_and_Hardy_This_is_your_Life.jpg"
+  },
+  {
+   "file": "l09-bow-tie-1930.jpg",
+   "credit": "Stan Laurel, 1930 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:James_Parrott,_Stan_Laurel_and_Oliver_Hardy.jpg"
+  },
+  {
+   "file": "l11-theatre-1929.jpg",
+   "credit": "The Fox Theatre, 1929 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Laurel_%26_Hardy_Absolutely_Ripping_at_the_Fox_Theatre.jpg"
+  },
+  {
+   "file": "l13-bowler-1930s.jpg",
+   "credit": "Stan Laurel, 1930s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Hal Roach Studios, public domain, https://commons.wikimedia.org/wiki/File:Laurel_and_Hardy.png"
+  },
+  {
+   "file": "l14-profile-1938.jpg",
+   "credit": "Stan Laurel, 1938 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Harry Warnecke, National Portrait Gallery, CC0, https://commons.wikimedia.org/wiki/File:Stan_Laurel_and_Oliver_Hardy_-_1938.jpg"
+  },
+  {
+   "file": "l15-counter-1939.jpg",
+   "credit": "Stan Laurel beside a typewriter, 1939 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Andrew H. Arnott, Los Angeles Times, UCLA Library, CC BY 4.0, https://digital.library.ucla.edu/catalog/ark:/21198/zz002j86pj"
+  },
+  {
+   "file": "l16-both-1930.jpg",
+   "credit": "Oliver Hardy and Stan Laurel with a magazine, 1930 (cut), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Laurel_%26_Hardy_reading_The_New_Movie.jpg"
+  },
+  {
+   "file": "l17-duo-close.jpg",
+   "credit": "Stan Laurel and Oliver Hardy, 1930s (cut), photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-ca4e-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "laurel-stands-1928.mp4",
+   "credit": "On Location with Laurel and Hardy, March 1928 (cut), George Mann, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:On_Location_with_Laurel_and_Hardy_--_March_1928.webm"
+  },
+  {
+   "file": "laurel-funny-face-1928.mp4",
+   "credit": "On Location with Laurel and Hardy, March 1928 (cut), George Mann, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:On_Location_with_Laurel_and_Hardy_--_March_1928.webm"
+  },
+  {
+   "file": "laurel-golf-1928.mp4",
+   "credit": "On Location with Laurel and Hardy, March 1928 (cut), George Mann, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:On_Location_with_Laurel_and_Hardy_--_March_1928.webm"
+  },
+  {
+   "file": "laurel-smiles-1928.mp4",
+   "credit": "On Location with Laurel and Hardy, March 1928 (cut), George Mann, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:On_Location_with_Laurel_and_Hardy_--_March_1928.webm"
+  },
+  {
+   "file": "t03-letters.jpg",
+   "credit": "Mail on a sorting table in San Francisco, 1951 (cut), USMC Archives, CC BY 2.0, https://commons.wikimedia.org/wiki/File:%22Mail_on_Sorting_Table_in_San_Francisco%22_(9522135231).jpg"
+  },
+  {
+   "file": "t06-leg-in-bed.jpg",
+   "credit": "A nurse and a patient with a weight on a pulley, 1945 (cut), Anefo, photographer unknown, Nationaal Archief, CC0, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/ac1a6a76-d0b4-102d-bcf8-003048976d84"
+  },
+  {
+   "file": "t07-pulley.jpg",
+   "credit": "A nurse and a patient with a weight on a pulley, 1945 (cut), Anefo, photographer unknown, Nationaal Archief, CC0, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/ac1a6a76-d0b4-102d-bcf8-003048976d84"
+  },
+  {
+   "file": "t08-bicycle.jpg",
+   "credit": "An exercise bicycle, 1940 (cut), Het Leven, photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da7-bf07-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "t09-therapy-room.jpg",
+   "credit": "A room for physical therapy in Budapest, 1922 (cut), Fortepan 74511 / Semmelweis Egyetem Levéltára, CC BY-SA 3.0, https://fortepan.hu/en/photos/?id=74511"
+  },
+  {
+   "file": "t11-mail.jpg",
+   "credit": "Mail sacks are emptied, 1961 to 1964 (cut), Spaarnestad, photographer unknown, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-40ce-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "t12-patient.jpg",
+   "credit": "A room for physical therapy in Budapest, 1922 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Fortepan 74511 / Semmelweis Egyetem Levéltára, CC BY-SA 3.0, https://fortepan.hu/en/photos/?id=74511"
+  },
+  {
+   "file": "t16-cane.jpg",
+   "credit": "A man with a cane, 1964 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Willem van de Poll, Nationaal Archief, CC0, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/aed97ffe-d0b4-102d-bcf8-003048976d84"
+  },
+  {
+   "file": "t19-typing.jpg",
+   "credit": "A typewriter, 1939 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Andrew H. Arnott, Los Angeles Times, UCLA Library, CC BY 4.0, https://digital.library.ucla.edu/catalog/ark:/21198/zz002j86pj"
+  },
+  {
+   "file": "t23-nurse.jpg",
+   "credit": "A nurse, 1965 (cut), Ton Nelissen, Nationaal Archief, free of rights, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/35429da6-33d4-a382-e063-6df0900a6686"
+  },
+  {
+   "file": "t24-skiers.jpg",
+   "credit": "Skiers, 1960 (cut), Willem van de Poll, Nationaal Archief, CC0, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/aecff15a-d0b4-102d-bcf8-003048976d84"
+  },
+  {
+   "file": "t25-skiers-village.jpg",
+   "credit": "Skiers in a village, 1960 (cut), Willem van de Poll, Nationaal Archief, CC0, https://www.nationaalarchief.nl/onderzoeken/fotocollectie/aecfe11a-d0b4-102d-bcf8-003048976d84"
+  }
+ ]
+}
