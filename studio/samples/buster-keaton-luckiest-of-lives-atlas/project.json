@@ -1,0 +1,1079 @@
+{
+ "name": "Buster Keaton: The happiest and luckiest of lives (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "buster-keaton-tender-piano-strings",
+ "thread": "He expected nothing from life but hard knocks, and they came; so every good thing took him by surprise, above all the men of Genoa who had not forgotten him, and he called his life lucky.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Buster Keaton's words over his portrait, before anything is said about them.",
+   "turn": "from a life, to the reason he calls it lucky",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:k01-harcourt-1947.jpg",
+    "face": {
+     "x": 0.28,
+     "y": 0.04,
+     "w": 0.48,
+     "h": 0.36
+    },
+    "words": "I think I have had the happiest and luckiest of lives. Maybe this is because I never expected as much as I got."
+   },
+   "animations": [
+    {
+     "words": "\"I think I have had the happiest and luckiest of lives. Maybe this is because I never expected as much as I got.\"",
+     "subtitle": "„Ich glaube, ich hatte das fröhlichste und glücklichste aller Leben. Vielleicht, weil ich nie so viel erwartet habe, wie ich bekam.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it, and what he had expected",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, when and where, and what he had expected from life.",
+   "turn": "from words with no owner, to a man who waited for knocks",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:k10-on-the-rails-1956.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:k13-on-a-bus-1928.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:k04-boxing-1926.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "keaton",
+      "x": 0.13,
+      "y": 0.5,
+      "w": 0.28,
+      "h": 0.25,
+      "note": "Buster Keaton"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "These words stand in Buster Keaton's book about his life, from nineteen sixty.",
+     "subtitle": "Diese Worte stehen in Buster Keatons Buch über sein Leben, von 1960.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I think I have had"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "keaton"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "The comedian of the silent films had expected only hard knocks.",
+     "subtitle": "Der Komiker der Stummfilme hatte nur harte Schläge erwartet.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Buster Keaton's book"
+     },
+     "events": []
+    },
+    {
+     "words": "This is the story of those knocks, and of what he got.",
+     "subtitle": "Dies ist die Geschichte dieser Schläge und dessen, was er bekam.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "only hard knocks"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-stage",
+   "title": "The stage",
+   "titleIsDefault": true,
+   "context": "The narrator just promised the knocks; now the first ones, on the stages where his father threw him about as a boy.",
+   "turn": "from a boy who is thrown, to a comedian who knows how to fall",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "guitar",
+      "kind": "photo",
+      "src": "resource:k05-with-guitar-1897.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "three",
+      "kind": "photo",
+      "src": "resource:k06-three-keatons.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "boy",
+      "kind": "photo",
+      "src": "resource:k07-boy-1908.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "sad",
+      "kind": "photo",
+      "src": "resource:k08-sad-boy.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "act",
+      "text": "The family's act, about 1902",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The first knocks came around nineteen hundred, on American stages, when he was a boy.",
+     "subtitle": "Die ersten Schläge kamen um 1900 auf amerikanischen Bühnen, als er ein Junge war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "those knocks"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guitar"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He was The Human Mop in his family's act, and his father threw him about.",
+     "subtitle": "In der Nummer seiner Familie war er „der menschliche Mopp“, und sein Vater warf ihn umher.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he was a boy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "three"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "act"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He enjoyed it, but people laughed less whenever he smiled.",
+     "subtitle": "Es machte ihm Freude, aber wenn er lächelte, lachten die Leute weniger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "threw him about"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So he learned to fall with a miserable face, though the falls did not hurt.",
+     "subtitle": "Also lernte er, mit elendem Gesicht zu fallen, obwohl es ihm nicht wehtat.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "people laughed less"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sad"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-first-films",
+   "title": "The first films",
+   "titleIsDefault": true,
+   "context": "He had learned to fall on the stage; now those falls in his first films with Roscoe Arbuckle.",
+   "turn": "from the stage, to the screen",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:keaton-arbuckle-tall.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0,
+    "speed": 1.0,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "He took those falls into films in nineteen seventeen, with the comedian Roscoe Arbuckle.",
+     "subtitle": "1917 nahm er diese Stürze mit in die Filme, zusammen mit dem Komiker Roscoe Arbuckle.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the falls"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-knocks",
+   "title": "The broken neck and the worst mistake",
+   "titleIsDefault": true,
+   "context": "His falls came into films; now the fall that broke his neck, and the knock he did notice: the end of his own studio.",
+   "turn": "from a broken neck he does not notice, to a man who thinks he is forgotten",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "beam",
+      "src": "resource:k20-with-a-beam-1926.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.25,
+       "w": 0.75,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "portrait",
+      "src": "resource:k12-portrait-1926.jpg",
+      "keep": {
+       "x": 0.16,
+       "y": 0.0,
+       "w": 0.57,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "men",
+      "src": "resource:k33-between-the-men-1922.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "card",
+      "src": "resource:k14-card-1932.jpg",
+      "keep": {
+       "x": 0.08,
+       "y": 0.08,
+       "w": 0.78,
+       "h": 0.75
+      }
+     },
+     {
+      "id": "handcar",
+      "src": "resource:k21-handcar-1926.jpg",
+      "keep": {
+       "x": 0.23,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "window",
+      "src": "resource:k32-at-the-window-1926.jpg",
+      "keep": {
+       "x": 0.24,
+       "y": 0.05,
+       "w": 0.74,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But in a film of nineteen twenty-four, water from a railway tank threw him down.",
+     "subtitle": "Aber in einem Film von 1924 warf ihn das Wasser aus einem Bahntank zu Boden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "those falls"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "beam"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His neck was broken, but he noticed it only years later.",
+     "subtitle": "Sein Genick war gebrochen, aber das merkte er erst Jahre später.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "threw him down"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "handcar"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But giving up his own film studio, he wrote, was his worst mistake.",
+     "subtitle": "Sein eigenes Filmstudio aufzugeben, schrieb er, war aber sein schlimmster Fehler.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "His neck was broken"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "portrait"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "His producer Joe Schenck talked him into it in nineteen twenty-eight. At a bigger studio, others chose his stories.",
+     "subtitle": "Sein Produzent Joe Schenck überredete ihn 1928 dazu. In einem größeren Studio wählten andere seine Geschichten aus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "giving up his own film studio"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "men"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "He drank too much, and the studio fired him.",
+     "subtitle": "Er trank zu viel, und das Studio entließ ihn.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "others chose his stories"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "card"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He took small jobs, and he started to think that he was forgotten.",
+     "subtitle": "Er nahm kleine Arbeiten an und begann zu glauben, dass man ihn vergessen hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "fired him"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "window"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-eleanor",
+   "title": "Eleanor",
+   "titleIsDefault": true,
+   "context": "He thinks he is forgotten; now the dancer who married him against his friends' advice.",
+   "turn": "from alone, to two",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "table",
+      "kind": "photo",
+      "src": "resource:k16-with-eleanor-1965.jpg",
+      "move": "across",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "names",
+      "text": "Buster and Eleanor Keaton, 1965",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But marrying the dancer Eleanor Norris, he wrote, was the best thing of nineteen forty.",
+     "subtitle": "Aber die Hochzeit mit der Tänzerin Eleanor Norris, schrieb er, war das Beste an 1940.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he was forgotten"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "table"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "names"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "His friends had warned her against a man more than twice her age.",
+     "subtitle": "Seine Freunde hatten sie vor einem Mann gewarnt, der mehr als doppelt so alt war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the dancer Eleanor Norris"
+     },
+     "events": []
+    },
+    {
+     "words": "But she had not listened, and the two were happy.",
+     "subtitle": "Aber sie hatte nicht auf sie gehört, und die beiden waren glücklich.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had warned her against"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-genoa",
+   "title": "Genoa",
+   "titleIsDefault": true,
+   "context": "The two were happy; now the ship that took them to Genoa, and the men on the dock who had not forgotten him.",
+   "turn": "from a man who thinks he is forgotten, to a whole dock that shouts his name",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "liner",
+      "src": "resource:k24-liner-genoa-1948.jpg",
+      "caption": "Genoa, 1948",
+      "keep": {
+       "x": 0.2,
+       "y": 0.35,
+       "w": 0.75,
+       "h": 0.55
+      }
+     },
+     {
+      "id": "dock",
+      "src": "resource:k26-dock-genoa-1957.jpg",
+      "caption": "A dock in Genoa, 1957",
+      "keep": {
+       "x": 0.2,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "him",
+      "src": "resource:k02-harcourt-close-1947.jpg",
+      "keep": {
+       "x": 0.03,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "bow",
+      "src": "resource:k27-bow-genoa-1957.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "clouds",
+      "src": "resource:k25-clouds-over-genoa-1948.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.25,
+       "w": 0.75,
+       "h": 0.7
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "They performed together too, and in nineteen fifty they sailed to Genoa in Italy.",
+     "subtitle": "Sie traten auch zusammen auf, und 1950 fuhren sie mit dem Schiff nach Genua in Italien.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the two were happy"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "liner"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "liner"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "From the deck, he watched men working on the dock.",
+     "subtitle": "Vom Deck aus sah er Männern bei der Arbeit am Kai zu.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they sailed to Genoa"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dock"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "dock"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "One of them recognised him, and suddenly all of them stopped working.",
+     "subtitle": "Einer von ihnen erkannte ihn, und plötzlich hörten alle auf zu arbeiten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "men working"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "him"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"Booster! Booster Keaton!\" they shouted.",
+     "subtitle": "„Booster! Booster Keaton!“, riefen sie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "stopped working"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "bow"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This is what he later wrote about it.",
+     "subtitle": "Das schrieb er später darüber.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they shouted"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "clouds"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "\"If there is sweeter music this side of heaven I haven't heard it.\"",
+     "subtitle": "„Wenn es diesseits des Himmels schönere Musik gibt, dann habe ich sie nicht gehört.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "This is what he later wrote"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-home",
+   "title": "The home",
+   "titleIsDefault": true,
+   "context": "He heard the shouts as the sweetest music; now what else he got: a film of his life, and the home it paid for, where he died.",
+   "turn": "from a shout on a dock, to a home of his own",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:k03-broken-camera-1928.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:k17-at-home-1965.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "And he got even more. A studio filmed his life.",
+     "subtitle": "Und er bekam noch mehr. Ein Studio verfilmte sein Leben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "sweeter music"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He bought a home with the money.",
+     "subtitle": "Mit dem Geld kaufte er ein Haus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "filmed his life"
+     },
+     "events": []
+    },
+    {
+     "words": "That home was his until he died of lung cancer in nineteen sixty-six.",
+     "subtitle": "Dort wohnte er, bis er 1966 an Lungenkrebs starb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He bought a home"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why the words were written",
+   "titleIsDefault": true,
+   "context": "His life has been told to its end; now what he was ready for and what he was not, and why he wrote his words.",
+   "turn": "from knocks he expected, to luck he did not",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "young",
+      "src": "resource:k28-young-1920.jpg",
+      "year": 1920
+     },
+     {
+      "id": "book",
+      "src": "resource:k29-near-the-engine-1956.jpg",
+      "year": 1960
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had been ready for knocks all his life, but not for Genoa's shouts.",
+     "subtitle": "Auf Schläge war er sein Leben lang gefasst gewesen, aber nicht auf die Rufe von Genua.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "until he died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he called his life a lucky one.",
+     "subtitle": "Deshalb nannte er sein Leben ein glückliches.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "but not for Genoa's shouts"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "book"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:k01-harcourt-1947.jpg",
+    "face": {
+     "x": 0.28,
+     "y": 0.04,
+     "w": 0.48,
+     "h": 0.36
+    },
+    "words": "I think I have had the happiest and luckiest of lives. Maybe this is because I never expected as much as I got.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 7.5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Genoa's shouts came when he did not expect them; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:k11-portrait-1920.jpg",
+    "face": {
+     "x": 0.13,
+     "y": 0.03,
+     "w": 0.67,
+     "h": 0.55
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which good thing came to you when you did not expect it?",
+     "subtitle": "Was ist Ihnen Gutes passiert, als Sie es nicht erwartet haben?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "k01-harcourt-1947.jpg",
+   "credit": "Buster Keaton, 1947 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Studio Harcourt, public domain, https://commons.wikimedia.org/wiki/File:Keaton_Harcourt_1947.jpg"
+  },
+  {
+   "file": "k02-harcourt-close-1947.jpg",
+   "credit": "Buster Keaton, 1947 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Studio Harcourt, public domain, https://commons.wikimedia.org/wiki/File:Keaton_Harcourt_1947_2.jpg"
+  },
+  {
+   "file": "k10-on-the-rails-1956.jpg",
+   "credit": "Buster Keaton at Knott's Berry Farm, 1956 (cut), Orange County Archives, CC BY 2.0, https://commons.wikimedia.org/wiki/File:BusterKeatonKBF1956.jpg"
+  },
+  {
+   "file": "k03-broken-camera-1928.jpg",
+   "credit": "Publicity still for The Cameraman, 1928 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), MGM, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Publicity_still_for_The_Cameraman_(1928)_01.jpg"
+  },
+  {
+   "file": "k04-boxing-1926.jpg",
+   "credit": "Publicity still for Battling Butler, 1926 (cut), MGM, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Publicity_still_for_Battling_Butler_(1926)_05.jpg"
+  },
+  {
+   "file": "k05-with-guitar-1897.jpg",
+   "credit": "Buster Keaton as a child, about 1897 (cut), photographer unknown, J. Willis Sayre Collection, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton,_as_a_youth_in_vaudeville_(SAYRE_879).jpg"
+  },
+  {
+   "file": "k06-three-keatons.jpg",
+   "credit": "The Three Keatons, about 1902 (cut), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:The_Three_Keatons.jpg"
+  },
+  {
+   "file": "k08-sad-boy.jpg",
+   "credit": "The Three Keatons, about 1902 (cut to Buster Keaton, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:The_Three_Keatons.jpg"
+  },
+  {
+   "file": "k07-boy-1908.jpg",
+   "credit": "Buster Keaton on the cover of the Dramatic Mirror, 26 December 1908 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographs by Feinberg and Smith, public domain, https://commons.wikimedia.org/wiki/File:Young_Buster_Keaton_on_Dramatic_Mirror_cover_December_26,_1908.jpg"
+  },
+  {
+   "file": "k20-with-a-beam-1926.jpg",
+   "credit": "Buster Keaton on a locomotive, still for The General, 1926 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Buster Keaton Productions, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton_on_the_cow-catcher_in_The_General.jpg"
+  },
+  {
+   "file": "k12-portrait-1926.jpg",
+   "credit": "Buster Keaton, 1926, Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton_in_%22The_General%22_LCCN2014710087_(cropped).tif"
+  },
+  {
+   "file": "k13-on-a-bus-1928.jpg",
+   "credit": "Publicity still for The Cameraman, 1928 (cut), MGM, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Publicity_still_for_The_Cameraman_(1928)_09.jpg"
+  },
+  {
+   "file": "k14-card-1932.jpg",
+   "credit": "Buster Keaton, cigarette card, about 1931 to 1933 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), MGM, New York Public Library, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton_c.1931-33.jpg"
+  },
+  {
+   "file": "k21-handcar-1926.jpg",
+   "credit": "Buster Keaton on a handcar, still for The General, 1926 (cut), Buster Keaton Productions, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton_drives_a_two-man,_railroad_handcar_in_The_General.jpg"
+  },
+  {
+   "file": "k16-with-eleanor-1965.jpg",
+   "credit": "Buster and Eleanor Keaton, 1965 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), press photo, public domain, https://commons.wikimedia.org/wiki/File:Press_photo_of_Buster_and_Eleanor_Keaton,_1965_(front).jpg"
+  },
+  {
+   "file": "k17-at-home-1965.jpg",
+   "credit": "Buster Keaton at home, 1965 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), press photo, public domain, https://commons.wikimedia.org/wiki/File:Press_photo_of_Buster_and_Eleanor_Keaton,_1965_(front).jpg"
+  },
+  {
+   "file": "keaton-arbuckle-tall.mp4",
+   "credit": "Scene from the film Coney Island, 1917 (cut), written and directed by Roscoe Arbuckle, public domain, https://archive.org/details/silent-coney-island"
+  },
+  {
+   "file": "k33-between-the-men-1922.jpg",
+   "credit": "Still for My Wife's Relations, 1922 (cut), First National, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton_in_%22My_Wife%27s_Relations%22_(First_National,_1922)._Keybook_Still_(8%22_X_10%22).jpg"
+  },
+  {
+   "file": "k32-at-the-window-1926.jpg",
+   "credit": "Buster Keaton, still for The General, 1926 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Buster Keaton Productions, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton_attempts_to_enlist_in_The_General.jpg"
+  },
+  {
+   "file": "k24-liner-genoa-1948.jpg",
+   "credit": "Ships in the port of Genoa, 1948 (cut), Willem van de Poll, Nationaal Archief, CC0, https://commons.wikimedia.org/wiki/File:Schepen_in_de_haven_van_Genua,_Bestanddeelnr_255-0218.jpg"
+  },
+  {
+   "file": "k26-dock-genoa-1957.jpg",
+   "credit": "The ship Gripsholm in the port of Genoa, 8 February 1957 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Het_Zweedse_schip_Gripsholm_in_de_haven_van_Genua,_asset_z1tAPmpgJVm6rhQifxrFhDli.tif"
+  },
+  {
+   "file": "k27-bow-genoa-1957.jpg",
+   "credit": "The bow of the ship Gripsholm in the port of Genoa, 8 February 1957 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Het_Zweedse_schip_Gripsholm_in_de_haven_van_Genua,_asset_z1tAPmpgJVm6rhQifxrFhDli.tif"
+  },
+  {
+   "file": "k25-clouds-over-genoa-1948.jpg",
+   "credit": "The port of Genoa, 1948 (cut), Willem van de Poll, Nationaal Archief, CC0, https://commons.wikimedia.org/wiki/File:Haven_van_Genua_en_de_omliggende_bebouwing_vooraan_links_het_schip_de_Kedmah,_Bestanddeelnr_255-0217.jpg"
+  },
+  {
+   "file": "k28-young-1920.jpg",
+   "credit": "Buster Keaton, 1920 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Metro Pictures, photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Buster-Keaton-Eddie-Cline-1920.jpg"
+  },
+  {
+   "file": "k29-near-the-engine-1956.jpg",
+   "credit": "Buster Keaton at Knott's Berry Farm, 1956 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Orange County Archives, CC BY 2.0, https://commons.wikimedia.org/wiki/File:BusterKeatonKBF1956.jpg"
+  },
+  {
+   "file": "k11-portrait-1920.jpg",
+   "credit": "Buster Keaton, about 1920 (cut), Bain News Service, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Buster_Keaton_LCCN2014712604.jpg"
+  }
+ ]
+}
