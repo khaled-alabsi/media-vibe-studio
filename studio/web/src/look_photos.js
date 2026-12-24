@@ -88,6 +88,14 @@ const WORKS = {
       return {data: {...keepGenre(content, entry), posters}, events};
     },
   },
+  sound_wave: {
+    read: readWorks("songs", (one) => ({label: one.title, year: one.year, src: one.src, foot: one.foot})),
+    write: (entry, content) => {
+      const songs = writeItems(listLimits(entry, "songs"), content.items, (item) => ({src: item.src ?? NO_PICTURE, title: nameWork(item), year: readYear(item.year), foot: item.foot}),
+                               () => ({src: NO_PICTURE, title: NEW_WORDS}));
+      return {data: {songs}, events: placeOneByOne(songs, content.items, (one) => ["show", "title", ...(one.foot ? ["foot"] : [])].map((action) => ({action, targets: [one.id]})))};
+    },
+  },
 };
 
 // ---- a life in pictures: {items: [{id, src, year, label}], genre} ----
@@ -110,22 +118,31 @@ function writeYears(entry, content, {isFirstShown = false, closing = []} = {}) {
   return {data: {frames}, events};
 }
 
-// The poster tools with one photo after the other differ only in how a photo gives way to the next. The first photo stands from the start; its
-// `show` gives the first animation the action every scene needs there.
-const POSTER_RUN = {
+// The poster tools and the sound tools with one photo after the other differ only in how a photo gives way to the next. The first photo stands from
+// the start; its `show` gives the first animation the action every scene needs there. Only the posters choose their letters by the kind of music.
+const PHOTO_RUN = {
   read: readLife("photos", (one) => ({year: one.year, label: one.place})),
   write: (entry, content) => {
     const photos = writeItems(listLimits(entry, "photos"), content.items, (item) => ({src: item.src, place: item.label, year: readYear(item.year)}), sparePicture);
     const events = placeOneByOne(photos, content.items, (one) => ["show", ...(one.place ? ["place"] : []), ...(one.year ? ["year"] : [])]
       .map((action) => ({action, targets: [one.id]})));
-    return {data: {genre: content.genre ?? entry.example.data.genre, photos}, events};
+    return {data: {...(entry.dataSchema.properties.genre ? keepGenre(content, entry) : {}), photos}, events};
   },
 };
 
 const LIFE = {
-  poster_fold: POSTER_RUN,
-  poster_tear: POSTER_RUN,
-  poster_column: POSTER_RUN,
+  poster_fold: PHOTO_RUN,
+  poster_tear: PHOTO_RUN,
+  poster_column: PHOTO_RUN,
+  sound_rings: PHOTO_RUN,
+  sound_string: PHOTO_RUN,
+  sound_bars: {
+    read: readLife("photos", (one) => ({label: one.name ?? one.song})),
+    write: (entry, {items}) => {
+      const photos = writeItems(listLimits(entry, "photos"), items, (item) => ({src: item.src, name: item.label}), sparePicture);
+      return {data: {photos}, events: placeOneByOne(photos, items, (one) => [{action: "show", targets: [one.id]}, ...(one.name ? [{action: "name", targets: [one.id]}] : [])])};
+    },
+  },
   comic_page: {
     read: readLife("frames", (one) => ({year: one.year, label: one.caption})),
     write: (entry, content) => writeYears(entry, content, {isFirstShown: true, closing: [{action: "whole", targets: []}]}),
@@ -261,6 +278,11 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
     write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
     settings: ["genre", "paper"],
+  },
+  sound_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
+    settings: ["page"],
   },
 };
 

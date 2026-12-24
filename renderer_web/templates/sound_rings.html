@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sound_rings</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sound_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sound_kit.js"></script>
+<script>
+  // The next photo runs out in rings from one spot, as a sound does in water: from the face it shows, or from its middle. Its words stand on a ring.
+  // data and events: `definePhotoRun` in poster_kit.js, in the look of sound_kit.js.
+  const {SOUND_LOOK, makeSoundLine} = SoundKit;
+  const RING_COUNT = 5;
+  const RING_WIDTH_PX = 120;
+  const MOST_BEND = 0.09;                  // the outermost ring shows the photo this much larger or smaller, as water does
+  const WORD_RING_RADIUS_PX = 1300;
+
+  const drawChange = ({context, width, height, share, faceBoxes, drawTop, drawBelow}) => {
+    const [face] = faceBoxes.below;
+    const centre = face ? {x: (face.left + face.right) / 2, y: (face.top + face.bottom) / 2} : {x: width * 0.6, y: height * 0.47};
+    const farthest = Math.hypot(Math.max(centre.x, width - centre.x), Math.max(centre.y, height - centre.y));
+    const reach = share * (farthest + RING_COUNT * RING_WIDTH_PX);
+    drawTop();
+    if (reach <= 0) {
+      return;
+    }
+    context.save();
+    context.beginPath();
+    context.arc(centre.x, centre.y, Math.max(0, reach - RING_COUNT * RING_WIDTH_PX), 0, 2 * Math.PI);
+    context.clip();
+    drawBelow();
+    context.restore();
+    for (let ring = 0; ring < RING_COUNT; ring += 1) {
+      const outer = reach - ring * RING_WIDTH_PX;
+      const inner = Math.max(0, outer - RING_WIDTH_PX);
+      if (outer <= 0 || inner > farthest) {
+        continue;
+      }
+      const calm = 1 - ring / RING_COUNT;
+      const bend = 1 + MOST_BEND * calm * (ring % 2 ? -1 : 1);
+      context.save();
+      context.beginPath();
+      context.arc(centre.x, centre.y, outer, 0, 2 * Math.PI);
+      context.moveTo(centre.x + inner, centre.y);
+      context.arc(centre.x, centre.y, inner, 0, 2 * Math.PI, true);
+      context.clip();
+      context.translate(centre.x, centre.y);
+      context.scale(bend, bend);
+      context.translate(-centre.x, -centre.y);
+      drawBelow();
+      context.restore();
+      Object.assign(context, {strokeStyle: `rgba(255, 255, 255, ${0.85 * calm})`, lineWidth: 12 * calm + 2});
+      context.beginPath();
+      context.arc(centre.x, centre.y, outer, 0, 2 * Math.PI);
+      context.stroke();
+    }
+  };
+  PosterKit.definePhotoRun({toolName: "sound_rings", changeSeconds: 1.2, drawChange,
+                            look: {...SOUND_LOOK, makeLine: (line) => makeSoundLine({...line, ringRadius: WORD_RING_RADIUS_PX})}});
+</script>
+</body>
+</html>

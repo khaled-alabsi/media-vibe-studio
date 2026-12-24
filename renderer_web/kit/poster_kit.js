@@ -76,8 +76,9 @@
   const listFaces = (data, source) => (data.photo_faces || []).find((entry) => entry.src === source)?.faces || [];
 
   // A photo that fills an area, its faces whole from the first moment to the last: {canvas, draw(context, share), listFaceBoxes(share)}, where
-  // `share` is how far its slow push in has come. `aim` is the point of the photo ({x, y}, shares) wanted in the middle.
-  async function makePhoto({kit, data, src, tint = "natural", aim = null, width, height, push = PUSH_SHARE}) {
+  // `share` is how far its slow push in has come. `aim` is the point of the photo ({x, y}, shares) wanted in the middle. `printPhoto(canvas)` gives
+  // the photo its inks; left out: the two of `tint`.
+  async function makePhoto({kit, data, src, tint = "natural", aim = null, width, height, push = PUSH_SHARE, printPhoto = (canvas) => printTint(canvas, tint)}) {
     const image = await loadImage(src);
     const scale = kit.findCoverScale(image.naturalWidth, image.naturalHeight, width, height, src);
     const faceList = listFaces(data, src);
@@ -85,7 +86,7 @@
     const middle = PhotoCameraKit.aimAtFaces({faceList, aim: aim || {x: faceList[0] ? faceList[0].x + faceList[0].w / 2 : 0.5, y: 0.45}, shown});
     const canvas = makeCanvas(image.naturalWidth * scale * (1 + push), image.naturalHeight * scale * (1 + push));
     canvas.getContext("2d", {willReadFrequently: tint !== "natural"}).drawImage(image, 0, 0, canvas.width, canvas.height);
-    printTint(canvas, tint);
+    printPhoto(canvas);
     const placeAt = (share) => PhotoCameraKit.placePhoto({photoWidth: image.naturalWidth, photoHeight: image.naturalHeight, scale: scale * (1 + push * clamp(share)),
                                                           middleX: middle.x, middleY: middle.y, areaWidth: width, areaHeight: height});
 
@@ -200,48 +201,63 @@
     })};
   }
 
-  // The page of a tool that shows one photo after the other. data: {genre, photos: [{id, src, tint, aim, place, year}]}; events: show, place,
-  // year (each names one photo). `drawChange({context, width, height, drawBelow, drawTop, share, number})` draws the moment one photo gives way
-  // to the next: `drawTop` draws the photo that was there (the bare paper before the first one), `drawBelow` the one that comes, `share` runs from 0 to 1.
-  function definePhotoRun({toolName, changeSeconds, drawChange}) {
+  // What a photo run looks like in the concert-poster look; another look (sound_kit.js) names its own values.
+  const POSTER_LOOK = {
+    // the words of a photo, each printed at the event of its own name; `alonePx`: its size with no other word on the photo
+    labelList: [{key: "place", px: LABEL_PX.place}, {key: "year", px: LABEL_PX.year, alonePx: LABEL_PX.yearAlone, className: "is-yellow"}],
+    labelSeconds: LABEL_SECONDS,
+    firstShare: 0.45,                      // how far the change to the first photo has come as the scene starts; 1: the photo stands there
+    isAlwaysDrawn: false,                  // true: `drawChange` draws a standing photo too, with a share of 1
+    loadFont: (data) => loadLettering(data.genre),
+    printPhoto: (canvas, photo) => printTint(canvas, photo.tint),
+    makeLine,
+    makeGrain,
+  };
+
+  // The page of a tool that shows one photo after the other. data: {genre, photos: [{id, src, tint, aim, place, year}]}; events: show, and one for each
+  // word of the look's `labelList` (each names one photo). `drawChange({context, width, height, drawBelow, drawTop, share, number, time, faceBoxes})` draws
+  // the moment one photo gives way to the next: `drawTop` draws the photo that was there (the bare paper before the first one), `drawBelow` the one that
+  // comes, `share` runs from 0 to 1, `faceBoxes` ({top, below}) are the faces on both.
+  function definePhotoRun({toolName, changeSeconds, drawChange, look = POSTER_LOOK, prepare = () => {}}) {
     D2V.defineTemplate(async ({timeline, kit}) => {
       kit.keepWholeFrame();
       const {width, height} = kit.frame();
       const data = timeline.data;
       const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
-      const font = await loadLettering(data.genre);
+      const font = await look.loadFont(data);
       const room = document.getElementById("room");
       const canvas = Object.assign(document.getElementById("picture"), {width, height});
       const context = canvas.getContext("2d");
-      const grain = makeGrain(width, height);
+      const grain = look.makeGrain?.(width, height);
+      prepare({timeline, width, height});
 
       // 1. The photos in the order they are shown: the first one from the scene's start, each other one from its `show`.
       const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
       const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start;
       const runList = [];
       for (const [index, photo] of data.photos.entries()) {
-        const start = index === 0 ? -changeSeconds * 0.45 : findStart("show", photo.id);
+        const start = index === 0 ? -changeSeconds * look.firstShare : findStart("show", photo.id);
         if (start === undefined) {
           kit.sayNote(`The photo "${photo.id}" is never shown: give it a "show" on the word it belongs to.`);
           continue;
         }
-        runList.push({...photo, index, start, picture: await makePhoto({kit, data, src: photo.src, tint: photo.tint, aim: photo.aim, width, height})});
+        runList.push({...photo, index, start, picture: await makePhoto({kit, data, src: photo.src, tint: photo.tint, aim: photo.aim, width, height,
+                                                                                printPhoto: (photoCanvas) => look.printPhoto(photoCanvas, photo)})});
       }
       runList.sort((one, other) => one.start - other.start);
       runList.forEach((run, number) => { run.end = number + 1 < runList.length ? runList[number + 1].start + changeSeconds : sceneEnd; });
       const readPush = (run, time) => (time - run.start) / (run.end - run.start);
 
-      // 2. The place and the year of a photo: under the faces, or above them when a face stands low.
+      // 2. The words of a photo (its place and its year): under the faces, or above them when a face stands low.
       const labelList = [];
       for (const run of runList) {
-        const starts = {place: run.place ? findStart("place", run.id) : undefined, year: run.year ? findStart("year", run.id) : undefined};
-        const lineList = ["place", "year"].filter((key) => starts[key] !== undefined).map((key) => {
-          const size = key === "year" && starts.place === undefined ? LABEL_PX.yearAlone : LABEL_PX[key];
-          const line = makeLine({parent: room, text: String(run[key]), font, size, width: width - 2 * SAFE.side, className: key === "year" ? "is-yellow" : ""});
+        const saidList = look.labelList.map((label) => ({...label, start: run[label.key] ? findStart(label.key, run.id) : undefined})).filter((label) => label.start !== undefined);
+        const lineList = saidList.map(({key, px, alonePx, className = "", start}) => {
+          const line = look.makeLine({parent: room, text: String(run[key]), font, size: saidList.length === 1 ? alonePx ?? px : px, width: width - 2 * SAFE.side, className});
           kit.registerText(`${run.id}:${key}`, line.element);
           kit.markField(line.element, `photos.${run.index}.${key}`, `photos.${run.index}.${key}`);
 
-          return {...line, key, start: starts[key]};
+          return {...line, key, start};
         });
         if (lineList.length === 0) {
           continue;
@@ -277,7 +293,8 @@
           throw new Error(`${toolName}: the photo "${run.id}" leaves no place for its words beside the face. Choose a photo with the face higher up, or leave its place and year out.`);
         }
         // the words stand until the next photo has begun to come, never cut short before it
-        const leaveAt = Math.min(run.end - changeSeconds + 0.15, Math.max(...lineList.map((line) => line.start)) + LABEL_SECONDS);
+        const isLast = run === runList[runList.length - 1];
+        const leaveAt = Math.min(isLast ? Infinity : run.end - changeSeconds + 0.15,Math.max(...lineList.map((line) => line.start)) + look.labelSeconds);
         let {top} = place;
         let left = SAFE.side;
         const rowHeight = Math.max(...heightList());
@@ -302,12 +319,15 @@
         const share = clamp((time - run.start) / changeSeconds);
         const drawRun = () => run.picture.draw(context, readPush(run, time));
         context.setTransform(1, 0, 0, 1, 0, 0);
-        if (share >= 1) {
+        if (share >= 1 && !look.isAlwaysDrawn) {
           drawRun();
         } else {
-          drawChange({context, width, height, share, number, drawBelow: drawRun, drawTop: () => (before ? before.picture.draw(context, readPush(before, time)) : drawPaper())});
+          drawChange({context, width, height, share, number, time, drawBelow: drawRun, drawTop: () => (before ? before.picture.draw(context, readPush(before, time)) : drawPaper()),
+                      faceBoxes: {below: run.picture.listFaceBoxes(readPush(run, time)), top: before ? before.picture.listFaceBoxes(readPush(before, time)) : []}});
         }
-        context.drawImage(grain, 0, 0);
+        if (grain) {
+          context.drawImage(grain, 0, 0);
+        }
         kit.markField(canvas, `photos.${run.index}`, `photos.${run.index}.src`);
         labelList.forEach((line) => line.setShown(Math.min((time - line.start) / PRINT_SECONDS, (line.leaveAt - time) / 0.3)));
         window.posterState = {time, shown: run.id, share, faceBoxes: run.picture.listFaceBoxes(readPush(run, time)), frame: {width, height},
@@ -324,6 +344,6 @@
     });
   }
 
-  window.PosterKit = {INK, TINTS, SAFE, PRINT_SECONDS, clamp, ease, mix, toCss, makeCanvas, makeRandom, loadImage, printTint, makePhoto, makeGrain, loadLettering,
+  window.PosterKit = {INK, TINTS, POSTER_LOOK, SAFE, PRINT_SECONDS, clamp, ease, mix, toCss, makeCanvas, makeRandom, loadImage, printTint, makePhoto, makeGrain, loadLettering,
                       makeLine, breakLargest, findLineGap, readRowShare, definePhotoRun};
 })();

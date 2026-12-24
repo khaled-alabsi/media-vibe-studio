@@ -108,6 +108,11 @@ MARKED_AT_THE_END = {
     "poster_column": ["photos.2"],
     "poster_wall": ["posters.0", "posters.0.title", "posters.0.year", "posters.0.foot", "posters.1", "posters.1.title", "posters.2", "posters.3"],
     "poster_quote": ["src", "words", "who"],
+    "sound_bars": ["photos.2", "photos.2.name"],
+    "sound_rings": ["photos.2"],
+    "sound_string": ["photos.2"],
+    "sound_wave": ["songs.1", "songs.1.title", "songs.1.year"],
+    "sound_quote": ["src", "words", "who"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out

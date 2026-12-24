@@ -1,0 +1,96 @@
+{
+  "template": "sound_rings",
+  "hint": "Photo after photo, each spreading in rings like a sound in water",
+  "use_for": "a part of a life told over photos that fill the frame, in the sound-picture look: at each `show` the next photo runs out in rings from the face it shows, as a sound does in water, and the photo before it is gone; a place and a year stand curved on a ring under the face at their words and leave again (`place`, `year`). The calmest of the sound tools: fits a beginning, a family, a loss. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. The other sound tools change their photos in another way (`sound_string`, `sound_bars`), so two scenes in a row never look alike; for the same in a dark look use `footage_mix`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The photos",
+        "comes_with": "show", "said_by": "show, place, year", "pull_hint": "",
+        "item_name": {"word": "Photo", "boxes": ["place", "year"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the photos in the order the voice tells them; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills the frame",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"
+            },
+            "tint": {
+              "title": "Colour of the shadows",
+              "type": "string",
+              "enum": ["natural", "violet", "blue", "teal", "rose", "lilac"],
+              "enum_titles": {"natural": "Its own colours", "violet": "Violet", "blue": "Blue", "teal": "Teal", "rose": "Rose", "lilac": "Lilac"},
+              "description": "the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; another one for each photo that follows; `natural`, or left out, for a colour photo in daylight"
+            },
+            "stage_light": {"title": "Lit in one colour", "type": "boolean", "description": "true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},
+            "aim": {
+              "title": "What stands in the middle",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "description": "the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+            },
+            "place": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name the voice says over this photo; it needs its own `place` event"},
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "show": {
+      "hint": "This photo spreads out in rings",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo runs out in rings over the one before it in about a second. Put it on the word the photo belongs to. The first photo comes by itself at the scene's start; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
+    },
+    "place": {
+      "hint": "The place or the name comes up on a ring",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo's place comes up in white letters, curved like a ring, under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it"
+    },
+    "year": {
+      "hint": "The year comes up on a ring",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo's year comes up in lemon yellow, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year"
+    }
+  },
+  "design_notes": [
+    "Give a black and white photo, or a dark one from a stage, a tint, and each photo that follows it another one; keep a colour photo in daylight natural. A tint is the look of the picture and says nothing about the photo.",
+    "One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.",
+    "Give a `place` and a `year` only where the voice says them."
+  ],
+  "example": {
+    "data": {
+      "photos": [
+        {"id": "start", "src": "sample:example-photo.jpg", "tint": "violet", "year": 1947},
+        {"id": "band", "src": "sample:example-young.jpg", "tint": "rose", "place": "Lisbon"},
+        {"id": "later", "src": "sample:example-later.jpg"}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "year", "targets": ["start"]},
+      {"animation": 2, "action": "show", "targets": ["band"]},
+      {"animation": 2, "action": "place", "targets": ["band"]},
+      {"animation": 3, "action": "show", "targets": ["later"]}
+    ]
+  }
+}

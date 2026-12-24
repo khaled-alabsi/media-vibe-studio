@@ -1,0 +1,43 @@
+# Taste: sound-picture
+
+Style: `who-is-singer`
+
+Changes: the look and the tools of the opening, the life, the songs, the quote and the death. The video shows its photos in the
+shapes of sound, in clear daylight colours: the opening portraits stand in columns that move a little with the voice, the photos of
+the life spread out in rings or come in behind a plucked string, the songs are photos in the shape of a sound wave, and round heavy
+letters jump up one after the other. The order of the scenes, the words, the voice and the music stay the style's.
+
+Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
+style says of that scene still holds (what it tells, when things come in, which photo to choose).
+
+The owner, of the second draft this taste was built from: "Yes save it and make the full video". Of the first draft: "Look ok /
+Reduce the movement of the columns in the first 2 scenes".
+
+## Every worker
+
+- The project's `style` is `whiteboard`, and its colours are the tools' own: violet, orange, lemon, mint, sky blue, lilac and
+  pink. Set no other colours.
+- Leave a colour photo in daylight `natural`. Give a black and white photo, or a dark one from a stage, a `tint`, which puts a
+  clear colour in the place of its black, and give neighbouring photos different ones. Set `stage_light` for a photo under stage
+  light of one single colour (all red, all green).
+- The columns stay calm: they rise and fall slowly with the voice, and the ones with the face stand still.
+
+## Scene plan
+
+- The opening: `sound_bars`, two or three portraits of different ages or clothes, one to a sentence, the song on the portrait that
+  is on screen when the voice names it, and the name on the last one. Every chin above the middle of the frame.
+- The life: `sound_rings` and `sound_string`, one to eight photos a scene, never the same tool in two scenes in a row. Take
+  `sound_rings` for a beginning, a family or a loss, and `sound_string` for a band that comes together, a break or years that
+  follow each other fast. `sound_bars` fits one more scene of two or three portraits later in the video. Write a `place` or a
+  `year` at its word, and none on a photo whose words name none.
+- The songs: `sound_wave`, one photo of the song's time to a song. It shows no record award: when the words speak of a gold or
+  platinum record, tell them over the style's `gold_disc_wall`.
+- The person's own words: `sound_quote`. `open` comes at the end of the lead-in, `words` at the quote's first word, `who` at the
+  name.
+- A film or an interview: `screen_recording` with `layout` tv, as the style says.
+- The death: `memorial_fade`. The closing question: `depth_photo`, as the concept says.
+- Use no `stage_bar`, `tour_photos`, `footage_mix`, `spotlight_photo`, `memorial_photo` or `text_card` in this taste: their dark
+  pages read as another video.
+- Your own look at the built video refuses as `major` a first scene that is not a `sound_bars`, two neighbouring scenes that
+  change their photos the same way, a face cut by the end of a column, letters over a face, and a photo that stands dark and dull
+  between the coloured ones because it has no `tint`.

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sound_wave</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sound_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sound_kit.js"></script>
+<script>
+  // A singer's songs as photos in the shape of a sound wave: twelve round columns open until the photo stands whole in them, their ends breathing a little
+  // with the voice, and the title jumps up under it letter by letter. The page slides to the next song, and orange columns run past between two songs.
+  // data: {songs: [{id, src, title, year, foot, tint, stage_light, aim, page}]}; events: show, title, foot (each names one song).
+  const {SAFE, PRINT_SECONDS, clamp, ease, mix, toCss, makeRandom, breakLargest, findLineGap} = PosterKit;
+  const {INK, PAGES, loadFont, printInDaylight, fillPage, makeCalmVoice, makeSoundLine, clipToColumns, findFaceSpan} = SoundKit;
+  const COLUMN_COUNT = 12;
+  const PHOTO = {top: 40, height: 1140};
+  const MIDDLE_Y = PHOTO.top + PHOTO.height / 2;
+  const COLUMN_GAP_PX = 26;                // the room between two columns until the photo is whole
+  const CLOSED_PX = 150;                   // how high the columns stand before they open
+  const LOWEST_SHARE = 0.4;                // the outermost column is at most this much shorter than the photo
+  const SWING_PX = 44;
+  const OPEN_SECONDS = 1.1;
+  const SLIDE_SECONDS = 0.9;
+  const FACE_ROOM_PX = 24;
+  const SONG_STEP_PX = 1440;               // the songs stand this far apart on their track: a frame's width and four orange columns
+  const WORDS_TOP = 1214;
+  const SMALL_PX = 72;
+  const MOST_TITLE_PX = 150;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const font = await loadFont();
+    const readVoice = makeCalmVoice(data.voice);
+    const room = document.getElementById("room");
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+    const columnWidth = width / COLUMN_COUNT;
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start;
+
+    // 1. The songs in the order they are shown: the first one from the scene's start.
+    const songList = [];
+    for (const [index, song] of data.songs.entries()) {
+      const start = findStart("show", song.id) ?? (index === 0 ? 0 : undefined);
+      if (start === undefined) {
+        kit.sayNote(`The song "${song.id}" is never shown: give it a "show" on the word that starts it.`);
+        continue;
+      }
+      const picture = await PosterKit.makePhoto({kit, data, src: song.src, aim: song.aim, width, height: PHOTO.height, push: 0, printPhoto: (photoCanvas) => printInDaylight(photoCanvas, song)});
+      const faceBoxList = picture.listFaceBoxes(0).map((box) => ({...box, top: box.top + PHOTO.top - FACE_ROOM_PX, bottom: box.bottom + PHOTO.top + FACE_ROOM_PX}));
+      const random = makeRandom(31 + index * 17);
+      // each column's height once it is open: high in the middle, uneven like a sound, and always round every face
+      const heightList = Array.from({length: COLUMN_COUNT}, (_, column) => {
+        const distance = Math.abs(column - (COLUMN_COUNT - 1) / 2) / ((COLUMN_COUNT - 1) / 2);
+        const own = PHOTO.height - SWING_PX - distance ** 1.5 * LOWEST_SHARE * PHOTO.height * (0.35 + 0.65 * random());
+        const face = findFaceSpan(faceBoxList, column * columnWidth, (column + 1) * columnWidth);
+
+        return face ? Math.max(own, 2 * Math.max(MIDDLE_Y - face.top, face.bottom - MIDDLE_Y)) : own;
+      });
+      songList.push({song, index, start, picture, heightList, faceBoxList});
+    }
+    songList.sort((one, other) => one.start - other.start);
+
+    // 2. The words of each song under its photo: the title as large as its room allows, then the year and the last line on one row.
+    for (const [number, one] of songList.entries()) {
+      const {song, index} = one;
+      const wide = width - 2 * SAFE.side;
+      const hasSmallRow = Boolean(song.year || song.foot);
+      const smallHeight = hasSmallRow ? SMALL_PX * SoundKit.readRowShare() + findLineGap(font, MOST_TITLE_PX, SMALL_PX) : 0;
+      const {lineList, size} = breakLargest({text: song.title, font, width: wide, height: SAFE.bottom - WORDS_TOP - smallHeight, mostLines: 2, mostSize: MOST_TITLE_PX});
+      const titleList = lineList.map((text) => makeSoundLine({parent: room, text, font, size, width: wide}));
+      const yearLine = song.year ? makeSoundLine({parent: room, text: String(song.year), font, size: SMALL_PX, width: wide, className: "is-lemon"}) : null;
+      const footLine = song.foot ? makeSoundLine({parent: room, text: song.foot, font, size: SMALL_PX, width: wide - (yearLine ? yearLine.width + 40 : 0), className: "is-lemon"}) : null;
+      let top = WORDS_TOP;
+      const wordList = [];
+      titleList.forEach((line, row) => {
+        wordList.push({line, action: "title", key: "title", id: `title:${row + 1}`, left: SAFE.side, top, delay: row * 0.2});
+        top += line.height;
+      });
+      top += hasSmallRow ? findLineGap(font, size, SMALL_PX) : 0;
+      if (yearLine) {
+        wordList.push({line: yearLine, action: "title", key: "year", id: "year", left: SAFE.side, top, delay: titleList.length * 0.2});
+      }
+      if (footLine) {
+        wordList.push({line: footLine, action: "foot", key: "foot", id: "foot", left: SAFE.side + (yearLine ? yearLine.width + 40 : 0), top, delay: 0});
+      }
+      wordList.forEach(({line, key, id, top: lineTop}) => {
+        line.element.style.top = `${lineTop}px`;
+        kit.registerText(`${song.id}:${id}`, line.element);
+        kit.markField(line.element, `songs.${index}.${key}`, `songs.${index}.${key}`);
+      });
+      Object.assign(one, {wordList, left: number * SONG_STEP_PX, page: PAGES[song.page] || Object.values(PAGES)[number % Object.keys(PAGES).length]});
+    }
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const readSlide = (time) => songList.slice(1).reduce((sum, one) => sum + ease((time - one.start) / SLIDE_SECONDS), 0);
+    const drawSong = (one, left, time) => {
+      const open = ease((time - one.start) / OPEN_SECONDS);
+      const gap = mix(COLUMN_GAP_PX, 0, ease((time - one.start - OPEN_SECONDS * 0.6) / 0.6));
+      clipToColumns({context, left, width, count: COLUMN_COUNT, gap, readSpan: (column) => {
+        const distance = Math.abs(column - (COLUMN_COUNT - 1) / 2);
+        const swing = SWING_PX * clamp(readVoice(time - distance * 0.06)) * (0.5 + 0.5 * Math.sin(column * 1.9 + one.index));
+        const own = mix(CLOSED_PX, one.heightList[column] + swing, clamp(open * 1.5 - distance * 0.08));
+
+        return {top: MIDDLE_Y - own / 2, bottom: MIDDLE_Y + own / 2};
+      }, drawPicture: () => {
+        context.translate(left, PHOTO.top);
+        one.picture.draw(context, 0);
+      }});
+    };
+    const drawBetween = (left, seed) => {
+      const count = Math.round((SONG_STEP_PX - width) / columnWidth);
+      clipToColumns({context, left, width: SONG_STEP_PX - width, count, gap: COLUMN_GAP_PX, readSpan: (column) => {
+        const own = 240 + 170 * Math.sin(column * 1.9 + seed) ** 2;
+
+        return {top: MIDDLE_Y - own / 2, bottom: MIDDLE_Y + own / 2};
+      }, drawPicture: () => {
+        context.fillStyle = toCss(INK.orange);
+        context.fillRect(left, 0, SONG_STEP_PX - width, height);
+      }});
+    };
+    const drawMoment = (time) => {
+      const slide = readSlide(time);
+      const from = songList[Math.floor(slide)];
+      const to = songList[Math.min(songList.length - 1, Math.floor(slide) + 1)];
+      const mixPage = (part) => from.page[part].map((value, at) => mix(value, to.page[part][at], slide % 1));
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      fillPage(context, width, height, [mixPage(0), mixPage(1)]);
+      songList.forEach((one, number) => {
+        const left = one.left - slide * SONG_STEP_PX;
+        if (left < width && left > -width) {
+          drawSong(one, left, time);
+        }
+        if (number > 0 && left - (SONG_STEP_PX - width) < width && left > 0) {
+          drawBetween(left - (SONG_STEP_PX - width), number);
+        }
+        one.wordList.forEach(({line, action, left: lineLeft, delay}) => {
+          line.element.style.left = `${left + lineLeft}px`;
+          const start = findStart(action, one.song.id) ?? Infinity;
+          line.setShown(Math.abs(left) < width ? (time - start - delay) / PRINT_SECONDS : 0);
+        });
+      });
+      const shown = songList[Math.round(slide)];
+      kit.markField(canvas, `songs.${shown.index}`, `songs.${shown.index}.src`);
+      window.soundState = {time, slide, shown: shown.song.id, heights: shown.heightList, middleY: MIDDLE_Y, faceBoxes: shown.faceBoxList, frame: {width, height}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 4. The layout report looks at a song while the page stands still, since words pass the frame's edge while it slides.
+    const findSlide = (moment) => songList.slice(1).find((one) => moment > one.start && moment < one.start + SLIDE_SECONDS);
+    for (const animation of timeline.animations) {
+      const slide = findSlide(animation.end);
+      if (slide) {
+        const moment = Math.max(animation.start + 0.05, slide.start - 0.05);
+        kit.setAnimationMoment(animation.index, moment);
+        kit.setMeasureMoment(animation.index, moment);
+      }
+    }
+    for (const {event, start} of eventList) {
+      const moment = start + (event.action === "show" ? OPEN_SECONDS : PRINT_SECONDS + 0.4) + 0.1;
+      const slide = findSlide(moment);
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, slide ? slide.start - 0.05 : moment));
+    }
+  });
+</script>
+</body>
+</html>

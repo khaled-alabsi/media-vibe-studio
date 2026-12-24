@@ -1,5 +1,5 @@
-"""Measures how loud each spoken animation of a `hosts` scene is, so the page opens the speaking host's mouth with the real
-voice. Measured once when the scene is compiled and written into the timeline, so every seek of the page reads the
+"""Measures how loud each spoken animation of a scene is, so a `hosts` page opens the speaking host's mouth with the real
+voice, and a page of the sound-picture look moves its columns with it. Measured once when the scene is compiled and written into the timeline, so every seek of the page reads the
 same numbers."""
 
 from __future__ import annotations
@@ -52,16 +52,16 @@ def measure_loudness(audio_path: Path,
 
 
 def build_voice_list(scene: dict,
-                     host_id_list: list[str],
+                     host_id_list: list[str] | None,
                      run_dir: Path | None) -> list[dict]:
-    """Give me, for every animation a host of the scene speaks, who speaks, when the animation starts, and its loudness samples;
-    the samples are empty when the animation has no audio file yet (a test, or a run with no voice), and the page then moves
-    the mouth on a steady animation of syllables instead."""
+    """Give me, for every animation a host of the scene speaks (every animation when `host_id_list` is None), who speaks, when the
+    animation starts, and its loudness samples; the samples are empty when the animation has no audio file yet (a test, or a run with
+    no voice), and the page then moves on a steady beat instead."""
 
     voice_list = []
     for animation in scene["animations"]:
         speaker = animation.get("speaker")
-        if speaker not in host_id_list:
+        if host_id_list is not None and speaker not in host_id_list:
             continue
         audio_path = run_dir / animation["audio"] if run_dir is not None and animation.get("audio") else None
         value_list = measure_loudness(audio_path=audio_path) if audio_path is not None and audio_path.is_file() else []

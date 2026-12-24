@@ -1,0 +1,105 @@
+{
+  "template": "sound_wave",
+  "hint": "A singer's songs as photos in the shape of a sound wave",
+  "use_for": "a singer's best-known songs in the sound-picture look: at `show` a photo of the song's time opens in twelve round columns, in the shape of a sound wave on a clear coloured page, their ends moving a little with the voice; the title jumps up under it letter by letter with its year (`title`), and a last line such as who wrote it or a number one at its own word (`foot`); the next song slides in with orange columns running past. Shows no record award. Tall video only. Needs one photo to a song as the request's pictures (`resource:<file>`), one to five songs. In the concert-poster look use `poster_wall`; to show gold and platinum records use `gold_disc_wall`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["songs"],
+    "properties": {
+      "songs": {
+        "title": "The songs",
+        "comes_with": "show", "said_by": "show, title, foot", "pull_hint": "",
+        "item_name": {"word": "Song", "boxes": ["title", "year", "foot"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "shown_text": "title",
+        "description": "the songs in the order the voice names them",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src", "title"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "The singer or the band in the song's time",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, the singer or the band in the time of the song; it is shown nearly square, 1080 x 1140"
+            },
+            "title": {"title": "The song", "type": "string", "maxLength": 32, "hint": "For example Summer Rain", "description": "the song's title, as the voice names it"},
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the song's own year"},
+            "foot": {"title": "Last line", "type": "string", "maxLength": 20, "hint": "For example Number one", "description": "a few words the voice says about the song: who wrote it, a number one, an award; it needs its own `foot` event"},
+            "tint": {
+              "title": "Colour of the shadows",
+              "type": "string",
+              "enum": ["natural", "violet", "blue", "teal", "rose", "lilac"],
+              "enum_titles": {"natural": "Its own colours", "violet": "Violet", "blue": "Blue", "teal": "Teal", "rose": "Rose", "lilac": "Lilac"},
+              "description": "the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; `natural`, or left out, for a colour photo in daylight"
+            },
+            "stage_light": {"title": "Lit in one colour", "type": "boolean", "description": "true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},
+            "aim": {
+              "title": "What stands in the middle",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "description": "the point of the photo wanted in the picture's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+            },
+            "page": {
+              "title": "The page behind it",
+              "type": "string",
+              "enum": ["mint", "lemon", "sky", "lilac"],
+              "enum_titles": {"mint": "Mint to lilac", "lemon": "Lemon to pink", "sky": "Sky blue to pink", "lilac": "Lilac to sky blue"},
+              "description": "the colours of the page, another one for each song; left out: the next one of the list"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"song": "songs[].id"},
+  "actions": {
+    "show": {
+      "hint": "The page goes to this song and its photo opens",
+      "targets": "one song id",
+      "target_ids": "song",
+      "does": "the page slides to the named song in about a second and its photo opens in the shape of a sound wave. Put it on the first word of the song's sentence. The first song opens at the scene's start when no `show` names it"
+    },
+    "title": {
+      "hint": "The title and the year jump up",
+      "targets": "one song id",
+      "target_ids": "song",
+      "does": "the song's title comes up under the photo letter by letter, then its year. Put it on the word that names the song"
+    },
+    "foot": {
+      "hint": "The last line jumps up",
+      "targets": "one song id",
+      "target_ids": "song",
+      "does": "the named song's last line comes up beside its year. Put it on the words that say it"
+    }
+  },
+  "design_notes": [
+    "Take a photo of the singer or the band near the song's year, the face in its middle: the photo is highest there and its outer columns end earlier.",
+    "Keep the time between `show` and `title` under about 2 seconds, or the photo stands there without its song.",
+    "Two songs told well are enough. Show the next one only after the words about the first have ended.",
+    "The page shows no award: a sentence that says a prize goes to a scene that shows it."
+  ],
+  "example": {
+    "data": {
+      "songs": [
+        {"id": "rain", "src": "sample:example-young.jpg", "tint": "violet", "title": "Summer Rain", "year": 1965, "foot": "Number one"},
+        {"id": "home", "src": "sample:example-later.jpg", "title": "Home", "year": 1988}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["rain"]},
+      {"animation": 1, "action": "title", "targets": ["rain"]},
+      {"animation": 2, "action": "foot", "targets": ["rain"]},
+      {"animation": 3, "action": "show", "targets": ["home"]},
+      {"animation": 3, "action": "title", "targets": ["home"]}
+    ]
+  }
+}
