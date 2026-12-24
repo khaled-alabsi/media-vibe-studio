@@ -1876,13 +1876,14 @@ def _find_film_keep_refusal(page_text: str,
     filled_height = min(open_height, frame_width * photo_height / (min_kept_share * photo_width), 2 * photo_height)
     frame_height = filled_height if filled_height >= min_height_share * open_height else open_height
 
-    # 3. The share of the photo the frame shows, against the share the box asks for.
+    # 3. The length of the drawn photo the box asks for, against the length the frame shows.
     cover_scale = max(frame_width / photo_width, frame_height / photo_height)
-    shown_width = frame_width / (photo_width * cover_scale)
-    shown_height = frame_height / (photo_height * cover_scale)
-    for side, box_share, shown_share in (("width", frame["keep"]["w"], shown_width), ("height", frame["keep"]["h"], shown_height)):
-        if box_share > shown_share + 0.001:                   # the page allows half a pixel
-            largest_share = math.floor(100 * shown_share) / 100   # rounded down, so it works
+    drawn_width = photo_width * cover_scale
+    drawn_height = photo_height * cover_scale
+    for side, box_share, drawn_length, frame_length in (("width", frame["keep"]["w"], drawn_width, frame_width),
+                                                        ("height", frame["keep"]["h"], drawn_height, frame_height)):
+        if box_share * drawn_length > frame_length + 0.5:                  # the page allows half a pixel (`placeAxis`)
+            largest_share = math.floor(100 * frame_length / drawn_length) / 100   # rounded down, so it works
             return (f"the part to keep of {frame['id']} ({file_name_list[0]}) is {box_share} of the photo's {side}, more than its "
                     f"film frame shows: keep at most {largest_share:.2f} of the {side}, round the people the words name, or "
                     f"choose a photo they fit in")

@@ -46,6 +46,15 @@ def test_a_film_box_wider_than_its_frame_is_refused_before_the_voice_defect():
     harness.check("a box the frame holds passes", fitting_list == [], str(fitting_list))
 
 
+def test_a_film_box_one_pixel_wider_than_its_frame_is_refused_before_the_voice_defect():
+    # Defect: a box less than a pixel wider than its film frame passed the project check and was refused at the drawing, after
+    # four minutes of voice. Fix: the check allows half a pixel of the drawn photo, as the page does, no longer 0.1% of its side.
+    portrait_size = (1920, 2675)   # the frame shows 59.94% of its width, so a box of 60% is 0.7 px too wide
+    refusal_list = _list_refusals(keep_list=[{"x": 0.14, "y": 0.0, "w": 0.6, "h": 0.8}], photo_size=portrait_size)
+    harness.check("a box less than a pixel too wide is refused with the largest width that fits",
+                  len(refusal_list) == 1 and "at most 0.59" in refusal_list[0], str(refusal_list))
+
+
 def test_a_film_box_taller_than_its_frame_is_refused():
     narrow_photo = (600, 2400)   # narrower than the film frame: its whole width shows, and 58% of its height
     refusal_list = _list_refusals(keep_list=[{"x": 0.1, "y": 0.1, "w": 0.8, "h": 0.8}], photo_size=narrow_photo)
