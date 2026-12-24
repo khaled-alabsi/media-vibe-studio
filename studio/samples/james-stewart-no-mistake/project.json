@@ -1,0 +1,1137 @@
+{
+ "name": "James Stewart: That I wouldn't make a mistake (quotation)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "james-stewart-solemn-brass-strings",
+ "thread": "A film star came to lead bomber crews and feared his own mistake more than his own death; five of his men died on a day he led well, he rarely spoke of it, and then a film gave him a prayer to say.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: James Stewart's words over his portrait, before anything is said about them.",
+   "turn": "from a prayer for life, to a prayer about a mistake",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:a01-general-1968.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.1,
+     "w": 0.3,
+     "h": 0.26
+    },
+    "words": "The thing I prayed for was not my life, but that I wouldn't make a mistake."
+   },
+   "animations": [
+    {
+     "words": "\"The thing I prayed for was not my life, but that I wouldn't make a mistake.\"",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and about what",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, where and when, and which mistake he was afraid of.",
+   "turn": "from words with no owner, to a film star at war",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stewart",
+      "kind": "photo",
+      "src": "resource:a02-portrait-1973.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.95
+     },
+     {
+      "id": "fliers",
+      "kind": "photo",
+      "src": "resource:a03-with-a-flier-1943.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "crew",
+      "kind": "photo",
+      "src": "resource:a04-crew-in-a-bomber.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.35
+     },
+     {
+      "id": "hollywood",
+      "kind": "photo",
+      "src": "resource:a05-hollywood-1938.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "stewart-name",
+      "text": "James Stewart",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "James Stewart said these words to a reporter in Beverly Hills in nineteen eighty.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "The thing I prayed for"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stewart"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "stewart-name"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "The film star meant the Second World War, when he led bomber crews.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fliers"
+       ],
+       "at": 0.25
+      }
+     ]
+    },
+    {
+     "words": "A mistake of his could cost other men their lives.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he led bomber crews"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crew"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "His way to that war began in Hollywood, where no lives depended on him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "cost other men their lives"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hollywood"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-hollywood",
+   "title": "From Hollywood to the army",
+   "titleIsDefault": true,
+   "context": "His way to the war began in Hollywood; now what he had there, and how he left it.",
+   "turn": "from an Oscar, to a uniform",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "oscar",
+      "src": "resource:a06-oscar-1941.jpg",
+      "year": "1941",
+      "keep": {
+       "x": 0.03,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "father",
+      "src": "resource:a07-father-in-uniform-1918.jpg",
+      "caption": "With his father, 1918",
+      "keep": {
+       "x": 0.1,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "film",
+      "src": "resource:a30-in-the-film-1942.jpg",
+      "year": "1942",
+      "keep": {
+       "x": 0.12,
+       "y": 0.05,
+       "w": 0.7,
+       "h": 0.6
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He won an Oscar for The Philadelphia Story in nineteen forty-one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "began in Hollywood"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But weeks later, he became a soldier, like his father.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won an Oscar"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "father"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "father"
+       ],
+       "at": 0.42
+      }
+     ]
+    },
+    {
+     "words": "He spoke about a bomber's crew in an army film of nineteen forty-two.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he became a soldier"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "film"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-army-film",
+   "title": "The army's film",
+   "titleIsDefault": true,
+   "context": "The narrator just said that he spoke about a bomber's crew in an army film of 1942; now his own words from it.",
+   "turn": "from a man who speaks about bombers, to one who wants to fly them",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1942-bomber-crew-film-tall.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0.85,
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "Nine men are inside that plane, each with an important job to do.",
+     "mood": "neutral",
+     "recording": "resource:1942-bomber-crew-film-tall.mp4@0.85-4.55",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a bomber's crew"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But Stewart wanted to fly himself.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "inside that plane"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-goodbye",
+   "title": "The goodbye",
+   "titleIsDefault": true,
+   "context": "He wanted to fly himself; now what he became, and how his father said goodbye before the squadron left for England.",
+   "turn": "from a father with no words, to a letter and a booklet for every raid",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:a11-squadron-1943.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:a12-father-1930.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:a14-looks-down-1943.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:a15-father-and-son-1930.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:a17-psalm-91.jpg",
+      "from_animation": 7
+     }
+    ],
+    "spots": [
+     {
+      "id": "father",
+      "x": 0.33,
+      "y": 0.04,
+      "w": 0.32,
+      "h": 0.23,
+      "named_by": "He"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "By November nineteen forty-three, he led a squadron of bombers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "wanted to fly himself"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Before they flew to England, his father came to Iowa to say goodbye.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a squadron of bombers"
+     },
+     "events": []
+    },
+    {
+     "words": "He could not find the words, and he walked quickly away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "to say goodbye"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "father"
+       ],
+       "at": 0.0,
+       "seconds": 2.6
+      }
+     ]
+    },
+    {
+     "words": "But that night, Stewart read these words in a letter from him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "could not find the words"
+     },
+     "events": []
+    },
+    {
+     "words": "\"I love you more than I can tell you.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "these words"
+     },
+     "events": []
+    },
+    {
+     "words": "His father had never told him that before.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I love you"
+     },
+     "events": []
+    },
+    {
+     "words": "The letter came with a Bible booklet, which Stewart read before every bombing raid.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His father"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-raid",
+   "title": "The raid",
+   "titleIsDefault": true,
+   "context": "He read in his father's booklet before every raid; now one raid, in January 1944, and what came of it.",
+   "turn": "from a raid led well, to five dead men and a leader who hated losing them",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "raid",
+      "kind": "photo",
+      "src": "resource:a18-bomber-over-germany.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "far",
+      "kind": "photo",
+      "src": "resource:a19-plane-far-off.jpg",
+      "move": "pull_out",
+      "x": 0.4,
+      "y": 0.75
+     },
+     {
+      "id": "close",
+      "kind": "photo",
+      "src": "resource:a20-planes-close-together.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "fighter",
+      "kind": "photo",
+      "src": "resource:a21-fighter-attacks.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.7
+     },
+     {
+      "id": "plane",
+      "kind": "photo",
+      "src": "resource:a22-plane-of-the-701st.jpg",
+      "move": "across",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "stone",
+      "kind": "photo",
+      "src": "resource:a23-memorial-tibenham.jpg",
+      "move": "pull_out",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "leader",
+      "kind": "photo",
+      "src": "resource:a24-serious-1944.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "day",
+      "text": "7 January 1944"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In January nineteen forty-four, he led his bomb group on a raid to Germany.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "every bombing raid"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "raid"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "day"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "On the way home, the planes ahead left the planned route.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a raid to Germany"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "far"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "Stewart kept his own planes close together, so that they could protect each other.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "left the planned route"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "close"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "German fighters shot down the leader ahead, but none of Stewart's planes.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "protect each other"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fighter"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Then one of his planes ran out of fuel and crashed in England.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "none of Stewart's planes"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "plane"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Five men in it died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "crashed in England"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stone"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In an interview, his daughter said that he hated losing men.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Five men in it died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "leader"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-film",
+   "title": "The film",
+   "titleIsDefault": true,
+   "context": "He hated losing men; now his silence about it, and the film in which he had to say a prayer.",
+   "turn": "from a man who keeps silent, to a man who sobs at a prayer",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "home",
+      "src": "resource:a25-at-home-1970.jpg",
+      "caption": "At home, 1970",
+      "keep": {
+       "x": 0.02,
+       "y": 0.08,
+       "w": 0.76,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "back",
+      "src": "resource:a26-portrait-1946.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.05,
+       "w": 0.7,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "role",
+      "src": "resource:a27-portrait-1948.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.05,
+       "w": 0.7,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "sobs",
+      "src": "resource:a28-dark-portrait-1959.jpg",
+      "keep": {
+       "x": 0.02,
+       "y": 0.05,
+       "w": 0.72,
+       "h": 0.65
+      }
+     },
+     {
+      "id": "daughter",
+      "src": "resource:a29-with-kelly-1954.jpg",
+      "caption": "With his daughter Kelly, 1954",
+      "keep": {
+       "x": 0.05,
+       "y": 0.02,
+       "w": 0.72,
+       "h": 0.75
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But he rarely spoke of the war at home.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he hated losing men"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "home"
+       ],
+       "at": 0.35
+      }
+     ]
+    },
+    {
+     "words": "After the war, in nineteen forty-six, he said a prayer in a film.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the war"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "back"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In It's a Wonderful Life, he plays a man who feels like a failure.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in a film"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "role"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "As Stewart said the man's prayer, he broke down and sobbed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a man who feels like a failure"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sobs"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "His daughter wonders if he could have done that without the war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he broke down and sobbed"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "daughter"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "daughter"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "His daughter wonders whether the war was in that prayer; now what he had prayed in the war, and why he spoke of it.",
+   "turn": "from a prayer, to the reason for it",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "war",
+      "src": "resource:a31-medal-1944.jpg",
+      "year": 1944
+     },
+     {
+      "id": "old",
+      "src": "resource:a32-old-1979.jpg",
+      "year": 1980
+     },
+     {
+      "id": "speaks",
+      "src": "resource:a34-speaks-1981.jpg",
+      "year": 1980
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In the war, he had turned to prayer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "without the war"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "war"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He had never felt such total responsibility before.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "In the war"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "old"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "That is why he spoke of his prayer in nineteen eighty.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "total responsibility"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he spoke of his prayer; the words come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:a01-general-1968.jpg",
+    "face": {
+     "x": 0.33,
+     "y": 0.1,
+     "w": 0.3,
+     "h": 0.26
+    },
+    "words": "The thing I prayed for was not my life, but that I wouldn't make a mistake.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "Other men depended on him, and he prayed to make no mistake; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:a33-colour-1949.jpg",
+    "face": {
+     "x": 0.25,
+     "y": 0.03,
+     "w": 0.45,
+     "h": 0.36
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "When did somebody depend on you to make no mistake?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "a01-general-1968.jpg",
+   "credit": "Brigadier General James M. Stewart, 1968 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Air Force, public domain, https://commons.wikimedia.org/wiki/File:Brig._Gen._James_M._Stewart.jpg"
+  },
+  {
+   "file": "a02-portrait-1973.jpg",
+   "credit": "James Stewart, 1973 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), CBS publicity photo, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:James_stewart_hawkins_1973.JPG"
+  },
+  {
+   "file": "a03-with-a-flier-1943.jpg",
+   "credit": "Major James Stewart with fliers beside a B-24 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Air Force, public domain, https://commons.wikimedia.org/wiki/File:Maj._Jimmy_Stewart.jpg"
+  },
+  {
+   "file": "a04-crew-in-a-bomber.jpg",
+   "credit": "A bomber's crew, picture from the film Winning Your Wings, 1942 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Army Air Forces, National Archives, public domain, https://archive.org/details/yt_lnxyCgdhSBw"
+  },
+  {
+   "file": "a05-hollywood-1938.jpg",
+   "credit": "James Stewart, August 1938 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Irving Lippman, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:James_Stewart_by_Irving_Lippman,_1938.jpg"
+  },
+  {
+   "file": "a06-oscar-1941.jpg",
+   "credit": "James Stewart with his Oscar beside Lynn Fontanne, February 1941 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), publicity photo, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Lunt,_Rogers,_Fontanne,_Stewart_Oscars_1941.jpg"
+  },
+  {
+   "file": "a07-father-in-uniform-1918.jpg",
+   "credit": "Alexander Stewart in uniform with his children, 1918 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Stewart%27s_Family_1918.jpg"
+  },
+  {
+   "file": "a30-in-the-film-1942.jpg",
+   "credit": "James Stewart, picture from the film Winning Your Wings, 1942 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Army Air Forces, National Archives, public domain, https://archive.org/details/yt_lnxyCgdhSBw"
+  },
+  {
+   "file": "1942-bomber-crew-film-tall.mp4",
+   "credit": "James Stewart's voice and bombers in the film Winning Your Wings, 1942 (cut), US Army Air Forces, National Archives, public domain, https://archive.org/details/yt_lnxyCgdhSBw"
+  },
+  {
+   "file": "a11-squadron-1943.jpg",
+   "credit": "Officers of the 703rd Bomb Squadron, James Stewart at the left of the back row (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Air Force, public domain, https://historynet.com/mr-stewart-goes-to-war/"
+  },
+  {
+   "file": "a12-father-1930.jpg",
+   "credit": "Alexander Stewart in the door of his hardware store, 1930 (cut), photographer unknown, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Alexander_Stewart_hardware_store.jpg"
+  },
+  {
+   "file": "a14-looks-down-1943.jpg",
+   "credit": "Major James Stewart beside a B-24 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Air Force, public domain, https://commons.wikimedia.org/wiki/File:Maj._Jimmy_Stewart.jpg"
+  },
+  {
+   "file": "a15-father-and-son-1930.jpg",
+   "credit": "Alexander and James Stewart before the hardware store, 1930 (cut), photographer unknown, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Alexander_Stewart_hardware_store.jpg"
+  },
+  {
+   "file": "a17-psalm-91.jpg",
+   "credit": "Psalm 91 in a King James Bible, 1772 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Oxford University, public domain, https://commons.wikimedia.org/wiki/File:King_James_Bible_1772_-_Psalm_90.jpg"
+  },
+  {
+   "file": "a18-bomber-over-germany.jpg",
+   "credit": "B-24 bombers of the 453rd Bomb Group over Germany, 1945 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Army Air Forces, public domain, https://commons.wikimedia.org/wiki/File:453-bg_1.jpg"
+  },
+  {
+   "file": "a19-plane-far-off.jpg",
+   "credit": "A B-24 bomber over the English Channel, 1944 (cut, sea made longer), US Army Air Forces, public domain, https://commons.wikimedia.org/wiki/File:Consolidated_B-24H_Liberators_of_the_576th_BS_in_flight_over_the_English_Channel,_in_1944_(342-FH-3A15676-71048AC).jpg"
+  },
+  {
+   "file": "a20-planes-close-together.jpg",
+   "credit": "B-24 bombers of the 445th Bomb Group, 1944 (cut, sky made longer, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Army Air Forces, public domain, https://commons.wikimedia.org/wiki/File:445bg-b-24.jpg"
+  },
+  {
+   "file": "a21-fighter-attacks.jpg",
+   "credit": "A German fighter attacks American bombers, 1944 (cut), US Army Air Forces, public domain, https://commons.wikimedia.org/wiki/File:German_Focke-Wulf_Fw_190_attacks_USAAF_Boeing_B-17s_during_a_mission_to_Braunschweig,_Germany,_circa_in_1944_(342-FH-3A20347-50123AC).jpg"
+  },
+  {
+   "file": "a22-plane-of-the-701st.jpg",
+   "credit": "A B-24 bomber of the 701st Bomb Squadron, 1944, US Army Air Forces, public domain, https://commons.wikimedia.org/wiki/File:701st_Bombardment_Squadron_-_B-24_Liberator.jpg"
+  },
+  {
+   "file": "a23-memorial-tibenham.jpg",
+   "credit": "The memorial of the 445th Bomb Group at Tibenham airfield, 13 January 2011 (cut, hedge made longer, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Evelyn Simak, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Tibenham_airfield_(Norfolk_Gliding_Club)_-_445th_Bomb_Group_memorial_-_geograph.org.uk_-_2230839.jpg"
+  },
+  {
+   "file": "a24-serious-1944.jpg",
+   "credit": "James Stewart, 1944 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), US Air Force, public domain, https://commons.wikimedia.org/wiki/File:Jimmy_Stewart_getting_medal.jpg"
+  },
+  {
+   "file": "a25-at-home-1970.jpg",
+   "credit": "James Stewart with his dogs, 5 July 1970 (cut), Kathleen Ballard, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Jimmy_Stewart_playing_ball_with_his_dogs.jpg"
+  },
+  {
+   "file": "a26-portrait-1946.jpg",
+   "credit": "James Stewart, about 1946 (cut), Laszlo Willinger, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:James_Stewart_by_L%C3%A1szl%C3%B3_Willinger,_1947.jpg"
+  },
+  {
+   "file": "a27-portrait-1948.jpg",
+   "credit": "James Stewart, 1948 (cut), studio publicity photo, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Annex_-_Stewart,_James_(Call_Northside_777)_01.jpg"
+  },
+  {
+   "file": "a28-dark-portrait-1959.jpg",
+   "credit": "James Stewart, 1959 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Columbia publicity photo, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:James_Stewart_-_1959.jpg"
+  },
+  {
+   "file": "a29-with-kelly-1954.jpg",
+   "credit": "James Stewart with Kelly and Ronald, August 1954 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Beerman and Parry, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:Gloria_Hatrick_McLean_and_her_family,_August_1954.jpg"
+  },
+  {
+   "file": "a31-medal-1944.jpg",
+   "credit": "James Stewart receives a French medal, 1944 (cut), US Air Force, public domain, https://commons.wikimedia.org/wiki/File:Jimmy_Stewart_getting_medal.jpg"
+  },
+  {
+   "file": "a32-old-1979.jpg",
+   "credit": "James Stewart, 6 December 1979 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), CBS publicity photo, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:James_Stewart,_Ingrid_Bergman_%26_Cary_Grant.jpg"
+  },
+  {
+   "file": "a34-speaks-1981.jpg",
+   "credit": "James Stewart speaks, January 1981 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Greg Mathison, US Department of Defense, public domain, https://commons.wikimedia.org/wiki/File:JamesStewart1981.jpg"
+  },
+  {
+   "file": "a33-colour-1949.jpg",
+   "credit": "James Stewart, September 1949 (cut), New York Sunday News, public domain as Wikimedia Commons states it, https://commons.wikimedia.org/wiki/File:James_Stewart_NY_Sunday_News_1949.jpg"
+  }
+ ]
+}
