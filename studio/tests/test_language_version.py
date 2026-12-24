@@ -42,6 +42,17 @@ def test_the_new_language_voice_lines_texts_and_name_are_set_and_the_silent_anim
     assert made["scenes"][1]["data"] == {"name": "بحيرة نيوس", "country": "الكاميرون", "city": {"name": "ياوندي"}}
 
 
+def test_the_label_of_a_part_of_a_photo_is_shown_in_the_new_language_defect():
+    # Defect: the Arabic version of a Short showed the island's name in English on its first photo, since the label of a photo's
+    # part (its `note`) was not among the texts that are translated. Fix: a `note` that is a key of the texts is replaced too.
+    content = {"name": "n", "scenes": [{"id": "s01", "data": {"spots": [{"id": "island", "note": "Lake Nyos"}, {"id": "date", "note": "1986"}]},
+                                        "animations": [{"words": "One night.", "events": []}]}]}
+
+    made = _build(content=content, line_dict={"s01": ["ليلة واحدة."]})
+
+    assert [spot["note"] for spot in made["scenes"][0]["data"]["spots"]] == ["بحيرة نيوس", "1986"]
+
+
 def test_subtitle_lines_are_set_on_the_spoken_animations_while_the_spoken_words_stay():
     made = _build(subtitle_dict={"s01-hook": ["ليلة واحدة", "ثم البحيرة"], "s08-closing": ["منذ تلك الليلة"]})
 

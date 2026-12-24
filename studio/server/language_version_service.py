@@ -6,7 +6,7 @@ from __future__ import annotations
 import copy
 import unicodedata
 
-NAME_KEY_SET = frozenset({"text", "name", "country", "label", "caption", "quote"})   # the fields of a scene's data that hold words a viewer reads
+NAME_KEY_SET = frozenset({"text", "name", "country", "label", "caption", "quote", "note"})   # the fields of a scene's data that hold words a viewer reads
 VOWELLED_LANGUAGE_SET = frozenset({"ar"})                                        # the languages whose spoken words carry vowel marks the subtitles leave out
 PLAIN_MOOD = "neutral"                                                               # the mood that asks the voice for none, which a who-is video wants in every line
 NONSPACING_MARK_CATEGORY = "Mn"                                                     # the category of an Arabic vowel mark (fatha, damma, kasra, sukun, shadda)
