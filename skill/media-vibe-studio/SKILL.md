@@ -138,7 +138,8 @@ PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card. Build on
      style of the concept `who-is` does). `mvs build` refuses the voice while a step before it has no file, or while
      `flow/words-rule-check.md` does not end on "Rules broken: 0", and refuses the drawing while the scene plan or its check has
      none. A new version of a finished video (another voice, another speed) needs none: write that video's file, seen from
-     the project's folder, into `flow/version-of.md` (`full/video-3.mp4`).
+     the project's folder, into `flow/version-of.md` (`full/video-3.mp4`). Its voice (`--voice-only`) may be made as soon as that
+     video's narration is spoken; its drawing waits for the finished file.
    - **Write the recording search down** when the workflow sets `person_recording_played` (every style about a person does). Search a film of
      the person before the photos, and give a found one a sentence of the story it shows:
      `flow/research-enhancement.md` holds `Recording of the person: media/<file>`, and the file is in the video, or
