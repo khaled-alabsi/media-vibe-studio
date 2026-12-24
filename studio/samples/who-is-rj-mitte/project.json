@@ -1,0 +1,1365 @@
+{
+ "name": "Who was RJ Mitte (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "rj-mitte-tender-piano-guitar",
+ "drawingLook": "pencil",
+ "thread": "A boy with cerebral palsy who earned money for his mother and sister was first turned down for having the wrong kind of it; the part he then won took him back to the crutches he had left behind, and he used it to show how normal disability is.",
+ "pictures": [
+  {
+   "file": "role-1-comedy-stage.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A microphone on its stand in a cone of light on a small stage, a bar stool with a glass of water beside it, a brick wall behind.",
+   "review": {
+    "critic_saw": "a stand-up comedy stage: a microphone on a stand, a stool with a glass of water, a spotlight and a brick wall",
+    "accepted": true,
+    "prompt_passes": [
+     "A comedian's stage waits for him.",
+     "A comedian's stage waits for him, in a small comedy club of today with a bare brick wall.",
+     "A microphone on its stand in a cone of light on a small stage, a bar stool with a glass of water beside it, a brick wall behind."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the stage of a comedy club",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "grey pencil strokes with hatching, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the cable is plugged in and the microphone sits in a clip; the cable's far end stops on the floor",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a comedy club stage",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, face or letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-snowed-in-bar.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A bar counter at night with a bottle and two glasses on it and an empty stool before it; behind the window snow drives slanting past firs and lies in a high drift against the panes; a lamp hangs above.",
+   "review": {
+    "critic_saw": "a wood-panelled bar with a bottle, two glasses and a stool, and falling snow outside the window",
+    "accepted": true,
+    "prompt_passes": [
+     "A bar cut off by a snowstorm.",
+     "A bar cut off by a snowstorm, wooden, in a small town, at night in deep winter.",
+     "A bar counter at night with a bottle and two glasses on it and an empty stool before it; behind the window snow drives slanting past firs and lies in a high drift against the panes; a lamp hangs above."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a bar in a snowstorm",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "grey pencil strokes with hatching, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the firs stand behind the window bars; the snow dashes are a bit regular",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a bar shut in by snow",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, face or letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-lake-house.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A round craft throws a beam of light on a wooden house by a lake, a jetty and a canoe before it, firs and stars behind.",
+   "review": {
+    "critic_saw": "a flying saucer beaming light onto a lakeside cabin, with a jetty, a canoe and pine trees at night",
+    "accepted": true,
+    "prompt_passes": [
+     "Something from space comes to a holiday house.",
+     "Something from space comes to a holiday house, a wooden one by a lake in the forest, at night.",
+     "A round craft throws a beam of light on a wooden house by a lake, a jetty and a canoe before it, firs and stars behind."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a craft from space over a lake house",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "grey pencil strokes with hatching, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, every part is there",
+      "passed": true,
+      "score": 10
+     },
+     {
+      "pass": "real",
+      "critic_saw": "nothing broken or impossible",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a craft from space over a lake house",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, face or letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-wrestling-mat.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A wrestler's one-piece suit lies with its straps over a bench and hangs down in front of it, at the edge of a wrestling mat with its circles; two tall laced wrestling shoes and an open sports bag with a towel stand on the bench; stands with an aisle of steps and three windows behind.",
+   "review": {
+    "critic_saw": "wrestling gear, a singlet, high laced boots and a bag, on a bench by a mat in a school gym; a school wrestling drama (said of the second try, whose faults the third try mends)",
+    "accepted": true,
+    "prompt_passes": [
+     "A school wrestler's things wait before training.",
+     "A school wrestler's things wait before training, in a school gym with stands and a wrestling mat.",
+     "A wrestler's one-piece suit lies with its straps over a bench and hangs down in front of it, at the edge of a wrestling mat with its circles; two tall laced wrestling shoes and an open sports bag with a towel stand on the bench; stands with an aisle of steps and three windows behind."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a wrestler's suit, shoes and bag at a mat",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the bag's opening is hard to make out",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "grey pencil strokes with hatching, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: all parts are there, the bag's opening is hard to make out",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the suit hangs from the seat, both shoes are whole and apart; the towel looks a bit like a shirt collar",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the suit and the mat say wrestling, the bag says training",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, face or letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-desert-road.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A folded-out wheelchair, seen from the side, stands on a straight desert road behind a van with both rear doors open; two seats and two bags in the van; two cacti, flat-topped hills and a big sun behind.",
+   "review": {
+    "critic_saw": "a van with its rear doors open and luggage inside, and an empty wheelchair behind it on a desert road with cacti; a road trip story about a wheelchair user",
+    "accepted": true,
+    "prompt_passes": [
+     "A road trip with a wheelchair.",
+     "A road trip with a wheelchair, on a straight desert road to Las Vegas, by day.",
+     "A folded-out wheelchair, seen from the side, stands on a straight desert road behind a van with both rear doors open; two seats and two bags in the van; two cacti, flat-topped hills and a big sun behind."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a wheelchair behind an open van on a desert road",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "grey pencil strokes with hatching, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close, all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the van reads as a van; the chair's seat is mostly hidden behind the big wheel",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a wheelchair and a loaded van on a desert road",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, face or letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-desert-road-rail.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A folded-out wheelchair, seen from the side, stands on a straight desert road behind a van with both rear doors open; two seats and two bags in the van; two cacti, flat-topped hills and a big sun behind.",
+   "review": {
+    "critic_saw": "an empty wheelchair on a desert road with a van open at the back behind it, a cactus on each side, flat-topped hills and a sun; a road-trip story about a wheelchair user in the American desert",
+    "accepted": true,
+    "prompt_passes": [
+     "A road trip with a wheelchair.",
+     "A road trip with a wheelchair, on a straight desert road to Las Vegas, by day.",
+     "A folded-out wheelchair, seen from the side, stands on a straight desert road behind a van with both rear doors open; two seats and two bags in the van; two cacti, flat-topped hills and a big sun behind."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a wheelchair behind an open van on a desert road",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "grey pencil strokes with hatching, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "every part is there, both rear doors are open, the lower quarter is plain road",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "the wheelchair and the van are complete with nothing missing or doubled; the frame's bars run in front of the big wheel",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the open van with packed bags and the chair waiting on a desert road read as a wheelchair user's road trip",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, face, letters or logo",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-breakfast-table.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A family breakfast table with an egg and bacon on a plate, toast on another, a stack of pancakes and two glasses of juice, two chairs behind it; two forearm crutches, apart from each other, lean against its front edge; desert hills in the window.",
+   "review": {
+    "critic_saw": "a family breakfast table with two forearm crutches and a window onto desert hills, Breaking Bad",
+    "accepted": true,
+    "prompt_passes": [
+     "A family's breakfast, and the son's crutches at the table.",
+     "A family's breakfast, and the son's crutches at the table, in a tiled kitchen in the desert of New Mexico, in the morning.",
+     "A family breakfast table with an egg and bacon on a plate, toast on another, a stack of pancakes and two glasses of juice, two chairs behind it; two forearm crutches, apart from each other, lean against its front edge; desert hills in the window."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a family's breakfast table with two crutches",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "close enough: the crutches stand almost upright",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "grey pencil strokes with hatching, clearly a drawing",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough: all listed things are there, the lean of the crutches is weak",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "two separate crutches with cuffs and grips",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the crutches are large and clear at the family table",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "no person, face or letters",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "2013-portrait.jpg",
+   "credit": "RJ Mitte at Comic-Con, 2013 (cut), Pat Loika, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Comic-Con_2013_(9375617681).jpg"
+  },
+  {
+   "file": "2012-glasses.jpg",
+   "credit": "RJ Mitte, 2012 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:RJ_Mitte_(7598822900).jpg"
+  },
+  {
+   "file": "1992-jackson.jpg",
+   "credit": "The State Capitol in Jackson, Mississippi, between 1980 and 2006 (cut), Carol M. Highsmith, public domain, https://commons.wikimedia.org/wiki/File:Capitol,_Jackson,_Mississippi_LCCN2011630713.tif"
+  },
+  {
+   "file": "crutches.jpg",
+   "credit": "Forearm crutches (cut), Jessica Fisher, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Forearm_Crutches.jpg"
+  },
+  {
+   "file": "2004-louisiana.jpg",
+   "credit": "Louisiana Highway 576 in Mangham (cut), TBKS1, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Louisiana_Highway_576_in_Mangham,_LA.jpg"
+  },
+  {
+   "file": "mower.jpg",
+   "credit": "A lawn mower in Virginia (cut), Famartin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2015-05-27_12_41_21_A_lawn_mower_on_Tranquility_Court_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg"
+  },
+  {
+   "file": "water-park.jpg",
+   "credit": "A water park in Spring, Texas (cut), WhisperToMe, public domain, https://commons.wikimedia.org/wiki/File:SplashtownSpringTX.JPG"
+  },
+  {
+   "file": "2010-young.jpg",
+   "credit": "RJ Mitte, 2010 (cut), popculturegeek.com, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dean_Norris_and_RJ_Mitte.jpg"
+  },
+  {
+   "file": "cranston.jpg",
+   "credit": "Bryan Cranston, 2012 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Bryan_Cranston_2012.jpg"
+  },
+  {
+   "file": "2012-teen.jpg",
+   "credit": "RJ Mitte, 2012 (cut), Gage Skidmore, edited by Poke2001, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:R._J._Mitte_2012_2.jpg"
+  },
+  {
+   "file": "2009-gilligan.jpg",
+   "credit": "Vince Gilligan at the Peabody Awards, 2009 (cut), Peabody Awards, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Breaking_Bad_(8166811922).jpg"
+  },
+  {
+   "file": "2009-suit.jpg",
+   "credit": "RJ Mitte at the Peabody Awards, 2009 (cut), Peabody Awards, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Dean_Norris,_Anna_Gunn,_Aaron_Paul_and_RJ_Mitte,_May_2009_(1).jpg"
+  },
+  {
+   "file": "2014-peabody.jpg",
+   "credit": "Bryan Cranston, Betsy Brandt and RJ Mitte with the Peabody Award, 2014 (cut), Peabody Awards, CC BY 2.0, https://commons.wikimedia.org/wiki/File:RJ_Mitte_-_Betsy_Brandt_-_RJ_Mitte_(14262044976).jpg"
+  },
+  {
+   "file": "2015-stage.jpg",
+   "credit": "RJ Mitte at the Mayo Speaker Series, 2015 (cut), Texas A&M University-Commerce Marketing Communications Photography, CC BY 2.0, https://commons.wikimedia.org/wiki/File:15131-Mayo_Speaker_Series-_RJ_Mitte-0239_(16534751054).jpg"
+  },
+  {
+   "file": "2015-thinks.jpg",
+   "credit": "RJ Mitte at the Mayo Speaker Series, 2015 (cut), Texas A&M University-Commerce Marketing Communications Photography, CC BY 2.0, https://commons.wikimedia.org/wiki/File:15131-Mayo_Speaker_Series-_RJ_Mitte-0215_(17156551351).jpg"
+  },
+  {
+   "file": "2015-rumorfix-interview.mp4",
+   "credit": "RJ Mitte in an interview at the Sundance film festival, January 2015 (cut), RumorFix, CC BY, https://www.youtube.com/watch?v=rx9EJfNG9Ls"
+  },
+  {
+   "file": "2013-panel.jpg",
+   "credit": "RJ Mitte, 2013 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:RJ_Mitte_(9365153154).jpg"
+  },
+  {
+   "file": "wrestling-clinch.jpg",
+   "credit": "A wrestling match (cut), Chris Hunkeler, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Corbin_Smith_vs_Adrian_Gomez_4780_(29629864933).jpg"
+  },
+  {
+   "file": "2018-panel.jpg",
+   "credit": "RJ Mitte, 2018 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:RJ_Mitte_(28716655457).jpg"
+  },
+  {
+   "file": "2018-calm.jpg",
+   "credit": "RJ Mitte, 2018 (cut), Gage Skidmore, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Anna_Gunn_&_RJ_Mitte_(42699916505).jpg"
+  },
+  {
+   "file": "2014-quiet.jpg",
+   "credit": "RJ Mitte at the Peabody Awards, 2014 (cut), Peabody Awards, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Betsy_Brandt_-_RJ_Mitte_(14471291360).jpg"
+  },
+  {
+   "file": "2024-last.jpg",
+   "credit": "RJ Mitte, 2024 (cut), Gage Skidmore, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:RJ_Mitte_by_Gage_Skidmore_3.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the breakfast table of Breaking Bad last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "stage",
+      "src": "resource:role-1-comedy-stage.png"
+     },
+     {
+      "id": "bar",
+      "src": "resource:role-2-snowed-in-bar.png"
+     },
+     {
+      "id": "house",
+      "src": "resource:role-3-lake-house.png"
+     },
+     {
+      "id": "mat",
+      "src": "resource:role-4-wrestling-mat.png"
+     },
+     {
+      "id": "road",
+      "src": "resource:role-5-desert-road.png"
+     },
+     {
+      "id": "table",
+      "src": "resource:role-6-breakfast-table.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Walter Junior and the part he nearly missed",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man from the last drawing's series, then his name and why he nearly missed his best-known part.",
+   "turn": "from a famous television son to an actor who nearly missed the part",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:2013-portrait.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "glasses",
+      "kind": "photo",
+      "src": "resource:2012-glasses.jpg",
+      "move": "push_in",
+      "y": 0.3
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "RJ Mitte",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Walter White Junior in Breaking Bad. RJ Mitte nearly missed that part.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.63
+      }
+     ]
+    },
+    {
+     "words": "Walter Junior has cerebral palsy. Mitte had it too, but his manager said the creator wanted another kind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "nearly missed that part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "glasses"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left an actor whose cerebral palsy nearly cost him the part; the life now says how he came to have it and how the part took him back to his crutches.",
+   "turn": "from a child in leg braces to an actor who takes up the crutches again",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "jackson",
+      "src": "resource:1992-jackson.jpg",
+      "year": 1992,
+      "caption": "Jackson, Mississippi"
+     },
+     {
+      "id": "crutches",
+      "src": "resource:crutches.jpg",
+      "year": 1995
+     },
+     {
+      "id": "louisiana",
+      "src": "resource:2004-louisiana.jpg",
+      "year": 2004,
+      "caption": "Louisiana"
+     },
+     {
+      "id": "mower",
+      "src": "resource:mower.jpg",
+      "year": 2004
+     },
+     {
+      "id": "park",
+      "src": "resource:water-park.jpg",
+      "year": 2005
+     },
+     {
+      "id": "young",
+      "src": "resource:2010-young.jpg",
+      "year": 2005
+     },
+     {
+      "id": "cranston",
+      "src": "resource:cranston.jpg",
+      "year": 2007,
+      "caption": "Bryan Cranston"
+     },
+     {
+      "id": "teen",
+      "src": "resource:2012-teen.jpg",
+      "year": 2007
+     },
+     {
+      "id": "gilligan",
+      "src": "resource:2009-gilligan.jpg",
+      "year": 2007,
+      "caption": "Vince Gilligan"
+     },
+     {
+      "id": "suit",
+      "src": "resource:2009-suit.jpg",
+      "year": 2007
+     },
+     {
+      "id": "table",
+      "src": "resource:role-6-breakfast-table.png",
+      "year": 2008
+     },
+     {
+      "id": "peabody",
+      "src": "resource:2014-peabody.jpg",
+      "year": 2014
+     },
+     {
+      "id": "stage",
+      "src": "resource:2015-stage.jpg",
+      "year": 2014
+     },
+     {
+      "id": "road",
+      "src": "resource:role-5-desert-road-rail.png",
+      "year": 2014
+     },
+     {
+      "id": "thinks",
+      "src": "resource:2015-thinks.jpg",
+      "year": 2014
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Mitte got it at birth, in Mississippi in nineteen ninety-two, from a lack of oxygen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Mitte had it too"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "jackson"
+       ],
+       "at": 0.27
+      },
+      {
+       "action": "show",
+       "targets": [
+        "jackson"
+       ],
+       "at": 0.49
+      }
+     ]
+    },
+    {
+     "words": "His muscles were hard to control, so he grew up with leg braces and crutches. He grew strong enough to walk without them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a lack of oxygen"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crutches"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "But a car crash left his mother partly paralysed, and she lost her job. So the boy mowed lawns for money.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "strong enough to walk"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "louisiana"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "louisiana"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "mower"
+       ],
+       "at": 0.69
+      }
+     ]
+    },
+    {
+     "words": "The family needed money when an agent noticed his sister at a water park. The agent wanted him too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "for money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "park"
+       ],
+       "at": 0.32
+      },
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.75
+      }
+     ]
+    },
+    {
+     "words": "With his manager, Addison Witt, Mitte went for a part in Breaking Bad.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The agent wanted him"
+     },
+     "events": []
+    },
+    {
+     "words": "A chemistry teacher with lung cancer starts making drugs. Walter Junior is his teenage son.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a part in Breaking Bad"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cranston"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "cranston"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "teen"
+       ],
+       "at": 0.64
+      }
+     ]
+    },
+    {
+     "words": "It took five auditions before the creator, Vince Gilligan, chose Mitte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Walter Junior"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gilligan"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "gilligan"
+       ],
+       "at": 0.58
+      },
+      {
+       "action": "show",
+       "targets": [
+        "suit"
+       ],
+       "at": 0.84
+      }
+     ]
+    },
+    {
+     "words": "But Mitte had left his crutches behind, and Walter Junior needed them. So Mitte had to go back to how he once walked.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "chose Mitte"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "table"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "He played that part for years, and the show won two Peabody Awards.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had to go back"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "peabody"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "After the show, he played Doug in Who's Driving Doug. Doug uses a wheelchair, and friends drive him to Las Vegas.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the show"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.48
+      }
+     ]
+    },
+    {
+     "words": "Mitte stayed in the wheelchair as much as he could, and people treated him differently.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "uses a wheelchair"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "thinks"
+       ],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-voice",
+   "title": "His own voice",
+   "titleIsDefault": true,
+   "context": "He has just learned how people treat somebody in a wheelchair; now he says himself how he sees a disability.",
+   "turn": "from how others saw a disability to how he saw it",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:2015-rumorfix-interview.mp4",
+    "recording_width": 1920,
+    "recording_height": 1080,
+    "layout": "tv",
+    "clip_start": 0.6,
+    "speed": 1,
+    "film_sound": false,
+    "crop": {
+     "x": 0.11,
+     "y": 0.035,
+     "width": 0.64,
+     "height": 0.64
+    }
+   },
+   "animations": [
+    {
+     "words": "At a twenty fifteen festival, he said many people see disability as weakness.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "people treated him differently"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "I actually look at it as a strength, because I wouldn't be here without my disability. So I'm lucky to have it.",
+     "mood": "neutral",
+     "recording": "resource:2015-rumorfix-interview.mp4@0.6-6.8",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "see disability as weakness"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-triumph",
+   "title": "Triumph",
+   "titleIsDefault": true,
+   "context": "He has just called his disability a strength; now comes the film whose hero has the same disability.",
+   "turn": "from a belief to a film about it",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "speaks",
+      "kind": "photo",
+      "src": "resource:2013-panel.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "match",
+      "kind": "photo",
+      "src": "resource:wrestling-clinch.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "mat",
+      "kind": "photo",
+      "src": "resource:role-4-wrestling-mat.png",
+      "move": "push_in",
+      "y": 0.6
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He used that strength in Triumph, a film from twenty twenty-one.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "look at it as a strength"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "speaks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Its hero, Mike, has cerebral palsy, and wants to wrestle for his school. Mitte plays Mike. The writer, Michael Coffey, took the story from his own life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Triumph, a film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "match"
+       ],
+       "at": 0.07
+      },
+      {
+       "action": "show",
+       "targets": [
+        "mat"
+       ],
+       "at": 0.5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-quote",
+   "title": "His goal",
+   "titleIsDefault": true,
+   "context": "Triumph tells a story like his own; now he says what he wanted with it, days before its release.",
+   "turn": "from one film to the goal of his life",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "My overall goal is to show people how normal disability is.",
+    "author": "RJ Mitte",
+    "face": {
+     "src": "resource:2018-panel.jpg",
+     "focus": 30
+    }
+   },
+   "animations": [
+    {
+     "words": "Before the release, Mitte told a newspaper his goal in these words. \"My overall goal is to show people how normal disability is.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "took the story from his own life"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.42
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-family",
+   "title": "His family",
+   "titleIsDefault": true,
+   "context": "He has just said his goal; now the video says that he went on, and comes back to the mother and sister he mowed lawns for.",
+   "turn": "from the films to the people he lived for",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "src": "resource:2018-calm.jpg",
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "He went on making films. He had told a newspaper in twenty nineteen his mother and sister were his life.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "My overall goal"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "The video has just named the people he lived for; now it says plainly that he died, and what he left for others.",
+   "turn": "from the man to what he leaves",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2014-quiet.jpg",
+    "face": {
+     "x": 0.2079,
+     "y": 0.0846,
+     "w": 0.3685,
+     "h": 0.3223
+    },
+    "name": "RJ Mitte",
+    "born": 1992,
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "RJ Mitte died by suicide in October twenty twenty-six. He was thirty-four. His television father, Bryan Cranston, mourned him and praised his work for disabled actors.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "were his life"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: his last free photo, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2024-last.jpg",
+    "face": {
+     "x": 0.2626,
+     "y": 0.1433,
+     "w": 0.4493,
+     "h": 0.3313
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Walter Junior scene do you remember best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
