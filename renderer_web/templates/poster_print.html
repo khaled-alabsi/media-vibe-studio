@@ -26,6 +26,7 @@
   const WORDS_HEIGHT_PX = 500;            // the room for the song and the name above the safe frame's end
   const CHIN_GAP_PX = 30;
   const NAME_PX = 104;
+  const MOST_SONG_PX = 250;
   // each ink: its colour, the angle of its dots, and how much of it a point of the photo needs (0 to 1)
   const PLATE_LIST = [
     {id: "first", ink: INK.coral, angle: 0.26, readNeed: (r, g) => 0.94 * clamp(1.03 - g / 235) ** 1.25},
@@ -94,7 +95,8 @@
     const grain = PosterKit.makeGrain(width, height);
 
     // 3. The words under the chin, as large as their room allows.
-    const {lineList, size} = breakLargest({text: data.song, font, width: width - 2 * SAFE.side, height: WORDS_HEIGHT_PX - NAME_PX, mostLines: 3, mostSize: 250});
+    const nameHeight = NAME_PX * PosterKit.readRowShare(font) + PosterKit.findLineGap(font, MOST_SONG_PX, NAME_PX);
+    const {lineList, size} = breakLargest({text: data.song, font, width: width - 2 * SAFE.side, height: WORDS_HEIGHT_PX - nameHeight, mostLines: 3, mostSize: MOST_SONG_PX});
     const lineBox = {song: [], name: []};
     lineList.forEach((text) => lineBox.song.push(makeLine({parent: room, text, font, size, width: width - 2 * SAFE.side})));
     lineBox.name.push(makeLine({parent: room, text: data.name, font, size: NAME_PX, width: width - 2 * SAFE.side, className: "is-yellow"}));
@@ -102,6 +104,7 @@
     [...lineBox.song, ...lineBox.name].reverse().forEach((line) => {
       row -= line.height;
       Object.assign(line.element.style, {left: `${SAFE.side}px`, top: `${row}px`});
+      row -= line === lineBox.name[0] ? PosterKit.findLineGap(font, size, NAME_PX) : 0;
     });
     lineBox.song.forEach((line, number) => kit.registerText(`song:${number + 1}`, line.element));
     kit.registerText("name", lineBox.name[0].element);

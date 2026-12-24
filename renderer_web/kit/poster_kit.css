@@ -2,7 +2,7 @@
    print whose colours do not sit exactly on each other. The fonts come from music_looks.css. */
 #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #fff4e0; }
 #room > canvas { position: absolute; left: 0; top: 0; display: block; }
-.poster-line { position: absolute; white-space: nowrap; line-height: 0.98; color: #fff4e0; visibility: hidden;
+.poster-line { position: absolute; white-space: nowrap; color: #fff4e0; visibility: hidden;
                /* a navy edge all round keeps the words readable on paper of their own colour */
                text-shadow: 0.022em 0 0 #18265c, -0.022em 0 0 #18265c, 0 0.022em 0 #18265c, 0 -0.022em 0 #18265c, 0.028em 0.028em 0 #f04c3e, 0.055em 0.055em 0 #18265c; }
 .poster-line.is-yellow { color: #ffd040; }

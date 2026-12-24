@@ -21,7 +21,8 @@
   const PRINT_SECONDS = 0.45;              // a line of words is printed in this long
   const LABEL_SECONDS = 3;                 // a place or a year leaves again after this long
   const LABEL_PX = {place: 118, year: 100, yearAlone: 230};
-  const LABEL_GAP_PX = 36;                 // between a place and a year on one line
+  const ROW_OF_BOX = 0.88;                 // rows of words stand this share of the font's own box apart; the scene check allows boxes 15% in common
+  const LABEL_GAP_PX = 36;                // between a place and a year on one line
   const CHIN_ROOM_PX = 40;                // the room kept free under a large face's chin
   const SMALLEST_LABEL_SHARE = 0.59;      // a place or a year shrinks to this much of its size at most, to stand clear of a face
 
@@ -130,13 +131,27 @@
     return font;
   }
 
+  // The height of a font's own box, as a share of its size: the scene check measures words by that box, not by their letters.
+  const readFontBox = (font) => {
+    const context = makeCanvas(1, 1).getContext("2d");
+    context.font = `100px "${font}"`;
+    const {fontBoundingBoxAscent, fontBoundingBoxDescent} = context.measureText("Ag");
+
+    return (fontBoundingBoxAscent + fontBoundingBoxDescent) / 100;
+  };
+  const readRowShare = (font) => ROW_OF_BOX * readFontBox(font);
+
+  // The room between a line and a smaller one beside it, so that their boxes share less of the smaller one than the scene check allows.
+  const findLineGap = (font, size, otherSize) => Math.ceil(Math.max(0, readFontBox(font) * (((1 - ROW_OF_BOX) / 2) * (size + otherSize) - 0.12 * Math.min(size, otherSize))));
+
   // A line of words in `parent`, as large as `size` and never wider than `width`: {element, size, setShown(share)}. It is printed from its left to
   // its right; until its first moment it is hidden, so no check counts it as shown.
   function makeLine({parent, text, font, size, width, className = ""}) {
     const element = document.createElement("div");
     element.className = `poster-line ${className}`.trim();
     element.textContent = text;
-    Object.assign(element.style, {fontFamily: `"${font}", "Inter", sans-serif`, textTransform: font === "Bebas Neue" ? "uppercase" : "none", fontSize: `${size}px`});
+    Object.assign(element.style, {fontFamily: `"${font}", "Inter", sans-serif`, textTransform: font === "Bebas Neue" ? "uppercase" : "none", fontSize: `${size}px`,
+                                  lineHeight: String(readRowShare(font))});
     parent.append(element);
     const fitted = Math.min(size, Math.floor((size * width) / Math.max(1, element.offsetWidth)));
     element.style.fontSize = `${fitted}px`;
@@ -170,7 +185,7 @@
         column *= 0.98;
       }
       const lines = breakAt(column);
-      const size = Math.min(mostSize, width / Math.max(...lines.map(measure)), height / lines.length);
+      const size = Math.min(mostSize, width / Math.max(...lines.map(measure)), height / (lines.length * readRowShare(font)));
       if (!best || size > best.size * 1.02) {
         best = {lines, size};
       }
@@ -310,5 +325,5 @@
   }
 
   window.PosterKit = {INK, TINTS, SAFE, PRINT_SECONDS, clamp, ease, mix, toCss, makeCanvas, makeRandom, loadImage, printTint, makePhoto, makeGrain, loadLettering,
-                      makeLine, breakLargest, definePhotoRun};
+                      makeLine, breakLargest, findLineGap, readRowShare, definePhotoRun};
 })();

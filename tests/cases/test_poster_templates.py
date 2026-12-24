@@ -3,6 +3,7 @@ off the drawn pages: every face stays whole, no word stands on a face or before 
 poster of the wall is seen at its end. The contract case needs no page."""
 
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -20,6 +21,7 @@ RUN_TOOL_LIST = ["poster_fold", "poster_tear", "poster_column"]
 SIDE_MARGIN = 120                                              # what a phone's player cuts off each side of a tall video (constitution rule 8)
 LOWEST_LINE = 1500                                             # the subtitles' and buttons' room starts here
 FACE_AT_THE_EDGE = {"x": 0.02, "y": 0.2, "w": 0.2, "h": 0.12}
+PLACE_CODES = {"TEXT_OVERLAP", "TEXT_OFF_FRAME", "TEXT_IN_PHONE_CUT"}
 READ_WORDS = "return {state: window.posterState, shown: D2V.listShownTexts().map((one) => one.id)};"
 
 
@@ -124,6 +126,30 @@ def test_every_poster_of_the_wall_is_whole_in_the_frame_at_its_end():
         box_list = [one["box"] for one in found["state"]["posters"]]
         harness.check(f"{count} songs: every poster is whole in the frame", all(box["left"] >= 0 and box["right"] <= 1080 and box["top"] >= 0 and box["bottom"] <= 1920 for box in box_list), str(box_list)[:400])
         harness.check(f"{count} songs: every title is on its poster", all(f"song-{number}:title:1" in found["shown"] for number in range(count)), str(found["shown"]))
+
+
+def test_the_words_of_the_wall_and_of_a_quote_pass_the_scene_check_in_every_lettering_defect():
+    # Defect: rows of words stood closer than the check allows ("Kokomo" over "Number one", two lines of a quote), a hanging poster's words were
+    # read while it was out of the frame, and the year stood in the band a phone cuts off. The build refused both scenes after the voice.
+    # Fix: the rows stand further apart, a poster out of the frame shows no words, and the camera's views keep the words in the safe frame.
+    poster_list = [{"id": "one", "src": _write_photo(1400, 1400), "title": "Kokomo", "year": 1988, "foot": "Number one"},
+                   {"id": "two", "src": _write_photo(1400, 1400), "title": "California Girls", "year": 1965, "foot": "Ada Example"},
+                   {"id": "three", "src": _write_photo(1400, 1400), "title": "Good Vibrations", "foot": "Ada Example", "hangs": True},
+                   {"id": "four", "src": _write_photo(1400, 1400), "title": "Go up", "year": 1961, "hangs": True}]
+    wall_event_list = [(number, _event(action, poster["id"], at=at)) for number, poster in enumerate(poster_list[:2], start=1) for action, at in (("paste", 0.0), ("title", 0.3), ("foot", 0.6))]
+    quote_event_list = [(1, _event("open", at=0.5)), (2, _event("print", "words")), (3, _event("print", "who"))]
+    print_event_list = [(1, _event("print", "song", at=0.3)), (2, _event("ink", "photo")), (2, _event("print", "name", at=0.5))]
+    case_dict = {}
+    for genre in ("pop", "rock", "metal", "soul", "country", "hiphop"):
+        case_dict[f"opening, {genre}"] = _make_case("poster_print", {"genre": genre, "src": _write_photo(1200, 2100), "face": {"x": 0.35, "y": 0.2, "w": 0.3, "h": 0.2},
+                                                                     "song": "Good Vibrations", "name": "Ada Example"}, print_event_list)
+        case_dict[f"wall, {genre}"] = _make_case("poster_wall", {"genre": genre, "posters": poster_list}, [*wall_event_list, (3, _event("whole"))])
+        case_dict[f"quote, {genre}"] = _make_case("poster_quote", {"genre": genre, "src": _write_photo(2000, 1400), "words": "I'd probably say, I love you.", "who": "Ada Example"}, quote_event_list)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        finding_table = pool.map(lambda case: page_probe.find_scene_check_findings(case["timeline"], case["style"]), case_dict.values())
+        for name, finding_list in zip(case_dict, finding_table):
+            refused_list = [f"{finding.code} {finding.detail}" for finding in finding_list if finding.code in PLACE_CODES]
+            harness.check(f"{name}: no words overlap, stand outside the frame or in the band a phone cuts off", refused_list == [], str(refused_list)[:500])
 
 
 def test_a_song_not_yet_told_is_not_on_the_wall():

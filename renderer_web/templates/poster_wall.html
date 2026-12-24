@@ -29,9 +29,10 @@
   const {INK, SAFE, PRINT_SECONDS, clamp, ease, mix, toCss, makeCanvas, makeRandom, makeLine, breakLargest} = PosterKit;
   const PAPERS = {yellow: {paper: INK.yellow, ink: INK.navy}, teal: {paper: [98, 200, 196], ink: [140, 24, 40]}, coral: {paper: INK.coral, ink: INK.cream},
                   peach: {paper: [255, 168, 142], ink: INK.navy}, blue: {paper: [120, 190, 226], ink: INK.navy}, cream: {paper: [255, 236, 206], ink: [150, 34, 44]}};
-  const POSTER = {width: 940, height: 1400, margin: 40, photo: 860, inset: 56, titleTop: 922, titleHeight: 370, footPx: 96, footTop: 1286};
+  const POSTER = {width: 940, height: 1400, margin: 40, photo: 860, inset: 84, titleTop: 922, mostTitlePx: 330, footPx: 96, footTop: 1286};
   const PLACE_LIST = [{x: 110, y: 420, turn: -1}, {x: 1190, y: 2240, turn: 1.1}, {x: 1200, y: 400, turn: 0.8}, {x: 100, y: 2230, turn: -0.7}, {x: 110, y: 4060, turn: 0.9}, {x: 1190, y: 4070, turn: -0.8}];
-  const VIEW_Y_SHARE = 0.47;               // what the camera looks at stands at this height of the frame
+  const MOST_TURN_DEGREES = Math.max(...PLACE_LIST.map((place) => Math.abs(place.turn)));
+  const VIEW_Y_SHARE = 0.47;              // what the camera looks at stands at this height of the frame
   const PASTE_SECONDS = 1.1;
   const MOVE_SECONDS = 1.0;                // the camera goes to the next poster in this long, and gets there as the poster rolls down
   const WHOLE_SECONDS = 1.2;
@@ -90,10 +91,12 @@
       wall.append(box);
       // the words: the title as large as its room allows, the year on the right and the last line on the left under it
       const room = POSTER.width - 2 * POSTER.inset;
-      const {lineList, size} = breakLargest({text: poster.title, font, width: room, height: POSTER.titleHeight, mostLines: 2, mostSize: 330});
+      const slantPx = Math.ceil(room * Math.sin((MOST_TURN_DEGREES * Math.PI) / 180));        // the boxes of slanted rows grow by this much
+      const titleRoom = POSTER.footTop - POSTER.titleTop - slantPx - PosterKit.findLineGap(font, POSTER.mostTitlePx, POSTER.footPx);
+      const {lineList, size} = breakLargest({text: poster.title, font, width: room, height: titleRoom - slantPx, mostLines: 2, mostSize: POSTER.mostTitlePx});
       const titleList = lineList.map((text) => makeLine({parent: sheet, text, font, size, width: room, className: "is-flat"}));
-      const titleHeight = titleList.reduce((sum, line) => sum + line.height * 0.86, 0);
-      titleList.forEach((line, row) => Object.assign(line.element.style, {left: `${POSTER.inset}px`, top: `${POSTER.titleTop + (POSTER.titleHeight - titleHeight) / 2 + row * line.height * 0.86}px`}));
+      const titleHeight = titleList.reduce((sum, line) => sum + line.height, 0) + (titleList.length - 1) * slantPx;
+      titleList.forEach((line, row) => Object.assign(line.element.style, {left: `${POSTER.inset}px`, top: `${POSTER.titleTop + (titleRoom - titleHeight) / 2 + row * (line.height + slantPx)}px`}));
       const yearLine = poster.year ? makeLine({parent: sheet, text: String(poster.year), font, size: POSTER.footPx, width: 260, className: "is-flat"}) : null;
       const footLine = poster.foot ? makeLine({parent: sheet, text: poster.foot, font, size: POSTER.footPx, width: room - (yearLine ? yearLine.width + 40 : 0), className: "is-flat"}) : null;
       if (yearLine) {
@@ -128,7 +131,8 @@
     // 2. Where the camera stands: before each poster from its paste on, then before all of them.
     const pastedList = sheetList.filter((one) => one.start < Infinity);
     const viewOf = ({place}) => ({x: place.x + POSTER.width / 2, y: place.y + POSTER.height * 0.56, zoom: 1});
-    const wholeZoom = Math.min((width - 60) / (area.right - area.left), (SAFE.bottom + 130 - 150) / (area.bottom - area.top));
+    // the words of the outer posters stand inside a Short's safe frame, 1% kept for the posters' slant
+    const wholeZoom = Math.min((0.99 * (width - 2 * SAFE.side)) / (area.right - area.left - 2 * POSTER.inset), (SAFE.bottom + 130 - 150) / (area.bottom - area.top));
     const wholeView = {x: (area.left + area.right) / 2, y: (area.top + area.bottom) / 2 + (height * VIEW_Y_SHARE - 890) / wholeZoom, zoom: wholeZoom};
     const wholeStart = eventList.find((entry) => entry.event.action === "whole")?.start ?? Infinity;
     const stopList = pastedList.length ? pastedList.map((one, number) => ({start: number === 0 ? -Infinity : one.start - MOVE_SECONDS * 0.6, seconds: MOVE_SECONDS, view: viewOf(one)}))
@@ -155,19 +159,33 @@
         one.box.style.visibility = share > 0 ? "visible" : "hidden";
         one.sheet.style.height = `${shown}px`;
         Object.assign(one.roll.style, {top: `${shown - 6}px`, visibility: share > 0 && share < 1 ? "visible" : "hidden"});
-        // a poster that is not whole in the frame shows no words the checks could read as cut
+        // a poster out of the frame shows no words, since nobody sees them
         const [posterTop, posterLeft] = [top + one.place.y * scale, left + one.place.x * scale];
-        const isInFrame = posterTop > -20 && posterLeft > -20 && posterLeft + POSTER.width * scale < width + 20 && posterTop + POSTER.height * scale < height + 20;
-        one.wordList.forEach(({line, start}) => line.setShown(share <= 0 || !(isInFrame || one.poster.hangs || time > start + 1) ? 0 : (time - start) / PRINT_SECONDS));
+        const isInFrame = posterTop < height && posterLeft < width && posterLeft + POSTER.width * scale > 0 && posterTop + POSTER.height * scale > 0;
+        one.wordList.forEach(({line, start}) => line.setShown(share > 0 && isInFrame ? (time - start) / PRINT_SECONDS : 0));
       }
       window.posterState = {time, view: {x, y, zoom}, frame: {width, height}, posters: sheetList.map((one) => ({id: one.poster.id, box: one.box.getBoundingClientRect().toJSON()}))};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
 
-    // 4. The layout report looks at each poster once its words stand, and at the whole wall once the camera is out.
+    // 4. The layout report looks at each poster once its words stand, and at the whole wall once the camera is out: always at a camera at rest,
+    // since words pass the frame's edge while it moves.
+    const findRest = (moment) => {
+      const stop = stopList.find((one) => moment > one.start && moment < one.start + one.seconds);
+
+      return !stop ? moment : stop.start + stop.seconds + 0.05 < sceneEnd ? stop.start + stop.seconds + 0.05 : stop.start - 0.05;
+    };
+    for (const animation of timeline.animations) {      // before the camera leaves for the next poster
+      const stop = stopList.find((one) => animation.end > one.start && animation.end < one.start + one.seconds);
+      if (stop) {
+        const moment = Math.max(animation.start + 0.05, stop.start - 0.05);
+        kit.setAnimationMoment(animation.index, moment);
+        kit.setMeasureMoment(animation.index, moment);
+      }
+    }
     for (const {event, start} of eventList) {
-      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + ({paste: PASTE_SECONDS, whole: WHOLE_SECONDS}[event.action] || PRINT_SECONDS) + 0.1));
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, findRest(start + ({paste: PASTE_SECONDS, whole: WHOLE_SECONDS}[event.action] || PRINT_SECONDS) + 0.1)));
     }
   });
 </script>
