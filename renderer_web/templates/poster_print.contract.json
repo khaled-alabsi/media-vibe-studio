@@ -1,0 +1,79 @@
+{
+  "template": "poster_print",
+  "hint": "A singer's opening as a screen print: the portrait is printed colour by colour, the song and the name under it",
+  "use_for": "the opening of a singer's or a band's story in the concert-poster look: the portrait fills the tall frame, from the first second printed in one ink; at each `ink` a further colour is pulled down over the paper, and the last pull (`photo`) leaves the photo in its own colours; under the chin the best-known song and then the name are printed in large poster letters (`print`). Tall video only. Needs one tall portrait with the face in its upper half, as the request's picture (`resource:<file>`), and the box of the face, which you read off the portrait. In a dark look use `stage_bar`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "face", "song", "name"],
+    "properties": {
+      "src": {
+        "title": "The portrait",
+        "type": "string",
+        "hint": "A .jpg or .png file; it fills the frame",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a tall colour portrait of the singer, the face in its upper half; the face box is read off this very picture"
+      },
+      "face": {
+        "title": "The face",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "w", "h"],
+        "description": "the box of the singer's face in the portrait, from hairline to chin and ear to ear; the words stand under its lower edge and never cover it",
+        "properties": {
+          "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's left edge, as a share of the photo's width"},
+          "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1, "description": "the box's top edge, as a share of the photo's height"},
+          "w": {"title": "Width", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's width, as a share of the photo's width"},
+          "h": {"title": "Height", "type": "number", "minimum": 0.02, "maximum": 1, "description": "the box's height, as a share of the photo's height"}
+        }
+      },
+      "genre": {
+        "title": "Kind of music (sets the lettering)",
+        "type": "string",
+        "enum": ["rock", "metal", "pop", "soul", "country", "hiphop"],
+        "enum_titles": {"rock": "Rock", "metal": "Metal", "pop": "Pop", "soul": "Soul and jazz", "country": "Country", "hiphop": "Hip-hop"},
+        "description": "the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"
+      },
+      "song": {"title": "The song", "type": "string", "maxLength": 36, "hint": "For example Summer Rain", "description": "the song the singer is best known for, as the voice names it"},
+      "name": {"title": "The name", "type": "string", "maxLength": 30, "hint": "For example Anna Berg", "description": "the singer's or the band's name, as the voice says it"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "ink": {
+      "hint": "The next colour is pulled down over the picture",
+      "targets": "one of the inks yellow, blue and photo",
+      "fixed_targets": ["yellow", "blue", "photo"],
+      "does": "`yellow` and `blue`: that ink is pulled down over the whole frame in a second and a half and stays; `photo`: the last pull leaves the portrait in its own colours. Use them in this order, one at the start of each sentence, `photo` on the sentence that says the name"
+    },
+    "print": {
+      "hint": "The song or the name is printed under the face",
+      "targets": "one of the names song and name",
+      "fixed_targets": ["song", "name"],
+      "does": "`song`: the song is printed under the chin in large letters, one line after the other; `name`: the name is printed under it in yellow. Put each on the word of the voice that says it"
+    }
+  },
+  "design_notes": [
+    "Open the portrait's file and look at it before you write the face box: it is read off the picture, never guessed. The words take the frame from row 1,000 to row 1,500, so choose a portrait whose chin stands above that; one with almost nothing under the chin is refused.",
+    "Choose a portrait with strong light and a coloured background: the print lives from large areas of colour. A face half in deep shadow is hard to know again in one ink.",
+    "Give all three inks, each on its own sentence, so the picture changes with every sentence. `photo` comes last: nobody has seen the portrait's own colours before the name is said.",
+    "Use this tool for the first scene of a singer's video, once.",
+    "Name the kind of music once for the video, and give every scene that takes `genre` the same one."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-photo.jpg",
+      "face": {"x": 0.395, "y": 0.16, "w": 0.115, "h": 0.21},
+      "genre": "pop",
+      "song": "The Long Road Home",
+      "name": "Ada Example"
+    },
+    "events": [
+      {"animation": 1, "action": "ink", "targets": ["yellow"]},
+      {"animation": 1, "action": "print", "targets": ["song"]},
+      {"animation": 2, "action": "ink", "targets": ["blue"]},
+      {"animation": 3, "action": "ink", "targets": ["photo"]},
+      {"animation": 3, "action": "print", "targets": ["name"]}
+    ]
+  }
+}

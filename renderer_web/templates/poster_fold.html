@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poster_fold</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script>
+  // Each photo is a poster that folds open over the one before it, from the top down, like the poster out of a record's sleeve; its creases
+  // flatten and are gone. data and events: `definePhotoRun` in poster_kit.js.
+  const PART_COUNT = 4;                    // the sheet is folded into this many parts
+  const PART_STEP_SHARE = 0.19;            // each part starts this much of the change after the one above it
+  const PART_SHARE = 0.36;                 // and opens in this much of it
+  const CREASE_FROM_SHARE = 0.75;          // the creases fade over the rest of the change
+  const {ease, clamp, makeCanvas} = PosterKit;
+  let sheet = null;
+
+  const drawChange = ({context, width, height, share, drawTop, drawBelow}) => {
+    drawTop();
+    sheet = sheet || makeCanvas(width, height);
+    const sheetContext = sheet.getContext("2d");
+    const partHeight = height / PART_COUNT;
+    let top = 0;
+    // 1. The new photo is drawn once by itself, then laid part by part, each part as high as it is open and dark while it stands up.
+    const screen = context.canvas;
+    const kept = makeCanvas(width, height);
+    kept.getContext("2d").drawImage(screen, 0, 0);
+    drawBelow();
+    sheetContext.drawImage(screen, 0, 0);
+    context.drawImage(kept, 0, 0);
+    for (let part = 0; part < PART_COUNT; part += 1) {
+      const open = ease((share - part * PART_STEP_SHARE) / PART_SHARE);
+      if (open <= 0) {
+        break;
+      }
+      const shown = partHeight * Math.sin((open * Math.PI) / 2);
+      context.drawImage(sheet, 0, part * partHeight, width, partHeight, 0, top, width, shown);
+      context.fillStyle = `rgba(20, 20, 40, ${0.42 * (1 - open)})`;
+      context.fillRect(0, top, width, shown);
+      top += shown;
+    }
+    // 2. The sheet's shadow on the poster below it.
+    if (top > 0 && top < height) {
+      const shade = context.createLinearGradient(0, top, 0, top + 60);
+      shade.addColorStop(0, "rgba(20, 20, 40, 0.45)");
+      shade.addColorStop(1, "rgba(20, 20, 40, 0)");
+      context.fillStyle = shade;
+      context.fillRect(0, top, width, 60);
+    }
+    // 3. The creases.
+    const crease = 1 - ease((share - CREASE_FROM_SHARE) / (1 - CREASE_FROM_SHARE));
+    for (let part = 1; part < PART_COUNT && share > part * PART_STEP_SHARE + PART_SHARE; part += 1) {
+      context.fillStyle = `rgba(20, 20, 40, ${0.22 * clamp(crease)})`;
+      context.fillRect(0, part * partHeight - 3, width, 3);
+      context.fillStyle = `rgba(255, 255, 255, ${0.5 * clamp(crease)})`;
+      context.fillRect(0, part * partHeight, width, 3);
+    }
+  };
+  PosterKit.definePhotoRun({toolName: "poster_fold", changeSeconds: 1.15, drawChange});
+</script>
+</body>
+</html>

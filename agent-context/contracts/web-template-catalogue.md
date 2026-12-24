@@ -1648,6 +1648,135 @@ Actions:
 {"template":"place_dive","header":"Place dive","web_data":{"name":"Santorini","country":"Greece","lat":36.4,"lon":25.43,"pictures":[{"id":"region","src":"sample:example-space-region.jpg","width_km":150},{"id":"island","src":"sample:example-space-place.jpg","width_km":60}]},"animations":[{"animation":1,"events":[{"action":"country","targets":[]}]},{"animation":2,"events":[{"action":"map","targets":[]},{"action":"zoom","targets":["region"]}]},{"animation":3,"events":[{"action":"zoom","targets":["island"]},{"action":"name","targets":[]}]}]}
 ```
 
+## `poster_column`
+
+Use for: a part of a life told over photos that fill the frame, in the concert-poster look: the photos are posters round an advertising column in the street, and at each `show` the column turns until the next one stands in front, flat and filling the frame; a place and a year are printed in poster letters under the face at their words and leave again (`place`, `year`). The calmest of the poster tools: fits several people, a family, a wedding, a loss. Tall video only. Needs one to six photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For the same in a dark look use `footage_mix`; the other poster tools change their photos in another way (`poster_fold`, `poster_tear`), so two scenes in a row never look alike.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"},"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"tint":{"type":"string","enum":["natural","sun","rose","lagoon","sea","peach","plum"],"description":"the two inks a black and white photo is printed in, another pair for each photo that follows; `natural`, or left out, for a colour photo"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the column turns to the left in a little more than a second until the named photo stands in front. Put it on the word the photo belongs to. The first photo comes by itself at the scene's start; name it in a `show` of the first animation when no word is printed on it there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place or name is printed in cream letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year is printed in yellow, under its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"poster_column","header":"Poster column","web_data":{"genre":"pop","photos":[{"id":"cousin","src":"sample:example-photo.jpg","tint":"sun"},{"id":"brother","src":"sample:example-young.jpg","tint":"lagoon","place":"Carl"},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["cousin"]}]},{"animation":2,"events":[{"action":"show","targets":["brother"]},{"action":"place","targets":["brother"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+```
+
+## `poster_fold`
+
+Use for: a part of a life told over photos that fill the frame, in the concert-poster look: each photo is printed in two inks or in its own colours and folds open from the top down over the one before, like the poster out of a record's sleeve, its creases flattening away (`show`); a place and a year are printed in poster letters under the face at their words and leave again (`place`, `year`). Tall video only. Needs one to six photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For the same in a dark look use `footage_mix`; the other poster tools change their photos in another way (`poster_tear`, `poster_column`), so two scenes in a row never look alike.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"},"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"tint":{"type":"string","enum":["natural","sun","rose","lagoon","sea","peach","plum"],"description":"the two inks a black and white photo is printed in, another pair for each photo that follows; `natural`, or left out, for a colour photo"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the named photo folds open from the top down over the one before it, in a little more than a second. Put it on the word the photo belongs to. The first photo folds open by itself at the scene's start; name it in a `show` of the first animation when no word is printed on it there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place is printed in cream letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year is printed in yellow, under its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"poster_fold","header":"Poster fold","web_data":{"genre":"pop","photos":[{"id":"home","src":"sample:example-photo.jpg","tint":"sun","place":"Lisbon","year":1941},{"id":"young","src":"sample:example-young.jpg","tint":"rose"},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"place","targets":["home"]},{"action":"year","targets":["home"]}]},{"animation":2,"events":[{"action":"show","targets":["young"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+```
+
+## `poster_print`
+
+Use for: the opening of a singer's or a band's story in the concert-poster look: the portrait fills the tall frame, from the first second printed in one ink; at each `ink` a further colour is pulled down over the paper, and the last pull (`photo`) leaves the photo in its own colours; under the chin the best-known song and then the name are printed in large poster letters (`print`). Tall video only. Needs one tall portrait with the face in its upper half, as the request's picture (`resource:<file>`), and the box of the face, which you read off the portrait. In a dark look use `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["src","face","song","name"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a tall colour portrait of the singer, the face in its upper half; the face box is read off this very picture"},"face":{"required":["x","y","w","h"],"description":"the box of the singer's face in the portrait, from hairline to chin and ear to ear; the words stand under its lower edge and never cover it","properties":{"x":{"type":"number","minimum":0,"maximum":1,"description":"the box's left edge, as a share of the photo's width"},"y":{"type":"number","minimum":0,"maximum":1,"description":"the box's top edge, as a share of the photo's height"},"w":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's width, as a share of the photo's width"},"h":{"type":"number","minimum":0.02,"maximum":1,"description":"the box's height, as a share of the photo's height"}}},"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"},"song":{"type":"string","maxLength":36,"description":"the song the singer is best known for, as the voice names it"},"name":{"type":"string","maxLength":30,"description":"the singer's or the band's name, as the voice says it"}}}
+```
+
+Ids:
+
+Actions:
+- `ink` (targets: one of the inks yellow, blue and photo): `yellow` and `blue`: that ink is pulled down over the whole frame in a second and a half and stays; `photo`: the last pull leaves the portrait in its own colours. Use them in this order, one at the start of each sentence, `photo` on the sentence that says the name
+- `print` (targets: one of the names song and name): `song`: the song is printed under the chin in large letters, one line after the other; `name`: the name is printed under it in yellow. Put each on the word of the voice that says it
+
+```json
+{"template":"poster_print","header":"Poster print","web_data":{"src":"sample:example-photo.jpg","face":{"x":0.395,"y":0.16,"w":0.115,"h":0.21},"genre":"pop","song":"The Long Road Home","name":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"ink","targets":["yellow"]},{"action":"print","targets":["song"]}]},{"animation":2,"events":[{"action":"ink","targets":["blue"]}]},{"animation":3,"events":[{"action":"ink","targets":["photo"]},{"action":"print","targets":["name"]}]}]}
+```
+
+## `poster_quote`
+
+Use for: a person's own words in the concert-poster look: the photo fills the frame while the narrator leads in to the words; at `open` the camera draws back until the photo stands across the top of a poster and coloured paper comes up under it; at `print` the words are printed there line by line as the voice speaks them, then who said them. Fits a photo of two people best: the camera starts at one and draws back to both. Tall video only. Needs one photo as the request's picture (`resource:<file>`), wide or tall. In a dark look use `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, alone or with the one they speak of; a wide photo of two people works best"},"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"},"tint":{"type":"string","enum":["natural","sun","rose","lagoon","sea","peach","plum"],"description":"the two inks a black and white photo is printed in; `natural`, or left out, for a colour photo"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle while the photo still fills the frame, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"paper":{"type":"string","enum":["coral","navy","teal","plum"],"description":"the paper the words are printed on; left out: coral"},"words":{"type":"string","maxLength":140,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks"},"who":{"type":"string","maxLength":30,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the camera draws back from the full photo in a little more than a second until it stands whole across the top, and coloured paper comes up under it. Put it on the last words before the quotation
+- `print` (targets: one of the names words and who): `words`: the words are printed line by line over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is printed under them in yellow
+
+```json
+{"template":"poster_quote","header":"Poster quote","web_data":{"src":"sample:example-photo.jpg","genre":"pop","paper":"coral","words":"I would do it all again.","who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"print","targets":["words"]}]},{"animation":3,"events":[{"action":"print","targets":["who"]}]}]}
+```
+
+## `poster_tear`
+
+Use for: a part of a life told over photos that fill the frame, in the concert-poster look: the photos are posters pasted over each other, and at each `show` the one on top is torn off along a ragged white edge, the next one under it; a place and a year are printed in poster letters under the face at their words and leave again (`place`, `year`). Fits a change, a break or years that follow each other fast. Tall video only. Needs one to six photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For the same in a dark look use `footage_mix`; the other poster tools change their photos in another way (`poster_fold`, `poster_column`), so two scenes in a row never look alike.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"},"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"tint":{"type":"string","enum":["natural","sun","rose","lagoon","sea","peach","plum"],"description":"the two inks a black and white photo is printed in, another pair for each photo that follows; `natural`, or left out, for a colour photo"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the photo on top is torn off from the top down in about a second, and the named photo is under it. Put it on the word the photo belongs to. The first photo comes by itself at the scene's start; name it in a `show` of the first animation when no word is printed on it there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place is printed in cream letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year is printed in yellow, under its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"poster_tear","header":"Poster tear","web_data":{"genre":"pop","photos":[{"id":"start","src":"sample:example-photo.jpg","tint":"sea"},{"id":"band","src":"sample:example-young.jpg","tint":"peach","year":1961},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["band"]},{"action":"year","targets":["band"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+```
+
+## `poster_wall`
+
+Use for: a singer's best-known songs in the concert-poster look: each song is a coloured poster with a photo, rolled down on a light plaster wall at the words that start it (`paste`); its title and year are printed at the title's word (`title`), a last line such as who the record named or a number one at its own word (`foot`); the camera goes from one poster to the next and at the end out to all of them (`whole`). Tall video only. Needs one photo to a song as the request's pictures (`resource:<file>`), two to six posters. In a dark look, or to show gold and platinum records, use `gold_disc_wall`.
+
+`web_data` shape:
+
+```json
+{"required":["posters"],"properties":{"genre":{"type":"string","enum":["rock","metal","pop","soul","country","hiphop"],"description":"the singer's kind of music; the poster letters take its font. The same one in every scene of the video; left out: pop"},"posters":{"type":"array","minItems":2,"maxItems":6,"description":"the songs in the order the voice names them, then posters that hang on the wall from the start (`hangs`)","items":{"required":["id","src","title"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the singer or the band in the time of the song; it is shown as a square"},"title":{"type":"string","maxLength":32,"description":"the song's title, as the voice names it"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the song's own year"},"foot":{"type":"string","maxLength":24,"description":"a few words the voice says about the song: who the record named, a number one, an award"},"paper":{"type":"string","enum":["yellow","teal","coral","peach","blue","cream"],"description":"the poster's paper, another one for each poster; left out: the next one of the list"},"tint":{"type":"string","enum":["natural","sun","rose","lagoon","sea","peach","plum"],"description":"the two inks a black and white photo is printed in; `natural`, or left out, for a colour photo"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the square's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"hangs":{"type":"boolean","description":"true for a poster of a song the video named in an earlier scene: it hangs on the wall from the start, is never pasted, and is seen when the camera draws back"}}}}}}
+```
+
+Ids:
+- poster: posters[].id
+
+Actions:
+- `paste` (targets: one poster id): the camera goes to the named poster's place and the poster is rolled down there in about a second, its title still missing. Put it on the first word of the song's sentence
+- `title` (targets: one poster id): the song's title and its year are printed on the named poster. Put it on the word that names the song
+- `foot` (targets: one poster id): the named poster's last line is printed at its foot. Put it on the words that say it
+- `whole` (targets: none): the camera draws back in about a second until all posters stand in the frame, and holds. Use it once, after the last song's words; leave at least 2 seconds after it
+
+```json
+{"template":"poster_wall","header":"Poster wall","web_data":{"genre":"pop","posters":[{"id":"rain","src":"sample:example-young.jpg","tint":"sun","title":"Summer Rain","year":1965,"foot":"Ada Example"},{"id":"home","src":"sample:example-later.jpg","title":"Home","year":1988,"foot":"Number one"},{"id":"road","src":"sample:example-photo.jpg","title":"The Long Road","hangs":true},{"id":"band","src":"sample:example-young.jpg","tint":"sea","title":"The Examples","hangs":true}]},"animations":[{"animation":1,"events":[{"action":"paste","targets":["rain"]},{"action":"title","targets":["rain"]}]},{"animation":2,"events":[{"action":"foot","targets":["rain"]},{"action":"paste","targets":["home"]}]},{"animation":3,"events":[{"action":"title","targets":["home"]},{"action":"foot","targets":["home"]},{"action":"whole","targets":[]}]}]}
+```
+
 ## `process_path`
 
 Use for: a process: the main path across the screen as big cards, and under any step the side paths that leave it (a rejection, a request sent back, a dispute), each with a word on its arrow and a colour for good, warning or bad. No icons: a video shows none. For explaining a business process to a viewer, where a plain flowchart would look small and grey. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows), wide video only.

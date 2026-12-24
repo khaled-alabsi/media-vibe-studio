@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poster_wall</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<style>
+  #wall { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #wall > canvas { position: absolute; }
+  .poster { position: absolute; width: 940px; height: 1400px; transform-origin: 50% 50%; }
+  .poster .sheet { position: absolute; left: 0; top: 0; width: 940px; overflow: hidden; box-shadow: 10px 16px 34px rgba(80, 40, 20, 0.38); }
+  .poster .sheet canvas { position: absolute; left: 40px; top: 40px; }
+  .poster .roll { position: absolute; left: -8px; width: 956px; height: 70px; background: linear-gradient(to bottom, #b9a48f 0%, #ffffff 35%, #a08a76 100%); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><div id="wall"></div><canvas id="grain"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script>
+  // A singer's songs as posters on a sunlit wall: a poster is rolled down at the words that start its song, its title is printed at the title's
+  // word, a last line (who the record named, a number one) at its own; the camera goes from one poster to the next and at the end out to all.
+  // data: {genre, posters: [{id, src, title, year, foot, paper, tint, aim, hangs}]}; `hangs`: the poster is on the wall from the start.
+  // events: paste, title, foot (each names one poster), whole (none).
+  const {INK, SAFE, PRINT_SECONDS, clamp, ease, mix, toCss, makeCanvas, makeRandom, makeLine, breakLargest} = PosterKit;
+  const PAPERS = {yellow: {paper: INK.yellow, ink: INK.navy}, teal: {paper: [98, 200, 196], ink: [140, 24, 40]}, coral: {paper: INK.coral, ink: INK.cream},
+                  peach: {paper: [255, 168, 142], ink: INK.navy}, blue: {paper: [120, 190, 226], ink: INK.navy}, cream: {paper: [255, 236, 206], ink: [150, 34, 44]}};
+  const POSTER = {width: 940, height: 1400, margin: 40, photo: 860, inset: 56, titleTop: 922, titleHeight: 370, footPx: 96, footTop: 1286};
+  const PLACE_LIST = [{x: 110, y: 420, turn: -1}, {x: 1190, y: 2240, turn: 1.1}, {x: 1200, y: 400, turn: 0.8}, {x: 100, y: 2230, turn: -0.7}, {x: 110, y: 4060, turn: 0.9}, {x: 1190, y: 4070, turn: -0.8}];
+  const VIEW_Y_SHARE = 0.47;               // what the camera looks at stands at this height of the frame
+  const PASTE_SECONDS = 1.1;
+  const MOVE_SECONDS = 1.0;                // the camera goes to the next poster in this long, and gets there as the poster rolls down
+  const WHOLE_SECONDS = 1.2;
+  const WALL_ROOM_PX = 900;                // the plaster goes on this far round the posters
+
+  const makePlaster = (width, height) => {
+    const plaster = makeCanvas(width, height);
+    const context = plaster.getContext("2d");
+    const random = makeRandom(99);
+    const light = context.createLinearGradient(0, 0, width, height);
+    light.addColorStop(0, "#fff3dd");
+    light.addColorStop(1, "#f3d9c3");
+    context.fillStyle = light;
+    context.fillRect(0, 0, width, height);
+    for (let number = 0; number < 6500; number += 1) {   // small raised spots, lit from the top left
+      const [x, y, size, turn] = [random() * width, random() * height, 3 + random() * 14, random() * 3];
+      context.globalAlpha = 0.03 + random() * 0.05;
+      for (const [colour, dx, dy] of [["#a98468", 2, 3], ["#ffffff", 0, 0]]) {
+        context.fillStyle = colour;
+        context.beginPath();
+        context.ellipse(x + dx, y + dy, size, size * 0.6, turn, 0, 7);
+        context.fill();
+      }
+    }
+
+    return plaster;
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const font = await PosterKit.loadLettering(data.genre);
+    const wall = document.getElementById("wall");
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
+    const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start ?? Infinity;
+
+    // 1. The posters: those pasted in the scene in the order of their events, then those that hang there from the start.
+    const startOf = (poster) => (poster.hangs ? Infinity : findStart("paste", poster.id));
+    const orderedList = data.posters.map((poster, index) => ({poster, index})).sort((one, other) => startOf(one.poster) - startOf(other.poster) || one.index - other.index);
+    const sheetList = [];
+    for (const [number, {poster, index}] of orderedList.entries()) {
+      const place = PLACE_LIST[number];
+      const {paper, ink} = PAPERS[poster.paper || Object.keys(PAPERS)[index % 4]];
+      const box = Object.assign(document.createElement("div"), {className: "poster"});
+      Object.assign(box.style, {left: `${place.x}px`, top: `${place.y}px`, transform: `rotate(${place.turn}deg)`});
+      const sheet = Object.assign(document.createElement("div"), {className: "sheet"});
+      sheet.style.background = toCss(paper);
+      const photo = await PosterKit.makePhoto({kit, data, src: poster.src, tint: poster.tint, aim: poster.aim, width: POSTER.photo, height: POSTER.photo, push: 0});
+      const photoCanvas = makeCanvas(POSTER.photo, POSTER.photo);
+      photo.draw(photoCanvas.getContext("2d"), 0);
+      const roll = Object.assign(document.createElement("div"), {className: "roll"});
+      sheet.append(photoCanvas);
+      box.append(sheet, roll);
+      wall.append(box);
+      // the words: the title as large as its room allows, the year on the right and the last line on the left under it
+      const room = POSTER.width - 2 * POSTER.inset;
+      const {lineList, size} = breakLargest({text: poster.title, font, width: room, height: POSTER.titleHeight, mostLines: 2, mostSize: 330});
+      const titleList = lineList.map((text) => makeLine({parent: sheet, text, font, size, width: room, className: "is-flat"}));
+      const titleHeight = titleList.reduce((sum, line) => sum + line.height * 0.86, 0);
+      titleList.forEach((line, row) => Object.assign(line.element.style, {left: `${POSTER.inset}px`, top: `${POSTER.titleTop + (POSTER.titleHeight - titleHeight) / 2 + row * line.height * 0.86}px`}));
+      const yearLine = poster.year ? makeLine({parent: sheet, text: String(poster.year), font, size: POSTER.footPx, width: 260, className: "is-flat"}) : null;
+      const footLine = poster.foot ? makeLine({parent: sheet, text: poster.foot, font, size: POSTER.footPx, width: room - (yearLine ? yearLine.width + 40 : 0), className: "is-flat"}) : null;
+      if (yearLine) {
+        Object.assign(yearLine.element.style, {left: `${POSTER.width - POSTER.inset - yearLine.width}px`, top: `${POSTER.footTop}px`});
+      }
+      if (footLine) {
+        Object.assign(footLine.element.style, {left: `${POSTER.inset}px`, top: `${POSTER.footTop + (POSTER.footPx - footLine.size)}px`});
+      }
+      const wordList = [...titleList.map((line, row) => ({line, action: "title", key: "title", id: `title:${row + 1}`})),
+                        ...(yearLine ? [{line: yearLine, action: "title", key: "year", id: "year"}] : []), ...(footLine ? [{line: footLine, action: "foot", key: "foot", id: "foot"}] : [])];
+      wordList.forEach(({line, key, id}) => {
+        line.element.style.color = toCss(ink);
+        kit.registerText(`${poster.id}:${id}`, line.element);
+        kit.markField(line.element, `posters.${index}.${key}`, `posters.${index}.${key}`);
+      });
+      kit.markField(photoCanvas, `posters.${index}`, `posters.${index}.src`);
+      sheetList.push({poster, place, sheet, roll, box, wordList: wordList.map((word) => ({...word, start: poster.hangs ? -Infinity : findStart(word.action, poster.id)})), start: startOf(poster)});
+      if (!poster.hangs && startOf(poster) === Infinity) {
+        kit.sayNote(`The poster "${poster.id}" is never pasted: give it a "paste" on the word that starts its song.`);
+      }
+    }
+    const usedList = PLACE_LIST.slice(0, sheetList.length);
+    const area = {left: Math.min(...usedList.map((place) => place.x)), right: Math.max(...usedList.map((place) => place.x)) + POSTER.width,
+                  top: Math.min(...usedList.map((place) => place.y)), bottom: Math.max(...usedList.map((place) => place.y)) + POSTER.height};
+    const plaster = makePlaster((area.right - area.left + 2 * WALL_ROOM_PX) / 2, (area.bottom - area.top + 4 * WALL_ROOM_PX) / 2);
+    Object.assign(plaster.style, {left: `${area.left - WALL_ROOM_PX}px`, top: `${area.top - 2 * WALL_ROOM_PX}px`, width: `${plaster.width * 2}px`, height: `${plaster.height * 2}px`});
+    wall.prepend(plaster);
+    const grainCanvas = Object.assign(document.getElementById("grain"), {width, height});
+    grainCanvas.getContext("2d").drawImage(PosterKit.makeGrain(width, height), 0, 0);
+    grainCanvas.style.pointerEvents = "none";
+
+    // 2. Where the camera stands: before each poster from its paste on, then before all of them.
+    const pastedList = sheetList.filter((one) => one.start < Infinity);
+    const viewOf = ({place}) => ({x: place.x + POSTER.width / 2, y: place.y + POSTER.height * 0.56, zoom: 1});
+    const wholeZoom = Math.min((width - 60) / (area.right - area.left), (SAFE.bottom + 130 - 150) / (area.bottom - area.top));
+    const wholeView = {x: (area.left + area.right) / 2, y: (area.top + area.bottom) / 2 + (height * VIEW_Y_SHARE - 890) / wholeZoom, zoom: wholeZoom};
+    const wholeStart = eventList.find((entry) => entry.event.action === "whole")?.start ?? Infinity;
+    const stopList = pastedList.length ? pastedList.map((one, number) => ({start: number === 0 ? -Infinity : one.start - MOVE_SECONDS * 0.6, seconds: MOVE_SECONDS, view: viewOf(one)}))
+                                       : [{start: -Infinity, seconds: MOVE_SECONDS, view: viewOf(sheetList[0])}];
+    if (wholeStart < Infinity) {
+      stopList.push({start: wholeStart, seconds: WHOLE_SECONDS, view: wholeView});
+    }
+    const findView = (time) => stopList.reduce((view, stop) => {
+      const share = stop.start === -Infinity ? 1 : ease((time - stop.start) / stop.seconds);
+
+      return {x: mix(view.x, stop.view.x, share), y: mix(view.y, stop.view.y, share), zoom: mix(view.zoom, stop.view.zoom, share)};
+    }, stopList[0].view);
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const {x, y, zoom} = findView(time);
+      const slowPush = 1 + 0.02 * clamp(time / sceneEnd);
+      const scale = zoom * (time >= wholeStart ? 1 + 0.02 * clamp(wholeStart / sceneEnd) * (1 - ease((time - wholeStart) / WHOLE_SECONDS)) : slowPush);
+      const [left, top] = [width / 2 - x * scale, height * VIEW_Y_SHARE - y * scale];
+      wall.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+      for (const one of sheetList) {
+        const share = one.poster.hangs ? 1 : clamp((time - one.start) / PASTE_SECONDS);
+        const shown = ease(share) * POSTER.height;
+        one.box.style.visibility = share > 0 ? "visible" : "hidden";
+        one.sheet.style.height = `${shown}px`;
+        Object.assign(one.roll.style, {top: `${shown - 6}px`, visibility: share > 0 && share < 1 ? "visible" : "hidden"});
+        // a poster that is not whole in the frame shows no words the checks could read as cut
+        const [posterTop, posterLeft] = [top + one.place.y * scale, left + one.place.x * scale];
+        const isInFrame = posterTop > -20 && posterLeft > -20 && posterLeft + POSTER.width * scale < width + 20 && posterTop + POSTER.height * scale < height + 20;
+        one.wordList.forEach(({line, start}) => line.setShown(share <= 0 || !(isInFrame || one.poster.hangs || time > start + 1) ? 0 : (time - start) / PRINT_SECONDS));
+      }
+      window.posterState = {time, view: {x, y, zoom}, frame: {width, height}, posters: sheetList.map((one) => ({id: one.poster.id, box: one.box.getBoundingClientRect().toJSON()}))};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 4. The layout report looks at each poster once its words stand, and at the whole wall once the camera is out.
+    for (const {event, start} of eventList) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + ({paste: PASTE_SECONDS, whole: WHOLE_SECONDS}[event.action] || PRINT_SECONDS) + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

@@ -102,6 +102,12 @@ MARKED_AT_THE_END = {
     "comic_page": ["frames.0", "frames.0.year", "frames.3", "frames.3.year"],
     "comic_quote": ["src", "text"],
     "comic_farewell": ["photos.0", "name", "born", "died", "place"],
+    "poster_print": ["src", "song", "name"],
+    "poster_fold": ["photos.2"],
+    "poster_tear": ["photos.2"],
+    "poster_column": ["photos.2"],
+    "poster_wall": ["posters.0", "posters.0.title", "posters.0.year", "posters.0.foot", "posters.1", "posters.1.title", "posters.2", "posters.3"],
+    "poster_quote": ["src", "words", "who"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
@@ -215,7 +221,8 @@ def test_no_tool_leaves_its_picture_without_marks_defect():
     unmarked_list = []
     for contract_path in sorted(TEMPLATES.glob("*.contract.json")):
         page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
-        if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece")):
+        # `definePhotoRun` is the whole page of three poster tools and marks what it draws
+        if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(")):
             unmarked_list.append(contract_path.name.split(".")[0])
     harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
 
@@ -251,7 +258,8 @@ def test_a_page_that_shows_one_item_at_a_time_marks_the_one_on_screen():
         missing = [path for path in paths if path not in found]
         harness.check(f"{tool} marks what is on screen", not missing, f"no mark for {missing}; marked {sorted(set(found))}")
         first_item = paths[0].rsplit(".", 1)[0] + ".0"
-        harness.check(f"{tool} no longer marks its first item", first_item not in found, f"marked {sorted(set(found))}")
+        if first_item not in paths:                                # a page that ends on all its items marks the first one too
+            harness.check(f"{tool} no longer marks its first item", first_item not in found, f"marked {sorted(set(found))}")
 
 
 # tool: an action that writes words of its own on the picture

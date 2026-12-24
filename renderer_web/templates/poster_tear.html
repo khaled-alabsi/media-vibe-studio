@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poster_tear</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script>
+  // The photos are posters pasted over each other: the one on top is torn off from the top down along a ragged edge that shows the white
+  // inside of its paper, and the next one is under it. data and events: `definePhotoRun` in poster_kit.js.
+  const {ease, mix, makeRandom} = PosterKit;
+  const POINT_STEP_PX = 9;                 // the ragged edge has a point this often
+  const SLIDE_PX = 120;                    // the torn sheet slides down this far as it is pulled off
+  const TILT = 0.12;                       // the tear runs down to one side, the next one to the other
+  const tearByNumber = new Map();
+  const findTear = (number, width) => {
+    if (!tearByNumber.has(number)) {
+      const seed = 11 + number * 13;
+      const random = makeRandom(seed);
+      const pointList = [];
+      for (let x = -20; x <= width + 20; x += POINT_STEP_PX) {
+        pointList.push({x, y: (random() - 0.5) * 26 + Math.sin(x / 90 + seed) * 22 + Math.sin(x / 210 + seed * 2) * 34, white: 16 + random() * 34});
+      }
+      tearByNumber.set(number, pointList);
+    }
+
+    return tearByNumber.get(number);
+  };
+
+  const drawChange = ({context, width, height, share, number, drawTop, drawBelow}) => {
+    drawBelow();
+    const front = mix(-140, height + 160, ease(share));
+    const tilt = number % 2 ? TILT : -TILT;
+    const readY = (point) => front + point.y + (point.x - width / 2) * tilt;
+    const traceEdge = (isWhiteEdge) => {
+      context.beginPath();
+      findTear(number, width).forEach((point, at) => context[at ? "lineTo" : "moveTo"](point.x, readY(point) - (isWhiteEdge ? point.white : 0)));
+      context.lineTo(width + 20, height + 400);
+      context.lineTo(-20, height + 400);
+      context.closePath();
+    };
+    context.save();
+    Object.assign(context, {shadowColor: "rgba(20, 20, 40, 0.5)", shadowBlur: 40, shadowOffsetY: -10, fillStyle: "#fffdf7"});
+    traceEdge(true);
+    context.fill();
+    context.restore();
+    context.save();
+    traceEdge(false);
+    context.clip();
+    context.translate(0, ease(share) * SLIDE_PX);
+    drawTop();
+    context.restore();
+  };
+  PosterKit.definePhotoRun({toolName: "poster_tear", changeSeconds: 0.95, drawChange});
+</script>
+</body>
+</html>

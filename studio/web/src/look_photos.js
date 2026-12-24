@@ -78,6 +78,16 @@ const WORKS = {
     write: hasYearNumber(writeWorks("records", "award", recordFields,
                                     {more: (content, entry) => ({...keepGenre(content, entry), artist: content.artist || NEW_WORDS})})),
   },
+  poster_wall: {
+    read: readWorks("posters", (one) => ({label: one.title, year: one.year, src: one.src, foot: one.foot})),
+    write: (entry, content) => {
+      const posters = writeItems(listLimits(entry, "posters"), content.items, (item) => ({src: item.src ?? NO_PICTURE, title: nameWork(item), year: readYear(item.year), foot: item.foot}),
+                                 () => ({src: NO_PICTURE, title: NEW_WORDS}));
+      const events = placeOneByOne(posters, content.items, (one) => ["paste", "title", ...(one.foot ? ["foot"] : [])].map((action) => ({action, targets: [one.id]})));
+      events[events.length - 1].push({action: "whole", targets: []});
+      return {data: {...keepGenre(content, entry), posters}, events};
+    },
+  },
 };
 
 // ---- a life in pictures: {items: [{id, src, year, label}], genre} ----
@@ -100,7 +110,22 @@ function writeYears(entry, content, {isFirstShown = false, closing = []} = {}) {
   return {data: {frames}, events};
 }
 
+// The poster tools with one photo after the other differ only in how a photo gives way to the next. The first photo stands from the start; its
+// `show` gives the first animation the action every scene needs there.
+const POSTER_RUN = {
+  read: readLife("photos", (one) => ({year: one.year, label: one.place})),
+  write: (entry, content) => {
+    const photos = writeItems(listLimits(entry, "photos"), content.items, (item) => ({src: item.src, place: item.label, year: readYear(item.year)}), sparePicture);
+    const events = placeOneByOne(photos, content.items, (one) => ["show", ...(one.place ? ["place"] : []), ...(one.year ? ["year"] : [])]
+      .map((action) => ({action, targets: [one.id]})));
+    return {data: {genre: content.genre ?? entry.example.data.genre, photos}, events};
+  },
+};
+
 const LIFE = {
+  poster_fold: POSTER_RUN,
+  poster_tear: POSTER_RUN,
+  poster_column: POSTER_RUN,
   comic_page: {
     read: readLife("frames", (one) => ({year: one.year, label: one.caption})),
     write: (entry, content) => writeYears(entry, content, {isFirstShown: true, closing: [{action: "whole", targets: []}]}),
@@ -232,6 +257,11 @@ const WORDS = {
       return {data: {src: content.src, face, paper: entry.example.data.paper, quote: content.words}, events: null};      // the form lists the paper as still from the example
     },
   },
+  poster_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
+    settings: ["genre", "paper"],
+  },
 };
 
 const WHO = {
@@ -254,6 +284,11 @@ const WHO = {
       const [{from, to}] = entry.example.data.shots;
       return {data: {...writeFace(content), kicker: content.kicker, song: content.known || NEW_WORDS, name: content.name, shots: [{src: content.src, from, to}]}, events: null};
     },
+    settings: ["genre"],
+  },
+  poster_print: {
+    read: (data) => ({...readFace(data), items: [], name: data.name, known: data.song}),
+    write: (entry, content) => ({data: {...writeFace(content), song: content.known || NEW_WORDS, name: content.name}, events: null}),
     settings: ["genre"],
   },
 };
