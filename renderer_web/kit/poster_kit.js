@@ -21,6 +21,9 @@
   const PRINT_SECONDS = 0.45;              // a line of words is printed in this long
   const LABEL_SECONDS = 3;                 // a place or a year leaves again after this long
   const LABEL_PX = {place: 118, year: 100, yearAlone: 230};
+  const LABEL_GAP_PX = 36;                 // between a place and a year on one line
+  const CHIN_ROOM_PX = 40;                // the room kept free under a large face's chin
+  const SMALLEST_LABEL_SHARE = 0.59;      // a place or a year shrinks to this much of its size at most, to stand clear of a face
 
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const ease = (value) => {
@@ -95,7 +98,8 @@
         const place = placeAt(share);
 
         return {left: place.left + face.x * place.width, top: place.top + (face.y - 0.3 * face.h) * place.height,
-                right: place.left + (face.x + face.w) * place.width, bottom: place.top + (face.y + 1.12 * face.h) * place.height};
+                right: place.left + (face.x + face.w) * place.width,
+                bottom: place.top + (face.y + face.h) * place.height + Math.min(CHIN_ROOM_PX, 0.12 * face.h * place.height)};
       }),
     };
   }
@@ -227,21 +231,47 @@
         if (lineList.length === 0) {
           continue;
         }
-        const blockHeight = lineList.reduce((sum, line) => sum + line.height, 0);
-        const blockWidth = Math.max(...lineList.map((line) => line.width));
         const boxList = [0, 0.5, 1].flatMap((share) => run.picture.listFaceBoxes(share));
-        const isFree = (top) => boxList.every((box) => box.bottom < top || box.top > top + blockHeight || box.left > SAFE.side + blockWidth || box.right < SAFE.side);
-        const top = [SAFE.bottom - blockHeight, SAFE.top].find(isFree);
-        if (top === undefined) {
+        // the words stand as large as the room beside the faces lets them
+        const findTop = (blockWidth, blockHeight) => [SAFE.bottom - blockHeight, SAFE.top].find((top) => boxList.every(
+          (box) => box.bottom < top || box.top > top + blockHeight || box.left > SAFE.side + blockWidth || box.right < SAFE.side));
+        const heightList = () => lineList.map((line) => line.height);
+        const widthList = () => lineList.map((line) => line.width);
+        const sum = (list) => list.reduce((total, one) => total + one, 0);
+        // one under the other, or, with less room, side by side on one line
+        const findPlace = () => {
+          const stackedTop = findTop(Math.max(...widthList()), sum(heightList()));
+          if (stackedTop !== undefined) {
+            return {top: stackedTop, isRow: false};
+          }
+          const rowWidth = sum(widthList()) + LABEL_GAP_PX * (lineList.length - 1);
+          const rowTop = rowWidth > width - 2 * SAFE.side ? undefined : findTop(rowWidth, Math.max(...heightList()));
+
+          return rowTop === undefined ? null : {top: rowTop, isRow: true};
+        };
+        const fullSizeList = lineList.map((line) => line.size);
+        let place = findPlace();
+        for (let share = 0.9; !place && share >= SMALLEST_LABEL_SHARE; share -= 0.1) {
+          lineList.forEach((line, number) => {
+            line.element.style.fontSize = `${Math.floor(fullSizeList[number] * share)}px`;
+            Object.assign(line, {height: line.element.offsetHeight, width: line.element.offsetWidth});
+          });
+          place = findPlace();
+        }
+        if (!place) {
           throw new Error(`${toolName}: the photo "${run.id}" leaves no place for its words beside the face. Choose a photo with the face higher up, or leave its place and year out.`);
         }
         // the words stand until the next photo has begun to come, never cut short before it
         const leaveAt = Math.min(run.end - changeSeconds + 0.15, Math.max(...lineList.map((line) => line.start)) + LABEL_SECONDS);
-        let row = top;
+        let {top} = place;
+        let left = SAFE.side;
+        const rowHeight = Math.max(...heightList());
         for (const line of lineList) {
-          Object.assign(line.element.style, {left: `${SAFE.side}px`, top: `${row}px`});
-          row += line.height;
-          labelList.push({...line, runId: run.id, leaveAt, top: row - line.height});
+          const lineTop = place.isRow ? place.top + rowHeight - line.height : top;
+          Object.assign(line.element.style, {left: `${left}px`, top: `${lineTop}px`});
+          labelList.push({...line, runId: run.id, leaveAt, top: lineTop, left});
+          top += place.isRow ? 0 : line.height;
+          left += place.isRow ? line.width + LABEL_GAP_PX : 0;
         }
       }
 
@@ -266,7 +296,7 @@
         kit.markField(canvas, `photos.${run.index}`, `photos.${run.index}.src`);
         labelList.forEach((line) => line.setShown(Math.min((time - line.start) / PRINT_SECONDS, (line.leaveAt - time) / 0.3)));
         window.posterState = {time, shown: run.id, share, faceBoxes: run.picture.listFaceBoxes(readPush(run, time)), frame: {width, height},
-                              labels: labelList.map(({runId, key, top, height: lineHeight, width: lineWidth}) => ({runId, key, top, bottom: top + lineHeight, right: SAFE.side + lineWidth}))};
+                              labels: labelList.map(({runId, key, top, left, height: lineHeight, width: lineWidth}) => ({runId, key, top, bottom: top + lineHeight, left, right: left + lineWidth}))};
       };
       kit.onSeek(drawMoment);
       drawMoment(0);

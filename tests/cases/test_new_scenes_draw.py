@@ -162,7 +162,8 @@ def test_no_example_lists_a_thing_that_its_scene_never_shows_defect():
             if used_set.intersection(action_list):      # an action that names nothing shows them all
                 continue
             unseen_list += [f"{entry['name']}: {item[id_path.split('.')[-1]]}" for item in entry["example"]["data"].get(list_key, [])
-                            if isinstance(item, dict) and str(item.get(id_path.split(".")[-1])) not in named_set]
+                            if isinstance(item, dict) and not item.get("hangs")       # a poster that hangs on the wall from the start
+                            and str(item.get(id_path.split(".")[-1])) not in named_set]
     harness.check("each thing an example lists is shown by one of its animations", unseen_list == [], str(unseen_list))
 
 

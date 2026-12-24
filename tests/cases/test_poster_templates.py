@@ -87,6 +87,22 @@ def test_a_photo_with_no_free_place_for_its_words_is_refused_in_words():
     harness.check("the photo is refused, and the message says what to do", "Choose a photo with the face higher up" in str(found.get("error")), str(found)[:300])
 
 
+def test_words_with_little_room_under_a_face_shrink_to_it_defect():
+    # Defect: a school portrait left little room under its chin, a place over a year needs more, and the build refused the photo after the
+    # whole voice was spoken. Fix: the words shrink, or stand side by side on one line.
+    photo = _write_photo(824, 1464)
+    data = {"genre": "pop", "photos": [{"id": "one", "src": photo, "place": "Los Angeles", "year": 1941}]}
+    event_list = [(1, _event("place", "one", at=0.3)), (1, _event("year", "one", at=0.5))]
+    case_list = [_make_case(tool, data, event_list, time=2.6, faces={photo: [{"x": 0.1644, "y": 0.1582, "w": 0.6561, "h": 0.5035}]}) for tool in RUN_TOOL_LIST]
+    for tool, found in zip(RUN_TOOL_LIST, page_probe.probe(case_list)):
+        face = found["state"]["faceBoxes"][0]
+        [place, year] = found["state"]["labels"]
+        harness.check(f"{tool}: the place and the year stand under the face", found["shown"] == ["one:place", "one:year"]
+                      and all(face["bottom"] <= label["top"] and label["bottom"] <= LOWEST_LINE + 1 and label["right"] <= 1080 - SIDE_MARGIN for label in (place, year)),
+                      str(found)[:400])
+        harness.check(f"{tool}: the two words do not touch", place["right"] < year["left"] or place["bottom"] <= year["top"], str(found)[:400])
+
+
 def test_the_first_ink_reaches_the_edges_of_the_frame_from_the_first_second_defect():
     # Defect: the portrait is smaller at the start than at the end, and its inks ended before the frame did: a cream margin stood round the print.
     # Fix: the inks are printed past the frame.
