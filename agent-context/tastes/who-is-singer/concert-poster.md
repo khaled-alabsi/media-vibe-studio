@@ -10,7 +10,10 @@ The order of the scenes, the words, the voice and the music stay the style's.
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-The owner, of the draft this taste was built from: "Nice accepted."
+Example and template: `agent-context/styles/examples/who-is-singer/tastes/concert-poster/` (its `README.md` names the sample, and
+`template/` is the project a new video starts as a copy of).
+
+The owner, of the draft this taste was built from and of its first whole video: "Nice accepted."
 
 ## Every worker
 

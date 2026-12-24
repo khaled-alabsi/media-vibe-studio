@@ -1,6 +1,6 @@
 {
   "template": "poster_print",
-  "hint": "A singer's opening as a screen print: the portrait is printed colour by colour, the song and the name under it",
+  "hint": "A singer's opening, printed colour by colour, with the song and the name under it",
   "use_for": "the opening of a singer's or a band's story in the concert-poster look: the portrait fills the tall frame, from the first second printed in one ink; at each `ink` a further colour is pulled down over the paper, and the last pull (`photo`) leaves the photo in its own colours; under the chin the best-known song and then the name are printed in large poster letters (`print`). Tall video only. Needs one tall portrait with the face in its upper half, as the request's picture (`resource:<file>`), and the box of the face, which you read off the portrait. In a dark look use `stage_bar`",
   "data_schema": {
     "type": "object",
