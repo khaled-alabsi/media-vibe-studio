@@ -181,7 +181,7 @@ class AttemptLog:
         self.output_snapshot.mkdir(parents=True, exist_ok=True)
         for name, path in copy_name_utils.build_copy_names(targets).items():
             if path.is_file():
-                shutil.copy2(path, self.output_snapshot / name)
+                shutil.copyfile(path, self.output_snapshot / name)
 
     def _write_json(self,
                     name: str,

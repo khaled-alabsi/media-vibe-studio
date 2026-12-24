@@ -181,7 +181,7 @@ def copy_made_files(source_dir: Path,
         source_file = source_dir / maker_service.MEDIA_DIR_NAME / name
         if source_file.is_file():
             (target_dir / maker_service.MEDIA_DIR_NAME).mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source_file, target_dir / maker_service.MEDIA_DIR_NAME / name)
+            shutil.copyfile(source_file, target_dir / maker_service.MEDIA_DIR_NAME / name)
 
 
 def make_short_from_project(projects_dir: Path,

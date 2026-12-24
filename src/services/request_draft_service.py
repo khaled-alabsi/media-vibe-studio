@@ -265,7 +265,7 @@ def copy_library_pictures(cast_list: list[dict],
             continue
         name = f"{member['id']}{Path(path).suffix.lower()}"
         if not (resources_dir / name).exists():
-            shutil.copy2(path, resources_dir / name)
+            shutil.copyfile(path, resources_dir / name)
         picture_dict[member["id"]] = name
         credit_list += [credit for credit in member_credit_list if credit not in credit_list]
 

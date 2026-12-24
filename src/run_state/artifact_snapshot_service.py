@@ -36,7 +36,7 @@ class Snapshot:
         absent = set()
         for name, path in files.items():
             if path.is_file():
-                shutil.copy2(path, into / name)
+                shutil.copyfile(path, into / name)
             else:
                 absent.add(name)
 
@@ -57,7 +57,7 @@ class Snapshot:
                 continue
             if saved.is_file():
                 path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(saved, path)
+                shutil.copyfile(saved, path)
                 restored.append(name)
 
         return restored

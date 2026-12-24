@@ -127,7 +127,7 @@ def _seed_clip_cache(cache_dir: Path,
     target_dir.mkdir(parents=True, exist_ok=True)
     for clip in cache_dir.glob("*.mp4"):
         if not (target_dir / clip.name).exists():
-            shutil.copy2(clip, target_dir / clip.name)
+            shutil.copyfile(clip, target_dir / clip.name)
 
 
 def _keep_made_clips(cache_dir: Path,
@@ -140,7 +140,7 @@ def _keep_made_clips(cache_dir: Path,
     cache_dir.mkdir(parents=True, exist_ok=True)
     for clip in made_dir.glob("*.mp4"):
         if not (cache_dir / clip.name).exists() and ".part" not in clip.name:
-            shutil.copy2(clip, cache_dir / clip.name)
+            shutil.copyfile(clip, cache_dir / clip.name)
 
 
 def read_progress(line_list: list[str],

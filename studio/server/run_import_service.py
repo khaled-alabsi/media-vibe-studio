@@ -182,7 +182,7 @@ def import_run_as_project(projects_dir: Path,
         media_dir = Path(side_name) / "media"
         media_dir.mkdir()
         for name, media_name in name_dict.items():
-            shutil.copy2(run_dir / RUN_RESOURCES_DIR / name, media_dir / media_name)
+            shutil.copyfile(run_dir / RUN_RESOURCES_DIR / name, media_dir / media_name)
         project = project_store.create_project_from_content(projects_dir=projects_dir, content=content,
                                                             content_dir=Path(side_name), owner=owner)
     for picture in project["pictures"]:

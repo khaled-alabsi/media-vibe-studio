@@ -38,6 +38,7 @@ from steps import casting_service
 from steps import chain_dispatch_service
 from steps import picture_prompt_service
 from steps import validation_service
+from utils import folder_copy_utils
 from utils import json_store_utils
 from utils import retired_names_utils
 from validators import scene_validator
@@ -544,7 +545,7 @@ def copy_scene_to_edits(ctx: RunContext,
         keep_dir = edits_root / f"{slug}-{stamp}-{copy_number}"
     scene_dir = build_scene_dir(ctx, slug)
     if scene_dir.is_dir():
-        shutil.copytree(scene_dir, keep_dir)
+        folder_copy_utils.copy_folder(source=scene_dir, target=keep_dir)
     keep_dir.mkdir(parents=True, exist_ok=True)
     record_path = record_file_service.build_record_path(ctx.paths, slug)
     if record_path.is_file():

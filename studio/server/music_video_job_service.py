@@ -436,7 +436,7 @@ def _keep_stills(workspace_dir: Path,
     name_list = []
     for still in sorted(work_dir.glob(f"{stem}-t*.png")):
         still_dir.mkdir(exist_ok=True)
-        shutil.copy2(still, still_dir / still.name)
+        shutil.copyfile(still, still_dir / still.name)
         name_list.append(f"{still_dir.name}/{still.name}")
 
     return name_list

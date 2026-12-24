@@ -7,7 +7,6 @@ on from those files as they do for any run."""
 from __future__ import annotations
 
 import math
-import os
 import re
 import shutil
 from pathlib import Path
@@ -155,7 +154,8 @@ CAMERA_MOVE_ACTIONS = {"spotlight_photo": ("focus", "wide")}  # each photo tool'
 WORDS_PER_SECOND_BY_LANGUAGE = {"ar": 1.68}                   # Higgs speaking the Arabic vowels text: 321 words in 191.2 s of speech (bench-lab records, 2026-12-22); a language not listed is counted at WORDS_PER_SECOND
 MIN_CAMERA_HOLD_SECONDS = 3.0                                # the camera rests at least this long before it moves again
 CAMERA_BOX_TOOLS = ("spotlight_photo", "footage_mix")          # the photo tools whose `focus` moves the camera onto a box
-FACE_TOUR_TOOL = "face_tour"                                  # the group photo toured face by face: its `visit` moves the camera onto a face
+MEDIA_RECORD_FILE = "00_resources_made_from.json"              # in a build's run folder: the size and time of the picture each copy was made from
+FACE_TOUR_TOOL = "face_tour"                                 # the group photo toured face by face: its `visit` moves the camera onto a face
 MIN_SIDEWAYS_SHARE = 0.08                                  # a box centre this share of the photo's width aside is a move left or right
 
 
@@ -1516,19 +1516,12 @@ def write_run_folder(project: dict,
     return slug_list
 
 
-def _is_copy_current(source: Path,
-                     target: Path) -> bool:
-    """Say whether the run's copy `target` was made from `source` as it is now: the copy keeps the source's modification
-    time, and a picture its size too (a recording's copy can be shorter, its black start cut)."""
+def _describe_media_file(source: Path) -> dict[str, int]:
+    """Give me what says that a kept picture is still the same one: its size and when it was last changed."""
 
-    if not target.exists():
-        return False
     source_stat = source.stat()
-    target_stat = target.stat()
-    if source_stat.st_mtime_ns != target_stat.st_mtime_ns:
-        return False
 
-    return source.suffix.lower() == ".mp4" or source_stat.st_size == target_stat.st_size
+    return {"size": source_stat.st_size, "changedNs": source_stat.st_mtime_ns}
 
 
 def copy_project_media(media_dir: Path,
@@ -1541,17 +1534,23 @@ def copy_project_media(media_dir: Path,
         return 0
     target_dir = output_root / request_sections.RUN_RESOURCES_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
+    # what each copy was made from; never the copy's own date, since a security program reports a program that sets file dates
+    record_file = output_root / MEDIA_RECORD_FILE
+    made_from_dict = json_store_utils.read_json(record_file) if record_file.is_file() else {}
     copied = 0
     for source in sorted(media_dir.iterdir()):
         target = target_dir / source.name
-        if not source.is_file() or _is_copy_current(source=source, target=target):
+        if not source.is_file():
+            continue
+        source_dict = _describe_media_file(source)
+        if target.exists() and made_from_dict.get(source.name) == source_dict:
             continue
         if source.suffix.lower() == ".mp4":
             recording_trim_service.trim_black_lead(source, target)
         else:
-            shutil.copy2(source, target)
-        source_stat = source.stat()
-        os.utime(target, ns=(source_stat.st_atime_ns, source_stat.st_mtime_ns))   # the copy says which source it was made from
+            shutil.copyfile(source, target)
+        made_from_dict[source.name] = source_dict
+        json_store_utils.write_json(path=record_file, payload=made_from_dict)
         copied += 1
 
     return copied

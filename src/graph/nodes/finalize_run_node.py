@@ -50,6 +50,7 @@ from steps import scene_build_service
 from steps import single_scene_export_service
 from steps import validation_service
 from utils import display_path_utils
+from utils import folder_copy_utils
 
 PHASE = "finalize"
 PHASE_NUMBER = output_contract.PHASE_NUMBERS[PHASE]
@@ -151,7 +152,7 @@ def _send_scene_back(ctx: RunContext,
     scene_dir = scene_build_service.build_scene_dir(ctx, slug)
     record_path = record_file_service.build_record_path(ctx.paths, slug)
     shutil.rmtree(aside_dir, ignore_errors=True)
-    shutil.copytree(scene_dir, aside_dir / CUT_SCENE_DIR_NAME)
+    folder_copy_utils.copy_folder(source=scene_dir, target=aside_dir / CUT_SCENE_DIR_NAME)
     shutil.copyfile(record_path, aside_dir / record_path.name)
     finding_list = [{"code": CUT_ISSUE_CODE, "detail": f"the final review ({issue['severity']}): {issue['detail']}",
                      "fix": issue["fix"]} for issue in issue_list]
@@ -169,7 +170,7 @@ def _send_scene_back(ctx: RunContext,
         work_one_node.rebuild_phase_file(ctx)
         return True
     shutil.rmtree(scene_dir)
-    shutil.copytree(aside_dir / CUT_SCENE_DIR_NAME, scene_dir)
+    folder_copy_utils.copy_folder(source=aside_dir / CUT_SCENE_DIR_NAME, target=scene_dir)
     shutil.copyfile(aside_dir / record_path.name, record_path)
     ctx.log.warning(f"  {slug}: the repair was refused; the accepted picture is kept")
 

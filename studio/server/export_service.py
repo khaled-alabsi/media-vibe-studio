@@ -177,7 +177,7 @@ def export_project(projects_dir: Path,
     for name in sorted({name for scene in project["scenes"] for name in _find_resource_names(value=scene.get("data"))}):
         source = projects_dir / project["folder"] / RESOURCES_DIR / re.sub(r"[^A-Za-z0-9._-]", "_", name)
         if source.is_file():
-            shutil.copy2(source, resources_dir / source.name)
+            shutil.copyfile(source, resources_dir / source.name)
         else:
             missing_list.append(name)
     file_list = sorted(path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file())

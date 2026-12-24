@@ -169,4 +169,4 @@ def copy_resources(folder: Path,
     target_dir = output_root / request_sections.RUN_RESOURCES_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
     for name in name_list:
-        shutil.copy2(folder / request_sections.RESOURCES_DIR / name, target_dir / name)
+        shutil.copyfile(folder / request_sections.RESOURCES_DIR / name, target_dir / name)
