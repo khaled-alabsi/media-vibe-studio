@@ -1,0 +1,1537 @@
+{
+ "name": "Who was Audrey Hepburn (film set, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "audrey-hepburn-need-to-give",
+ "thread": "A girl whose father walked out and who starved in the war had a terrible need to give affection; films made her a star, and in the end she gave it to hungry children.",
+ "drawingLook": "pencil",
+ "pictures": [
+  {
+   "file": "role-1-chauffeur-car.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A large white mansion with a dark roof, two chimneys, eight windows and a porch with columns stands under a grey sky with a white moon. A string with four paper lanterns hangs across it. In front stands a big dark old car seen from the side, and a chauffeur's white cap with a dark peak lies on its bonnet. A white suitcase with two straps stands beside the car. Nobody is there.",
+   "review": {
+    "critic_saw": "a mansion with a car, Sabrina",
+    "accepted": true,
+    "prompt_passes": [
+     "A chauffeur's cap lies on the bonnet of a big old car before a rich family's mansion.",
+     "A big old car of about 1950 stands on the drive of a white mansion, a chauffeur's cap on its bonnet, a travelling suitcase beside it, party lanterns over the garden.",
+     "A large white mansion with a dark roof, two chimneys, eight windows and a porch with columns stands under a grey sky with a white moon. A string with four paper lanterns hangs across it. In front stands a big dark old car seen from the side, and a chauffeur's white cap with a dark peak lies on its bonnet. A white suitcase with two straps stands beside the car. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a chauffeur's cap on an old car before a mansion",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil on white paper, hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the chauffeur of a rich family's mansion",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-mission.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "A white mission church with a bell in its tower and a cross on top stands between three tall palms, a white sun behind it, a river before it. On a table in front stand a microscope and three medicine bottles, each with a plain cross on it, and a rosary with white beads and a cross lies at the table's edge. Nobody is there.",
+   "review": {
+    "critic_saw": "a mission church, The Nun's Story",
+    "accepted": true,
+    "prompt_passes": [
+     "A nun's rosary lies beside a microscope and medicine bottles before a mission church under palms.",
+     "A white mission church with a bell stands among palms at a river; on a table in front stand a microscope and three medicine bottles, and a rosary lies there.",
+     "A white mission church with a bell in its tower and a cross on top stands between three tall palms, a white sun behind it, a river before it. On a table in front stand a microscope and three medicine bottles, each with a plain cross on it, and a rosary with white beads and a cross lies at the table's edge. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the rosary and the microscope of a nursing nun before a mission church",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil on white paper, hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a nun who nurses at a mission",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-paris-books.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "The Eiffel Tower rises high over the roofs of Paris under a grey sky. In front stands a tall pile of five thick books with blank backs, and an old photographer's camera with a round lens stands on top. Five balloons, three white and two dark, float at the right on strings tied to the books. Nobody is there.",
+   "review": {
+    "critic_saw": "Paris, Funny Face",
+    "accepted": true,
+    "prompt_passes": [
+     "A photographer's camera lies on a pile of books before the Eiffel Tower.",
+     "A camera of the nineteen fifties on a tall pile of old books, a bunch of balloons tied to the books, behind them the roofs of Paris and the Eiffel Tower.",
+     "The Eiffel Tower rises high over the roofs of Paris under a grey sky. In front stands a tall pile of five thick books with blank backs, and an old photographer's camera with a round lens stands on top. Five balloons, three white and two dark, float at the right on strings tied to the books. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a camera on a pile of books in Paris",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil on white paper, hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "books and a fashion photographer in Paris",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-rome-scooter.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "The Colosseum with its three rows of dark arches stands under a grey sky with a big white sun. On the empty white square before it stands a dark motor scooter seen from the side, with a round lamp, a mirror and two spoked wheels. A small white crown with three points lies on its seat. Nobody is there.",
+   "review": {
+    "critic_saw": "the Colosseum with a scooter, Roman Holiday",
+    "accepted": true,
+    "prompt_passes": [
+     "A princess's crown lies on the seat of a motor scooter before the Colosseum in Rome.",
+     "A motor scooter of about 1950 stands on a sunny square in Rome, a small crown on its seat, the Colosseum behind it.",
+     "The Colosseum with its three rows of dark arches stands under a grey sky with a big white sun. On the empty white square before it stands a dark motor scooter seen from the side, with a round lamp, a mirror and two spoked wheels. A small white crown with three points lies on its seat. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a crown on a scooter before the Colosseum",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil on white paper, hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a princess on a free day in Rome",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-flower-basket.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "An old theatre with four white columns, a pointed gable, a double door and three steps stands under a grey sky. A gas lamp stands at the left. In front stands a big woven basket with a round handle, full of white and grey flowers, and at the right an old gramophone with a box and a big dark horn. Nobody is there.",
+   "review": {
+    "critic_saw": "a theatre with flowers, My Fair Lady",
+    "accepted": true,
+    "prompt_passes": [
+     "A flower seller's basket stands beside a gramophone before the columns of an old London theatre.",
+     "A flower seller's full basket and an old gramophone with a big horn stand on the street before a theatre with columns, a gas lamp at the left.",
+     "An old theatre with four white columns, a pointed gable, a double door and three steps stands under a grey sky. A gas lamp stands at the left. In front stands a big woven basket with a round handle, full of white and grey flowers, and at the right an old gramophone with a box and a big dark horn. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a flower seller's basket and a gramophone before a theatre",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil on white paper, hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a flower seller and a professor of speech",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-new-york-window.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a pencil drawing by the program",
+   "prompt": "Between two white curtains a window shows the tall towers of New York under a grey sky with a white sun. On the wide white sill a grey cat sits on a dark packed suitcase and looks at us. Beside it stand a white cup of steaming coffee and a white paper bag with a roll that looks out. In front lie a string of white pearls and a pair of dark glasses. Nobody is there.",
+   "review": {
+    "critic_saw": "a New York window, Breakfast at Tiffany's",
+    "accepted": true,
+    "prompt_passes": [
+     "A cat sits on a packed suitcase at a window over New York, a string of pearls and dark glasses lie beside a coffee.",
+     "A cat on a packed suitcase before a window with curtains, the towers of New York outside; on the sill a cup of coffee, a roll in a paper bag, a string of pearls and dark glasses.",
+     "Between two white curtains a window shows the tall towers of New York under a grey sky with a white sun. On the wide white sill a grey cat sits on a dark packed suitcase and looks at us. Beside it stand a white cup of steaming coffee and a white paper bag with a roll that looks out. In front lie a string of white pearls and a pair of dark glasses. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a cat on a suitcase at a window over New York, with pearls and dark glasses",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "graphite pencil on white paper, hatched shading",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "Holly's window in New York",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "holly-hat.jpg",
+   "credit": "Audrey Hepburn in the trailer of Breakfast at Tiffany's, 1961 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_Tiffany's.jpg"
+  },
+  {
+   "file": "children-pans.jpg",
+   "credit": "Two children going for food in the hunger winter, Amsterdam, 1945 (cut), Emmy Andriesse, public domain, https://commons.wikimedia.org/wiki/File:Hongerwinter_WO_II,_SFA003012721.jpg"
+  },
+  {
+   "file": "ixelles-1930.jpg",
+   "credit": "Ixelles, Brussels, Place Sainte-Croix on an old postcard (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Bruxelles-Ixelles._La_Place_Ste_Croix,_GP027691.jpg"
+  },
+  {
+   "file": "ixelles-street.jpg",
+   "credit": "La rue des Champs Elysées, Ixelles, painting of 1930 (cut, enlarged), photo Véronique Baccarini, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:La_rue_des_Champs_Elysées_Ixelles.jpg"
+  },
+  {
+   "file": "rotterdam-1940.jpg",
+   "credit": "Rotterdam after the bombing of May 1940 (cut, enlarged), Geschiedenis van Zuid-Holland, CC BY 2.0, https://www.flickr.com/photo.gne?id=3861220033"
+  },
+  {
+   "file": "ballet-shoes.jpg",
+   "credit": "Ballet shoes (cut, enlarged), BeJaMarie, CC BY 2.0, https://www.flickr.com/photo.gne?id=4874169000"
+  },
+  {
+   "file": "hungry-children.jpg",
+   "credit": "Two children in the hunger winter, 1945 (cut), Emmy Andriesse, public domain, https://commons.wikimedia.org/wiki/File:Hongerwinter_WO_II,_SFA003012719.jpg"
+  },
+  {
+   "file": "arnhem-church.jpg",
+   "credit": "The Eusebius church in Arnhem in ruins, 1945 (cut), Emmy Andriesse for Anefo, public domain, https://commons.wikimedia.org/wiki/File:Eusebiuskerk_in_puin_PK-F-A.03807.jpg"
+  },
+  {
+   "file": "london-tram.jpg",
+   "credit": "A street in London in the 1940s (cut, enlarged), Leonard Bentley, CC BY-SA 2.0, https://www.flickr.com/photo.gne?id=5661003995"
+  },
+  {
+   "file": "quo-vadis.jpg",
+   "credit": "Audrey Hepburn in a costume test for Quo Vadis, 1950 (cut, enlarged), MGM, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_Quo_Vadis_1950.jpg"
+  },
+  {
+   "file": "gigi.jpg",
+   "credit": "Audrey Hepburn and Cathleen Nesbitt in Gigi, 1951 (cut, enlarged), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_and_Cathleen_Nesbitt_Gigi.jpg"
+  },
+  {
+   "file": "christmas-1950.jpg",
+   "credit": "Audrey Hepburn at Christmas, 1950 (cut, enlarged), Picturegoer, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_celebrating_Christmas_1950.jpg"
+  },
+  {
+   "file": "1953-roman-holiday-rome.mp4",
+   "credit": "Trailer of Roman Holiday, 1953 (cut, enlarged, without its sound), Paramount, public domain, Wikimedia Commons, ROMAN HOLIDAY – Trailer 1953.webm"
+  },
+  {
+   "file": "1953-roman-holiday-princess.mp4",
+   "credit": "Trailer of Roman Holiday, 1953 (cut, enlarged, without its sound), Paramount, public domain, Wikimedia Commons, ROMAN HOLIDAY – Trailer 1953.webm"
+  },
+  {
+   "file": "oscar.jpg",
+   "credit": "A copy of the Oscar statuette (cut, enlarged), arnybo, CC BY-SA 2.0, https://www.flickr.com/photo.gne?id=15411737854"
+  },
+  {
+   "file": "peppard.jpg",
+   "credit": "Audrey Hepburn and George Peppard, 1961 (cut, enlarged), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_and_George_Peppard.jpg"
+  },
+  {
+   "file": "guitar.jpg",
+   "credit": "Audrey Hepburn with a guitar, 1961 (cut, enlarged), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_Moon_River.jpg"
+  },
+  {
+   "file": "fair-lady-set.jpg",
+   "credit": "Harry Stradling and Audrey Hepburn on the set of My Fair Lady, 1964 (cut, enlarged), Warner Bros., public domain, https://commons.wikimedia.org/wiki/File:Harry_Stradling-Audrey_Hepburn_in_My_Fair_Lady.jpg"
+  },
+  {
+   "file": "nixon.jpg",
+   "credit": "Marni Nixon at a book signing (cut, enlarged), John Morton, CC BY-SA 2.0, https://www.flickr.com/photo.gne?id=3306822513"
+  },
+  {
+   "file": "stage-1957.jpg",
+   "credit": "Audrey Hepburn in Funny Face, 1957 (cut, enlarged), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn-Funny_Face.jpg"
+  },
+  {
+   "file": "lake-lucerne.jpg",
+   "credit": "Audrey Hepburn on Lake Lucerne, 1956 (cut), Comet Photo AG, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_auf_dem_Vierwaldstättersee_(01).jpg"
+  },
+  {
+   "file": "winter-1968.jpg",
+   "credit": "Audrey Hepburn in Grenoble, 1968 (cut, enlarged), Ron Kroon for Anefo, CC0, Wikimedia Commons, Bestanddeelnr 921-0655"
+  },
+  {
+   "file": "dublin.jpg",
+   "credit": "A street in Dublin in the 1960s (cut, enlarged), National Library of Ireland, no known copyright restrictions, https://www.flickr.com/photo.gne?id=7459404340"
+  },
+  {
+   "file": "senate-1991.jpg",
+   "credit": "Audrey Hepburn in Washington, 1991 (cut, enlarged), Maureen Keating, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_and_Senator_Paul_Simon,_1991.jpg"
+  },
+  {
+   "file": "unicef-1989.jpg",
+   "credit": "Audrey Hepburn in the Netherlands for UNICEF, 1989 (cut, enlarged), Rob Bogaerts for Anefo, CC0, Wikimedia Commons, Bestanddeelnr 934-5055"
+  },
+  {
+   "file": "somali-boy.jpg",
+   "credit": "A boy in Somalia (cut, enlarged), Monica's Dad, CC BY 2.0, https://www.flickr.com/photo.gne?id=386796598"
+  },
+  {
+   "file": "somalia-baby.jpg",
+   "credit": "A soldier with a baby in Somalia (cut, enlarged), National Museum of the U.S. Navy, public domain, https://www.flickr.com/photo.gne?id=20656342955"
+  },
+  {
+   "file": "waldorf-1988.jpg",
+   "credit": "Audrey Hepburn in New York, 1988 (cut, enlarged), Samjonesx, CC BY-SA 4.0, Wikimedia Commons, Ross, Steve - 1988-11-30, with Audrey Hepburn at the Waldorf Astoria"
+  },
+  {
+   "file": "philadelphia-1990.jpg",
+   "credit": "Audrey Hepburn in Philadelphia, 1990 (cut, enlarged), Bill Cramer, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Audrey-hepburn-michael-tilson-thomas-by-bill-cramer.jpg"
+  },
+  {
+   "file": "oscar-night.jpg",
+   "credit": "Audrey Hepburn, 1954 (cut), United Press, public domain, https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_(Oscar).jpg"
+  },
+  {
+   "file": "ballet-1956.jpg",
+   "credit": "Audrey Hepburn, 1956 (cut, enlarged), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Hepburn_ballet_1956.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of her roles pass before her face, the New York window of Breakfast at Tiffany's last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "car",
+      "src": "resource:role-1-chauffeur-car.png"
+     },
+     {
+      "id": "mission",
+      "src": "resource:role-2-mission.png"
+     },
+     {
+      "id": "books",
+      "src": "resource:role-3-paris-books.png"
+     },
+     {
+      "id": "scooter",
+      "src": "resource:role-4-rome-scooter.png"
+     },
+     {
+      "id": "basket",
+      "src": "resource:role-5-flower-basket.png"
+     },
+     {
+      "id": "window",
+      "src": "resource:role-6-new-york-window.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Holly and the hungry girl",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the woman whose window was the last drawing, then her name and the hungry girl she had been.",
+   "turn": "from an elegant woman in New York to a girl who eats flower bulbs",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "holly",
+      "kind": "photo",
+      "src": "resource:holly-hat.jpg",
+      "move": "push_in",
+      "y": 0.45
+     },
+     {
+      "id": "hunger",
+      "kind": "photo",
+      "src": "resource:children-pans.jpg",
+      "move": "push_in",
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Audrey Hepburn",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know her from Breakfast at Tiffany's, as Holly Golightly.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "holly"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Du kennst sie aus „Frühstück bei Tiffany“, als Holly Golightly."
+    },
+    {
+     "words": "The actress Audrey Hepburn was once a girl so hungry that she ate tulip bulbs.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Holly Golightly"
+     },
+     "events": [
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.12
+      },
+      {
+       "action": "show",
+       "targets": [
+        "hunger"
+       ],
+       "at": 0.75
+      }
+     ],
+     "subtitle": "Die Schauspielerin Audrey Hepburn war einmal ein Mädchen, das vor Hunger Tulpenzwiebeln aß."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a girl so hungry that she ate tulip bulbs; the life now says who she was and how she came to starve.",
+   "turn": "from a girl with a father and a dream to a young woman who has lost both",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "brussels",
+      "src": "resource:ixelles-1930.jpg",
+      "year": 1929,
+      "caption": "Brussels"
+     },
+     {
+      "id": "street",
+      "src": "resource:ixelles-street.jpg",
+      "year": 1935
+     },
+     {
+      "id": "war",
+      "src": "resource:rotterdam-1940.jpg",
+      "year": 1940,
+      "caption": "Rotterdam, May 1940"
+     },
+     {
+      "id": "dance",
+      "src": "resource:ballet-shoes.jpg",
+      "year": 1944
+     },
+     {
+      "id": "hunger",
+      "src": "resource:hungry-children.jpg",
+      "year": 1945
+     },
+     {
+      "id": "ruins",
+      "src": "resource:arnhem-church.jpg",
+      "year": 1945
+     },
+     {
+      "id": "london",
+      "src": "resource:london-tram.jpg",
+      "year": 1948,
+      "caption": "London"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That hungry girl came into the world in Brussels in nineteen twenty-nine. Her father walked out when she was six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "so hungry"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "brussels"
+       ],
+       "at": 0.3
+      },
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Dieses hungrige Mädchen kam 1929 in Brüssel zur Welt. Als sie sechs war, verließ ihr Vater die Familie."
+    },
+    {
+     "words": "Her mother hoped the Netherlands would be safe and took her there. But the Nazis invaded.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Her father walked out"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "war"
+       ],
+       "at": 0.72
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "war"
+       ],
+       "at": 0.78
+      }
+     ],
+     "subtitle": "Ihre Mutter hoffte, die Niederlande seien sicher, und brachte sie dorthin. Aber die Nazis marschierten ein."
+    },
+    {
+     "words": "With the blinds closed, she danced to raise money for the resistance.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "the Nazis invaded"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dance"
+       ],
+       "at": 0.04
+      }
+     ],
+     "subtitle": "Bei geschlossenen Jalousien tanzte sie, um Geld für den Widerstand zu sammeln."
+    },
+    {
+     "words": "But she had too little food, and fell severely ill.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she danced"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "hunger"
+       ],
+       "at": 0.04
+      }
+     ],
+     "subtitle": "Aber sie hatte zu wenig zu essen und wurde schwer krank."
+    },
+    {
+     "words": "After the war, she trained as a dancer in London. But the war had left her far behind.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "severely ill"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "london"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "london"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Nach dem Krieg ließ sie sich in London zur Tänzerin ausbilden. Aber der Krieg hatte sie weit zurückgeworfen."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-films",
+   "title": "The films",
+   "titleIsDefault": true,
+   "context": "She has just learned that she fell too far behind to dance; now comes what she did in its place, and what it asked of her.",
+   "turn": "from a dancer who is too far behind to a star with an Oscar who is replaced and says sorry",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "first_test",
+      "kind": "photo",
+      "src": "resource:quo-vadis.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "gigi",
+      "kind": "photo",
+      "src": "resource:gigi.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "before_test",
+      "kind": "photo",
+      "src": "resource:christmas-1950.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "rome",
+      "kind": "clip",
+      "src": "resource:1953-roman-holiday-rome.mp4",
+      "clip_start": 0,
+      "clip_end": 4.3
+     },
+     {
+      "id": "princess",
+      "kind": "clip",
+      "src": "resource:1953-roman-holiday-princess.mp4",
+      "clip_start": 0,
+      "clip_end": 7.0
+     },
+     {
+      "id": "oscar",
+      "kind": "photo",
+      "src": "resource:oscar.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "holly_coffee",
+      "kind": "photo",
+      "src": "resource:peppard.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "holly_guitar",
+      "kind": "photo",
+      "src": "resource:guitar.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "flowers",
+      "kind": "photo",
+      "src": "resource:role-5-flower-basket.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "lady",
+      "kind": "photo",
+      "src": "resource:fair-lady-set.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "singer",
+      "kind": "photo",
+      "src": "resource:nixon.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "alone",
+      "kind": "photo",
+      "src": "resource:stage-1957.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "nixon",
+      "text": "Marni Nixon",
+      "place": "top_left"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "So she tried acting instead. The writer Colette chose her for Gigi, a play on Broadway.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "far behind"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first_test"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "gigi"
+       ],
+       "at": 0.42
+      }
+     ],
+     "subtitle": "Also versuchte sie es mit der Schauspielerei. Die Autorin Colette wählte sie für „Gigi“ aus, ein Stück am Broadway."
+    },
+    {
+     "words": "Soon she had a screen test for the film Roman Holiday.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "chose her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "before_test"
+       ],
+       "at": 0.04
+      }
+     ],
+     "subtitle": "Bald machte sie Probeaufnahmen für den Film „Ein Herz und eine Krone“."
+    },
+    {
+     "words": "In it, a princess slips away for a free day in Rome.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "Roman Holiday"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rome"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "stretch",
+       "targets": [
+        "rome"
+       ],
+       "at": 0.02,
+       "seconds": 5.5
+      }
+     ],
+     "subtitle": "Darin schleicht sich eine Prinzessin davon, für einen freien Tag in Rom."
+    },
+    {
+     "words": "Director William Wyler had the filming go on after Hepburn's scene. She sat up, grinned, and got the part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a princess"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "princess"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "stretch",
+       "targets": [
+        "princess"
+       ],
+       "at": 0.02,
+       "seconds": 9.6
+      }
+     ],
+     "subtitle": "Der Regisseur William Wyler ließ nach Hepburns Szene weiterfilmen. Sie setzte sich auf, grinste und bekam die Rolle."
+    },
+    {
+     "words": "At twenty-four, she won an Oscar for it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "got the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "oscar"
+       ],
+       "at": 0.35
+      }
+     ],
+     "subtitle": "Mit 24 gewann sie dafür einen Oscar."
+    },
+    {
+     "words": "Holly was harder to play. She lives off rich men, and hides her past.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "won an Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "holly_coffee"
+       ],
+       "at": 0.02
+      }
+     ],
+     "subtitle": "Holly war schwerer zu spielen. Sie lebt von reichen Männern und verbirgt ihre Vergangenheit."
+    },
+    {
+     "words": "Hepburn was an introvert. She said playing the outgoing Holly was the hardest thing she ever did.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Holly"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "holly_guitar"
+       ],
+       "at": 0.02
+      }
+     ],
+     "subtitle": "Hepburn war introvertiert. Sie sagte, die kontaktfreudige Holly zu spielen, sei das Schwerste gewesen, was sie je getan habe."
+    },
+    {
+     "words": "My Fair Lady was also hard. She plays a flower seller, and a professor makes a lady of her.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the hardest thing"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "flowers"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "lady"
+       ],
+       "at": 0.6
+      }
+     ],
+     "subtitle": "Auch „My Fair Lady“ war schwer. Sie spielt eine Blumenverkäuferin, und ein Professor macht aus ihr eine Dame."
+    },
+    {
+     "words": "The singer Marni Nixon was thought more suitable for the songs. When Hepburn heard that Nixon would sing most, she walked off the set, then apologized.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "was also hard"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "singer"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "text",
+       "targets": [
+        "nixon"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.74
+      }
+     ],
+     "subtitle": "Die Sängerin Marni Nixon galt als geeigneter für die Lieder. Als Hepburn hörte, dass Nixon die meisten singen sollte, verließ sie das Set. Dann entschuldigte sie sich."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-home",
+   "title": "Home",
+   "titleIsDefault": true,
+   "context": "She has just left a film set in anger and said sorry; now the video says what mattered more to her than films.",
+   "turn": "from a star at work to a mother and daughter who gives",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:winter-1968.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:dublin.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "city",
+      "x": 0.02,
+      "y": 0.05,
+      "w": 0.96,
+      "h": 0.5,
+      "note": "Dublin"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Films meant less to her than her sons, Sean and Luca. So she largely gave up acting.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "walked off the set"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Filme bedeuteten ihr weniger als ihre Söhne Sean und Luca. Also gab sie die Schauspielerei weitgehend auf."
+    },
+    {
+     "words": "She also found the father who had left her. She supported him until he died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her sons"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "city"
+       ],
+       "at": 0.36
+      }
+     ],
+     "subtitle": "Sie fand auch ihren Vater wieder, der sie verlassen hatte. Sie unterstützte ihn bis zu seinem Tod."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-quote",
+   "title": "What she said of her need to give",
+   "titleIsDefault": true,
+   "context": "She has just supported the father who had left her; in her own words she now says why.",
+   "turn": "from a daughter who was left to a woman who knows why she gives",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "I myself was born with an enormous need for affection, and a terrible need to give it.",
+    "author": "Audrey Hepburn, 1991",
+    "face": {
+     "src": "resource:philadelphia-1990.jpg",
+     "focus": 0
+    }
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-one, asked why people loved her, she said this. \"I myself was born with an enormous need for affection. And a terrible need to give it.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "She supported him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.42
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.8
+      }
+     ],
+     "hold": 0.8,
+     "subtitle": "1991 wurde sie gefragt, warum die Menschen sie liebten. Sie sagte: „Ich selbst wurde mit einem enormen Bedürfnis nach Zuneigung geboren. Und mit einem unbändigen Bedürfnis, sie zu geben.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-children",
+   "title": "The children",
+   "titleIsDefault": true,
+   "context": "She has just named her terrible need to give affection; now comes whom she gave it to, and what she gave last.",
+   "turn": "from the girl who starved to the woman who goes to the starving",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:unicef-1989.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:somali-boy.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:somalia-baby.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:senate-1991.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:waldorf-1988.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "somalia",
+      "x": 0.05,
+      "y": 0.45,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "Somalia"
+     },
+     {
+      "id": "her",
+      "x": 0.23,
+      "y": 0.06,
+      "w": 0.48,
+      "h": 0.33,
+      "person": true
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "With UNICEF, the children's fund, she gave it to hungry children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "need to give it"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Mit UNICEF, dem Kinderhilfswerk, schenkte sie diese Zuneigung hungernden Kindern."
+    },
+    {
+     "words": "Flies often covered these children. Photographer John Isaac saw her hug them anyway.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "hungry children"
+     },
+     "events": [],
+     "subtitle": "Oft saßen Fliegen auf diesen Kindern. Der Fotograf John Isaac sah, wie Hepburn sie trotzdem in den Arm nahm."
+    },
+    {
+     "words": "In nineteen ninety-two, in Somalia, she saw children who had died of hunger.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "children"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "somalia"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "1992 sah sie in Somalia Kinder, die verhungert waren."
+    },
+    {
+     "words": "Then doctors found that she had a cancer they could not remove.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she saw children who had died of hunger"
+     },
+     "events": [],
+     "subtitle": "Dann fanden Ärzte bei ihr einen Krebs, den sie nicht entfernen konnten."
+    },
+    {
+     "words": "At Christmas, she gave coats to Sean, her partner Robert and the designer Givenchy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "could not remove"
+     },
+     "events": [],
+     "subtitle": "Zu Weihnachten schenkte sie Sean, ihrem Partner Robert und dem Modeschöpfer Givenchy Mäntel."
+    },
+    {
+     "words": "She said to them, \"Please think of me when you wear them.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she gave coats"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "her"
+       ],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "Sie sagte zu ihnen: „Bitte denkt an mich, wenn ihr sie tragt.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-death",
+   "title": "Her death",
+   "titleIsDefault": true,
+   "context": "She has asked her family to think of her; now the video says how her life ended and what she left.",
+   "turn": "from the woman to what she leaves",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:oscar-night.jpg",
+    "face": {
+     "x": 0.5,
+     "y": 0.05,
+     "w": 0.3,
+     "h": 0.23
+    },
+    "name": "Audrey Hepburn",
+    "born": 1929,
+    "died": 1993,
+    "place": "Switzerland"
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-three, she died of that cancer at home in Switzerland.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "think of me"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 4.8
+      }
+     ],
+     "subtitle": "1993 starb sie zu Hause in der Schweiz an diesem Krebs."
+    },
+    {
+     "words": "The girl who had starved left us films, and help for children who starve.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "died"
+     },
+     "events": [],
+     "subtitle": "Das Mädchen, das gehungert hatte, hinterließ uns Filme und Hilfe für hungernde Kinder."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After her death: a photo of her laughing at a ballet barre, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:ballet-1956.jpg",
+    "face": {
+     "x": 0.46,
+     "y": 0.0,
+     "w": 0.27,
+     "h": 0.17
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Audrey Hepburn film do you like best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6,
+     "subtitle": "Welcher Film mit Audrey Hepburn gefällt dir am besten?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
