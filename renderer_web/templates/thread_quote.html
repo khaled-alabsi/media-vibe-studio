@@ -150,10 +150,8 @@
       if (held) {
         K.drawSewing(context, now, heldLine, lineFrom, lineFrom + HELD_LINE_SECONDS, {hasNeedle: !isStill});
       }
-      if (!isStill && now < wordsEnd) {
-        K.drawRowNeedle(context, now, rows);
-      }
-      window.threadQuoteState = {time, size, lineCount: lineList.length, chin, linenTop, shownCount: wordList.filter((word) => now >= word.to).length, wordCount: wordList.length,
+      const needle = isStill ? null : K.drawRowNeedle(context, now, rows);
+      window.threadQuoteState = {time, needle, size, lineCount: lineList.length, chin, linenTop, shownCount: wordList.filter((word) => now >= word.to).length, wordCount: wordList.length,
                                  isTorn: Boolean(torn) && now >= torn.to + TEAR_AFTER_SECONDS,
                                  words: wordList.map(({text, x, y, width: wordWidth, from, to}) => ({text, left: x, right: x + wordWidth, top: y - size * CAPITAL_SHARE, bottom: y, from, to}))};
     };

@@ -375,7 +375,8 @@
         item.tearAt = item.kind === "tear" ? findStart("tear", spec.id) ?? Infinity : null;
         item.shakeAt = item.kind === "line" ? findStart("shake", spec.id) ?? Infinity : null;
         item.isCord = item.shakeAt !== null && item.shakeAt !== Infinity;
-        item.rows = item.word ? K.planRows([{x: item.left, y: item.baseline, width: item.word.width, ascent: item.word.ascent, colour: item.colour, row: 0, from: item.from, to: item.to}]) : null;
+        item.rows = item.word ? K.planRows([{x: item.left, y: item.baseline, width: item.word.width, ascent: item.word.ascent, colour: item.colour, row: 0,
+                                             from: item.from + Math.min(K.PULL_SECONDS, 0.4 * (item.to - item.from)), to: item.to}]) : null;   // the needle comes up first
         item.fillAt = item.kind === "heart" ? findStart("fill", spec.id) ?? Infinity : null;
         if (item.textList.length === 0) {
           const figure = Object.assign(document.createElement("div"), {className: "figure"});

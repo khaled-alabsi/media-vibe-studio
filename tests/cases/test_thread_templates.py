@@ -116,6 +116,25 @@ def test_the_words_are_stitched_as_they_are_spoken_inside_a_phones_picture():
                   all(box["left"] >= SIDE_MARGIN and box["right"] <= 1080 - SIDE_MARGIN + 25 and box["bottom"] <= LOWEST_LINE + 45 for box in last["boxes"]), str(last["boxes"])[:500])
 
 
+def test_the_needle_comes_out_of_the_cloth_and_dives_into_it_again_at_every_pull_defect():
+    # The defect: the needle slid along the cloth beside the letters, never came out of it and pulled no thread, so nothing looked sewn.
+    # The fix: at every pull it comes up at one hole, goes over with its thread and dives into the next one, and that hole is where the next pull begins.
+    data = {"src": _write_photo(), "words": QUOTE}
+    second_list = [round(2.0 + 0.1 * step, 2) for step in range(24)]
+    found_list = page_probe.probe([_make_case("thread_quote", data, [(1, _event("sew"))], READ_QUOTE, time=time) for time in second_list])
+    phase_list = [found["state"]["needle"] for found in found_list]
+    way_list = [phase for number, phase in enumerate(phase_list) if phase and (number == 0 or phase != phase_list[number - 1])]
+    harness.check("the needle rises, goes over and dives, again and again", min(way_list.count(phase) for phase in ("rise", "over", "dive")) >= 3, str(phase_list))
+    pose_script = ("const look = (u) => ThreadKit.findNeedlePose([200, 1000], [380, 1000], u, 190); return [0.1, 0.34, 0.5, 0.64, 0.9, 1].map((u) => { const pose = look(u);"
+                   " return {phase: pose.phase, shown: pose.to - pose.from, tip: [pose.eye[0] + pose.ux * pose.to, pose.eye[1] + pose.uy * pose.to],"
+                   " start: [pose.eye[0] + pose.ux * pose.from, pose.eye[1] + pose.uy * pose.from]}; });")
+    [[rising, out, over, diving, under, gone]] = page_probe.probe([_make_case("thread_quote", data, [(1, _event("sew"))], pose_script)])
+    harness.check("it comes out of the first hole, tip first", rising["phase"] == "rise" and abs(rising["start"][0] - 200) < 1 and rising["tip"][1] < 1000 and rising["shown"] < 190, str(rising))
+    harness.check("it is whole over the cloth between the two holes", out["shown"] == over["shown"] == 190 and over["start"][1] < 1000, str(over))
+    harness.check("it dives into the second hole, tip first", abs(diving["tip"][0] - 380) < 1 and abs(diving["tip"][1] - 1000) < 1 and under["shown"] < 190, str([diving, under]))
+    harness.check("and is gone under the cloth", gone["shown"] == 0, str(gone))
+
+
 def test_the_still_cloth_shows_every_word_from_its_first_moment():
     data = {"src": _write_photo(), "words": QUOTE, "still": True}
     [first, last] = page_probe.probe([_make_case("thread_quote", data, [(1, _event("sew"))], READ_QUOTE, time=time) for time in (0.0, 8.0)])
