@@ -1,0 +1,990 @@
+{
+ "name": "Who is place, horror: Oradour-sur-Glane in Arabic",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "oradour-dread-accordion",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "حفظت فرنسا أطلال قرية محترقة نصبا تذكاريا، والآن تتساقط جدرانها المحترقة نفسها.",
+ "people": [
+  {
+   "name": "شارل ديغول",
+   "pictures": [
+    "degaulle-1942.jpg"
+   ]
+  },
+  {
+   "name": "روبير إيبراس",
+   "pictures": [
+    "hebras-2008.jpg",
+    "hebras-2016.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Oradour-sur-Glane",
+  "Oradour",
+  "Limoges",
+  "Paris",
+  "France",
+  "Germany",
+  "Resistance",
+  "Parliament",
+  "Legion of Honour",
+  "General Charles"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the burned street of the village soon after the war, said with its name, then the same ruins today and what was found in them.",
+   "turn": "من قرية إلى نصب تذكاري",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:ruins-1947.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:grey-2010.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:watches-1994.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "village",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "أورادور سور غلان"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "فِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَأَرْبَعَةٍ وَأَرْبَعِينَ، أَحْرَقَ جُنُودٌ أَلْمَانٌ قَرْيَةَ أُورَادُورْ سُورْ غْلَانْ الْفَرَنْسِيَّةْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "village"
+       ],
+       "at": 0.67,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "في عام ألف وتسعمئة وأربعة وأربعين، أحرق جنود ألمان قرية أورادور سور غلان الفرنسية."
+    },
+    {
+     "words": "وَمَا زَالَتْ أَطْلَالُهَا قَائِمَةً نُصْبًا تَذْكَارِيًّا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الفرنسية"
+     },
+     "events": [],
+     "subtitle": "وما زالت أطلالها قائمة نصبا تذكاريا."
+    },
+    {
+     "words": "وَقُتِلَ هُنَاكَ سِتُّمِئَةٍ وَثَلَاثَةٌ وَأَرْبَعُونَ شَخْصًا فِي يَوْمٍ وَاحِدْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أطلالها قائمة"
+     },
+     "events": [],
+     "subtitle": "وقتل هناك ستمئة وثلاثة وأربعون شخصا في يوم واحد."
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows that a village was burned and how many people died: now where it lies, and how little of the war its people had seen until then.",
+   "turn": "من اسم مجهول إلى مكان هادئ لم يعرف الحرب تقريبا",
+   "template": "place_dive",
+   "data": {
+    "name": "أورادور سور غلان",
+    "lat": 45.9328,
+    "lon": 1.0325,
+    "city": {
+     "name": "باريس",
+     "lat": 48.8567,
+     "lon": 2.3522
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:space-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w11",
+      "src": "resource:space-11km.jpg",
+      "width_km": 11
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَبْعُدُ الْقَرْيَةُ نَحْوَ عِشْرِينَ كِيلُومِتْرًا عَنْ مَدِينَةِ لِيمُوجْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وقتل هناك"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "تبعد القرية نحو عشرين كيلومترا عن مدينة ليموج."
+    },
+    {
+     "words": "وَتَبْعُدُ عَنْهَا بَارِيسُ نَحْوَ ثَلَاثِمِئَةٍ وَأَرْبَعِينَ كِيلُومِتْرًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "تبعد القرية"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.8,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "وتبعد عنها باريس نحو ثلاثمئة وأربعين كيلومترا."
+    },
+    {
+     "words": "وَلَمْ يَرَ أَهْلُ الْقَرْيَةِ الْأَلْمَانَ إِلَّا نَادِرًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "وتبعد عنها"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.05
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w11"
+       ],
+       "at": 0.5,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "ولم ير أهل القرية الألمان إلا نادرا."
+    }
+   ]
+  },
+  {
+   "id": "s03-the-soldiers",
+   "title": "The soldiers",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the village as a place that had almost never seen Germans: now the day they came, who ran, what the others believed, and what the soldiers asked for.",
+   "turn": "من مكان هادئ إلى ناس محتجزين في ساحة السوق",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "trucks",
+      "kind": "photo",
+      "src": "resource:panzer-1944.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "road",
+      "kind": "photo",
+      "src": "resource:road-1994.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "fairground",
+      "kind": "photo",
+      "src": "resource:car-2025.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "march",
+      "kind": "photo",
+      "src": "resource:march-1944.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "tree",
+      "kind": "photo",
+      "src": "resource:tree-2007.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "لَكِنْ فِي يَوْمِ سَبْتٍ مِنْ شَهْرِ يُونْيُو، وَصَلَتْ شَاحِنَاتٌ مَلِيئَةٌ بِالْجُنُودْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "الألمان إلا نادرا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "trucks"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن في يوم سبت من شهر يونيو، وصلت شاحنات مليئة بالجنود."
+    },
+    {
+     "words": "رَآهُمْ فَتًى لَاجِئٌ فَهَرَبَ فَوْرًا، وَلَمْ يَنْجُ تِلْمِيذٌ غَيْرُهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "مليئة بالجنود"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "رآهم فتى لاجئ فهرب فورا، ولم ينج تلميذ غيره."
+    },
+    {
+     "words": "وَاسْتُدْعِيَ الْآخَرُونَ إِلَى سَاحَةِ السُّوقِ، وَظَنَّهُ كَثِيرُونَ تَفْتِيشًا عَادِيًّا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "فهرب فورا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fairground"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "واستدعي الآخرون إلى ساحة السوق، وظنه كثيرون تفتيشا عاديا."
+    },
+    {
+     "words": "لَكِنَّ قَائِدَ الْجُنُودِ زَعَمَ أَنَّ ضَابِطًا أَلْمَانِيًّا مُحْتَجَزٌ قُرْبَ الْقَرْيَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "تفتيشا عاديا"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "march"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "لكن قائد الجنود زعم أن ضابطا ألمانيا محتجز قرب القرية."
+    },
+    {
+     "words": "وَطَلَبَ الْجُنُودُ مِنَ الْعُمْدَةِ أَنْ يُسَمِّيَ ثَلَاثِينَ رَهِينَةً، فَرَفَضَ وَعَرَضَ نَفْسَهُ وَأَقْرَبَ أَقَارِبِهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "محتجز قرب القرية"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tree"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وطلب الجنود من العمدة أن يسمي ثلاثين رهينة، فرفض وعرض نفسه وأقرب أقاربه."
+    }
+   ]
+  },
+  {
+   "id": "s04-the-barns-and-the-church",
+   "title": "The barns and the church",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the mayor offer himself for the others: now what the soldiers did with the men, with the women and the children, and the six people who got out.",
+   "turn": "من ناس ينتظرون إلى ستة خرجوا أحياء",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:barn-2025.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:wrecks-1995.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:house-2025.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:bell-2020.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:church-1995.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:sewing-2025.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "barn",
+      "x": 0.1,
+      "y": 0.4,
+      "w": 0.7,
+      "h": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "لَكِنَّ الْجُنُودَ سَاقُوا الرِّجَالَ إِلَى الْحَظَائِرِ، وَالنِّسَاءَ وَالْأَطْفَالَ إِلَى الْكَنِيسَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وعرض نفسه"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "لكن الجنود ساقوا الرجال إلى الحظائر، والنساء والأطفال إلى الكنيسة."
+    },
+    {
+     "words": "أَطْلَقُوا النَّارَ عَلَى الرِّجَالِ وَأَحْرَقُوا الْحَظَائِرْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ساقوا الرجال إلى الحظائر"
+     },
+     "events": [],
+     "subtitle": "أطلقوا النار على الرجال وأحرقوا الحظائر."
+    },
+    {
+     "words": "وَلَمْ يَخْرُجْ مِنْهَا حَيًّا سِوَى خَمْسَةِ رِجَالٍ، عَبْرَ ثَغْرَةٍ فِي جِدَارْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وأحرقوا الحظائر"
+     },
+     "events": [],
+     "subtitle": "ولم يخرج منها حيا سوى خمسة رجال، عبر ثغرة في جدار."
+    },
+    {
+     "words": "وَأَحْرَقَ الْجُنُودُ الْكَنِيسَةَ أَيْضًا، وَفِيهَا النِّسَاءُ وَالْأَطْفَالْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ولم يخرج منها حيا"
+     },
+     "events": [],
+     "subtitle": "وأحرق الجنود الكنيسة أيضا، وفيها النساء والأطفال."
+    },
+    {
+     "words": "وَلَمْ تَنْجُ سِوَى امْرَأَةٍ وَاحِدَةٍ، خَرَجَتْ مِنْ نَافِذَةٍ خَلْفَ الْمَذْبَحْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وفيها النساء والأطفال"
+     },
+     "events": [],
+     "subtitle": "ولم تنج سوى امرأة واحدة، خرجت من نافذة خلف المذبح."
+    },
+    {
+     "words": "وَمَاتَ زَوْجُهَا وَأَوْلَادُهَا الثَّلَاثَةُ وَحَفِيدُهَا الرَّضِيعْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ولم تنج سوى امرأة واحدة"
+     },
+     "events": [],
+     "subtitle": "ومات زوجها وأولادها الثلاثة وحفيدها الرضيع."
+    }
+   ]
+  },
+  {
+   "id": "s05-what-came-after",
+   "title": "What came after",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard who died and how few got out: now what France did with the ruins and with the men who did it, and how one survivor went from hatred to a German president's hand.",
+   "turn": "من الحزن والكراهية إلى يدين متشابكتين في الكنيسة",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "general",
+      "kind": "photo",
+      "src": "resource:degaulle-1942.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "entrance",
+      "kind": "photo",
+      "src": "resource:entrance-2004.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "village",
+      "kind": "photo",
+      "src": "resource:village-2022.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:street-2004.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "survivor",
+      "kind": "photo",
+      "src": "resource:hebras-2008.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "id": "president",
+      "kind": "photo",
+      "src": "resource:gauck-2012.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "inside",
+      "kind": "photo",
+      "src": "resource:confessional-2013.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "guide",
+      "kind": "photo",
+      "src": "resource:hebras-2016.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1945",
+      "text": "1945",
+      "place": "top_left"
+     },
+     {
+      "id": "y2013",
+      "text": "2013",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَفِي عَامِ أَلْفٍ وَتِسْعِمِئَةٍ وَخَمْسَةٍ وَأَرْبَعِينَ، زَارَ الْجِنِرَالُ شَارْل دِيغُول الْأَطْلَالَ، وَقَالَ إِنَّ هَذَا يَجِبُ أَلَّا يَتَكَرَّرَ فِي فَرَنْسَا أَبَدًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ومات زوجها"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "general"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1945"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.62,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وفي عام ألف وتسعمئة وخمسة وأربعين، زار الجنرال شارل ديغول الأطلال، وقال إن هذا يجب ألا يتكرر في فرنسا أبدا."
+    },
+    {
+     "words": "وَحَمَتْ فَرَنْسَا الْأَطْلَالَ بِقَانُونٍ، وَبَنَتْ قَرْيَةً جَدِيدَةً بِجَانِبِهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "الأطلال"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "entrance"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "village"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وحمت فرنسا الأطلال بقانون، وبنت قرية جديدة بجانبها."
+    },
+    {
+     "words": "وَبَقِيَ رُوبِير إِيبْرَاس، أَحَدُ النَّاجِينَ مِنَ الْحَظَائِرِ، يَحْمِلُ الْكَرَاهِيَةَ طَوِيلًا، فَقَدْ قُتِلَتْ أُمُّهُ وَأُخْتَاهْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "قرية جديدة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "survivor"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وبقي روبير إيبراس، أحد الناجين من الحظائر، يحمل الكراهية طويلا، فقد قتلت أمه وأختاه."
+    },
+    {
+     "words": "لَكِنَّهُ فِي عَامِ أَلْفَيْنِ وَثَلَاثَةَ عَشَرَ، أَمْسَكَ بِيَدِ رَئِيسٍ أَلْمَانِيٍّ فِي الْكَنِيسَةِ الْمُحْتَرِقَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "يحمل الكراهية"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "president"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2013"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "لكنه في عام ألفين وثلاثة عشر، أمسك بيد رئيس ألماني في الكنيسة المحترقة."
+    },
+    {
+     "words": "وَفِي ذَلِكَ الْيَوْمِ قَالَ إِيبْرَاس هَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بيد رئيس ألماني"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "inside"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وفي ذلك اليوم قال إيبراس هذه الكلمات."
+    },
+    {
+     "words": "يَجِبُ أَنْ نَتَصَالَحَ مَعَ الْأَلْمَانْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "هذه الكلمات"
+     },
+     "events": [],
+     "subtitle": "«يجب أن نتصالح مع الألمان.»"
+    },
+    {
+     "words": "وَكَانَ يُرَافِقُ الزُّوَّارَ بَيْنَ الْأَطْلَالِ، وَزِيَارَتُهَا مَجَّانِيَّةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "أن نتصالح"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guide"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وكان يرافق الزوار بين الأطلال، وزيارتها مجانية."
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that anyone may visit the ruins: the camera rises from the village back up to the earth, while one sentence says what the memorial of the opening needs today.",
+   "turn": "من نصب قائم إلى نصب يحتاج إلى إنقاذ",
+   "template": "place_dive",
+   "data": {
+    "name": "أورادور سور غلان",
+    "lat": 45.9328,
+    "lon": 1.0325,
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "لَكِنَّ جُدْرَانَ النُّصْبِ الْمُحْتَرِقَةَ تَتَسَاقَطُ، وَإِنْقَاذُهَا يَحْتَاجُ إِلَى تِسْعَةَ عَشَرَ مِلْيُونَ يُورُو.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "وزيارتها مجانية"
+     },
+     "events": [],
+     "subtitle": "لكن جدران النصب المحترقة تتساقط، وإنقاذها يحتاج إلى تسعة عشر مليون يورو."
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "ruins-1947.jpg",
+   "prompt": "",
+   "credit": "The ruins of Oradour-sur-Glane, Joan Masachs Prats, 1947 or 1948 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Deportades_3_03_ORADOUR_1947-1948.jpg"
+  },
+  {
+   "file": "grey-2010.jpg",
+   "prompt": "",
+   "credit": "A street of Oradour-sur-Glane, Adrian Farwell, 2010 (cut), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Oradour_Sur_Glane_-_Sombre_Day_Street_View_-_panoramio.jpg"
+  },
+  {
+   "file": "watches-1994.jpg",
+   "prompt": "",
+   "credit": "Watches found in the ruins, Arno Gisinger, 1994 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour_montres.jpg"
+  },
+  {
+   "file": "space-40km.jpg",
+   "prompt": "",
+   "credit": "Oradour-sur-Glane and the land around it from space, 28 June 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-22km.jpg",
+   "prompt": "",
+   "credit": "Oradour-sur-Glane from space, 28 June 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-11km.jpg",
+   "prompt": "",
+   "credit": "Oradour-sur-Glane from space, closer, 28 June 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "panzer-1944.jpg",
+   "prompt": "",
+   "credit": "German soldiers on a truck in France, summer 1944 (cut, enlarged), Bundesarchiv, Bild 101I-722-0416-17, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-722-0416-17,_Frankreich,_Panzer_IV_und_LKW_auf_Stra%C3%9Fe.jpg"
+  },
+  {
+   "file": "road-1994.jpg",
+   "prompt": "",
+   "credit": "The main street of the ruined village, Arno Gisinger, 1994 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour_village.jpg"
+  },
+  {
+   "file": "car-2025.jpg",
+   "prompt": "",
+   "credit": "A burnt car at the fairground of Oradour-sur-Glane, Xfigpower, May 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Village_d%27Oradour-sur-Glane,_mai_2025_-_%C3%89pave_de_la_Peugeot_202_du_docteur_Desourteaux.jpg"
+  },
+  {
+   "file": "march-1944.jpg",
+   "prompt": "",
+   "credit": "German soldiers marching in France, June 1944 (cut, enlarged), Bundesarchiv, Bild 101I-721-0373-05, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-721-0373-05,_Frankreich,_Soldaten_auf_dem_Marsch.jpg"
+  },
+  {
+   "file": "street-2004.jpg",
+   "prompt": "",
+   "credit": "The post office and the tram rails of Oradour-sur-Glane, Dna-Dennis, 2004 (cut), public domain, https://commons.wikimedia.org/wiki/File:Oradour-sur-Glane-Streets-1387.jpg"
+  },
+  {
+   "file": "tree-2007.jpg",
+   "prompt": "",
+   "credit": "The Liberty tree of Oradour-sur-Glane, Babsy, 2007 (cut), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Oradour_-_arbre_de_la_libert%C3%A9.JPG"
+  },
+  {
+   "file": "barn-2025.jpg",
+   "prompt": "",
+   "credit": "The Laudy barn in Oradour-sur-Glane, Mathis Loiseau, 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Grange_Laudy,_Oradour-sur-Glane.jpg"
+  },
+  {
+   "file": "wrecks-1995.jpg",
+   "prompt": "",
+   "credit": "Burnt cars in Oradour-sur-Glane, WhiteSpirit, 1995 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour002.jpg"
+  },
+  {
+   "file": "house-2025.jpg",
+   "prompt": "",
+   "credit": "A ruined house in Oradour-sur-Glane, Xfigpower, May 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Village_martyr_d%27Oradour-sur-Glane_-_Vue_sur_les_d%C3%A9combres.jpg"
+  },
+  {
+   "file": "bell-2020.jpg",
+   "prompt": "",
+   "credit": "The melted church bell of Oradour-sur-Glane, HJunghans, 2020 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Geschmolzene_Glocke_Kirche_Oradour.JPG"
+  },
+  {
+   "file": "church-1995.jpg",
+   "prompt": "",
+   "credit": "The church of Oradour-sur-Glane, WhiteSpirit, 1995 (cut), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour018.jpg"
+  },
+  {
+   "file": "sewing-2025.jpg",
+   "prompt": "",
+   "credit": "A sewing machine in the ruins, Mathis Loiseau, 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mahine_a_coudre,_Oradour-sur-Glane.jpg"
+  },
+  {
+   "file": "degaulle-1942.jpg",
+   "prompt": "",
+   "credit": "General Charles de Gaulle, US Office of War Information, about 1942 (cut), public domain, https://commons.wikimedia.org/wiki/File:De_Gaulle-OWI_(3x4_cropped)_(2).jpg"
+  },
+  {
+   "file": "entrance-2004.jpg",
+   "prompt": "",
+   "credit": "The entrance of the ruined village, Dna-Dennis, 2004 (cut), public domain, https://commons.wikimedia.org/wiki/File:Oradour-sur-Glane-Entrance-1361.jpg"
+  },
+  {
+   "file": "village-2022.jpg",
+   "prompt": "",
+   "credit": "The new village of Oradour-sur-Glane, René Hourdry, 2022 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Oradour-sur-Glane_-_Panorama.jpg"
+  },
+  {
+   "file": "monument-2024.jpg",
+   "prompt": "",
+   "credit": "The monument to the martyrs of Oradour-sur-Glane, Lucas Destrem, 2024 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Monument_aux_martyrs_d%27Oradour-sur-Glane.jpg"
+  },
+  {
+   "file": "vehicle-1944.jpg",
+   "prompt": "",
+   "credit": "A German military vehicle in France, June 1944 (cut, enlarged), Bundesarchiv, Bild 101I-720-0343-03A, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-720-0343-03A,_Frankreich,_Milit%C3%A4rfahrzeug_vor_Geb%C3%A4ude.jpg"
+  },
+  {
+   "file": "cross-2023.jpg",
+   "prompt": "",
+   "credit": "A cross and a plaque at the church of Oradour-sur-Glane, Thérèse Gaigé, 2023 (cut), CC0, https://commons.wikimedia.org/wiki/File:%C3%89glise_du_village_martyr_d%27Oradour-sur-Glane_(87)_-_01.jpg"
+  },
+  {
+   "file": "hebras-2008.jpg",
+   "prompt": "",
+   "credit": "Robert Hébras, Lagi loco (René J. Laglstorfer), 2008 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Robert_H%C3%A9bras.JPG"
+  },
+  {
+   "file": "gauck-2012.jpg",
+   "prompt": "",
+   "credit": "Joachim Gauck in Berlin, EnergieAgentur.NRW, 5 June 2012 (cut, enlarged), CC BY 2.0, https://commons.wikimedia.org/wiki/File:2012-06-05_Bundespraesident_Joachim_Gauck_Berlin.jpg"
+  },
+  {
+   "file": "confessional-2013.jpg",
+   "prompt": "",
+   "credit": "Inside the burned church of Oradour-sur-Glane, Michel Meuleman, 2013 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Oradourconfessional.jpg"
+  },
+  {
+   "file": "hebras-2016.jpg",
+   "prompt": "",
+   "credit": "Robert Hébras in the ruins, David Amberg, October 2016 (cut, enlarged), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Robert_H%C3%A9bras_Oradour-sur-Glane_octobre_2016.jpg"
+  }
+ ],
+ "burnSubtitles": true
+}
