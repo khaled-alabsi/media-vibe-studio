@@ -1,0 +1,1121 @@
+{
+ "name": "Louis Armstrong: At peace with the world (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "louis-armstrong-tender-trumpet-strings",
+ "thread": "A boy got his first horn with money a family lent him, and it became his whole life; he nearly lost that life and the horn with it, and wrote his words when he could play again.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Louis Armstrong's words over his portrait, before anything is said about them.",
+   "turn": "from a horn, to peace with the world",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:a01-belgrade-1959.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.06,
+     "w": 0.33,
+     "h": 0.23
+    },
+    "words": "When I can pick up my horn and blow a few beautiful notes, I am at peace with the world."
+   },
+   "animations": [
+    {
+     "words": "\"When I can pick up my horn and blow a few beautiful notes, I am at peace with the world.\"",
+     "subtitle": "„Wenn ich mein Horn nehmen und ein paar schöne Töne spielen kann, bin ich mit der Welt im Frieden.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who wrote it, and to whom",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who wrote them, where, when and to whom, and what they have to do with a hospital.",
+   "turn": "from words with no owner, to a sick man who consoles a sick friend",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "armstrong",
+      "kind": "photo",
+      "src": "resource:a18-laughs-1955.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.3
+     },
+     {
+      "id": "reads",
+      "kind": "photo",
+      "src": "resource:a03-reads-1965.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.3
+     },
+     {
+      "id": "alone",
+      "kind": "photo",
+      "src": "resource:a05-alone-1946.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.25
+     },
+     {
+      "id": "notes",
+      "kind": "photo",
+      "src": "resource:a22-horn-in-light-1959.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.4
+     }
+    ],
+    "texts": [
+     {
+      "id": "armstrong-name",
+      "text": "Louis Armstrong",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen seventy-one, the trumpeter Louis Armstrong wrote these words at home in New York.",
+     "subtitle": "Diese Worte schrieb der Trompeter Louis Armstrong 1971 zu Hause in New York.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "my horn"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "armstrong"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "armstrong-name"
+       ],
+       "at": 0.36
+      }
+     ]
+    },
+    {
+     "words": "They were for a friend, a clarinet player in a hospital.",
+     "subtitle": "Sie waren für einen Freund, einen Klarinettisten im Krankenhaus.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "reads"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Armstrong himself had left a hospital only three weeks earlier.",
+     "subtitle": "Armstrong selbst hatte erst drei Wochen zuvor ein Krankenhaus verlassen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "in a hospital"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "alone"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The story of those notes starts with a warning.",
+     "subtitle": "Die Geschichte dieser Töne beginnt mit einer Warnung.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a hospital"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "notes"
+       ],
+       "at": 0.15
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-warning",
+   "title": "The warning",
+   "titleIsDefault": true,
+   "context": "The narrator just said that the story starts with a warning; now his doctor's warning of February 1971 and his answer.",
+   "turn": "from a doctor's warning, to an answer",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:a06-talks-1965.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:a08-carnegie-1947.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "In February, he was gasping for breath, and his doctor said he could die performing.",
+     "subtitle": "Im Februar rang er nach Luft, und sein Arzt sagte, er könne beim Auftritt sterben.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a warning"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This was Armstrong's answer.",
+     "subtitle": "Das war Armstrongs Antwort.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his doctor said"
+     },
+     "events": []
+    },
+    {
+     "words": "\"My whole life, my whole soul, my whole spirit is to blow that horn.\"",
+     "subtitle": "„Mein ganzes Leben, meine ganze Seele, mein ganzer Geist ist es, dieses Horn zu blasen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "answer"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-goes-on",
+   "title": "He goes on",
+   "titleIsDefault": true,
+   "context": "He just answered that his whole life is to blow that horn; a film of 1960 shows him blowing it on one of the world's stages.",
+   "turn": "from a warning, to a man who plays on",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1960-newsreel-stage-tall.mp4",
+    "recording_width": 1080,
+    "recording_height": 1920,
+    "layout": "full",
+    "film_under_captions": true,
+    "clip_start": 0,
+    "speed": 0.8,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "He had played it all over the world, and he did not stop.",
+     "subtitle": "Er hatte es in der ganzen Welt gespielt, und er hörte nicht auf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "that horn"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-last-stage",
+   "title": "The last stage",
+   "titleIsDefault": true,
+   "context": "He did not stop; now the two weeks on his last stage in March 1971, and what they cost him.",
+   "turn": "from two weeks on a stage, to a man who falls in his own house",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "stage",
+      "src": "resource:a10-edmonton-1957.jpg",
+      "keep": {
+       "x": 0.1,
+       "y": 0.3,
+       "w": 0.75,
+       "h": 0.4
+      }
+     },
+     {
+      "id": "edge",
+      "src": "resource:a11-stage-1957.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.15,
+       "w": 0.75,
+       "h": 0.55
+      }
+     },
+     {
+      "id": "cries",
+      "src": "resource:a12-wipes-1953.jpg",
+      "keep": {
+       "x": 0.06,
+       "y": 0.0,
+       "w": 0.75,
+       "h": 0.65
+      }
+     },
+     {
+      "id": "robe",
+      "src": "resource:a33-in-the-robe-1946.jpg",
+      "keep": {
+       "x": 0.03,
+       "y": 0.0,
+       "w": 0.75,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "steps",
+      "src": "resource:a15-front-steps.jpg",
+      "caption": "His house in New York",
+      "keep": {
+       "x": 0.1,
+       "y": 0.15,
+       "w": 0.7,
+       "h": 0.7
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In March, he played in a New York hotel for two weeks.",
+     "subtitle": "Im März spielte er zwei Wochen lang in einem New Yorker Hotel.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "he did not stop"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But he needed help to climb the three steps to the stage.",
+     "subtitle": "Doch für die drei Stufen zur Bühne brauchte er Hilfe.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he played in a New York hotel"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "edge"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "On the last night, his manager saw him crying.",
+     "subtitle": "Am letzten Abend sah sein Manager ihn weinen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the stage"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "cries"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Days later, he suffered a heart attack.",
+     "subtitle": "Tage später erlitt er einen Herzinfarkt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the last night"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "robe"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "He stopped breathing, and doctors had to open his throat.",
+     "subtitle": "Er hörte auf zu atmen, und Ärzte mussten seine Luftröhre öffnen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a heart attack"
+     },
+     "events": []
+    },
+    {
+     "words": "After weeks in bed, his legs were so weak that he fell in his house.",
+     "subtitle": "Nach Wochen im Bett waren seine Beine so schwach, dass er zu Hause stürzte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "open his throat"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "steps"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "steps"
+       ],
+       "at": 0.3
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-few-notes",
+   "title": "The few notes",
+   "titleIsDefault": true,
+   "context": "He came home too weak to stand; now the few notes his doctor let him play there, the friend who heard them, and his last night.",
+   "turn": "from no horn at all, to notes that move a friend, and a death in his sleep",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:a16-beside-a-wall.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:a04-house-queens.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:a19-eyes-closed-1955.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:a20-oslo-1955.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:a21-plays-1953.jpg",
+      "from_animation": 6
+     },
+     {
+      "src": "resource:a13-hand-on-chest-1965.jpg",
+      "from_animation": 7
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "But his doctor allowed him to play a little each day before dinner.",
+     "subtitle": "Doch sein Arzt erlaubte ihm, jeden Tag vor dem Abendessen ein wenig zu spielen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "so weak that he fell"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Those were the few notes he wrote about.",
+     "subtitle": "Das waren die paar Töne, von denen er schrieb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "play a little"
+     },
+     "events": []
+    },
+    {
+     "words": "In June, Chris Clifton came to visit. Armstrong had advised the trumpeter for years.",
+     "subtitle": "Im Juni besuchte ihn Chris Clifton. Armstrong hatte den Trompeter jahrelang beraten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the few notes"
+     },
+     "events": []
+    },
+    {
+     "words": "Armstrong played along to one of his own recordings.",
+     "subtitle": "Armstrong spielte zu einer seiner eigenen Aufnahmen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Armstrong had advised the trumpeter"
+     },
+     "events": []
+    },
+    {
+     "words": "Years later, Clifton wrote that he had never heard anything as beautiful.",
+     "subtitle": "Jahre später schrieb Clifton, er habe nie etwas so Schönes gehört.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "Armstrong played along"
+     },
+     "events": []
+    },
+    {
+     "words": "Armstrong played more each day, and one day in July he asked for a rehearsal.",
+     "subtitle": "Armstrong spielte jeden Tag mehr, und an einem Tag im Juli bat er um eine Probe.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "never heard anything as beautiful"
+     },
+     "events": []
+    },
+    {
+     "words": "But that same night, he died in his sleep of a heart attack.",
+     "subtitle": "Doch in derselben Nacht starb er im Schlaf an einem Herzinfarkt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he asked for a rehearsal"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-first-horn",
+   "title": "The first horn",
+   "titleIsDefault": true,
+   "context": "He died with a rehearsal planned; now where his life with a horn had started, and who gave the boy his first one.",
+   "turn": "from a tin horn, to a real one",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "city",
+      "src": "resource:a23-canal-street.jpg",
+      "caption": "New Orleans, early 1900s",
+      "keep": {
+       "x": 0.1,
+       "y": 0.3,
+       "w": 0.75,
+       "h": 0.6
+      }
+     },
+     {
+      "id": "wagons",
+      "src": "resource:a24-market-wagons.jpg",
+      "caption": "Wagons at the French Market",
+      "keep": {
+       "x": 0.1,
+       "y": 0.4,
+       "w": 0.75,
+       "h": 0.5
+      }
+     },
+     {
+      "id": "shop",
+      "src": "resource:a25-karnofsky-shop.jpg",
+      "caption": "The Karnofsky shop, 2011",
+      "keep": {
+       "x": 0.15,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His life with a horn had started in New Orleans, when he was about seven.",
+     "subtitle": "Sein Leben mit dem Horn hatte in New Orleans begonnen, als er etwa sieben war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he died"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "city"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "city"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He worked on the wagons of the Karnofsky family, and he blew a small tin horn.",
+     "subtitle": "Er arbeitete auf den Wagen der Familie Karnofsky und blies ein kleines Blechhorn.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he was about seven"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "wagons"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "wagons"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "They were kind to him, and they lent him money to buy his first real horn.",
+     "subtitle": "Sie waren gut zu ihm und liehen ihm Geld für sein erstes richtiges Horn.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the Karnofsky family"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "shop"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "shop"
+       ],
+       "at": 0.15
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-home-for-boys",
+   "title": "The home for boys",
+   "titleIsDefault": true,
+   "context": "He had his first real horn; now who taught him to play one, in the home he was sent to at eleven, and what he said about it.",
+   "turn": "from an arrest, to a marriage with music",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "bugle",
+      "kind": "photo",
+      "src": "resource:a26-bugle-wide.jpg",
+      "move": "across",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "night",
+      "kind": "photo",
+      "src": "resource:a27-royal-street-night.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "laughs",
+      "kind": "photo",
+      "src": "resource:a28-stage-1959.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "colour",
+      "kind": "photo",
+      "src": "resource:a29-colour-1947.jpg",
+      "move": "across",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "bugle-name",
+      "text": "The bugle he played there",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "At a home for boys, in nineteen thirteen, Peter Davis taught him to play.",
+     "subtitle": "In einem Heim für Jungen brachte ihm Peter Davis 1913 das Spielen bei.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his first real horn"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bugle"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "bugle-name"
+       ],
+       "at": 0.3
+      }
+     ]
+    },
+    {
+     "words": "He had been sent there for shooting into the air on New Year's Eve.",
+     "subtitle": "Dorthin kam er, weil er an Silvester in die Luft geschossen hatte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a home for boys"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "night"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "This is what he later said about that home.",
+     "subtitle": "Später sagte er über dieses Heim diese Worte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "sent there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughs"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"Me and music got married at the home.\"",
+     "subtitle": "„Ich und die Musik haben in dem Heim geheiratet.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "that home"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "colour"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-why",
+   "title": "Why the words were written",
+   "titleIsDefault": true,
+   "context": "He called the home the place where he and music got married; now how long that marriage had lasted when he wrote his words, and why he wrote them.",
+   "turn": "from a marriage, to the reason for the words",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "first",
+      "src": "resource:a30-bugle.jpg",
+      "year": 1913
+     },
+     {
+      "id": "last",
+      "src": "resource:a31-portrait-1966.jpg",
+      "year": 1971
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "That marriage had lasted fifty-eight years when he wrote to his friend.",
+     "subtitle": "Diese Ehe hatte 58 Jahre gehalten, als er seinem Freund schrieb.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "got married"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "first"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "last"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "That is why, once he could play again, he wrote those words.",
+     "subtitle": "Darum schrieb er diese Worte, sobald er wieder spielen konnte.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "wrote to his friend"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why he wrote the words; they come back once on the opening's photo, silent and still.",
+   "turn": "from the words as a riddle, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:a01-belgrade-1959.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.06,
+     "w": 0.33,
+     "h": 0.23
+    },
+    "words": "When I can pick up my horn and blow a few beautiful notes, I am at peace with the world.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6.5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s11-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "A few notes on his horn gave him peace; a last new photo of him, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:a32-grins-1953.jpg",
+    "face": {
+     "x": 0.1,
+     "y": 0.05,
+     "w": 0.7,
+     "h": 0.47
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What small thing puts you at peace with the world?",
+     "subtitle": "Bei welcher Kleinigkeit bist du mit der Welt im Frieden?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "a01-belgrade-1959.jpg",
+   "credit": "Louis Armstrong in Belgrade, 1959 (cut), Stevan Kragujevic, CC BY-SA 3.0 RS, https://commons.wikimedia.org/wiki/File:Stevan_Kragujevic,_Louis_Armstrong,_concert_in_Belgrade.jpg"
+  },
+  {
+   "file": "a18-laughs-1955.jpg",
+   "credit": "Louis Armstrong in Amsterdam, 29 October 1955 (cut), Herbert Behrens, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_(1955).jpg"
+  },
+  {
+   "file": "a03-reads-1965.jpg",
+   "credit": "Louis Armstrong, 27 May 1965 (cut), Jan Voets, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Gert_Timmerman_ontvangt_gouden_en_diamanten_plaat,_Louis_Armstrong_en_Gert_Timme,_Bestanddeelnr_917-8179.jpg"
+  },
+  {
+   "file": "a05-alone-1946.jpg",
+   "credit": "Louis Armstrong at the Aquarium in New York, about July 1946 (cut), William P. Gottlieb, public domain, https://commons.wikimedia.org/wiki/File:Louis_Armstrong,_Aquarium,_New_York,_N.Y.,_ca._July_1946_(William_P._Gottlieb_00161).jpg"
+  },
+  {
+   "file": "a22-horn-in-light-1959.jpg",
+   "credit": "Louis Armstrong in the Concertgebouw, Amsterdam, 7 February 1959 (cut), Wim van Rossem, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Nachtconcert_van_Louis_Armstrong_in_het_Concertgebouw,_Bestanddeelnr_910-1443.jpg"
+  },
+  {
+   "file": "a06-talks-1965.jpg",
+   "credit": "Louis Armstrong at Schiphol, 26 May 1965 (cut), Joost Evers, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Aankomst_Louis_Armstrong_met_zijn_vrouw_Lucille_op_Schiphol,_Louis_Armstrong,_Bestanddeelnr_917-8158.jpg"
+  },
+  {
+   "file": "a08-carnegie-1947.jpg",
+   "credit": "Louis Armstrong in Carnegie Hall, about April 1947 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), William P. Gottlieb, public domain, https://commons.wikimedia.org/wiki/File:(Portrait_of_Louis_Armstrong,_Carnegie_Hall,_New_York,_N.Y.,_ca._Apr._1947)_(LOC)_(4843734010).jpg"
+  },
+  {
+   "file": "1960-newsreel-stage-tall.mp4",
+   "credit": "Louis Armstrong on a stage, Universal-International News, 31 October 1960 (cut, slowed), public domain, https://archive.org/details/1960-10-31_Satchmo_Swings_In_Congo"
+  },
+  {
+   "file": "a10-edmonton-1957.jpg",
+   "credit": "Louis Armstrong and the All-Stars in Edmonton, 1957 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Richard Proctor, Provincial Archives of Alberta, no known restrictions, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_and_the_All-Stars_-_Edmonton_Gardens_1957_01.jpg"
+  },
+  {
+   "file": "a11-stage-1957.jpg",
+   "credit": "Louis Armstrong in Edmonton, 1957 (cut), Richard Proctor, Provincial Archives of Alberta, no known restrictions, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_and_the_All-Stars_-_Edmonton_Gardens_1957_06.jpg"
+  },
+  {
+   "file": "a12-wipes-1953.jpg",
+   "credit": "Louis Armstrong, 1953 (cut), Herman Hiller, New York World-Telegram, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Louis_Armstrong.jpg"
+  },
+  {
+   "file": "a33-in-the-robe-1946.jpg",
+   "credit": "Louis Armstrong at the Aquarium in New York, about July 1946 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), William P. Gottlieb, public domain, https://commons.wikimedia.org/wiki/File:Louis_Armstrong,_Aquarium,_New_York,_N.Y.,_ca._July_1946_(William_P._Gottlieb_00271).jpg"
+  },
+  {
+   "file": "a15-front-steps.jpg",
+   "credit": "The Louis Armstrong House in Queens, 2009 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Joe Mabel, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_House_01.jpg"
+  },
+  {
+   "file": "a16-beside-a-wall.jpg",
+   "credit": "Louis Armstrong, between 1938 and 1948 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), William P. Gottlieb, public domain, https://commons.wikimedia.org/wiki/File:Louis_Armstrong,_between_1938_and_1948_(William_P._Gottlieb_09601).jpg"
+  },
+  {
+   "file": "a04-house-queens.jpg",
+   "credit": "The Louis Armstrong House in Queens, 2014 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jim Henderson, CC0, https://commons.wikimedia.org/wiki/File:Armstrong_Museum_34-56_107_St_Corona_jeh.jpg"
+  },
+  {
+   "file": "a19-eyes-closed-1955.jpg",
+   "credit": "Louis Armstrong in Amsterdam, 29 October 1955 (cut), Herbert Behrens, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_bezoekt_Amsterdam,_Bestanddeelnr_907-4103.jpg"
+  },
+  {
+   "file": "a20-oslo-1955.jpg",
+   "credit": "Louis Armstrong in Oslo, 1955 (cut), Ragge Strand and Bjorn Fjortoft, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_til_Oslo_og_konserter_-_L0062_965Fo30141701300006.jpg"
+  },
+  {
+   "file": "a21-plays-1953.jpg",
+   "credit": "Louis Armstrong, 1953 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), New York World-Telegram, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_restored.jpg"
+  },
+  {
+   "file": "a13-hand-on-chest-1965.jpg",
+   "credit": "Louis Armstrong at Schiphol, 26 May 1965 (cut), Joost Evers, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Aankomst_Louis_Armstrong_met_zijn_vrouw_Lucille_op_Schiphol,_Bestanddeelnr_917-8157.jpg"
+  },
+  {
+   "file": "a23-canal-street.jpg",
+   "credit": "Canal Street, New Orleans, early 1900s (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), photographer unknown, public domain, https://commons.wikimedia.org/wiki/File:Canal_Street_Bourbon_to_St_Chas_1900s.jpg"
+  },
+  {
+   "file": "a24-market-wagons.jpg",
+   "credit": "Wagons at the French Market, New Orleans, about 1905 to 1910 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Alexander Allison, public domain, https://commons.wikimedia.org/wiki/File:FrenchMarketAllisonHorsewagons.jpg"
+  },
+  {
+   "file": "a25-karnofsky-shop.jpg",
+   "credit": "The Karnofsky Tailor Shop and Residence, New Orleans, 2011 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Jeffrey Beall, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Karnofsky_Tailor_Shop_and_Residence.jpg"
+  },
+  {
+   "file": "a26-bugle-wide.jpg",
+   "credit": "The bugle Louis Armstrong played at the home, Louisiana State Museum, 2008 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Infrogmation, CC BY 3.0, https://commons.wikimedia.org/wiki/File:BRStateMuseumJuly08ArmstrongBugle.jpg"
+  },
+  {
+   "file": "a27-royal-street-night.jpg",
+   "credit": "Royal Street by Night, New Orleans, postcard, about 1905 (cut), public domain, https://commons.wikimedia.org/wiki/File:RoyalStByNightCard.jpg"
+  },
+  {
+   "file": "a28-stage-1959.jpg",
+   "credit": "Louis Armstrong in the Concertgebouw, Amsterdam, 7 February 1959 (cut), Wim van Rossem, Anefo, CC0, https://commons.wikimedia.org/wiki/File:LouisArmstrong1959.jpg"
+  },
+  {
+   "file": "a29-colour-1947.jpg",
+   "credit": "Louis Armstrong, 1947, Harry Warnecke and Gus Schoenbaechler, National Portrait Gallery, Smithsonian Institution, CC0, https://commons.wikimedia.org/wiki/File:Louis_Armstrong,_by_Harry_Warnecke_and_Gus_Schoenbaechler,_1947.jpg"
+  },
+  {
+   "file": "a30-bugle.jpg",
+   "credit": "The bugle Louis Armstrong played at the home, Louisiana State Museum, 2008 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Infrogmation, CC BY 3.0, https://commons.wikimedia.org/wiki/File:BRStateMuseumJuly08ArmstrongBugle.jpg"
+  },
+  {
+   "file": "a31-portrait-1966.jpg",
+   "credit": "Louis Armstrong, 1966 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), New York World-Telegram, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_NYWTS_4.jpg"
+  },
+  {
+   "file": "a32-grins-1953.jpg",
+   "credit": "Louis Armstrong, 1953 (cut), New York World-Telegram, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Louis_Armstrong_NYWTS_3.jpg"
+  }
+ ]
+}
