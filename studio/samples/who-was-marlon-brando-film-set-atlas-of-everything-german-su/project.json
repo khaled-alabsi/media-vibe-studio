@@ -1,0 +1,1474 @@
+{
+ "name": "Who was Marlon Brando (film set, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "marlon-brando-not-enough",
+ "thread": "A boy whose love could not keep his mother called himself indifferent ever since; what he did for strangers, for a dead man's family and for a friend says something else.",
+ "drawingLook": "screen-print",
+ "pictures": [
+  {
+   "file": "role-1-streetcar.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky an old black streetcar stands on rails that run towards us over white ground, seen from the front, with three white windows, one round lamp and a pole on its roof that touches a black wire. On its left stands a white house with two floors of tall shutters and two black iron balconies with rings in their railings. A black post carries the wire on the right. Nobody is there.",
+   "review": {
+    "critic_saw": "a New Orleans streetcar",
+    "accepted": true,
+    "prompt_passes": [
+     "An old streetcar runs down a street in New Orleans past a house with iron balconies.",
+     "An old electric streetcar of the 1940s, seen from the front, stands on its rails beside a house with tall shutters and two iron balconies, a wire over it.",
+     "Under a red sky an old black streetcar stands on rails that run towards us over white ground, seen from the front, with three white windows, one round lamp and a pole on its roof that touches a black wire. On its left stands a white house with two floors of tall shutters and two black iron balconies with rings in their railings. A black post carries the wire on the right. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old streetcar in New Orleans",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a New Orleans streetcar",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-motorcycle.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "A heavy black motorcycle of the 1950s stands on a black road with white dashes, seen from its right side, with two spoked wheels, a round tank, a round lamp and a long exhaust pipe. Behind it lie a white plain, a low black hill and three black telephone poles with a wire that grow smaller towards the back, under a red sky with a white sun and a white cloud. Nobody is there.",
+   "review": {
+    "critic_saw": "a motorcycle on the open road",
+    "accepted": true,
+    "prompt_passes": [
+     "A heavy old motorcycle stands on a road through empty land.",
+     "A heavy motorcycle of the 1950s, seen from the side, with spoked wheels, a round lamp and a long exhaust pipe, stands on a country road, telephone poles behind it.",
+     "A heavy black motorcycle of the 1950s stands on a black road with white dashes, seen from its right side, with two spoked wheels, a round tank, a round lamp and a long exhaust pipe. Behind it lie a white plain, a low black hill and three black telephone poles with a wire that grow smaller towards the back, under a red sky with a white sun and a white cloud. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a heavy old motorcycle on an open road",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a biker's motorcycle",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-docks.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun the high black bow of a freight ship with a white anchor lies in white water on the right at a pier of white planks. In front of it a black hook on a rope lifts a round net full of white sacks. A row of black city houses with small white windows stands over the water on the left. Two thick black mooring posts with a rope between them stand on the pier, a pigeon sits on each, and a third pigeon stands in front. Nobody is there.",
+   "review": {
+    "critic_saw": "cargo being hoisted at the docks",
+    "accepted": true,
+    "prompt_passes": [
+     "A crane's hook lifts a net of sacks beside a freight ship at a pier with pigeons.",
+     "On a pier of planks a hook lifts a round net of cargo before the high bow of a freight ship, pigeons sit on two mooring posts, a city stands over the water.",
+     "Under a red sky with a white sun the high black bow of a freight ship with a white anchor lies in white water on the right at a pier of white planks. In front of it a black hook on a rope lifts a round net full of white sacks. A row of black city houses with small white windows stands over the water on the left. Two thick black mooring posts with a rope between them stand on the pier, a pigeon sits on each, and a third pigeon stands in front. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the docks of a city, cargo in a net, pigeons",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "work at the docks",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-sailing-ship.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun a black sailing ship with three masts and white square sails lies on white water before a steep black island. On the white beach with grains of sand in front two black palms lean apart, one at each side, and a small black rowing boat lies between them. Nobody is there.",
+   "review": {
+    "critic_saw": "a tall ship at a South Seas island",
+    "accepted": true,
+    "prompt_passes": [
+     "An old sailing ship with three masts lies before a green island with palms.",
+     "A three-masted sailing ship of the 1780s lies in the bay of a steep island, two palms and a rowing boat on the beach in front.",
+     "Under a red sky with a white sun a black sailing ship with three masts and white square sails lies on white water before a steep black island. On the white beach with grains of sand in front two black palms lean apart, one at each side, and a small black rowing boat lies between them. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an old sailing ship off a South Sea island",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an old ship at a South Sea island",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-jungle-river.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "Under a red sky with a white sun a small black patrol boat with a canopy and a machine gun on a mount, seen from behind, drives on a white river away from us. Black banks with black palms close in on both sides. At the end of the river stands a white ruin of big stone blocks in steps, with a broken tower, plants that hang over the stones and a black doorway. Nobody is there.",
+   "review": {
+    "critic_saw": "a gunboat going upriver to a jungle temple",
+    "accepted": true,
+    "prompt_passes": [
+     "A small army boat drives up a jungle river to an old stone temple.",
+     "A small armed boat, seen from behind, drives up a river between palms towards a ruined temple of big stone blocks with a broken tower.",
+     "Under a red sky with a white sun a small black patrol boat with a canopy and a machine gun on a mount, seen from behind, drives on a white river away from us. Black banks with black palms close in on both sides. At the end of the river stands a white ruin of big stone blocks in steps, with a broken tower, plants that hang over the stones and a black doorway. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a patrol boat on a jungle river before a ruined temple",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a gunboat on a jungle river",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-study.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a screen print by the program",
+   "prompt": "In a red room a big black desk with red doors stands on a white floor. A black cat with white eyes sits in the middle of the desk and looks at us, a desk lamp stands on the left and an old telephone with a dial on the right. Behind the desk stands an empty high black chair with arms and small white buttons, and behind it a wide window with white blinds between two heavy black curtains. Nobody is there.",
+   "review": {
+    "critic_saw": "the mafia boss's office",
+    "accepted": true,
+    "prompt_passes": [
+     "A cat sits on the big desk of a crime boss before his empty chair.",
+     "A big old desk with a lamp, a telephone and a cat stands before an empty high leather chair, blinds and heavy curtains at the window behind.",
+     "In a red room a big black desk with red doors stands on a white floor. A black cat with white eyes sits in the middle of the desk and looks at us, a desk lamp stands on the left and an old telephone with a dial on the right. Behind the desk stands an empty high black chair with arms and small white buttons, and behind it a wide window with white blinds between two heavy black curtains. Nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "the study of a crime boss with his cat",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white with sharp edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "one whole cat, no person, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "complete",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the mafia boss's office",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "vito.jpg",
+   "credit": "Marlon Brando as Vito Corleone, NBC press photo (cut), public domain, https://commons.wikimedia.org/wiki/File:Marlon_Brando_as_Vito_Corleone_(high_quality).png"
+  },
+  {
+   "file": "vito-close.jpg",
+   "credit": "Marlon Brando as Vito Corleone, NBC press photo (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Marlon_Brando_as_Vito_Corleone_(high_quality).png"
+  },
+  {
+   "file": "boy-1934.jpg",
+   "credit": "Marlon Brando at about ten, 1934 (cut, enlarged), author unknown, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "shattuck.jpg",
+   "credit": "Shumway Hall, Shattuck-St. Mary's School, Faribault, Minnesota, 2010 (cut, enlarged), Jonathunder, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:ShumwaySSM.jpg"
+  },
+  {
+   "file": "new-york-1943.jpg",
+   "credit": "Fifth Avenue at 35th Street, New York, 1943 (cut, enlarged), nathanh100, CC BY 2.0, https://www.flickr.com/photos/nat507/4794422497/"
+  },
+  {
+   "file": "him-kowalski-1948.jpg",
+   "credit": "Marlon Brando, 1948 (cut), Carl Van Vechten, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "him-1950.jpg",
+   "credit": "Marlon Brando in a studio portrait for The Men, 1950 (cut), public domain, https://commons.wikimedia.org/wiki/File:Marlon_Brando_in_The_Men.jpg"
+  },
+  {
+   "file": "him-robe-1948.jpg",
+   "credit": "Marlon Brando, 1948 (cut, enlarged), Carl Van Vechten, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "williams.jpg",
+   "credit": "Tennessee Williams, 1965 (cut), Orlando Fernandez, World Telegram, public domain, https://commons.wikimedia.org/wiki/File:Tennessee_Williams_NYWTS_(cropped).jpg"
+  },
+  {
+   "file": "stage-1947.jpg",
+   "credit": "Kim Hunter and Marlon Brando in A Streetcar Named Desire on stage, 1947 (cut), Eileen Darby, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "kazan.jpg",
+   "credit": "Elia Kazan, 1967 (cut), James Kavallines, World Journal Tribune, public domain, https://commons.wikimedia.org/wiki/File:Elia_Kazan_NYWTS_(cropped).jpg"
+  },
+  {
+   "file": "him-harcourt-1948.jpg",
+   "credit": "Marlon Brando, 1948 (cut, enlarged), Studio Harcourt, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "him-1955.jpg",
+   "credit": "Marlon Brando, 1955 (cut), Edward Cronenweth, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "waterfront-poster.jpg",
+   "credit": "Marlon Brando, painted for the poster of On the Waterfront, 1954 (cut, enlarged), Columbia Pictures, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "taxi-brother.jpg",
+   "credit": "Rod Steiger in the trailer of On the Waterfront, 1954 (cut, enlarged), Columbia Pictures, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "taxi-him.jpg",
+   "credit": "Marlon Brando in the trailer of On the Waterfront, 1954 (cut, enlarged), Columbia Pictures, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "oscar-1955.jpg",
+   "credit": "Grace Kelly and Marlon Brando with their Oscars, 1955 (cut), Los Angeles Times, CC BY 4.0, Wikimedia Commons"
+  },
+  {
+   "file": "casting-notes.jpg",
+   "credit": "Francis Ford Coppola's casting notes for The Godfather, 2011 (cut), DimiTalen, CC0, Wikimedia Commons"
+  },
+  {
+   "file": "oscars.jpg",
+   "credit": "Cecil Beaton's Oscar (cut, enlarged), maggie jones., public domain, https://www.flickr.com/photos/maggiejones/7985986026/"
+  },
+  {
+   "file": "littlefeather-1973.jpg",
+   "credit": "Sacheen Littlefeather with Marlon Brando's statement at the Academy Awards, 1973 (cut), Rick Browne, Los Angeles Times, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Sacheen_Littlefeather_Oscar_45_(cropped).jpg"
+  },
+  {
+   "file": "tetiaroa.jpg",
+   "credit": "Tetiaroa from the air, 2010 (cut, enlarged), Supertoff, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Tetiaroa_from_sky.JPG"
+  },
+  {
+   "file": "mulholland-dusk.jpg",
+   "credit": "Mulholland Drive (cut, enlarged), RodneyRamsey, CC BY 2.0, https://www.flickr.com/photos/rdrcollection/6290761925/"
+  },
+  {
+   "file": "mulholland-night.jpg",
+   "credit": "Los Angeles from Mulholland Drive at night (cut, enlarged), Mike Knell, CC BY-SA 2.0, https://www.flickr.com/photos/mpk/171117951/"
+  },
+  {
+   "file": "him-march-1963.jpg",
+   "credit": "Marlon Brando at the March on Washington, 1963 (cut, enlarged), US National Archives, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "tahiti-evening.jpg",
+   "credit": "Evening in Tahiti (cut, enlarged), RuggyBearLA, CC BY 2.0, https://www.flickr.com/photos/ruggybear/48055278282/"
+  },
+  {
+   "file": "him-lobby-1967.jpg",
+   "credit": "Marlon Brando in Helsinki, 1967 (cut, enlarged), Urpo Rouhiainen, CC BY 4.0, Wikimedia Commons"
+  },
+  {
+   "file": "him-terrace-1967.jpg",
+   "credit": "Marlon Brando in Helsinki, 1967 (cut), Urpo Rouhiainen, CC BY 4.0, Wikimedia Commons"
+  },
+  {
+   "file": "1963-roundtable-brando.mp4",
+   "credit": "Marlon Brando in Hollywood Round Table, Civil Rights, 1963 (cut), US Information Agency, US National Archives, ARC 48331, US government work, https://archive.org/details/yt_1u27coFlGXg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: six of his roles pass before his face, the study of The Godfather last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "streetcar",
+      "src": "resource:role-1-streetcar.png"
+     },
+     {
+      "id": "motorcycle",
+      "src": "resource:role-2-motorcycle.png"
+     },
+     {
+      "id": "docks",
+      "src": "resource:role-3-docks.png"
+     },
+     {
+      "id": "ship",
+      "src": "resource:role-4-sailing-ship.png"
+     },
+     {
+      "id": "river",
+      "src": "resource:role-5-jungle-river.png"
+     },
+     {
+      "id": "study",
+      "src": "resource:role-6-study.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the don and the boy",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man whose study was the last drawing, then the boy he had been, and his name.",
+   "turn": "from the quiet head of a crime family to a boy who fetches his mother",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "don",
+      "kind": "photo",
+      "src": "resource:vito.jpg",
+      "move": "push_in",
+      "y": 0.25
+     },
+     {
+      "id": "boy",
+      "kind": "photo",
+      "src": "resource:boy-1934.jpg",
+      "move": "push_in",
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "Marlon Brando",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him from The Godfather, as Vito Corleone.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "don"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Du kennst ihn aus „Der Pate“, als Vito Corleone."
+    },
+    {
+     "words": "When Marlon Brando was a boy in Illinois, bars called him to come and fetch his mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Vito Corleone"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boy"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "Als Marlon Brando ein Junge in Illinois war, riefen Bars ihn an, damit er seine Mutter abholt."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a boy who fetches his mother from bars; the life now says what his father was to him and where he went.",
+   "turn": "from a boy nobody waits for to a praised actor who loses his mother again",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "school",
+      "src": "resource:shattuck.jpg",
+      "year": 1941,
+      "caption": "Shattuck School"
+     },
+     {
+      "id": "new_york",
+      "src": "resource:new-york-1943.jpg",
+      "year": 1943,
+      "caption": "New York"
+     },
+     {
+      "id": "tries",
+      "src": "resource:him-kowalski-1948.jpg",
+      "year": 1947
+     },
+     {
+      "id": "writer",
+      "src": "resource:williams.jpg",
+      "year": 1947,
+      "caption": "Tennessee Williams"
+     },
+     {
+      "id": "part",
+      "src": "resource:him-1950.jpg",
+      "year": 1947
+     },
+     {
+      "id": "stanley",
+      "src": "resource:stage-1947.jpg",
+      "year": 1947
+     },
+     {
+      "id": "director",
+      "src": "resource:kazan.jpg",
+      "year": 1947,
+      "caption": "Elia Kazan"
+     },
+     {
+      "id": "mother",
+      "src": "resource:him-robe-1948.jpg",
+      "year": 1947,
+      "focus": {
+       "x": 0.32,
+       "y": 0.05,
+       "w": 0.34,
+       "h": 0.28,
+       "named_by": "came to him"
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His father, he later said, was indifferent to him. Expelled from the school his father had gone to, he followed his sisters to New York to act.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his mother"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "school"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "show",
+       "targets": [
+        "new_york"
+       ],
+       "at": 0.7
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "new_york"
+       ],
+       "at": 0.8
+      }
+     ],
+     "subtitle": "Sein Vater, sagte er später, war ihm gegenüber gleichgültig. Von der alten Schule seines Vaters verwiesen, folgte er seinen Schwestern nach New York, um Schauspieler zu werden."
+    },
+    {
+     "words": "In nineteen forty-seven, he tried out for the play A Streetcar Named Desire. Its writer was Tennessee Williams, whose toilet did not work. Brando repaired it, read, and got the part.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "to act"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tries"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "writer"
+       ],
+       "at": 0.44
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "writer"
+       ],
+       "at": 0.49
+      },
+      {
+       "action": "show",
+       "targets": [
+        "part"
+       ],
+       "at": 0.78
+      }
+     ],
+     "subtitle": "1947 sprach er für das Stück „Endstation Sehnsucht“ vor. Die Toilette des Autors Tennessee Williams war kaputt. Brando reparierte sie, las vor und bekam die Rolle."
+    },
+    {
+     "words": "He was Stanley, a brutal man who destroys the sister of his wife. Elia Kazan, who directed the play, called him the world's best actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the part"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stanley"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "director"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "director"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Er war Stanley, ein brutaler Mann, der die Schwester seiner Frau zerstört. Elia Kazan, der Regisseur des Stücks, nannte ihn den besten Schauspieler der Welt."
+    },
+    {
+     "words": "What Brando himself hoped for was to care for his mother. She left his father and came to him. But then she went back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the world's best actor"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "mother"
+       ],
+       "at": 0.62
+      }
+     ],
+     "subtitle": "Brando selbst hoffte, für seine Mutter sorgen zu können. Sie verließ seinen Vater und kam zu ihm. Doch dann ging sie zurück."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-quote",
+   "title": "What he said of his mother",
+   "titleIsDefault": true,
+   "context": "His mother has just gone back to his father; he tells in his own words what losing her again meant to him.",
+   "turn": "from a praised actor to the son whose love was not enough",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "My mother was everything to me. ... I tried so hard. But my love wasn't enough.",
+    "author": "Marlon Brando, 1957",
+    "face": {
+     "src": "resource:him-harcourt-1948.jpg",
+     "focus": 0
+    }
+   },
+   "animations": [
+    {
+     "words": "Later he told the writer Truman Capote about her. \"My mother was everything to me. I tried so hard. But my love wasn't enough.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "she went back"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.36
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8,
+     "subtitle": "Später erzählte er dem Schriftsteller Truman Capote von ihr: „Meine Mutter war alles für mich. Ich habe mich so bemüht. Aber meine Liebe war nicht genug.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-films",
+   "title": "The films",
+   "titleIsDefault": true,
+   "context": "His love was not enough for his mother; now comes what that did to him, and the films in which he showed something else.",
+   "turn": "from a man who calls himself indifferent to a man who gives up an Oscar for others",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "indifferent",
+      "kind": "photo",
+      "src": "resource:him-1955.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "docks",
+      "kind": "photo",
+      "src": "resource:role-3-docks.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "boxer",
+      "kind": "photo",
+      "src": "resource:waterfront-poster.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "brother",
+      "kind": "photo",
+      "src": "resource:taxi-brother.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "pushes",
+      "kind": "photo",
+      "src": "resource:taxi-him.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "first_oscar",
+      "kind": "photo",
+      "src": "resource:oscar-1955.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "notes",
+      "kind": "photo",
+      "src": "resource:casting-notes.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "cotton",
+      "kind": "photo",
+      "src": "resource:vito-close.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "boss",
+      "kind": "photo",
+      "src": "resource:role-6-study.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "second_oscar",
+      "kind": "photo",
+      "src": "resource:oscars.jpg",
+      "move": "push_in",
+      "y": 0.4
+     },
+     {
+      "id": "refuses",
+      "kind": "photo",
+      "src": "resource:littlefeather-1973.jpg",
+      "move": "push_in",
+      "y": 0.25
+     }
+    ],
+    "texts": [
+     {
+      "id": "woman",
+      "text": "Sacheen Littlefeather, 1973",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He said he stopped caring, and stayed indifferent.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "my love wasn't enough"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "indifferent"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Er sagte, es sei ihm dann egal gewesen, und er sei gleichgültig geblieben."
+    },
+    {
+     "words": "But in the film On the Waterfront, he insisted on gentleness. He plays a former boxer who turns against the mob.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "indifferent"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "docks"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "boxer"
+       ],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "Aber im Film „Die Faust im Nacken“ bestand er auf Sanftheit. Er spielt einen früheren Boxer, der sich gegen die Mafia stellt."
+    },
+    {
+     "words": "The boxer's brother draws a gun, and Brando pushes it away. In the year the film came out, his mother died. The part won him an Oscar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a former boxer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brother"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "pushes"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "show",
+       "targets": [
+        "first_oscar"
+       ],
+       "at": 0.76
+      }
+     ],
+     "subtitle": "Der Bruder des Boxers zieht eine Waffe, und Brando schiebt sie weg. In dem Jahr, als der Film herauskam, starb seine Mutter. Die Rolle brachte ihm einen Oscar."
+    },
+    {
+     "words": "Years later, the studio did not want him in The Godfather. So he put cotton in his cheeks for a test.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "an Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "notes"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cotton"
+       ],
+       "at": 0.57
+      }
+     ],
+     "subtitle": "Jahre später wollte das Studio ihn nicht für „Der Pate“. Also steckte er sich für einen Test Watte in die Backen."
+    },
+    {
+     "words": "He got the part of an old crime boss who hands his power to his son. It won him a second Oscar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "a test"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boss"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "show",
+       "targets": [
+        "second_oscar"
+       ],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "Er bekam die Rolle eines alten Mafiabosses, der die Macht seinem Sohn übergibt. Sie brachte ihm einen zweiten Oscar."
+    },
+    {
+     "words": "But he sent a woman to turn it down. He said that films treated American Indians badly.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a second Oscar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "refuses"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "text",
+       "targets": [
+        "woman"
+       ],
+       "at": 0.18
+      }
+     ],
+     "subtitle": "Doch er schickte eine Frau, um ihn abzulehnen. Er sagte, dass Filme die amerikanischen Ureinwohner schlecht behandeln."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-his-voice",
+   "title": "His own voice in Washington",
+   "titleIsDefault": true,
+   "context": "He has just refused an Oscar for the sake of American Indians; the viewer now sees and hears that he had spoken for them ten years before.",
+   "turn": "from a sudden refusal to a wish ten years old",
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1963-roundtable-brando.mp4",
+    "recording_width": 640,
+    "recording_height": 480,
+    "layout": "tv",
+    "clip_start": 0.3,
+    "speed": 1,
+    "film_sound": false,
+    "crop": {
+     "x": 0.08,
+     "y": 0.04,
+     "width": 0.8,
+     "height": 0.8
+    }
+   },
+   "animations": [
+    {
+     "words": "Ten years before that, filmed after a march for civil rights, he had spoken of Indians.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "American Indians"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "Zehn Jahre davor, gefilmt nach einem Marsch für Bürgerrechte, hatte er von den Ureinwohnern gesprochen."
+    },
+    {
+     "words": "Perhaps Indians will be given some of their land back that they have rightful claims on by treaty.",
+     "mood": "neutral",
+     "recording": "resource:1963-roundtable-brando.mp4@0.3-5.65",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "spoken of Indians"
+     },
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "„Vielleicht bekommen die Ureinwohner etwas von ihrem Land zurück, auf das sie durch Verträge ein Recht haben.“"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-family",
+   "title": "The family",
+   "titleIsDefault": true,
+   "context": "He has just wished land back for strangers; now comes his own land, his children and the night that broke two families.",
+   "turn": "from a father of many to a man who would trade places with the dead one",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:tetiaroa.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:mulholland-dusk.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:mulholland-night.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:him-march-1963.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:tahiti-evening.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "island",
+      "x": 0.05,
+      "y": 0.35,
+      "w": 0.9,
+      "h": 0.42,
+      "note": "Tetiaroa, his island"
+     },
+     {
+      "id": "road",
+      "x": 0.05,
+      "y": 0.5,
+      "w": 0.9,
+      "h": 0.4,
+      "note": "Mulholland Drive, his road"
+     },
+     {
+      "id": "tahiti",
+      "x": 0.05,
+      "y": 0.6,
+      "w": 0.9,
+      "h": 0.35,
+      "note": "Tahiti"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He had eleven children or more.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "their land"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "island"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Er hatte elf Kinder oder mehr."
+    },
+    {
+     "words": "In nineteen ninety, his son Christian shot and killed Dag Drollet, the boyfriend of his daughter Cheyenne.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "eleven children"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "road"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "1990 erschoss sein Sohn Christian Dag Drollet, den Freund seiner Tochter Cheyenne."
+    },
+    {
+     "words": "Christian said that the gun went off in a struggle. He got ten years.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "shot and killed Dag Drollet"
+     },
+     "events": [],
+     "subtitle": "Christian sagte, der Schuss habe sich bei einem Gerangel gelöst. Er bekam zehn Jahre."
+    },
+    {
+     "words": "In court, Brando told the family of Dag that he would trade places with Dag, if he could.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "got ten years"
+     },
+     "events": [],
+     "subtitle": "Vor Gericht sagte Brando zu Dags Familie, er würde mit Dag tauschen, wenn er könnte."
+    },
+    {
+     "words": "Cheyenne later died by suicide. She left a son.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the family of Dag"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "tahiti"
+       ],
+       "at": 0.1
+      }
+     ],
+     "subtitle": "Cheyenne starb später durch Suizid. Sie hinterließ einen Sohn."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He has lost a daughter; now he dies himself, and what lay in his house answers the word he used for himself.",
+   "turn": "from a man who called himself indifferent to a friend who had kept another's ashes",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:him-lobby-1967.jpg",
+    "face": {
+     "x": 0.3,
+     "y": 0.18,
+     "w": 0.36,
+     "h": 0.29
+    },
+    "name": "Marlon Brando",
+    "born": 1924,
+    "died": 2004
+   },
+   "animations": [
+    {
+     "words": "In two thousand four, Brando died of lung failure.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "died"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 4.8
+      }
+     ],
+     "subtitle": "2004 starb Brando an Lungenversagen."
+    },
+    {
+     "words": "The man who called himself indifferent had kept the ashes of his friend Wally Cox.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Brando died"
+     },
+     "events": [],
+     "subtitle": "Der Mann, der sich gleichgültig nannte, hatte die Asche seines Freundes Wally Cox aufbewahrt."
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him smiling on a terrace, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:him-terrace-1967.jpg",
+    "face": {
+     "x": 0.14,
+     "y": 0.06,
+     "w": 0.7,
+     "h": 0.6
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Which Marlon Brando film do you like best?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6,
+     "subtitle": "Welcher Film mit Marlon Brando gefällt dir am besten?"
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "burnSubtitles": true
+}
