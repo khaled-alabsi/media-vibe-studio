@@ -1,0 +1,1101 @@
+{
+ "name": "Ella Fitzgerald: Something nice about you (quotation, Atlas of Everything, German subtitles)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "quotation",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 42,
+ "voiceSpeed": 1.1,
+ "music": "ella-fitzgerald-slow-warm-ballad",
+ "thread": "She feared that people who looked at her did not like her, and that fear came with her onto the stage; a cousin taught her to smile at them, and when she had to walk on with glasses, sure of laughter, nobody laughed.",
+ "scenes": [
+  {
+   "id": "s01-words",
+   "title": "The words",
+   "titleIsDefault": true,
+   "context": "The video's first seconds: Ella Fitzgerald's words over her portrait, before anything is said about them.",
+   "turn": "from anger at people who look, to a smile for them",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:e01-with-flowers-1964.jpg",
+    "face": {
+     "x": 0.26,
+     "y": 0.16,
+     "w": 0.42,
+     "h": 0.34
+    },
+    "words": "I used to get angry when I see people looking at me ... Smile. You never know, they might be saying something nice about you."
+   },
+   "animations": [
+    {
+     "words": "\"I used to get angry when I see people looking at me ... Smile. You never know, they might be saying something nice about you.\"",
+     "subtitle": "„Früher wurde ich wütend, wenn ich sah, dass mich Leute ansehen ... Lächle. Man weiß nie, vielleicht sagen sie gerade etwas Nettes über dich.“",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.02
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-who",
+   "title": "Who said it, and her fear",
+   "titleIsDefault": true,
+   "context": "The words were just heard; now who said them, when and where, and the fear that they come from.",
+   "turn": "from words with no owner, to a famous singer who fears that people do not like her",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:e02-name-1980.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:e04-people-look-1959.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:e05-alone-in-the-dark-1961.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "ella",
+      "x": 0.35,
+      "y": 0.1,
+      "w": 0.32,
+      "h": 0.17,
+      "note": "Ella Fitzgerald"
+     },
+     {
+      "id": "smile",
+      "x": 0.42,
+      "y": 0.09,
+      "w": 0.2,
+      "h": 0.15,
+      "person": true,
+      "named_by": "smile"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "The singer Ella Fitzgerald said these words in the nineteen eighties, on Dallas television. A cousin had taught her to smile like that.",
+     "subtitle": "Das sagte die Sängerin Ella Fitzgerald in den 1980er-Jahren im Fernsehen von Dallas. Eine Cousine hatte ihr beigebracht, so zu lächeln.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "I used to get angry"
+     },
+     "events": [
+      {
+       "action": "label",
+       "targets": [
+        "ella"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "focus",
+       "targets": [
+        "smile"
+       ],
+       "at": 0.8,
+       "seconds": 1.8
+      }
+     ]
+    },
+    {
+     "words": "When people giggled, she thought they were talking about her.",
+     "subtitle": "Wenn Leute kicherten, dachte sie, dass sie über sie redeten.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "taught her to smile"
+     },
+     "events": []
+    },
+    {
+     "words": "This story tells of her fear that people would not like her.",
+     "subtitle": "Diese Geschichte erzählt von ihrer Angst, dass die Leute sie nicht mögen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "talking about her"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-contest",
+   "title": "The contest in Harlem",
+   "titleIsDefault": true,
+   "context": "The narrator just promised the story of her fear; now the stage in Harlem where it nearly stopped her.",
+   "turn": "from a girl who does not dare, to a singer with a prize",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "young",
+      "src": "resource:e31-look-up-1946.jpg",
+      "keep": {
+       "x": 0.15,
+       "y": 0.08,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "dancers",
+      "src": "resource:e33-at-a-dance-1936.jpg",
+      "caption": "Dancers in Harlem, 1936",
+      "keep": {
+       "x": 0.25,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "dancer",
+      "src": "resource:e08-savoy-dancer-1936.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.02,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "unsure",
+      "src": "resource:e09-unsure-1957.jpg",
+      "keep": {
+       "x": 0.02,
+       "y": 0.05,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "sings",
+      "src": "resource:e10-sings-1947.jpg",
+      "keep": {
+       "x": 0.08,
+       "y": 0.08,
+       "w": 0.75,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She stood nervous on a stage in Harlem, New York, in nineteen thirty-four.",
+     "subtitle": "1934 stand sie nervös auf einer Bühne in Harlem, New York.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "her fear"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "young"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She was seventeen, and she had come to a contest to dance.",
+     "subtitle": "Sie war siebzehn und wollte bei einem Wettbewerb tanzen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "on a stage in Harlem"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dancers"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "dancers"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "But the dancers before her were so good that she did not dare to.",
+     "subtitle": "Aber die Tänzer vor ihr waren so gut, dass sie sich nicht traute.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she had come to a contest to dance"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "dancer"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"What is she going to do?\" somebody in the audience shouted.",
+     "subtitle": "„Was wird sie denn machen?“, rief jemand im Publikum.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "she did not dare"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "unsure"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "So she sang instead, and she won the first prize.",
+     "subtitle": "Also sang sie stattdessen und gewann den ersten Preis.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "What is she going to do"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sings"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-curtain",
+   "title": "The curtain",
+   "titleIsDefault": true,
+   "context": "She has just won a prize as a singer; now the bandleader who did not want her, the fame that came, and the fear that stayed.",
+   "turn": "from unknown, to famous and still afraid",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "glance",
+      "kind": "photo",
+      "src": "resource:e29-calm-1962.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "stair",
+      "kind": "photo",
+      "src": "resource:e06-young-1946.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.3
+     },
+     {
+      "id": "claps",
+      "kind": "photo",
+      "src": "resource:e13-claps-1958.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.3
+     },
+     {
+      "id": "small",
+      "kind": "photo",
+      "src": "resource:e14-small-in-the-light-1961.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "waits",
+      "kind": "photo",
+      "src": "resource:e11-at-the-microphone.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.3
+     },
+     {
+      "id": "pianist",
+      "kind": "photo",
+      "src": "resource:e16-looks-back-1959.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "Even after that prize, the bandleader Chick Webb did not want a girl singer.",
+     "subtitle": "Selbst nach diesem Preis wollte der Bandleader Chick Webb keine Sängerin.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "she won the first prize"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "glance"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He let students decide at a dance, and they liked her.",
+     "subtitle": "Er ließ Studenten bei einem Tanzabend entscheiden, und sie mochten sie.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "did not want a girl singer"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stair"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She stayed, and the song A-Tisket, A-Tasket made her famous in nineteen thirty-eight.",
+     "subtitle": "Sie blieb, und 1938 machte das Lied „A-Tisket, A-Tasket“ sie berühmt.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they liked her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "claps"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But her fear did not end with fame.",
+     "subtitle": "Aber mit dem Ruhm endete ihre Angst nicht.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "made her famous"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "small"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Before shows, she looked round the curtain and said these words. \"I hope they like me.\"",
+     "subtitle": "Vor Auftritten schaute sie am Vorhang vorbei und sagte: „Hoffentlich mögen sie mich.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "her fear"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "waits"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "\"How can they not like you?\" her pianist answered.",
+     "subtitle": "„Wie könnte man Sie nicht mögen?“, antwortete ihr Pianist.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "I hope they like me"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pianist"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-eyes",
+   "title": "Her eyes",
+   "titleIsDefault": true,
+   "context": "Her pianist could not imagine anybody who did not like her; now the evening in Nice when she could not even see her audience.",
+   "turn": "from a singer who cannot see her audience, to one who must show herself with glasses",
+   "template": "film_reel",
+   "data": {
+    "frames": [
+     {
+      "id": "closed",
+      "src": "resource:e15-hand-at-her-face-1961.jpg",
+      "keep": {
+       "x": 0.0,
+       "y": 0.06,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "dark",
+      "src": "resource:e18-dark-glasses-1964.jpg",
+      "keep": {
+       "x": 0.06,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "sings",
+      "src": "resource:e19-sings-1962.jpg",
+      "keep": {
+       "x": 0.12,
+       "y": 0.1,
+       "w": 0.75,
+       "h": 0.8
+      }
+     },
+     {
+      "id": "airplane",
+      "src": "resource:e20-from-an-airplane-1969.jpg",
+      "keep": {
+       "x": 0.24,
+       "y": 0.15,
+       "w": 0.75,
+       "h": 0.8
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But around nineteen seventy, in Nice in France, she could not see her audience. Her eyes were ill, and one of them was bleeding.",
+     "subtitle": "Aber um 1970 konnte sie in Nizza in Frankreich ihr Publikum nicht sehen. Ihre Augen waren krank, und eines blutete.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "How can they not like you"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "closed"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "roll",
+       "targets": [
+        "dark"
+       ],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "She still wanted to sing, so she had to be led onto the stage.",
+     "subtitle": "Sie wollte trotzdem singen, also musste man sie auf die Bühne führen.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "one of them was bleeding"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "sings"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Back in America, she was told that she would need glasses for good.",
+     "subtitle": "Zurück in Amerika sagte man ihr, dass sie nun immer eine Brille brauche.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "she had to be led"
+     },
+     "events": [
+      {
+       "action": "roll",
+       "targets": [
+        "airplane"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-glasses",
+   "title": "The glasses",
+   "titleIsDefault": true,
+   "context": "She was just told that she would always need glasses; now her first show with them, in front of students in Los Angeles.",
+   "turn": "from a woman who waits for laughter, to one who is welcomed",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "stern",
+      "kind": "photo",
+      "src": "resource:e21-dark-glasses-1965.jpg",
+      "move": "push_in",
+      "x": 0.35,
+      "y": 0.35
+     },
+     {
+      "id": "stage",
+      "kind": "photo",
+      "src": "resource:e22-on-stage-1974.jpg",
+      "move": "push_in",
+      "x": 0.6,
+      "y": 0.35
+     },
+     {
+      "id": "close",
+      "kind": "photo",
+      "src": "resource:e23-on-stage-close-1974.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.35
+     },
+     {
+      "id": "autograph",
+      "kind": "photo",
+      "src": "resource:e24-autograph-1965.jpg",
+      "move": "push_in",
+      "x": 0.45,
+      "y": 0.4
+     },
+     {
+      "id": "warm",
+      "kind": "photo",
+      "src": "resource:e30-hand-in-hand-1990.jpg",
+      "move": "push_in",
+      "x": 0.55,
+      "y": 0.4
+     }
+    ],
+    "texts": []
+   },
+   "animations": [
+    {
+     "words": "She was afraid that people would not accept her with glasses.",
+     "subtitle": "Sie hatte Angst, dass die Leute sie mit Brille nicht annehmen würden.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "need glasses"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stern"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her first show with them was at a Los Angeles college.",
+     "subtitle": "Ihr erster Auftritt damit war an einem College in Los Angeles.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "accept her with glasses"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She walked on with these words. \"They're going to laugh at me.\"",
+     "subtitle": "Sie ging hinaus und sagte: „Sie werden mich auslachen.“",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Her first show with them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "close"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But nobody paid the glasses any attention.",
+     "subtitle": "Aber niemand achtete auf die Brille.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "going to laugh at me"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "autograph"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The students were so warm that she was grateful.",
+     "subtitle": "Die Studenten waren so herzlich, dass sie dankbar war.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "nobody paid the glasses"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "warm"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-children",
+   "title": "The children",
+   "titleIsDefault": true,
+   "context": "The students did not laugh at her; now the children who knew her from a television commercial.",
+   "turn": "from strangers who look, to children who love her",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:e27-sings-close-1986.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:e26-sings-loud-1986.jpg",
+      "from_animation": 2
+     }
+    ],
+    "spots": [
+     {
+      "id": "lady",
+      "x": 0.12,
+      "y": 0.04,
+      "w": 0.45,
+      "h": 0.27,
+      "person": true,
+      "named_by": "Memorex lady"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Children loved her too, after her voice broke a glass in a television commercial.",
+     "subtitle": "Auch Kinder liebten sie, seit ihre Stimme in einer Fernsehwerbung ein Glas zerspringen ließ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The students were so warm"
+     },
+     "events": [
+      {
+       "action": "light_up",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "It was for tapes called Memorex, and they never knew her name. \"You're the Memorex lady!\" they told her.",
+     "subtitle": "Es ging um Kassetten namens Memorex, und ihren Namen kannten sie nie. „Sie sind die Memorex-Dame!“, sagten sie zu ihr.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a television commercial"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "lady"
+       ],
+       "at": 0.72,
+       "seconds": 1.8
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s08-why",
+   "title": "Why the words were said",
+   "titleIsDefault": true,
+   "context": "Students and children have met her kindly; now what that says about her fear, and why she passed her cousin's advice on.",
+   "turn": "from a fear, to a lesson she passes on",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "flowers",
+      "src": "resource:e32-with-tulips-1959.jpg",
+      "year": 1959
+     },
+     {
+      "id": "waves",
+      "src": "resource:e03-waves-1980.jpg",
+      "year": 1980
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "She had feared laughter, but she was met with love by students and children.",
+     "subtitle": "Sie hatte sich vor Gelächter gefürchtet, aber Studenten und Kinder begegneten ihr mit Liebe.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "they told her"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "flowers"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Her cousin was right, and so she always tried to smile.",
+     "subtitle": "Ihre Cousine hatte recht, und deshalb versuchte sie immer zu lächeln.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "met with love"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "waves"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s09-words-again",
+   "title": "The words again",
+   "titleIsDefault": true,
+   "context": "The narrator just said why she tried to smile; her words come back once on the opening's photo, silent and still.",
+   "turn": "from the words as advice, to the words understood",
+   "template": "transcript_quote",
+   "data": {
+    "src": "resource:e01-with-flowers-1964.jpg",
+    "face": {
+     "x": 0.26,
+     "y": 0.16,
+     "w": 0.42,
+     "h": 0.34
+    },
+    "words": "I used to get angry when I see people looking at me ... Smile. You never know, they might be saying something nice about you.",
+    "still": true
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 8.5,
+     "events": [
+      {
+       "action": "mark",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s10-question",
+   "title": "The question",
+   "titleIsDefault": true,
+   "context": "She was sure of laughter that never came; a last new photo of her, a pause, then one question about the viewer's own life.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:e25-laughs-1975.jpg",
+    "face": {
+     "x": 0.02,
+     "y": 0.07,
+     "w": 0.52,
+     "h": 0.45
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Did you ever think that people were laughing at you, and it was not so?",
+     "subtitle": "Haben Sie auch schon gedacht, dass Leute über Sie lachen, und es stimmte nicht?",
+     "mood": "neutral",
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "e01-with-flowers-1964.jpg",
+   "credit": "Ella Fitzgerald at Schiphol airport, 24 April 1964 (cut), Hugo van Gelderen / Anefo, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Oscar_Peterson_en_Ella_Fitzgerald_(1964).jpg"
+  },
+  {
+   "file": "e02-name-1980.jpg",
+   "credit": "Ella Fitzgerald in Amsterdam, 29 October 1980 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Marcel Antonisse / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Jazz-zangeres_Ella_Fitzgerald_uit_VS_in_ons_land_voor_concert_in_Adam,_Ella_Fit,_Bestanddeelnr_931-1160.jpg"
+  },
+  {
+   "file": "e03-waves-1980.jpg",
+   "credit": "Ella Fitzgerald in Amsterdam, 29 October 1980 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Marcel Antonisse / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Jazz-zangeres_Ella_Fitzgerald_uit_VS_in_ons_land_voor_concert_in_Amsterdam,_Ella,_Bestanddeelnr_931-1161.jpg"
+  },
+  {
+   "file": "e04-people-look-1959.jpg",
+   "credit": "Ella Fitzgerald in the Concertgebouw, 11 April 1959 (cut), Wim van Rossem / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Optreden_van_Jazz_at_the_Philharmonica_in_het_concertgebouw,_Ella_Fitzgerald_b,_Bestanddeelnr_910-2889.jpg"
+  },
+  {
+   "file": "e05-alone-in-the-dark-1961.jpg",
+   "credit": "Ella Fitzgerald, night concert, 19 February 1961 (cut), Hugo van Gelderen / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Nachtvoorstelling_met_medewerking_van_Ella_Fitzgerald,_Bestanddeelnr_912-1137.jpg"
+  },
+  {
+   "file": "e06-young-1946.jpg",
+   "credit": "Ella Fitzgerald, New York, November 1946 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), William P. Gottlieb, public domain, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald,_New_York,_ca._Nov._1946_(William_P._Gottlieb_02861).jpg"
+  },
+  {
+   "file": "e08-savoy-dancer-1936.jpg",
+   "credit": "Dancing at the Savoy Ballroom, 1936 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Dancing_at_the_Savoy_Ballroom_1936.jpg"
+  },
+  {
+   "file": "e33-at-a-dance-1936.jpg",
+   "credit": "Dancing at the Savoy Ballroom, 1936 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Dancing_at_the_Savoy_Ballroom_1936.jpg"
+  },
+  {
+   "file": "e09-unsure-1957.jpg",
+   "credit": "Ella Fitzgerald at Schiphol airport, 5 May 1957 (cut), Harry Pot / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_,_zangeres_op_Schiphol,_Bestanddeelnr_908-5518.jpg"
+  },
+  {
+   "file": "e10-sings-1947.jpg",
+   "credit": "Ella Fitzgerald at the Downbeat club, New York, 1947 (cut), William P. Gottlieb, CC0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_(with_Ray_Brown,_Dizzy_Gillespie,_and_Milt_Jackson)_in_1947_(NPG-B6000130C).jpg"
+  },
+  {
+   "file": "e11-at-the-microphone.jpg",
+   "credit": "Ella Fitzgerald with Willis Conover (cut), Voice of America, public domain, https://commons.wikimedia.org/wiki/File:Willis_Conover_with_Ella_Fitzgerald.jpg"
+  },
+  {
+   "file": "e13-claps-1958.jpg",
+   "credit": "Ella Fitzgerald, 9 May 1958 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), ABC, public domain, https://commons.wikimedia.org/wiki/File:Frank_Sinatra_and_Ella_Fitzgerald_(1958).jpg"
+  },
+  {
+   "file": "e14-small-in-the-light-1961.jpg",
+   "credit": "Ella Fitzgerald, night concert, 19 February 1961 (cut), Hugo van Gelderen / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Nachtvoorstelling_met_medewerking_van_Ella_Fitzgerald,_Bestanddeelnr_912-1133.jpg"
+  },
+  {
+   "file": "e15-hand-at-her-face-1961.jpg",
+   "credit": "Ella Fitzgerald, 18 February 1961 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Ben van Meerendonk / AHF, collection IISG, Amsterdam, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:02-18-1961_17865_Ella_Fitzgerald_(6741938935).jpg"
+  },
+  {
+   "file": "e16-looks-back-1959.jpg",
+   "credit": "Ella Fitzgerald in the Concertgebouw, 11 April 1959 (cut), Wim van Rossem / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Optreden_van_Jazz_at_the_Philharmonica_in_het_concertgebouw,_Ella_Fitzgerald_a,_Bestanddeelnr_910-2891.jpg"
+  },
+  {
+   "file": "e18-dark-glasses-1964.jpg",
+   "credit": "Ella Fitzgerald at Schiphol airport, 24 April 1964 (cut), Hans Peters / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Aankomst_Ella_Fitzgerald_en_Oscar_Peterson_op_Schiphol._Ella_Fitzgerald_(met_bri,_Bestanddeelnr_916-3487.jpg"
+  },
+  {
+   "file": "e19-sings-1962.jpg",
+   "credit": "Ella Fitzgerald, 31 March 1962 (cut), Ben van Meerendonk / AHF, collection IISG, Amsterdam, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:03-31-1962_18659_Ella_Fitzgerald_(4086747029).jpg"
+  },
+  {
+   "file": "e20-from-an-airplane-1969.jpg",
+   "credit": "Ella Fitzgerald arrives in Bergen, 12 May 1969 (cut), Municipal Archives of Trondheim, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_arrives_at_Flesland_Airport,_Bergen_(1969).jpeg"
+  },
+  {
+   "file": "e21-dark-glasses-1965.jpg",
+   "credit": "Ella Fitzgerald at Schiphol airport, 2 April 1965 (cut), Joost Evers / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Aankomst_Ella_Fitzgerald_op_Schiphol,_Ella_Fitzgerald,_Bestanddeelnr_917-6035.jpg"
+  },
+  {
+   "file": "e22-on-stage-1974.jpg",
+   "credit": "Ella Fitzgerald, 1974 (cut), Hans Bernhard (Schnobby), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_%26_Joe_Pass_1974.JPG"
+  },
+  {
+   "file": "e23-on-stage-close-1974.jpg",
+   "credit": "Ella Fitzgerald, 1974 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Hans Bernhard (Schnobby), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_%26_Joe_Pass_1974.JPG"
+  },
+  {
+   "file": "e24-autograph-1965.jpg",
+   "credit": "Ella Fitzgerald signs an autograph at Schiphol airport, 2 April 1965 (cut), Joost Evers / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Aankomst_Ella_Fitzgerald_op_Schiphol,_een_fan_krijgt_handtekening,_Bestanddeelnr_917-6032.jpg"
+  },
+  {
+   "file": "e25-laughs-1975.jpg",
+   "credit": "Ella Fitzgerald at Schiphol airport, 4 October 1975 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Rob Mieremet / Anefo, CC0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgeralt_en_Count_Basie_op_Schiphol,_Bestanddeelnr_928-1863.jpg"
+  },
+  {
+   "file": "e26-sings-loud-1986.jpg",
+   "credit": "Ella Fitzgerald at the Paul Masson Winery, 5 June 1986 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Brian McMillen, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_at_the_Paul_Masson_Winery,_1986.jpg"
+  },
+  {
+   "file": "e27-sings-close-1986.jpg",
+   "credit": "Ella Fitzgerald at the Paul Masson Winery, 5 June 1986 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Brian McMillen, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_at_the_Paul_Masson_Winery,_1986.jpg"
+  },
+  {
+   "file": "e29-calm-1962.jpg",
+   "credit": "Ella Fitzgerald, 1962 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Lewin/Kaufman/Schwartz, public domain, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_1962.JPG"
+  },
+  {
+   "file": "e30-hand-in-hand-1990.jpg",
+   "credit": "Ella Fitzgerald backstage, 21 February 1990 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald_1990.jpg"
+  },
+  {
+   "file": "e31-look-up-1946.jpg",
+   "credit": "Ella Fitzgerald, New York, November 1946 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), William P. Gottlieb, public domain, https://commons.wikimedia.org/wiki/File:Ella_Fitzgerald,_New_York,_ca._Nov._1946_(William_P._Gottlieb_11471).jpg"
+  },
+  {
+   "file": "e32-with-tulips-1959.jpg",
+   "credit": "Ella Fitzgerald, 11 April 1959 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), collection IISG, Amsterdam, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:04-11-1959_15806_Ella_Fitzgerald_en_Oscar_Peterson_(4322720105).jpg"
+  }
+ ]
+}
