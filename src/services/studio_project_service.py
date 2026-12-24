@@ -1288,11 +1288,12 @@ def list_step_file_refusals(project: dict,
 
 def list_shared_picture_refusals(project: dict,
                                  project_dir: Path,
-                                 sample_folder: Path = FINISHED_VIDEO_DIR) -> list[str]:
+                                 sample_folder: Path = FINISHED_VIDEO_DIR,
+                                 is_voice_only: bool = False) -> list[str]:
     """Give me every finished video that shows a photo of this project too, when its concept is known, one sentence each
     (constitution rule 28); nothing for a new version of a finished video."""
 
-    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir=project_dir, is_voice_only=is_voice_only):
         return []
 
     return picture_share_service.list_refusals(project=project, sample_folder=sample_folder)

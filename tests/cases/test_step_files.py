@@ -91,6 +91,21 @@ def test_a_new_version_of_a_finished_video_needs_no_step_files():
     harness.check("a version of a video that is there passes", _list_refusals(project_dir) == [], str(_list_refusals(project_dir)))
 
 
+def test_the_voice_of_a_version_waits_for_the_first_voice_only_defect():
+    # Defect: the voice of a video's second version was refused until the first video was drawn and joined, so the machine that
+    # speaks stood idle for the whole drawing.
+    # Fix: with only the voice asked for, a first video whose narration is spoken is enough; the drawing still needs its file.
+    project_dir = _write_step_files(())
+    (project_dir / "flow" / "version-of.md").write_text("full/video-1.mp4\n", encoding="utf-8")
+    run_folder = project_dir / "full" / "video-1"
+    run_folder.mkdir(parents=True)
+    harness.check("a first video with no spoken narration frees nothing", len(_list_refusals(project_dir, is_voice_only=True)) == 1)
+    (run_folder / "03_timing.json").write_text("{}", encoding="utf-8")
+    voice_refusal_list = _list_refusals(project_dir, is_voice_only=True)
+    harness.check("the voice may be made once the first one is spoken", voice_refusal_list == [], str(voice_refusal_list))
+    harness.check("the drawing still waits for the finished video", len(_list_refusals(project_dir)) == 1)
+
+
 def test_a_quotation_video_plays_a_free_recording_of_its_person_defect():
     # Defect: a quotation video held no sound and no film of the actor, and nobody had written down whether one was searched;
     # the owner: when an audio or video clip of the person is available, it must be in the video.

@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from models import output_contract
 from models.workflow_spec import CompiledWorkflowSpec
 
 STEP_FILES_SETTING = "step_files_kept"                        # a level's design setting: each step of its videos leaves a file
@@ -74,15 +75,22 @@ def _find_recording_refusal(research_text: str,
     return ""
 
 
-def is_version_of_finished_video(project_dir: Path) -> bool:
-    """Tell me whether this project is a new version of a video that was finished before: `flow/version-of.md` names its file."""
+def is_version_of_finished_video(project_dir: Path,
+                                 is_voice_only: bool = False) -> bool:
+    """Tell me whether this project is a new version of a video that was finished before: `flow/version-of.md` names its file.
+    When only the voice is asked for, a first video whose narration is spoken is enough."""
 
     version_file = project_dir / STEP_FILES_DIR / VERSION_FILE
     if not version_file.is_file():
         return False
     finished_name = version_file.read_text(encoding="utf-8").strip().splitlines()[:1]
+    if not finished_name:
+        return False
+    finished_video = project_dir / finished_name[0].strip()
+    if is_voice_only and (finished_video.with_suffix("") / output_contract.TIMING_FILE).is_file():
+        return True
 
-    return bool(finished_name) and (project_dir / finished_name[0].strip()).is_file()
+    return finished_video.is_file()
 
 
 def list_refusals(workflow: CompiledWorkflowSpec,
@@ -93,7 +101,7 @@ def list_refusals(workflow: CompiledWorkflowSpec,
     voice be made, and why a recording of the person is missing; nothing when the workflow keeps no step files or the project is a
     version of a finished video."""
 
-    if not workflow.design.get(STEP_FILES_SETTING) or is_version_of_finished_video(project_dir):
+    if not workflow.design.get(STEP_FILES_SETTING) or is_version_of_finished_video(project_dir=project_dir, is_voice_only=is_voice_only):
         return []
     text_dict = {}
     for step_id in _list_needed_steps(workflow=workflow, is_voice_only=is_voice_only):
