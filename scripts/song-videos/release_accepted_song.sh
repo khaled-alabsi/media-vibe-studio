@@ -3,7 +3,7 @@
 # goes up for the next free song day, and the script waits until the PC has drawn the long video in 8K.
 # Usage: bash release_accepted_song.sh <song> <effect> "<song title>" "<tags, comma>"
 # Before it, add "<song> <effect>" to accepted-songs-8k.txt and keep draw_accepted_songs_8k.sh running. Several songs may run side by side.
-# It ends with 8K READY (then: upload_long_song_8k.sh check, look, upload), or with STOPPED and the reason.
+# It ends with 8K READY (then: fetch_8k_check_pictures.sh, look, upload_long_song_8k.sh upload), or with STOPPED and the reason.
 set -u
 song="$1"
 effect="$2"

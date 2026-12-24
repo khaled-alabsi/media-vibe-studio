@@ -6,6 +6,7 @@ First run (once): .venv/Scripts/python scripts/youtube_upload.py login
 Another channel: set YT_CHANNEL=<name> for `login` and for every later command of that channel; its token is
   temp/youtube/youtube-token-<name>.json (docs/youtube-token.md).
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private] [publish time, UTC, 2026-12-07T17:00:00Z]
+  A video on another machine is given as <ssh host>:<path> and read over SSH, with no copy on this disk (scripts/remote_file.py).
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
 Playlist: .venv/Scripts/python scripts/youtube_upload.py playlist <video id> "<playlist name>" ["<its description>"]
   Puts the video into the channel's playlist of that name, and makes the playlist, public, when the channel has none.
@@ -46,12 +47,13 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import Resource, build
 from googleapiclient.errors import HttpError
-from googleapiclient.http import MediaFileUpload
+from googleapiclient.http import MediaFileUpload, MediaIoBaseUpload
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import os  # noqa: E402
 
 import home_share_upload  # noqa: E402
+import remote_file  # noqa: E402
 from youtube_description import SPEED_TAGS, TAGS as OLD_TAGS, TWO_TAGS  # noqa: E402
 from utils import ffmpeg_path_utils  # noqa: E402
 
@@ -151,12 +153,15 @@ def require_no_shorts_label(title: str,
 SHORT_MAX_SECONDS = 180.0                                          # YouTube makes a tall video a Short only under 3 minutes
 
 
-def _read_video_shape(video: Path) -> tuple[int, int, float]:
+def _read_video_shape(video: Path | remote_file.RemoteFile) -> tuple[int, int, float]:
     """Give me the video's width, height and length in seconds."""
 
-    output = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                             "stream=width,height:format=duration", "-of", "csv=p=0:s=,", str(video)],
-                            capture_output=True, text=True, check=True).stdout.split()
+    arguments = ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                 "-of", "csv=p=0:s=,"]
+    command = ["ffprobe", *arguments, str(video)]
+    if isinstance(video, remote_file.RemoteFile):
+        command = video.build_ffprobe_command(arguments=arguments)
+    output = subprocess.run(command, capture_output=True, text=True, check=True).stdout.split()
     width, height = (int(value) for value in output[0].split(",")[:2])
 
     return width, height, float(output[-1].split(",")[-1])
@@ -216,7 +221,7 @@ def build_archive_share_id(video_id: str,
     return home_share_upload.build_share_id(name=f"{day_and_words}-{video_id}")
 
 
-def archive(video_id: str, video: Path) -> None:
+def archive(video_id: str, video: Path | remote_file.RemoteFile) -> None:
     """Copy the video and its metadata (read back from YouTube) to the owner's home share server, one share per video."""
 
     youtube = build("youtube", "v3", credentials=read_credentials())
@@ -385,7 +390,7 @@ def find_shorts_playlist(channel: str,
     return playlist_name_dict.get(style, "")
 
 
-def upload(video: Path, title: str, description: str, privacy: str, publish_at: str = "") -> None:
+def upload(video: Path | remote_file.RemoteFile, title: str, description: str, privacy: str, publish_at: str = "") -> None:
     """With `publish_at` (an ISO time in UTC, "2026-12-07T17:00:00Z") the video stays private and YouTube makes it
     public at that time by itself."""
 
@@ -418,7 +423,11 @@ def upload(video: Path, title: str, description: str, privacy: str, publish_at: 
     parts, body = build_upload_body(title=title, description=description, tag_list=TAGS, status=status, location=location)
     if location:
         print(f"the video's location: {location}")
-    request = youtube.videos().insert(part=parts, body=body, media_body=MediaFileUpload(str(video), resumable=True))
+    if isinstance(video, remote_file.RemoteFile):           # read over SSH piece by piece, nothing saved here
+        media = MediaIoBaseUpload(video.open("rb"), mimetype="video/mp4", resumable=True)
+    else:
+        media = MediaFileUpload(str(video), resumable=True)
+    request = youtube.videos().insert(part=parts, body=body, media_body=media)
     response = None
     while response is None:
         status, response = request.next_chunk()
@@ -461,7 +470,7 @@ if __name__ == "__main__":
     elif sys.argv[1] == "update":
         update(sys.argv[2], sys.argv[3], sys.argv[4])
     elif sys.argv[1] == "archive":
-        archive(sys.argv[2], Path(sys.argv[3]))
+        archive(sys.argv[2], remote_file.build_file(text=sys.argv[3]))
     elif sys.argv[1] == "privacy":
         if sys.argv[3] not in ("public", "unlisted", "private"):
             raise SystemExit(f"privacy is public, unlisted or private, not {sys.argv[3]!r}")
@@ -472,7 +481,7 @@ if __name__ == "__main__":
         upload_privacy = sys.argv[5] if len(sys.argv) > 5 else "private"
         if upload_privacy not in ("public", "unlisted", "private"):
             raise SystemExit(f"privacy is public, unlisted or private, not {upload_privacy!r}")
-        upload(Path(sys.argv[2]), sys.argv[3], sys.argv[4], upload_privacy, sys.argv[6] if len(sys.argv) > 6 else "")
+        upload(remote_file.build_file(text=sys.argv[2]), sys.argv[3], sys.argv[4], upload_privacy, sys.argv[6] if len(sys.argv) > 6 else "")
     else:
         raise SystemExit("usage: youtube_upload.py login | upload <video> <title> <description or .txt file> [privacy] | "
                          "thumbnail <video id> <image> | update <video id> <title> <description or .txt file>")
