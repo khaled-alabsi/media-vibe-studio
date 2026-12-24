@@ -101,6 +101,23 @@ def test_a_depth_photo_with_only_its_photo_gets_the_person_cut_out_whole_and_onc
         harness.check("a second drawing takes the kept one", _add_cutout(photo=photo) == first and removers.call_list == ["server"], str(removers.call_list))
 
 
+def test_a_half_clear_patch_inside_the_person_is_solid_and_the_soft_edge_stays_defect():
+    # Defect: the remover left patches of a white jacket half clear, and the darkened background showed through them as jagged grey spots.
+    # Fix: every pixel of the person that lies further than the soft edge from the background is kept whole.
+    person_rows, patch_alpha, edge_alpha = PHOTO_SIZE[1] // 2, 185, 200
+    with _use_removers(is_server_named=False) as (removers, photo):
+        cutout = removers.build_cutout_image(image=Image.open(photo), is_cropped=False)
+        cutout.putpixel((120, 60), (200, 150, 120, patch_alpha))
+        cutout.putpixel((120, person_rows - 1), (200, 150, 120, edge_alpha))
+        image_cutout_service.build_cutout_image = lambda image, is_cropped: cutout
+        data = photo_cutout_service.add_person_cutout(template="depth_photo", template_data={"src": str(photo), "face": FACE})
+        with Image.open(data["cutout"]["src"]) as kept:
+            alpha = kept.getchannel("A")
+            harness.check("the patch inside the person is solid", alpha.getpixel((120, 60)) == 255, str(alpha.getpixel((120, 60))))
+            harness.check("the edge keeps its softness", alpha.getpixel((120, person_rows - 1)) == edge_alpha, str(alpha.getpixel((120, person_rows - 1))))
+            harness.check("the background stays clear", alpha.getpixel((120, person_rows + 5)) == 0, str(alpha.getpixel((120, person_rows + 5))))
+
+
 def test_a_photo_saved_again_under_its_name_gets_a_new_cut_out():
     with _use_removers() as (removers, photo):
         first = _add_cutout(photo=photo)

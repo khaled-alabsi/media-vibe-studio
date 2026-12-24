@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import scipy.ndimage
 from PIL import Image
 from PIL import ImageOps
 
@@ -22,11 +23,22 @@ CUTOUT_DIR = config.PLAYBOOK_ROOT / ".cache" / "cutouts"      # one PNG for each
 CUTOUT_TOOLS = ("depth_photo",)                                # the tools whose page draws the person over the photo it was cut out of
 SHAPE_TOLERANCE = 0.02                                         # a cut-out has its photo's shape, but for a pixel lost in rounding
 SUBJECT_ALPHA = 127                                            # an alpha over this is the person, as `image_cutout_service` reads it
+SOFT_EDGE_SHARE = 0.01                                         # of the photo's width: about three pixels of the own model's 320 px mask, its soft edge
 RESOURCE_PREFIX = "resource:"                                  # a photo of the project, which can be cut out before the build
 LEAST_BODY_SHARE = 0.35                                        # of 14 closing photos, the 12 with a body held 0.62 or more, the two floating heads 0.09 or less
 LEAST_ROOM_SHARE = 0.25                                        # a photo that ends sooner than this share of the face's height under it shows no body
 KEY_CHARS = 20                                                # of the content's hash: enough that no two photos share a name
 UNANSWERED_KEY_SET: set[str] = set()                           # photos the server gave nothing for: this process does not ask it again at each drawing
+
+
+def _build_solid_alpha(alpha_array: np.ndarray) -> Image.Image:
+    """Give me the person's alpha with everything inside the soft edge fully solid, so the background never shows through the clothes."""
+
+    distance_array = scipy.ndimage.distance_transform_edt(alpha_array > SUBJECT_ALPHA)      # how far each pixel of the person is from the background
+    is_inside_array = distance_array > SOFT_EDGE_SHARE * alpha_array.shape[1]
+    solid_array = np.where(is_inside_array, 255, alpha_array).astype(np.uint8)
+
+    return Image.fromarray(solid_array)
 
 
 def _keep_cutout(cutout: Image.Image | None,
@@ -35,6 +47,7 @@ def _keep_cutout(cutout: Image.Image | None,
 
     if cutout is None or not (np.asarray(cutout.getchannel("A")) > SUBJECT_ALPHA).any():
         return None
+    cutout.putalpha(_build_solid_alpha(alpha_array=np.asarray(cutout.getchannel("A"))))
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, half_written = tempfile.mkstemp(suffix=".png", dir=target.parent)      # a name of its own: two drawings can make the same cut-out at once
     os.close(handle)
