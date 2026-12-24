@@ -394,6 +394,10 @@
     // 4. Drawing one item at one second, in its photo's own coordinates.
     const drawRain = (pen, item, time) => {
       const began = K.share(time, item.from, item.from + 0.8);
+      pen.save();
+      pen.beginPath();
+      pen.rect(0, 0, width, height);   // the drops fall aslant: without this they go on over the next photo
+      pen.clip();
       for (let column = 0; column * RAIN.columnPx < width + 200; column += 1) {
         const speed = RAIN.pxPerSecond * (0.85 + 0.3 * K.noise(column + 5));
         const shift = (K.noise(column) * RAIN.stepPx + (time - item.from) * speed) % RAIN.stepPx;
@@ -405,6 +409,7 @@
           }
         }
       }
+      pen.restore();
     };
     const drawFill = (pen, item, time) => {
       if (item.fillAt === null) {

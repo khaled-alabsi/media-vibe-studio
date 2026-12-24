@@ -205,6 +205,19 @@ def test_only_a_heart_that_is_filled_is_filled_defect():
     harness.check("a filled heart is red thread", filled[0] > 120 and filled[0] > 2 * filled[1], str(filled))
 
 
+def test_rain_falls_on_its_own_photo_only_defect():
+    # Defect: a photo's rain went on over the left side of the next photo, whose sentence speaks of no rain. Fix: it ends at its photo's edge.
+    script = ("const pen = document.getElementById('picture').getContext('2d'); const {data} = pen.getImageData(60, 100, 300, 1300);"
+              "let sum = 0; for (let at = 0; at < data.length; at += 4) sum += data[at] + data[at + 1] + data[at + 2]; return sum;")
+    show_list = [(1, _event("show", "photo-0")), (2, _event("show", "photo-1"))]
+    rain_list = [show_list[0], (1, _event("sew", "it", at=0.2)), show_list[1]]
+    [dry, wet, falling] = page_probe.probe([_make_case("thread_cloth", _make_cloth(photo_count=2), show_list, script),
+                                            _make_case("thread_cloth", _make_cloth({"id": "it", "kind": "rain"}, photo_count=2), rain_list, script),
+                                            _make_case("thread_cloth", _make_cloth({"id": "it", "kind": "rain"}), rain_list[1:2], script)])
+    harness.check("the next photo looks the same with rain on the one before it", dry == wet, f"{dry} and {wet}")
+    harness.check("rain does fall on its own photo", falling != dry, str(falling))
+
+
 def test_a_thing_is_sewn_only_while_its_photo_is_on_the_screen():
     data = _make_cloth({"id": "it", "kind": "star"}, photo_count=2)
     late_list = [(1, _event("show", "photo-0")), (2, _event("show", "photo-1")), (3, _event("sew", "it"))]
