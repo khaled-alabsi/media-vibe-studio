@@ -167,8 +167,9 @@ def test_the_assembly_lays_each_stop_name_picture_over_the_strip_while_its_stop_
                   "enable='between(t,20.000,30.000)'" in name_step_list[0], name_step_list[0])
     harness.check("the last name shows to the end of the video",
                   "enable='between(t,80.000,95.000)'" in name_step_list[6], name_step_list[6])
-    harness.check("each name picture is a looped input of the video's length, after the strip and the marker",
-                  len(input_files) == 10 and all(input_prefix[path][-1] == "95.000" for path in input_files[1:]),
+    picture_seconds = f"{95.0 + video_assembly_service.ENDING_HOLD_S:.3f}"
+    harness.check("each name picture is a looped input that lasts past the held ending, after the strip and the marker",
+                  len(input_files) == 10 and all(input_prefix[path][-1] == picture_seconds for path in input_files[1:]),
                   str(input_files))
     harness.check("each overlay reads its own input", all(f"[{3 + number}:v]" in step
                                                           for number, step in enumerate(name_step_list)),

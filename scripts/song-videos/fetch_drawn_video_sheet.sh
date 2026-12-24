@@ -1,0 +1,43 @@
+#!/bin/bash
+# Waits until the PC has drawn a song's whole video, prints its length, black parts and loudness, and fetches a sheet
+# of one picture every 3 seconds (sheet picture n, counted from 0, stands at 3n + 1.5 s) and one of 2 seconds of motion.
+# Usage: bash fetch_drawn_video_sheet.sh <queue> <video name, such as burn-the-map-burningmap-tall> [hours to wait, 12]
+set -u
+queue=$1
+video=$2
+rounds=$(( ${3:-12} * 120 ))
+pc_dir='C:\Users\Khale\song-visualizer'
+ffmpeg='C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links\ffmpeg.exe'
+sheet_dir=~/projects/mvs-sp/temp/five
+
+# A tall picture is narrower, so more of them stand in one row.
+case "$video" in
+  *-tall) sheet_layout="scale=216:-1,tile=10x6"; motion_layout="scale=270:-1,tile=7x3" ;;
+  *) sheet_layout="scale=384:-1,tile=6x10"; motion_layout="scale=480:-1,tile=4x5" ;;
+esac
+
+# 1. Wait for the video's own line in the queue's log
+line=""
+for _ in $(seq 1 "$rounds"); do
+  line=$(ssh -n -o ConnectTimeout=15 pc "if exist $pc_dir\\queue-$queue.log findstr /C:\"$video DONE\" /C:\"$video FAILED\" $pc_dir\\queue-$queue.log" 2>/dev/null | tr -d '\r')
+  [ -n "$line" ] && break
+  sleep 30
+done
+printf '%s\n' "${line:-$video was not drawn in time}"
+case "$line" in *DONE*) ;; *) exit 1 ;; esac
+
+# 2. Measure it and cut the two sheets on the PC. The sheets of an earlier drawing go first, and the length must come
+# back: a connection that failed here once handed over the sheet of the video before its mend.
+measured=""
+for _ in $(seq 1 10); do
+  measured=$(ssh -n -o ConnectTimeout=30 pc "cd $pc_dir & del out\\$video-sheet.jpg out\\$video-motion.jpg 2>nul & $ffmpeg -nostdin -y -v error -i out\\$video.mp4 -vf fps=1/3,$sheet_layout -frames:v 1 -q:v 3 out\\$video-sheet.jpg & $ffmpeg -nostdin -y -v error -ss 60 -i out\\$video.mp4 -vf fps=10,$motion_layout -frames:v 1 -q:v 3 out\\$video-motion.jpg & $ffmpeg -nostdin -i out\\$video.mp4 -vf blackdetect=d=0.1:pix_th=0.1 -af volumedetect -f null - 2>&1 | findstr \"Duration black_start mean_volume max_volume\"" | tr -d '\r')
+  case "$measured" in *Duration*mean_volume*) break ;; esac
+  measured=""
+  sleep 30
+done
+[ -n "$measured" ] || { echo "NO SHEET: the PC did not cut the sheets of $video"; exit 1; }
+printf '%s\n' "$measured"
+
+# 3. Fetch them
+mkdir -p "$sheet_dir"
+scp -q "pc:C:/Users/Khale/song-visualizer/out/$video-sheet.jpg" "pc:C:/Users/Khale/song-visualizer/out/$video-motion.jpg" "$sheet_dir/" && echo "SHEET HERE $sheet_dir/$video-sheet.jpg"

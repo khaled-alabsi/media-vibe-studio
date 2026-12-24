@@ -165,6 +165,10 @@ class VideoSettings(_Overlayable):
     height: int = 1080                                        # requirement 2.7
     fps: int = 30                                             # requirement 2.7: 30 FPS
     crf: int = 20                                             # x264 quality; 18-23 is visually clean for flat graphics
+    # the processor threads each part of an ffmpeg command of the final step uses; 0 takes every core. A machine that other
+    # work shares, or that overheats, sets a low number in playbook.local.json: joining a Short took 720 to 870 percent of
+    # a 10-core Mac's processor
+    ffmpeg_threads: int = Field(default=0, ge=0)
     audio_rate: int = 48000                                   # AAC sample rate of the final file
     burn_subtitles: bool = False                              # requirement 2.7: subtitles optional; soft track always
     # a music track of the sound library laid under the narration (its id in assets/sound/index.json); "" for none.

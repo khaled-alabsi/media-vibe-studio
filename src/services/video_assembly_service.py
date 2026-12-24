@@ -30,6 +30,7 @@ from services import route_map_service
 from services import sound_effect_service
 from services import subtitle_image_service
 from services import video_format_service
+from utils import ffmpeg_path_utils
 from utils import json_store_utils
 from utils import srt_utils
 
@@ -53,8 +54,9 @@ STARTS_LIGHT_ABOVE = 96                                       # a first frame br
 
 
 def _run_ffmpeg(arguments: list[str]) -> None:
-    completed = subprocess.run(["ffmpeg", "-v", "error", "-y", *arguments], capture_output=True, text=True,
-                               timeout=FFMPEG_TIMEOUT_S)
+    command = ffmpeg_path_utils.limit_threads(command=["ffmpeg", "-v", "error", "-y", *arguments],
+                                              thread_count=config.settings.video.ffmpeg_threads)
+    completed = subprocess.run(command, capture_output=True, text=True, timeout=FFMPEG_TIMEOUT_S)
     if completed.returncode != 0:
         raise RuntimeError(f"ffmpeg failed: {completed.stderr.strip()[:600]}")
 
@@ -260,8 +262,10 @@ def _draw_live_picture(joined: Path,
     writer_command = ["ffmpeg", "-v", "error", "-y", *live_compositor_service.RAW_OPTIONS,
                       "-s", f"{video.shorts_width}x{video.shorts_height}", "-r", str(video.fps), "-i", "-",
                       *encode_options, str(picture_file)]
-    live_compositor_service.draw_live_moves(reader_command=reader_command, writer_command=writer_command,
-                                                 plan=plan, fps=video.fps)
+    live_compositor_service.draw_live_moves(
+        reader_command=ffmpeg_path_utils.limit_threads(command=reader_command, thread_count=video.ffmpeg_threads),
+        writer_command=ffmpeg_path_utils.limit_threads(command=writer_command, thread_count=video.ffmpeg_threads),
+        plan=plan, fps=video.fps)
 
     return picture_file
 
