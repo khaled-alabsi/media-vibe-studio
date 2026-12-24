@@ -1,0 +1,1028 @@
+{
+ "name": "Who is place, horror: Hashima in Arabic",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "ar",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "higgs:arabic-thaddeus",
+ "voiceSpeed": 1.1,
+ "music": "hashima-dread-japanese",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "أخذ فتى إلى جزيرة ظن أنه سيموت عليها، وبعد أن رحل عنها الجميع ما زال الناس يختلفون على ما حدث فيها.",
+ "people": [
+  {
+   "name": "Fumio Kishida",
+   "pictures": [
+    "kishida-2015.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Hashima Island",
+  "Hashima I",
+  "World Heritage",
+  "South Korea"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the dark island alone on the sea, said with its name and with what a boy who was taken there called it, then the ruins of the place where he had to dig.",
+   "turn": "من جزيرة في البحر إلى سجن",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "island",
+      "kind": "photo",
+      "src": "resource:island-2002.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "ruins",
+      "kind": "photo",
+      "src": "resource:ruins-tall-2024.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "جزيرة هاشيما",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "أُخِذَ فَتًى كُورِيٌّ إِلَى جَزِيرَةِ هَاشِيمَا، وَقَالَ لَاحِقًا إِنَّهَا سِجْنٌ لَا مَهْرَبَ مِنْهْ.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "island"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.3
+      }
+     ],
+     "subtitle": "أخذ فتى كوري إلى جزيرة هاشيما، وقال لاحقا إنها سجن لا مهرب منه."
+    },
+    {
+     "words": "وَمِثْلَ مِئَاتِ الْكُورِيِّينَ، أُجْبِرَ عَلَى اسْتِخْرَاجِ الْفَحْمِ هُنَاكْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "سجن لا مهرب منه"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ruins"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ومثل مئات الكوريين، أجبر على استخراج الفحم هناك."
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the island's name and that Koreans had to dig coal there: now where it lies, from where the boy was shipped, and how small it is.",
+   "turn": "من اسم مجهول إلى صخرة فوق الفحم",
+   "template": "place_dive",
+   "data": {
+    "name": "هاشيما",
+    "lat": 32.6278,
+    "lon": 129.7383,
+    "city": {
+     "name": "بوسان",
+     "lat": 35.1796,
+     "lon": 129.0756
+    },
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:2024-sentinel2-hashima-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w10",
+      "src": "resource:2024-sentinel2-hashima-10km.jpg",
+      "width_km": 10
+     }
+    ],
+    "photo": {
+     "src": "resource:aerial-today.jpg",
+     "x": 0.5,
+     "y": 0.5
+    },
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "تَقَعُ هَاشِيمَا فِي الْبَحْرِ قُرْبَ نَاغَازَاكِي فِي الْيَابَانْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "هناك"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 2.4
+      }
+     ],
+     "subtitle": "تقع هاشيما في البحر قرب ناغازاكي في اليابان."
+    },
+    {
+     "words": "وَنَقَلَتْهُ سَفِينَةٌ إِلَى الْيَابَانِ مِنْ بُوسَانَ، عَلَى بُعْدِ نَحْوِ مِئَتَيْنِ وَتِسْعِينَ كِيلُومِتْرًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "في اليابان"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.25,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.86,
+       "seconds": 1.4
+      }
+     ],
+     "subtitle": "ونقلته سفينة إلى اليابان من بوسان، على بعد نحو مئتين وتسعين كيلومترا."
+    },
+    {
+     "words": "ثُمَّ أُرْسِلَ إِلَى هَذِهِ الصَّخْرَةِ الصَّغِيرَةِ، مِنْ أَجْلِ الْفَحْمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ونقلته سفينة"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w10"
+       ],
+       "at": 0.08,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.32
+      },
+      {
+       "action": "photo",
+       "targets": [],
+       "at": 0.5
+      }
+     ],
+     "subtitle": "ثم أرسل إلى هذه الصخرة الصغيرة، من أجل الفحم."
+    }
+   ]
+  },
+  {
+   "id": "s03-the-mine-and-the-boy",
+   "title": "The mine, and the boy",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen how small the rock is: now who bought it for its coal, how it grew into a walled island, who had to dig behind the walls, and what the boy said of his arrival.",
+   "turn": "من صخرة اشترتها شركة إلى منجم يفقد فيه فتى كل أمل",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:postcard-1910.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:laborers-1944.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:misty-2005.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:rope-2023.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:apartments-1930.jpg",
+      "from_animation": 5
+     }
+    ],
+    "spots": [
+     {
+      "id": "rock",
+      "x": 0.25,
+      "y": 0.45,
+      "w": 0.5,
+      "h": 0.25,
+      "note": "1890"
+     },
+     {
+      "id": "men",
+      "x": 0.2,
+      "y": 0.05,
+      "w": 0.6,
+      "h": 0.4
+     },
+     {
+      "id": "misty",
+      "x": 0.35,
+      "y": 0.42,
+      "w": 0.35,
+      "h": 0.2
+     },
+     {
+      "id": "first-sight",
+      "x": 0.42,
+      "y": 0.3,
+      "w": 0.3,
+      "h": 0.25
+     },
+     {
+      "id": "block",
+      "x": 0.3,
+      "y": 0.15,
+      "w": 0.4,
+      "h": 0.5
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَكَانَتْ شَرِكَةُ مِيتْسُوبِيشِي قَدِ اشْتَرَتْهَا لِفَحْمِهَا عَامَ أَلْفٍ وَثَمَانِمِئَةٍ وَتِسْعِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "هذه الصخرة الصغيرة"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "rock"
+       ],
+       "at": 0.62,
+       "place": "top_left"
+      }
+     ],
+     "subtitle": "وكانت شركة ميتسوبيشي قد اشترتها لفحمها عام ألف وثمانمئة وتسعين."
+    },
+    {
+     "words": "وَأَثْنَاءَ الْحَرْبِ، قَامَ كُورِيُّونَ بِمُعْظَمِ أَشَقِّ أَعْمَالِ الْحَفْرِ فِيهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "اشترتها لفحمها"
+     },
+     "events": [],
+     "subtitle": "وأثناء الحرب، قام كوريون بمعظم أشق أعمال الحفر فيها."
+    },
+    {
+     "words": "وَصَلَ الْفَتَى فِي الرَّابِعَةَ عَشْرَةَ، وَبَعْدَ عُقُودٍ قَالَ هَذِهِ الْكَلِمَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "قام كوريون"
+     },
+     "events": [],
+     "subtitle": "وصل الفتى في الرابعة عشرة، وبعد عقود قال هذه الكلمات."
+    },
+    {
+     "words": "مَا إِنْ رَأَيْتُ هَاشِيمَا حَتَّى فَقَدْتُ كُلَّ أَمَلْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "هذه الكلمات"
+     },
+     "events": [],
+     "subtitle": "«ما إن رأيت هاشيما حتى فقدت كل أمل.»"
+    },
+    {
+     "words": "وَشَارَكَهُ غُرْفَتَهُ الضَّيِّقَةَ سَبْعَةُ رِجَالٍ أَوْ ثَمَانِيَةٌ، وَحَمَلَ بَعْضُ الْحُرَّاسِ سُيُوفًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "رأيت هاشيما"
+     },
+     "events": [],
+     "subtitle": "وشاركه غرفته الضيقة سبعة رجال أو ثمانية، وحمل بعض الحراس سيوفا."
+    }
+   ]
+  },
+  {
+   "id": "s04-the-dead-and-the-crowd",
+   "title": "The dead, the crowd, and the empty island",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the boy's own words and how he was housed: now how the work was forced, who died, how he got away, and how the island filled up and emptied after the war.",
+   "turn": "من عمال مجبرين إلى جزيرة مزدحمة، ثم إلى جزيرة خالية",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "memorial",
+      "kind": "photo",
+      "src": "resource:memorial-1992.jpg",
+      "move": "push_in",
+      "x": 0.42,
+      "y": 0.45
+     },
+     {
+      "id": "brick",
+      "kind": "photo",
+      "src": "resource:brick-2010.jpg",
+      "move": "push_in",
+      "x": 0.3,
+      "y": 0.45
+     },
+     {
+      "id": "dark",
+      "kind": "photo",
+      "src": "resource:ruin-2012.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "bomb",
+      "kind": "photo",
+      "src": "resource:nagasaki-1945.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "sixties",
+      "kind": "photo",
+      "src": "resource:aerial-1961.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.48
+     },
+     {
+      "id": "crowded",
+      "kind": "photo",
+      "src": "resource:block65-2010.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "mine",
+      "kind": "photo",
+      "src": "resource:mine-2011.jpg",
+      "move": "push_in",
+      "x": 0.62,
+      "y": 0.45
+     },
+     {
+      "id": "closed",
+      "kind": "photo",
+      "src": "resource:aerial-1974.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "tricycle",
+      "kind": "photo",
+      "src": "resource:tricycle-2002.jpg",
+      "move": "push_in",
+      "x": 0.48,
+      "y": 0.62
+     },
+     {
+      "id": "empty",
+      "kind": "photo",
+      "src": "resource:school-view-2014.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1974",
+      "text": "1974",
+      "place": "top_left"
+     },
+     {
+      "id": "y2015",
+      "text": "2015",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَمَهْمَا كَانَ مُتْعَبًا، كَانَ يُضْرَبُ حَتَّى يَقْبَلَ الْعَمَلْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بعض الحراس"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dark"
+       ],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "ومهما كان متعبا، كان يضرب حتى يقبل العمل."
+    },
+    {
+     "words": "وَأُجْبِرَ رِجَالٌ صِينِيُّونَ أَيْضًا عَلَى الْعَمَلِ، وَمَاتَ خَمْسَةَ عَشَرَ مِنْهُمْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "حتى يقبل العمل"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "brick"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وأجبر رجال صينيون أيضا على العمل، ومات خمسة عشر منهم."
+    },
+    {
+     "words": "وَتَذْكُرُ السِّجِلَّاتُ مَوْتَ مِئَةٍ وَاثْنَيْنِ وَعِشْرِينَ كُورِيًّا هُنَاكَ حَتَّى نِهَايَةِ الْحَرْبْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ومات خمسة عشر منهم"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "memorial"
+       ],
+       "at": 0.42,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وتذكر السجلات موت مئة واثنين وعشرين كوريا هناك حتى نهاية الحرب."
+    },
+    {
+     "words": "أَمَّا الْفَتَى فَنُقِلَ إِلَى نَاغَازَاكِي، وَنَجَا فِيهَا مِنَ الْقُنْبُلَةِ الذَّرِّيَّةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "موت مئة"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bomb"
+       ],
+       "at": 0.36,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "أما الفتى فنقل إلى ناغازاكي، ونجا فيها من القنبلة الذرية."
+    },
+    {
+     "words": "وَبَعْدَ الْحَرْبِ، عَادَ الْمُجْبَرُونَ إِلَى بِلَادِهِمْ، لَكِنَّ الْجَزِيرَةَ امْتَلَأَتْ مِنْ جَدِيدْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "القنبلة الذرية"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "sixties"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "وبعد الحرب، عاد المجبرون إلى بلادهم، لكن الجزيرة امتلأت من جديد."
+    },
+    {
+     "words": "وَيُقَالُ إِنَّ خَمْسَةَ آلَافِ سَاكِنٍ جَعَلُوهَا أَكْثَرَ مَكَانٍ ازْدِحَامًا سُجِّلَ يَوْمًا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "امتلأت من جديد"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "crowded"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ويقال إن خمسة آلاف ساكن جعلوها أكثر مكان ازدحاما سجل يوما."
+    },
+    {
+     "words": "ثُمَّ حَلَّ النِّفْطُ مَحَلَّ الْفَحْمِ، فَأُغْلِقَ الْمَنْجَمُ عَامَ أَلْفٍ وَتِسْعِمِئَةٍ وَأَرْبَعَةٍ وَسَبْعِينْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أكثر مكان ازدحاما"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "mine"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "closed"
+       ],
+       "at": 0.52,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1974"
+       ],
+       "at": 0.66
+      }
+     ],
+     "subtitle": "ثم حل النفط محل الفحم، فأغلق المنجم عام ألف وتسعمئة وأربعة وسبعين."
+    },
+    {
+     "words": "وَرَحَلَ الْجَمِيعُ خِلَالَ أَشْهُرٍ، وَبَقِيَتْ دَرَّاجَةُ طِفْلٍ هُنَاكَ سَنَوَاتْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "فأغلق المنجم"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tricycle"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ],
+     "subtitle": "ورحل الجميع خلال أشهر، وبقيت دراجة طفل هناك سنوات."
+    },
+    {
+     "words": "وَانْضَمَّتِ الْجَزِيرَةُ الْخَالِيَةُ إِلَى قَائِمَةِ التُّرَاثِ الْعَالَمِيِّ عَامَ أَلْفَيْنِ وَخَمْسَةَ عَشَرْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ورحل الجميع"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "empty"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2015"
+       ],
+       "at": 0.72
+      }
+     ],
+     "subtitle": "وانضمت الجزيرة الخالية إلى قائمة التراث العالمي عام ألفين وخمسة عشر."
+    }
+   ]
+  },
+  {
+   "id": "s05-the-argument-and-the-visit",
+   "title": "The argument, and going there",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that the empty island joined the World Heritage list: now who objected, what Japan promised, what its foreign minister said, and what a visitor may see while the buildings fall.",
+   "turn": "من وعد عن الماضي إلى جزيرة لا يرى الزوار إلا ممرا واحدا فيها",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:guide-2015.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:kishida-2015.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:seawall-2017.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:landing-2010.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": [
+     {
+      "id": "guide",
+      "x": 0.15,
+      "y": 0.15,
+      "w": 0.6,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "minister",
+      "x": 0.28,
+      "y": 0.07,
+      "w": 0.5,
+      "h": 0.4,
+      "person": true
+     },
+     {
+      "id": "wall",
+      "x": 0.15,
+      "y": 0.25,
+      "w": 0.45,
+      "h": 0.4
+     },
+     {
+      "id": "path",
+      "x": 0.28,
+      "y": 0.36,
+      "w": 0.4,
+      "h": 0.3,
+      "named_by": "مَمَرٍّ وَاحِدٍ"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "وَعَارَضَتْ كُورِيَا الْجَنُوبِيَّةُ ذَلِكَ، حَتَّى وَعَدَتِ الْيَابَانُ بِأَنْ تَذْكُرَ أَنَّ كُورِيِّينَ كَثِيرِينَ أُجْبِرُوا عَلَى الْعَمَلْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "قائمة التراث العالمي"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "subtitle": "وعارضت كوريا الجنوبية ذلك، حتى وعدت اليابان بأن تذكر أن كوريين كثيرين أجبروا على العمل."
+    },
+    {
+     "words": "لَكِنَّ وَزِيرَ الْخَارِجِيَّةِ الْيَابَانِيَّ فُومِيُو كِيشِيدَا قَالَ إِنَّ هَذَا لَا يَعْنِي عَمَلًا قَسْرِيًّا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "أجبروا على العمل"
+     },
+     "events": [],
+     "subtitle": "لكن وزير الخارجية الياباني فوميو كيشيدا قال إن هذا لا يعني عملا قسريا."
+    },
+    {
+     "words": "وَبَعْدَ سِتِّ سَنَوَاتٍ، أَسِفَتْ لَجْنَةُ التُّرَاثِ بِشِدَّةٍ لِأَنَّ الْيَابَانَ لَمْ تُنَفِّذْ وَعْدَهَا.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "لا يعني عملا قسريا"
+     },
+     "events": [],
+     "subtitle": "وبعد ست سنوات، أسفت لجنة التراث بشدة لأن اليابان لم تنفذ وعدها."
+    },
+    {
+     "words": "وَرَغْمَ الْخِلَافِ، تَنْقُلُ الْقَوَارِبُ الزُّوَّارَ إِلَى مَمَرٍّ وَاحِدٍ، أَمَّا بَقِيَّةُ الْجَزِيرَةِ فَمُغْلَقَةْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "لم تنفذ وعدها"
+     },
+     "events": [
+      {
+       "action": "focus",
+       "targets": [
+        "path"
+       ],
+       "at": 0.5,
+       "seconds": 3
+      }
+     ],
+     "subtitle": "ورغم الخلاف، تنقل القوارب الزوار إلى ممر واحد، أما بقية الجزيرة فمغلقة."
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has seen the ruins nobody may enter: the camera rises from the island back up to the earth, while one sentence goes back to the boy of the opening.",
+   "turn": "من جزيرة لا يهرب منها أحد إلى جزيرة لا يسكنها أحد",
+   "template": "place_dive",
+   "data": {
+    "name": "هاشيما",
+    "lat": 32.6278,
+    "lon": 129.7383,
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:2024-sentinel2-hashima-22km.jpg",
+      "width_km": 22
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "ظَنَّ الْفَتَى أَنَّهُ سَيَمُوتُ عَلَى هَذِهِ الْجَزِيرَةِ، وَالْيَوْمَ لَا يَسْكُنُهَا أَحَدْ.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "بقية الجزيرة"
+     },
+     "events": [],
+     "subtitle": "ظن الفتى أنه سيموت على هذه الجزيرة، واليوم لا يسكنها أحد."
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "island-2002.jpg",
+   "prompt": "",
+   "credit": "Hashima from the sea, still of the film Hashima, Japan, 2002, by Thomas Nordanstad with CM von Hausswolff (cut, enlarged), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Hashima,_Japan,_2002.webm"
+  },
+  {
+   "file": "ruins-tall-2024.jpg",
+   "prompt": "",
+   "credit": "Ruined buildings of Hashima, Jakub Hałun, 2024, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Hashima,_Nagasaki,_Japan,_20240814_1514_3480.jpg"
+  },
+  {
+   "file": "2024-sentinel2-hashima-22km.jpg",
+   "prompt": "",
+   "credit": "Hashima and the coast of Nagasaki, 29 March 2024 (cut and lightened), contains modified Copernicus Sentinel data 2024, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "2024-sentinel2-hashima-10km.jpg",
+   "prompt": "",
+   "credit": "Hashima, 29 March 2024 (cut and lightened), contains modified Copernicus Sentinel data 2024, free and open licence, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "aerial-today.jpg",
+   "prompt": "",
+   "credit": "Hashima from above, Geospatial Information Authority of Japan (GSI), seamless photo, GSI terms of use, https://maps.gsi.go.jp/development/ichiran.html"
+  },
+  {
+   "file": "postcard-1910.jpg",
+   "prompt": "",
+   "credit": "Hand-tinted postcard of Hashima, about 1910 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Hashima_Gunkan_jima_Nagasaki_(no_text).jpg"
+  },
+  {
+   "file": "horizon-2017.jpg",
+   "prompt": "",
+   "credit": "Hashima on the horizon, NevinThompson, July 2017, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hashima_on_the_horizon_from_a_departing_boat,_Nagasaki,_July_2017.jpg"
+  },
+  {
+   "file": "laborers-1944.jpg",
+   "prompt": "",
+   "credit": "Korean labourers of the Japanese forces on Kwajalein, 2 February 1944 (cut, enlarged), US Army, public domain, https://commons.wikimedia.org/wiki/File:Korean_laborers.jpg"
+  },
+  {
+   "file": "misty-2005.jpg",
+   "prompt": "",
+   "credit": "Hashima under a misty sky, Marufish, 2005, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Hashima_island_with_misty_sky.jpg"
+  },
+  {
+   "file": "rope-2023.jpg",
+   "prompt": "",
+   "credit": "Hashima behind a sacred rope, ハポニアラ, 2023 (cut), CC BY 4.0, https://commons.wikimedia.org/wiki/File:%E3%80%86%E7%B8%84%E3%81%AE%E5%90%91%E3%81%93%E3%81%86%E3%81%AB%E8%BB%8D%E8%89%A6%E5%B3%B6.jpg"
+  },
+  {
+   "file": "apartments-1930.jpg",
+   "prompt": "",
+   "credit": "Apartment block on Hashima, about 1930 (cut, enlarged), public domain, https://commons.wikimedia.org/wiki/File:Hashima_apartment_building_circa_1930.JPG"
+  },
+  {
+   "file": "memorial-1992.jpg",
+   "prompt": "",
+   "credit": "The memorial to the dead at Hashima's shrine, Gohachiyasu1214, 1992 (cut, enlarged), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hashima_Shrine-01.jpg"
+  },
+  {
+   "file": "brick-2010.jpg",
+   "prompt": "",
+   "credit": "Ruins of the mine's brick building, At by At, 2010, CC0, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_Gunkanjima2.JPG"
+  },
+  {
+   "file": "ruin-2012.jpg",
+   "prompt": "",
+   "credit": "Ruin on Hashima, Jordy Meow, 2012 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Gunkanjima_Island.jpg"
+  },
+  {
+   "file": "nagasaki-1945.jpg",
+   "prompt": "",
+   "credit": "Nagasaki with the ruined cathedral, about 1945 (cut), US National Archives 519385, public domain, https://commons.wikimedia.org/wiki/File:In_the_background,_a_Roman_Catholic_cathedral_on_a_hill_in_Nagasaki,_ca._1945_-_NARA_-_519385.jpg"
+  },
+  {
+   "file": "aerial-1961.jpg",
+   "prompt": "",
+   "credit": "Hashima from above, 1961 to 1969, Geospatial Information Authority of Japan (GSI), GSI terms of use, https://maps.gsi.go.jp/development/ichiran.html"
+  },
+  {
+   "file": "block65-2010.jpg",
+   "prompt": "",
+   "credit": "Block 65 on Hashima, Jordy Meow, 2010, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Gunkanjima_Block_65.jpg"
+  },
+  {
+   "file": "gym-1992.jpg",
+   "prompt": "",
+   "credit": "School and gymnasium of Hashima, Gohachiyasu1214, 1992 (cut, enlarged), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hashima_School_gymnasium-01.jpg"
+  },
+  {
+   "file": "cinema-2009.jpg",
+   "prompt": "",
+   "credit": "Collapsed cinema of Hashima, Hisagi, 2009 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_08.png"
+  },
+  {
+   "file": "mine-2011.jpg",
+   "prompt": "",
+   "credit": "Ruined mine of Hashima, Σ64, 2011, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Hashima_Island_14.jpg"
+  },
+  {
+   "file": "aerial-1974.jpg",
+   "prompt": "",
+   "credit": "Hashima from above, 1974 (cut, enlarged), Geospatial Information Authority of Japan (GSI), https://commons.wikimedia.org/wiki/File:Cku-74-20_c45_6_hashima.jpg"
+  },
+  {
+   "file": "tricycle-2002.jpg",
+   "prompt": "",
+   "credit": "A tricycle on Hashima, still of the film Hashima, Japan, 2002, by Thomas Nordanstad with CM von Hausswolff (cut, enlarged), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Hashima,_Japan,_2002.webm"
+  },
+  {
+   "file": "school-view-2014.jpg",
+   "prompt": "",
+   "credit": "View from the school of Hashima, Jordy Meow, 2014 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:From_The_School_on_Gunkanjima.jpg"
+  },
+  {
+   "file": "guide-2015.jpg",
+   "prompt": "",
+   "credit": "A guide on Hashima with an old photograph, Toomore, 2015 (cut, enlarged), CC BY 2.0, https://www.flickr.com/photos/92438116@N00/20920419483"
+  },
+  {
+   "file": "kishida-2015.jpg",
+   "prompt": "",
+   "credit": "Fumio Kishida at a press announcement in Seoul, 28 December 2015 (cut, enlarged), Ministry of Foreign Affairs of Japan, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Announcement_by_Foreign_Ministers_of_Japan_and_the_Republic_of_Korea_at_the_Joint_Press_Occasion.jpg"
+  },
+  {
+   "file": "seawall-2017.jpg",
+   "prompt": "",
+   "credit": "Sea wall and ruins of Hashima, NevinThompson, July 2017, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Concrete_sea_wall_and_ruins_at_the_end_of_Hashima,_Nagasaki,_July_2017.jpg"
+  },
+  {
+   "file": "building30-2009.jpg",
+   "prompt": "",
+   "credit": "Building 30 on Hashima, Hisagi, 2009 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_0396.png"
+  },
+  {
+   "file": "landing-2010.jpg",
+   "prompt": "",
+   "credit": "Visitors landing on Hashima, At by At, 2010, public domain, https://commons.wikimedia.org/wiki/File:Nagasaki_Hashima_Gunkanjima1.JPG"
+  },
+  {
+   "file": "ruins-close-2024.jpg",
+   "prompt": "",
+   "credit": "Ruined building of Hashima, Jakub Hałun, 2024, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Hashima,_Nagasaki,_Japan,_20240814_1458_3465.jpg"
+  }
+ ],
+ "burnSubtitles": true
+}
