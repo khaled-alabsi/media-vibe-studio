@@ -1,0 +1,1409 @@
+{
+ "name": "Who was James Caan (film set)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "film-set",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "james-caan-stubborn-guitar-strings",
+ "drawingLook": "screen-print",
+ "thread": "A meat dealer's son refused the life that waited for him, and saying no made him a star; then he lost his sister and his money, and a part that other stars had refused brought him back when he accepted it.",
+ "pictures": [
+  {
+   "file": "role-1-football.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "Two big football helmets, one black and one white, stand side by side on a black locker room bench before a row of closed red lockers with vents; a big football lies on the white floor before the bench.",
+   "review": {
+    "critic_saw": "two football helmets in a locker room, Brian's Song",
+    "accepted": true,
+    "prompt_passes": [
+     "Two football players who share a room.",
+     "The helmets of two football players who share a room, in a locker room of about 1970.",
+     "Two big football helmets, one black and one white, stand side by side on a black locker room bench before a row of closed red lockers with vents; a big football lies on the white floor before the bench."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "two football helmets side by side in a locker room",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "two football players of one team",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-2-arena.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A white skating track curves up to the right behind a black rail; a black steel ball rolls down it towards a black roller skate, and a black glove with round studs and a red cuff lies on it; behind, a dark stand with rows of empty seats and floodlights on two masts under a red sky.",
+   "review": {
+    "critic_saw": "a skate, a steel ball and a studded glove in an arena, Rollerball",
+    "accepted": true,
+    "prompt_passes": [
+     "A deadly game on skates with a steel ball.",
+     "A deadly game on skates with a steel ball, in an arena with a banked round track.",
+     "A white skating track curves up to the right behind a black rail; a black steel ball rolls down it towards a black roller skate, and a black glove with round studs and a red cuff lies on it; behind, a dark stand with rows of empty seats and floodlights on two masts under a red sky."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a steel ball, a roller skate and a studded glove on an arena's track",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close enough",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a violent game on skates",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 9
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-3-thief.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A round steel vault door with a five-spoke wheel; a big drill on a stand bores a black hole into it and red sparks fly; a closed toolbox stands on the floor.",
+   "review": {
+    "critic_saw": "a bank heist, Thief",
+    "accepted": true,
+    "prompt_passes": [
+     "A vault is drilled open.",
+     "A big drill bores into the round steel door of a vault in Chicago, about 1980.",
+     "A round steel vault door with a five-spoke wheel; a big drill on a stand bores a black hole into it and red sparks fly; a closed toolbox stands on the floor."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a drill boring into a vault door",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a safecracker at work",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-4-writer.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A typewriter with an empty page stands on a black table with legs; a sledgehammer stands on its steel head on the red floor beside the table; behind the window a lonely house and two firs in deep snow.",
+   "review": {
+    "critic_saw": "a typewriter and a sledgehammer in a snowed-in house, Misery",
+    "accepted": true,
+    "prompt_passes": [
+     "A writer is kept in a lonely house in the snow.",
+     "A writer's room in a lonely house in the mountains, in deep winter, a sledgehammer beside the typewriter's table.",
+     "A typewriter with an empty page stands on a black table with legs; a sledgehammer stands on its steel head on the red floor beside the table; behind the window a lonely house and two firs in deep snow."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a typewriter and a sledgehammer before a snowy window",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the writer who is kept in a house",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-5-christmas.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A pointed elf hat with a feather and two curled elf shoes on an office desk, beside a stack of children's books with a star on one cover; New York skyscrapers and falling snow behind.",
+   "review": {
+    "critic_saw": "an elf's hat and shoes on an office desk, Elf",
+    "accepted": true,
+    "prompt_passes": [
+     "An elf comes to a businessman's office.",
+     "An elf's hat and shoes lie on the desk of a businessman's office in New York at Christmas.",
+     "A pointed elf hat with a feather and two curled elf shoes on an office desk, beside a stack of children's books with a star on one cover; New York skyscrapers and falling snow behind."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an elf's hat and shoes on an office desk",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "close",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 7
+     },
+     {
+      "pass": "story",
+      "critic_saw": "an elf in a New York office",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-6-casino.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A big security camera on the left wall points down at a roulette wheel; stacks of chips and two dice lie beside the wheel on a white casino table with a black edge; behind it a sign of bulbs with a star on it and two palms.",
+   "review": {
+    "critic_saw": "a camera over a roulette wheel, a Las Vegas casino",
+    "accepted": true,
+    "prompt_passes": [
+     "He watches a casino.",
+     "A security camera watches a roulette table in a casino of Las Vegas.",
+     "A big security camera on the left wall points down at a roulette wheel; stacks of chips and two dice lie beside the wheel on a white casino table with a black edge; behind it a sign of bulbs with a star on it and two palms."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a security camera over a roulette table",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "the security of a casino",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-7-family-street.png",
+   "drawn": true,
+   "credit": "Illustration made by code, drawn as a flat screen print by the program",
+   "prompt": "A black car of the 1940s, seen from the front with a tall grille and round headlights, stands in a street between two dark brick houses with fire escapes under a red sky; in front, in the middle of a black ledge, lies a big black fedora with a red band.",
+   "review": {
+    "critic_saw": "an old-time gangster city, The Godfather",
+    "accepted": true,
+    "prompt_passes": [
+     "The car of a powerful family waits in their street.",
+     "The black car of a powerful family waits in a street of New York in the 1940s.",
+     "A black car of the 1940s, seen from the front with a tall grille and round headlights, stands in a street between two dark brick houses with fire escapes under a red sky; in front, in the middle of a black ledge, lies a big black fedora with a red band."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a black car of the 1940s and a fedora in a New York street",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: all parts of pass 3 are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat red, black and white shapes with hard edges",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "all parts are there",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "sound",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "a mafia family in the New York of the 1940s",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 8
+     }
+    ]
+   }
+  },
+  {
+   "file": "1972-portrait.jpg",
+   "credit": "James Caan, 1972 (cut), author unknown, public domain, https://commons.wikimedia.org/wiki/File:James_Caan_-_1972.jpg"
+  },
+  {
+   "file": "1976-boot.jpg",
+   "credit": "James Caan in the Netherlands, 1976 (cut), Anefo, CC0, https://commons.wikimedia.org/wiki/File:De_filmacteur_James_Caan_in_Nederland_voor_opnamen_van_de_film_Een_Brug_te_ver,_Bestanddeelnr_254-9859.jpg"
+  },
+  {
+   "file": "rodeo.jpg",
+   "credit": "A team roper throws his rope (cut), Dawnleelynn, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:CFD_Healer_throwing_rope_to_catch_feet.jpg"
+  },
+  {
+   "file": "1940-queens.jpg",
+   "credit": "Sunnyside, Queens, New York, about 1940 (cut), New York City Department of Taxation, public domain, https://commons.wikimedia.org/wiki/File:Queens_Boulevard_Court_1940_tax_photo_(40th_Street_corner).jpg"
+  },
+  {
+   "file": "1955-meat.jpg",
+   "credit": "A meat department in Seattle, 1955 (cut), Seattle Municipal Archives, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Albertson%27s_meat_department,_1955_(52257042270).jpg"
+  },
+  {
+   "file": "playhouse.jpg",
+   "credit": "The Neighborhood Playhouse School of the Theatre, New York (cut), Jim.henderson, CC0, https://commons.wikimedia.org/wiki/File:Neighborhood_Playhouse_School_340_E54_jeh.jpg"
+  },
+  {
+   "file": "1963-western.jpg",
+   "credit": "James Caan in Death Valley Days, 1963 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), publicity photo, public domain, https://commons.wikimedia.org/wiki/File:James_Caan_Karyn_Kupcinet_Roy_Thinnes_Death_Valley_Days_1963.jpg"
+  },
+  {
+   "file": "1969-submarine.jpg",
+   "credit": "James Caan in Submarine X-1, 1969 (cut), United Artists, public domain, https://commons.wikimedia.org/wiki/File:James_Caan_-_Submarine_1969.jpg"
+  },
+  {
+   "file": "1967-piccolo.jpg",
+   "credit": "Brian Piccolo, 1967 (cut, enlarged), Chicago Bears, public domain, https://commons.wikimedia.org/wiki/File:Brian_Piccolo_1967.jpg"
+  },
+  {
+   "file": "1973-coppola.jpg",
+   "credit": "Francis Ford Coppola, 1973 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Francis_Ford_Coppola,_Director_(06).jpg"
+  },
+  {
+   "file": "2011-notes.jpg",
+   "credit": "Francis Ford Coppola's casting notes for The Godfather (cut), photo by DimiTalen, CC0, https://commons.wikimedia.org/wiki/File:Francis_Ford_Coppola%27s_handwritten_casting_notes_for_The_Godfather,_at_Francis_Ford_Coppola_Winery,_near_Geyserville,_2011.jpg"
+  },
+  {
+   "file": "1972-pacino.jpg",
+   "credit": "Al Pacino, 1972 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Al_Pacino_with_James_Caan_(01).jpg"
+  },
+  {
+   "file": "1972-caan-pacino.jpg",
+   "credit": "Al Pacino with James Caan, 1972 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Al_Pacino_with_James_Caan_(03).jpg"
+  },
+  {
+   "file": "1973-rickles.jpg",
+   "credit": "Don Rickles, 1973 (cut, enlarged), author unknown, public domain, https://commons.wikimedia.org/wiki/File:Don_Rickles_1973.JPG"
+  },
+  {
+   "file": "1976-portrait.jpg",
+   "credit": "James Caan, 1976 (cut), Hans Peters, Anefo, CC BY-SA 3.0 NL, https://commons.wikimedia.org/wiki/File:James_Caan_(1976).jpg"
+  },
+  {
+   "file": "1976-standing.jpg",
+   "credit": "James Caan, 1976 (cut), Hans Peters, Anefo, CC0, https://commons.wikimedia.org/wiki/File:Persconferentie_i.v.m._film_Een_brug_te_ver_(A_Bridge_too_Far)_James_Caan,_,_Bestanddeelnr_928-5445.jpg"
+  },
+  {
+   "file": "1975-basketball.jpg",
+   "credit": "James Caan in San Francisco, 1975 (cut), United Press International, public domain, https://commons.wikimedia.org/wiki/File:James_Caan_filming_%22The_Killer_Elite%22_in_San_Franciso_(1975_UPI_press_photo).jpg"
+  },
+  {
+   "file": "1976-sofa.jpg",
+   "credit": "James Caan in the Netherlands, 1976 (cut), Anefo, CC0, https://commons.wikimedia.org/wiki/File:De_filmacteur_James_Caan_in_Nederland_voor_opnamen_van_de_film_Een_Brug_te_ver,_Bestanddeelnr_254-9860.jpg"
+  },
+  {
+   "file": "1973-coppola-5.jpg",
+   "credit": "Francis Ford Coppola, 1973 (cut), Bernard Gotfryd, Library of Congress, public domain, https://commons.wikimedia.org/wiki/File:Francis_Ford_Coppola,_Director_(05).jpg"
+  },
+  {
+   "file": "2014-bates.jpg",
+   "credit": "Kathy Bates, 2014 (cut, enlarged), iDominick, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Kathy_Bates_at_PaleyFest_2014_-_13491414615_crop.JPG"
+  },
+  {
+   "file": "1988-reiner.jpg",
+   "credit": "Rob Reiner, 1988 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Alan Light, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Rob_Reiner_at_the_1988_Emmy_Awards.jpg"
+  },
+  {
+   "file": "2010-toronto.jpg",
+   "credit": "James Caan in Toronto, 2010 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), gdcgraphics, CC BY-SA 2.0, https://www.flickr.com/photos/gdcgraphics/5817635889/"
+  },
+  {
+   "file": "2009-lunch.jpg",
+   "credit": "James Caan in Beverly Hills, 2009 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Bdavis545, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Billy_Davis_and_Actor_James_Caan.jpg"
+  },
+  {
+   "file": "2013-cannes.jpg",
+   "credit": "James Caan in Cannes, 2013 (cut, enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0), Georges Biard, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:James_Caan_Cannes_2013.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: seven of his roles pass before his face, the world of The Godfather last.",
+   "template": "role_run",
+   "data": {
+    "frames": [
+     {
+      "id": "football",
+      "src": "resource:role-1-football.png"
+     },
+     {
+      "id": "arena",
+      "src": "resource:role-2-arena.png"
+     },
+     {
+      "id": "thief",
+      "src": "resource:role-3-thief.png"
+     },
+     {
+      "id": "writer",
+      "src": "resource:role-4-writer.png"
+     },
+     {
+      "id": "christmas",
+      "src": "resource:role-5-christmas.png"
+     },
+     {
+      "id": "casino",
+      "src": "resource:role-6-casino.png"
+     },
+     {
+      "id": "street",
+      "src": "resource:role-7-family-street.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 4,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: Sonny and the rodeo",
+   "titleIsDefault": true,
+   "context": "After the roles: the face of the man from the last drawing's film, then his name and what he was prouder of.",
+   "turn": "from a famous mafia son to a man who is prouder of the rodeo",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "face",
+      "kind": "photo",
+      "src": "resource:1972-portrait.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "boot",
+      "kind": "photo",
+      "src": "resource:1976-boot.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "rodeo",
+      "kind": "photo",
+      "src": "resource:rodeo.jpg",
+      "move": "push_in",
+      "y": 0.45
+     }
+    ],
+    "texts": [
+     {
+      "id": "name",
+      "text": "James Caan",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as Sonny Corleone in The Godfather. The part got James Caan an Oscar nomination.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "face"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "name"
+       ],
+       "at": 0.67
+      }
+     ]
+    },
+    {
+     "words": "In nineteen eighty, he said his rodeo results meant more to him than that.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "an Oscar nomination"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "boot"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "rodeo"
+       ],
+       "at": 0.4
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a film star who is prouder of the rodeo; the life now says where this cowboy came from and how saying no brought him his parts.",
+   "turn": "from a boy with a trade waiting for him to the right Sonny",
+   "template": "year_ruler",
+   "data": {
+    "frames": [
+     {
+      "id": "queens",
+      "src": "resource:1940-queens.jpg",
+      "year": 1940,
+      "caption": "New York"
+     },
+     {
+      "id": "meat",
+      "src": "resource:1955-meat.jpg",
+      "year": 1955
+     },
+     {
+      "id": "school",
+      "src": "resource:playhouse.jpg",
+      "year": 1960
+     },
+     {
+      "id": "young",
+      "src": "resource:1963-western.jpg",
+      "year": 1963
+     },
+     {
+      "id": "submarine",
+      "src": "resource:1969-submarine.jpg",
+      "year": 1969
+     },
+     {
+      "id": "helmets",
+      "src": "resource:role-1-football.png",
+      "year": 1971
+     },
+     {
+      "id": "piccolo",
+      "src": "resource:1967-piccolo.jpg",
+      "year": 1971,
+      "caption": "Brian Piccolo"
+     },
+     {
+      "id": "street",
+      "src": "resource:role-7-family-street.png",
+      "year": 1972
+     },
+     {
+      "id": "coppola",
+      "src": "resource:1973-coppola.jpg",
+      "year": 1972
+     },
+     {
+      "id": "notes",
+      "src": "resource:2011-notes.jpg",
+      "year": 1972
+     },
+     {
+      "id": "pacino",
+      "src": "resource:1972-pacino.jpg",
+      "year": 1972,
+      "caption": "Al Pacino"
+     },
+     {
+      "id": "both",
+      "src": "resource:1972-caan-pacino.jpg",
+      "year": 1972
+     },
+     {
+      "id": "rickles",
+      "src": "resource:1973-rickles.jpg",
+      "year": 1972,
+      "caption": "Don Rickles"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "This cowboy was a meat dealer's son, born in New York in nineteen forty.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "his rodeo results"
+     },
+     "events": [
+      {
+       "action": "caption",
+       "targets": [
+        "queens"
+       ],
+       "at": 0.62
+      },
+      {
+       "action": "show",
+       "targets": [
+        "queens"
+       ],
+       "at": 0.79
+      }
+     ]
+    },
+    {
+     "words": "The meat trade waited for him too, but he wanted to act.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a meat dealer's son"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "meat"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "His father was against it, but let him try one acting school. It accepted him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he wanted to act"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.79
+      }
+     ]
+    },
+    {
+     "words": "He got into films. He refused Brian's Song four times, because television could end film careers.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "It accepted him"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "submarine"
+       ],
+       "at": 0.02
+      }
+     ]
+    },
+    {
+     "words": "Then he read the script and accepted. In it, two football players become friends before one of them dies of cancer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "He refused Brian's Song"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "helmets"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "Caan plays the one who dies. In nineteen seventy-one, Brian's Song was the most watched film on American television.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "one of them dies"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "piccolo"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "piccolo"
+       ],
+       "at": 0.12
+      }
+     ]
+    },
+    {
+     "words": "The next success was The Godfather, about a mafia family. Francis Ford Coppola cast him as Michael.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "most watched film"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.02
+      },
+      {
+       "action": "show",
+       "targets": [
+        "coppola"
+       ],
+       "at": 0.57
+      },
+      {
+       "action": "show",
+       "targets": [
+        "notes"
+       ],
+       "at": 0.8
+      }
+     ]
+    },
+    {
+     "words": "Then the studio gave Michael to Al Pacino, and Caan became Sonny. Sonny is the hot-tempered eldest son.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "cast him as Michael"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "pacino"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "pacino"
+       ],
+       "at": 0.31
+      },
+      {
+       "action": "show",
+       "targets": [
+        "both"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "How should he play Sonny? While shaving, he thought of Don Rickles, a comedian known for insults. So he played Sonny like Rickles.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the hot-tempered eldest son"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "rickles"
+       ],
+       "at": 0.36
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "rickles"
+       ],
+       "at": 0.42
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s03-quote",
+   "title": "What he said of success",
+   "titleIsDefault": true,
+   "context": "Sonny has just made him a star; now offers come, he turns some down, and he says what that brought him.",
+   "turn": "from a star with offers to a star who refuses them",
+   "template": "text_card",
+   "data": {
+    "kind": "quote",
+    "text": "If there's any one thing I could attribute my success to, it's that I said no.",
+    "author": "James Caan",
+    "face": {
+     "src": "resource:1976-portrait.jpg",
+     "focus": 36
+    }
+   },
+   "animations": [
+    {
+     "words": "After Sonny, he turned down jobs he did not like. He later told the critic Roger Ebert these words about success. \"If there's any one thing I could attribute my success to, it's that I said no.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he played Sonny"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.56
+      },
+      {
+       "action": "author",
+       "targets": [],
+       "at": 0.85
+      }
+     ],
+     "hold": 0.8
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s04-loss",
+   "title": "The loss",
+   "titleIsDefault": true,
+   "context": "He has just said that his success came from saying no; now he loses what he never chose to give up, his sister and then his money.",
+   "turn": "from a star who chooses to a man with nothing left",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:1940-queens.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:1976-standing.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:1975-basketball.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:1976-sofa.jpg",
+      "from_animation": 4
+     }
+    ],
+    "spots": []
+   },
+   "animations": [
+    {
+     "words": "But in nineteen eighty-one, his sister Barbara died of leukaemia. She was his manager and best friend.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "my success"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He did not know what to do, and took cocaine. He said he got clean in nineteen ninety-four.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "his sister Barbara died"
+     },
+     "events": []
+    },
+    {
+     "words": "After her death, he made no film for five years, and coached children.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "He did not know what to do"
+     },
+     "events": []
+    },
+    {
+     "words": "One morning, he learned bad investments had taken all his money too.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "After her death"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s05-misery",
+   "title": "Misery and Elf",
+   "titleIsDefault": true,
+   "context": "He has just lost his money; now the director of The Godfather stands by him, and he accepts a part that other stars refused.",
+   "turn": "from a man with no money to a star again",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "coppola",
+      "kind": "photo",
+      "src": "resource:1973-coppola-5.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "writer",
+      "kind": "photo",
+      "src": "resource:role-4-writer.png",
+      "move": "push_in",
+      "y": 0.5
+     },
+     {
+      "id": "bates",
+      "kind": "photo",
+      "src": "resource:2014-bates.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "reiner",
+      "kind": "photo",
+      "src": "resource:1988-reiner.jpg",
+      "move": "push_in",
+      "y": 0.3
+     },
+     {
+      "id": "toronto",
+      "kind": "photo",
+      "src": "resource:2010-toronto.jpg",
+      "move": "push_in",
+      "y": 0.35
+     },
+     {
+      "id": "elf",
+      "kind": "photo",
+      "src": "resource:role-5-christmas.png",
+      "move": "push_in",
+      "y": 0.5
+     }
+    ],
+    "texts": [
+     {
+      "id": "bates-name",
+      "text": "Kathy Bates",
+      "place": "top_left"
+     },
+     {
+      "id": "reiner-name",
+      "text": "Rob Reiner",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Coppola fought to cast him again. In nineteen ninety came the film Misery, which many stars had turned down. Caan accepted.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "taken all his money"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "coppola"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "writer"
+       ],
+       "at": 0.45
+      }
+     ]
+    },
+    {
+     "words": "He plays a writer held in bed by a fan. Director Rob Reiner made Caan lie there for fifteen weeks.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "the film Misery"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bates"
+       ],
+       "at": 0.24
+      },
+      {
+       "action": "text",
+       "targets": [
+        "bates-name"
+       ],
+       "at": 0.245
+      },
+      {
+       "action": "show",
+       "targets": [
+        "reiner"
+       ],
+       "at": 0.5
+      },
+      {
+       "action": "text",
+       "targets": [
+        "reiner-name"
+       ],
+       "at": 0.53
+      }
+     ]
+    },
+    {
+     "words": "Caan kept working, and played a gruff father in the Christmas film Elf.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "made Caan lie there"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "toronto"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "elf"
+       ],
+       "at": 0.66
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s06-death",
+   "title": "His death",
+   "titleIsDefault": true,
+   "context": "He has just kept working after his return; now the video says how his life ended and what he left.",
+   "turn": "from the man to what he leaves",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2009-lunch.jpg",
+    "face": {
+     "x": 0.1354,
+     "y": 0.2157,
+     "w": 0.4005,
+     "h": 0.3165
+    },
+    "name": "James Caan",
+    "born": 1940,
+    "died": 2022
+   },
+   "animations": [
+    {
+     "words": "James Caan died of a heart attack in twenty twenty-two. He left five children, Tara, Scott, Alexander, James and Jacob. After his death, Al Pacino called him a great actor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "kept working"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.2,
+       "seconds": 5
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "s07-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his death: a photo of him in Cannes, not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2013-cannes.jpg",
+    "face": {
+     "x": 0.2599,
+     "y": 0.1376,
+     "w": 0.6012,
+     "h": 0.4581
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite James Caan film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ]
+}
