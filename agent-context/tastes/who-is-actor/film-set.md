@@ -46,7 +46,9 @@ else the style says of that scene still holds (what it tells, when things come i
   to fill the frame under the band. A photo of a place (a house, a bay) rests with no `focus`, since the words speak of the
   person: a `focus` goes to the actor's face at the words about the actor, or to the one thing a sentence names. ❌ The camera
   goes to the door of a house while the voice speaks of the actor's mother. ✅ The house rests under its name, and the next
-  sentence brings the next photo.
+  sentence brings the next photo. The band pushes the picture down, so the frame cuts its bottom and the subtitle stands on
+  the part above that: give the scene a picture whose subject ends in its upper three quarters (row 1,450 of 1,920), and
+  plain ground below it. A role drawing that also stands here gets a second version with everything set higher.
 - The actor's own voice: `screen_recording` with `layout` tv, as the style says; in this look the TV stands before a
   light wall on a cabinet of light wood, and the scene closes on the page's colour.
 - The quote: `text_card` of kind `quote` with the large photo, as the style says; in this look the card is white with
@@ -75,7 +77,9 @@ else the style says of that scene still holds (what it tells, when things come i
 - A role drawn by code in the look `pencil` or `watercolour` is first drawn flat: natural colours, one colour to a
   shape, thin dark outlines, hard edges (`shape-rendering="crispEdges"`), no shading. Then `mvs paint-drawings
   <pictures> --look <name> --out <folder>` paints it by hand, about 10 seconds a picture with no model. For `pencil`, give two
-  shapes that touch colours of a different brightness: a dark tower on a dark night sky is lost in grey.
+  shapes that touch colours of a different brightness: a dark tower on a dark night sky is lost in grey. Draw a thing made of tubes (a wheelchair, a bicycle, a bed frame) in
+  solid black lines that run into each other, on light ground: on dark ground the hatching swallows their joints, and it
+  looks broken into pieces.
 - In the look `screen-print`, a description that needs night or dusk gets a red sky in place of a black one, so no picture
   comes out dark.
 - A sign held in a hand (a rifle, a stick) comes out as another thing in `screen-print`: give the person empty hands and
@@ -84,5 +88,5 @@ else the style says of that scene still holds (what it tells, when things come i
 ## Scene review
 
 - Refuse as `major` a scene on a dark background other than the closing question's, a first scene that is not a `role_run` of at least six drawings
-  resting on the best known role, a role drawing that is not in the look the project's `drawingLook` names, a clapperboard or a camera viewfinder in any scene, a band or paper beside a photo that is plain white, and a moving pattern laid over
-  a photo.
+  resting on the best known role, a role drawing that is not in the look the project's `drawingLook` names, a clapperboard or a camera viewfinder in any scene, a band or paper beside a photo that is plain white, a moving pattern laid over
+  a photo, and a picture of the life scene whose subject the frame's bottom cuts or the subtitle covers.
