@@ -1,0 +1,1160 @@
+{
+ "name": "Who is Bob Weir (sound picture)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "whiteboard",
+ "concept": "who-is",
+ "videoStyle": "who-is-singer",
+ "taste": "sound-picture",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "bob-weir-wistful-folk-rock",
+ "thread": "A boy whose birth was hidden looked for the people he belonged to; he found a band that dropped him and took him back, lost the friend he had started it with, and then found the father who had never known about him.",
+ "pictures": [
+  {
+   "file": "2010-weir-portrait.jpg",
+   "prompt": "Bob Weir in June 2010, looking at the camera",
+   "credit": "PAIRdoc | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bob_Weir_20100626-01.jpg"
+  },
+  {
+   "file": "2019-weir-st-louis.jpg",
+   "prompt": "Bob Weir and Wolf Bros on stage in St. Louis, March 2019",
+   "credit": "Jfab73 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bob_Weir_and_the_Wolf_Brothers_St._Louis_3-22-2019.jpg"
+  },
+  {
+   "file": "1949-san-francisco.jpg",
+   "prompt": "a street of San Francisco with a streetcar, April 1949",
+   "credit": "Unknown author | public domain | https://commons.wikimedia.org/wiki/File:San_Francisco,_April_1949.jpg"
+  },
+  {
+   "file": "1973-wyoming-windmill.jpg",
+   "prompt": "ranch land with a windmill near Powder River, Wyoming, June 1973, cut tall",
+   "credit": "Boyd Norton, Environmental Protection Agency | public domain | https://commons.wikimedia.org/wiki/File:WINDMILL_IN_THE_RIVER_ROLLING_RANCH_LANDS_NEAR_POWDER_RIVER_WYOMING_-_NARA_-_549210.jpg"
+  },
+  {
+   "file": "2007-banjos-4x.jpg",
+   "prompt": "banjos in a music shop in San Francisco, 2007, enlarged four times",
+   "credit": "marilyn cole | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Banjos_-_musical_instrument_store_at_San_Francisco.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1980-garcia-4x.jpg",
+   "prompt": "Jerry Garcia singing in New Haven, May 1980, enlarged four times",
+   "credit": "Carl Lender | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Grateful_Dead_-_Jerry_Garcia.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1975-weir-young.jpg",
+   "prompt": "Bob Weir with his guitar, 1975",
+   "credit": "David Gans | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Bob_Weir_1975.jpg"
+  },
+  {
+   "file": "1978-weir-arrowhead-4x.jpg",
+   "prompt": "Bob Weir with both arms raised on stage with the Grateful Dead at Arrowhead Stadium, July 1978, cut tall and enlarged four times",
+   "credit": "Brian Crawford | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Grateful_Dead_Arrowhead_Stadium_1978-07-01.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1969-dead-chicago-4x.jpg",
+   "prompt": "a guitar player of the Grateful Dead on stage in Chicago, July 1969, cut tall and enlarged four times",
+   "credit": "Lvaughn7 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Grateful_Dead_at_the_Kinetic_Playground.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1970-dead-hay-bales-4x.jpg",
+   "prompt": "the Grateful Dead on hay bales, 1970, cut to the middle of the group and enlarged four times",
+   "credit": "Herb Greene | public domain | https://commons.wikimedia.org/wiki/File:Grateful_Dead_(1970)_(high_quality).png; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1980-dead-warfield-4x.jpg",
+   "prompt": "the Grateful Dead with Jerry Garcia and Bob Weir at the Warfield, 1980, enlarged four times",
+   "credit": "Chris Stone | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Grateful_Dead_at_the_Warfield-01.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1987-garcia.jpg",
+   "prompt": "Jerry Garcia on stage at Red Rocks, August 1987",
+   "credit": "mark l. knowles, cut by Clusternote | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Jerry_Garcia_at_Red_Rocks_taken_1987-08-11.jpg"
+  },
+  {
+   "file": "2014-weir-stage-4x.jpg",
+   "prompt": "Bob Weir singing in Santa Barbara, 2014, cut tall and enlarged four times",
+   "credit": "NewMillenniumMusic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bob_Weir_2014.JPG; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2000-weir-portrait-4x.jpg",
+   "prompt": "Bob Weir in Washington, 2000, enlarged four times",
+   "credit": "John Mathew Smith | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Bob_Weir.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1976-weir-4x.jpg",
+   "prompt": "Bob Weir singing on New Year's Eve 1976, cut and enlarged four times",
+   "credit": "David Gans | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Bob_Weir_123176.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2000-weir-suit-4x.jpg",
+   "prompt": "Bob Weir in a dark jacket, 2000, cut out of a photo with Mickey Hart and enlarged four times",
+   "credit": "John Mathew Smith | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mickey_Hart_and_band_mate_Bob_Weir_of_the_Grateful_Dead.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "1990s-hamilton-hangar.jpg",
+   "prompt": "a hangar of the former Hamilton Air Force Base in Novato, California",
+   "credit": "Historic American Buildings Survey | public domain | https://commons.wikimedia.org/wiki/File:SOUTHEAST_ELEVATION,_HANGAR_NO._5_-_Hamilton_Field,_Maintenance_Hangars,_Hangar_Avenue_between_Sixth_Street_and_San_Pablo_Avenue,_Novato,_Marin_County,_CA_HABS_CAL,21-NOVA,1H-2.tif"
+  },
+  {
+   "file": "2003-weir-step-4x.jpg",
+   "prompt": "Bob Weir playing guitar in Virginia Beach, June 2003, cut tall and enlarged four times",
+   "credit": "Todd Wickersty | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Bob_Weir_and_Bill_Kreutzmann_-_June_17,_2003.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "golden-gate-from-marin.jpg",
+   "prompt": "the Golden Gate Bridge from Marin County, 2014, cut to the bridge",
+   "credit": "Akos Kokai | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Panoramicnic_(15079372196).jpg"
+  },
+  {
+   "file": "1953-telecaster.jpg",
+   "prompt": "a Fender Telecaster of 1953 in a museum in Seattle, cut to the guitar",
+   "credit": "John Seb Barber | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Fender_Broadcaster_(1950),_Fender_Telecaster_(1953),_EMP_Museum.jpg"
+  },
+  {
+   "file": "2003-weir-telecaster-4x.jpg",
+   "prompt": "Bob Weir with a cream-coloured guitar in Virginia Beach, June 2003, cut and enlarged four times",
+   "credit": "Todd Wickersty | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Phil_Lesh_%26_Bob_Weir,_The_Dead,_June_17,_2003.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-honorees-4x.jpg",
+   "prompt": "Bob Weir with other honorees of the Kennedy Center in the Oval Office, December 2024, cut and enlarged four times",
+   "credit": "The White House | public domain | https://commons.wikimedia.org/wiki/File:P20241204AS-1435_(54193938400).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2018-weir-chicago-4x.jpg",
+   "prompt": "Bob Weir playing at the Chicago Theatre, March 2018, brightened and enlarged",
+   "credit": "seligmanwaite | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Bobby_%26_Phil_Duo,_Chicago_Theatre,_Chicago,_IL,_3-10-18_-_4.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2024-weir-oval-office-4x.jpg",
+   "prompt": "Bob Weir in the Oval Office, December 2024, enlarged four times",
+   "credit": "The White House | public domain | https://commons.wikimedia.org/wiki/File:Bob_Weir_on_December_8,_2024_in_the_White_House_Oval_Office_(cropped).jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  },
+  {
+   "file": "2007-weir-stage-4x.jpg",
+   "prompt": "Bob Weir on stage, 2007, cut and enlarged four times",
+   "credit": "minds-eye | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Weir,_Bob_(2007)_3.jpg; enlarged with 4xNomos8kDAT by Philip Hofmann, CC BY 4.0"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01-opening",
+   "title": "Opening: Bob Weir's face",
+   "context": "The first seconds: his face, the song his voice is known for, the surprising fact that his name at birth was made up, and the name the world knew.",
+   "turn": "from a voice on a famous song, to a man whose name at birth was made up",
+   "template": "sound_bars",
+   "data": {
+    "photos": [
+     {
+      "id": "portrait",
+      "src": "resource:2010-weir-portrait.jpg",
+      "song": "Truckin'"
+     },
+     {
+      "id": "younger",
+      "src": "resource:2000-weir-suit-4x.jpg"
+     },
+     {
+      "id": "late",
+      "src": "resource:2024-weir-oval-office-4x.jpg",
+      "name": "Bob Weir"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know his voice from Truckin', the Grateful Dead's road song.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "song",
+       "targets": [
+        "portrait"
+       ],
+       "at": 0.38
+      }
+     ]
+    },
+    {
+     "words": "At birth, he was given a made-up name.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his voice"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "younger"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The world knew him as Bob Weir.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a made-up name"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "late"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "name",
+       "targets": [
+        "late"
+       ],
+       "at": 0.62
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s02-start",
+   "title": "Where it started",
+   "context": "The opening left open why his name at birth was made up; now the reason, his new parents, and the boy who runs off to find a life of his own.",
+   "turn": "from a hidden baby, to a boy who runs off to find a life of his own",
+   "template": "sound_rings",
+   "data": {
+    "photos": [
+     {
+      "id": "city",
+      "src": "resource:1949-san-francisco.jpg",
+      "tint": "violet",
+      "aim": {
+       "x": 0.6,
+       "y": 0.5
+      },
+      "place": "San Francisco",
+      "year": 1947
+     },
+     {
+      "id": "home",
+      "src": "resource:1949-san-francisco.jpg",
+      "tint": "rose",
+      "aim": {
+       "x": 0.3,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "ranch",
+      "src": "resource:1973-wyoming-windmill.jpg",
+      "tint": "violet",
+      "place": "Wyoming"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "In nineteen forty-seven his unmarried mother hid his birth in San Francisco from her family.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "knew him as Bob Weir"
+     },
+     "events": [
+      {
+       "action": "year",
+       "targets": [
+        "city"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "place",
+       "targets": [
+        "city"
+       ],
+       "at": 0.62
+      }
+     ]
+    },
+    {
+     "words": "Frederick and Eleanor Weir adopted the baby.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "hid his birth"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "home"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At fifteen their son ran away to Wyoming to be a cowboy.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "adopted the baby"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ranch"
+       ],
+       "at": 0.2
+      },
+      {
+       "action": "place",
+       "targets": [
+        "ranch"
+       ],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s03-band",
+   "title": "The band",
+   "context": "He had run away to Wyoming to be a cowboy; back in California he now meets the man he starts the band with.",
+   "turn": "from a runaway, to a member of the Grateful Dead who was dropped and taken back",
+   "template": "sound_string",
+   "data": {
+    "photos": [
+     {
+      "id": "banjos",
+      "src": "resource:2007-banjos-4x.jpg",
+      "tint": "lilac",
+      "aim": {
+       "x": 0.62,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "garcia",
+      "src": "resource:1980-garcia-4x.jpg",
+      "tint": "blue",
+      "stage_light": true,
+      "aim": {
+       "x": 0.48,
+       "y": 0.5
+      },
+      "place": "Jerry Garcia",
+      "year": 1963
+     },
+     {
+      "id": "young",
+      "src": "resource:1975-weir-young.jpg",
+      "tint": "teal",
+      "aim": {
+       "x": 0.6,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "band",
+      "src": "resource:1970-dead-hay-bales-4x.jpg",
+      "tint": "rose"
+     },
+     {
+      "id": "stage",
+      "src": "resource:1969-dead-chicago-4x.jpg",
+      "tint": "blue",
+      "aim": {
+       "x": 0.55,
+       "y": 0.5
+      },
+      "year": 1968
+     },
+     {
+      "id": "back",
+      "src": "resource:1978-weir-arrowhead-4x.jpg",
+      "tint": "violet"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Back in California, now playing guitar, he heard a banjo in a music shop.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "ran away to Wyoming"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "banjos"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "On New Year's Eve, nineteen sixty-three, banjo teacher Jerry Garcia was waiting there for students.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "heard a banjo"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "garcia"
+       ],
+       "at": 0.05
+      },
+      {
+       "action": "year",
+       "targets": [
+        "garcia"
+       ],
+       "at": 0.22
+      },
+      {
+       "action": "place",
+       "targets": [
+        "garcia"
+       ],
+       "at": 0.55
+      }
+     ]
+    },
+    {
+     "words": "None came, so the two played all night and planned a band.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "waiting there for students"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "young"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "It became the Grateful Dead, with Bob nicknamed the Kid.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a band"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "band"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "But in nineteen sixty-eight they dropped the Kid for his weak playing.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "nicknamed the Kid"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.03
+      },
+      {
+       "action": "year",
+       "targets": [
+        "stage"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "Within months he was back.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "dropped the Kid"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "back"
+       ],
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s04-songs",
+   "title": "The songs",
+   "context": "He was back in the band that had found his playing too weak; now the songs he gave it.",
+   "turn": "from the one they dropped, to the one whose songs the band plays",
+   "template": "sound_wave",
+   "data": {
+    "songs": [
+     {
+      "id": "magnolia",
+      "src": "resource:1980-dead-warfield-4x.jpg",
+      "tint": "violet",
+      "aim": {
+       "x": 0.57,
+       "y": 0.5
+      },
+      "title": "Sugar Magnolia",
+      "page": "mint"
+     },
+     {
+      "id": "cassidy",
+      "src": "resource:2019-weir-st-louis.jpg",
+      "tint": "blue",
+      "title": "Cassidy",
+      "page": "lemon"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He then gave them Sugar Magnolia, a song about a free-spirited girlfriend.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "he was back"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "magnolia"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "title",
+       "targets": [
+        "magnolia"
+       ],
+       "at": 0.26
+      }
+     ]
+    },
+    {
+     "words": "His song Cassidy is named after a friend's baby.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Sugar Magnolia"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cassidy"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "title",
+       "targets": [
+        "cassidy"
+       ],
+       "at": 0.25
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05-garcia",
+   "title": "Jerry Garcia",
+   "context": "The songs left open who played them with him: the friend he had started the band with, and how he lost him.",
+   "turn": "from two friends on one stage, to one who has lost the other",
+   "template": "sound_rings",
+   "data": {
+    "photos": [
+     {
+      "id": "friends",
+      "src": "resource:1970-dead-hay-bales-4x.jpg",
+      "tint": "teal"
+     },
+     {
+      "id": "dream",
+      "src": "resource:1987-garcia.jpg",
+      "tint": "violet",
+      "year": 1995
+     },
+     {
+      "id": "gone",
+      "src": "resource:1980-garcia-4x.jpg",
+      "tint": "lilac",
+      "stage_light": true,
+      "aim": {
+       "x": 0.48,
+       "y": 0.5
+      }
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "His friend Jerry Garcia played those songs beside him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His song Cassidy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "friends"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "In August nineteen ninety-five, Bob dreamed that Garcia stepped into him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "His friend Jerry Garcia"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "dream"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "year",
+       "targets": [
+        "dream"
+       ],
+       "at": 0.2
+      }
+     ]
+    },
+    {
+     "words": "He woke, and learned that Garcia had died of a heart attack.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "dreamed that Garcia"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gone"
+       ],
+       "at": 0.1
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s05b-quote",
+   "title": "His words",
+   "context": "Garcia has just died, and the viewer wonders what Bob did without him; decades later he is asked about that loss and answers.",
+   "turn": "from a man who has lost his friend, to one who goes on because the friend would want it",
+   "template": "sound_quote",
+   "data": {
+    "src": "resource:2014-weir-stage-4x.jpg",
+    "tint": "blue",
+    "page": "lemon",
+    "words": "I'm gonna hit the road. That's what Jerry would have wanted me to do.",
+    "who": "Bob Weir"
+   },
+   "animations": [
+    {
+     "words": "Decades later, he said this when asked about that loss.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Garcia had died"
+     },
+     "events": [
+      {
+       "action": "open",
+       "targets": [],
+       "at": 0.6
+      }
+     ]
+    },
+    {
+     "words": "\"I'm gonna hit the road. That's what Jerry would have wanted me to do.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "he said this"
+     },
+     "events": [
+      {
+       "action": "print",
+       "targets": [
+        "words"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "print",
+       "targets": [
+        "who"
+       ],
+       "at": 0.55
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s06-father",
+   "title": "The father",
+   "context": "Garcia's death left open who was left to him: the father he had never met, and the guitar of a dead half-brother.",
+   "turn": "from a man who has lost the friend he started with, to a son with a father and a brother's guitar",
+   "template": "sound_string",
+   "data": {
+    "photos": [
+     {
+      "id": "portrait",
+      "src": "resource:2000-weir-portrait-4x.jpg"
+     },
+     {
+      "id": "searching",
+      "src": "resource:1976-weir-4x.jpg",
+      "tint": "violet"
+     },
+     {
+      "id": "suit",
+      "src": "resource:2000-weir-suit-4x.jpg",
+      "year": 1996
+     },
+     {
+      "id": "base",
+      "src": "resource:1990s-hamilton-hangar.jpg",
+      "tint": "teal",
+      "aim": {
+       "x": 0.55,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "step",
+      "src": "resource:2003-weir-step-4x.jpg",
+      "tint": "blue"
+     },
+     {
+      "id": "bridge",
+      "src": "resource:golden-gate-from-marin.jpg",
+      "aim": {
+       "x": 0.42,
+       "y": 0.5
+      }
+     },
+     {
+      "id": "telecaster",
+      "src": "resource:1953-telecaster.jpg",
+      "tint": "lilac"
+     },
+     {
+      "id": "main",
+      "src": "resource:2003-weir-telecaster-4x.jpg",
+      "tint": "teal"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Bob had lost his friend, but he still had a father to find.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "Jerry"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "portrait"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "He had searched in vain for his birth mother.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a father to find"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "searching"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "She later reached him and named his father, Jack Parber.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his birth mother"
+     },
+     "events": []
+    },
+    {
+     "words": "In nineteen ninety-six his future wife, Natascha, pushed him to phone Parber, a retired colonel.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his father, Jack Parber"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "suit"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "year",
+       "targets": [
+        "suit"
+       ],
+       "at": 0.1
+      },
+      {
+       "action": "show",
+       "targets": [
+        "base"
+       ],
+       "at": 0.74
+      }
+     ]
+    },
+    {
+     "words": "The colonel had never known of Bob, and answered with these words.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a retired colonel"
+     },
+     "events": []
+    },
+    {
+     "words": "\"The only Robert Weir I know plays guitar for the Grateful Dead.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "answered with these words"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "step"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "They met, and later Bob's daughters, Monet and Chloe, had a grandfather.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The only Robert Weir I know"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "bridge"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "At the colonel's house Bob found a broken guitar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "They met"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "telecaster"
+       ],
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "words": "His half-brother James had owned it, and died of spinal cancer.",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "a broken guitar"
+     },
+     "events": []
+    },
+    {
+     "words": "Repaired, it became Bob's main guitar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "had owned it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "main"
+       ],
+       "at": 0.25
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s07-honours",
+   "title": "The honour and the last concerts",
+   "context": "The repaired guitar became his main guitar; he goes on playing it, to a great honour and into an illness.",
+   "turn": "from the Kid the band dropped, to an honoured man who plays with cancer",
+   "template": "sound_bars",
+   "data": {
+    "photos": [
+     {
+      "id": "honoured",
+      "src": "resource:2024-honorees-4x.jpg"
+     },
+     {
+      "id": "playing",
+      "src": "resource:2018-weir-chicago-4x.jpg",
+      "tint": "violet"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "He played on, and in twenty twenty-four got a Kennedy Center Honor.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "main guitar"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "honoured"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The next summer, in treatment for cancer, he played his last concerts.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "He played on"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "playing"
+       ],
+       "at": 0.0
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s08-death",
+   "title": "His death",
+   "context": "The last concerts left open whether he beat the cancer: he did, and died of his lungs, and his daughter says what he wished for.",
+   "turn": "from a man who beats his cancer, to a father whose daughter says what he wished for",
+   "template": "memorial_fade",
+   "data": {
+    "src": "resource:2024-weir-oval-office-4x.jpg",
+    "face": {
+     "x": 0.24,
+     "y": 0.09,
+     "w": 0.55,
+     "h": 0.55
+    },
+    "name": "Bob Weir",
+    "died": 2026
+   },
+   "animations": [
+    {
+     "words": "He beat the cancer, but died of lung problems in January twenty twenty-six.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "in treatment for cancer"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.42,
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "words": "At his memorial, Monet said he always wished the music would outlast him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "died of lung problems"
+     },
+     "events": []
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  },
+  {
+   "id": "s09-question",
+   "title": "The question to the viewer",
+   "musicInPauses": "up",
+   "context": "After his death and his wish: a photo of him not shown before, a pause, then the closing question alone.",
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:2007-weir-stage-4x.jpg",
+    "face": {
+     "x": 0.1,
+     "y": 0.1,
+     "w": 0.38,
+     "h": 0.42
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Would you phone a father who never knew about you?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.2
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleIsDefault": true
+  }
+ ]
+}

@@ -110,6 +110,11 @@ MARKED_AT_THE_END = {
     "poster_quote": ["src", "words", "who"],
     "thread_quote": ["src", "words"],
     "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],
+    "sound_bars": ["photos.2", "photos.2.name"],
+    "sound_rings": ["photos.2"],
+    "sound_string": ["photos.2"],
+    "sound_wave": ["songs.1", "songs.1.title", "songs.1.year"],
+    "sound_quote": ["src", "words", "who"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out

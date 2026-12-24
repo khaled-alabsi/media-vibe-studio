@@ -1,0 +1,7 @@
+/* The words of the sound-picture look (sound_kit.js): round heavy letters in white or lemon with a violet edge, each letter an element of its own so it
+   can jump up out of the line's lower edge. The font comes from music_looks.css. */
+#room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #e6d8ff; }
+#room > canvas { position: absolute; left: 0; top: 0; display: block; }
+.poster-line.is-sound { color: #ffffff; font-kerning: none;   /* letters that stand alone have none, and a line is measured before it is taken apart */ text-shadow: none; -webkit-text-stroke: 0.15em #3e2082; paint-order: stroke fill; }
+.poster-line.is-sound.is-lemon { color: #fff2aa; }
+.poster-line.is-sound span { display: inline-block; white-space: pre; }

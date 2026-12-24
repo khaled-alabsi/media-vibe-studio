@@ -50,6 +50,7 @@ from services import space_picture_service
 from services import step_file_service
 from services import subtitle_image_service
 from services import unchosen_picture_service
+from services import video_design_service
 from services import video_format_service
 from services import web_template_contract_service
 from services import voice_personality_service
@@ -1302,6 +1303,21 @@ def list_step_file_refusals(project: dict,
         return []
 
     return step_file_service.list_refusals(workflow=workflow, project_dir=project_dir, project=project, is_voice_only=is_voice_only)
+
+
+def list_design_choice_refusals(project: dict,
+                                project_dir: Path) -> list[str]:
+    """Give me what a new video lacks about its design, when its style has several to choose from (`video_designs` in its
+    workflow's design settings): the design, or the reason it fits the story. A new version of a finished video keeps its own."""
+
+    if not project.get("concept") or step_file_service.is_version_of_finished_video(project_dir):
+        return []
+    workflow, _, _ = _compile_project_workflow(project)
+    design_name_list = list(workflow.design.get(video_design_service.DESIGNS_SETTING) or []) if workflow is not None else []
+    if not design_name_list:                                  # a style with one look, or a workflow that cannot be built: the style check says why
+        return []
+
+    return video_design_service.list_refusals(project=project, design_name_list=design_name_list)
 
 
 def list_shared_picture_refusals(project: dict,

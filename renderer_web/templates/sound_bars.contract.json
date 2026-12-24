@@ -1,0 +1,97 @@
+{
+  "template": "sound_bars",
+  "hint": "A singer's opening in columns that move a little with the voice",
+  "use_for": "the opening of a singer's or a band's story in the sound-picture look: the portrait fills the tall frame, cut into eighteen columns whose outer ones rise and fall a little with the voice while the face stands still; at `show` the columns uncover the next portrait from the top down; the best-known song and then the name jump up under the chin letter by letter (`song`, `name`). Also for a short scene that shows the person at two or three ages. Tall video only. Needs one to four tall portraits as the request's pictures (`resource:<file>`), the face in the upper half of each. In the concert-poster look use `poster_print`, in a dark look `stage_bar`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The portraits",
+        "comes_with": "show", "said_by": "show, song, name", "pull_hint": "",
+        "item_name": {"word": "Portrait", "boxes": ["song", "name"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "shown_text": "id",
+        "description": "the portraits in the order they are shown; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The portrait",
+              "type": "string",
+              "hint": "It fills the frame",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a portrait large enough to fill the tall frame, the face in its upper half"
+            },
+            "tint": {
+              "title": "Colour of the shadows",
+              "type": "string",
+              "enum": ["natural", "violet", "blue", "teal", "rose", "lilac"],
+              "enum_titles": {"natural": "Its own colours", "violet": "Violet", "blue": "Blue", "teal": "Teal", "rose": "Rose", "lilac": "Lilac"},
+              "description": "the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; `natural`, or left out, for a colour photo in daylight"
+            },
+            "stage_light": {"title": "Lit in one colour", "type": "boolean", "description": "true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},
+            "aim": {
+              "title": "What stands in the middle",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "description": "the point of the portrait wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+            },
+            "song": {"title": "The song", "type": "string", "maxLength": 22, "hint": "For example Summer Rain", "description": "the song the singer is best known for, on the portrait shown while the voice names it; it needs its own `song` event"},
+            "name": {"title": "The name", "type": "string", "maxLength": 22, "hint": "For example Anna Berg", "description": "the singer's or the band's name, on the portrait shown while the voice says it; it needs its own `name` event"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "show": {
+      "hint": "The columns uncover this portrait",
+      "targets": "one portrait id",
+      "target_ids": "photo",
+      "does": "the columns uncover the named portrait from the top down in about a second and a half, the middle ones first. Put it at the start of the sentence it belongs to. The first portrait stands there by itself from the scene's start; name it in a `show` of the first animation when no word comes there"
+    },
+    "song": {
+      "hint": "The song's title jumps up",
+      "targets": "one portrait id",
+      "target_ids": "photo",
+      "does": "the song's title comes up under the chin of the named portrait, one letter after the other, and stays until the next portrait. Put it on the word that names the song"
+    },
+    "name": {
+      "hint": "The name jumps up",
+      "targets": "one portrait id",
+      "target_ids": "photo",
+      "does": "the name comes up under the chin of the named portrait in lemon yellow, one letter after the other, and stays. Put it on the word that says it"
+    }
+  },
+  "design_notes": [
+    "Give two or three portraits of different ages or clothes, one to a sentence, so the picture changes with every sentence; the name stands on the last one.",
+    "The columns beside the face move at most 64 pixels, slowly, with the voice: that is all the movement they have. Choose a portrait with nothing important at its upper edge, where the coloured page shows above a lowered column.",
+    "Choose portraits with the chin above the middle of the frame and room under it: the words stand there, never on a face.",
+    "Leave a colour photo in daylight natural. Give a black and white or dark one a tint, and two neighbouring photos different ones."
+  ],
+  "example": {
+    "data": {
+      "photos": [
+        {"id": "today", "src": "sample:example-photo.jpg", "song": "Summer Rain"},
+        {"id": "young", "src": "sample:example-young.jpg", "tint": "violet"},
+        {"id": "later", "src": "sample:example-later.jpg", "name": "Ada Example"}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "song", "targets": ["today"]},
+      {"animation": 2, "action": "show", "targets": ["young"]},
+      {"animation": 3, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "name", "targets": ["later"]}
+    ]
+  }
+}

@@ -7,10 +7,22 @@ concert posters in daylight colours: the portrait is printed colour by colour, t
 or turn past on an advertising column, the songs are pasted on a light wall, and the person's words are printed on a poster.
 The order of the scenes, the words, the voice and the music stay the style's.
 
+Atmosphere: a sunny street full of printed posters. Cream, coral and yellow paper, bold printed letters, photos that fold, tear
+and turn: cheerful, loud and a little old-fashioned.
+
+Themes: bands and their tours; summer, beach, dance and party songs; the pop, folk and rock and roll of the nineteen fifties to
+seventies; members who join, quarrel and leave, one torn off after the other; a career that happened in public, from the first
+small hall to the big one.
+
+Not for: a story whose heart is an illness, a suicide or a loss in the family, or a quiet singer whose story happens at home.
+
 Where this file names a tool for a scene, it takes the place of the tool the style names for that scene; everything else the
 style says of that scene still holds (what it tells, when things come in, which photo to choose).
 
-The owner, of the draft this taste was built from: "Nice accepted."
+Example and template: `agent-context/styles/examples/who-is-singer/tastes/concert-poster/` (its `README.md` names the sample, and
+`template/` is the project a new video starts as a copy of).
+
+The owner, of the draft this taste was built from and of its first whole video: "Nice accepted."
 
 ## Every worker
 

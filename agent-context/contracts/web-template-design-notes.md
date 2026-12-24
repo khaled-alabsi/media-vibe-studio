@@ -350,6 +350,40 @@
 - Look at every sketch before you use it: a sketch with letters, a logo or a face is drawn again.
 - Stop the strip on the sketch of the role the person is best known for.
 
+## `sound_bars`
+
+- Give two or three portraits of different ages or clothes, one to a sentence, so the picture changes with every sentence; the name stands on the last one.
+- The columns beside the face move at most 64 pixels, slowly, with the voice: that is all the movement they have. Choose a portrait with nothing important at its upper edge, where the coloured page shows above a lowered column.
+- Choose portraits with the chin above the middle of the frame and room under it: the words stand there, never on a face.
+- Leave a colour photo in daylight natural. Give a black and white or dark one a tint, and two neighbouring photos different ones.
+
+## `sound_quote`
+
+- The words come only after `open`, and the whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Put `open` close before the words: the page under the photo is empty until they come.
+- The letters are wide: words of up to about 90 characters stand large, longer ones grow small.
+- Only words that say something special go on the page: a belief, a wish, a turning point. The scene before tells the story they belong to.
+
+## `sound_rings`
+
+- Give a black and white photo, or a dark one from a stage, a tint, and each photo that follows it another one; keep a colour photo in daylight natural. A tint is the look of the picture and says nothing about the photo.
+- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
+- Give a `place` and a `year` only where the voice says them.
+
+## `sound_string`
+
+- Give a black and white photo, or a dark one from a stage, a tint, and each photo that follows it another one; keep a colour photo in daylight natural. A tint is the look of the picture and says nothing about the photo.
+- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
+- The string is fast and bright. Never bring a photo in with it while the voice tells that somebody died or grieves: take `sound_rings` for such a sentence.
+- Give a `place` and a `year` only where the voice says them.
+
+## `sound_wave`
+
+- Take a photo of the singer or the band near the song's year, the face in its middle: the photo is highest there and its outer columns end earlier.
+- Keep the time between `show` and `title` under about 2 seconds, or the photo stands there without its song.
+- Two songs told well are enough. Show the next one only after the words about the first have ended.
+- The page shows no award: a sentence that says a prize goes to a scene that shows it.
+
 ## `spotlight_photo`
 
 - Open the photo's file and look at it before you write a box: every box is read off the picture, never guessed. `x` and `y` are the box's top left corner, `w` and `h` its width and height, all as shares of the whole photo.

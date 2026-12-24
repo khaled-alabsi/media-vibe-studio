@@ -2107,6 +2107,114 @@ Actions:
 {"template":"sketch_strip","header":"Sketch strip","web_data":{"sketches":[{"id":"one","src":"sample:example-photo.jpg"},{"id":"two","src":"sample:example-photo.jpg"},{"id":"three","src":"sample:example-photo.jpg"},{"id":"four","src":"sample:example-photo.jpg"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":["three"]}]}]}
 ```
 
+## `sound_bars`
+
+Use for: the opening of a singer's or a band's story in the sound-picture look: the portrait fills the tall frame, cut into eighteen columns whose outer ones rise and fall a little with the voice while the face stands still; at `show` the columns uncover the next portrait from the top down; the best-known song and then the name jump up under the chin letter by letter (`song`, `name`). Also for a short scene that shows the person at two or three ages. Tall video only. Needs one to four tall portraits as the request's pictures (`resource:<file>`), the face in the upper half of each. In the concert-poster look use `poster_print`, in a dark look `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":4,"description":"the portraits in the order they are shown; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a portrait large enough to fill the tall frame, the face in its upper half"},"tint":{"type":"string","enum":["natural","violet","blue","teal","rose","lilac"],"description":"the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; `natural`, or left out, for a colour photo in daylight"},"stage_light":{"type":"boolean","description":"true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},"aim":{"required":["x","y"],"description":"the point of the portrait wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"song":{"type":"string","maxLength":22,"description":"the song the singer is best known for, on the portrait shown while the voice names it; it needs its own `song` event"},"name":{"type":"string","maxLength":22,"description":"the singer's or the band's name, on the portrait shown while the voice says it; it needs its own `name` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one portrait id): the columns uncover the named portrait from the top down in about a second and a half, the middle ones first. Put it at the start of the sentence it belongs to. The first portrait stands there by itself from the scene's start; name it in a `show` of the first animation when no word comes there
+- `song` (targets: one portrait id): the song's title comes up under the chin of the named portrait, one letter after the other, and stays until the next portrait. Put it on the word that names the song
+- `name` (targets: one portrait id): the name comes up under the chin of the named portrait in lemon yellow, one letter after the other, and stays. Put it on the word that says it
+
+```json
+{"template":"sound_bars","header":"Sound bars","web_data":{"photos":[{"id":"today","src":"sample:example-photo.jpg","song":"Summer Rain"},{"id":"young","src":"sample:example-young.jpg","tint":"violet"},{"id":"later","src":"sample:example-later.jpg","name":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"song","targets":["today"]}]},{"animation":2,"events":[{"action":"show","targets":["young"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"name","targets":["later"]}]}]}
+```
+
+## `sound_quote`
+
+Use for: a person's own words in the sound-picture look: the photo fills the frame while the narrator leads in to the words; at `open` its lower edge is drawn up in twelve round columns, uneven like a sound and moving a little with the voice, over a clear coloured page; at `print` the words jump up there line by line as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`), wide or tall. In the concert-poster look use `poster_quote`, in a dark look `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, alone or with the one they speak of"},"tint":{"type":"string","enum":["natural","violet","blue","teal","rose","lilac"],"description":"the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; `natural`, or left out, for a colour photo in daylight"},"stage_light":{"type":"boolean","description":"true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle while the photo still fills the frame, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"page":{"type":"string","enum":["mint","lemon","sky","lilac"],"description":"the colours of the page the words stand on; left out: mint to lilac"},"words":{"type":"string","maxLength":120,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks"},"who":{"type":"string","maxLength":30,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the photo draws back in a little more than a second until it stands across the top, its lower edge in round columns, and the coloured page comes free under it. Put it on the last words before the quotation
+- `print` (targets: one of the names words and who): `words`: the words come up line by line over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name comes up under them in lemon yellow
+
+```json
+{"template":"sound_quote","header":"Sound quote","web_data":{"src":"sample:example-photo.jpg","page":"mint","words":"I would do it all again.","who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"print","targets":["words"]}]},{"animation":3,"events":[{"action":"print","targets":["who"]}]}]}
+```
+
+## `sound_rings`
+
+Use for: a part of a life told over photos that fill the frame, in the sound-picture look: at each `show` the next photo runs out in rings from the face it shows, as a sound does in water, and the photo before it is gone; a place and a year stand curved on a ring under the face at their words and leave again (`place`, `year`). The calmest of the sound tools: fits a beginning, a family, a loss. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. The other sound tools change their photos in another way (`sound_string`, `sound_bars`), so two scenes in a row never look alike; for the same in a dark look use `footage_mix`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"tint":{"type":"string","enum":["natural","violet","blue","teal","rose","lilac"],"description":"the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; another one for each photo that follows; `natural`, or left out, for a colour photo in daylight"},"stage_light":{"type":"boolean","description":"true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the named photo runs out in rings over the one before it in about a second. Put it on the word the photo belongs to. The first photo comes by itself at the scene's start; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place comes up in white letters, curved like a ring, under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year comes up in lemon yellow, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"sound_rings","header":"Sound rings","web_data":{"photos":[{"id":"start","src":"sample:example-photo.jpg","tint":"violet","year":1947},{"id":"band","src":"sample:example-young.jpg","tint":"rose","place":"Lisbon"},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"year","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["band"]},{"action":"place","targets":["band"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+```
+
+## `sound_string`
+
+Use for: a part of a life told over photos that fill the frame, in the sound-picture look: at each `show` a plucked string in three colours runs across the frame, still swinging, and the next photo stands behind it, once from the right and once from the left; a place, a name and a year come up letter by letter under the face at their words and leave again (`place`, `year`). Fits a band that comes together, a break, or years that follow each other fast. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. The other sound tools change their photos in another way (`sound_rings`, `sound_bars`), so two scenes in a row never look alike; for the same in a dark look use `footage_mix`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"tint":{"type":"string","enum":["natural","violet","blue","teal","rose","lilac"],"description":"the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; another one for each photo that follows; `natural`, or left out, for a colour photo in daylight"},"stage_light":{"type":"boolean","description":"true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): a swinging string runs across the frame in about a second and the named photo stands behind it. Put it on the word the photo belongs to. The first photo comes by itself at the scene's start; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place or name comes up in white, one letter after the other, under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year comes up in lemon yellow, under its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"sound_string","header":"Sound string","web_data":{"photos":[{"id":"start","src":"sample:example-photo.jpg","tint":"teal"},{"id":"band","src":"sample:example-young.jpg","tint":"rose","year":1961},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["band"]},{"action":"year","targets":["band"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+```
+
+## `sound_wave`
+
+Use for: a singer's best-known songs in the sound-picture look: at `show` a photo of the song's time opens in twelve round columns, in the shape of a sound wave on a clear coloured page, their ends moving a little with the voice; the title jumps up under it letter by letter with its year (`title`), and a last line such as who wrote it or a number one at its own word (`foot`); the next song slides in with orange columns running past. Shows no record award. Tall video only. Needs one photo to a song as the request's pictures (`resource:<file>`), one to five songs. In the concert-poster look use `poster_wall`; to show gold and platinum records use `gold_disc_wall`.
+
+`web_data` shape:
+
+```json
+{"required":["songs"],"properties":{"songs":{"type":"array","minItems":1,"maxItems":5,"description":"the songs in the order the voice names them","items":{"required":["id","src","title"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the singer or the band in the time of the song; it is shown nearly square, 1080 x 1140"},"title":{"type":"string","maxLength":32,"description":"the song's title, as the voice names it"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the song's own year"},"foot":{"type":"string","maxLength":20,"description":"a few words the voice says about the song: who wrote it, a number one, an award; it needs its own `foot` event"},"tint":{"type":"string","enum":["natural","violet","blue","teal","rose","lilac"],"description":"the clear colour that takes the place of the photo's black, for a black and white photo or a dark one from a stage; `natural`, or left out, for a colour photo in daylight"},"stage_light":{"type":"boolean","description":"true for a photo under stage light of a single colour (all red, all green): it is printed from its light alone, in `tint`"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the picture's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"page":{"type":"string","enum":["mint","lemon","sky","lilac"],"description":"the colours of the page, another one for each song; left out: the next one of the list"}}}}}}
+```
+
+Ids:
+- song: songs[].id
+
+Actions:
+- `show` (targets: one song id): the page slides to the named song in about a second and its photo opens in the shape of a sound wave. Put it on the first word of the song's sentence. The first song opens at the scene's start when no `show` names it
+- `title` (targets: one song id): the song's title comes up under the photo letter by letter, then its year. Put it on the word that names the song
+- `foot` (targets: one song id): the named song's last line comes up beside its year. Put it on the words that say it
+
+```json
+{"template":"sound_wave","header":"Sound wave","web_data":{"songs":[{"id":"rain","src":"sample:example-young.jpg","tint":"violet","title":"Summer Rain","year":1965,"foot":"Number one"},{"id":"home","src":"sample:example-later.jpg","title":"Home","year":1988}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["rain"]},{"action":"title","targets":["rain"]}]},{"animation":2,"events":[{"action":"foot","targets":["rain"]}]},{"animation":3,"events":[{"action":"show","targets":["home"]},{"action":"title","targets":["home"]}]}]}
+```
+
 ## `split_title`
 
 Use for: a card between the parts of a video on the split screen of two contenders: the two halves in their colours, a white band across the middle with the part's number and its title in big type.

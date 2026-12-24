@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sound_string</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sound_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sound_kit.js"></script>
+<script>
+  // A plucked string runs across the frame, still swinging, two more behind it, and the next photo stands behind them: once from the right, once from
+  // the left. data and events: `definePhotoRun` in poster_kit.js, in the look of sound_kit.js.
+  const {ease, mix, toCss} = PosterKit;
+  const {SOUND_LOOK, STRING_COLOURS} = SoundKit;
+  const STRING_GAP_PX = 46;
+  const MOST_SWING_PX = 74;
+  const POINT_STEP_PX = 16;
+
+  const drawChange = ({context, width, height, share, number, time, drawTop, drawBelow}) => {
+    const isFromRight = number % 2 === 0;
+    const front = isFromRight ? mix(width + 190, -330, ease(share)) : mix(-190, width + 330, ease(share));
+    const swing = MOST_SWING_PX * Math.sin(share * Math.PI);
+    const traceString = (x, ownSwing, seed) => {
+      for (let y = -20; y <= height + 20; y += POINT_STEP_PX) {
+        const along = (y / height) * Math.PI;
+        context.lineTo(x + Math.sin(along * 3 + seed) * Math.sin(time * 34 + seed) * ownSwing + Math.sin(along) * ownSwing * 0.8 * Math.cos(time * 23), y);
+      }
+    };
+    const outside = isFromRight ? width + 600 : -600;
+    drawTop();
+    context.save();
+    context.beginPath();
+    context.moveTo(outside, -20);
+    traceString(front, swing, 0);
+    context.lineTo(outside, height + 20);
+    context.closePath();
+    context.clip();
+    drawBelow();
+    context.restore();
+    STRING_COLOURS.forEach((colour, line) => {
+      Object.assign(context, {strokeStyle: toCss(colour), lineWidth: 18 - line * 5, lineCap: "round"});
+      context.beginPath();
+      traceString(front + (isFromRight ? -1 : 1) * line * STRING_GAP_PX, swing * (1 - line * 0.18), line * 0.7);
+      context.stroke();
+    });
+  };
+  PosterKit.definePhotoRun({toolName: "sound_string", changeSeconds: 0.95, drawChange, look: SOUND_LOOK});
+</script>
+</body>
+</html>

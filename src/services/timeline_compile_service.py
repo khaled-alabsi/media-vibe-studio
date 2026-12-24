@@ -27,8 +27,9 @@ TEMPLATE_ACTIONS = {"title": set(), "bullets": set(), "diagram": {"connect", "se
 TARGET_ACTIONS = {"show", "hide", "highlight", "cross_out", "focus", "connect", "write", "box", "plot", "set_value", "say",
                   "mark", "flag"}  # take a `targets` list
 SCREEN_TRACKED_TEMPLATES = {"diagram", "log"}                 # templates whose events must act on what is on screen
-SPOKEN_WORD_TEMPLATES = {"transcript_quote", "thread_quote"}   # templates that write each word as the voice says it
-MAX_SAY_CHARS = 40                                           # a speech bubble holds two short lines
+SPOKEN_WORD_TEMPLATES = {"transcript_quote", "thread_quote"}  # templates that write each word as the voice says it
+VOICE_MOVED_TEMPLATES = {"sound_bars", "sound_wave", "sound_quote"}  # templates whose picture moves with the narrator's voice
+MAX_SAY_CHARS = 40                                          # a speech bubble holds two short lines
 MAX_VALUE_CHARS = 12                                         # a value badge on a box's corner: a number and a word
 MAX_CAPTION_CHARS = 60                                       # a caption is one line in the bottom strip
 MAX_HEADER_CHARS = 48                                         # the scene heading fits the top-left corner
@@ -439,10 +440,11 @@ def _compile_web_timeline(spec: VisualSpec,
                                                                       used_id_set=used_id_set)
         if template_data is None:
             return None, report
-    if spec.template == "hosts":
-        # the speaking host's mouth follows the voice: its loudness is measured here, once, so every seek reads it
+    if spec.template == "hosts" or spec.template in VOICE_MOVED_TEMPLATES:
+        # the speaking host's mouth, or the picture's columns, follow the voice: its loudness is measured here, once, so every seek reads it
+        host_id_list = list(spec.web_data["cast"]) if spec.template == "hosts" else None
         voice_list = host_voice_service.build_voice_list(scene=scene,
-                                                         host_id_list=list(spec.web_data["cast"]),
+                                                         host_id_list=host_id_list,
                                                          run_dir=run_dir)
         template_data = {**template_data, "voice": voice_list}
 

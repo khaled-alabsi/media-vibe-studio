@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sound_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sound_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sound_kit.js"></script>
+<script>
+  // A person's own words: the photo fills the frame while the narrator leads in; at `open` its lower edge is drawn up in twelve round columns, uneven like a
+  // sound, over a clear page; at `print` the words jump up there line by line, then who said them. The columns breathe a little with the voice.
+  // data: {src, tint, stage_light, aim, page, words, who}; events: open (none), print (one of "words", "who").
+  const {SAFE, PRINT_SECONDS, clamp, ease, mix, makeRandom, breakLargest, findLineGap} = PosterKit;
+  const {PAGES, loadFont, printInDaylight, fillPage, makeCalmVoice, makeSoundLine, clipToColumns, findFaceSpan} = SoundKit;
+  const COLUMN_COUNT = 12;
+  const OPEN_SECONDS = 1.3;
+  const PHOTO_HEIGHT = {least: 860, most: 940};   // the photo's part of the open page
+  const PUSH_SHARE = 0.05;
+  const MOST_SHORTER_PX = 170;             // a column ends at most this much above the photo's lower edge
+  const SWING_PX = 40;
+  const ROUND_END_PX = 200;                // past the frame, so a column's round ends are out of sight until it opens
+  const PAGE_GAP_PX = 44;
+  const WHO_PX = 66;
+  const MOST_WORDS_PX = 170;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const font = await loadFont();
+    const readVoice = makeCalmVoice(data.voice);
+    const room = document.getElementById("room");
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+    const page = PAGES[data.page || "mint"];
+    const printPhoto = (photoCanvas) => printInDaylight(photoCanvas, data);
+
+    // 1. The photo's two places, filling the frame and across the top of the page, and where each column ends: never above a chin.
+    const full = await PosterKit.makePhoto({kit, data, src: data.src, aim: data.aim, width, height, push: PUSH_SHARE, printPhoto});
+    const photoHeight = clamp((width * full.image.naturalHeight) / full.image.naturalWidth, PHOTO_HEIGHT.least, PHOTO_HEIGHT.most);
+    const top = await PosterKit.makePhoto({kit, data, src: data.src, width, height: photoHeight, push: 0, printPhoto: () => {}});
+    const topPlace = top.placeAt(0);
+    const topFaceList = top.listFaceBoxes(0);
+    const random = makeRandom(47);
+    const columnWidth = width / COLUMN_COUNT;
+    const endList = Array.from({length: COLUMN_COUNT}, (_, column) => {
+      const own = photoHeight - SWING_PX - random() * MOST_SHORTER_PX;
+      const face = findFaceSpan(topFaceList, column * columnWidth, (column + 1) * columnWidth);
+
+      return face ? Math.min(photoHeight - SWING_PX, Math.max(own, face.bottom + columnWidth / 2)) : own;
+    });
+
+    // 2. The words, as large as the page between the photo and the safe frame's end allows.
+    const wordsTop = photoHeight + PAGE_GAP_PX;
+    const wide = width - 2 * SAFE.side;
+    const whoGap = Math.max(14, findLineGap(font, MOST_WORDS_PX, WHO_PX));
+    const whoHeight = data.who ? WHO_PX * SoundKit.readRowShare() + whoGap : 0;
+    const {lineList, size} = breakLargest({text: data.words, font, width: wide, height: SAFE.bottom - wordsTop - whoHeight, mostLines: 7, mostSize: MOST_WORDS_PX});
+    const wordList = lineList.map((text) => makeSoundLine({parent: room, text, font, size, width: wide}));
+    let row = wordsTop + (SAFE.bottom - wordsTop - whoHeight - wordList.reduce((sum, line) => sum + line.height, 0)) / 2;
+    wordList.forEach((line, number) => {
+      Object.assign(line.element.style, {left: `${SAFE.side}px`, top: `${row}px`});
+      row += line.height;
+      kit.registerText(`words:${number + 1}`, line.element);
+      kit.markField(line.element, "words", "words");
+    });
+    const who = data.who ? makeSoundLine({parent: room, text: data.who, font, size: WHO_PX, width: wide, className: "is-lemon"}) : null;
+    if (who) {
+      Object.assign(who.element.style, {left: `${SAFE.side}px`, top: `${row + whoGap}px`});
+      kit.registerText("who", who.element);
+      kit.markField(who.element, "who", "who");
+    }
+    kit.markField(canvas, "src", "src");
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const openStart = eventList.find((entry) => entry.event.action === "open")?.start ?? Infinity;
+    const findPrint = (target) => eventList.find((entry) => entry.event.action === "print" && entry.event.targets[0] === target);
+    const wordsEvent = findPrint("words");
+    // the lines come over the time the voice speaks them
+    const wordsEnd = wordsEvent ? timeline.animations.find((one) => one.index === wordsEvent.event.animation).end : 0;
+    const lineStep = wordsEvent ? Math.max(0.15, (0.75 * (wordsEnd - wordsEvent.start)) / wordList.length) : 0;
+    const drawMoment = (time) => {
+      const open = ease((time - openStart) / OPEN_SECONDS);
+      const place = PhotoCameraKit.mixPlaces(full.placeAt(time / Math.min(openStart, sceneEnd)), topPlace, open);
+      fillPage(context, width, height, page);
+      clipToColumns({context, width, count: COLUMN_COUNT, readSpan: (column) => {
+        const swing = SWING_PX * clamp(readVoice(time - column * 0.05)) * (0.5 + 0.5 * Math.sin(column * 1.9));
+        const own = clamp(open * 1.4 - 0.4 * Math.abs(Math.sin(column * 2.3)));      // the columns are drawn up one a little after the other
+
+        return {top: -ROUND_END_PX, bottom: mix(height + ROUND_END_PX, endList[column] + swing, own)};
+      }, drawPicture: () => context.drawImage(full.canvas, place.left, place.top, place.width, place.height)});
+      wordList.forEach((line, number) => line.setShown(wordsEvent ? (time - wordsEvent.start - number * lineStep) / PRINT_SECONDS : 0));
+      who?.setShown((time - (findPrint("who")?.start ?? Infinity)) / PRINT_SECONDS);
+      window.soundState = {time, open, place, photoHeight, wordsTop, ends: endList, faceBoxes: topFaceList, frame: {width, height}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 4. The layout report looks at the page once it is open and once its words stand.
+    for (const {event, start} of eventList) {
+      const seconds = event.action === "open" ? OPEN_SECONDS : PRINT_SECONDS + (event.targets[0] === "words" ? lineStep * (wordList.length - 1) : 0);
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + seconds + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

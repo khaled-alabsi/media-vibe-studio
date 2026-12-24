@@ -3,12 +3,26 @@
 Fits: a short biography of one singer or band, told by a narrator over photos, as a tall YouTube Short of up to three
 minutes. An actor has `who-is-actor`, a place `who-is-place`.
 
-Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `concert-poster`, printed
-concert posters in daylight colours, with its own tools for the opening, the life, the songs, the quote and the death
-(`agent-context/tastes/who-is-singer/`). A project with no taste is made as this file says.
+Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes, each a design of the whole video
+(`agent-context/tastes/who-is-singer/`): `stage-and-records`, the look this file describes; `concert-poster`, printed
+concert posters in daylight colours; and `sound-picture`, photos in the shapes of sound (columns, rings, a plucked string,
+a wave). The last two have their own tools for the opening, the life, the songs, the quote and the death.
+A project with no taste is made as this file says.
 
-Default taste: `concert-poster`. A new video of this style is made in it unless the owner names another look: set the
-project's `taste`, and read the taste's file with this one. The owner, accepting its draft: "Next video [in the] new design".
+Choose the design of every new video by the theme of its story, never at random and never because the last video had it or
+had another. The owner: "The worker should choose depending on the theme. We explain each design atmosphere and theme, the
+worker chooses." Do it when the story is written, before the scene plan:
+
+1. Run `mvs pick-design who-is-singer`. It prints each design's atmosphere, the themes it fits and the stories it is not for.
+2. Write the story's theme in one sentence from its `thread`: what the singer wanted, what it cost, and the feeling it leaves.
+3. Take the design whose atmosphere has that feeling and whose themes hold that story, and none whose "Not for" names it.
+   ❌ "It has not been used for a while." ✅ "Her story is about a voice she did not trust, and this design is about finding a voice."
+4. Run `mvs pick-design who-is-singer --project <project.json> --design <name> --why "<what of the story it fits>"`, and read
+   that taste's file with this one. The build refuses a new video with no design or no reason.
+
+When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design
+it has. A new design joins the list (`video_designs` in `who-is-singer.workflow.json`) once the owner accepted its draft, with
+its own `Atmosphere:`, `Themes:` and `Not for:` lines, which name stories no other design names.
 
 Every rule of the concept holds: the eight parts, the face from the first second, one narrator with no moods, music
 made new for the person, real photos before drawings, the closing question in its own scene. This file adds only what
