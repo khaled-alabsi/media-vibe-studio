@@ -1,0 +1,1065 @@
+{
+ "name": "Who is place, horror: Oradour-sur-Glane",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-place",
+ "taste": "horror",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "oradour-dread-accordion",
+ "styleColours": {
+  "accent": "#d9d4c7"
+ },
+ "thread": "France kept a burned village as a memorial, and now the burned walls themselves are falling.",
+ "people": [
+  {
+   "name": "Charles de Gaulle",
+   "pictures": [
+    "degaulle-1942.jpg"
+   ]
+  },
+  {
+   "name": "Robert Hébras",
+   "pictures": [
+    "hebras-2008.jpg",
+    "hebras-2016.jpg"
+   ]
+  }
+ ],
+ "otherNames": [
+  "Oradour-sur-Glane",
+  "Oradour",
+  "Limoges",
+  "Paris",
+  "France",
+  "Germany",
+  "Resistance",
+  "Parliament",
+  "Legion of Honour",
+  "General Charles"
+ ],
+ "scenes": [
+  {
+   "id": "s01-hook",
+   "title": "Hook",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The video's first seconds: the burned street of the village soon after the war, said with its name, then the same ruins today and what was found in them.",
+   "turn": "from a village to a memorial",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:ruins-1947.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:grey-2010.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:watches-1994.jpg",
+      "from_animation": 3
+     }
+    ],
+    "spots": [
+     {
+      "id": "village",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.6,
+      "h": 0.4,
+      "note": "Oradour-sur-Glane"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "musicInPauses": "up",
+   "animations": [
+    {
+     "words": "German soldiers burned the French village of Oradour-sur-Glane in nineteen forty-four.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      },
+      {
+       "action": "label",
+       "targets": [
+        "village"
+       ],
+       "at": 0.5,
+       "place": "top_left"
+      }
+     ]
+    },
+    {
+     "words": "Its ruins still stand as a memorial.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the French village"
+     },
+     "events": []
+    },
+    {
+     "words": "Six hundred and forty-three people were killed there in one day.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Its ruins"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s02-where",
+   "title": "Where it is",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows that a village was burned and how many people died: now where it lies, and how little of the war its people had seen until then.",
+   "turn": "from an unknown name to a quiet place that hardly knew the war",
+   "template": "place_dive",
+   "data": {
+    "name": "Oradour-sur-Glane",
+    "lat": 45.9328,
+    "lon": 1.0325,
+    "city": {
+     "name": "Paris",
+     "lat": 48.8567,
+     "lon": 2.3522
+    },
+    "pictures": [
+     {
+      "id": "w40",
+      "src": "resource:space-40km.jpg",
+      "width_km": 40
+     },
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     },
+     {
+      "id": "w11",
+      "src": "resource:space-11km.jpg",
+      "width_km": 11
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "The village lies about twenty kilometres from Limoges.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "there"
+     },
+     "events": [
+      {
+       "action": "country",
+       "targets": [],
+       "at": 0.1,
+       "seconds": 2.4
+      }
+     ]
+    },
+    {
+     "words": "Paris is about three hundred and forty kilometres away.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "kilometres from Limoges"
+     },
+     "events": [
+      {
+       "action": "city",
+       "targets": [],
+       "at": 0.0,
+       "seconds": 1.2
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w40"
+       ],
+       "at": 0.8,
+       "seconds": 1.4
+      }
+     ]
+    },
+    {
+     "words": "Oradour's people had almost never seen Germans.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "kilometres away"
+     },
+     "events": [
+      {
+       "action": "zoom",
+       "targets": [
+        "w22"
+       ],
+       "at": 0.02,
+       "seconds": 1.2
+      },
+      {
+       "action": "name",
+       "targets": [],
+       "at": 0.05
+      },
+      {
+       "action": "zoom",
+       "targets": [
+        "w11"
+       ],
+       "at": 0.5,
+       "seconds": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03-the-soldiers",
+   "title": "The soldiers",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer knows the village as a place that had almost never seen Germans: now the day they came, who ran, what the others believed, and what the soldiers asked for.",
+   "turn": "from a quiet place to people held on the fairground",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "trucks",
+      "kind": "photo",
+      "src": "resource:panzer-1944.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "road",
+      "kind": "photo",
+      "src": "resource:road-1994.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "fairground",
+      "kind": "photo",
+      "src": "resource:car-2025.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.6
+     },
+     {
+      "id": "march",
+      "kind": "photo",
+      "src": "resource:march-1944.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "street",
+      "kind": "photo",
+      "src": "resource:street-2004.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "tree",
+      "kind": "photo",
+      "src": "resource:tree-2007.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "Then, one Saturday in June, trucks full of soldiers came.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "almost never seen Germans"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "trucks"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "A refugee boy ran as soon as he saw them. No other schoolchild escaped.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "soldiers came"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "road"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Everybody else was called to the fairground, and many thought it a routine check.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "ran as soon as he saw them"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "fairground"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "But their commander told his regiment a German officer was held prisoner nearby.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a routine check"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "march"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Yet the village had no Resistance camp to hold him.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "was held prisoner nearby"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "street"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Still, the soldiers asked the mayor to name thirty hostages. He refused, and offered himself and his closest relatives.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "had no Resistance camp"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "tree"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04-the-barns-and-the-church",
+   "title": "The barns and the church",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard the mayor offer himself for the others: now what the soldiers did with the men, with the women and the children, and the six people who got out.",
+   "turn": "from people waiting to six who got out",
+   "template": "spotlight_photo",
+   "data": {
+    "light": "none",
+    "photos": [
+     {
+      "src": "resource:barn-2025.jpg",
+      "from_animation": 1
+     },
+     {
+      "src": "resource:wrecks-1995.jpg",
+      "from_animation": 2
+     },
+     {
+      "src": "resource:house-2025.jpg",
+      "from_animation": 3
+     },
+     {
+      "src": "resource:bell-2020.jpg",
+      "from_animation": 4
+     },
+     {
+      "src": "resource:church-1995.jpg",
+      "from_animation": 5
+     },
+     {
+      "src": "resource:sewing-2025.jpg",
+      "from_animation": 6
+     }
+    ],
+    "spots": [
+     {
+      "id": "barn",
+      "x": 0.1,
+      "y": 0.4,
+      "w": 0.7,
+      "h": 0.4
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "But the soldiers led the men to barns, and women and children to the church.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "offered himself"
+     },
+     "events": [
+      {
+       "action": "wide",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "They shot the men and set the barns on fire.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "led the men to barns"
+     },
+     "events": []
+    },
+    {
+     "words": "Only five men got out of the barns alive, through a hole in a wall.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "They shot the men"
+     },
+     "events": []
+    },
+    {
+     "words": "The soldiers also burned the church, with the women and children inside.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the barns"
+     },
+     "events": []
+    },
+    {
+     "words": "Only one person got out alive, a woman, through a window behind the altar.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "with the women and children inside"
+     },
+     "events": []
+    },
+    {
+     "words": "Her husband, three children and baby grandson all died.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Only one person got out alive"
+     },
+     "events": []
+    }
+   ]
+  },
+  {
+   "id": "s05-what-came-after",
+   "title": "What came after",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard who died and how few got out: now what France did with the ruins and with the men who did it, and how one survivor went from hatred to a German president's hand.",
+   "turn": "from mourning and anger to two hands held in the church",
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "general",
+      "kind": "photo",
+      "src": "resource:degaulle-1942.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "entrance",
+      "kind": "photo",
+      "src": "resource:entrance-2004.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.6
+     },
+     {
+      "id": "village",
+      "kind": "photo",
+      "src": "resource:village-2022.jpg",
+      "move": "push_in",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "monument",
+      "kind": "photo",
+      "src": "resource:monument-2024.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "vehicle",
+      "kind": "photo",
+      "src": "resource:vehicle-1944.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "cross",
+      "kind": "photo",
+      "src": "resource:cross-2023.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "survivor",
+      "kind": "photo",
+      "src": "resource:hebras-2008.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.2
+     },
+     {
+      "id": "president",
+      "kind": "photo",
+      "src": "resource:gauck-2012.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     },
+     {
+      "id": "inside",
+      "kind": "photo",
+      "src": "resource:confessional-2013.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "guide",
+      "kind": "photo",
+      "src": "resource:hebras-2016.jpg",
+      "move": "push_in",
+      "x": 0.5,
+      "y": 0.35
+     }
+    ],
+    "texts": [
+     {
+      "id": "y1945",
+      "text": "1945",
+      "place": "top_left"
+     },
+     {
+      "id": "y1953",
+      "text": "1953",
+      "place": "top_left"
+     },
+     {
+      "id": "y2013",
+      "text": "2013",
+      "place": "top_left"
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "In nineteen forty-five, General Charles de Gaulle came to the ruins. He said such a thing must never happen in France again.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "all died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "general"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1945"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "France protected the ruins by law, and built a new village beside them.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "came to the ruins"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "entrance"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "village"
+       ],
+       "at": 0.5,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "For years that new village mourned. Dances were banned, and women wore black.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "built a new village"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "monument"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "In nineteen fifty-three, a court convicted some killers, even Frenchmen forced to serve Germany.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "mourned"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "vehicle"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y1953"
+       ],
+       "at": 0.05
+      }
+     ]
+    },
+    {
+     "words": "Parliament soon pardoned thirteen of them. In protest, Oradour sent back its Legion of Honour.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "a court convicted"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "cross"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "Among the five from the barns, Robert Hébras was long consumed by hatred. His mother and two sisters had been killed.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "In protest"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "survivor"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "But in twenty thirteen, he held a German president's hand in the burned church.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "consumed by hatred"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "president"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "y2013"
+       ],
+       "at": 0.1
+      }
+     ]
+    },
+    {
+     "words": "No German president had ever come to Oradour. The survivor spoke these words that day.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "a German president's hand"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "inside"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    },
+    {
+     "words": "\"We must reconcile with the Germans.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "spoke these words"
+     },
+     "events": []
+    },
+    {
+     "words": "Hébras guided visitors through the ruins, which anyone may visit free.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "We must reconcile"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "guide"
+       ],
+       "at": 0.0,
+       "how": "fade"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06-closing",
+   "title": "The closing line",
+   "titleIsDefault": true,
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "context": "The viewer has heard that anyone may visit the ruins: the camera rises from the village back up to the earth, while one sentence says what the memorial of the opening needs today.",
+   "turn": "from a memorial that stands to one that needs saving",
+   "template": "place_dive",
+   "data": {
+    "name": "Oradour-sur-Glane",
+    "lat": 45.9328,
+    "lon": 1.0325,
+    "pictures": [
+     {
+      "id": "w22",
+      "src": "resource:space-22km.jpg",
+      "width_km": 22
+     }
+    ],
+    "tag": {
+     "look": "line",
+     "left": 120,
+     "top": 90
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "rise",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "But the memorial's burned walls are falling, and saving them needs nineteen million euros.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "the ruins, which anyone may visit free"
+     },
+     "events": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "file": "ruins-1947.jpg",
+   "prompt": "",
+   "credit": "The ruins of Oradour-sur-Glane, Joan Masachs Prats, 1947 or 1948 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Deportades_3_03_ORADOUR_1947-1948.jpg"
+  },
+  {
+   "file": "grey-2010.jpg",
+   "prompt": "",
+   "credit": "A street of Oradour-sur-Glane, Adrian Farwell, 2010 (cut), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Oradour_Sur_Glane_-_Sombre_Day_Street_View_-_panoramio.jpg"
+  },
+  {
+   "file": "watches-1994.jpg",
+   "prompt": "",
+   "credit": "Watches found in the ruins, Arno Gisinger, 1994 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour_montres.jpg"
+  },
+  {
+   "file": "space-40km.jpg",
+   "prompt": "",
+   "credit": "Oradour-sur-Glane and the land around it from space, 28 June 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-22km.jpg",
+   "prompt": "",
+   "credit": "Oradour-sur-Glane from space, 28 June 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "space-11km.jpg",
+   "prompt": "",
+   "credit": "Oradour-sur-Glane from space, closer, 28 June 2025, contains modified Copernicus Sentinel data 2025, cut and brightened, https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  },
+  {
+   "file": "panzer-1944.jpg",
+   "prompt": "",
+   "credit": "German soldiers on a truck in France, summer 1944 (cut, enlarged), Bundesarchiv, Bild 101I-722-0416-17, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-722-0416-17,_Frankreich,_Panzer_IV_und_LKW_auf_Stra%C3%9Fe.jpg"
+  },
+  {
+   "file": "road-1994.jpg",
+   "prompt": "",
+   "credit": "The main street of the ruined village, Arno Gisinger, 1994 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour_village.jpg"
+  },
+  {
+   "file": "car-2025.jpg",
+   "prompt": "",
+   "credit": "A burnt car at the fairground of Oradour-sur-Glane, Xfigpower, May 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Village_d%27Oradour-sur-Glane,_mai_2025_-_%C3%89pave_de_la_Peugeot_202_du_docteur_Desourteaux.jpg"
+  },
+  {
+   "file": "march-1944.jpg",
+   "prompt": "",
+   "credit": "German soldiers marching in France, June 1944 (cut, enlarged), Bundesarchiv, Bild 101I-721-0373-05, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-721-0373-05,_Frankreich,_Soldaten_auf_dem_Marsch.jpg"
+  },
+  {
+   "file": "street-2004.jpg",
+   "prompt": "",
+   "credit": "The post office and the tram rails of Oradour-sur-Glane, Dna-Dennis, 2004 (cut), public domain, https://commons.wikimedia.org/wiki/File:Oradour-sur-Glane-Streets-1387.jpg"
+  },
+  {
+   "file": "tree-2007.jpg",
+   "prompt": "",
+   "credit": "The Liberty tree of Oradour-sur-Glane, Babsy, 2007 (cut), CC BY 3.0, https://commons.wikimedia.org/wiki/File:Oradour_-_arbre_de_la_libert%C3%A9.JPG"
+  },
+  {
+   "file": "barn-2025.jpg",
+   "prompt": "",
+   "credit": "The Laudy barn in Oradour-sur-Glane, Mathis Loiseau, 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Grange_Laudy,_Oradour-sur-Glane.jpg"
+  },
+  {
+   "file": "wrecks-1995.jpg",
+   "prompt": "",
+   "credit": "Burnt cars in Oradour-sur-Glane, WhiteSpirit, 1995 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour002.jpg"
+  },
+  {
+   "file": "house-2025.jpg",
+   "prompt": "",
+   "credit": "A ruined house in Oradour-sur-Glane, Xfigpower, May 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Village_martyr_d%27Oradour-sur-Glane_-_Vue_sur_les_d%C3%A9combres.jpg"
+  },
+  {
+   "file": "bell-2020.jpg",
+   "prompt": "",
+   "credit": "The melted church bell of Oradour-sur-Glane, HJunghans, 2020 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Geschmolzene_Glocke_Kirche_Oradour.JPG"
+  },
+  {
+   "file": "church-1995.jpg",
+   "prompt": "",
+   "credit": "The church of Oradour-sur-Glane, WhiteSpirit, 1995 (cut), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oradour018.jpg"
+  },
+  {
+   "file": "sewing-2025.jpg",
+   "prompt": "",
+   "credit": "A sewing machine in the ruins, Mathis Loiseau, 2025 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mahine_a_coudre,_Oradour-sur-Glane.jpg"
+  },
+  {
+   "file": "degaulle-1942.jpg",
+   "prompt": "",
+   "credit": "General Charles de Gaulle, US Office of War Information, about 1942 (cut), public domain, https://commons.wikimedia.org/wiki/File:De_Gaulle-OWI_(3x4_cropped)_(2).jpg"
+  },
+  {
+   "file": "entrance-2004.jpg",
+   "prompt": "",
+   "credit": "The entrance of the ruined village, Dna-Dennis, 2004 (cut), public domain, https://commons.wikimedia.org/wiki/File:Oradour-sur-Glane-Entrance-1361.jpg"
+  },
+  {
+   "file": "village-2022.jpg",
+   "prompt": "",
+   "credit": "The new village of Oradour-sur-Glane, René Hourdry, 2022 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Oradour-sur-Glane_-_Panorama.jpg"
+  },
+  {
+   "file": "monument-2024.jpg",
+   "prompt": "",
+   "credit": "The monument to the martyrs of Oradour-sur-Glane, Lucas Destrem, 2024 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Monument_aux_martyrs_d%27Oradour-sur-Glane.jpg"
+  },
+  {
+   "file": "vehicle-1944.jpg",
+   "prompt": "",
+   "credit": "A German military vehicle in France, June 1944 (cut, enlarged), Bundesarchiv, Bild 101I-720-0343-03A, CC BY-SA 3.0 de, https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-720-0343-03A,_Frankreich,_Milit%C3%A4rfahrzeug_vor_Geb%C3%A4ude.jpg"
+  },
+  {
+   "file": "cross-2023.jpg",
+   "prompt": "",
+   "credit": "A cross and a plaque at the church of Oradour-sur-Glane, Thérèse Gaigé, 2023 (cut), CC0, https://commons.wikimedia.org/wiki/File:%C3%89glise_du_village_martyr_d%27Oradour-sur-Glane_(87)_-_01.jpg"
+  },
+  {
+   "file": "hebras-2008.jpg",
+   "prompt": "",
+   "credit": "Robert Hébras, Lagi loco (René J. Laglstorfer), 2008 (cut, enlarged), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Robert_H%C3%A9bras.JPG"
+  },
+  {
+   "file": "gauck-2012.jpg",
+   "prompt": "",
+   "credit": "Joachim Gauck in Berlin, EnergieAgentur.NRW, 5 June 2012 (cut, enlarged), CC BY 2.0, https://commons.wikimedia.org/wiki/File:2012-06-05_Bundespraesident_Joachim_Gauck_Berlin.jpg"
+  },
+  {
+   "file": "confessional-2013.jpg",
+   "prompt": "",
+   "credit": "Inside the burned church of Oradour-sur-Glane, Michel Meuleman, 2013 (cut), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Oradourconfessional.jpg"
+  },
+  {
+   "file": "hebras-2016.jpg",
+   "prompt": "",
+   "credit": "Robert Hébras in the ruins, David Amberg, October 2016 (cut, enlarged), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Robert_H%C3%A9bras_Oradour-sur-Glane_octobre_2016.jpg"
+  }
+ ]
+}
