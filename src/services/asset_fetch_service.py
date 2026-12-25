@@ -87,6 +87,10 @@ ASSET_FILES = (
     AssetFileSpec("fonts/LilitaOne-Regular.ttf",
                   "https://github.com/google/fonts/raw/main/ofl/lilitaone/LilitaOne-Regular.ttf",
                   "f5b641c45c69d772ee4eda687bc9fda411d5cad6b0b45371491da4580cbc8d59"),
+    # the block letters on the signs of the march look (`renderer_web/kit/march_kit.css`), OFL-1.1
+    AssetFileSpec("fonts/Anton-Regular.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf",
+                  "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"),
     # the letters of an Arabic video's subtitles and on-screen words (Inter has none): Amiri (OFL-1.1, The Amiri Project
     # Authors), which holds every joined letter form the subtitle pictures are drawn with
     AssetFileSpec("fonts/Amiri-Regular.ttf",

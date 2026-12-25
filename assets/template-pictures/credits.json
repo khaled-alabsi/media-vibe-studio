@@ -72,6 +72,33 @@
       "licence": "CC0 1.0",
       "used_by": "the same templates: the light on the grains",
       "made": "the 2048 x 2048 normal map (OpenGL), saved as JPEG quality 88"
+    },
+    {
+      "file": "march/brick-colour.jpg",
+      "what": "the colour of an old wall of red and black bricks, three metres wide; it repeats without a seam",
+      "source_url": "https://polyhaven.com/a/brick_wall_001",
+      "author": "Dimitrios Savva and Rob Tuytel (Poly Haven)",
+      "licence": "CC0 1.0",
+      "used_by": "the `march_rise`, `march_walk`, `march_quote` and `march_farewell` web templates, through `renderer_web/kit/march_kit.mjs`: the wall the march goes past",
+      "made": "the 2048 x 2048 colour map, saved as JPEG quality 86; the page lights it"
+    },
+    {
+      "file": "march/brick-relief.jpg",
+      "what": "the relief of the same wall (a normal map): which way each point of its surface leans",
+      "source_url": "https://polyhaven.com/a/brick_wall_001",
+      "author": "Dimitrios Savva and Rob Tuytel (Poly Haven)",
+      "licence": "CC0 1.0",
+      "used_by": "the same templates: the light on the bricks",
+      "made": "the 2048 x 2048 normal map (OpenGL), saved as JPEG quality 88"
+    },
+    {
+      "file": "march/lath-colour.jpg",
+      "what": "one weathered wooden board, standing upright",
+      "source_url": "https://polyhaven.com/a/brown_planks_09",
+      "author": "Rob Tuytel (Poly Haven)",
+      "licence": "CC0 1.0",
+      "used_by": "the same templates: the laths the signs are stapled to",
+      "made": "a strip of one board, 1024 x 68 px of the 1024 x 1024 colour map, turned upright, JPEG quality 88"
     }
   ]
 }

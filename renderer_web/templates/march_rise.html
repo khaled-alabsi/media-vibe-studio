@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>march_rise</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/march_kit.css">
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas><div id="texts"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script type="module">
+  // A singer's opening: the portrait is a sign somebody holds up before a brick wall; the song and the name are signs that are raised under it.
+  // data: {src, aim?, song?, name?}; events: show (the portrait, first animation), song, name.
+  import {carry, openMarch, raise} from "../kit/march_kit.mjs";
+  import {isQuickView, makePhotoSign, makeWordSign, WALK_PX} from "../kit/march_signs.mjs";
+
+  const PHOTO = {x: 540, y: 575, width: 880, height: 1040};
+  const ROW = {song: {x: 505, y: 1218, width: 720, height: 238, tone: "red", z: 0.05, turn: 0.022, lathList: [-230]}, name: {x: 540, y: 1424, width: 850, height: 156, tone: "yellow", z: 0.09, turn: -0.012, lathList: [260]}};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame(), data = timeline.data;
+    const march = await openMarch({canvas: Object.assign(document.getElementById("picture"), {width, height}), width, height, isQuick: isQuickView(timeline)});
+    const findStart = (action) => { const event = timeline.events.find((one) => one.action === action); return event ? kit.findEventStart(timeline, event) : undefined; };
+
+    const portrait = await makePhotoSign({march, kit, data, src: data.src, aim: data.aim, ...PHOTO, field: ""});
+    const wordList = ["song", "name"].filter((key) => data[key] && findStart(key) !== undefined)
+      .map((key, number) => ({...makeWordSign({march, kit, id: key, text: data[key], field: key, ...ROW[key]}), start: findStart(key), side: number % 2 ? -1 : 1}));
+
+    kit.onSeek((time) => {
+      march.draw(time, (moment) => {
+        portrait.sign.setPose(carry({x: PHOTO.x, y: PHOTO.y}, moment, 1));
+        wordList.forEach(({sign, pose, start, side}) => {
+          const now = raise(pose, moment, start, {side});
+          sign.setPose(now && carry(now, moment, sign.seed));
+        });
+
+        return {walked: WALK_PX * moment};
+      });
+      wordList.forEach((word) => word.setShown(time > word.start));
+      portrait.mark(kit);
+      window.marchState = {time, faceBoxes: portrait.listFaceBoxes(), wordTop: ROW.song.y - ROW.song.height / 2};
+    });
+    timeline.events.forEach((event) => kit.addLayoutMoment(event.animation, Math.min(timeline.duration - 0.1, kit.findEventStart(timeline, event) + 1)));
+  });
+</script>
+</body>
+</html>

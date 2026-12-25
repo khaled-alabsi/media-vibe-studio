@@ -139,6 +139,10 @@ MARKED_AT_THE_END = {
     "sea_dawn": ["photos.1", "photos.1.place", "photos.1.year"],
     "sea_prints": ["prints.1", "prints.1.title", "prints.1.foot"],
     "sea_sand": ["src", "words", "who"],
+    "march_rise": ["src", "song", "name"],
+    "march_walk": ["photos.1", "photos.1.year"],
+    "march_quote": ["src", "lines.0", "lines.1", "who"],
+    "march_farewell": ["src", "name", "died", "signs.0.text"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out
