@@ -120,8 +120,8 @@ def test_a_year_waits_for_its_word():
 
 
 def test_a_quote_unfolds_under_the_photo():
-    script = ("const lines = [...document.querySelectorAll('.strip')].map((one) => { const range = document.createRange(); range.selectNodeContents(one); return range.getBoundingClientRect(); });"
-              "return {state: window.popupQuoteState, top: Math.min(...lines.map((one) => one.top)), bottom: Math.max(...lines.map((one) => one.bottom)),"
+    script = ("const lines = [...document.querySelectorAll('.strip > span')].map((one) => one.getBoundingClientRect());"
+              "return {state: window.popupQuoteState, shown: D2V.listShownTexts().map((one) => one.id), top: Math.min(...lines.map((one) => one.top)), bottom: Math.max(...lines.map((one) => one.bottom)),"
               " left: Math.min(...lines.map((one) => one.left)), right: Math.max(...lines.map((one) => one.right))};")
     text_list = ["Be bold.", "I never learned to stand still, and I never wanted to.",
                  "I never learned to stand still, and I never wanted to, because the ones who stand still are the ones who are asked to leave when the music ends, and I love the music too much."]
@@ -130,6 +130,7 @@ def test_a_quote_unfolds_under_the_photo():
         name = f"{len(text)} letters"
         harness.check(f"{name}: every fold is open at the end", found["state"]["openLineCount"] == len(found["state"]["lineList"]), str(found["state"]["lineList"]))
         harness.check(f"{name}: the words stand in a Short's safe frame", _is_in_safe_frame(found), str(found)[:300])
+        harness.check(f"{name}: the scene check reads each line's letters, never the paper strip", found["shown"] == [f"quote-{number + 1}" for number in range(len(found["state"]["lineList"]))], str(found["shown"]))
         harness.check(f"{name}: the photo stands above them", found["state"]["photoBox"]["bottom"] <= found["top"], str(found)[:500])
 
 

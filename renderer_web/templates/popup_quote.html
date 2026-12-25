@@ -78,7 +78,8 @@
     const holder = document.createElement("div");
     const words = Object.assign(document.createElement("div"), {className: "strip-list"});
     const foldList = lineList.map((line) => {
-      const fold = Object.assign(document.createElement("div"), {className: "strip", textContent: line});
+      const fold = Object.assign(document.createElement("div"), {className: "strip"});
+      fold.append(Object.assign(document.createElement("span"), {textContent: line}));
       Object.assign(fold.style, {height: `${foldHeight}px`, fontSize: `${letterSize}px`});
       words.append(fold);
 
@@ -95,7 +96,8 @@
     context.imageSmoothingQuality = "high";
     kit.markField(photo, "src", "src");
     kit.markField(words, "text", "text");
-    kit.registerText("quote", words);
+    // each line's letters, not its strip of paper, which reaches further out than any word
+    foldList.forEach((fold, number) => kit.registerText(`quote-${number + 1}`, fold.firstChild));
     holder.append(words, photo);
 
     const show = timeline.events.filter((event) => event.action === "show")
