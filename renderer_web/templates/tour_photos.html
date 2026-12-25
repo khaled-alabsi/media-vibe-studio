@@ -56,6 +56,7 @@
   const PASS_DROP_SECONDS = 0.4;           // the pass falls in from above the frame in this long
   const PASS_SHOWN_SECONDS = 2.9;          // from the start of its fall to the start of its way up: long enough to read a year and a place
   const PASS_UP_SECONDS = 0.3;             // it is pulled up out of the frame in this long
+  const SENTENCE_END_ROOM_SECONDS = 0.15;  // the pass is not on its way up in this long before a sentence ends: the scene check looks 0.1 s before the end
   const SWING_START_DEGREES = 11;          // how far the pass hangs to the side as it falls in
   const SWINGS_A_SECOND = 1.15;            // how fast it swings
   const SWING_FADE_A_SECOND = 1.6;         // how fast the swing dies down
@@ -141,7 +142,15 @@
     const findPassTimes = (stop, number) => {
       const dropTime = stop.start + (number > 0 ? WHIP_SECONDS : 0.25);
 
-      return {dropTime, upTime: Math.min(dropTime + PASS_SHOWN_SECONDS, stop.end - PASS_UP_SECONDS)};
+      const latestUpTime = stop.end - PASS_UP_SECONDS;
+      const upTime = Math.min(dropTime + PASS_SHOWN_SECONDS, latestUpTime);
+      // the scene check looks at the picture just before each sentence ends: a pass half out of the frame then reads as cut words
+      const sentence = timeline.animations.find((one) => upTime < one.end && upTime + PASS_UP_SECONDS > one.end - SENTENCE_END_ROOM_SECONDS);
+      if (!sentence) {
+        return {dropTime, upTime};
+      }
+
+      return {dropTime, upTime: sentence.end <= latestUpTime ? sentence.end : sentence.end - SENTENCE_END_ROOM_SECONDS - PASS_UP_SECONDS};
     };
     // where along the top edge a stop's pass hangs: the first place from the left where it covers no face from its fall to its way up.
     // The owner: "Never write on people's faces". A photo whose faces leave no such place is refused by name.

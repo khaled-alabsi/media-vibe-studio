@@ -38,10 +38,13 @@ def _write_photos() -> Path:
     return folder
 
 
-def _read_pages(time_list: list[float]) -> list[dict | None]:
-    """Open the page on two stops of 8 seconds each, seek to each of `time_list` and give me the page's state at each."""
+def _read_pages(time_list: list[float],
+                first_sentence_end: float = 8.0,
+                second_sentence_start: float = 8.0) -> list[dict | None]:
 
-    animation_list = [{"index": 1, "start": 0.0, "end": 8.0}, {"index": 2, "start": 8.0, "end": 16.0}]
+    """Open the page on two stops, 8 seconds each unless told otherwise, seek to each of `time_list` and give me the page's state at each."""
+
+    animation_list = [{"index": 1, "start": 0.0, "end": first_sentence_end}, {"index": 2, "start": second_sentence_start, "end": 16.0}]
     spec = {"template": "tour_photos", "header": "Life", "web_data": DATA,
             "animations": [{"animation": 1, "events": [{"action": "stop", "targets": ["born"], "at": 0.0}]},
                            {"animation": 2, "events": [{"action": "stop", "targets": ["band"], "at": 0.0}]}]}
@@ -243,3 +246,16 @@ def test_the_words_of_a_hanging_pass_start_below_the_frame_edge_so_the_scene_che
     harness.check("the hanging pass is measured once", len(pass_box_list) == 1, str(hanging["layout"]["texts"]))
     harness.check("its words start below the frame's top edge", pass_box_list[0][1] >= scene_validator.FRAME_MARGIN_PX,
                   str(pass_box_list))
+
+
+def test_a_pass_is_never_on_its_way_up_while_a_sentence_ends_defect():
+    # Defect: a singer's life scene was refused ("'1984Michael Jackson' is cut by the frame edge") when a sentence ended in the
+    # 0.3 s in which the pass is pulled up, since the scene check looks at the picture 0.1 s before each sentence's end.
+    # Fix: the pass hangs on until that sentence has ended, or is gone before its end when the next photo comes at once.
+    check_time = 3.35
+    held = _read_pages(time_list=[check_time, 4.0], first_sentence_end=3.45)
+    harness.check("the pass still hangs whole as the sentence ends", held[0]["pass"]["inShare"] == 1, str(held[0]["pass"]))
+    harness.check("it is pulled up after the sentence", held[1]["passVisibility"] == "hidden", str(held[1]["pass"]))
+    gone = _read_pages(time_list=[2.0, check_time], first_sentence_end=3.45, second_sentence_start=3.5)
+    harness.check("a pass whose photo leaves at once hangs before that", gone[0]["pass"]["inShare"] == 1, str(gone[0]["pass"]))
+    harness.check("and is gone before the sentence ends", gone[1]["passVisibility"] == "hidden", str(gone[1]["pass"]))
