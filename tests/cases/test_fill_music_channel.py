@@ -82,5 +82,12 @@ def test_the_description_names_no_watermark():
     script = _load_script()
     if script is None:
         return
-    text = script.build_description(row={"video": "venom-serpent", "shape": "long"})
-    harness.check("the font line stays, the watermark leaves", text == "Fonts: Inter.", text)
+    watermark_credit = "Inter (SIL Open Font License 1.1), in the watermark."
+    (script.TEXT_FOLDER / "a.txt").write_text(f"Voice: none.\nFonts: {watermark_credit}\n\nDISCLAIMER", encoding="utf-8")
+    (script.TEXT_FOLDER / "b.txt").write_text(f"Fonts: Georgia (Microsoft), on the bell. {watermark_credit}\n", encoding="utf-8")
+
+    only_watermark_text = script.build_description(row={"video": "a", "shape": "long"})
+    two_font_text = script.build_description(row={"video": "b", "shape": "long"})
+
+    harness.check("a line with the watermark's font alone leaves", only_watermark_text == "Voice: none.\n\nDISCLAIMER", only_watermark_text)
+    harness.check("another font keeps its credit", two_font_text == "Fonts: Georgia (Microsoft), on the bell.\n", two_font_text)

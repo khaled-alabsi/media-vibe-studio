@@ -139,11 +139,13 @@ def find_next_public_time(row_list: list[dict],
 
 
 def build_description(row: dict) -> str:
-    """The video's own text; its line on the watermark's font leaves the watermark out, since this copy has none."""
+    """The video's own text without the credit of the watermark's font, since this copy has no watermark."""
 
     ending = "-short.txt" if row["shape"] == "short" else ".txt"
+    text = (TEXT_FOLDER / f"{row['video']}{ending}").read_text(encoding="utf-8")
+    text = re.sub(r" ?Inter \([^)]*\), in the watermark\.", "", text)
 
-    return (TEXT_FOLDER / f"{row['video']}{ending}").read_text(encoding="utf-8").replace(", in the watermark", "")
+    return re.sub(r"^Fonts:\s*\n", "", text, flags=re.MULTILINE)
 
 
 def build_tag_text(row: dict,
