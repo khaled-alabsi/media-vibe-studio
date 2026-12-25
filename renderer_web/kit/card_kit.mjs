@@ -30,11 +30,12 @@ function drawSuit(pen, suit, x, y, size) {
   pen.restore();
 }
 // Rank and suit in two corners, each on a white tab cut into the photo, as the court cards have them.
-function drawIndex(pen, {rank, suit}) {
+function drawIndex(pen, {rank, suit, textList = []}) {
   if (!rank) {
     return;
   }
-  for (const half of [0, 1]) {
+  for (const half of textList.length ? [0] : [0, 1]) {                                              // words need the foot of the card
+
     pen.save();
     if (half) {
       pen.translate(PRINT.width, PRINT.height);
@@ -163,6 +164,13 @@ async function printFace(card) {
     pen.lineWidth = 3;
     pen.stroke();
   }
+  if (!card.src && !words.length) {                                                                // an empty card keeps its printed line
+    pen.strokeStyle = "rgba(150,132,104,0.75)";
+    pen.lineWidth = 4;
+    pen.beginPath();
+    pen.roundRect(PHOTO.left, PHOTO.top, wide, PRINT.height - 2 * PHOTO.top, PHOTO.corner);
+    pen.stroke();
+  }
   drawIndex(pen, card);
   const top = card.src ? PHOTO.top + photoHigh + 26 : 300;
   const wordList = words.length ? layInk(pen, words, {left: 96, top, width: PRINT.width - 192, height: PRINT.height - top - (card.src ? 84 : 300)}, {most: 92, least: 52}) : [];
@@ -212,7 +220,7 @@ function bendPoint(u, v, side, bend) {
 }
 function makeCard(scene, back, linen) {
   const sheet = () => new THREE.PlaneGeometry(CARD.width, CARD.height, GRID.columns, GRID.rows);
-  const paper = (extra) => new THREE.MeshPhysicalMaterial({roughness: 1, roughnessMap: linen, bumpMap: linen, bumpScale: 0.35, envMapIntensity: 0.85, clearcoat: 0.22, clearcoatRoughness: 0.42, alphaTest: 0.5, ...extra});
+  const paper = (extra) => new THREE.MeshPhysicalMaterial({roughness: 1, roughnessMap: linen, bumpMap: linen, bumpScale: 0.35, envMapIntensity: 0.8, specularIntensity: 0.35, clearcoat: 0.1, clearcoatRoughness: 0.4, alphaTest: 0.5, ...extra});
   const front = new THREE.Mesh(sheet(), paper({side: THREE.FrontSide})), rear = new THREE.Mesh(sheet(), paper({side: THREE.BackSide, map: back}));
   const print = rear.geometry.attributes.uv;
   for (let k = 0; k < print.count; k += 1) {
@@ -286,10 +294,10 @@ function addCloth(scene, tone) {
   pen.fillRect(0, 0, 1024, 1024);
   low.fillStyle = "#808080";
   low.fillRect(0, 0, 1024, 1024);
-  for (let k = 0; k < 60000; k += 1) {                                                              // short wool hairs lying every way
-    const x = noise(k) * 1024, y = noise(k + 0.37) * 1024, turn = noise(k * 1.9) * 7, long = 5 + 12 * noise(k * 2.7), light = noise(k * 4.1);
-    [[pen, light > 0.5 ? `rgba(255,255,244,${0.10 * light})` : `rgba(24,34,24,${0.16 * (1 - light)})`], [low, light > 0.5 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.22)"]].forEach(([one, ink]) => {
-      Object.assign(one, {strokeStyle: ink, lineWidth: 1.1});
+  for (let k = 0; k < 150000; k += 1) {                                                             // short wool hairs lying every way
+    const x = noise(k) * 1024, y = noise(k + 0.37) * 1024, turn = noise(k * 1.9) * 7, long = 4 + 7 * noise(k * 2.7), light = noise(k * 4.1);
+    [[pen, light > 0.5 ? `rgba(255,255,244,${0.07 * light})` : `rgba(24,34,24,${0.07 * (1 - light)})`], [low, light > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)"]].forEach(([one, ink]) => {
+      Object.assign(one, {strokeStyle: ink, lineWidth: 1});
       one.beginPath();
       one.moveTo(x, y);
       one.quadraticCurveTo(x + long * Math.cos(turn) * 0.5 + 3 * (light - 0.5), y + long * Math.sin(turn) * 0.5, x + long * Math.cos(turn + 0.5), y + long * Math.sin(turn + 0.5));
@@ -297,18 +305,25 @@ function addCloth(scene, tone) {
     });
   }
   const [map, bumpMap] = [toTexture(colour, true), toTexture(bumps, false)];
-  [map, bumpMap].forEach((texture) => { texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(5, 5); });
+  [map, bumpMap].forEach((texture) => { texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(9, 9); });
   const cloth = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshStandardMaterial({map, bumpMap, bumpScale: 1.6, roughness: 1, envMapIntensity: 0.7}));
   cloth.receiveShadow = true;
   scene.add(cloth);
 }
 
 // cardList: [{id, src?, faceList?, rank?, suit?, textList?, momentList?, moveList: [{kind, from, start, end}]}]; viewList: [{from, x, y, far}] (the camera's places).
-export async function openCards({canvas, width, height, cardList: specList, viewList, cloth = "#8fa08c", isQuick = false}) {
+export async function openCards({canvas, width, height, cardList: specList, viewList, dimList = [], cloth = "#8fa08c", isQuick = false}) {
   document.fonts.add(await new FontFace(FONT, `url(${FONT_FILE})`, {weight: "400 700"}).load());
   const renderer = openRenderer(canvas, width, height), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, width / height, 0.1, 30);
-  const {moveSun} = await lightRoom(scene, renderer, {target: [0.1, 0, 0], power: 105, angle: 0.4});
+  const {sun, moveSun} = await lightRoom(scene, renderer, {target: [0.1, 0, 0], power: 105, angle: 0.4});
   addCloth(scene, cloth);
+  const full = {sun: sun.intensity, room: scene.environmentIntensity};
+  // The day goes and comes back: 1 is full light, 0 the last light of an evening.
+  function setLight(time) {
+    const part = dimList.reduce((now, {from, to, seconds}) => mix(now, to, ease(share(time, from, from + seconds))), 1);
+    sun.intensity = full.sun * mix(0.03, 1, part);
+    scene.environmentIntensity = full.room * mix(0.16, 1, part);
+  }
   const back = printBack(), linen = pressLinen(), cardList = [];
   for (const [k, spec] of specList.entries()) {
     const face = await printFace(spec), thing = makeCard(scene, back, linen);
@@ -338,6 +353,7 @@ export async function openCards({canvas, width, height, cardList: specList, view
 
   return {draw(time) {
     cardList.forEach((card) => { if (card.face.wordList.length) { drawInk(card.face, card.momentList, time); } });
+    setLight(time);
     gatherer.start();
     for (let k = 0; k < count; k += 1) {
       const ring = Math.sqrt((k + 0.5) / count);
