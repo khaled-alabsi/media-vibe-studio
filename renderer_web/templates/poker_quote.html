@@ -34,7 +34,7 @@
   function breakLines(text) {
     const [, pen] = makeCanvas(8, 8), wordList = `“${text.trim()}”`.split(/\s+/);
     for (let size = LARGEST; size >= SMALLEST; size -= 2) {
-      pen.font = `700${size}px "${LETTERS}"`;
+      pen.font = `700 ${size}px "${LETTERS}"`;
       const lineList = [];
       for (const word of wordList) { const longer = lineList.length ? `${lineList.at(-1)} ${word}` : word; if (lineList.length && pen.measureText(longer).width <= PRINT.room) lineList[lineList.length - 1] = longer; else lineList.push(word); }
       const isFit = lineList.length * size * LINE_HEIGHT <= PRINT.roomHigh && lineList.every((line) => pen.measureText(line).width <= PRINT.room);
@@ -58,7 +58,7 @@
         if (key === written) return;
         written = key; pen.globalAlpha = 1; pen.fillStyle = PAPER; pen.fillRect(0, 0, PRINT.width, PRINT.height);
         pen.strokeStyle = pen.fillStyle = INK; pen.lineWidth = 4; pen.strokeRect(PRINT.rim, PRINT.rim, PRINT.width - 2 * PRINT.rim, PRINT.height - 2 * PRINT.rim);
-        pen.font = `700${size}px "${LETTERS}"`; pen.textAlign = "center"; pen.textBaseline = "middle";
+        pen.font = `700 ${size}px "${LETTERS}"`; pen.textAlign = "center"; pen.textBaseline = "middle";
         timedList.forEach((line, n) => { pen.globalAlpha = inkList[n]; pen.fillText(line.text, PRINT.width / 2, line.row); });
         print.needsUpdate = true;
       };

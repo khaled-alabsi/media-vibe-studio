@@ -1,0 +1,862 @@
+{
+  "name": "Who is actor, pop-up book: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "black",
+  "concept": "who-is",
+  "videoStyle": "who-is-actor",
+  "taste": "pop-up-book",
+  "tasteReason": "",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "drawingLook": "paper-cut",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s00-roles-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s00-roles-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-life-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-turning-point-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-best-known-work-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-best-known-work-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-best-known-work-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-best-known-work-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-voice-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-death-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s00-roles",
+      "title": "Opening: the roles as paper things that rise from the pages",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "The video's first seconds: the roles a viewer may know the person from, the best known one last.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "popup_roles",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s00-roles-1.jpg",
+            "scenery": "space",
+            "act": "fly"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s00-roles-2.jpg",
+            "scenery": "sea",
+            "act": "roll"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s00-roles-3.jpg",
+            "scenery": "sky",
+            "act": "loop"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s00-roles-4.jpg",
+            "scenery": "night",
+            "act": "drive"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 6,
+          "events": [
+            {
+              "action": "run",
+              "targets": [],
+              "seconds": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s01-opening",
+      "title": "Opening: the person's photo stands up in the book",
+      "titleIsDefault": true,
+      "context": "After the roles: the person's face, with the best known role, the surprising fact and the name.",
+      "turn": "from a role everybody knows, to the person behind it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "popup_photo",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s01-opening-1.jpg",
+            "caption": "Full Name"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s01-opening-2.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The best known role, by its name. The person's full name, inside the most surprising true fact.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.72
+            }
+          ]
+        },
+        {
+          "words": "What came of that fact.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            }
+          ],
+          "hold": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s02-life",
+      "title": "The life: full screen photos, one sliding to the next",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the person comes from, and how the work began.",
+      "turn": "from the beginning, to the first success and what it hid",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-life-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-life-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-life-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-life-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s02-life-5.jpg"
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s02-life-6.jpg"
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s02-life-7.jpg"
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "1900"
+          },
+          {
+            "id": "label-2",
+            "text": "City"
+          },
+          {
+            "id": "label-3",
+            "text": "Work Title",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Where and when the person was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.16
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.45,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What was hard at home, and what the person longed for.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "How the person left, learned the trade and got the first known work, by its title.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.3,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.42
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.62,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-3"
+              ],
+              "at": 0.7
+            }
+          ]
+        },
+        {
+          "words": "What nobody in front of the camera saw.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s03-quote",
+      "title": "A quote, on a page of the book",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what happened, to what the person says to it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "popup_quote",
+      "data": {
+        "src": "resource:template-s03-quote-1.jpg",
+        "text": "The quote, word for word."
+      },
+      "animations": [
+        {
+          "words": "When and to whom the person said this, and what about. Then the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.3,
+              "seconds": 4
+            }
+          ],
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "id": "s04-turning-point",
+      "title": "The turning point: full screen photos, one sliding to the next",
+      "titleIsDefault": true,
+      "context": "Takes up what the quote left open, and leads to the work that changed everything.",
+      "turn": "from the person everybody took for something else, to the part that showed the other side",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-5.jpg"
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s04-turning-point-6.jpg"
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "Full Name",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who saw in the person what the others did not, and what they were making.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.28,
+              "how": "slide"
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "at": 0.54,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "Who said no to the part before, and what follows from it with one if.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "at": 0.0,
+              "how": "slide"
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.08
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "at": 0.85,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "What the person does in that work.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "One line of it, and what came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "at": 0.26,
+              "how": "slide"
+            }
+          ],
+          "hold": 0.8
+        }
+      ]
+    },
+    {
+      "id": "s05-best-known-work",
+      "title": "The best known work: page after page",
+      "titleIsDefault": true,
+      "context": "Takes up what the turning point left open: what the success led to.",
+      "turn": "from a stop, to the work everybody knows",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "popup_life",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "src": "resource:template-s05-best-known-work-1.jpg",
+            "scenery": "city",
+            "caption": "Work Title"
+          },
+          {
+            "id": "frame-2",
+            "src": "resource:template-s05-best-known-work-2.jpg",
+            "scenery": "stage"
+          },
+          {
+            "id": "frame-3",
+            "src": "resource:template-s05-best-known-work-3.jpg",
+            "scenery": "night"
+          },
+          {
+            "id": "frame-4",
+            "src": "resource:template-s05-best-known-work-4.jpg",
+            "scenery": "stage"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The next work, by its title, and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "frame-1"
+              ],
+              "at": 0.33
+            }
+          ]
+        },
+        {
+          "words": "What went wrong, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-2"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The best known work, who the person is in it, and one scene of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "frame-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "frame-4"
+              ],
+              "at": 0.44
+            }
+          ]
+        },
+        {
+          "words": "How it went, with the year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "whole",
+              "targets": [],
+              "at": 0.0
+            }
+          ],
+          "hold": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s06-voice",
+      "title": "The person's own voice, on a television",
+      "titleIsDefault": true,
+      "context": "A free film or recording of the person, introduced before it plays; left out when none is free.",
+      "turn": "from what everybody knows of the person, to another side of them",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s06-voice-clip.mp4",
+        "clip_start": 0,
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "speed": 1,
+        "film_sound": false
+      },
+      "animations": [
+        {
+          "words": "What the recording is about, who speaks, when and where.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The person's own words, word for word.",
+          "mood": "neutral",
+          "recording": "resource:template-s06-voice-clip.mp4@0-8.0",
+          "events": [
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07-death",
+      "title": "The death, only when the person died: the book closes",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from the last good years, to what the person left behind",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "popup_farewell",
+      "data": {
+        "src": "resource:template-s07-death-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s07-death-2.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person still did, and with whom. When and of what the person died, and who was there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.64,
+              "seconds": 2.6
+            }
+          ],
+          "hold": 0.6
+        },
+        {
+          "words": "What the person left behind.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.6
+            }
+          ],
+          "hold": 1
+        }
+      ]
+    },
+    {
+      "id": "s08-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s08-question-1.jpg",
+        "face": {
+          "x": 0.147,
+          "y": 0.212,
+          "w": 0.681,
+          "h": 0.516
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments, such as their favourite film of the person.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.6
+        }
+      ]
+    }
+  ]
+}

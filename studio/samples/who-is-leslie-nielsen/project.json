@@ -1,0 +1,1164 @@
+{
+ "name": "Who was Leslie Nielsen (pop-up book)",
+ "kind": "short",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "black",
+ "concept": "who-is",
+ "videoStyle": "who-is-actor",
+ "taste": "pop-up-book",
+ "tasteReason": "the owner accepted this design for him: a man who keeps a straight face while everything round him goes wrong",
+ "voice": "zonos3:default_de4d191ca7574982",
+ "voiceTake": 43,
+ "voiceSpeed": 1.0,
+ "music": "leslie-nielsen-straight-faced-tuba",
+ "drawingLook": "paper-cut",
+ "thread": "A boy too busy being perfect to be a clown hid his comedy behind a straight face, until a comedy asked for exactly that face.",
+ "pictures": [
+  {
+   "file": "role-saucer.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One flying saucer seen straight from the side: a wide pale grey disc pointed at both ends, a light blue glass dome on top, a row of five round lights in red and yellow along the disc, and two short legs under it; nobody is there.",
+   "review": {
+    "critic_saw": "a flying saucer",
+    "accepted": true,
+    "prompt_passes": [
+     "A flying saucer.",
+     "A flying saucer as science fiction films of the 1950s showed it.",
+     "One flying saucer seen straight from the side: a wide pale grey disc pointed at both ends, a light blue glass dome on top, a row of five round lights in red and yellow along the disc, and two short legs under it; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a flying saucer",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: disc, dome, five lights and two legs are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat cut paper with a pale edge",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "whole, clean paper saucer",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "it names space travel, which fits Forbidden Planet",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-liner.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One ocean liner seen straight from the side: a dark blue hull with one red stripe, two cream decks above it with a row of seven round blue windows, and two red funnels with dark tops; nobody is there.",
+   "review": {
+    "critic_saw": "a big passenger ship, an ocean liner",
+    "accepted": true,
+    "prompt_passes": [
+     "An ocean liner.",
+     "A large ocean liner of the 1970s with two funnels.",
+     "One ocean liner seen straight from the side: a dark blue hull with one red stripe, two cream decks above it with a row of seven round blue windows, and two red funnels with dark tops; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "an ocean liner",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: hull, stripe, decks, seven windows and two funnels are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat cut paper with a pale edge",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look",
+      "passed": true,
+      "score": 10
+     },
+     {
+      "pass": "real",
+      "critic_saw": "solid and unbroken",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "story",
+      "critic_saw": "it names a passenger ship, which fits The Poseidon Adventure",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-airliner.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One airliner seen straight from the side, its nose to the right: a cream body with five blue windows and a cockpit window, a red tail fin, one pale grey wing pointing down towards us, and a yellow stripe along the body; nobody is there.",
+   "review": {
+    "critic_saw": "a passenger airplane",
+    "accepted": true,
+    "prompt_passes": [
+     "An airliner.",
+     "A passenger airliner of about 1980.",
+     "One airliner seen straight from the side, its nose to the right: a cream body with five blue windows and a cockpit window, a red tail fin, one pale grey wing pointing down towards us, and a yellow stripe along the body; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a passenger airliner",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: body, windows, fin, wing and stripe are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat cut paper with a pale edge",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look",
+      "passed": true,
+      "score": 10
+     },
+     {
+      "pass": "real",
+      "critic_saw": "reads cleanly as a plane",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "it names a flight, which fits Airplane!",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "role-police-car.png",
+   "drawn": true,
+   "credit": "Illustration made by code",
+   "prompt": "One police car seen straight from the side: a white body with a blue stripe, one yellow five-pointed star on the door, blue windows, two dark wheels with pale hubs, and one red light on the roof; nobody is there.",
+   "review": {
+    "critic_saw": "a police car",
+    "accepted": true,
+    "prompt_passes": [
+     "A police car.",
+     "An American police car of the 1980s with one red light on its roof.",
+     "One police car seen straight from the side: a white body with a blue stripe, one yellow five-pointed star on the door, blue windows, two dark wheels with pale hubs, and one red light on the roof; nobody is there."
+    ],
+    "self_check": [
+     {
+      "question": "shows",
+      "answer": "a police car",
+      "passed": true
+     },
+     {
+      "question": "scene",
+      "answer": "very close: body, stripe, star, wheels and red light are there",
+      "passed": true
+     },
+     {
+      "question": "person",
+      "answer": "no person",
+      "passed": true
+     },
+     {
+      "question": "look",
+      "answer": "flat cut paper with a pale edge",
+      "passed": true
+     },
+     {
+      "question": "body",
+      "answer": "no person, no face, no letters",
+      "passed": true
+     }
+    ],
+    "checks": [
+     {
+      "pass": "prompt",
+      "critic_saw": "very close and in the look",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "real",
+      "critic_saw": "an unbroken paper car",
+      "passed": true,
+      "score": 8
+     },
+     {
+      "pass": "story",
+      "critic_saw": "it names the police, which fits The Naked Gun",
+      "passed": true,
+      "score": 9
+     },
+     {
+      "pass": "people",
+      "critic_saw": "nobody",
+      "passed": true,
+      "score": 10
+     }
+    ]
+   }
+  },
+  {
+   "file": "opening-serious.png",
+   "credit": "Leslie Nielsen, 1970 (cut out), not credited, public domain, https://commons.wikimedia.org/wiki/File:Leslie_Nielsen_1970.jpg"
+  },
+  {
+   "file": "opening-laughing.png",
+   "credit": "Leslie Nielsen on an airplane, 1982 (cut out), Alan Light, CC BY 2.0, https://www.flickr.com/photos/alan-light/213137085"
+  },
+  {
+   "file": "tall-life-regina.jpg",
+   "credit": "Hotel Saskatchewan, Regina, about 1930 (cut, enlarged), unknown photographer, public domain, https://commons.wikimedia.org/wiki/File:Hotel_Saskatchewan,_circa_1930.jpg"
+  },
+  {
+   "file": "tall-life-school.jpg",
+   "credit": "Victoria High School, Edmonton, postcard (cut, enlarged), uploaded by Jason Woodhead, CC BY 2.0, Flickr photo 27414948013"
+  },
+  {
+   "file": "tall-life-north.jpg",
+   "credit": "Hudson's Bay Company buildings at Fort Norman, 1930s (cut, enlarged), O. S. Finnie, Library and Archives Canada, CC BY 2.0, Flickr photo 23550517331"
+  },
+  {
+   "file": "tall-life-airmen.jpg",
+   "credit": "Trainees of the Royal Canadian Air Force at Jarvis, 1943 (cut, enlarged), unknown photographer, public domain, Flickr photo 48881205332"
+  },
+  {
+   "file": "tall-life-new-york.jpg",
+   "credit": "Times Square, New York, 1948 (cut), Willem van de Poll, National Archives of the Netherlands, CC0, https://commons.wikimedia.org/wiki/File:Reclamebord_met_echte_rook_voor_sigarettenmerk_Camel_op_Times_Square,_Bestanddeelnr_191-0804.jpg"
+  },
+  {
+   "file": "tall-life-starship.jpg",
+   "credit": "Leslie Nielsen in the trailer of Forbidden Planet, 1956 (cut, enlarged), MGM, public domain, https://commons.wikimedia.org/wiki/File:ForbiddenPlanetNielsen.jpg"
+  },
+  {
+   "file": "tall-life-straight-face.jpg",
+   "credit": "Cast of The New Breed, 1961 (cut), ABC Television, public domain, https://commons.wikimedia.org/wiki/File:The_New_Breed_cast_photo_1961.JPG"
+  },
+  {
+   "file": "quote.jpg",
+   "credit": "Leslie Nielsen, 2008, Jerry Angelica, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:LeslieNielsenOct08.jpg"
+  },
+  {
+   "file": "tall-doctor-directors.jpg",
+   "credit": "Jerry Zucker and Jim Abrahams, 2015 (cut), Eric Garcetti, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Mayor_Garcetti_with_the_directors_of_his_favorite_movie,_Airplane!_(16834887371).jpg"
+  },
+  {
+   "file": "tall-doctor-david.jpg",
+   "credit": "David Zucker, 2015 (cut, enlarged), Eric Garcetti, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Mayor_Garcetti_with_the_directors_of_his_favorite_movie,_Airplane!_(16834887371).jpg"
+  },
+  {
+   "file": "tall-doctor-cockpit.jpg",
+   "credit": "Cockpit of a Boeing 707-123B of 1959 (cut), Alexander Z., CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Boeing_707-123_B_(1959)_Cockpit.jpg"
+  },
+  {
+   "file": "tall-doctor-price.jpg",
+   "credit": "Vincent Price in House on Haunted Hill, 1959 (cut), Allied Artists, public domain, https://commons.wikimedia.org/wiki/File:Vincent_Price_in_House_on_Haunted_Hill.jpg"
+  },
+  {
+   "file": "tall-doctor-amsterdam.jpg",
+   "credit": "Leslie Nielsen in Amsterdam, 1976 (cut), Koen Suyk, Anefo, National Archives of the Netherlands, CC0"
+  },
+  {
+   "file": "tall-doctor-serious.jpg",
+   "credit": "Leslie Nielsen in The Bold Ones, 1969 (cut, enlarged), Universal Television, public domain, https://commons.wikimedia.org/wiki/File:Leslie_Nielsen_Hari_Rhodes_The_Bold_Ones_(1969_Universal_Television_press_photo).jpg"
+  },
+  {
+   "file": "police-both.jpg",
+   "credit": "Alan North and Leslie Nielsen in Police Squad!, 1982 (cut), ABC Television, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "police-stopped.jpg",
+   "credit": "Leslie Nielsen on an airplane, 1982 (cut, enlarged), Alan Light, CC BY 2.0, https://www.flickr.com/photos/alan-light/1116225869"
+  },
+  {
+   "file": "police-drebin.jpg",
+   "credit": "Leslie Nielsen in Police Squad!, 1982 (cut, enlarged), ABC Television, public domain, Wikimedia Commons"
+  },
+  {
+   "file": "queen.jpg",
+   "credit": "Queen Elizabeth II, 1983 (cut), Reagan White House Photographs, public domain, https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_and_Queen_Elizabeth_II_(cropped).jpg"
+  },
+  {
+   "file": "1991-snowbirds-narration-moose-jaw.mp4",
+   "credit": "Film on the Snowbirds, 1991, narrated by Leslie Nielsen, Yaletown Productions, City of Vancouver Archives, CC BY 3.0, https://archive.org/details/CVAN_MI-381"
+  },
+  {
+   "file": "farewell.png",
+   "credit": "Leslie Nielsen at Moravian College, 2009 (cut out), Hunter Kahn, public domain, https://commons.wikimedia.org/wiki/File:Leslie_nielsen_at_moravian_college.JPG"
+  },
+  {
+   "file": "gravestone.jpg",
+   "credit": "Grave of Leslie Nielsen, 2012 (cut), Avhell, CC BY-SA 3.0, Wikimedia Commons"
+  },
+  {
+   "file": "question.jpg",
+   "credit": "Leslie Nielsen, 1970 (cut, enlarged), not credited, public domain, https://commons.wikimedia.org/wiki/File:Leslie_Nielsen_1970.jpg"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s00-roles",
+   "title": "Opening: the roles",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "The video's first seconds: four of his roles fall open as pages of a pop-up book, the policeman's car last.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "popup_roles",
+   "data": {
+    "frames": [
+     {
+      "id": "saucer",
+      "src": "resource:role-saucer.png",
+      "scenery": "space",
+      "act": "fly"
+     },
+     {
+      "id": "liner",
+      "src": "resource:role-liner.png",
+      "scenery": "sea",
+      "act": "roll"
+     },
+     {
+      "id": "airliner",
+      "src": "resource:role-airliner.png",
+      "scenery": "sky",
+      "act": "loop"
+     },
+     {
+      "id": "police",
+      "src": "resource:role-police-car.png",
+      "scenery": "night",
+      "act": "drive"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 6,
+     "events": [
+      {
+       "action": "run",
+       "targets": [],
+       "seconds": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s01-opening",
+   "title": "Opening: the serious man and the comedian",
+   "titleIsDefault": true,
+   "context": "After the roles, whose last page was a police car: the man who played that policeman, with his name.",
+   "turn": "from a serious man to a famous comedian",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "popup_photo",
+   "data": {
+    "photos": [
+     {
+      "id": "serious",
+      "src": "resource:opening-serious.png",
+      "caption": "Leslie Nielsen"
+     },
+     {
+      "id": "laughing",
+      "src": "resource:opening-laughing.png"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "You know him as the policeman in The Naked Gun. For about thirty years, Leslie Nielsen played serious men.",
+     "mood": "neutral",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "serious"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "serious"
+       ],
+       "at": 0.72
+      }
+     ]
+    },
+    {
+     "words": "Then playing a comedy just as seriously made him famous.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "played serious men"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "laughing"
+       ],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s02-life",
+   "title": "The life",
+   "titleIsDefault": true,
+   "context": "The opening left a serious man who became a comedian; his childhood now says where the serious face came from.",
+   "turn": "from a boy who tries to be perfect to a stern actor who jokes for himself",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "regina",
+      "kind": "photo",
+      "src": "resource:tall-life-regina.jpg"
+     },
+     {
+      "id": "school",
+      "kind": "photo",
+      "src": "resource:tall-life-school.jpg"
+     },
+     {
+      "id": "north",
+      "kind": "photo",
+      "src": "resource:tall-life-north.jpg"
+     },
+     {
+      "id": "airmen",
+      "kind": "photo",
+      "src": "resource:tall-life-airmen.jpg"
+     },
+     {
+      "id": "new-york",
+      "kind": "photo",
+      "src": "resource:tall-life-new-york.jpg"
+     },
+     {
+      "id": "starship",
+      "kind": "photo",
+      "src": "resource:tall-life-starship.jpg"
+     },
+     {
+      "id": "straight-face",
+      "kind": "photo",
+      "src": "resource:tall-life-straight-face.jpg"
+     }
+    ],
+    "texts": [
+     {
+      "id": "born",
+      "text": "1926"
+     },
+     {
+      "id": "city",
+      "text": "New York"
+     },
+     {
+      "id": "film",
+      "text": "Forbidden Planet",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Born in Saskatchewan in nineteen twenty-six, he was no class clown. He tried to be perfect for his parents.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "playing a comedy"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "regina"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "text",
+       "targets": [
+        "born"
+       ],
+       "at": 0.16
+      },
+      {
+       "action": "show",
+       "targets": [
+        "school"
+       ],
+       "at": 0.45,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "His father beat his sons, and Leslie longed to escape.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "his parents"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "north"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "He joined the air force, and in the late forties studied acting in New York. In the film Forbidden Planet, he commanded a starship.",
+     "mood": "neutral",
+     "link": {
+      "kind": "cause",
+      "picksUp": "longed to escape"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "airmen"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "new-york"
+       ],
+       "at": 0.3,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "city"
+       ],
+       "at": 0.42
+      },
+      {
+       "action": "show",
+       "targets": [
+        "starship"
+       ],
+       "at": 0.62,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "film"
+       ],
+       "at": 0.7
+      }
+     ]
+    },
+    {
+     "words": "But for fun, he carried a fart machine, and kept a straight face.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "he commanded a starship"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "straight-face"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      }
+     ],
+     "hold": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s03-quote",
+   "title": "His own words on hidden comedy",
+   "titleIsDefault": true,
+   "context": "The voice has just told of the joke machine he carried; now he says why the camera never saw that side.",
+   "turn": "from a joker in secret to a man who says what held him back",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "popup_quote",
+   "data": {
+    "src": "resource:quote.jpg",
+    "text": "I've always done comedy behind the camera, always had fun. Only I never had the courage to say I could do this in front of the camera."
+   },
+   "animations": [
+    {
+     "words": "In nineteen ninety-nine, in Montreal, he explained his hidden comedy in these words. \"I've always done comedy behind the camera, always had fun. Only I never had the courage to say I could do this in front of the camera.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "for fun"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [],
+       "at": 0.3,
+       "seconds": 4
+      }
+     ],
+     "hold": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s04-doctor",
+   "title": "The doctor in Airplane!",
+   "titleIsDefault": true,
+   "context": "He never dared to show his comedy to the camera; now three directors see it in him and give him a doctor to play.",
+   "turn": "from the fifth choice for a doctor's part to the man who says its best line",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "footage_mix",
+   "data": {
+    "footage": [
+     {
+      "id": "directors",
+      "kind": "photo",
+      "src": "resource:tall-doctor-directors.jpg"
+     },
+     {
+      "id": "david",
+      "kind": "photo",
+      "src": "resource:tall-doctor-david.jpg"
+     },
+     {
+      "id": "cockpit",
+      "kind": "photo",
+      "src": "resource:tall-doctor-cockpit.jpg"
+     },
+     {
+      "id": "price",
+      "kind": "photo",
+      "src": "resource:tall-doctor-price.jpg"
+     },
+     {
+      "id": "amsterdam",
+      "kind": "photo",
+      "src": "resource:tall-doctor-amsterdam.jpg"
+     },
+     {
+      "id": "stern",
+      "kind": "photo",
+      "src": "resource:tall-doctor-serious.jpg"
+     }
+    ],
+    "texts": [
+     {
+      "id": "refused",
+      "text": "Vincent Price",
+      "place": "bottom"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But the Zucker brothers and Jim Abrahams saw the comedian in him. In their nineteen eighty comedy Airplane, the pilots fall ill.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "never had the courage"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "directors"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "david"
+       ],
+       "at": 0.28,
+       "how": "slide"
+      },
+      {
+       "action": "show",
+       "targets": [
+        "cockpit"
+       ],
+       "at": 0.54,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "Four men turned down the part of a doctor. If one had accepted, it would never have been Nielsen's.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the pilots fall ill"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "price"
+       ],
+       "at": 0.0,
+       "how": "slide"
+      },
+      {
+       "action": "text",
+       "targets": [
+        "refused"
+       ],
+       "at": 0.08
+      },
+      {
+       "action": "show",
+       "targets": [
+        "amsterdam"
+       ],
+       "at": 0.85,
+       "how": "slide"
+      }
+     ]
+    },
+    {
+     "words": "His doctor talks nonsense with total seriousness.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "it would never have been Nielsen's"
+     },
+     "events": []
+    },
+    {
+     "words": "\"Surely you can't be serious,\" a man tells the doctor. Here is his answer. \"I am serious, and don't call me Shirley.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "question",
+      "picksUp": "talks nonsense"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stern"
+       ],
+       "at": 0.26,
+       "how": "slide"
+      }
+     ],
+     "hold": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s05-policeman",
+   "title": "The policeman",
+   "titleIsDefault": true,
+   "context": "The doctor's line made him a comedian; now comes the policeman that the video opened with.",
+   "turn": "from a series that is soon stopped to the top film in America",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "popup_life",
+   "data": {
+    "frames": [
+     {
+      "id": "series",
+      "src": "resource:police-both.jpg",
+      "caption": "Police Squad",
+      "scenery": "city"
+     },
+     {
+      "id": "stopped",
+      "src": "resource:police-stopped.jpg",
+      "scenery": "stage"
+     },
+     {
+      "id": "drebin",
+      "src": "resource:police-drebin.jpg",
+      "scenery": "night"
+     },
+     {
+      "id": "queen",
+      "src": "resource:queen.jpg",
+      "scenery": "stage"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Airplane's success got him a series, Police Squad. He played Drebin, a policeman who takes every word literally.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "don't call me Shirley"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "series"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "caption",
+       "targets": [
+        "series"
+       ],
+       "at": 0.33
+      }
+     ]
+    },
+    {
+     "words": "The network soon stopped it. Nielsen later told why. Viewers had to watch it to appreciate it.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "got him a series"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "stopped"
+       ],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "Drebin came back in The Naked Gun. He saves the Queen from a killer, by accident.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The network soon stopped it"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "drebin"
+       ],
+       "at": 0.0
+      },
+      {
+       "action": "show",
+       "targets": [
+        "queen"
+       ],
+       "at": 0.44
+      }
+     ]
+    },
+    {
+     "words": "The film opened at number one in America in nineteen eighty-eight. Hollywood had given him a star.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "The Naked Gun"
+     },
+     "events": [
+      {
+       "action": "whole",
+       "targets": [],
+       "at": 0.0
+      }
+     ],
+     "hold": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s06-voice",
+   "title": "His own voice, the Snowbirds",
+   "titleIsDefault": true,
+   "context": "Everybody now laughs at him; the film he narrated in 1991 lets the viewer hear him serious again.",
+   "turn": "from the face everybody laughs at to a voice that is serious again",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "screen_recording",
+   "data": {
+    "src": "resource:1991-snowbirds-narration-moose-jaw.mp4",
+    "clip_start": 1,
+    "recording_width": 640,
+    "recording_height": 426,
+    "layout": "tv",
+    "speed": 1,
+    "film_sound": false
+   },
+   "animations": [
+    {
+     "words": "But in nineteen ninety-one, he narrated a serious film on Canada's flying team, the Snowbirds.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "number one in America"
+     },
+     "events": [
+      {
+       "action": "pause",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "The story of the Snowbirds begins here in Moose Jaw, Saskatchewan, a town not generally associated with heroics.",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "the Snowbirds"
+     },
+     "recording": "resource:1991-snowbirds-narration-moose-jaw.mp4@1-9",
+     "events": [
+      {
+       "action": "play",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07-death",
+   "title": "His death and his last joke",
+   "titleIsDefault": true,
+   "context": "After the serious film he went back to comedies; now a death in his family, his own death, and the joke on his gravestone.",
+   "turn": "from a brother's death to a last joke of his own",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "popup_farewell",
+   "data": {
+    "src": "resource:farewell.png",
+    "name": "Leslie Nielsen",
+    "born": 1926,
+    "died": 2010,
+    "photos": [
+     {
+      "id": "gravestone",
+      "src": "resource:gravestone.jpg"
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "But more comedies followed that film. Off screen, his brother Erik died of a heart attack. Leslie Nielsen died in twenty ten, of complications from pneumonia.",
+     "mood": "neutral",
+     "link": {
+      "kind": "contrast",
+      "picksUp": "The story of the Snowbirds"
+     },
+     "events": [
+      {
+       "action": "remember",
+       "targets": [],
+       "at": 0.64,
+       "seconds": 2.6
+      }
+     ],
+     "hold": 0.6
+    },
+    {
+     "words": "He left the Naked Gun films, two daughters, Thea and Maura, and one last joke. His gravestone says, \"Let 'er rip.\"",
+     "mood": "neutral",
+     "link": {
+      "kind": "goes_on",
+      "picksUp": "Leslie Nielsen died"
+     },
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gravestone"
+       ],
+       "at": 0.6
+      }
+     ],
+     "hold": 1
+    }
+   ]
+  },
+  {
+   "id": "s08-question",
+   "title": "The question to the viewer",
+   "titleIsDefault": true,
+   "musicInPauses": "up",
+   "context": "After his last joke: his face once more, close, a pause, then the closing question alone.",
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "template": "depth_photo",
+   "data": {
+    "src": "resource:question.jpg",
+    "face": {
+     "x": 0.147,
+     "y": 0.212,
+     "w": 0.681,
+     "h": 0.516
+    }
+   },
+   "animations": [
+    {
+     "words": "",
+     "seconds": 1.5,
+     "events": [
+      {
+       "action": "pop",
+       "targets": [],
+       "at": 0.0
+      }
+     ]
+    },
+    {
+     "words": "What is your favorite Leslie Nielsen film?",
+     "mood": "neutral",
+     "events": [],
+     "hold": 2.6
+    }
+   ]
+  }
+ ]
+}
