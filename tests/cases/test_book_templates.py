@@ -49,7 +49,7 @@ def _make_case(tool: str, data: dict, event_list: list[tuple[int, dict]], time: 
     """Give me a probe case of the tall frame, drawn in the quick way the layout checks use."""
 
     case = page_probe.make_case(tool, data, event_list, script, time=time, resolution=page_probe.TALL)
-    source_list = [data.get("src"), *[page.get(key) for page in data.get("pages", []) for key in ("src", "second_src")]]
+    source_list = [data.get("src"), *[one.get("src") for page in data.get("pages", []) for one in (page, page.get("beside", {}))]]
     case["timeline"]["data"]["photo_faces"] = [{"src": source, "faces": [FACE]} for source in dict.fromkeys(filter(None, source_list))]
     case["timeline"]["layoutOnly"] = True
 
@@ -134,7 +134,7 @@ def test_pages_are_turned_to_in_their_order_and_only_as_fast_as_paper_moves():
 
 
 def test_a_page_is_torn_only_when_it_was_seen_and_another_lies_under_it():
-    pair = _make_book({"second_src": _write_photo()}, {"src": _write_photo(1600, 900)})
+    pair = _make_book({"beside": {"src": _write_photo()}},{"src": _write_photo(1600, 900)})
     good_list = [(1, _event("tear", "page-0", at=0.6)), (3, _event("turn", "page-1"))]
     [torn] = page_probe.probe([_make_case("book_pages", pair, good_list, time=4.2)])
     harness.check("the page is torn, and it stays so until the next turn", torn["isTorn"] and torn["id"] == "page-0" and not torn["isMoving"], str(torn)[:200])
