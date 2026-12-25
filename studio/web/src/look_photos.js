@@ -175,6 +175,15 @@ const CARD_RUN = {
   },
 };
 
+// The mirror shows the photos alone, one with each swing; the empty glass and the bulbs stay with the look.
+const MIRROR_RUN = {
+  read: readLife("photos"),
+  write: (entry, content) => {
+    const photos = writeItems(listLimits(entry, "photos"), content.items, (item) => ({src: item.src}), sparePicture);
+    return {data: {photos}, events: placeOneByOne(photos, content.items, (one) => [{action: "swing", targets: [one.id]}])};
+  },
+};
+
 // The comic look, the jewel case look and the pop-up book look tell a life with the same data: events with years that end on the whole page
 // or necklace, a run of roles with no words, and photos with a name.
 const YEARS_THEN_WHOLE = {
@@ -235,6 +244,7 @@ const LIFE = {
   thread_cloth: CLOTH_RUN,
   book_pages: BOOK_RUN,
   card_table: CARD_RUN,
+  mirror_table: MIRROR_RUN,
   poster_fold: PHOTO_RUN,
   poster_tear: PHOTO_RUN,
   poster_column: PHOTO_RUN,
@@ -387,6 +397,11 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words}),
     write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
     settings: ["rank", "suit", "still"],
+  },
+  mirror_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
+    settings: ["still"],
   },
   sound_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
