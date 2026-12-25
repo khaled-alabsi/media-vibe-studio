@@ -12,7 +12,8 @@ Usage, from the program folder:
       Gives every uploaded video its thumbnail and its two playlists, only what is still missing. Uploads are counted apart
       from everything else at YouTube, so a day can allow the uploads and refuse this: run it again the next day.
   .venv/bin/python scripts/song-videos/fill_music_channel.py list
-      Prints the list.
+      Prints the list and writes the progress file anew.
+The progress file the owner follows is output/ready-to-upload/pj-absi-music-channel/TASK.md; each upload writes it anew.
 The list is internal/works/song-visualizer/music-channel-uploads.json. The videos go up without a watermark: the one they have
 on the PC names another channel.
 """
@@ -35,7 +36,9 @@ import upload_schedule  # noqa: E402
 CHANNEL_NAME = "pj-absi"
 TEXT_FOLDER = WORKS_FOLDER / "song-visualizer" / "youtube"
 LIST_PATH = WORKS_FOLDER / "song-visualizer" / "music-channel-uploads.json"
-PC_FOLDER_LIST = ["D:/song-videos-8k", "D:/song-visualizer-out", "D:/song-visualizer-films"]  # the best copy of a video first
+PROGRESS_PATH = PROGRAM_FOLDER / "output" / "ready-to-upload" / "pj-absi-music-channel" / "TASK.md"
+OWNER_ZONE = upload_schedule.ZoneInfo("Europe/Berlin")
+PC_FOLDER_LIST =["D:/song-videos-8k", "D:/song-visualizer-out", "D:/song-visualizer-films"]  # the best copy of a video first
 DROPPED_SONG_LIST = ["break-the-cage"]                       # the owner does not like the song and deleted its videos
 PAIR_GAP = timedelta(hours=6)                                # the owner's choice for this channel: one pair every 6 hours
 LETTER_DICT = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}
@@ -181,6 +184,56 @@ def load_rows() -> list[dict]:
 
 def save_rows(row_list: list[dict]) -> None:
     LIST_PATH.write_text(json.dumps(row_list, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    save_progress(row_list=row_list)
+
+
+def format_owner_time(public_at: str | None) -> str:
+    return upload_schedule.parse_utc(text=public_at).astimezone(OWNER_ZONE).strftime("%Y-%m-%d %H:%M") if public_at else "not planned yet"
+
+
+def build_progress_text(row_list: list[dict],
+                        now: datetime) -> str:
+    """The task file the owner reads: how far the uploads, thumbnails and playlists are, and one line per song."""
+
+    total_count = len(row_list)
+    pair_dict = {}
+    for row in row_list:
+        pair_dict.setdefault(row["video"], {})[row["shape"]] = row
+    line_list = ["# Upload every music video to PJ ABSI",
+                 "",
+                 "The program writes this file after every upload: never change it by hand.",
+                 "",
+                 f"Last updated: {now.astimezone(OWNER_ZONE):%Y-%m-%d %H:%M} (all times are German time)",
+                 "",
+                 "## Progress",
+                 "",
+                 "| Step | Done |",
+                 "| --- | --- |",
+                 f"| Videos uploaded | {sum(row['video_id'] is not None for row in row_list)} of {total_count} |",
+                 f"| Thumbnails set | {sum(row['has_thumbnail'] for row in row_list)} of {total_count} |",
+                 f"| Videos in their playlists | {sum(row['has_playlists'] for row in row_list)} of {total_count} |",
+                 "",
+                 "A song's long video and its Short go public together, one pair every 6 hours. A video waits when it has no link.",
+                 "",
+                 "## Songs",
+                 "",
+                 "| Number | Song | Public from | Long video | Short |",
+                 "| --- | --- | --- | --- | --- |"]
+    for number, pair in enumerate(pair_dict.values(), start=1):
+        first_row = next(iter(pair.values()))
+        public_at = next((row["public_at"] for row in pair.values() if row["public_at"]), None)
+        link_list = []
+        for shape in ("long", "short"):
+            video_id = pair[shape]["video_id"] if shape in pair else None
+            link_list.append(f"https://www.youtube.com/watch?v={video_id}" if video_id else "waits")
+        line_list.append(f"| {number} | {first_row['song']} | {format_owner_time(public_at=public_at)} | {link_list[0]} | {link_list[1]} |")
+
+    return "\n".join(line_list) + "\n"
+
+
+def save_progress(row_list: list[dict]) -> None:
+    PROGRESS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PROGRESS_PATH.write_text(build_progress_text(row_list=row_list, now=datetime.now(tz=timezone.utc)), encoding="utf-8")
 
 
 def upload_row(row: dict,
@@ -261,7 +314,9 @@ def main() -> None:
     elif arguments.command == "finish":
         finish_rows()
         return
-    for number, row in enumerate(load_rows(), start=1):
+    row_list = load_rows()
+    save_progress(row_list=row_list)
+    for number, row in enumerate(row_list, start=1):
         print(number, row["song"], row["shape"], row["file"], row["public_at"] or "waits", row["video_id"] or "")
 
 

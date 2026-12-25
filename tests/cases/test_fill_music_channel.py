@@ -111,6 +111,27 @@ def test_each_long_video_stands_right_before_its_short_and_a_begun_pair_first():
     harness.check("the begun pair, the 8K pair, the other video", found_list == wanted_list, str(found_list))
 
 
+def test_the_progress_file_counts_the_videos_and_gives_one_line_per_song():
+    script = _load_script()
+    if script is None:
+        return
+    empty_dict = {"public_at": None, "video_id": None, "has_thumbnail": False, "has_playlists": False}
+    row_list = [{**empty_dict, "video": "a", "song": "Venom", "shape": "long", "public_at": "2026-12-25T17:00:00Z", "video_id": "id-1",
+                 "has_thumbnail": True},
+                {**empty_dict, "video": "a", "song": "Venom", "shape": "short"},
+                {**empty_dict, "video": "b", "song": "Freedom", "shape": "long"}]
+
+    text = script.build_progress_text(row_list=row_list, now=datetime(2026, 12, 25, 1, 0, tzinfo=timezone.utc))
+
+    for line in ("Last updated: 2026-12-25 02:00 (all times are German time)",
+                 "| Videos uploaded | 1 of 3 |",
+                 "| Thumbnails set | 1 of 3 |",
+                 "| Videos in their playlists | 0 of 3 |",
+                 "| 1 | Venom | 2026-12-25 18:00 | https://www.youtube.com/watch?v=id-1 | waits |",
+                 "| 2 | Freedom | not planned yet | waits | waits |"):
+        harness.check(f"the line {line}", line in text.splitlines(), text)
+
+
 def test_the_description_names_no_watermark():
     script = _load_script()
     if script is None:
