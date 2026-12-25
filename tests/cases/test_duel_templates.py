@@ -50,9 +50,29 @@ def test_the_pages_of_real_people_say_the_fight_is_imagined() -> None:
     harness.check("the line that says the fight is imagined stands over a real person's page", len(box_list) == 1, str(box_list))
 
 
+NAMES = [{"id": "fast", "text": "Fast"}, {"id": "tall", "text": "Tall"}]
+
+
+def test_a_name_on_the_bar_waits_for_its_word() -> None:
+    panels = [{"id": name, "src": PHOTO, "label": name.title(), "lead": 0} for name in ("one", "two", "three")]
+    data = {"names": NAMES, "panels": panels}
+    silent = _probe_boxes("duel_strip", data, [(1, {"action": "show", "targets": ["one"]})], ".duel-end")
+    said = _probe_boxes("duel_strip", data, [(1, {"action": "show", "targets": ["one"]}), (1, {"action": "name", "targets": ["fast"]})], ".duel-end")
+    harness.check("the bar shows no name before its own event, and then that one alone", not silent and len(said) == 1, f"{silent} / {said}")
+
+
+def test_the_line_under_other_rules_waits_for_its_word() -> None:
+    data = {"title": "Fast wins", "winner": {"src": PHOTO}, "reasons": [{"id": "a", "text": "Kicks"}], "other_title": "In a ring",
+            "other": {"src": PHOTO}, "other_text": "Tall wins"}
+    events = [(1, {"action": "crown", "targets": []}), (1, {"action": "turn", "targets": []})]
+    turned = _probe_boxes("duel_verdict", data, events, ".duel-reason")
+    said = _probe_boxes("duel_verdict", data, events + [(1, {"action": "result", "targets": []})], ".duel-reason")
+    harness.check("the turned card shows no result before the word that says it", not turned and len(said) == 1, f"{turned} / {said}")
+
+
 def test_a_beats_label_waits_for_its_word() -> None:
     panels = [{"id": name, "src": PHOTO, "label": name.title(), "lead": 0} for name in ("one", "two", "three")]
-    data = {"names": ["Fast", "Tall"], "panels": panels}
+    data = {"names": NAMES, "panels": panels}
     silent = _probe_boxes("duel_strip", data, [(1, {"action": "show", "targets": ["one"]})], ".duel-label span")
     said = _probe_boxes("duel_strip", data, [(1, {"action": "show", "targets": ["one"]}), (1, {"action": "label", "targets": ["one"]})], ".duel-label span")
     harness.check("a label stays hidden until its own event", not silent and len(said) == 1, f"{silent} / {said}")
@@ -61,7 +81,7 @@ def test_a_beats_label_waits_for_its_word() -> None:
 def test_strip_rests_on_one_drawing_inside_the_part_a_phone_shows() -> None:
     panels = [{"id": name, "src": PHOTO, "label": name.title(), "lead": 0} for name in ("one", "two", "three")]
     events = [(1, {"action": "show", "targets": ["one"]}), (1, {"action": "show", "targets": ["two"]})]
-    box_list = _probe_boxes("duel_strip", {"names": ["Fast", "Tall"], "panels": panels}, events, ".duel-panel")
+    box_list = _probe_boxes("duel_strip", {"names": NAMES, "panels": panels}, events, ".duel-panel")
     harness.check("one drawing stands alone once the camera rests",
                   len(box_list) == 1 and box_list[0]["left"] >= SIDE_BAND_PX - 25 and box_list[0]["right"] <= 1080 - SIDE_BAND_PX + 25, str(box_list))
 

@@ -48,6 +48,9 @@ Five scenes, each with its tool:
 - Plan at most 330 spoken words in about 25 lines, about 130 of them on our world, and count them before the words are
   checked: a longer script passes 170 seconds.
 - A turn is one sentence of at most 18 words, so the panel it stands on is seen no longer than it needs.
+- Say a fighting term in everyday words where it first comes ("his jab, a quick straight punch"), and say a measure by
+  what one sees ("with both arms stretched out, from hand to hand"), never by the term alone.
+- Say how the fight ends on the screen before the decision: who cannot go on or gives up, and why.
 - A row on a fact page holds at most 14 characters for the label and 20 for the value, in the words the voice says.
 
 ## Scene designer
@@ -57,6 +60,8 @@ Five scenes, each with its tool:
 - Give each panel's label a `label` event on the word it repeats or sums up, and its `hit` event on the word that
   lands a blow, on no other word.
 - Give the fact pages the same `tag` as the poster.
+- Give each name on the bar a `name` event on the word that first says it, and write no fighter's name on a label.
+- On the decision card, put `result` on the word that says who wins under the other rules.
 - One reason plate for each reason the voice gives, on its word.
 
 ## Voice

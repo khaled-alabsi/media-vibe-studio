@@ -32,8 +32,9 @@
   const RIBBON_SECONDS = 0.8;
   const FIRST_START = -0.5;                          // the first page is half down in the first picture
   // the last page: rows of small cards, the row behind higher than the row before it
-  const WHOLE_CARD = {width: 270, height: 300, step: 296};
-  const WHOLE_ROW = {depth: 200, depthStep: 90, lift: 40, liftStep: 400, most: 3};
+  const SMALL_WHOLE = {card: {width: 270, height: 300, step: 282}, row: {depth: 200, depthStep: 90, lift: 40, liftStep: 400, most: 3}};
+  const LARGE_WHOLE = {card: {width: 340, height: 378, step: 372}, row: {depth: 200, depthStep: 90, lift: 40, liftStep: 480, most: 2}};
+  const MOST_LARGE = 4;                              // up to this many events stand two in a row, on larger cards
   const WHOLE_YEAR = {width: 210, height: 92, letterPx: 62};
   const WHOLE_STAND_STEP_SECONDS = 0.12;             // the cards stand up one after the other
 
@@ -111,6 +112,7 @@
     // 3. The last page: every event's photo as a small card in rows, in time order from the upper left, its year under it.
     const wholeList = [];
     if (wholeStart < Infinity) {
+      const {card: WHOLE_CARD, row: WHOLE_ROW} = frameList.length <= MOST_LARGE ? LARGE_WHOLE : SMALL_WHOLE;
       const rowCount = Math.ceil(frameList.length / WHOLE_ROW.most);
       const scenery = findScenery("sunburst");
       const layerList = [];

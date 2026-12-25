@@ -40,6 +40,9 @@ right. He should never have to repeat himself.
   real photo of the same thing before the first draft goes out. Only a design whose own material is flat (a printed comic, a
   paper book) is drawn flat. The owner, of a desert highway in flat shapes: "Nice concept / Cheap drawing", then "Road and
   [bike] [and] Mountain all are very cheap".
+- A scene seen through the eyes of the one who drives, rides or holds something shows their hands doing it: on the handlebar,
+  the wheel or the cards, dressed as that person would be (gloves, sleeves), and moving with the thing. Refuse a draft in
+  which it moves with no hands on it. The owner, of a ride seen from the saddle: "Missing hands that drives the bike".
 - The look is not an electronics circuit diagram: no hand-drawn flowchart with a decision diamond and looping arrows.
 - Nothing copies something protected (a game, a film, a brand, a character, a logo, a tune): a retro platformer look is
   drawn in the project's own shapes and colours.

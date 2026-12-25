@@ -1247,7 +1247,7 @@ def test_a_scene_keeps_its_cached_clip_when_another_templates_page_or_a_contract
     other = web_dir / "templates" / "linked_list.html"
     contract = web_dir / "templates" / "chalkboard.contract.json"
     kit = web_dir / "kit" / "page_kit.js"
-    chalkboard.write_text("<p>chalk</p>", encoding="utf-8")
+    chalkboard.write_text('<script src="../kit/page_kit.js"></script><p>chalk</p>', encoding="utf-8")
     other.write_text("<p>list</p>", encoding="utf-8")
     contract.write_text("{\"description\": \"words\"}", encoding="utf-8")
     kit.write_text("const kit = 1;", encoding="utf-8")
@@ -1280,7 +1280,8 @@ def test_a_scene_keeps_its_cached_clip_when_a_kit_only_other_pages_use_is_added_
     (web_dir / "templates" / "sea_steps.html").write_text('<script src="../kit/sea_kit.js"></script>', encoding="utf-8")
     (web_dir / "kit" / "sea_kit.js").write_text('import "./water.js";', encoding="utf-8")
     (web_dir / "kit" / "water.js").write_text("const water = 1;", encoding="utf-8")
-    (web_dir / "kit" / "runner_words.js").write_text("const words = 1;", encoding="utf-8")      # no page names it
+    (web_dir / "render_web_clip.mjs").write_text('import "./kit/runner_words.js";', encoding="utf-8")
+    (web_dir / "kit" / "runner_words.js").write_text("const words = 1;", encoding="utf-8")      # only the runner names it
     scene_build_service.WEB_RENDERER_DIR = web_dir
     try:
         before = scene_build_service._compute_renderer_hash("sea_steps")
@@ -1295,6 +1296,27 @@ def test_a_scene_keeps_its_cached_clip_when_a_kit_only_other_pages_use_is_added_
             (web_dir / "kit" / name).write_text(text, encoding="utf-8")
             harness.check(f"a change of {name} changes the sea scene's key",
                           scene_build_service._compute_renderer_hash("sea_steps") != earlier)
+    finally:
+        scene_build_service.WEB_RENDERER_DIR = old_dir
+
+
+def test_a_scene_keeps_its_cached_clip_when_a_kit_nothing_names_yet_is_added_defect():
+    # Defect: an agent saved a new kit file before any page used it, and a 15-minute video with one changed scene drew all its
+    # 40 scenes again: a kit that no page named counted for every scene.
+    # Fix: a kit counts for a scene only when the scene's page, the runner or a kit they use names it.
+    old_dir = scene_build_service.WEB_RENDERER_DIR
+    web_dir = Path(tempfile.mkdtemp())
+    (web_dir / "templates").mkdir()
+    (web_dir / "kit").mkdir()
+    (web_dir / "templates" / "sea_steps.html").write_text('<script src="../kit/page_kit.js"></script>', encoding="utf-8")
+    (web_dir / "kit" / "page_kit.js").write_text("const kit = 1;", encoding="utf-8")
+    scene_build_service.WEB_RENDERER_DIR = web_dir
+    try:
+        before = scene_build_service._compute_renderer_hash("sea_steps")
+        (web_dir / "kit" / "card_kit.mjs").write_text('import "./daylight_room.mjs";', encoding="utf-8")
+        (web_dir / "kit" / "daylight_room.mjs").write_text("const room = 1;", encoding="utf-8")
+        harness.check("two new kits nothing uses leave the scene's key as it was",
+                      scene_build_service._compute_renderer_hash("sea_steps") == before)
     finally:
         scene_build_service.WEB_RENDERER_DIR = old_dir
 

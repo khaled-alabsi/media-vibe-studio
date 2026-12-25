@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 import config
 
@@ -18,6 +19,7 @@ MODEL_PATH = config.PLAYBOOK_ROOT / "assets" / "vision" / "face_detection_yunet_
 FACES_FIELD = "photo_faces"                                    # the scene data's list of {src, faces}, read by the tool's page
 SEARCH_SIDE_PX = 640                                           # the photo's longer side while faces are searched: the actor videos' portraits were all found at it
 MIN_FACE_SCORE = 0.7                                           # the actor videos' real portraits score 0.89 to 0.95
+TURNED_SEARCH_DEGREES = (45, -45, 90, -90)                     # the photo is searched turned too: the model misses a face that lies on its side
 PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")            # the picture files a face is searched in
 FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos", "stage_bar", "year_ruler", "footage_mix",
                       "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
@@ -29,6 +31,59 @@ FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos", "stage_bar"
                       "book_quote", "book_pages", "sea_shore", "sea_steps", "sea_dawn", "sea_prints", "sea_sand", "sea_farewell",
                       "brush_photo", "role_run", "lobby_wall", "sketch_strip", "depth_photo", "face_tour",
                       "text_card")                             # the tools whose page reads `photo_faces`: they place a photo so its faces stay whole in the frame
+
+
+def _search_faces(image: np.ndarray) -> list[tuple[tuple[float, float, float, float], float]]:
+    """Give me every upright face of the picture as its box (left, top, width, height) in pixels, with its score."""
+
+    height, width = image.shape[:2]
+    log_level = cv2.utils.logging.getLogLevel()                # OpenCV prints a warning about its graph engine for every detector it makes; an error still prints
+    cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)
+    try:
+        detector = cv2.FaceDetectorYN.create(str(MODEL_PATH), "", (width, height), MIN_FACE_SCORE)
+        _, found = detector.detect(image)
+    finally:
+        cv2.utils.logging.setLogLevel(log_level)
+    if found is None:
+        return []
+
+    return [((float(face[0]), float(face[1]), float(face[2]), float(face[3])), float(face[-1])) for face in found]
+
+
+def _search_turned_faces(image: np.ndarray,
+                         degrees: int) -> list[tuple[tuple[float, float, float, float], float]]:
+    """Give me the faces that stand upright once the picture is turned by `degrees`, each as its box in the unturned picture."""
+
+    # 1. The picture turned round its middle, on a sheet that holds all of it.
+    height, width = image.shape[:2]
+    turn = cv2.getRotationMatrix2D((width / 2, height / 2), degrees, 1.0)
+    cosine, sine = abs(turn[0, 0]), abs(turn[0, 1])
+    sheet_width, sheet_height = round(height * sine + width * cosine), round(height * cosine + width * sine)
+    turn[0, 2] += (sheet_width - width) / 2
+    turn[1, 2] += (sheet_height - height) / 2
+    turned_image = cv2.warpAffine(image, turn, (sheet_width, sheet_height))
+
+    # 2. Each face's middle turned back; a tilted face gets a square box, since its height lies across the picture.
+    turn_back = cv2.invertAffineTransform(turn)
+    face_list = []
+    for (left, top, wide, high), score in _search_faces(image=turned_image):
+        middle_x, middle_y = turn_back @ np.array([left + wide / 2, top + high / 2, 1.0])
+        side = (wide + high) / 2
+        face_list.append(((float(middle_x) - side / 2, float(middle_y) - side / 2, side, side), score))
+
+    return face_list
+
+
+def _is_same_face(first: tuple[float, float, float, float],
+                  second: tuple[float, float, float, float]) -> bool:
+    """Give me whether the two boxes hold one face: the middle of one lies in the other."""
+
+    for (left, top, wide, high), (other_left, other_top, other_wide, other_high) in ((first, second), (second, first)):
+        middle_x, middle_y = left + wide / 2, top + high / 2
+        if other_left <= middle_x <= other_left + other_wide and other_top <= middle_y <= other_top + other_high:
+            return True
+
+    return False
 
 
 @lru_cache(maxsize=256)
@@ -46,20 +101,16 @@ def _detect_faces(photo_file: str,
     search_width, search_height = max(1, round(width * shrink)), max(1, round(height * shrink))
     small_image = cv2.resize(image, (search_width, search_height), interpolation=cv2.INTER_AREA)
 
-    # 2. The search. OpenCV prints a warning about its graph engine for every detector it makes; an error still prints.
-    log_level = cv2.utils.logging.getLogLevel()
-    cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)
-    try:
-        detector = cv2.FaceDetectorYN.create(str(MODEL_PATH), "", (search_width, search_height), MIN_FACE_SCORE)
-        _, found = detector.detect(small_image)
-    finally:
-        cv2.utils.logging.setLogLevel(log_level)
-    if found is None:
-        return ()
+    # 2. The upright faces, then the ones the photo shows only once it is turned: a sleeping baby, a head on a shoulder.
+    box_list = [box for box, _ in _search_faces(image=small_image)]
+    turned_list = [found for degrees in TURNED_SEARCH_DEGREES for found in _search_turned_faces(image=small_image, degrees=degrees)]
+    for box, _ in sorted(turned_list, key=lambda found: found[1], reverse=True):
+        if not any(_is_same_face(first=box, second=known) for known in box_list):
+            box_list.append(box)
 
     # 3. Each face as shares of the photo, the largest first.
-    face_list = [{"x": round(float(face[0]) / search_width, 4), "y": round(float(face[1]) / search_height, 4),
-                  "w": round(float(face[2]) / search_width, 4), "h": round(float(face[3]) / search_height, 4)} for face in found]
+    face_list = [{"x": round(left / search_width, 4), "y": round(top / search_height, 4),
+                  "w": round(wide / search_width, 4), "h": round(high / search_height, 4)} for left, top, wide, high in box_list]
 
     return tuple(sorted(face_list, key=lambda face: face["h"], reverse=True))
 

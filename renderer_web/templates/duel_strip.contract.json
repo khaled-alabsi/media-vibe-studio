@@ -12,7 +12,16 @@
         "type": "array",
         "minItems": 2,
         "maxItems": 2,
-        "items": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 12}
+        "shown_text": "text",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "text"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "text": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 12}
+          }
+        }
       },
       "panels": {
         "title": "The beats, in order",
@@ -42,8 +51,14 @@
       }
     }
   },
-  "ids": {"panel": "panels[].id"},
+  "ids": {"panel": "panels[].id", "fighter": "names[].id"},
   "actions": {
+    "name": {
+      "hint": "A fighter's name comes onto the bar",
+      "targets": "one fighter id",
+      "target_ids": "fighter",
+      "does": "the named fighter's name comes in at the end of the bar. The bar shows no name before this: put it on the word that first says the name, and write no fighter's name on a label, so a name never stands twice"
+    },
     "show": {
       "hint": "The camera glides to the beat's drawing",
       "targets": "one beat id",
@@ -68,7 +83,7 @@
     "No gore, nothing that hurts badly: a fighter drops to a knee at most."
   ],
   "example": {
-    "data": {"names": ["Fast", "Tall"], "panels": [
+    "data": {"names": [{"id": "fast", "text": "Fast"}, {"id": "tall", "text": "Tall"}], "panels": [
       {"id": "one", "src": "sample:example-young-tall.jpg", "label": "They meet", "lead": 0},
       {"id": "two", "src": "sample:example-later-tall.jpg", "label": "The reach holds", "lead": 0.6},
       {"id": "three", "src": "sample:example-young-tall.jpg", "label": "Speed answers", "lead": -0.4}
@@ -76,6 +91,8 @@
     "events": [
       {"animation": 1, "action": "show", "targets": ["one"]},
       {"animation": 1, "action": "label", "targets": ["one"]},
+      {"animation": 1, "action": "name", "targets": ["fast"]},
+      {"animation": 2, "action": "name", "targets": ["tall"]},
       {"animation": 2, "action": "show", "targets": ["two"]},
       {"animation": 2, "action": "label", "targets": ["two"]},
       {"animation": 3, "action": "show", "targets": ["three"]},

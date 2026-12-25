@@ -148,6 +148,10 @@ Run this on the finished script, before any voice is made: one line per fault, e
 - Read the picture protocol, `agent-context/base/picture-protocol.md`, to its last line before the first prompt.
 - Draw a sheet of the invented characters first, side by side, from words alone, then every picture of the imagined world
   with that sheet as its reference picture, so the two keep their faces and costumes from turn to turn.
+- Before any picture is drawn from the sheet, a fresh critic who has read nothing about the video sees the sheet alone and
+  names whom each invented person recalls. A sheet on which it names a real person or a protected character is drawn
+  again. Choose hair, beard and face so that the usual picture of a famous fighter or game hero does not come out: a
+  cropped ginger head with a full beard, or a grey-haired giant with a dark beard, comes out as one somebody knows.
 - Every invented fighter is unmistakably a grown adult: give each an age of thirty or more and the signs of it (a beard
   or a lined, angular face, grey hair, an adult's shoulders and forearms), and make a short one short by height, never by
   a child's proportions. Name the age of each as a stranger would before you draw from the sheet; refuse, in your own

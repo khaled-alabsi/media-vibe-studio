@@ -71,17 +71,15 @@ def build_scene_dir(ctx: RunContext,
 
 def _list_web_files_of_template(template_name: str,
                                 web_files: list[Path]) -> list[Path]:
-    """Give me the web files the template's picture can depend on: its own page and every shared file, without the kits that
-    only other pages name. A kit counts when the page names it, or a file that counts names it."""
+    """Give me the web files the template's picture can depend on: its own page, the runner and every other shared file, and of
+    the kits only those that the page or a file that counts names."""
 
     templates_dir = WEB_RENDERER_DIR / WEB_TEMPLATES_DIR_NAME
     page = templates_dir / f"{template_name}.html"
     shared_list = [path for path in web_files if templates_dir not in path.parents]
     if not page.is_file():
         return shared_list
-    other_page_list = [path for path in web_files if path.suffix == ".html" and templates_dir in path.parents and path != page]
-    other_page_text = "\n".join(path.read_text(encoding="utf-8") for path in other_page_list)
-    left_out_list = [path for path in shared_list if path.parent.name == WEB_KIT_DIR_NAME and path.name in other_page_text]
+    left_out_list = [path for path in shared_list if path.parent.name == WEB_KIT_DIR_NAME]
     counted_list = [page, *(path for path in shared_list if path not in left_out_list)]
     for counted in counted_list:                              # grows while it is read: a kit that counts can name another
         text = counted.read_text(encoding="utf-8")
