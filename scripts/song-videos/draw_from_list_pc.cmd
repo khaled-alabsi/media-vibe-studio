@@ -1,6 +1,7 @@
 @echo off
 rem Draws the videos named in videos-to-draw.txt on the PC, one after the other: draw_from_list_pc.cmd <row name> [5060 or 3060]
-rem With a card named the row takes only the lines of that card, so that both cards work at once. Never copy this file over the one a row runs from:
+rem Always name the card: the row then takes only the lines of that card, and both cards work. A row with no card takes any line, and four such rows once
+rem drew on the 5060 alone while the 3060 stood idle. Never copy this file over the one a row runs from:
 rem cmd reads it line by line while it runs. Rows three and four run from a copy named draw_from_list_card_pc.cmd.
 rem Start it as a scheduled task, once per row; rows side by side share the list, and each video is drawn by one row only.
 rem A line of the list is <song>:<effect>:<wide or tall>:<5060 or 3060>. Add lines at any time: a row reads the list again after each video.
