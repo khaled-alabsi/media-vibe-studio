@@ -218,8 +218,8 @@ def build_train(surfaces, carriages):
     return place
 
 
-def add_haze(thickness, colour=(0.75, 0.82, 1.0)):
-    """Fill the air with a thin mist, so far things grow pale and the lamps throw beams."""
+def add_haze(thickness, colour=(0.75, 0.82, 1.0), height=120):
+    """Fill the air with a thin mist, so far things grow pale and the lamps throw beams; under a wide open sky it needs more `height`, or its top edge shows."""
     # a box of mist: mist without an end would swallow the sky, the moon and the sun
     material = bpy.data.materials.new("haze")
     material.use_nodes = True
@@ -232,7 +232,7 @@ def add_haze(thickness, colour=(0.75, 0.82, 1.0)):
     links.new(mist.outputs[0], nodes["Material Output"].inputs["Volume"])
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 40, 0))
     box = bpy.context.object
-    box.scale = (420, 220, 120)
+    box.scale = (420, 220, height)
     box.data.materials.append(material)
     box.visible_shadow = False
     return box
@@ -632,6 +632,245 @@ def shot_palms(surfaces):
     return move, 2.6
 
 
+def add_tower(town, surfaces, wall, dim, x, y, wide, deep, tall, chance):
+    """Add a tower of a big city that steps back twice on its way up, with rows of windows, many of them lit."""
+    low = -12
+    for number, share in enumerate((0.62, 0.86, 1.0)):
+        inset, top = number * wide * 0.12, tall * share
+        parts.add_box(town, wall, (x + inset, y + inset, low), (x + wide - inset, y + deep - inset, top), 0.1)
+        first = max(low, -4.4)
+        for floor in range(int((top - first) / 3.2)):
+            for bay in range(int((wide - 2 * inset - 1) / 2.0)):
+                pane = chance.choices((surfaces["window"], dim, None), (0.34, 0.26, 0.4))[0]
+                if pane:
+                    left, foot = x + inset + 0.8 + bay * 2.0, first + 0.9 + floor * 3.2
+                    parts.add_box(town, pane, (left, y + inset - 0.06, foot), (left + 1.15, y + inset + 0.1, foot + 1.75), 0)
+        low = top
+    # the shops at the street: wide lit panes under an awning
+    for bay in range(int((wide - 1) / 4.2)):
+        left = x + 0.7 + bay * 4.2
+        for part in range(3):
+            parts.add_box(town, surfaces["window"] if bay % 3 else dim, (left + part * 1.15, y - 0.08, -8.2), (left + part * 1.15 + 1.05, y + 0.1, -5.9), 0)
+        parts.add_box(town, surfaces["iron"], (left - 0.2, y - 1.5, -5.75), (left + 3.6, y, -5.55), 0.02)
+    if chance.random() < 0.5:
+        parts.add_tube(town, surfaces["iron"], (x + wide / 2, y + deep / 2, tall), (x + wide / 2, y + deep / 2, tall + 14), 0.35, 0.04, sides=10)
+
+
+def shot_city(surfaces):
+    """The train runs on an iron railway high over a wet street, the lit towers of a big city behind it."""
+    set_sky((0.30, 0.15, 0.13), (0.010, 0.018, 0.060), 0.8)
+    add_haze(0.0014, (1.0, 0.84, 0.78), height=1400)
+    add_plane("wet street", (0.014, 0.014, 0.016), -9.0, 0.3, wet=1.0)
+    add_track(surfaces, -160, 160, bed=False)
+    chance, town = random.Random(31), parts.make_vehicle("town")
+    wall = make_masonry("tower stone", (0.105, 0.085, 0.075), (1.6, 0.7), 0.03)
+    dim = parts.make_material("dim window", (0.6, 0.5, 0.35), glow=(1.0, 0.62, 0.30), glow_strength=1.4)
+    for row, (near, least, most) in enumerate(((34, 16, 40), (70, 45, 92), (120, 80, 150))):
+        x = -150 - row * 20
+        while x < 160 + row * 20:
+            wide = chance.uniform(13, 22)
+            add_tower(town, surfaces, wall, dim, x, near + chance.uniform(0, 8), wide, chance.uniform(13, 20), chance.uniform(least, most), chance)
+            x += wide + chance.uniform(1.5, 5)
+    # the iron railway: girders with crossed bars, on pairs of riveted legs
+    iron = parts.make_material("bridge iron", (0.035, 0.055, 0.052), metallic=0.4, roughness=0.42, grime=0.3, bump=0.25)
+    for side in (-2.1, 2.1):
+        for height in (-0.45, -2.0):
+            parts.add_box(town, iron, (-160, side - 0.16, height - 0.13), (160, side + 0.16, height + 0.13), 0)
+        for number in range(200):
+            x = -160 + number * 1.6
+            for one, other in ((-0.45, -2.0), (-2.0, -0.45)):
+                parts.add_tube(town, iron, (x, side, one), (x + 1.6, side, other), 0.05, sides=6)
+        for number in range(27):
+            x = -156 + number * 12
+            parts.add_box(town, iron, (x - 0.28, side - 0.28, -9), (x + 0.28, side + 0.28, -2.0), 0.03)
+            parts.add_arch(town, iron, "Y", (x, -3.6), (2.6, 1.6), side - 0.1, side + 0.1, 0.16, angles=(0, 180), steps=14)
+    # street lamps with a lantern each, on both pavements
+    for x, y in [*((x, 9) for x in range(-90, 100, 18)), (-6.5, -8), (8.6, -8.6)]:
+        parts.add_tube(town, surfaces["iron"], (x, y, -9), (x, y, -8.2), 0.2, 0.12)
+        parts.add_tube(town, surfaces["iron"], (x, y, -8.2), (x, y, -4.9), 0.08, 0.06)
+        parts.add_box(town, surfaces["lamp"], (x - 0.2, y - 0.2, -4.8), (x + 0.2, y + 0.2, -4.2), 0.03)
+        parts.add_box(town, surfaces["iron"], (x - 0.27, y - 0.27, -4.9), (x + 0.27, y + 0.27, -4.8), 0.02)
+        parts.add_tube(town, surfaces["iron"], (x, y, -4.2), (x, y, -3.85), 0.32, 0.03, sides=4)
+        add_light("POINT", 420, (1.0, 0.68, 0.36), (x, y - 0.4, -4.5), size=0.25)
+    parts.close_vehicle(town)
+    add_light("SUN", 1.2, (0.55, 0.66, 1.0), (40, -70, 60), (0, 0, 0))
+    front = add_light("AREA", 2600, (1.0, 0.70, 0.42), (8, -14, 3), (2, 0, 1), 4)
+    front.data.volume_factor = 0  # it lights the train only: in the haze it drew a pale square on the sky
+    place, steam = build_train(surfaces, 3), Steam(thickness=2.0)
+    camera = add_camera((13, -21, -6.6), (3.0, 0, 3.2), 25)
+
+    def move(second):
+        x = -8 + second * 11.5
+        place(x)
+        steam.move(x + 4.2)
+        camera.location.x = 13 + second * 1.0
+
+    return move, 2.6
+
+
+def find_ground(corner_list, x, y):
+    """Return how high the land made by `add_hills` stands nearest to a place."""
+    return min(corner_list, key=lambda corner: (corner[0] - x) ** 2 + (corner[1] - y) ** 2)[2]
+
+
+def shot_desert(surfaces):
+    """The train crosses a red desert in the last light: flat-topped rocks far behind it, tall cactuses near the viewer."""
+    set_sky((0.95, 0.42, 0.20), (0.05, 0.07, 0.24), 0.9)
+    add_haze(0.0008, (1.0, 0.72, 0.52), height=1400)
+    add_track(surfaces, -160, 160)
+    add_stones(-22, 30, 2600, 14)
+
+    def table_rock(x, y, z):
+        height = z
+        for middle_x, middle_y, reach, top in ((-150, 330, 62, 78), (40, 400, 78, 96), (185, 300, 40, 62), (-20, 520, 60, 120)):
+            away = math.hypot((x - middle_x) / 1.5, y - middle_y) + 7 * math.sin(x * 0.11) + 5 * math.sin(y * 0.17)
+            foot = max(0, 1 - away / (reach * 1.9)) * top * 0.42
+            height = max(height, z + foot, z + top if away < reach else -9)
+        return height if abs(y) > 6 else -0.75
+
+    corner_list = add_hills("red sand", (0.30, 0.095, 0.040), (-420, -60), (420, 640), (240, 220), 2.2, 6.0, -0.9, scale=0.03, shape=table_rock)
+    near_list = [corner for corner in corner_list if abs(corner[0]) < 45 and -24 < corner[1] < 8]
+    chance, plants = random.Random(41), parts.make_vehicle("plants")
+    green = parts.make_material("cactus", (0.030, 0.062, 0.026), roughness=0.7, bump=0.9)
+    # what lies before the viewer: broken red stones, round cactuses and dry grass
+    stone = parts.make_material("red stone", (0.20, 0.070, 0.034), roughness=0.85, bump=0.9)
+    straw = parts.make_material("dry grass", (0.34, 0.20, 0.075), roughness=0.9)
+    for number in range(620):
+        x, y = chance.uniform(-20, 26), chance.uniform(-15.5, -3.4)
+        parts.add_lump(plants, stone, (x, y, find_ground(near_list, x, y)), 0.04 + chance.random() ** 4 * 0.2, chance)
+    for number in range(150):
+        x, y = chance.uniform(-20, 26), chance.uniform(-13.5, -3.6)
+        foot = find_ground(near_list, x, y) - 0.1
+        if number % 6 == 0:
+            size = chance.uniform(0.2, 0.42)
+            parts.add_ball(plants, green, (x, y, foot + size * 0.8), (size, size, size * 1.1))
+            continue
+        for _ in range(26):
+            turn, lean, tall = chance.uniform(0, math.tau), chance.uniform(0.05, 0.34), chance.uniform(0.35, 0.75)
+            parts.add_tube(plants, straw, (x + math.cos(turn) * 0.05, y + math.sin(turn) * 0.05, foot),
+                           (x + math.cos(turn) * lean, y + math.sin(turn) * lean, foot + tall), 0.012, 0.002, sides=4)
+    for x, y, tall in ((11.8, -10.4, 4.9),(4.4, -9.0, 3.6), (-12, 9, 6.5), (20, 13, 6), (-30, 18, 6.8), (34, 24, 6.5), (6, 30, 7)):
+        for turn in range(12):
+            angle = turn / 12 * math.tau
+            parts.add_tube(plants, green, (x + math.cos(angle) * 0.2, y + math.sin(angle) * 0.2, -1), (x + math.cos(angle) * 0.17, y + math.sin(angle) * 0.17, tall - 1), 0.085, 0.07, sides=8)
+        parts.add_ball(plants, green, (x, y, tall - 1), (0.25, 0.25, 0.3))
+        for side in (-1, 1):
+            height, out = tall * chance.uniform(0.36, 0.55) - 1, 0.95
+            parts.add_tube(plants, green, (x, y, height), (x + side * out, y, height + 0.18), 0.17, sides=14)
+            parts.add_ball(plants, green, (x + side * out, y, height + 0.18), 0.18)
+            parts.add_tube(plants, green, (x + side * out, y, height + 0.18), (x + side * out, y, height + tall * 0.3), 0.18, 0.15, sides=14)
+            parts.add_ball(plants, green, (x + side * out, y, height + tall * 0.3), (0.155, 0.155, 0.2))
+    wood = parts.make_material("pole", (0.05, 0.032, 0.02), roughness=0.85, bump=0.6)
+    for number in range(12):
+        x = -150 + number * 27
+        parts.add_tube(plants, wood, (x, 6.4, -1), (x, 6.4, 7.6), 0.14, 0.1, sides=12)
+        for height in (6.3, 7.1):
+            parts.add_box(plants, wood, (x - 0.07, 5.5, height), (x + 0.07, 7.3, height + 0.14), 0.01)
+            for side in (5.6, 7.2):
+                parts.add_tube(plants, surfaces["iron"], (x, side, height + 0.2), (x + 27, side, height + 0.2), 0.014, sides=5)
+    parts.close_vehicle(plants)
+    add_light("SUN", 5.2, (1.0, 0.50, 0.22), (-260, -120, 62), (0, 0, 0))
+    add_light("SUN", 0.8, (0.5, 0.55, 1.0), (60, -60, 80), (0, 0, 0))
+    place, steam = build_train(surfaces, 3), Steam(thickness=2.0)
+    camera = add_camera((11.5, -17.5, 1.7), (3.0, 0, 5.6), 25)
+
+    def move(second):
+        x = -9 + second * 11.5
+        place(x)
+        steam.move(x + 4.2)
+        camera.location.x = 11.5 + second * 0.9
+
+    return move, 2.6
+
+
+def add_near_fir(forest, needles, snow, x, y, z, tall, chance):
+    """Add one fir near enough to see its branches: rings of single hanging branches with twigs, snow lying along each branch."""
+    thick = tall / 1.9  # the branches' thickness below is that of a fir of 1.9 metres
+    parts.add_tube(forest, needles, (x, y, z - 0.2), (x, y, z + tall), 0.05 * thick, 0.01, sides=8)
+    for ring in range(15):
+        share = ring / 15
+        height, reach = z + tall * (0.10 + 0.86 * share), tall * 0.34 * (1 - share) ** 0.85 + 0.05
+        for number in range(13):
+            turn, far = (number + ring * 0.38) / 13 * math.tau + chance.uniform(-0.12, 0.12), reach * chance.uniform(0.82, 1.1)
+            way = (math.cos(turn), math.sin(turn))
+            tip = (x + way[0] * far, y + way[1] * far, height - far * chance.uniform(0.28, 0.48))
+            parts.add_tube(forest, needles, (x, y, height), tip, 0.022 * thick, 0.006 * thick, sides=5)
+            for step in (0.35, 0.55, 0.75, 0.92):
+                at = tuple(start + (end - start) * step for start, end in zip((x, y, height), tip))
+                for side in (-1, 1):
+                    size = far * (1.12 - step) * 0.52
+                    twig = (at[0] + (way[0] * 0.6 - way[1] * side) * size, at[1] + (way[1] * 0.6 + way[0] * side) * size, at[2] - size * 0.35)
+                    parts.add_tube(forest, needles, at, twig, 0.016 * thick, 0.004 * thick, sides=4)
+                    parts.add_tube(forest, snow, (at[0], at[1], at[2] + 0.016 * thick), (twig[0], twig[1], twig[2] + 0.014 * thick), 0.019 * thick, 0.006 * thick, sides=5)
+            parts.add_tube(forest, snow, (x, y, height + 0.02 * thick), (tip[0], tip[1], tip[2] + 0.02 * thick), 0.026 * thick, 0.010 * thick, sides=6)
+
+
+def shot_snow(surfaces):
+    """The train ploughs through deep snow in a blue evening, firs heavy with snow on both sides and white mountains behind."""
+    set_sky((0.30, 0.27, 0.42), (0.020, 0.045, 0.14), 0.9)
+    add_haze(0.0016, (0.82, 0.88, 1.0))
+    add_stars(260, 5, low=0.35)
+    add_track(surfaces, -160, 160, bed=False)
+
+    def land(x, y, z):
+        if abs(y) < 2.1:
+            return -0.24
+        if y < 0:  # the viewer's side lies lower, so the wheels stand free
+            return -0.35 - min(1, (abs(y) - 2.1) / 2.5) * 0.35 + (z - 0.7) * 0.4
+        return min(z, -0.1 + (abs(y) - 2.1) * 0.5) + max(0, y - 70) * 0.42 * (1 + 0.5 * math.sin(x * 0.021) + 0.3 * math.sin(x * 0.047 + 1))
+
+    corner_list = add_hills("snow", (0.62, 0.68, 0.80), (-300, -60), (300, 420), (260, 300), 3.0, 9.0, 0.7, scale=0.03, shape=land)
+    chance, forest = random.Random(23), parts.make_vehicle("snow forest")
+    fir = parts.make_material("fir", (0.010, 0.022, 0.017), roughness=0.95, bump=1.0)
+    white = parts.make_material("snow on a branch", (0.66, 0.72, 0.84), roughness=0.8, bump=0.6)
+    near = [corner for corner in corner_list if 10 < corner[1] < 150 and abs(corner[0]) < 130]
+    near_list = [corner for corner in corner_list if abs(corner[0]) < 45 and -20 < corner[1] < 0]
+    for x, y, tall in ((10.6, -6.0, 1.9), (5.6, -6.6, 1.5), (4.4, -5.7, 2.2), (14.2, -5.8, 1.7), (0.4, -5.4, 2.0)):
+        add_near_fir(forest, fir, white, x, y, find_ground(near_list, x, y), tall, chance)
+    for x, y, z in [*chance.sample(near, 210), (-13, 7.5, 0.8), (24, 8.5, 0.8)]:
+        tall = chance.uniform(7, 14) if y > 9 else chance.uniform(5.5, 7.5)
+        if y < 40 and abs(x) < 45:
+            add_near_fir(forest, fir, white, x, y, z - 0.4, tall, chance)
+            continue
+        for step in range(10):
+            # each ring of branches hangs a little askew, its snow lying on top and the dark needles showing only under it
+            low, wide = z - 0.4 + tall * (0.08 + step * 0.092), tall * 0.18 * (1 - step / 10.8) * chance.uniform(0.86, 1.1)
+            aside = (x + chance.uniform(-0.09, 0.09) * wide, y + chance.uniform(-0.09, 0.09) * wide)
+            parts.add_tube(forest, fir, (*aside, low), (x, y, low + tall * 0.17), wide, 0.02, sides=11)
+            parts.add_tube(forest, white, (*aside, low + tall * 0.009), (x, y, low + tall * 0.19), wide * chance.uniform(0.95, 1.0), 0.02, sides=11)
+    # a fence with snow on its rails, and clods the plough threw
+    wood = parts.make_material("fence", (0.055, 0.036, 0.024), roughness=0.85, bump=0.7)
+    before = None
+    for number in range(28):
+        x, y = -24 + number * 2.1, -4.3 + math.sin(number * 0.7) * 0.12
+        foot = find_ground(near_list, x, y)
+        parts.add_tube(forest, wood, (x, y, foot - 0.3), (x + chance.uniform(-0.05, 0.05), y, foot + 0.95), 0.07, 0.06, sides=9)
+        parts.add_ball(forest, white, (x, y, foot + 0.97), (0.11, 0.11, 0.08))
+        if before:
+            for height in (0.4, 0.75):
+                one, other = (before[0], before[1], before[2] + height), (x, y, foot + height)
+                parts.add_tube(forest, wood, one, other, 0.045, sides=7)
+                parts.add_tube(forest, white, (one[0], one[1], one[2] + 0.04), (other[0], other[1], other[2] + 0.04), 0.036, sides=7)
+        before = (x, y, foot)
+    for _ in range(420):
+        x, y = chance.uniform(-22, 28), -2.3 - chance.random() ** 1.6 * 7
+        parts.add_lump(forest, white, (x, y, find_ground(near_list, x, y)), 0.025 + chance.random() ** 3 * 0.06, chance)
+    parts.close_vehicle(forest)
+    add_light("SUN", 2.2, (0.62, 0.74, 1.0), (-70, -60, 90), (0, 0, 0))
+    add_light("SUN", 1.3, (1.0, 0.62, 0.52), (150, 260, 40), (0, 0, 0))
+    add_light("AREA", 1500, (1.0, 0.66, 0.38), (12, -9, 6), (4, 0, 2), 2)
+    place, steam = build_train(surfaces, 3), Steam(thickness=2.4)
+    camera = add_camera((11.6, -11.5, 2.4), (3.4, 0, 3.4), 25)
+
+    def move(second):
+        x = -10 + second * 10.5
+        place(x)
+        steam.move(x + 4.2)
+        camera.location.x = 11.6 + second * 1.0
+
+    return move, 2.6
+
+
 def shot_tunnel(surfaces):
     """The last carriages roll into a dark tunnel in the rock, and the red lamp at the end goes out of sight."""
     set_sky((0.035, 0.06, 0.12), (0.004, 0.009, 0.03), 0.9)
@@ -739,7 +978,8 @@ def write_window_places(side, count, move, seconds, path):
             one, other = (world_to_camera_view(scene, scene.camera, foot + Vector((shift, 0, 0))) for shift in (0, 1))
             window_list.append([round(one.x * 1080, 1), round((1 - one.y) * 1920, 1), round((other.x - one.x) * 1080, 1)])
         picture_list.append(window_list)
-    path.write_text(json.dumps({"rate": RATE, "windows": picture_list}, separators=(",", ":")) + "\n", encoding="utf-8")
+    # a script and no data file: a page opened from the disk may load a script, never read a file
+    path.write_text("window.TRAIN_CARRIAGE = " + json.dumps({"rate": RATE, "windows": picture_list}, separators=(",", ":")) + ";\n", encoding="utf-8")
 
 
 def shot_carriage(surfaces, is_front=False):
@@ -776,7 +1016,7 @@ def shot_carriage(surfaces, is_front=False):
     if is_front:
         paint_front(surfaces)
     else:
-        write_window_places(side, CARRIAGE_WINDOWS, move, seconds, Path(__file__).parents[2] / "assets" / "night-train" / "carriage-windows.json")
+        write_window_places(side, CARRIAGE_WINDOWS, move, seconds, Path(__file__).parents[2] / "assets" / "night-train" / "carriage-windows.js")
     return move, seconds
 
 
@@ -785,7 +1025,8 @@ def shot_front(surfaces):
     return shot_carriage(surfaces, is_front=True)
 
 
-SHOTS = {"carriage": shot_carriage, "front": shot_front, "mills": shot_mills, "valley": shot_valley, "river": shot_river, "palms": shot_palms, "tunnel": shot_tunnel}
+SHOTS = {"carriage": shot_carriage, "front": shot_front, "mills": shot_mills, "valley": shot_valley, "river": shot_river, "palms": shot_palms,
+         "city": shot_city, "desert": shot_desert, "snow": shot_snow, "tunnel": shot_tunnel}
 
 
 def main():
