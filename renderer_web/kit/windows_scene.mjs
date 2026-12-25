@@ -86,7 +86,7 @@ export async function openWindowsScene({ timeline, kit, toolName, photoList: spe
       words.element.style.visibility = isShown ? "visible" : "hidden";
       if (!isShown) continue;
       const box = film.toFrame(words.thing, words.box), size = (box.right - box.left) / words.natural;
-      Object.assign(words.element.style, { left: `${box.left}px`, top: `${(box.top + box.bottom - size) / 2}px`, fontSize: `${size}px` });
+      Object.assign(words.element.style, { left: `${box.left}px`, top: `${(box.top + box.bottom - size) / 2}px`, fontSize: `${size}px`, transform: `scaleY(${(box.bottom - box.top) / size})` });     // letters seen from below are flatter than they are wide
       shownList.push({ id: words.text, ...box });
     }
     window.windowsState = { time, photoId: stand ? stand.photo.id ?? stand.photo.src : null, wordList: shownList, faceList: stand ? findFaceBoxes(stand) : [] };     // what a test reads off the page
