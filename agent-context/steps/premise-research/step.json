@@ -1,0 +1,9 @@
+{
+  "short": "only the facts and free pictures that decide the imagined situation",
+  "does": "Researches each subject of the premise for what decides the imagined situation, with a source for every fact, downloads the free pictures with their licences, and writes the feature sheet: each trait, its fact, its source and what it does.",
+  "runner": "tools",
+  "tools": ["web-search", "image-search", "write-file"],
+  "reads": ["request", "premise"],
+  "writes": ["research-note", "media-list", "feature-sheet"],
+  "parts": ["Premise research"]
+}

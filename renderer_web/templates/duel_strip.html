@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>duel_strip</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/duel_kit.css">
+<style>
+  /* The imagined fight as one long strip read downwards: each beat is a drawing in a lit frame, the camera glides from one to
+     the next, a bar on top shows who is ahead after each beat, and a blow shakes the frame and flashes. The scene opens with
+     the poster paper torn down the middle, sliding away from the night behind it. */
+  #glow { position: absolute; left: 0; top: 0; }
+  #strip { position: absolute; left: 0; top: 0; width: 1080px; }
+  .duel-panel { position: absolute; left: 120px; width: 840px; box-sizing: border-box; border: 10px solid #fffdf7; background: #fffdf7; }
+  .duel-panel > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .duel-label { position: absolute; left: 120px; width: 840px; text-align: center; }
+  .duel-label span { display: inline-block; padding: 12px 34px; border-radius: 14px; color: #fffdf7; font-size: 46px; white-space: nowrap; }
+  #meter { position: absolute; left: 125px; width: 830px; top: 248px; height: 90px; }
+  .duel-end { position: absolute; top: 0; font-size: 50px; color: #fffdf7; }
+  #bar { position: absolute; left: 0; width: 830px; top: 62px; height: 18px; border-radius: 9px; background: linear-gradient(90deg, var(--duel-teal) 0 50%, var(--duel-ember) 50% 100%); }
+  #knot { position: absolute; top: -13px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--duel-gold); border: 5px solid #fffdf7; box-sizing: border-box; box-shadow: 0 0 26px var(--duel-gold); }
+  #flash { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #fffdf7; opacity: 0; }
+  .duel-half { position: absolute; top: 0; width: 620px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room" class="duel-room duel-night"><canvas id="glow" width="1080" height="1920"></canvas><div id="strip"></div>
+  <div id="meter"><div class="duel-end duel-lettering" id="leftName" style="left:0"></div><div class="duel-end duel-lettering" id="rightName" style="right:0"></div><div id="bar"><div id="knot"></div></div></div>
+  <div id="flash"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/duel_kit.js"></script>
+<script>
+  // data: {names: [left, right], panels: [{id, src, label, lead: -1..1}]}: `lead` is who is ahead after that beat, -1 the left
+  // fighter fully, 1 the right one. events: show (a panel's id: the camera glides to it), hit (a panel's id: a blow lands).
+  const {clamp, mix, findShare, smoothstep, loadPicture, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
+  const PANEL_WIDTH_PX = 840;        // the frame stays inside the 120 px a phone cuts off each side
+  const PANEL_HEIGHT_PX = 1080;      // the drawings' own shape, 896 x 1152 (7:9), so nothing of them is cut
+  const PANEL_CENTRE_PX = 965;       // where the camera holds a panel: under the bar, above its label and the subtitles
+  const GAP_PX = 260;                // the night between two panels: the label, and the panel before out of the bar's way
+  const GLIDE_SECONDS = 0.75;
+  const HIT_SECONDS = 0.55;
+  const TEAR_SECONDS = 0.9;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadFonts();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+    const strip = document.getElementById("strip");
+
+    // 1. The strip of panels, one under the other, each with its label in the night below it.
+    const panelList = [];
+    for (const [number, panel] of data.panels.entries()) {
+      const picture = await loadPicture(panel.src);
+      const top = number * (PANEL_HEIGHT_PX + GAP_PX);
+      const box = makeElement(strip, "duel-panel", "", {top: `${top}px`, height: `${PANEL_HEIGHT_PX}px`});
+      box.append(picture.image);
+      kit.markField(box, `panels.${number}.src`, `panels.${number}.src`);
+      const label = makeElement(strip, "duel-label", "", {top: `${top + PANEL_HEIGHT_PX + 16}px`});
+      let words = null;
+      if (panel.label) {
+        words = document.createElement("span");
+        words.className = "duel-lettering";
+        words.textContent = panel.label;
+        words.style.background = (panel.lead || 0) > 0 ? "var(--duel-ember)" : "var(--duel-teal)";
+        words.style.color = "#fffdf7";
+        label.append(words);
+        fitLine(words, PANEL_WIDTH_PX - 40, 46, 40, "duel_strip");
+        kit.registerText(`label-${panel.id}`, words);
+        kit.markField(words, `panels.${number}.label`, `panels.${number}.label`);
+      }
+      panelList.push({id: panel.id, lead: panel.lead || 0, top, box, words});
+    }
+    for (const [elementId, name] of [["leftName", data.names[0]], ["rightName", data.names[1]]]) {
+      const element = document.getElementById(elementId);
+      element.textContent = name;
+      kit.registerText(elementId, element);
+    }
+    const knot = document.getElementById("knot");
+
+    // 2. The night behind: slow streaks of light.
+    const glow = document.getElementById("glow").getContext("2d");
+    const starList = Array.from({length: 90}, (_, number) => ({x: (number * 463) % 1080, y: (number * 787) % 1920, size: 2 + (number % 5), speed: 18 + (number % 7) * 9}));
+
+    // 3. The paper torn down the middle that opens the scene.
+    const halfList = [-1, 1].map((side) => {
+      const half = makeElement(room, "duel-half duel-paper", "", {left: side < 0 ? "-60px" : "520px"});
+      const edge = Array.from({length: 17}, (_, step) => {
+        const y = step * 120;
+        const jag = step % 2 ? 40 : -10;
+
+        return side < 0 ? `${560 + jag}px ${y}px` : `${60 + jag}px ${y}px`;
+      });
+      half.style.clipPath = side < 0 ? `polygon(0 0, ${edge.join(", ")}, 0 1920px)` : `polygon(620px 0, ${edge.join(", ")}, 620px 1920px)`;
+
+      return {half, side};
+    });
+    const flash = document.getElementById("flash");
+
+    const showList = listEvents(timeline, kit, "show");
+    const hitList = listEvents(timeline, kit, "hit");
+    const findPanel = (id) => panelList.find((panel) => panel.id === id);
+    const offsetOf = (panel) => PANEL_CENTRE_PX - (panel.top + PANEL_HEIGHT_PX / 2);
+
+    const drawMoment = (time) => {
+      let number = 0;
+      showList.forEach((show, index) => {
+        if (time >= show.start) {
+          number = index;
+        }
+      });
+      const current = findPanel(showList[number].target);
+      const before = number > 0 ? findPanel(showList[number - 1].target) : current;
+      const glide = smoothstep(findShare(time, showList[number].start, GLIDE_SECONDS));
+      let offset = mix(offsetOf(before), offsetOf(current), glide);
+      let shake = 0;
+      let white = 0;
+      hitList.forEach((hit) => {
+        const share = findShare(time, hit.start, HIT_SECONDS);
+        if (time >= hit.start && share < 1) {
+          shake = Math.sin(share * Math.PI * 9) * 24 * (1 - share);
+          white = Math.max(0, 0.75 * (1 - share * 3));
+        }
+      });
+      strip.style.transform = `translate(${shake}px, ${offset}px)`;
+      flash.style.opacity = String(white);
+      // the panel held keeps coming closer, very slowly; the label waits until the camera has arrived
+      panelList.forEach((panel) => {
+        const isCurrent = panel === current;
+        const next = showList[number + 1] ? showList[number + 1].start : sceneEnd;
+        const push = isCurrent ? 1 + 0.035 * findShare(time, showList[number].start, Math.max(3, next - showList[number].start)) : 1;
+        panel.box.style.transform = `scale(${push})`;
+        panel.box.style.zIndex = isCurrent ? "2" : "1";
+        panel.box.style.boxShadow = isCurrent ? `0 0 70px 8px ${panel.lead > 0 ? "rgba(217, 81, 27, 0.75)" : "rgba(20, 190, 190, 0.7)"}` : "none";
+        // while the camera glides the drawing left behind fades; once it rests, one drawing stands alone on the night
+        panel.box.style.opacity = String(isCurrent ? 1 : panel === before ? 1 - glide : 0);
+        if (panel.words) {
+          panel.words.style.visibility = isCurrent && glide >= 1 ? "visible" : "hidden";
+        }
+      });
+      knot.style.left = `${415 + 415 * 0.9 *mix(before.lead, current.lead, smoothstep(findShare(time, showList[number].start + 0.2, 0.9)))}px`;
+
+      glow.clearRect(0, 0, 1080, 1920);
+      starList.forEach((star) => {
+        const y = (star.y - time * star.speed - offset * 0.25 + 19200) % 1920;
+        glow.fillStyle = "rgba(190, 180, 255, 0.55)";
+        glow.fillRect(star.x, y, star.size, star.size * 4);
+      });
+      const torn = smoothstep(findShare(time, showList[0].start + 0.1, TEAR_SECONDS));
+      halfList.forEach(({half, side}) => {
+        half.style.transform = `translateX(${side * torn * 640}px) rotate(${side * torn * 5}deg)`;
+        half.style.visibility = torn >= 1 ? "hidden" : "visible";
+        half.style.zIndex = "9";
+      });
+      window.duelStripState = {time, panelId: current.id, offset, shake, torn};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    const last = showList[showList.length - 1];
+    kit.addLayoutMoment(last.event.animation, Math.min(sceneEnd - 0.1, last.start + GLIDE_SECONDS + 0.3));
+  });
+</script>
+</body>
+</html>

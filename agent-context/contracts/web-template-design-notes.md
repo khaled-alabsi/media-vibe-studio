@@ -113,6 +113,20 @@
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed.
 - The depth shows best on a photo with a room, a crowd or a stage behind the person; on a plain black background only the person's step forward shows.
 
+## `duel_files`
+
+- Every fact is from the research, sourced, and about the real person in the past: nothing about the imagined fight stands on these pages.
+
+## `duel_poster`
+
+- A real person's photo goes in as it is: never a cut-out, never a weapon or a background added. The tool never cuts it.
+- A scene of the closing question holds the two drawings and only the question.
+
+## `duel_strip`
+
+- Each beat follows from the one before and turns something: say in its label what it turns, and move `lead` with it.
+- No gore, nothing that hurts badly: a fighter drops to a knee at most.
+
 ## `face_tour`
 
 - Open the photo's file and look at it before you write a box: every face box is read off the picture, never guessed. `x` and `y` are the top left corner of the head, `w` and `h` its width and height, all as shares of the whole photo (0.5 is half way). A head is the hair, the face and the chin, and a face box that holds a neighbour's shoulder or a wall makes the camera zoom on the wrong thing and the card stand beside it.
@@ -543,6 +557,43 @@
 - The pass stays about three seconds and never past its stop's end: leave each stop at least three seconds before the next `stop`.
 - Aim each stop's camera along the photo's own subject (down a building, across a stage), ending on the face when there is one; never move the camera off the person.
 - Name the kind of music once for the video, the same one every singer tool takes.
+
+## `train_farewell`
+
+- Choose a photo with the face in its upper half and the chest under it: the photo stays in the light only down to the middle of the frame, and a chin below that is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Start the scene with a few words that lead to the death, so the tunnel is seen under them and `remember` stands about three seconds in.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `train_life`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it.
+- The ride covers the last two seconds before each `show`. End the sentence before with a `hold` of about 1 second, so the train is seen in the pause and not over words about the photo.
+- No country comes twice in a video: when a life goes on two of these scenes, name every `ride` of the second one, and take none the first one showed.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the station a `caption` instead. A photo taken in another year than its event is not shown with that event.
+- No sign ever hangs over a face: a portrait so close that no height is free is refused, so cut such a photo wider round the person.
+- An event the voice stays on for more than about 8 seconds is told as two events with two photos.
+
+## `train_photo`
+
+- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
+- The raindrops belong to the scene's first photo only, so use the tool once in a video for the opening and `train_life` for the events.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- The sign never hangs over a face: a portrait so close that the face fills every height is refused, so cut such a photo wider or give it no caption.
+
+## `train_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The photo alone carries the lead-in, which says who said the words, when and to whom. Keep it alone on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- A chin that would lie under the ticket is refused: choose a photo with the chest under the face.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `train_roles`
+
+- A thing is one real object of the role, solid, with material and shadow, never a flat sign: scales for a judge, a wheelchair, a dagger, a candle. No person, no letters, and nothing that only the film's own poster shows.
+- Draw a thing with `scripts/night-train/piece.py`, which lights it as the carriage is lit; a new thing gets a function of its own in `role_things.py`.
+- Each thing must be told apart from the others at a glance, so give no two of them the same outline.
+- Put the best known role last: its window is the one the viewer looks at longest. With eight windows, give the run 5 seconds.
 
 ## `transcript_quote`
 

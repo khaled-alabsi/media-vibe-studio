@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>duel_files</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/duel_kit.css">
+<style>
+  /* One page for each fighter in our world, like the files of a fight card: the name, the real photo in its own shape, and the
+     facts that matter in a fight as plates that slide in. Pages follow each other from right to left. */
+  .duel-page { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .duel-head { position: absolute; left: 60px; width: 960px; top: 250px; text-align: center; font-size: 108px; }
+  .duel-line { position: absolute; left: 390px; width: 300px; top: 372px; height: 12px; border-radius: 6px; }
+  .duel-fact { left: 120px; width: 840px; height: 104px; display: flex; align-items: center; gap: 24px; padding: 0 34px; }
+  .duel-fact .duel-small { font-size: 34px; color: var(--duel-gold); flex: none; }
+  .duel-fact .duel-lettering { font-size: 60px; color: #fffdf7; margin-left: auto; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room" class="duel-room duel-paper"></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/duel_kit.js"></script>
+<script>
+  // data: {pages: [{id, name, side: "first"|"second"|"evidence", photos: [{id, src}], facts: [{id, label, value}]}]}
+  // events: open (a page's id: it slides in), photo (a photo's id: it takes the frame's place), fact (a fact's id: its plate slides in).
+  const {clamp, mix, findShare, smoothstep, slam, loadPicture, fitInside, makeFrame, makeElement, fitLine, loadFonts, listEvents} = DuelKit;
+  const PHOTO_WIDTH_PX = 940;
+  const PHOTO_HEIGHT_PX = 730;
+  const PHOTO_TOP_PX = 410;
+  const FACT_TOP_PX = 1180;          // the first plate; four plates end above the subtitles
+  const FACT_STEP_PX = 122;
+  const SIDE_COLOURS = {first: "var(--duel-teal)", second: "var(--duel-ember)", evidence: "var(--duel-gold)"};
+  const PAGE_SECONDS = 0.55;
+  const PHOTO_SECONDS = 0.5;
+  const FACT_SECONDS = 0.45;
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadFonts();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+
+    const pageList = [];
+    for (const [pageNumber, page] of data.pages.entries()) {
+      const element = makeElement(room, "duel-page duel-paper");
+      const head = makeElement(element, "duel-head duel-lettering", page.name, {color: page.side === "evidence" ? "var(--duel-ink)" : SIDE_COLOURS[page.side]});
+      fitLine(head, 960, 108, 60, "duel_files");
+      kit.registerText(`name-${page.id}`, head);
+      kit.markField(head, `pages.${pageNumber}.name`, `pages.${pageNumber}.name`);
+      makeElement(element, "duel-line", "", {background: SIDE_COLOURS[page.side]});
+      const photoList = [];
+      for (const [photoNumber, photo] of page.photos.entries()) {
+        const picture = await loadPicture(photo.src);
+        const size = fitInside(picture, PHOTO_WIDTH_PX, PHOTO_HEIGHT_PX);
+        const frame = makeFrame(element, picture, {left: 540 - size.width / 2, top: PHOTO_TOP_PX + (PHOTO_HEIGHT_PX - size.height) / 2, width: size.width, height: size.height});
+        kit.markField(frame, `pages.${pageNumber}.photos.${photoNumber}.src`, `pages.${pageNumber}.photos.${photoNumber}.src`);
+        photoList.push({id: photo.id, frame});
+      }
+      const factList = (page.facts || []).map((fact, factNumber) => {
+        const plate = makeElement(element, "duel-plate duel-fact", "", {top: `${FACT_TOP_PX + factNumber * FACT_STEP_PX}px`});
+        const label = makeElement(plate, "duel-small", fact.label);
+        const value = makeElement(plate, "duel-lettering", fact.value);
+        fitLine(value, 840 - 68 - 24 - label.offsetWidth, 60, 40, "duel_files");
+        kit.registerText(`fact-${fact.id}`, plate);
+        kit.markField(plate, `pages.${pageNumber}.facts.${factNumber}`, `pages.${pageNumber}.facts.${factNumber}.value`);
+
+        return {id: fact.id, plate};
+      });
+      pageList.push({id: page.id, element, photoList, factList});
+    }
+
+    const openList = listEvents(timeline, kit, "open");
+    const photoEvents = listEvents(timeline, kit, "photo");
+    const factEvents = listEvents(timeline, kit, "fact");
+
+    const drawMoment = (time) => {
+      let openNumber = -1;
+      openList.forEach((open, number) => {
+        if (time >= open.start) {
+          openNumber = number;
+        }
+      });
+      const current = openNumber < 0 ? null : openList[openNumber];
+      const turn = current ? smoothstep(findShare(time, current.start, PAGE_SECONDS)) : 0;
+      pageList.forEach((page) => {
+        const isCurrent = current && page.id === current.target;
+        const previous = openNumber > 0 ? openList[openNumber - 1].target : null;
+        const isLeaving = page.id === previous && turn < 1;
+        page.element.style.visibility = isCurrent || isLeaving ? "visible" : "hidden";
+        page.element.style.zIndex = isCurrent ? "2" : "1";
+        page.element.style.transform = `translateX(${isCurrent ? (openNumber > 0 ? 1080 * (1 - turn) : 0) : -1080 * turn}px)`;
+        let shownPhoto = 0;
+        let photoStart = current ? current.start : 0;
+        photoEvents.forEach((event) => {
+          const number = page.photoList.findIndex((photo) => photo.id === event.target);
+          if (number >= 0 && time >= event.start) {
+            shownPhoto = number;
+            photoStart = event.start;
+          }
+        });
+        page.photoList.forEach((photo, number) => {
+          const share = smoothstep(findShare(time, photoStart, PHOTO_SECONDS));
+          const isShown = number === shownPhoto || (number === shownPhoto - 1 && share < 1);
+          const push = 1 + 0.04 * findShare(time, photoStart, Math.max(4, sceneEnd - photoStart));
+          photo.frame.style.visibility = isShown ? "visible" : "hidden";
+          photo.frame.style.zIndex = number === shownPhoto ? "2" : "1";
+          photo.frame.style.transform = number === shownPhoto && number > 0
+            ? `translateY(${(1 - share) * 1400}px) rotate(${(1 - share) * 6}deg) scale(${push})` : `scale(${push})`;
+        });
+        page.factList.forEach((fact) => {
+          const event = factEvents.find((one) => one.target === fact.id);
+          const share = event ? findShare(time, event.start, FACT_SECONDS) : 0;
+          fact.plate.style.visibility = event && time >= event.start ? "visible" : "hidden";
+          fact.plate.style.transform = `translateX(${(1 - slam(share)) * -1100}px)`;
+        });
+      });
+      window.duelFilesState = {time, openPage: current ? current.target : null};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    const lastEvent = [...openList, ...photoEvents, ...factEvents].sort((first, second) => first.start - second.start).pop();
+    kit.addLayoutMoment(lastEvent.event.animation, Math.min(sceneEnd - 0.1, lastEvent.start + 0.8));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "short": "who wins and why, argued from the facts under stated rules",
+  "does": "Fixes the rules of the imagined place, weighs every trait of the feature sheet under them, argues both sides and writes the outcome, its reason and what would turn it round.",
+  "runner": "worker",
+  "reads": ["feature-sheet"],
+  "writes": ["outcome"],
+  "parts": ["Outcome argument"]
+}

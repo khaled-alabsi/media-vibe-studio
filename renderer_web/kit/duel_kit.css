@@ -1,0 +1,28 @@
+/* The look of the fight tools (`duel_poster`, `duel_files`, `duel_strip`, `duel_verdict`): our world is bright poster paper
+   with real photos in thick white frames, the imagined world is deep night with the drawings in lit frames. The two fighters
+   each keep one colour: the first teal, the second ember. */
+@font-face { font-family: "Bangers"; src: url("../../assets/downloaded/fonts/Bangers-Regular.ttf"); }
+
+:root { --duel-teal: #0b7f86; --duel-ember: #d9511b; --duel-ink: #17131f; --duel-paper: #f4ead8; --duel-night: #14102b; --duel-gold: #ffc83d; }
+
+.duel-room { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+.duel-paper {
+  background: radial-gradient(ellipse 900px 700px at 12% 14%, rgba(11, 127, 134, 0.34), transparent 70%),
+              radial-gradient(ellipse 900px 800px at 92% 84%, rgba(217, 81, 27, 0.34), transparent 70%),
+              repeating-conic-gradient(from 0deg at 50% 50%, rgba(23, 19, 31, 0.045) 0deg 4deg, transparent 4deg 10deg),
+              var(--duel-paper);
+}
+.duel-night {
+  background: radial-gradient(ellipse 800px 900px at 50% 45%, #382b6e 0%, transparent 70%), var(--duel-night);
+}
+.duel-frame {
+  position: absolute; box-sizing: border-box; border: 14px solid #fffdf7; background: #fffdf7;
+  box-shadow: 0 26px 46px rgba(23, 19, 31, 0.38), 0 4px 10px rgba(23, 19, 31, 0.3);
+}
+.duel-frame > img { display: block; width: 100%; height: 100%; }
+.duel-lettering { font-family: "Bangers", "Inter", sans-serif; line-height: 1; letter-spacing: 2px; text-transform: uppercase; color: var(--duel-ink); white-space: nowrap; }
+.duel-small { font-family: "Inter", sans-serif; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
+.duel-plate {
+  position: absolute; box-sizing: border-box; background: var(--duel-ink); color: #fffdf7; border-radius: 14px;
+  box-shadow: 0 14px 26px rgba(23, 19, 31, 0.32);
+}

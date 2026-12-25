@@ -1,0 +1,10 @@
+{
+  "short": "the imagined world drawn, its characters kept the same from picture to picture",
+  "does": "Draws a sheet of the invented characters first, then each turn's moment with that sheet as its reference picture, all in one look, each passed by the picture protocol's checks.",
+  "runner": "tools",
+  "workers": ["picture-prompt", "picture-critique"],
+  "tools": ["picture-model", "write-file"],
+  "reads": ["turns", "direction"],
+  "writes": ["sketches"],
+  "parts": ["Imagined drawings"]
+}

@@ -1,0 +1,77 @@
+{
+  "template": "duel_strip",
+  "hint": "A fight turn by turn: one drawing each, and a bar of who is ahead",
+  "use_for": "the drawn what-if fight told beat by beat in one long scene: the poster paper tears open onto a night, each beat is one drawing in a lit frame with a short label under it, at `show` the camera glides down to it, the drawings before it dim, at `hit` the frame shakes and flashes, and a bar at the top moves towards whoever is ahead after that beat. Tall video only. Needs one drawing for each beat (`resource:<file>`), 7:9, of the invented fighters alone, with no words in it",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["names", "panels"],
+    "properties": {
+      "names": {
+        "title": "The two names on the bar",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 12}
+      },
+      "panels": {
+        "title": "The beats, in order",
+        "item_name": {"word": "Beat", "boxes": ["label"]},
+        "adds_line": {"words": "Add a label", "box": "label"},
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 14,
+        "shown_text": "id",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The drawing",
+              "type": "string",
+              "hint": "Of the invented fighters, with no words",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, about 896 x 1152"
+            },
+            "label": {"title": "Short label", "type": "string", "maxLength": 26, "hint": "What the beat turns: The jab holds him out"},
+            "lead": {"title": "Who is ahead after it", "type": "number", "minimum": -1, "maximum": 1, "hint": "-1 the left fighter, 1 the right one"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"panel": "panels[].id"},
+  "actions": {
+    "show": {
+      "hint": "The camera glides to the beat's drawing",
+      "targets": "one beat id",
+      "target_ids": "panel",
+      "does": "the camera glides down to the named drawing, its label appears and the bar moves to its `lead`. The first beat's `show` stands on the scene's first word. Put each on the word that starts the beat"
+    },
+    "hit": {
+      "hint": "A blow shakes the frame and flashes",
+      "targets": "one beat id",
+      "target_ids": "panel",
+      "does": "the frame shakes and flashes once. Put it on the word that names the blow, only where a blow lands"
+    }
+  },
+  "design_notes": [
+    "Each beat follows from the one before and turns something: say in its label what it turns, and move `lead` with it.",
+    "No gore, nothing that hurts badly: a fighter drops to a knee at most."
+  ],
+  "example": {
+    "data": {"names": ["Fast", "Tall"], "panels": [
+      {"id": "one", "src": "sample:example-young-tall.jpg", "label": "They meet", "lead": 0},
+      {"id": "two", "src": "sample:example-later-tall.jpg", "label": "The reach holds", "lead": 0.6},
+      {"id": "three", "src": "sample:example-young-tall.jpg", "label": "Speed answers", "lead": -0.4}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["one"]},
+      {"animation": 2, "action": "show", "targets": ["two"]},
+      {"animation": 3, "action": "show", "targets": ["three"]},
+      {"animation": 3, "action": "hit", "targets": ["three"]}
+    ]
+  }
+}

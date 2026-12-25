@@ -1,0 +1,69 @@
+{
+  "template": "duel_poster",
+  "hint": "A fight poster: two fighters at opposite corners and VS between them",
+  "use_for": "the opening and the closing question of a what-if fight: two pictures at opposite corners of the tall frame, the first top left and the second bottom right, each frame the shape of its picture so a real photo is never cut, its name beside it in the fighter's colour (teal, ember), a tag at the top (for example `Imagined fight`), and at `clash` a torn seam crosses the middle and VS slams in. Tall video only. Needs two pictures as the request's pictures (`resource:<file>`), each about 3:4 or taller; in the opening two real free photos in fighting poses, in the closing two drawings of the invented fighters. For facts about each fighter use `duel_files`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["fighters"],
+    "properties": {
+      "tag": {"title": "Line at the top", "type": "string", "maxLength": 22, "hint": "For example Imagined fight"},
+      "fighters": {
+        "title": "The two fighters",
+        "item_name": {"word": "Fighter"},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "shown_text": "name",
+        "description": "the first stands top left, the second bottom right",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src", "name"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The picture",
+              "type": "string",
+              "hint": "Shown whole, never cut",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, about 3:4 or taller"
+            },
+            "name": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 18},
+            "note": {"title": "Line under the name", "type": "string", "maxLength": 18, "hint": "For example Real photo"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"fighter": "fighters[].id"},
+  "actions": {
+    "show": {
+      "hint": "The fighter's frame and name fly in",
+      "targets": "one fighter id",
+      "target_ids": "fighter",
+      "does": "the named fighter's frame flies in from its side with the name beside it, and stays. Put it on the word that names that fighter, the first one on the scene's first word"
+    },
+    "clash": {
+      "hint": "The seam splits the poster and VS slams in",
+      "plays_once": true,
+      "targets": "none",
+      "does": "a torn seam draws across the middle and VS slams in. Put it on the word that sets the two against each other"
+    }
+  },
+  "design_notes": [
+    "A real person's photo goes in as it is: never a cut-out, never a weapon or a background added. The tool never cuts it.",
+    "A scene of the closing question holds the two drawings and only the question."
+  ],
+  "example": {
+    "data": {"tag": "Imagined fight", "fighters": [
+      {"id": "one", "src": "sample:example-young-tall.jpg", "name": "Ada Fast", "note": "Real photo"},
+      {"id": "two", "src": "sample:example-later-tall.jpg", "name": "Bo Tall", "note": "Real photo"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["one"]},
+      {"animation": 1, "action": "show", "targets": ["two"]},
+      {"animation": 2, "action": "clash", "targets": []}
+    ]
+  }
+}
