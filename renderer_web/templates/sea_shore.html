@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sea_shore</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sea_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sea_kit.js"></script>
+<script>
+  // A singer's opening: the portrait fills the frame and clear water stands under the chin, moving a little; the song and the name come up on the water. A
+  // wave from below runs over the portrait and leaves the next one, and the water comes to rest under that one's chin.
+  // data: {photos: [{id, src, aim, song, name}]}; events: show, song, name (each names one photo).
+  const {SEA_LOOK, makeSea, makeSheets} = SeaKit;
+  const REST = {least: 0.24, most: 0.40, noFace: 0.36};   // how deep the water stands, from the lower edge, in shares of the frame's height
+  const CHIN_ROOM_PX = 56;                 // the water's edge moves up and down: it rests this far under the chin
+  let sea, sheets;
+
+  const findRest = (faceBoxList, height) => {
+    const chin = Math.max(0, ...faceBoxList.map((box) => box.bottom));
+
+    return chin ? PosterKit.clamp((height - chin - CHIN_ROOM_PX) / height - 0.06, REST.least, REST.most) : REST.noFace;
+  };
+  const drawChange = ({context, height, share, time, faceBoxes, drawTop, drawBelow}) => {
+    const textures = sheets.take(context, drawTop, drawBelow);
+    const restAfter = findRest(faceBoxes.below, height);
+    context.drawImage(sea.draw("wave", {textures, values: {share, turn: 0, seconds: time, restBefore: findRest(faceBoxes.top, height), restAfter}}), 0, 0);
+    window.seaState = {time, share, rest: restAfter, faceBoxes: faceBoxes.below};
+  };
+  PosterKit.definePhotoRun({toolName: "sea_shore", changeSeconds: 1.9, drawChange,
+                            prepare: (frame) => { sea = makeSea(frame); sheets = makeSheets(frame); },
+                            look: {...SEA_LOOK, isAlwaysDrawn: true, labelSeconds: Infinity,
+                                   labelList: [{key: "song", px: 170, alonePx: 190}, {key: "name", px: 130, alonePx: 150, className: "is-sun"}]}});
+</script>
+</body>
+</html>

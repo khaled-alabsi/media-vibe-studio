@@ -422,6 +422,37 @@
 - An interview, a talk or a film clip (never a game or an app) plays on a TV with `layout` tv: the TV stands in a dark room lit by its own screen, the clip whole on its screen. At the first `play` the TV's volume bar shows on the screen and fills, and the clip's sound rises from silent to full with it over 1.5 seconds; over the scene's last 1.5 seconds the bar empties and the sound goes down to silent with it, so the next scene comes after the TV was turned down and never cuts the clip off. Give the clip `film_sound` true, start it at the start of a sentence, let it play on about 3 seconds past the last words you want so the turning down falls after them and the person is never cut off, and let the scene's wordless animations last as long as the clip plays. When the clip's sound comes from a line's `recording:` cut instead and that line ends the scene, the program plays the person on for 2 seconds past the cut while the sound fades to silent, and the clip's picture plays on with it.
 - The camera follows the words in a wide video: in a Short a zoom leaves the whole film as it is and the circle or the arrow on the place does the pointing. `zoom` onto the place the words name, `zoom` onto the next place as the words move on, `zoom` with no target when the words need the whole picture. The scene's last 2 seconds hold the whole recording still; when the last event left the view zoomed in, the scene zooms back out by itself before them.
 
+## `sea_dawn`
+
+- Keep a night short: a photo in moonlight gets its `dawn`, or gives way to a photo in daylight, within about 8 seconds.
+- Mark a photo `night` only where the words speak of a night or of work before the morning, never to make a sad part darker.
+- One photo to a sentence, or two to a long one.
+
+## `sea_prints`
+
+- One print to a song or a moment; a print that lies longer than about 8 seconds needs its title or its smaller line in between.
+- Put a `title` at least 2 seconds after its `show`, so the wave has run off before the letters come.
+- A song that holds a gold record is shown as a photo here, never as an award: tell the award in another look's tool.
+
+## `sea_sand`
+
+- The words come only after `open`, and the whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.
+- Put `open` close before the words: the sand under the photo is empty until they come.
+- Words of up to about 70 characters stand large, longer ones grow small.
+- Only words that say something special go into the sand: a belief, a wish, a turning point. The scene before tells the story they belong to.
+
+## `sea_shore`
+
+- Choose portraits whose chin stands above the middle of the frame: the water never covers a face, so a low chin leaves little water for the words.
+- One portrait to a sentence. The song stands on the portrait that is there when the voice names it, the name on the last one.
+- The water is the look's own colour: set none.
+
+## `sea_wave`
+
+- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
+- The wave covers the photo for about half a second: put `show` at least 2 seconds after the one before it.
+- Give a `place` and a `year` only where the voice says them.
+
 ## `set_take`
 
 - Open the photo's file and look at it before you write the face box: it is read off the picture, never guessed. The board needs at least 330 px of the frame under the chin, so choose a photo with the head in its upper half; a photo with less room is drawn closer until the chin is free, and one with almost nothing under the chin is refused.

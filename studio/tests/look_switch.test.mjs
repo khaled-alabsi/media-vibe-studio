@@ -48,7 +48,7 @@ function listFaults(value, schema, path = "data") {
 describe("every look takes the content of every other look of its family", () => {
   // what the other look's example lacks: pictures without years for a ruler of years, a talk with no words written yet
   const WITHOUT_YEARS = ["sketch_strip", "role_run", "comic_roles", "comic_photo", "jewel_roles", "jewel_photo", "popup_roles", "popup_photo", "poster_fold", "poster_tear", "poster_column", "sound_bars",
-                         "sound_rings", "sound_string", "thread_cloth", "book_pages"];
+                         "sound_rings", "sound_string", "thread_cloth", "book_pages", "sea_shore", "sea_wave", "sea_dawn"];
   const NEEDS_YEARS = ["year_ruler", "comic_page", "jewel_necklace", "popup_life"];
   const NOT_POSSIBLE = new Set(["hosts>retro_dialogue", ...WITHOUT_YEARS.flatMap((from) => NEEDS_YEARS.map((to) => `${from}>${to}`))]);
   for (const family of TOOL_FAMILIES) {

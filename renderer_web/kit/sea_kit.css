@@ -1,0 +1,8 @@
+/* The words of the sea-and-daylight look (sea_kit.js): round heavy letters in foam white with a deep sea-green edge, and the unseen twins of the words
+   that are pressed into the sand, which the scene check reads. */
+@font-face { font-family: "Lilita One"; src: url("../../assets/downloaded/fonts/LilitaOne-Regular.ttf"); }
+#room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #0b7f8c; }
+#room > canvas { position: absolute; left: 0; top: 0; display: block; }
+.poster-line.is-sea { color: #fffef8; text-shadow: 0 0.05em 0.16em rgba(2, 62, 74, 0.55); -webkit-text-stroke: 0.13em #06606c; paint-order: stroke fill; }
+.poster-line.is-sea.is-sun { color: #ffe08a; }
+.poster-line.is-pressed { color: transparent; text-shadow: none; }

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sea_dawn</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sea_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sea_kit.js"></script>
+<script>
+  // Night and day over photos that fill the frame: a photo marked `night` stands in blue moonlight until its `dawn`, when the morning light climbs over it
+  // from below; the next photo comes behind a line of sunlight that crosses the frame.
+  // data: {photos: [{id, src, aim, night, place, year}]}; events: show, dawn, place, year (each names one photo).
+  const {SEA_LOOK, makeSea, makeSheets} = SeaKit;
+  const DAWN_SECONDS = 3;
+  let sea, sheets;
+  let dawnDict = {};
+
+  const readDawn = (photo, time) => PosterKit.ease((time - (dawnDict[photo.id] ?? Infinity)) / DAWN_SECONDS);
+  const drawChange = ({context, share, time, photo, photoBefore, drawTop, drawBelow}) => {
+    const dawn = photo.night ? readDawn(photo, time) : 1;
+    const nightAbove = photoBefore?.night ? 1 - readDawn(photoBefore, time) : 0;
+    if (share >= 1 && dawn >= 1) {
+      drawBelow();
+    } else {
+      context.drawImage(sea.draw("dawn", {textures: sheets.take(context, drawTop, drawBelow),
+                                          values: {share: share >= 1 ? 1 : PosterKit.ease(share), dawn, nightAbove, nightBelow: photo.night ? 1 : 0, seconds: time}}), 0, 0);
+    }
+    window.seaState = {time, shown: photo.id, dawn, nightAbove};
+  };
+  PosterKit.definePhotoRun({toolName: "sea_dawn", changeSeconds: 1.1, drawChange, look: {...SEA_LOOK, isAlwaysDrawn: true},
+                            prepare: ({timeline, kit, ...frame}) => {
+                              sea = makeSea(frame);
+                              sheets = makeSheets(frame);
+                              dawnDict = Object.fromEntries(timeline.events.filter((event) => event.action === "dawn").map((event) => [event.targets[0], kit.findEventStart(timeline, event)]));
+                            }});
+</script>
+</body>
+</html>

@@ -2310,6 +2310,115 @@ Actions:
 {"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}],"texts":[{"id":"verdict","text":"Clear at first sight","place":"bottom_left","effect":"slide"}]},"animations":[{"animation":1,"events":[{"action":"title"},{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]},{"action":"text","targets":["verdict"]}]}]}
 ```
 
+## `sea_dawn`
+
+Use for: a part of a story that goes from a night, a fear or hard work into the light, in the sea-and-daylight look: a photo marked `night` fills the frame in blue moonlight, and at its `dawn` the morning light climbs over it from below with rays of sun until it stands in its own colours; at each `show` a line of sunlight crosses the frame and leaves the next photo; a place and a year come up at their words and leave again (`place`, `year`). Fits work at night, a flight, a danger that ends well, a song about the morning. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a part of the story with no night use `sea_wave`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"night":{"type":"boolean","description":"true for a photo that stands in blue moonlight until its `dawn`; only where the words speak of a night"},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): a line of sunlight crosses the frame from below and leaves the named photo behind it in about a second. Put it on the word the photo belongs to. The first photo stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `dawn` (targets: one photo id): the morning light climbs over the named photo from its lower edge in about three seconds, until it stands in its own colours. Only for a photo marked `night`; put it on the word that brings the morning, the help or the good end
+- `place` (targets: one photo id): the named photo's place comes up in foam-white letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year comes up in the colour of sunlight, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"sea_dawn","header":"Sea dawn","web_data":{"photos":[{"id":"harbour","src":"sample:example-photo.jpg","night":true},{"id":"later","src":"sample:example-later.jpg","place":"Lisbon","year":1947}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["harbour"]}]},{"animation":2,"events":[{"action":"dawn","targets":["harbour"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"place","targets":["later"],"at":0.4},{"action":"year","targets":["later"],"at":0.6}]}]}
+```
+
+## `sea_prints`
+
+Use for: a singer's best-known songs or works, or two or three moments with a title each, in the sea-and-daylight look: a printed photograph with a white border lies on pale sand, and its title is pressed into the sand under it letter after letter (`title`), then a smaller line (`foot`); at each `show` a wave from the side takes the print along and leaves the next one. Shows no record award. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). Other looks have `sound_wave`, `poster_wall`, and in the dark `gold_disc_wall`, which shows gold records.
+
+`web_data` shape:
+
+```json
+{"required":["prints"],"properties":{"prints":{"type":"array","minItems":1,"maxItems":5,"description":"the prints in the order the voice tells them; the first lies on the sand from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, at least 800 px wide and 960 px tall"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the print's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"title":{"type":"string","maxLength":30,"description":"the song, the work or the name the voice says over this print; it needs its own `title` event"},"foot":{"type":"string","maxLength":26,"description":"a year or a few words the voice says; it needs its own `foot` event"}}}}}}
+```
+
+Ids:
+- print: prints[].id
+
+Actions:
+- `show` (targets: one print id): a wave from the side takes the print that lies there along and leaves the named one in about two seconds. The first print lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `title` (targets: one print id): the named print's title is pressed into the sand under it letter after letter in about a second and stays until the next wave. Put it on the word that says it
+- `foot` (targets: one print id): the named print's smaller line is pressed into the sand under its title and stays until the next wave. Put it on its word
+
+```json
+{"template":"sea_prints","header":"Sea prints","web_data":{"prints":[{"id":"first","src":"sample:example-young.jpg","title":"Home Again","foot":"1962"},{"id":"second","src":"sample:example-later.jpg","title":"The Long Road","foot":"1964"}]},"animations":[{"animation":1,"events":[{"action":"title","targets":["first"]}]},{"animation":2,"events":[{"action":"foot","targets":["first"]}]},{"animation":3,"events":[{"action":"show","targets":["second"]},{"action":"title","targets":["second"],"at":0.6},{"action":"foot","targets":["second"],"at":0.8}]}]}
+```
+
+## `sea_sand`
+
+Use for: a person's own words in the sea-and-daylight look: the photo fills the frame while the narrator leads in to the words; at `open` a pale beach comes up from the lower edge with a thin sheet of clear water between it and the photo; at `print` the words are pressed into the sand letter after letter as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, the person who said the words, alone or with the one they speak of"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle while the photo still fills the frame, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"words":{"type":"string","maxLength":120,"description":"the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks"},"who":{"type":"string","maxLength":30,"description":"the name of the person who said the words"}}}
+```
+
+Ids:
+
+Actions:
+- `open` (targets: none): the photo draws back in about two seconds until it stands in the upper half, and pale sand with a thin sheet of water at its edge comes up under it. Put it on the last words before the quotation
+- `print` (targets: one of the names words and who): `words`: the words are pressed letter after letter over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is pressed smaller under them
+
+```json
+{"template":"sea_sand","header":"Sea sand","web_data":{"src":"sample:example-photo.jpg","words":"I would do it all again.","who":"Ada Example"},"animations":[{"animation":1,"events":[{"action":"open","targets":[]}]},{"animation":2,"events":[{"action":"print","targets":["words"]}]},{"animation":3,"events":[{"action":"print","targets":["who"]}]}]}
+```
+
+## `sea_shore`
+
+Use for: a singer's opening in the sea-and-daylight look: the portrait fills the frame from the first moment and clear turquoise water stands under the chin, its foam moving a little; the song (`song`) and the name (`name`) come up on the water at their words and stay; at each `show` a wave from below runs over the portrait and leaves the next one. Tall video only. Needs one to three portraits as the request's pictures (`resource:<file>`), each face in the upper half. Other looks have `sound_bars`, `poster_print`, and in the dark `stage_bar`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":3,"description":"the portraits in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame, the chin above its middle"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"song":{"type":"string","maxLength":22,"description":"the best-known song, said over this portrait; it needs its own `song` event"},"name":{"type":"string","maxLength":22,"description":"the singer's name, said over this portrait; it needs its own `name` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one portrait id): a wave runs up over the portrait that is there and leaves the named one in about two seconds. The first portrait stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `song` (targets: one portrait id): the song comes up in large foam-white letters on the water under the chin and stays until the next portrait. Put it on the word that says it
+- `name` (targets: one portrait id): the name comes up in the colour of sunlight, under the song when both stand on one portrait, and stays. Put it on the word that says it
+
+```json
+{"template":"sea_shore","header":"Sea shore","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg","song":"Home Again"},{"id":"later","src":"sample:example-photo.jpg","name":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"song","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"name","targets":["later"]}]}]}
+```
+
+## `sea_wave`
+
+Use for: a part of a life told over photos that fill the frame, in the sea-and-daylight look: the photo stands dry and clear, and at each `show` a turquoise wave with white foam runs in from a corner, the left and the right by turns, covers it and leaves the next one; a place and a year come up at their words and leave again (`place`, `year`). Fits a beginning, a family, a meeting, a journey. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a night or a danger that ends well use `sea_dawn`, for songs or works with a title `sea_prints`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): a wave runs over the photo that is there and leaves the named one in about two seconds. Put it on the word the photo belongs to. The first photo stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place comes up in foam-white letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year comes up in the colour of sunlight, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+
+```json
+{"template":"sea_wave","header":"Sea wave","web_data":{"photos":[{"id":"start","src":"sample:example-photo.jpg","year":1947},{"id":"band","src":"sample:example-young.jpg","place":"Lisbon"},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"year","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["band"]},{"action":"place","targets":["band"],"at":0.7}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+```
+
 ## `set_take`
 
 Use for: the opening on one photo of an actor, in a film set's own things: the photo fills the tall frame inside a camera viewfinder's corner marks with a red lamp, soft at first; the focus pulls sharp (`focus`); a white clapperboard comes up under the chin (`slate`), a marker writes one row at each sentence's own word (`write`), and the board claps and drops away (`clap`). Needs one tall photo of the person as one of the request's pictures (`resource:<file>`), with at least a third of the frame's height free under the chin, and the box of the face, which you read off the photo. The rows hold what the voice says in this scene and nothing else: the best known role, the surprising fact, the name. Leave `focus` out to show the photo sharp from the first frame, and give `slate` at the second sentence to let the photo stand whole and uncovered through the first.

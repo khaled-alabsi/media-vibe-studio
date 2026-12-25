@@ -1,0 +1,96 @@
+{
+  "template": "sea_dawn",
+  "hint": "Photos in moonlight on which the morning rises",
+  "use_for": "a part of a story that goes from a night, a fear or hard work into the light, in the sea-and-daylight look: a photo marked `night` fills the frame in blue moonlight, and at its `dawn` the morning light climbs over it from below with rays of sun until it stands in its own colours; at each `show` a line of sunlight crosses the frame and leaves the next photo; a place and a year come up at their words and leave again (`place`, `year`). Fits work at night, a flight, a danger that ends well, a song about the morning. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a part of the story with no night use `sea_wave`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 6},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["photos"],
+    "properties": {
+      "photos": {
+        "title": "The photos",
+        "comes_with": "show", "said_by": "show, dawn, place, year", "pull_hint": "",
+        "item_name": {"word": "Photo", "boxes": ["place", "year"]},
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the photos in the order the voice tells them; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "It fills the frame",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"
+            },
+            "aim": {
+              "title": "What stands in the middle",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "description": "the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+            },
+            "night": {"title": "Stands in moonlight", "type": "boolean", "description": "true for a photo that stands in blue moonlight until its `dawn`; only where the words speak of a night"},
+            "place": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name the voice says over this photo; it needs its own `place` event"},
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"photo": "photos[].id"},
+  "actions": {
+    "show": {
+      "hint": "A line of sunlight leaves this photo",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "a line of sunlight crosses the frame from below and leaves the named photo behind it in about a second. Put it on the word the photo belongs to. The first photo stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
+    },
+    "dawn": {
+      "hint": "The morning rises on this photo",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the morning light climbs over the named photo from its lower edge in about three seconds, until it stands in its own colours. Only for a photo marked `night`; put it on the word that brings the morning, the help or the good end"
+    },
+    "place": {
+      "hint": "The place or the name comes up",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo's place comes up in foam-white letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it"
+    },
+    "year": {
+      "hint": "The year comes up",
+      "targets": "one photo id",
+      "target_ids": "photo",
+      "does": "the named photo's year comes up in the colour of sunlight, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year"
+    }
+  },
+  "design_notes": [
+    "Keep a night short: a photo in moonlight gets its `dawn`, or gives way to a photo in daylight, within about 8 seconds.",
+    "Mark a photo `night` only where the words speak of a night or of work before the morning, never to make a sad part darker.",
+    "One photo to a sentence, or two to a long one."
+  ],
+  "example": {
+    "data": {
+      "photos": [
+        {"id": "harbour", "src": "sample:example-photo.jpg", "night": true},
+        {"id": "later", "src": "sample:example-later.jpg", "place": "Lisbon", "year": 1947}
+      ]
+    },
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["harbour"]},
+      {"animation": 2, "action": "dawn", "targets": ["harbour"]},
+      {"animation": 3, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "place", "targets": ["later"], "at": 0.4},
+      {"animation": 3, "action": "year", "targets": ["later"], "at": 0.6}
+    ]
+  }
+}

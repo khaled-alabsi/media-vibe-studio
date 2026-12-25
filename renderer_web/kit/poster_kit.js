@@ -217,7 +217,7 @@
 
   // The page of a tool that shows one photo after the other. data: {genre, photos: [{id, src, tint, aim, place, year}]}; events: show, and one for each
   // word of the look's `labelList` (each names one photo). `drawChange({context, width, height, drawBelow, drawTop, share, number, time, faceBoxes})` draws
-  // the moment one photo gives way to the next: `drawTop` draws the photo that was there (the bare paper before the first one), `drawBelow` the one that
+  // the moment one photo gives way to the next (`photo` is the one that comes, `photoBefore` the one that was there): `drawTop` draws the photo that was there (the bare paper before the first one), `drawBelow` the one that
   // comes, `share` runs from 0 to 1, `faceBoxes` ({top, below}) are the faces on both.
   function definePhotoRun({toolName, changeSeconds, drawChange, look = POSTER_LOOK, prepare = () => {}}) {
     D2V.defineTemplate(async ({timeline, kit}) => {
@@ -230,7 +230,7 @@
       const canvas = Object.assign(document.getElementById("picture"), {width, height});
       const context = canvas.getContext("2d");
       const grain = look.makeGrain?.(width, height);
-      prepare({timeline, width, height});
+      prepare({timeline, width, height, kit});
 
       // 1. The photos in the order they are shown: the first one from the scene's start, each other one from its `show`.
       const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
@@ -324,7 +324,7 @@
         if (share >= 1 && !look.isAlwaysDrawn) {
           drawRun();
         } else {
-          drawChange({context, width, height, share, number, time, drawBelow: drawRun, drawTop: () => (before ? before.picture.draw(context, readPush(before, time)) : drawPaper()),
+          drawChange({context, width, height, share, number, time, photo: run, photoBefore: before, drawBelow: drawRun, drawTop: () => (before ? before.picture.draw(context, readPush(before, time)) : drawPaper()),
                       faceBoxes: {below: run.picture.listFaceBoxes(readPush(run, time)), top: before ? before.picture.listFaceBoxes(readPush(before, time)) : []}});
         }
         if (grain) {

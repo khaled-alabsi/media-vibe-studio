@@ -128,6 +128,11 @@ MARKED_AT_THE_END = {
     "sound_string": ["photos.2"],
     "sound_wave": ["songs.1", "songs.1.title", "songs.1.year"],
     "sound_quote": ["src", "words", "who"],
+    "sea_shore": ["photos.1", "photos.1.name"],
+    "sea_wave": ["photos.2"],
+    "sea_dawn": ["photos.1", "photos.1.place", "photos.1.year"],
+    "sea_prints": ["prints.1", "prints.1.title", "prints.1.foot"],
+    "sea_sand": ["src", "words", "who"],
 }
 
 # tool, the second its example is looked at: what its picture shows then, of a tool that draws on a canvas or works its words out

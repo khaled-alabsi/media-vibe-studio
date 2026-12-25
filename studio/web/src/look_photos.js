@@ -96,6 +96,15 @@ const WORKS = {
       return {data: {songs}, events: placeOneByOne(songs, content.items, (one) => ["show", "title", ...(one.foot ? ["foot"] : [])].map((action) => ({action, targets: [one.id]})))};
     },
   },
+  sea_prints: {
+    // the smaller line under a print holds a year or a few words
+    read: readWorks("prints", (one) => ({label: one.title, src: one.src, ...(/^\d{4}$/.test(one.foot ?? "") ? {year: Number(one.foot)} : {foot: one.foot})})),
+    write: (entry, content) => {
+      const prints = writeItems(listLimits(entry, "prints"), content.items, (item) => ({src: item.src ?? NO_PICTURE, title: nameWork(item), foot: item.foot ?? sayYear(readYear(item.year))}),
+                                () => ({src: NO_PICTURE, title: NEW_WORDS}));
+      return {data: {prints}, events: placeOneByOne(prints, content.items, (one) => ["show", "title", ...(one.foot ? ["foot"] : [])].map((action) => ({action, targets: [one.id]})))};
+    },
+  },
 };
 
 // ---- a life in pictures: {items: [{id, src, year, label}], genre} ----
@@ -175,6 +184,15 @@ const NAMED_PHOTOS = {
   },
 };
 
+// The openings that write a song and a name under each portrait.
+const NAMED_PORTRAITS = {
+  read: readLife("photos", (one) => ({label: one.name ?? one.song})),
+  write: (entry, {items}) => {
+    const photos = writeItems(listLimits(entry, "photos"), items, (item) => ({src: item.src, name: item.label}), sparePicture);
+    return {data: {photos}, events: placeOneByOne(photos, items, (one) => [{action: "show", targets: [one.id]}, ...(one.name ? [{action: "name", targets: [one.id]}] : [])])};
+  },
+};
+
 const LIFE = {
   comic_page: YEARS_THEN_WHOLE,
   comic_roles: ROLES_RUN,
@@ -193,13 +211,10 @@ const LIFE = {
   poster_column: PHOTO_RUN,
   sound_rings: PHOTO_RUN,
   sound_string: PHOTO_RUN,
-  sound_bars: {
-    read: readLife("photos", (one) => ({label: one.name ?? one.song})),
-    write: (entry, {items}) => {
-      const photos = writeItems(listLimits(entry, "photos"), items, (item) => ({src: item.src, name: item.label}), sparePicture);
-      return {data: {photos}, events: placeOneByOne(photos, items, (one) => [{action: "show", targets: [one.id]}, ...(one.name ? [{action: "name", targets: [one.id]}] : [])])};
-    },
-  },
+  sound_bars: NAMED_PORTRAITS,
+  sea_shore: NAMED_PORTRAITS,
+  sea_wave: PHOTO_RUN,
+  sea_dawn: PHOTO_RUN,
   film_reel: {
     read: readLife("frames", (one) => ({year: one.year, label: one.caption, keep: one.keep})),
     write: (entry, {items}) => {
@@ -340,6 +355,10 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
     write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
     settings: ["page"],
+  },
+  sea_sand: {
+    read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words, who: content.who || NEW_WORDS}, events: null}),
   },
 };
 

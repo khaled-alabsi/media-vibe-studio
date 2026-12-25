@@ -1,0 +1,58 @@
+{
+  "template": "sea_sand",
+  "hint": "Somebody's own words pressed into the sand under a photo",
+  "use_for": "a person's own words in the sea-and-daylight look: the photo fills the frame while the narrator leads in to the words; at `open` a pale beach comes up from the lower edge with a thin sheet of clear water between it and the photo; at `print` the words are pressed into the sand letter after letter as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 12},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "The person who said the words",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, the person who said the words, alone or with the one they speak of"
+      },
+      "aim": {
+        "title": "What stands in the middle first",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y"],
+        "description": "the point of the photo wanted in the frame's middle while the photo still fills the frame, in shares of its width and height; every face is kept whole. Left out: the largest face",
+        "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
+      },
+      "words": {"title": "The words", "type": "string", "maxLength": 120, "hint": "For example I would do it all again.", "description": "the person's own words, exactly as the source gives them and as the voice speaks them, with no quotation marks"},
+      "who": {"title": "Who said it", "type": "string", "maxLength": 30, "hint": "For example Anna Berg", "description": "the name of the person who said the words"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "open": {
+      "hint": "The beach comes up under the photo",
+      "targets": "none",
+      "does": "the photo draws back in about two seconds until it stands in the upper half, and pale sand with a thin sheet of water at its edge comes up under it. Put it on the last words before the quotation"
+    },
+    "print": {
+      "hint": "The words, or who said them, are pressed into the sand",
+      "targets": "one of the names words and who",
+      "fixed_targets": ["words", "who"],
+      "does": "`words`: the words are pressed letter after letter over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is pressed smaller under them"
+    }
+  },
+  "design_notes": [
+    "The words come only after `open`, and the whole quotation stands at least about 2.5 seconds before the scene ends: give the last animation a `hold` when the words are short.",
+    "Put `open` close before the words: the sand under the photo is empty until they come.",
+    "Words of up to about 70 characters stand large, longer ones grow small.",
+    "Only words that say something special go into the sand: a belief, a wish, a turning point. The scene before tells the story they belong to."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "words": "I would do it all again.", "who": "Ada Example"},
+    "events": [
+      {"animation": 1, "action": "open", "targets": []},
+      {"animation": 2, "action": "print", "targets": ["words"]},
+      {"animation": 3, "action": "print", "targets": ["who"]}
+    ]
+  }
+}
