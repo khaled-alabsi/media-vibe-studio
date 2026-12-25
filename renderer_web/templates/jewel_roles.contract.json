@@ -1,6 +1,6 @@
 {
   "template": "jewel_roles",
-  "hint": "A person's best known roles with no words: cut stones land in a jewel case, each with the gold sign of a role",
+  "hint": "A person's best known roles with no words: cut stones land in a jewel case, a gold sign on each",
   "use_for": "the opening run over a person's best known roles in the jewel case look, with no words and only the music: one cut stone after the other lands on dark violet velvet in its gold setting, each in a colour of its own with the gold sign of one role in it, then the last stone, the best known role, opens until it fills the whole frame, and the camera closes in on its sign slowly to the scene's end. Tall video only. Needs four to eight signs made for this video as the request's pictures (`resource:<file>`), each on a clear ground, in the order they land, the best known role last. One animation with empty words; in a light look without stones use `role_run`, in the comic look `comic_roles`, in a dark look `sketch_strip`",
   "data_schema": {
     "type": "object",
