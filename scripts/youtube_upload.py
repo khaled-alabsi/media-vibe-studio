@@ -8,6 +8,7 @@ Another channel: set YT_CHANNEL=<name> for `login` and for every later command o
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private] [publish time, UTC, 2026-12-07T17:00:00Z]
   A video on another machine is given as <ssh host>:<path> and read over SSH, with no copy on this disk (scripts/remote_file.py).
 Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
+  A picture over YouTube's 2 MB goes up as a JPG copy of the same width and height; the file stays as it is.
 Playlist: .venv/Scripts/python scripts/youtube_upload.py playlist <video id> "<playlist name>" ["<its description>"]
   Puts the video into the channel's playlist of that name, and makes the playlist, public, when the channel has none.
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update<video id> "<title>" <description text or a .txt file>
@@ -37,7 +38,9 @@ publishing the video as a short, why we need to tag it as a short? It takes a pl
 The OAuth client file (downloaded from the Google Cloud console) is read from temp/youtube/client_secret.json.
 """
 
+import io
 import json
+import mimetypes
 import random
 import re
 import subprocess
@@ -51,6 +54,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import Resource, build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload, MediaIoBaseUpload
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import os  # noqa: E402
@@ -340,11 +344,35 @@ def set_privacy(video_id: str, privacy: str, publish_at: str = "") -> None:
           f"https://www.youtube.com/watch?v={video_id}")
 
 
-def set_thumbnail(video_id: str, image: Path) -> None:
-    """The picture that stands for the video in lists (the thumbnail): a JPG or PNG under 2 MB; the channel must be verified."""
+THUMBNAIL_LIMIT_BYTES = 2_097_152             # YouTube's documented limit for a thumbnail: 2 MB
+JPG_QUALITY_LIST = [95, 90, 85, 80, 70, 60]   # our choice: the best one whose copy is under the limit goes up
 
+
+def read_thumbnail(image: Path) -> tuple[bytes, str]:
+    """The picture's bytes and their type as YouTube takes them: the file itself, or a JPG copy of the same width and height when it is over 2 MB."""
+
+    picture_bytes = image.read_bytes()
+    picture_type = mimetypes.guess_type(image.name)[0]
+    if len(picture_bytes) < THUMBNAIL_LIMIT_BYTES:
+        return picture_bytes, picture_type
+
+    picture = Image.open(image).convert("RGB")
+    for quality in JPG_QUALITY_LIST:
+        copy = io.BytesIO()
+        picture.save(copy, format="JPEG", quality=quality)
+        if copy.tell() < THUMBNAIL_LIMIT_BYTES:
+            return copy.getvalue(), "image/jpeg"
+
+    raise ValueError(f"{image} is over 2 MB even as a JPG of quality {JPG_QUALITY_LIST[-1]}: give a picture of fewer points")
+
+
+def set_thumbnail(video_id: str, image: Path) -> None:
+    """The picture that stands for the video in lists (the thumbnail): a JPG or PNG; the channel must be verified."""
+
+    picture_bytes, picture_type = read_thumbnail(image=image)
+    media = MediaIoBaseUpload(io.BytesIO(picture_bytes), mimetype=picture_type)
     youtube = build("youtube", "v3", credentials=read_credentials())
-    youtube.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(image))).execute()
+    youtube.thumbnails().set(videoId=video_id, media_body=media).execute()
     print(f"thumbnail set on https://www.youtube.com/watch?v={video_id}")
 
 
