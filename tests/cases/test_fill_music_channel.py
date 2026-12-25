@@ -132,6 +132,23 @@ def test_the_progress_file_counts_the_videos_and_gives_one_line_per_song():
         harness.check(f"the line {line}", line in text.splitlines(), text)
 
 
+def test_two_commands_at_once_keep_each_other_s_changes():
+    script = _load_script()
+    if script is None:
+        return
+    script.LIST_PATH = script.TEXT_FOLDER / "list.json"
+    script.PROGRESS_PATH = script.TEXT_FOLDER / "progress" / "TASK.md"
+    empty_dict = {"song": "Venom", "public_at": None, "video_id": None, "has_thumbnail": False, "has_playlists": False}
+    script.save_rows(row_list=[{**empty_dict, "video": "a", "shape": "long"}, {**empty_dict, "video": "a", "shape": "short"}])
+    upload_list, finish_list = script.load_rows(), script.load_rows()
+
+    script.update_row(row=finish_list[0], change_dict={"has_thumbnail": True})
+    script.update_row(row=upload_list[1], change_dict={"video_id": "id-2"})
+
+    found_list = [(row["shape"], row["video_id"], row["has_thumbnail"]) for row in script.load_rows()]
+    harness.check("both changes are in the list", found_list == [("long", None, True), ("short", "id-2", False)], str(found_list))
+
+
 def test_the_description_names_no_watermark():
     script = _load_script()
     if script is None:

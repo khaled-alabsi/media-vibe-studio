@@ -19,6 +19,7 @@ on the PC names another channel.
 """
 
 import argparse
+import fcntl
 import json
 import re
 import subprocess
@@ -187,6 +188,20 @@ def save_rows(row_list: list[dict]) -> None:
     save_progress(row_list=row_list)
 
 
+def update_row(row: dict,
+               change_dict: dict) -> None:
+    """Change one row in the list as it is on the disk now, so an upload and a finish that run together keep each other's changes."""
+
+    with LIST_PATH.with_suffix(".lock").open("w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        row_list = load_rows()
+        for saved_row in row_list:
+            if (saved_row["video"], saved_row["shape"]) == (row["video"], row["shape"]):
+                saved_row.update(change_dict)
+        save_rows(row_list=row_list)
+    row.update(change_dict)
+
+
 def format_owner_time(public_at: str | None) -> str:
     return upload_schedule.parse_utc(text=public_at).astimezone(OWNER_ZONE).strftime("%Y-%m-%d %H:%M") if public_at else "not planned yet"
 
@@ -257,18 +272,21 @@ def upload_row(row: dict,
 
 
 def upload_next(video_count: int) -> None:
-    row_list = load_rows()
     song_type_dict = song_playlists.load_song_types()
     times_dict = json.loads(upload_schedule.TIMES_PATH.read_text(encoding="utf-8"))
-    for row in [row for row in row_list if row["video_id"] is None][:video_count]:
+    for _ in range(video_count):
+        row_list = load_rows()
+        row = next((row for row in row_list if row["video_id"] is None), None)
+        if row is None:
+            break
         public_at = find_next_public_time(row_list=row_list,
                                           row=row,
                                           times_dict=times_dict,
                                           now=datetime.now(tz=timezone.utc))
-        row["video_id"] = upload_row(row=row, public_at=public_at, song_type_dict=song_type_dict)
-        row["public_at"] = public_at
-        save_rows(row_list=row_list)                         # at once: a stop later must not upload this one twice
-        print(f"{row['song']} ({row['shape']}) https://www.youtube.com/watch?v={row['video_id']} public at {public_at}", flush=True)
+        video_id = upload_row(row=row, public_at=public_at, song_type_dict=song_type_dict)
+        update_row(row=row, change_dict={"video_id": video_id, "public_at": public_at})  # at once: a stop later must not upload it twice
+        print(f"{row['song']} ({row['shape']}) https://www.youtube.com/watch?v={video_id} public at {public_at}", flush=True)
+    row_list = load_rows()
     print(f"UPLOADS ENDED: {sum(row['video_id'] is not None for row in row_list)} of {len(row_list)} videos are up")
 
 
@@ -283,12 +301,10 @@ def finish_rows() -> None:
                             "thumbnail", row["video_id"], str(picture_path)],
                            cwd=PROGRAM_FOLDER,
                            check=True)
-            row["has_thumbnail"] = True
-            save_rows(row_list=row_list)
+            update_row(row=row, change_dict={"has_thumbnail": True})
         if not row["has_playlists"]:
             song_playlists.place_video(youtube=youtube, video_id=row["video_id"], song_title=row["song"], shape=row["shape"])
-            row["has_playlists"] = True
-            save_rows(row_list=row_list)
+            update_row(row=row, change_dict={"has_playlists": True})
         if not row["has_thumbnail"]:
             print(f"no picture for {row['video']} ({row['shape']}): {picture_path.name} is missing")
     done_count = sum(row["has_thumbnail"] and row["has_playlists"] for row in row_list)
