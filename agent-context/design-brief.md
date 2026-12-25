@@ -35,6 +35,11 @@ right. He should never have to repeat himself.
 - A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
   first picture.
 - A number says what it counts. A label never overlaps another or runs off the frame.
+- A design set in a real place or built round a real thing (a road, a mountain, a motorcycle, a train) shows it as solid as a
+  film does: photographed surfaces, one sun, shadows, haze with distance, 3D or real photos. Lay a full-size frame beside a
+  real photo of the same thing before the first draft goes out. Only a design whose own material is flat (a printed comic, a
+  paper book) is drawn flat. The owner, of a desert highway in flat shapes: "Nice concept / Cheap drawing", then "Road and
+  [bike] [and] Mountain all are very cheap".
 - The look is not an electronics circuit diagram: no hand-drawn flowchart with a decision diamond and looping arrows.
 - Nothing copies something protected (a game, a film, a brand, a character, a logo, a tune): a retro platformer look is
   drawn in the project's own shapes and colours.
