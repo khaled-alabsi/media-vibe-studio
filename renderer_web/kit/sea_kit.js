@@ -1,14 +1,20 @@
-// The sea-and-daylight look of a singer's video (`sea_shore`, `sea_wave`, `sea_dawn`, `sea_prints`, `sea_sand`): a photo lies like a beach seen from
-// above, clear water runs over it and leaves the next one, words are pressed into pale sand, and a dawn turns a night into day. The water, the sand and
-// the light are drawn by the graphics chip, one picture for one second, so a seek to any second draws the same. It is a look of `poster_kit.js`, whose
-// page must load first: the photos, their faces, the places of the words and the run from one photo to the next come from there.
+// The sea-and-daylight look of a singer's video (`sea_shore`, `sea_steps`, `sea_dawn`, `sea_prints`, `sea_sand`, `sea_farewell`): the video lies on a beach.
+// The ground of every page is real photographed sand (assets/template-pictures/beach/) in low morning sun; words and footprints are pressed into it. A wave
+// comes only where it has a meaning (it clears the sand for the first words, it takes the name at the end), and it behaves as on a beach: it runs up, thins
+// out, runs back faster, and leaves dark wet sand, foam, small channels and what is left of the letters. The sand, the water and the light are drawn by the
+// graphics chip, one picture for one second, so a seek to any second draws the same. `poster_kit.js` loads first: the photos and their faces come from there.
 (function () {
-  const {makeCanvas, makeLine, readRowShare, clamp, POSTER_LOOK} = PosterKit;
+  const {SAFE, PRINT_SECONDS, POSTER_LOOK, makeCanvas, makeLine, makeRandom, loadImage, readRowShare, breakLargest, findLineGap, clamp, ease} = PosterKit;
   const FONT = "Lilita One";
   const LABEL_PX = {place: 124, year: 124, yearAlone: 220};
+  const SAND_PICTURES = {colour: "../../assets/template-pictures/beach/damp-sand-colour.jpg", relief: "../../assets/template-pictures/beach/damp-sand-relief.jpg"};
+  const ONLY_SAND = 2;                     // a `shore` above the frame: sand alone
+  const NO_WAVE = -1;
+  const WAVE_SECONDS = {up: 1.7, down: 2.9};   // a wave runs up quickly and slower to its end, then back
+  const LETTER_SECONDS = 0.22;             // one letter or one footprint sinks in this long
 
   const VERTEX = "attribute vec2 corner; varying vec2 at; void main() { at = corner * 0.5 + 0.5; gl_Position = vec4(corner, 0.0, 1.0); }";
-  // what the three drawings share: uneven ground, white lace with holes in it (foam) and the moving lines of sunlight under clear water.
+  // what the drawings share: uneven ground, and the net of foam with round holes in it.
   // `size` is the frame in pixels; one unit of `place` is the frame's height, so foam is as wide as it is tall.
   const SHARED = `
 precision highp float;
@@ -21,119 +27,142 @@ float noise(vec2 p) {
   return mix(mix(hash(cell), hash(cell + vec2(1, 0)), own.x), mix(hash(cell + vec2(0, 1)), hash(cell + vec2(1, 1)), own.x), own.y);
 }
 float cloud(vec2 p) { float sum = 0.0, part = 0.5; for (int turn = 0; turn < 5; turn++) { sum += part * noise(p); p = p * 2.03 + 17.1; part *= 0.5; } return sum; }
-float lace(vec2 p) {
+// a bubble's place in its cell; \`hash\` repeats its steps on whole numbers, which lays the bubbles in rows like a knitted net
+float scatter(vec2 cell) { return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453); }
+// how near a point is to the wall between two bubbles: 1 on the wall, 0 in a hole; \`thick\` is the wall's width
+float foamNet(vec2 p, float thick) {
   vec2 cell = floor(p), own = fract(p); float near = 8.0, next = 8.0;
   for (int down = -1; down <= 1; down++) for (int across = -1; across <= 1; across++) {
-    vec2 step = vec2(across, down), spot = step + vec2(hash(cell + step), hash(cell + step + 71.0)) - own;
+    vec2 step = vec2(across, down), spot = step + vec2(scatter(cell + step), scatter(cell + step + 71.0)) - own;
     float far = dot(spot, spot);
     if (far < near) { next = near; near = far; } else if (far < next) { next = far; }
   }
-  return 1.0 - smoothstep(0.02, 0.16, sqrt(next) - sqrt(near));
+  return 1.0 - smoothstep(thick * 0.35, thick, sqrt(next) - sqrt(near));
 }
-float sunLines(vec2 p, float t) {
-  vec2 spot = mod(p * 6.2831, 6.2831) - 250.0, bent = spot; float sum = 1.0;
-  for (int turn = 0; turn < 5; turn++) {
-    float own = (t + 23.0) * (1.0 - 3.5 / float(turn + 1));
-    bent = spot + vec2(cos(own - bent.x) + sin(own + bent.y), sin(own - bent.y) + cos(own + bent.x));
-    sum += 1.0 / length(vec2(spot.x / (sin(bent.x + own) / 0.005), spot.y / (cos(bent.y + own) / 0.005)));
-  }
-  return clamp(pow(abs(1.17 - pow(sum / 5.0, 1.4)), 8.0), 0.0, 1.0);
+// foam as it floats: drawn-out white strands that tear into patches, with small bubbles in them; \`much\` 0 is a few threads, 1 a closed white blanket
+float foamPatch(vec2 p, float much) {
+  vec2 bent = p + 0.11 * vec2(cloud(p * 5.0 + 3.0) - 0.5, cloud(p * 5.0 + 31.0) - 0.5) + 0.035 * vec2(cloud(p * 19.0 + 7.0) - 0.5, cloud(p * 19.0 + 53.0) - 0.5);
+  float strand = 1.0 - abs(2.0 * cloud(bent * 11.0) - 1.0) * 2.2;
+  float fine = 1.0 - abs(2.0 * cloud(bent * 27.0 + 9.0) - 1.0) * 2.2;
+  float body = max(strand, 0.86 * fine) + 0.30 * (cloud(p * 4.0 + 90.0) - 0.5);
+  float white = smoothstep(1.02 - 0.95 * much, 1.24 - 0.80 * much, body);
+  float holes = foamNet(p * 88.0 + 4.0 * bent, 0.55) * 0.6 + foamNet(p * 170.0, 0.6) * 0.4;
+  return white * mix(0.45 + 0.55 * holes, 1.0, much * much) * smoothstep(0.16, 0.42, much);
 }
-vec2 pullLace(vec2 p) { return p * vec2(1.0, 0.62) + 0.075 * vec2(cloud(p * 8.0 + 5.0), cloud(p * 8.0 + 60.0)) + 0.02 * vec2(cloud(p * 30.0), cloud(p * 30.0 + 8.0)); }
+// what is left of it on the sand: soft patches of froth whose holes, large and small, open wider as it dries
+float bubblePatch(vec2 p, float much) {
+  vec2 bent = p + 0.030 * vec2(cloud(p * 14.0 + 3.0) - 0.5, cloud(p * 14.0 + 31.0) - 0.5);
+  float patches = smoothstep(0.72 - 0.42 * much, 0.96 - 0.36 * much, cloud(p * vec2(9.0, 6.0) + 2.0 * cloud(p * 5.0)) + 0.22 * (cloud(p * 48.0) - 0.5));
+  float large = foamNet(bent * 30.0, 0.20 + 0.75 * much * patches), small = foamNet(bent * 96.0 + 5.0, 0.35 + 0.60 * much * patches);
+  return patches * (0.12 + 0.88 * large * (0.45 + 0.55 * small)) * (0.80 + 0.35 * cloud(p * 130.0));
+}
 `;
 
-  // One wave: it comes from the side `turn` names (0: the lower edge), covers the photo `above`, and runs back from the photo `below`. `share` runs from
-  // 0 to 1; before and after, the water stands `restBefore` and `restAfter` of the frame's height deep in the picture (below 0: out of it).
-  const WAVE = `${SHARED}
-uniform sampler2D above, below;
-uniform float share, turn, restBefore, restAfter;
-void main() {
-  vec2 place = vec2(at.x * size.x / size.y, at.y);
-  float wide = size.x / size.y;
-  vec2 way = vec2(sin(turn), cos(turn));
-  float low = min(0.0, way.x * wide) + min(0.0, way.y), span = max(0.0, way.x * wide) + max(0.0, way.y) - low;
-  float along = dot(place, way) - low, side = dot(place, vec2(way.y, -way.x)) + 3.0;
-  bool isComing = share < 0.5;
-  float run = isComing ? smoothstep(0.0, 1.0, share * 2.0) : 1.0 - smoothstep(0.0, 1.0, share * 2.0 - 1.0);
-  float edge = mix(isComing ? restBefore : restAfter, span + 0.22, run) + 0.008 * sin(seconds * 1.4);
-  edge += 0.055 * sin(side * 9.0 + 1.3 + seconds * 0.35) * (0.55 + 0.45 * run) + 0.09 * (cloud(vec2(side * 5.0, 3.0 + seconds * 0.16)) - 0.5) + 0.02 * (cloud(vec2(side * 24.0, seconds * 0.4)) - 0.5);
-  float depth = edge - along;
-  float wet = smoothstep(-0.001, 0.004, depth);
+  // The beach seen from above. `photo` stands above the line `shore` (from the lower edge, in shares of the height), its lower edge buried in the sand; a
+  // \`shore\` of 2 is sand alone. `pressed` holds what is pressed in: red the depth, blue the rim of pushed-up sand. `walk` moves the ground under the
+  // frame, in frame heights. `waveTime` is the second of the wave since it entered at the lower edge (below 0: none yet), `reach` how high it runs up.
+  const BEACH = `${SHARED}
+uniform sampler2D photo, pressed, colour, relief;
+uniform float shore, walkX, walkY, waveTime, reach, erasing;
+const float UP = ${WAVE_SECONDS.up.toFixed(2)}, DOWN = ${WAVE_SECONDS.down.toFixed(2)}, LOW = -0.16;
 
-  vec2 push = 0.014 * smoothstep(0.0, 0.25, depth) * vec2(cloud(place * 7.0 + seconds * 0.5) - 0.5, cloud(place * 7.0 - seconds * 0.45 + 40.0) - 0.5) * 2.0;
-  vec2 look = clamp(at + push, 0.0, 1.0);
-  vec3 ground = isComing ? texture2D(above, look).rgb : texture2D(below, look).rgb;
-  // the ground the wave has just left shines for a moment
-  float left = isComing ? 0.0 : smoothstep(0.32, 0.0, -depth) * (1.0 - wet) * run;
-  ground = mix(ground, ground * vec3(0.80, 0.90, 0.92) + 0.05, left * 0.75);
+float readLobes(float side) { return 0.10 * (cloud(vec2(side * 2.6, 3.0)) - 0.5) + 0.05 * (cloud(vec2(side * 8.0, 9.0)) - 0.5) + 0.012 * (noise(vec2(side * 60.0, 4.0)) - 0.5); }
+float readRun(float t) { return t < UP ? 1.0 - (1.0 - t / UP) * (1.0 - t / UP) : 1.0 - pow(clamp((t - UP) / DOWN, 0.0, 1.0), 1.7); }
 
-  vec3 shallow = vec3(0.36, 0.86, 0.83), deep = vec3(0.02, 0.56, 0.66);
-  float thick = smoothstep(0.0, 0.55, depth);
-  vec3 water = mix(shallow, deep, thick);
-  // while the wave stands over the whole photo the photo is gone under it: there the one is changed for the other
-  float hidden = smoothstep(0.03, 0.42, depth) * smoothstep(0.55, 1.0, run);
-  vec3 under = mix(ground * mix(vec3(1.0), shallow * 1.12, 0.55 * smoothstep(0.0, 0.12, depth)), water, max(0.62 * thick, hidden));
-  under += vec3(0.95, 1.0, 0.92) * (0.42 + 0.10 * thick) * sunLines(place * 2.1 + 0.25 * vec2(cloud(place * 3.0), cloud(place * 3.0 + 20.0)), seconds * 0.8) * smoothstep(0.02, 0.25, depth);
-  vec3 colour = mix(ground, under, wet);
-
-  colour *= 1.0 - 0.28 * smoothstep(0.022, 0.0, -depth) * (1.0 - wet);
-  float lip = smoothstep(0.0, 0.005, depth) * smoothstep(0.035 + 0.03 * cloud(place * 14.0), 0.008, depth);
-  float thin = smoothstep(0.34, 0.02, depth) * wet;
-  vec2 pulled = pullLace(place);
-  float torn = smoothstep(0.38, 0.66, cloud(place * vec2(9.0, 6.0) + vec2(0.0, seconds * 0.3)) + thin * 0.34);
-  float web = max(lace(pulled * 30.0), 0.7 * lace(pulled * 58.0 + 11.0) * smoothstep(0.45, 0.62, cloud(place * 13.0))) * torn * thin;
-  float bubbles = lace(place * 70.0) * smoothstep(0.12, 0.02, depth) * wet;
-  float old = smoothstep(0.045, 0.0, abs(depth - 0.40 - 0.16 * cloud(vec2(side * 6.0, 8.0)))) * lace(pulled * 44.0) * smoothstep(0.42, 0.62, cloud(place * 9.0 + 3.0)) * run;
-  colour = mix(colour, vec3(1.0, 1.0, 0.985), clamp(lip * 0.97 + web * 0.85 + bubbles * 0.5 + old * 0.7, 0.0, 1.0));
-  gl_FragColor = vec4(colour, 1.0);
-}`;
-
-  // Pale sand in low morning sun with words pressed into it, and, above the waterline `shore` (from the lower edge, in shares of the height), a photo
-  // whose lowest part lies under a thin sheet of clear water. `share` presses the letters one after the other; a `shore` of 2 is sand alone.
-  // `chin` is where the lowest face ends, from the lower edge: foam and water stay under it.
-  const SAND = `${SHARED}
-uniform sampler2D photo, pressed;
-uniform float share, shore, chin;
-vec2 readPress(vec2 spot) {
-  vec4 one = texture2D(pressed, spot);
-  float come = smoothstep(one.g * 0.86, one.g * 0.86 + 0.14, share);
-  return vec2(one.r, one.b) * come;
+// where the wave stands and what it has done at a point: x how deep the point is in the water (below 0: dry of it), y seconds since the water left it
+// (-1: it never came or is still there), z how far below the wave's highest line the point lies
+vec3 readWave(vec2 place) {
+  if (waveTime < 0.0) return vec3(-1.0, -1.0, -1.0);
+  float side = place.x + 7.0, lobes = readLobes(side), top = reach + lobes;
+  float run = readRun(waveTime);
+  float ragged = waveTime > UP ? 0.05 * (cloud(vec2(side * 11.0, 20.0)) - 0.5) * (1.0 - run) : 0.0;
+  float edge = LOW + (top - LOW) * run + ragged;
+  float left = -1.0;
+  if (waveTime > UP && place.y < top && place.y > edge) {
+    float share = clamp((place.y - LOW) / (top - LOW), 0.0, 1.0);
+    left = max(0.0, waveTime - UP - DOWN * pow(1.0 - share, 1.0 / 1.7));
+  }
+  return vec3(edge - place.y, left, waveTime > UP || place.y < edge ? top - place.y : -1.0);
 }
-float readHeight(vec2 spot, vec2 place) {
-  vec2 press = readPress(spot);
-  return 0.0040 * noise(place * vec2(5.0, 11.0) + 0.6 * cloud(place * 4.0)) + 0.0004 * cloud(place * 150.0) + 0.0030 * press.y - 0.0105 * press.x * (0.92 + 0.16 * cloud(place * 60.0));
+// what the water leaves of a letter: a shallow, uneven ghost
+float readKept(vec2 place, vec3 wave) {
+  float washed = wave.x > 0.0 ? smoothstep(0.0, 0.10, wave.x) : wave.y >= 0.0 ? 1.0 : 0.0;
+  return 1.0 - erasing * washed * (0.84 + 0.12 * cloud(place * 9.0));
+}
+float readHeight(vec2 spot, vec2 ground, float kept, float wetness) {
+  vec4 press = texture2D(pressed, spot);
+  float channels = wetness * 0.0010 * cloud(vec2(ground.x * 34.0 + 1.5 * cloud(ground * 7.0), ground.y * 6.0));
+  // the wind has drawn low waves into the dry sand; water levels them
+  float wind = (1.0 - wetness) * 0.00095 * sin(ground.y * 82.0 + 9.0 * cloud(ground * vec2(2.4, 1.6)) + 5.0 * ground.x) * smoothstep(0.30, 0.62, cloud(ground * 1.9 + 6.0));
+  return 0.0046 * cloud(ground * vec2(2.4, 3.4)) + 0.00025 * noise(ground * 60.0) + channels + wind + kept * (0.0036 * press.b - 0.0125 * press.r * (0.94 + 0.12 * noise(ground * 70.0)));
 }
 void main() {
-  vec2 place = vec2(at.x * size.x / size.y, at.y);
-  float wave = 0.022 * sin(place.x * 11.0 + 0.7) + 0.03 * (cloud(vec2(place.x * 6.0, 4.0)) - 0.5) + 0.006 * sin(seconds * 1.1 + place.x * 5.0);
-  float inland = shore + wave - place.y;
-  vec2 pixel = 1.4 / size;
-  float here = readHeight(at, place);
-  vec2 slope = vec2(readHeight(at + vec2(pixel.x, 0.0), place + vec2(pixel.x * size.x / size.y, 0.0)) - here, readHeight(at + vec2(0.0, pixel.y), place + vec2(0.0, pixel.y)) - here) / pixel.y;
-  vec3 normal = normalize(vec3(-slope, 1.0));
-  vec3 sun = normalize(vec3(-0.62, 0.66, 0.62));
+  vec2 place = vec2(at.x * size.x / size.y, at.y), ground = place + vec2(walkX, walkY);
+  float mound = 0.020 * (cloud(vec2(ground.x * 5.0, 4.0)) - 0.5) + 0.010 * (cloud(vec2(ground.x * 22.0, 8.0)) - 0.5);
+  float inland = shore + mound - place.y;
+  float loose = scatter(floor(at * size / 2.0));                          // single grains lie on the photo beside its buried edge, none higher up
+  float isSand = max(smoothstep(-0.0012, 0.0012, inland), step(-0.020, inland) * step(loose, 0.55 * smoothstep(-0.020, 0.0, inland)));
+
+  vec3 wave = readWave(place);
+  float wetness = max(smoothstep(-0.002, 0.004, wave.x), wave.y >= 0.0 ? 1.0 : 0.0);
+  float kept = readKept(place, wave);
+
+  // 1. The sand: its own photographed colour and grain, the relief of the ground, the letters and the footprints, all in one low sun.
+  vec2 pixel = 1.3 / size;
+  float here = readHeight(at, ground, kept, wetness);
+  vec2 slope = vec2(readHeight(at + vec2(pixel.x, 0.0), ground + vec2(pixel.x * size.x / size.y, 0.0), kept, wetness) - here, readHeight(at + vec2(0.0, pixel.y), ground + vec2(0.0, pixel.y), kept, wetness) - here) / pixel.y;
+  slope += vec2(0.0, 0.55) * smoothstep(0.030, 0.0, inland) * step(0.0, inland);    // the sand is heaped against the photo
+  vec2 grainRelief = texture2D(relief, ground * 1.35).xy * 2.0 - 1.0;
+  vec3 normal = normalize(vec3(-slope + grainRelief * mix(0.30, 0.12, wetness), 1.0));
+  vec3 sun = normalize(vec3(-0.66, 0.58, 0.60));
   float light = max(dot(normal, sun), 0.0) / sun.z;
-  vec2 press = readPress(at);
-  float grain = hash(floor(at * size / 1.5));
-  vec3 dry = mix(vec3(0.94, 0.87, 0.80), vec3(0.99, 0.95, 0.90), cloud(place * 5.0));
-  dry *= 0.93 + 0.12 * grain; dry = mix(dry, vec3(0.45, 0.33, 0.24), 0.55 * step(0.987, grain)); dry = mix(dry, vec3(1.0), 0.6 * step(grain, 0.008));
-  float damp = smoothstep(0.13 + 0.05 * cloud(vec2(place.x * 5.0, 2.0)), 0.0, inland);
-  vec3 sand = dry * mix(vec3(1.0), vec3(0.70, 0.66, 0.64), damp) * (0.30 + 0.72 * light);
-  sand = mix(sand, sand * vec3(0.52, 0.45, 0.42), press.x * 0.85);
-  sand += damp * 0.10 * pow(max(dot(normal, normalize(sun + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
+  vec3 dry = pow(texture2D(colour, ground * 1.35).rgb, vec3(0.82)) * vec3(1.58, 1.86, 2.52);
+  dry *= 0.95 + 0.12 * cloud(ground * 2.3);
+  dry *= 0.90 + 0.20 * hash(floor(ground * size.y / 1.6));                 // the single grains of the sand
+  float depth = texture2D(pressed, at).r * kept;
+  vec3 sand = dry * (0.36 + 0.66 * light);
+  sand *= mix(vec3(1.0), vec3(0.60, 0.54, 0.50), depth * 0.80);
 
-  float sea = -inland;
-  float wet = smoothstep(chin, chin - 0.03, at.y);                          // nothing of the water reaches over the chin
-  vec2 push = 0.010 * wet * smoothstep(0.16, 0.0, sea) * vec2(cloud(place * 9.0 + seconds * 0.4) - 0.5, cloud(place * 9.0 - seconds * 0.35 + 40.0) - 0.5) * 2.0;
-  vec3 seen = texture2D(photo, clamp(at + push, 0.0, 1.0)).rgb;
-  float over = wet * smoothstep(0.13, 0.02, sea);
-  seen = mix(seen, seen * vec3(0.42, 0.80, 0.80) + vec3(0.02, 0.13, 0.14), over * 0.8);
-  vec3 colour = mix(seen, sand, smoothstep(-0.001, 0.0015, inland));
-  float lip = smoothstep(-0.003, 0.003, sea) * smoothstep(0.018 + 0.02 * cloud(place * 16.0), 0.004, sea);
-  float web = wet * lace(pullLace(place) * 38.0) * smoothstep(0.11, 0.01, sea) * step(0.0, sea) * smoothstep(0.36, 0.62, cloud(place * vec2(9.0, 7.0)) + 0.16);
-  colour *= 1.0 - 0.25 * smoothstep(0.012, 0.0, inland) * step(0.0, inland);
-  colour = mix(colour, vec3(1.0, 1.0, 0.985), clamp(lip * 0.96 + web * 0.8, 0.0, 1.0));
-  gl_FragColor = vec4(colour, 1.0);
+  // 2. What the water left: dark wet sand that shines while the last film runs off, then dries from the top; foam that thins out; a line at the highest place.
+  if (wave.y >= 0.0) {
+    float film = exp(-wave.y / 2.2);
+    float damp = 0.80 + 0.20 * exp(-wave.y / 5.0);
+    vec3 wetSand = sand * vec3(0.62, 0.52, 0.42);
+    float flow = cloud(vec2(ground.x * 4.0, ground.y * 9.0 + seconds * 0.35) + 0.8 * cloud(ground * 6.0));
+    wetSand = mix(wetSand, vec3(0.82, 0.89, 0.92), film * (0.10 + 0.46 * smoothstep(0.38, 0.74, flow)));
+    wetSand += 0.55 * film * pow(max(dot(normalize(normal * vec3(0.6, 0.6, 1.0)), normalize(sun + vec3(0.0, 0.0, 1.0))), 0.0), 60.0);
+    sand = mix(sand, wetSand, damp * smoothstep(0.0, 0.022, wave.z + 0.012 * (cloud(ground * 26.0) - 0.4)));
+    float rest = bubblePatch(ground, exp(-wave.y / 1.8)) * exp(-wave.y / 2.6);
+    float line = smoothstep(0.012, 0.002, abs(wave.z - 0.006)) * smoothstep(0.34, 0.56, cloud(ground * 34.0)) * (0.35 + 0.65 * foamNet(ground * 120.0, 0.6)) * exp(-wave.y / 7.0);
+    sand = mix(sand, vec3(0.985, 0.985, 0.965), clamp(0.88 * rest + 0.80 * line, 0.0, 1.0));
+  }
+
+  // 3. The wave itself: clear over the sand at its edge, green-blue where it is deep, a thick white lip in front and a torn net of foam behind it.
+  if (wave.x > -0.03) {
+    float isUp = waveTime < UP ? 1.0 : 0.0;
+    sand *= 1.0 - 0.32 * smoothstep(-0.016, 0.0, wave.x) * (1.0 - smoothstep(-0.001, 0.002, wave.x));
+    float in_ = smoothstep(-0.001, 0.003, wave.x);
+    float thick = 1.0 - exp(-wave.x / 0.17);
+    vec2 push = 0.010 * vec2(cloud(place * 9.0 + seconds * 0.5) - 0.5, cloud(place * 9.0 - seconds * 0.45 + 40.0) - 0.5) * smoothstep(0.0, 0.08, wave.x);
+    vec3 bottom = pow(texture2D(colour, (ground + push) * 1.35).rgb, vec3(0.82)) * vec3(1.58, 1.86, 2.52) * vec3(0.72, 0.70, 0.68);
+    vec3 water = mix(bottom * mix(vec3(1.0), vec3(0.62, 1.00, 1.04), smoothstep(0.0, 0.08, wave.x)), vec3(0.20, 0.60, 0.62), 0.84 * thick);
+    // small waves on the water: their near sides are darker, their far sides hold the light of the sky
+    vec2 moved = vec2(place.x * 1.0 + 0.05 * cloud(place * 5.0), place.y - 0.03 * seconds);
+    float swell = cloud(moved * vec2(8.0, 26.0) + 0.4 * seconds) - cloud(moved * vec2(8.0, 26.0) + 0.4 * seconds + vec2(0.0, 0.35));
+    water *= 1.0 + 1.1 * swell * (0.3 + 0.7 * thick);
+    water += vec3(0.62, 0.70, 0.70) * smoothstep(0.16, 0.34, swell) * (0.25 + 0.75 * thick);
+    float strength = mix(0.55, 1.0, isUp);
+    float lip = smoothstep(0.010 + 0.030 * strength * cloud(place * 17.0 + seconds * 0.4), 0.002, wave.x);
+    float churn = smoothstep(0.17 * strength + 0.05, 0.0, wave.x);
+    float floating = foamPatch(place * vec2(1.0, mix(0.62, 0.85, isUp)) + vec2(0.0, 0.04 * seconds), 0.86 * churn + 0.30 * exp(-wave.x / 0.22));
+    float white = clamp(max(lip, floating), 0.0, 1.0);
+    vec3 foam = vec3(0.97, 0.99, 0.985) * (0.80 + 0.30 * cloud(place * vec2(46.0, 62.0) + 1.2 * cloud(place * 20.0)));
+    sand = mix(sand, mix(water, foam, white), in_);
+  }
+
+  // 4. The photo behind the heap of sand, with the shadow the sand throws on it.
+  vec3 seen = texture2D(photo, at).rgb * (1.0 - 0.42 * smoothstep(-0.018, 0.0, inland));
+  gl_FragColor = vec4(mix(seen, sand, isSand), 1.0);
 }`;
 
   // Night and day on one photo: `nightAbove` and `nightBelow` say how much night lies on each photo, `dawn` (0 to 1) lets the morning light climb over
@@ -170,8 +199,8 @@ void main() {
   gl_FragColor = vec4(colour, 1.0);
 }`;
 
-  // The graphics chip's canvas and its three drawings: `draw(name, {textures, values})` gives the canvas with the picture on it. `textures` names each
-  // picture ({source, isStill}); a still one is sent to the chip once.
+  // The graphics chip's canvas and its two drawings: `draw(name, {textures, values})` gives the canvas with the picture on it. `textures` names each
+  // picture ({source, isStill, isTiled}); a still one is sent to the chip once, a tiled one repeats beyond its edges.
   function makeSea({width, height}) {
     const canvas = makeCanvas(width, height);
     const gl = canvas.getContext("webgl", {preserveDrawingBuffer: true, antialias: false});
@@ -198,7 +227,7 @@ void main() {
 
       return {program, textureDict: {}};
     };
-    const fragmentDict = {wave: WAVE, sand: SAND, dawn: DAWN};
+    const fragmentDict = {beach: BEACH, dawn: DAWN};
     const sendTexture = (one, {source, isStill = false}, unit) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, one.texture);
@@ -220,7 +249,8 @@ void main() {
           textureDict[key] = {texture: gl.createTexture(), sent: null};
           gl.activeTexture(gl.TEXTURE0 + unit);
           gl.bindTexture(gl.TEXTURE_2D, textureDict[key].texture);
-          for (const [setting, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) {
+          const wrap = picture.isTiled ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+          for (const [setting, value] of [[gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) {
             gl.texParameteri(gl.TEXTURE_2D, setting, value);
           }
         }
@@ -233,6 +263,119 @@ void main() {
 
       return canvas;
     }};
+  }
+
+  // The beach of a page: `draw({photo, press, shore, walkX, walkY, wave, time})` gives the canvas with sand, water and what is pressed in. `wave` is
+  // {start, reach} or null, `press` a sheet of `makePress`, `photo` a canvas as large as the frame (left out: sand alone). The wave washes out what is
+  // pressed in; with `isErasing` false the words came after it and stay.
+  async function makeBeach({width, height}) {
+    const sea = makeSea({width, height});
+    const [colour, relief] = await Promise.all([loadImage(SAND_PICTURES.colour), loadImage(SAND_PICTURES.relief)]);
+    const nothing = makeCanvas(2, 2);
+
+    return {draw: ({photo = null, press, shore = ONLY_SAND, walkX = 0, walkY = 0, wave = null, isErasing = true, time}) => sea.draw("beach", {
+      textures: {photo: {source: photo ?? nothing}, pressed: {source: press}, colour: {source: colour, isStill: true, isTiled: true}, relief: {source: relief, isStill: true, isTiled: true}},
+      values: {seconds: time, shore, walkX, walkY, waveTime: wave && time >= wave.start ? time - wave.start : NO_WAVE, reach: wave?.reach ?? 0, erasing: isErasing ? 1 : 0},
+    })};
+  }
+
+  // How high the water of a wave stands at a second, from the lower edge in shares of the frame's height: its highest point across the frame at most.
+  const WAVE_LOBES = 0.08;                 // the wave's tongues reach this much further than its middle line
+  const findWaterTop = (wave, time) => {
+    const since = time - wave.start;
+    if (since < 0 || since > WAVE_SECONDS.up + WAVE_SECONDS.down) {
+      return 0;
+    }
+    const run = since < WAVE_SECONDS.up ? 1 - (1 - since / WAVE_SECONDS.up) ** 2 : 1 - ((since - WAVE_SECONDS.up) / WAVE_SECONDS.down) ** 1.7;
+
+    return Math.max(0, -0.16 + (wave.reach + WAVE_LOBES + 0.16) * run);
+  };
+
+  // What is pressed into one frame of sand. `add` takes a small sheet (red the depth, blue the rim) with its place and the second it sinks in;
+  // `paint(time)` gives the frame's sheet with all that stands at that second.
+  function makePress({width, height}) {
+    const sheet = makeCanvas(width, height);
+    const context = sheet.getContext("2d");
+    const partList = [];
+
+    return {
+      add: (part) => partList.push(part),
+      paint: (time) => {
+        Object.assign(context, {globalCompositeOperation: "source-over", globalAlpha: 1, fillStyle: "#000"});
+        context.fillRect(0, 0, width, height);
+        context.globalCompositeOperation = "lighter";
+        for (const {picture, left, top, start} of partList) {
+          const share = ease((time - start) / LETTER_SECONDS);
+          if (share > 0) {
+            context.globalAlpha = share;
+            context.drawImage(picture, left, top);
+          }
+        }
+
+        return sheet;
+      },
+    };
+  }
+
+  // A small sheet for `makePress` from a shape: `trace(context)` draws the shape's path or letter with the given style; `soft` blurs its walls.
+  const PRESS_MARGIN = 26;
+  function makePressPart({width, height, fill, rim, soft = 2}) {
+    const sheet = makeCanvas(width + 2 * PRESS_MARGIN, height + 2 * PRESS_MARGIN);
+    const context = sheet.getContext("2d");
+    context.translate(PRESS_MARGIN, PRESS_MARGIN);
+    Object.assign(context, {filter: "blur(4px)", strokeStyle: "#0000ff", fillStyle: "#0000ff", lineWidth: 13, lineJoin: "round", globalCompositeOperation: "lighter"});
+    rim(context);
+    Object.assign(context, {filter: `blur(${soft}px)`, fillStyle: "#ff0000", strokeStyle: "#ff0000"});
+    fill(context);
+
+    return sheet;
+  }
+
+  // The letters of a line (`makePressedLine`) pressed one after the other from `start` on, over `seconds`.
+  function pressLetters({press, text, size, left, top, start, seconds}) {
+    const measure = makeCanvas(1, 1).getContext("2d");
+    measure.font = `${size}px "${FONT}"`;
+    const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = measure.measureText("Ag");
+    const base = (size * readRowShare(FONT) - up - down) / 2 + up;
+    let at = left;
+    [...text].forEach((letter, number) => {
+      const wide = measure.measureText(letter).width;
+      if (letter !== " ") {
+        const write = (method) => (context) => { context.font = `${size}px "${FONT}"`; context[method](letter, 0, base); };
+        press.add({picture: makePressPart({width: wide, height: size * readRowShare(FONT), fill: write("fillText"), rim: write("strokeText")}),
+                   left: at - PRESS_MARGIN, top: top - PRESS_MARGIN, start: start + (seconds * number) / text.length});
+      }
+      at += wide;
+    });
+  }
+
+  // One bare footprint, heel, sole and five toes, `length` pixels long, turned by `turn` (0: walking up); a left foot is the right one mirrored.
+  const TOE_LIST = [[0.27, -0.885, 0.128], [0.045, -0.925, 0.086], [-0.125, -0.875, 0.076], [-0.275, -0.80, 0.068], [-0.400, -0.70, 0.060]];
+  function makeFootprint({length, isLeft, turn}) {
+    const room = Math.ceil(length * 1.35);
+    const draw = (method) => (context) => {
+      context.save();
+      context.translate(room / 2, room / 2 + 0.30 * length);
+      context.rotate(turn);
+      context.scale((isLeft ? 1 : -1) * length * 0.60, length * 0.86);     // the big toe lies on the inner side
+      context.lineWidth = 0.06;
+      context.beginPath();
+      context.moveTo(-0.02, 0.27);
+      context.bezierCurveTo(0.17, 0.27, 0.19, 0.04, 0.13, -0.16);
+      context.bezierCurveTo(0.10, -0.32, 0.36, -0.42, 0.37, -0.62);
+      context.bezierCurveTo(0.36, -0.84, 0.02, -0.86, -0.22, -0.74);
+      context.bezierCurveTo(-0.44, -0.62, -0.36, -0.38, -0.27, -0.18);
+      context.bezierCurveTo(-0.21, -0.02, -0.24, 0.27, -0.02, 0.27);
+      context.closePath();
+      for (const [x, y, radius] of TOE_LIST) {
+        context.moveTo(x + radius, y);
+        context.ellipse(x, y, radius * 0.86, radius * 1.12, 0, 0, 2 * Math.PI);
+      }
+      context[method]();
+      context.restore();
+    };
+
+    return {picture: makePressPart({width: room, height: room, fill: draw("fill"), rim: draw("stroke"), soft: 7}), half: room / 2 + PRESS_MARGIN};
   }
 
   // Two pictures taken off the page's own canvas, for a change between two photos: `take(context, drawTop, drawBelow)` gives {above, below}.
@@ -250,48 +393,6 @@ void main() {
 
       return {above: {source: above}, below: {source: below}};
     }};
-  }
-
-  // The words of a sand page as one picture the sand is pressed by: red holds the letters, green the turn each letter comes at (0 first, 1 last), blue the
-  // rim of pushed-up sand. rowList: [{text, size, left, top}], `top` the upper edge of the row's box in the page.
-  function pressRows({rowList, width, height}) {
-    const total = Math.max(1, rowList.reduce((sum, row) => sum + row.text.length, 0));
-    const paint = (drawLetter, ground = "#000") => {
-      const context = makeCanvas(width, height).getContext("2d", {willReadFrequently: true});
-      context.fillStyle = ground;
-      context.fillRect(0, 0, width, height);
-      let count = 0;
-      for (const row of rowList) {
-        context.font = `${row.size}px "${FONT}"`;
-        const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: down} = context.measureText("Ag");
-        const base = row.top + (row.size * readRowShare(FONT) - up - down) / 2 + up;
-        let {left} = row;
-        for (const letter of row.text) {
-          drawLetter(context, letter, left, base, count / total);
-          left += context.measureText(letter).width;
-          count += 1;
-        }
-      }
-
-      return context.getImageData(0, 0, width, height);
-    };
-    const joined = paint((context, letter, left, base) => { Object.assign(context, {filter: "blur(1.8px)", fillStyle: "#fff"}); context.fillText(letter, left, base); });
-    // outside the letters nothing comes before the end
-    const turns = paint((context, letter, left, base, turn) => {
-      const grey = Math.round(turn * 255);
-      Object.assign(context, {strokeStyle: `rgb(${grey}, ${grey}, ${grey})`, fillStyle: `rgb(${grey}, ${grey}, ${grey})`, lineWidth: 24, lineJoin: "round"});
-      context.strokeText(letter, left, base);
-      context.fillText(letter, left, base);
-    }, "#fff");
-    const rims = paint((context, letter, left, base) => { Object.assign(context, {filter: "blur(4px)", strokeStyle: "#fff", lineWidth: 12, lineJoin: "round"}); context.strokeText(letter, left, base); });
-    for (let at = 0; at < joined.data.length; at += 4) {
-      joined.data[at + 1] = turns.data[at];
-      joined.data[at + 2] = rims.data[at];
-    }
-    const sheet = makeCanvas(width, height);
-    sheet.getContext("2d").putImageData(joined, 0, 0);
-
-    return sheet;
   }
 
   const loadFont = async () => {
@@ -315,7 +416,7 @@ void main() {
     makeGrain: null,
   };
 
-  // The photo above a waterline: it covers `areaHeight` of the page from the top, its chin at `lowestChin` or higher as far as its edges allow.
+  // The photo above a line of sand: it covers `areaHeight` of the page from the top, its chin at `lowestChin` or higher as far as its edges allow.
   function placeAboveShore({picture, width, areaHeight, lowestChin}) {
     const {image, faceList} = picture;
     const scale = Math.max(width / image.naturalWidth, areaHeight / image.naturalHeight);
@@ -327,5 +428,156 @@ void main() {
     return {...place, top: chin ? clamp(Math.min(place.top, lowestChin - chin), areaHeight - place.height, 0) : place.top};
   }
 
-  window.SeaKit = {FONT, SEA_LOOK, loadFont, makeSea, makeSheets, makeSeaLine, makePressedLine, pressRows, placeAboveShore, readRowShare: () => readRowShare(FONT)};
+  // The words of one place in the sand, one under the other from `top` on: the main one as large as `mostSize` and the room allow, on up to two lines, and
+  // a smaller one. `wordDict` ({main, small}) holds {text, action, key}; each comes back with its unseen line, its place and its size. The words stand in
+  // the middle of `wide` or, with `isCentred` false, at `left`.
+  function layWords({room, wordDict, left, wide, top, bottom, mostSize, smallSize = 84, isCentred = true}) {
+    const {main, small} = wordDict;
+    const smallPx = main ? smallSize : 1.8 * smallSize;
+    const smallHeight = small ? smallPx * readRowShare(FONT) + findLineGap(FONT, mostSize, smallPx) : 0;
+    const wordList = [];
+    let row = top;
+    const lay = (word, size) => {
+      const line = makePressedLine({parent: room, text: word.text, font: FONT, size, width: wide});
+      const own = {...word, line, left: Math.round(isCentred ? left + (wide - line.width) / 2 : left), top: Math.round(row)};
+      Object.assign(line.element.style, {left: `${own.left}px`, top: `${own.top}px`});
+      wordList.push(own);
+      row += line.height;
+    };
+    if (main) {
+      const {lineList, size} = breakLargest({text: main.text, font: FONT, width: wide, height: bottom - top - smallHeight, mostLines: 2, mostSize});
+      lineList.forEach((text) => lay({...main, text}, size));
+      row += small ? findLineGap(FONT, size, smallPx) : 0;
+    }
+    if (small) {
+      lay(small, smallPx);
+    }
+
+    return wordList;
+  }
+
+  // The page of a tool whose photographs lie on one long beach: the first one lies there, and at each `show` the camera goes on over the sand to the next
+  // one. data[listKey]: [{id, src, aim, <main>, <small>}]; events: show, <main>, <small> (each names one photograph). `direction` is where the next one
+  // lies ("up" or "right"); `hasSteps`: bare footprints walk ahead of the camera to it.
+  const BORDER = 24;
+  const TILT_LIST = [-0.034, 0.028, -0.022, 0.036];
+  const PRESS_SECONDS = 1.1;               // a title is pressed in this long
+  const WORDS = {top: 1232, mostSize: 150};
+  const FOOT = {length: 196, stride: 226, side: 47, standsAt: 640, pathX: 946};   // in pixels; the walker stops beside the photograph
+  function defineBeachRun({toolName, listKey, mainKey, smallKey, direction, hasSteps = false, print, travelSeconds, pushShare = 0.05}) {
+    D2V.defineTemplate(async ({timeline, kit}) => {
+      kit.keepWholeFrame();
+      const {width, height} = kit.frame();
+      const data = timeline.data;
+      const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+      await loadFont();
+      const beach = await makeBeach({width, height});
+      const room = document.getElementById("room");
+      const canvas = Object.assign(document.getElementById("picture"), {width, height});
+      const context = canvas.getContext("2d");
+      const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+      const findStart = (action, id) => eventList.find((entry) => entry.event.action === action && entry.event.targets[0] === id)?.start;
+
+      // 1. The photographs in the order they are shown.
+      const stopList = [];
+      const inner = {width: print.width - 2 * BORDER, height: print.height - 2 * BORDER};
+      for (const [index, photo] of data[listKey].entries()) {
+        const start = index === 0 ? -travelSeconds : findStart("show", photo.id);
+        if (start === undefined) {
+          kit.sayNote(`The photograph "${photo.id}" is never shown: give it a "show" on the word it belongs to.`);
+          continue;
+        }
+        const picture = await PosterKit.makePhoto({kit, data, src: photo.src, aim: photo.aim, ...inner, push: pushShare, printPhoto: () => {}});
+        stopList.push({photo, index, start, picture, tilt: TILT_LIST[index % TILT_LIST.length], sheet: makeCanvas(width, height), photoSheet: makeCanvas(inner.width, inner.height), press: makePress({width, height})});
+      }
+      stopList.sort((one, other) => one.start - other.start);
+
+      // 2. Where each photograph and its words lie, and the words pressed into the sand at their own events.
+      stopList.forEach((stop, number) => {
+        const {photo, index} = stop;
+        Object.assign(stop, {number, end: number + 1 < stopList.length ? stopList[number + 1].start + travelSeconds : sceneEnd});
+        stop.middleX = hasSteps ? 44 + print.width / 2 : width / 2;       // the footprints pass on the right of the photographs
+        const words = hasSteps ? {left: SAFE.side, wide: print.width - SAFE.side + 20} : {left: SAFE.side, wide: width - 2 * SAFE.side};
+        const read = (key) => (photo[key] === undefined ? null : {text: String(photo[key]), action: key, key});
+        stop.wordList = layWords({room, wordDict: {main: read(mainKey), small: read(smallKey)}, ...words, top: WORDS.top, bottom: SAFE.bottom, mostSize: WORDS.mostSize, isCentred: !hasSteps});
+        stop.wordList.forEach((word, row) => {
+          kit.registerText(`${photo.id}:${word.key}:${row + 1}`, word.line.element);
+          kit.markField(word.line.element, `${listKey}.${index}.${word.key}`, `${listKey}.${index}.${word.key}`);
+          word.start = findStart(word.action, photo.id) ?? Infinity;
+          pressLetters({press: stop.press, text: word.text, size: word.line.size, left: word.left, top: word.top, start: word.start, seconds: PRESS_SECONDS});
+        });
+      });
+
+      // 3. The footprints: from beside one photograph to beside the next, each pressed as the walker comes past.
+      if (hasSteps) {
+        const random = makeRandom(77);
+        let made = 0;
+        stopList.forEach((stop, number) => {
+          const before = stopList[number - 1];
+          const way = before ? height : height - FOOT.standsAt;
+          const count = Math.round(way / FOOT.stride);
+          for (let step = 0; step < count; step += 1) {
+            const share = (step + 1) / count;
+            const isLeft = made % 2 === 0;
+            made += 1;
+            // no two steps are alike: each lies a little beside its place and turns a little its own way
+            const place = {x: FOOT.pathX + (isLeft ? -1 : 1) * FOOT.side + 10 * (random() - 0.5), y: FOOT.standsAt + way * (1 - share) + 18 * (random() - 0.5)};
+            const start = (before ? stop.start : 0) + (step / count) * travelSeconds * 1.05;
+            const {picture, half} = makeFootprint({length: FOOT.length, isLeft, turn: (isLeft ? -0.10 : 0.10) + 0.08 * (random() - 0.5)});
+            // a footprint near the frame's edge lies on both frames
+            stop.press.add({picture, left: place.x - half, top: place.y - half, start});
+            before?.press.add({picture, left: place.x - half, top: place.y - half - height, start});
+          }
+        });
+      }
+
+      // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+      const drawStop = (stop, time) => {
+        const page = stop.sheet.getContext("2d");
+        const walk = direction === "up" ? {walkY: stop.number} : {walkX: (stop.number * width) / height};
+        page.drawImage(beach.draw({press: stop.press.paint(time), ...walk, time}), 0, 0);
+        stop.picture.draw(stop.photoSheet.getContext("2d"), clamp((time - stop.start) / (stop.end - stop.start)));
+        page.save();
+        page.translate(stop.middleX, print.middleY);
+        page.rotate(stop.tilt);
+        Object.assign(page, {shadowColor: "rgba(52, 32, 16, 0.62)", shadowBlur: 30, shadowOffsetX: 15, shadowOffsetY: 17, fillStyle: "#fbf8f0"});
+        page.fillRect(-print.width / 2, -print.height / 2, print.width, print.height);
+        page.shadowColor = "transparent";
+        page.drawImage(stop.photoSheet, -inner.width / 2, -inner.height / 2);
+        page.restore();
+
+        return stop.sheet;
+      };
+      const drawMoment = (time) => {
+        const number = Math.max(0, stopList.findLastIndex((stop) => time >= stop.start));
+        const stop = stopList[number];
+        const before = stopList[number - 1];
+        const share = clamp((time - stop.start) / travelSeconds);
+        const gone = ease(share);
+        if (before && share < 1) {
+          const [x, y] = direction === "up" ? [0, gone * height] : [-gone * width, 0];
+          context.drawImage(drawStop(before, time), Math.round(x), Math.round(y));
+          context.drawImage(drawStop(stop, time), Math.round(direction === "up" ? 0 : x + width), Math.round(direction === "up" ? y - height : 0));
+        } else {
+          context.drawImage(drawStop(stop, time), 0, 0);
+        }
+        kit.markField(canvas, `${listKey}.${stop.index}`, `${listKey}.${stop.index}.src`);
+        stopList.forEach((other) => other.wordList.forEach(({line, start}) => {
+          line.setShown(other === stop && (share >= 1 || !before) ? (time - start) / PRESS_SECONDS * (PRESS_SECONDS / PRINT_SECONDS) : 0);
+        }));
+        window.seaState = {time, shown: stop.photo.id, share, tilt: stop.tilt, inner, faceBoxes: stop.picture.listFaceBoxes(clamp((time - stop.start) / (stop.end - stop.start))),
+                           words: stop.wordList.map(({key, top, left, line}) => ({key, top, bottom: top + line.height, left, right: left + line.width}))};
+      };
+      kit.onSeek(drawMoment);
+      drawMoment(0);
+
+      // 5. The layout report looks at each photograph once the camera rests on it and at each word once it is pressed.
+      for (const {event, start} of eventList) {
+        kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + (event.action === "show" ? travelSeconds : PRESS_SECONDS) + 0.1));
+      }
+    });
+  }
+
+  window.SeaKit = {FONT, SEA_LOOK, WAVE_SECONDS, loadFont, makeSea, makeBeach, makeSheets, makeSeaLine, makePressedLine, makePress, pressLetters, layWords, placeAboveShore, findWaterTop, defineBeachRun,
+                   readRowShare: () => readRowShare(FONT)};
 })();

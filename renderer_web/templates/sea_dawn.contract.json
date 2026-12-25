@@ -1,7 +1,7 @@
 {
   "template": "sea_dawn",
   "hint": "Photos in moonlight on which the morning rises",
-  "use_for": "a part of a story that goes from a night, a fear or hard work into the light, in the sea-and-daylight look: a photo marked `night` fills the frame in blue moonlight, and at its `dawn` the morning light climbs over it from below with rays of sun until it stands in its own colours; at each `show` a line of sunlight crosses the frame and leaves the next photo; a place and a year come up at their words and leave again (`place`, `year`). Fits work at night, a flight, a danger that ends well, a song about the morning. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a part of the story with no night use `sea_wave`",
+  "use_for": "a part of a story that goes from a night, a fear or hard work into the light, in the sea-and-daylight look: a photo marked `night` fills the frame in blue moonlight, and at its `dawn` the morning light climbs over it from below with rays of sun until it stands in its own colours; at each `show` a line of sunlight crosses the frame and leaves the next photo; a place and a year come up at their words and leave again (`place`, `year`). Fits work at night, a flight, a danger that ends well, a song about the morning. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a part of the story with no night use `sea_steps`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 6},
   "data_schema": {
     "type": "object",

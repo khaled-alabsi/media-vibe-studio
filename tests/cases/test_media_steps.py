@@ -1277,24 +1277,24 @@ def test_a_scene_keeps_its_cached_clip_when_a_kit_only_other_pages_use_is_added_
     web_dir = Path(tempfile.mkdtemp())
     (web_dir / "templates").mkdir()
     (web_dir / "kit").mkdir()
-    (web_dir / "templates" / "sea_wave.html").write_text('<script src="../kit/sea_kit.js"></script>', encoding="utf-8")
+    (web_dir / "templates" / "sea_steps.html").write_text('<script src="../kit/sea_kit.js"></script>', encoding="utf-8")
     (web_dir / "kit" / "sea_kit.js").write_text('import "./water.js";', encoding="utf-8")
     (web_dir / "kit" / "water.js").write_text("const water = 1;", encoding="utf-8")
     (web_dir / "kit" / "runner_words.js").write_text("const words = 1;", encoding="utf-8")      # no page names it
     scene_build_service.WEB_RENDERER_DIR = web_dir
     try:
-        before = scene_build_service._compute_renderer_hash("sea_wave")
+        before = scene_build_service._compute_renderer_hash("sea_steps")
         (web_dir / "kit" / "train_kit.js").write_text("const train = 1;", encoding="utf-8")
         (web_dir / "templates" / "train_life.html").write_text(
             '<script src="../kit/train_kit.js"></script><script src="../kit/water.js"></script>', encoding="utf-8")
         harness.check("a new design's kit leaves the sea scene's key as it was",
-                      scene_build_service._compute_renderer_hash("sea_wave") == before)
+                      scene_build_service._compute_renderer_hash("sea_steps") == before)
         for name, text in (("sea_kit.js", 'import "./water.js"; // calmer'), ("water.js", "const water = 2;"),
                            ("runner_words.js", "const words = 2;")):
-            earlier = scene_build_service._compute_renderer_hash("sea_wave")
+            earlier = scene_build_service._compute_renderer_hash("sea_steps")
             (web_dir / "kit" / name).write_text(text, encoding="utf-8")
             harness.check(f"a change of {name} changes the sea scene's key",
-                          scene_build_service._compute_renderer_hash("sea_wave") != earlier)
+                          scene_build_service._compute_renderer_hash("sea_steps") != earlier)
     finally:
         scene_build_service.WEB_RENDERER_DIR = old_dir
 

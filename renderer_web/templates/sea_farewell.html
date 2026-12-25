@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sea_farewell</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/music_looks.css">
+<link rel="stylesheet" href="../kit/poster_kit.css">
+<link rel="stylesheet" href="../kit/sea_kit.css">
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="picture"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/poster_kit.js"></script>
+<script src="../kit/sea_kit.js"></script>
+<script>
+  // A person's death: the photograph lies large on the beach in its colours; at `remember` the camera draws back, the colours drain away, and the name and the
+  // years are pressed into the sand under it. At `wave` one wave runs up and takes the name along; the photograph stays, above
+  // dark wet sand with what the water leaves of the letters.
+  // data: {src, aim, name, born, died}; events: remember, wave (both name nothing).
+  const {SAFE, PRINT_SECONDS, ease, mix, makeCanvas} = PosterKit;
+  const {loadFont, makeBeach, makePress, pressLetters, layWords, WAVE_SECONDS} = SeaKit;
+  const DRAW_BACK_SECONDS = 2.2;
+  const LARGE = {width: 1010, height: 1440, middleY: 800};
+  const PRINT = {width: 780, height: 890, middleY: 565};
+  const BORDER = 24;
+  const WORDS = {top: 1112, mostSize: 128, smallSize: 92, waitSeconds: 1.5, seconds: 0.9, yearsWaitSeconds: 2.3};
+  const REACH = 0.452;                     // the wave's highest line lies between the photograph and the name
+  const NAME_GONE_SECONDS = 1.1;           // the water stands over the name this long after the wave has come in
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width, height} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    await loadFont();
+    const beach = await makeBeach({width, height});
+    const room = document.getElementById("room");
+    const canvas = Object.assign(document.getElementById("picture"), {width, height});
+    const context = canvas.getContext("2d");
+    const press = makePress({width, height});
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const rememberStart = eventList.find((entry) => entry.event.action === "remember")?.start ?? Infinity;
+    const waveStart = eventList.find((entry) => entry.event.action === "wave")?.start ?? Infinity;
+
+    // 1. The photograph at its two sizes.
+    const make = (print) => PosterKit.makePhoto({kit, data, src: data.src, aim: data.aim, width: print.width - 2 * BORDER, height: print.height - 2 * BORDER, push: 0, printPhoto: () => {}});
+    const [full, small] = await Promise.all([make(LARGE), make(PRINT)]);
+    const grey = makeCanvas(full.canvas.width, full.canvas.height);
+    const greyPage = grey.getContext("2d");
+    greyPage.filter = "grayscale(1)";
+    greyPage.drawImage(full.canvas, 0, 0);
+    kit.markField(canvas, "src", "src");
+
+    // 2. The name and the years in the sand under it.
+    const yearsText = data.born ? `${data.born} – ${data.died}` : String(data.died);
+    const wordList = layWords({room, wordDict: {main: {text: data.name, key: "name"}, small: {text: yearsText, key: "died"}}, left: SAFE.side, wide: width - 2 * SAFE.side, top: WORDS.top, bottom: SAFE.bottom, mostSize: WORDS.mostSize, smallSize: WORDS.smallSize});
+    wordList.forEach((word, row) => {
+      kit.registerText(`${word.key}:${row + 1}`, word.line.element);
+      kit.markField(word.line.element, word.key, word.key);
+      word.start = rememberStart + (word.key === "name" ? WORDS.waitSeconds : WORDS.yearsWaitSeconds);
+      pressLetters({press, text: word.text, size: word.line.size, left: word.left, top: word.top, start: word.start, seconds: WORDS.seconds});
+    });
+    const wave = {start: waveStart, reach: REACH};
+
+    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
+    const drawMoment = (time) => {
+      const back = ease((time - rememberStart) / DRAW_BACK_SECONDS);
+      const frame = {width: mix(LARGE.width, PRINT.width, back), height: mix(LARGE.height, PRINT.height, back), middleY: mix(LARGE.middleY, PRINT.middleY, back)};
+      const area = {left: (width - frame.width) / 2 + BORDER, top: frame.middleY - frame.height / 2 + BORDER, width: frame.width - 2 * BORDER, height: frame.height - 2 * BORDER};
+      context.drawImage(beach.draw({press: press.paint(time), wave, time}), 0, 0);
+      context.save();
+      Object.assign(context, {shadowColor: "rgba(52, 32, 16, 0.62)", shadowBlur: 30, shadowOffsetX: 15, shadowOffsetY: 17, fillStyle: "#fbf8f0"});
+      context.fillRect((width - frame.width) / 2, frame.middleY - frame.height / 2, frame.width, frame.height);
+      context.restore();
+      const from = full.placeAt(0);
+      const to = small.placeAt(0);
+      const now = {left: area.left + mix(from.left, to.left, back), top: area.top + mix(from.top, to.top, back), width: mix(from.width, to.width, back), height: mix(from.height, to.height, back)};
+      context.save();
+      context.beginPath();
+      context.rect(area.left, area.top, area.width, area.height);
+      context.clip();
+      context.drawImage(full.canvas, now.left, now.top, now.width, now.height);
+      context.globalAlpha = back;
+      context.drawImage(grey, now.left, now.top, now.width, now.height);
+      context.restore();
+      wordList.forEach(({line, start}) => line.setShown(time < waveStart + NAME_GONE_SECONDS ? (time - start) / PRINT_SECONDS : 0));
+      window.seaState = {time, back, area, waterTop: height * (1 - SeaKit.findWaterTop(wave, time)), wavePeak: waveStart + WAVE_SECONDS.up,
+                         faceBoxes: full.faceList.map((face) => ({left: now.left + face.x * now.width, right: now.left + (face.x + face.w) * now.width, top: now.top + face.y * now.height, bottom: now.top + (face.y + face.h) * now.height}))};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+
+    // 4. The layout report looks at the page once the name and the years stand, and once the wave has gone.
+    for (const {event, start} of eventList) {
+      const seconds = event.action === "remember" ? Math.min(WORDS.yearsWaitSeconds + WORDS.seconds, waveStart - start - 0.2) : WAVE_SECONDS.up + WAVE_SECONDS.down;
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + seconds + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

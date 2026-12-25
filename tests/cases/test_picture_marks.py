@@ -134,7 +134,8 @@ MARKED_AT_THE_END = {
     "sound_wave": ["songs.1", "songs.1.title", "songs.1.year"],
     "sound_quote": ["src", "words", "who"],
     "sea_shore": ["photos.1", "photos.1.name"],
-    "sea_wave": ["photos.2"],
+    "sea_steps": ["photos.2"],
+    "sea_farewell": ["src"],
     "sea_dawn": ["photos.1", "photos.1.place", "photos.1.year"],
     "sea_prints": ["prints.1", "prints.1.title", "prints.1.foot"],
     "sea_sand": ["src", "words", "who"],
@@ -252,8 +253,8 @@ def test_no_tool_leaves_its_picture_without_marks_defect():
     unmarked_list = []
     for contract_path in sorted(TEMPLATES.glob("*.contract.json")):
         page = (TEMPLATES / contract_path.name.replace(".contract.json", ".html")).read_text(encoding="utf-8")
-        # `definePhotoRun` is the whole page of three poster tools and marks what it draws
-        if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(")):
+        # `definePhotoRun` and `defineBeachRun` are the whole page of some tools and mark what they draw
+        if not any(call in page for call in ("kit.markField(", "kit.makeMarkLayer(", "data-piece", "PosterKit.definePhotoRun(", "SeaKit.defineBeachRun(")):
             unmarked_list.append(contract_path.name.split(".")[0])
     harness.check("every tool marks the things on its picture", not unmarked_list, f"these mark nothing: {unmarked_list}")
 

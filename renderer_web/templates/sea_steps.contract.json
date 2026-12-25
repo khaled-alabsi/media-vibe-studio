@@ -1,8 +1,8 @@
 {
-  "template": "sea_wave",
-  "hint": "Photo after photo, each left behind by a clear wave",
-  "use_for": "a part of a life told over photos that fill the frame, in the sea-and-daylight look: the photo stands dry and clear, and at each `show` a turquoise wave with white foam runs in from a corner, the left and the right by turns, covers it and leaves the next one; a place and a year come up at their words and leave again (`place`, `year`). Fits a beginning, a family, a meeting, a journey. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a night or a danger that ends well use `sea_dawn`, for songs or works with a title `sea_prints`",
-  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 6},
+  "template": "sea_steps",
+  "hint": "Photographs along a beach, bare footprints lead from one to the next",
+  "use_for": "a part of a life told as a walk, in the sea-and-daylight look: large photographs lie one behind the other on the sand of a beach, and at each `show` bare footprints go on beside them, step after step, while the camera follows them to the next one; a place and a year are pressed into the sand under their photograph (`place`, `year`). Fits a beginning, a family, a meeting, a journey, the later years. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`). For a night or a danger that ends well use `sea_dawn`, for songs or works with a title `sea_prints`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 12},
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -16,7 +16,7 @@
         "minItems": 1,
         "maxItems": 8,
         "shown_text": "id",
-        "description": "the photos in the order the voice tells them; the first is on screen from the scene's start",
+        "description": "the photos in the order the voice tells them; the first lies on the sand from the scene's start",
         "items": {
           "type": "object",
           "additionalProperties": false,
@@ -26,16 +26,16 @@
             "src": {
               "title": "The photo",
               "type": "string",
-              "hint": "It fills the frame",
+              "hint": "Printed with a white border",
               "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
-              "description": "`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"
+              "description": "`resource:<file>`: one of the request's pictures, at least 720 px wide and 1020 px tall"
             },
             "aim": {
               "title": "What stands in the middle",
               "type": "object",
               "additionalProperties": false,
               "required": ["x", "y"],
-              "description": "the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
+              "description": "the point of the photo wanted in the photograph's middle, in shares of its width and height; every face is kept whole. Left out: the largest face",
               "properties": {"x": {"title": "From the left edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}, "y": {"title": "From the top edge", "type": "number", "minimum": 0, "maximum": 1, "default": 0.5}}
             },
             "place": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name the voice says over this photo; it needs its own `place` event"},
@@ -48,27 +48,27 @@
   "ids": {"photo": "photos[].id"},
   "actions": {
     "show": {
-      "hint": "A wave leaves this photo",
+      "hint": "The footprints lead to this photo",
       "targets": "one photo id",
       "target_ids": "photo",
-      "does": "a wave runs over the photo that is there and leaves the named one in about two seconds. Put it on the word the photo belongs to. The first photo stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
+      "does": "bare footprints go on over the sand and the camera follows them to the named photo in about two seconds. Put it on the word the photo belongs to. The first photo lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
     },
     "place": {
-      "hint": "The place or the name comes up",
+      "hint": "The place or the name is pressed into the sand",
       "targets": "one photo id",
       "target_ids": "photo",
-      "does": "the named photo's place comes up in foam-white letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it"
+      "does": "the named photo's place is pressed into the sand under it letter after letter in about a second, and stays with its photo. Put it on the word that says it"
     },
     "year": {
-      "hint": "The year comes up",
+      "hint": "The year is pressed into the sand",
       "targets": "one photo id",
       "target_ids": "photo",
-      "does": "the named photo's year comes up in the colour of sunlight, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year"
+      "does": "the named photo's year is pressed into the sand, smaller under its place or alone in larger numerals, and stays with its photo. Put it on the first word of the year"
     }
   },
   "design_notes": [
-    "One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.",
-    "The wave covers the photo for about half a second: put `show` at least 2 seconds after the one before it.",
+    "One photo to a sentence, or two to a long one: a photo that lies longer than about 8 seconds needs another after it.",
+    "The walk to the next photo takes about two seconds: put `show` at least 3 seconds after the one before it, and a `place` or a `year` at least 2 seconds after its `show`.",
     "Give a `place` and a `year` only where the voice says them."
   ],
   "example": {

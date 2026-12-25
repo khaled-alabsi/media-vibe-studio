@@ -54,6 +54,24 @@
       "licence": "CC BY-SA 4.0",
       "used_by": "the `gold_disc_wall` web template: each song's plate",
       "made": "the plate's blank top band (710 x 78 px of the original) made 710 x 300"
+    },
+    {
+      "file": "beach/damp-sand-colour.jpg",
+      "what": "the colour of fine brown beach sand, two metres wide, photographed from above; it repeats without a seam",
+      "source_url": "https://polyhaven.com/a/damp_sand",
+      "author": "eye-candy.xyz (Poly Haven)",
+      "licence": "CC0 1.0",
+      "used_by": "the `sea_shore`, `sea_steps`, `sea_prints`, `sea_sand` and `sea_farewell` web templates, through `renderer_web/kit/sea_kit.js`: the ground of every page",
+      "made": "the 2048 x 2048 colour map, saved as JPEG quality 86; the page lights it and makes it paler"
+    },
+    {
+      "file": "beach/damp-sand-relief.jpg",
+      "what": "the relief of the same sand (a normal map): which way each point of its surface leans",
+      "source_url": "https://polyhaven.com/a/damp_sand",
+      "author": "eye-candy.xyz (Poly Haven)",
+      "licence": "CC0 1.0",
+      "used_by": "the same templates: the light on the grains",
+      "made": "the 2048 x 2048 normal map (OpenGL), saved as JPEG quality 88"
     }
   ]
 }

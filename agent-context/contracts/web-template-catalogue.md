@@ -616,7 +616,7 @@ Use for: the real facts of each fighter before an imagined fight, in one scene: 
 `web_data` shape:
 
 ```json
-{"required":["pages"],"properties":{"pages":{"type":"array","minItems":1,"maxItems":4,"description":"the pages in the order they come in","items":{"required":["id","name","side","photos"],"properties":{"id":"<id>","name":{"type":"string","minLength":1,"maxLength":20},"side":{"type":"string","enum":["first","second","evidence"]},"photos":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","src"],"properties":{"id":"<id>","src":{"type":"string","description":"`resource:<file>`: one of the request's pictures"}}}},"facts":{"type":"array","maxItems":4,"items":{"required":["id","label","value"],"properties":{"id":"<id>","label":{"type":"string","maxLength":14},"value":{"type":"string","maxLength":20}}}}}}}}}
+{"required":["tag","pages"],"properties":{"tag":{"type":"string","minLength":1,"maxLength":22},"pages":{"type":"array","minItems":1,"maxItems":4,"description":"the pages in the order they come in","items":{"required":["id","name","side","photos"],"properties":{"id":"<id>","name":{"type":"string","minLength":1,"maxLength":20},"side":{"type":"string","enum":["first","second","evidence"]},"photos":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","src"],"properties":{"id":"<id>","src":{"type":"string","description":"`resource:<file>`: one of the request's pictures"}}}},"facts":{"type":"array","maxItems":4,"items":{"required":["id","label","value"],"properties":{"id":"<id>","label":{"type":"string","maxLength":14},"value":{"type":"string","maxLength":20}}}}}}}}}
 ```
 
 Where the shape shows `"<name>"`, it stands for the part written here:
@@ -634,7 +634,7 @@ Actions:
 - `fact` (targets: one fact id): the named fact's plate slides in under the photo and stays. Put it on the word that says the value
 
 ```json
-{"template":"duel_files","header":"Duel files","web_data":{"pages":[{"id":"one","name":"Ada Fast","side":"first","photos":[{"id":"a","src":"sample:example-young.jpg"}],"facts":[{"id":"h","label":"Height","value":"170 cm"}]},{"id":"two","name":"Bo Tall","side":"second","photos":[{"id":"b","src":"sample:example-later.jpg"}],"facts":[{"id":"r","label":"Reach","value":"198 cm"}]}]},"animations":[{"animation":1,"events":[{"action":"open","targets":["one"]},{"action":"fact","targets":["h"]}]},{"animation":2,"events":[{"action":"open","targets":["two"]},{"action":"fact","targets":["r"]}]}]}
+{"template":"duel_files","header":"Duel files","web_data":{"tag":"Imagined fight","pages":[{"id":"one","name":"Ada Fast","side":"first","photos":[{"id":"a","src":"sample:example-young.jpg"}],"facts":[{"id":"h","label":"Height","value":"170 cm"}]},{"id":"two","name":"Bo Tall","side":"second","photos":[{"id":"b","src":"sample:example-later.jpg"}],"facts":[{"id":"r","label":"Reach","value":"198 cm"}]}]},"animations":[{"animation":1,"events":[{"action":"open","targets":["one"]},{"action":"fact","targets":["h"]}]},{"animation":2,"events":[{"action":"open","targets":["two"]},{"action":"fact","targets":["r"]}]}]}
 ```
 
 ## `duel_poster`
@@ -682,7 +682,7 @@ Actions:
 
 ## `duel_strip`
 
-Use for: the drawn what-if fight told beat by beat in one long scene: the poster paper tears open onto a night, each beat is one drawing in a lit frame with a short label under it, at `show` the camera glides down to it, the drawings before it dim, at `hit` the frame shakes and flashes, and a bar at the top moves towards whoever is ahead after that beat. Tall video only. Needs one drawing for each beat (`resource:<file>`), 7:9, of the invented fighters alone, with no words in it.
+Use for: the drawn what-if fight told beat by beat in one long scene: the poster paper tears open onto a night, each beat is one drawing in a lit frame with a short label under it, at `show` the camera glides down to it, at `label` its label comes in, at `hit` the frame shakes and flashes, and a bar at the top moves towards whoever is ahead after that beat. Tall video only. Needs one drawing for each beat (`resource:<file>`), 7:9, of the invented fighters alone, with no words in it.
 
 `web_data` shape:
 
@@ -694,11 +694,12 @@ Ids:
 - panel: panels[].id
 
 Actions:
-- `show` (targets: one beat id): the camera glides down to the named drawing, its label appears and the bar moves to its `lead`. The first beat's `show` stands on the scene's first word. Put each on the word that starts the beat
+- `show` (targets: one beat id): the camera glides down to the named drawing and the bar moves to its `lead`.The first beat's `show` stands on the scene's first word. Put each on the word that starts the beat
+- `label` (targets: one beat id): the label under the named drawing comes in. Put it on the word the label repeats or sums up, so it is never read before it is said
 - `hit` (targets: one beat id): the frame shakes and flashes once. Put it on the word that names the blow, only where a blow lands
 
 ```json
-{"template":"duel_strip","header":"Duel strip","web_data":{"names":["Fast","Tall"],"panels":[{"id":"one","src":"sample:example-young-tall.jpg","label":"They meet","lead":0},{"id":"two","src":"sample:example-later-tall.jpg","label":"The reach holds","lead":0.6},{"id":"three","src":"sample:example-young-tall.jpg","label":"Speed answers","lead":-0.4}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["one"]}]},{"animation":2,"events":[{"action":"show","targets":["two"]}]},{"animation":3,"events":[{"action":"show","targets":["three"]},{"action":"hit","targets":["three"]}]}]}
+{"template":"duel_strip","header":"Duel strip","web_data":{"names":["Fast","Tall"],"panels":[{"id":"one","src":"sample:example-young-tall.jpg","label":"They meet","lead":0},{"id":"two","src":"sample:example-later-tall.jpg","label":"The reach holds","lead":0.6},{"id":"three","src":"sample:example-young-tall.jpg","label":"Speed answers","lead":-0.4}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["one"]},{"action":"label","targets":["one"]}]},{"animation":2,"events":[{"action":"show","targets":["two"]},{"action":"label","targets":["two"]}]},{"animation":3,"events":[{"action":"show","targets":["three"]},{"action":"hit","targets":["three"]}]}]}
 ```
 
 ## `duel_verdict`
@@ -2404,7 +2405,7 @@ Actions:
 
 ## `sea_dawn`
 
-Use for: a part of a story that goes from a night, a fear or hard work into the light, in the sea-and-daylight look: a photo marked `night` fills the frame in blue moonlight, and at its `dawn` the morning light climbs over it from below with rays of sun until it stands in its own colours; at each `show` a line of sunlight crosses the frame and leaves the next photo; a place and a year come up at their words and leave again (`place`, `year`). Fits work at night, a flight, a danger that ends well, a song about the morning. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a part of the story with no night use `sea_wave`.
+Use for: a part of a story that goes from a night, a fear or hard work into the light, in the sea-and-daylight look: a photo marked `night` fills the frame in blue moonlight, and at its `dawn` the morning light climbs over it from below with rays of sun until it stands in its own colours; at each `show` a line of sunlight crosses the frame and leaves the next photo; a place and a year come up at their words and leave again (`place`, `year`). Fits work at night, a flight, a danger that ends well, a song about the morning. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a part of the story with no night use `sea_steps`.
 
 `web_data` shape:
 
@@ -2425,9 +2426,29 @@ Actions:
 {"template":"sea_dawn","header":"Sea dawn","web_data":{"photos":[{"id":"harbour","src":"sample:example-photo.jpg","night":true},{"id":"later","src":"sample:example-later.jpg","place":"Lisbon","year":1947}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["harbour"]}]},{"animation":2,"events":[{"action":"dawn","targets":["harbour"]}]},{"animation":3,"events":[{"action":"show","targets":["later"]},{"action":"place","targets":["later"],"at":0.4},{"action":"year","targets":["later"],"at":0.6}]}]}
 ```
 
+## `sea_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the sea-and-daylight look: the photo lies large on the sand of a beach in its colours; at `remember` the camera draws back while the colours drain away, and the name and the years are pressed into the sand under it; at `wave` one wave runs up, takes the name along and runs back, and the photograph stays above dark wet sand. Tall video only, once in a video. Needs one photo of the person as the request's picture (`resource:<file>`), a calm portrait. Other light looks have `memorial_fade`, dark ones `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a calm portrait of at least 500 x 700 px; every face is kept whole"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"}}}
+```
+
+Ids:
+
+Actions:
+- `remember` (targets: none): the camera draws back from the photo in about two seconds, while its colours drain away; the name and the years are then pressed into the sand under it. Put it on the words of the death
+- `wave` (targets: none): one wave runs up over the name in under two seconds and back in about three; the photograph stays dry, and the sand under it is dark and wet with a last trace of the letters. Put it at least 5.5 seconds after `remember`, on the words of what stays of the person, and let the scene go on for at least 5 seconds
+
+```json
+{"template":"sea_farewell","header":"Sea farewell","web_data":{"src":"sample:example-later.jpg","name":"Ada Example","born":1931,"died":2019},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"wave","targets":[]}]}]}
+```
+
 ## `sea_prints`
 
-Use for: a singer's best-known songs or works, or two or three moments with a title each, in the sea-and-daylight look: a printed photograph with a white border lies on pale sand, and its title is pressed into the sand under it letter after letter (`title`), then a smaller line (`foot`); at each `show` a wave from the side takes the print along and leaves the next one. Shows no record award. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). Other looks have `sound_wave`, `poster_wall`, and in the dark `gold_disc_wall`, which shows gold records.
+Use for: a singer's best-known songs or works, or two or three moments with a title each, in the sea-and-daylight look: a printed photograph with a white border lies on pale sand, and its title is pressed into the sand under it letter after letter (`title`), then a smaller line (`foot`); at each `show` the camera goes on over the sand to the next print beside it. Shows no record award. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). Other looks have `sound_wave`, `poster_wall`, and in the dark `gold_disc_wall`, which shows gold records.
 
 `web_data` shape:
 
@@ -2439,9 +2460,9 @@ Ids:
 - print: prints[].id
 
 Actions:
-- `show` (targets: one print id): a wave from the side takes the print that lies there along and leaves the named one in about two seconds. The first print lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
-- `title` (targets: one print id): the named print's title is pressed into the sand under it letter after letter in about a second and stays until the next wave. Put it on the word that says it
-- `foot` (targets: one print id): the named print's smaller line is pressed into the sand under its title and stays until the next wave. Put it on its word
+- `show` (targets: one print id): the camera goes on over the sand to the named print in a little over a second. The first print lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `title` (targets: one print id): the named print's title is pressed into the sand under it letter after letter in about a second and stays with its print. Put it on the word that says it
+- `foot` (targets: one print id): the named print's smaller line is pressed into the sand under its title and stays with its print. Put it on its word
 
 ```json
 {"template":"sea_prints","header":"Sea prints","web_data":{"prints":[{"id":"first","src":"sample:example-young.jpg","title":"Home Again","foot":"1962"},{"id":"second","src":"sample:example-later.jpg","title":"The Long Road","foot":"1964"}]},"animations":[{"animation":1,"events":[{"action":"title","targets":["first"]}]},{"animation":2,"events":[{"action":"foot","targets":["first"]}]},{"animation":3,"events":[{"action":"show","targets":["second"]},{"action":"title","targets":["second"],"at":0.6},{"action":"foot","targets":["second"],"at":0.8}]}]}
@@ -2449,7 +2470,7 @@ Actions:
 
 ## `sea_sand`
 
-Use for: a person's own words in the sea-and-daylight look: the photo fills the frame while the narrator leads in to the words; at `open` a pale beach comes up from the lower edge with a thin sheet of clear water between it and the photo; at `print` the words are pressed into the sand letter after letter as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
+Use for: a person's own words in the sea-and-daylight look: the photo fills the frame while the narrator leads in to the words; at `open` the sand of a beach comes up from the lower edge and buries the photo's lower part; at `print` the words are pressed into the sand letter after letter as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote.
 
 `web_data` shape:
 
@@ -2460,7 +2481,7 @@ Use for: a person's own words in the sea-and-daylight look: the photo fills the 
 Ids:
 
 Actions:
-- `open` (targets: none): the photo draws back in about two seconds until it stands in the upper half, and pale sand with a thin sheet of water at its edge comes up under it. Put it on the last words before the quotation
+- `open` (targets: none): the photo draws back in about two seconds until it stands in the upper half, and dry sand comes up over its lower edge. Put it on the last words before the quotation
 - `print` (targets: one of the names words and who): `words`: the words are pressed letter after letter over the time the voice speaks them, so put it at the start of the animation that speaks them; `who`: the name is pressed smaller under them
 
 ```json
@@ -2469,7 +2490,7 @@ Actions:
 
 ## `sea_shore`
 
-Use for: a singer's opening in the sea-and-daylight look: the portrait fills the frame from the first moment and clear turquoise water stands under the chin, its foam moving a little; the song (`song`) and the name (`name`) come up on the water at their words and stay; at each `show` a wave from below runs over the portrait and leaves the next one. Tall video only. Needs one to three portraits as the request's pictures (`resource:<file>`), each face in the upper half. Other looks have `sound_bars`, `poster_print`, and in the dark `stage_bar`.
+Use for: a singer's opening in the sea-and-daylight look: the portrait stands large in the sand of a beach from the first moment, while one wave runs back and leaves the sand under it smooth, dark and wet; into it the song (`song`) and the name (`name`) are pressed at their words and stay; at each `show` the next portrait comes softly in the first one's place. Tall video only. Needs one to three portraits as the request's pictures (`resource:<file>`), each face in the upper half. Other looks have `sound_bars`, `poster_print`, and in the dark `stage_bar`.
 
 `web_data` shape:
 
@@ -2481,34 +2502,34 @@ Ids:
 - photo: photos[].id
 
 Actions:
-- `show` (targets: one portrait id): a wave runs up over the portrait that is there and leaves the named one in about two seconds. The first portrait stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
-- `song` (targets: one portrait id): the song comes up in large foam-white letters on the water under the chin and stays until the next portrait. Put it on the word that says it
-- `name` (targets: one portrait id): the name comes up in the colour of sunlight, under the song when both stand on one portrait, and stays. Put it on the word that says it
+- `show` (targets: one portrait id): the named portrait comes softly in the place of the one before it, in a second; the words in the sand stay. The first portrait stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `song` (targets: one portrait id): the song is pressed in large letters into the sand the wave has left, letter after letter, and stays to the scene's end. Put it on the word that says it
+- `name` (targets: one portrait id): the name is pressed into the sand under the song, smaller, and stays. Put it on the word that says it
 
 ```json
 {"template":"sea_shore","header":"Sea shore","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg","song":"Home Again"},{"id":"later","src":"sample:example-photo.jpg","name":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"song","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"name","targets":["later"]}]}]}
 ```
 
-## `sea_wave`
+## `sea_steps`
 
-Use for: a part of a life told over photos that fill the frame, in the sea-and-daylight look: the photo stands dry and clear, and at each `show` a turquoise wave with white foam runs in from a corner, the left and the right by turns, covers it and leaves the next one; a place and a year come up at their words and leave again (`place`, `year`). Fits a beginning, a family, a meeting, a journey. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a night or a danger that ends well use `sea_dawn`, for songs or works with a title `sea_prints`.
+Use for: a part of a life told as a walk, in the sea-and-daylight look: large photographs lie one behind the other on the sand of a beach, and at each `show` bare footprints go on beside them, step after step, while the camera follows them to the next one; a place and a year are pressed into the sand under their photograph (`place`, `year`). Fits a beginning, a family, a meeting, a journey, the later years. Tall video only. Needs one to eight photos as the request's pictures (`resource:<file>`). For a night or a danger that ends well use `sea_dawn`, for songs or works with a title `sea_prints`.
 
 `web_data` shape:
 
 ```json
-{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the frame's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":8,"description":"the photos in the order the voice tells them; the first lies on the sand from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, at least 720 px wide and 1020 px tall"},"aim":{"required":["x","y"],"description":"the point of the photo wanted in the photograph's middle, in shares of its width and height; every face is kept whole. Left out: the largest face","properties":{"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}},"place":{"type":"string","maxLength":22,"description":"a place or a name the voice says over this photo; it needs its own `place` event"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the voice says over this photo, never the year the photo was taken; it needs its own `year` event"}}}}}}
 ```
 
 Ids:
 - photo: photos[].id
 
 Actions:
-- `show` (targets: one photo id): a wave runs over the photo that is there and leaves the named one in about two seconds. Put it on the word the photo belongs to. The first photo stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
-- `place` (targets: one photo id): the named photo's place comes up in foam-white letters under the face, or over it when the face stands low, and leaves after about 3 seconds. Put it on the word that says it
-- `year` (targets: one photo id): the named photo's year comes up in the colour of sunlight, with its place or alone in large numerals, and leaves after about 3 seconds. Put it on the first word of the year
+- `show` (targets: one photo id): bare footprints go on over the sand and the camera follows them to the named photo in about two seconds. Put it on the word the photo belongs to. The first photo lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action
+- `place` (targets: one photo id): the named photo's place is pressed into the sand under it letter after letter in about a second, and stays with its photo. Put it on the word that says it
+- `year` (targets: one photo id): the named photo's year is pressed into the sand, smaller under its place or alone in larger numerals, and stays with its photo. Put it on the first word of the year
 
 ```json
-{"template":"sea_wave","header":"Sea wave","web_data":{"photos":[{"id":"start","src":"sample:example-photo.jpg","year":1947},{"id":"band","src":"sample:example-young.jpg","place":"Lisbon"},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"year","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["band"]},{"action":"place","targets":["band"],"at":0.7}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
+{"template":"sea_steps","header":"Sea steps","web_data":{"photos":[{"id":"start","src":"sample:example-photo.jpg","year":1947},{"id":"band","src":"sample:example-young.jpg","place":"Lisbon"},{"id":"later","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"year","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["band"]},{"action":"place","targets":["band"],"at":0.7}]},{"animation":3,"events":[{"action":"show","targets":["later"]}]}]}
 ```
 
 ## `set_take`

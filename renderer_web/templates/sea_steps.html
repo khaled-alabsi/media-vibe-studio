@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>sea_wave</title>
+<title>sea_steps</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <link rel="stylesheet" href="../kit/music_looks.css">
 <link rel="stylesheet" href="../kit/poster_kit.css">
@@ -16,18 +16,10 @@
 <script src="../kit/poster_kit.js"></script>
 <script src="../kit/sea_kit.js"></script>
 <script>
-  // A part of a life: each photo fills the frame, dry and clear. A wave runs in from a corner, the left and the right by turns, covers it and leaves the
-  // next one. data and events: `definePhotoRun` in poster_kit.js, in the look of sea_kit.js.
-  const {SEA_LOOK, makeSea, makeSheets} = SeaKit;
-  const TURN = 0.95;                       // how far from straight up the wave runs, in radians
-  const DRY = -0.16;                       // between two waves the water stands outside the frame
-  let sea, sheets;
-
-  const drawChange = ({context, share, number, time, drawTop, drawBelow}) => {
-    const values = {share, turn: number % 2 ? TURN : -TURN, seconds: time, restBefore: DRY, restAfter: DRY};
-    context.drawImage(sea.draw("wave", {textures: sheets.take(context, drawTop, drawBelow), values}), 0, 0);
-  };
-  PosterKit.definePhotoRun({toolName: "sea_wave", changeSeconds: 1.8, drawChange, look: SEA_LOOK, prepare: (frame) => { sea = makeSea(frame); sheets = makeSheets(frame); }});
+  // A part of a life as a walk along a beach: photographs lie on the sand one behind the other, and bare footprints go on beside them, step after step, to
+  // the next one. A place and a year are pressed into the sand under their photograph.
+  // data: {photos: [{id, src, aim, place, year}]}; events: show, place, year (each names one photo).
+  SeaKit.defineBeachRun({toolName: "sea_steps", listKey: "photos", mainKey: "place", smallKey: "year", direction: "up", hasSteps: true, travelSeconds: 1.9, print: {width: 766, height: 1070, middleY: 652}});
 </script>
 </body>
 </html>

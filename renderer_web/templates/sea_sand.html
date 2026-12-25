@@ -16,17 +16,17 @@
 <script src="../kit/poster_kit.js"></script>
 <script src="../kit/sea_kit.js"></script>
 <script>
-  // A person's own words: the photo fills the frame while the narrator leads in; at `open` a pale beach comes up from the lower edge, a thin sheet of water
-  // between it and the photo; at `print` the words are pressed into the sand letter after letter, then who said them.
+  // A person's own words: the photo fills the frame while the narrator leads in; at `open` dry sand comes up over its lower part; at `print` the words are
+  // pressed into the sand letter after letter, then who said them. No water comes here: the words stay.
   // data: {src, aim, words, who}; events: open (none), print (one of "words", "who").
-  const {SAFE, PRINT_SECONDS, clamp, ease, mix, makeCanvas, breakLargest, findLineGap} = PosterKit;
-  const {loadFont, makeSea, makePressedLine, pressRows, placeAboveShore} = SeaKit;
+  const {SAFE, PRINT_SECONDS, ease, mix, makeCanvas, breakLargest, findLineGap} = PosterKit;
+  const {loadFont, makeBeach, makePress, pressLetters, makePressedLine, placeAboveShore} = SeaKit;
   const OPEN_SECONDS = 1.8;
-  const SHORE = {closed: -0.12, open: 0.525};   // the waterline's place, from the lower edge, in shares of the frame's height
-  const PHOTO_HEIGHT = 1010;               // the photo's part of the open page, its last hand's breadth under the water
-  const LOWEST_CHIN = 800;
+  const SHORE = {closed: -0.06, open: 0.500};   // where the sand begins, from the lower edge, in shares of the frame's height
+  const PHOTO_HEIGHT = 1010;               // the photo's part of the open page, its lower edge under the sand
+  const LOWEST_CHIN = 840;
   const PUSH_SHARE = 0.05;
-  const WORDS_TOP = 1040;
+  const WORDS_TOP = 1024;
   const WHO_PX = 80;
   const MOST_WORDS_PX = 170;
   const WHO_SECONDS = 0.9;
@@ -37,86 +37,68 @@
     const data = timeline.data;
     const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
     const font = await loadFont();
-    const sea = makeSea({width, height});
+    const beach = await makeBeach({width, height});
     const room = document.getElementById("room");
     const canvas = Object.assign(document.getElementById("picture"), {width, height});
     const context = canvas.getContext("2d");
     const photoSheet = makeCanvas(width, height);
+    const press = makePress({width, height});
 
-    // 1. The photo's two places: filling the frame, and above the shore with its chin clear of the water.
+    // 1. The photo's two places: filling the frame, and above the sand with its chin clear of it.
     const full = await PosterKit.makePhoto({kit, data, src: data.src, aim: data.aim, width, height, push: PUSH_SHARE, printPhoto: () => {}});
     const openPlace = placeAboveShore({picture: full, width, areaHeight: PHOTO_HEIGHT, lowestChin: LOWEST_CHIN});
 
-    // 2. The words, as large as the sand between the water and the safe frame's end allows.
+    // 2. When the words come: the letters are pressed over the time the voice speaks them.
+    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
+    const openStart = eventList.find((entry) => entry.event.action === "open")?.start ?? Infinity;
+    const findPrint = (target) => eventList.find((entry) => entry.event.action === "print" && entry.event.targets[0] === target);
+    const wordsEvent = findPrint("words");
+    const wordsEnd = wordsEvent ? timeline.animations.find((one) => one.index === wordsEvent.event.animation).end : 0;
+    const wordsSeconds = wordsEvent ? Math.max(1, 0.8 * (wordsEnd - wordsEvent.start)) : 1;
+
+    // 3. The words, as large as the sand under the photo allows.
     const wide = width - 2 * SAFE.side;
     const whoGap = data.who ? Math.max(18, findLineGap(font, MOST_WORDS_PX, WHO_PX)) : 0;
     const whoHeight = data.who ? WHO_PX * SeaKit.readRowShare() + whoGap : 0;
     const {lineList, size} = breakLargest({text: data.words, font, width: wide, height: SAFE.bottom - WORDS_TOP - whoHeight, mostLines: 6, mostSize: MOST_WORDS_PX});
     const wordList = lineList.map((text) => ({text, line: makePressedLine({parent: room, text, font, size, width: wide})}));
-    const place = (word, top, id, key) => {
-      Object.assign(word, {left: SAFE.side, top});
+    const place = ({word, top, id, key, start, seconds}) => {
+      Object.assign(word, {start});
       Object.assign(word.line.element.style, {left: `${SAFE.side}px`, top: `${top}px`});
       kit.registerText(id, word.line.element);
       kit.markField(word.line.element, key, key);
+      pressLetters({press, text: word.text, size: word.line.size, left: SAFE.side, top, start, seconds});
     };
-    let row = WORDS_TOP + (SAFE.bottom - WORDS_TOP - whoHeight - wordList.reduce((sum, {line}) => sum + line.height, 0)) / 2;
+    const totalLetters = wordList.reduce((sum, {text}) => sum + text.length, 0);
+    let row = Math.round(WORDS_TOP + (SAFE.bottom - WORDS_TOP - whoHeight - wordList.reduce((sum, {line}) => sum + line.height, 0)) / 2);
+    let count = 0;
     wordList.forEach((word, number) => {
-      place(word, row, `words:${number + 1}`, "words");
+      place({word, top: row, id: `words:${number + 1}`, key: "words", start: (wordsEvent?.start ?? Infinity) + (wordsSeconds * count) / totalLetters, seconds: (wordsSeconds * word.text.length) / totalLetters});
       row += word.line.height;
+      count += word.text.length;
     });
-    const who = data.who ? {text: data.who, line: makePressedLine({parent: room, text: data.who, font, size: WHO_PX, width: wide})} : null;
-    if (who) {
-      place(who, row + whoGap, "who", "who");
+    if (data.who) {
+      const who = {text: data.who, line: makePressedLine({parent: room, text: data.who, font, size: WHO_PX, width: wide})};
+      place({word: who, top: Math.round(row + whoGap), id: "who", key: "who", start: findPrint("who")?.start ?? Infinity, seconds: WHO_SECONDS});
+      wordList.push(who);
     }
     kit.markField(canvas, "src", "src");
-    const toRow = ({text, line, left, top}) => ({text, size: line.size, left, top});
-    const pressedWords = pressRows({rowList: wordList.map(toRow), width, height});
-    const pressedWho = who ? pressRows({rowList: [toRow(who)], width, height}) : null;
 
-    // 3. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
-    const eventList = timeline.events.map((event) => ({event, start: kit.findEventStart(timeline, event)}));
-    const openStart = eventList.find((entry) => entry.event.action === "open")?.start ?? Infinity;
-    const findPrint = (target) => eventList.find((entry) => entry.event.action === "print" && entry.event.targets[0] === target);
-    const wordsEvent = findPrint("words");
-    // the letters are pressed over the time the voice speaks them
-    const wordsEnd = wordsEvent ? timeline.animations.find((one) => one.index === wordsEvent.event.animation).end : 0;
-    const wordsSeconds = wordsEvent ? Math.max(1, 0.8 * (wordsEnd - wordsEvent.start)) : 1;
-    const totalLetters = wordList.reduce((sum, {text}) => sum + text.length, 0);
+    // 4. Drawing one moment. The picture depends only on the time, so a seek to any second draws the same.
     const drawMoment = (time) => {
       const open = ease((time - openStart) / OPEN_SECONDS);
       const now = PhotoCameraKit.mixPlaces(full.placeAt(time / Math.min(openStart, sceneEnd)), openPlace, open);
       photoSheet.getContext("2d").drawImage(full.canvas, now.left, now.top, now.width, now.height);
-      if (open <= 0) {
-        context.drawImage(photoSheet, 0, 0);
-      } else {
-        const lowestFace = Math.max(0, ...full.faceList.map((face) => now.top + (face.y + face.h) * now.height));
-        const values = {shore: mix(SHORE.closed, SHORE.open, open), seconds: time, chin: 1 - lowestFace / height};
-        const share = wordsEvent ? clamp((time - wordsEvent.start) / wordsSeconds) : 0;
-        context.drawImage(sea.draw("sand", {textures: {photo: {source: photoSheet}, pressed: {source: pressedWords, isStill: true}}, values: {...values, share}}), 0, 0);
-        const whoShare = clamp((time - (findPrint("who")?.start ?? Infinity)) / WHO_SECONDS);
-        if (who && whoShare > 0) {
-          const top = Math.round(who.top) - 6;
-          const strip = sea.draw("sand", {textures: {photo: {source: photoSheet}, pressed: {source: pressedWho, isStill: true}}, values: {...values, share: whoShare}});
-          context.drawImage(strip, 0, top, width, height - top, 0, top, width, height - top);
-        }
-        who?.line.setShown(whoShare * (WHO_SECONDS / PRINT_SECONDS));
-      }
-      let count = 0;
-      wordList.forEach(({text, line}) => {
-        const start = (wordsEvent?.start ?? Infinity) + (wordsSeconds * count) / totalLetters;
-        count += text.length;
-        line.setShown((time - start) / PRINT_SECONDS);
-      });
-      if (open <= 0) {
-        who?.line.setShown(0);
-      }
+      const picture = open <= 0 ? photoSheet : beach.draw({photo: photoSheet, press: press.paint(time), shore: mix(SHORE.closed, SHORE.open, open), time});
+      context.drawImage(picture, 0, 0);
+      wordList.forEach(({line, start}) => line.setShown(open > 0 ? (time - start) / PRINT_SECONDS : 0));
       window.seaState = {time, open, place: now, wordsTop: WORDS_TOP, shoreY: height * (1 - SHORE.open),
                          faceBoxes: full.faceList.map((face) => ({left: now.left + face.x * now.width, right: now.left + (face.x + face.w) * now.width, top: now.top + face.y * now.height, bottom: now.top + (face.y + face.h) * now.height}))};
     };
     kit.onSeek(drawMoment);
     drawMoment(0);
 
-    // 4. The layout report looks at the page once it is open and once its words stand.
+    // 5. The layout report looks at the page once it is open and once its words stand.
     for (const {event, start} of eventList) {
       const seconds = event.action === "open" ? OPEN_SECONDS : event.targets[0] === "words" ? wordsSeconds : WHO_SECONDS;
       kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, start + seconds + 0.1));

@@ -347,6 +347,10 @@ when it is relevant to your work. The constitution's opening says what this file
   with another picture of the same land by its colours (a 2002 and a 2021 picture of one sea), and a crop to another
   part of it passes. A long sentence that needs a second change often has it already: a new photo at its
   start is one change, a move on it is the second.
+- A design named after one thing (a sea, a train, a storm) uses that thing for every change of photo, since each tool of the design was
+  built around it: a singer Short had a wave in scene after scene, every scene passed its own check, and the owner asked what the waves
+  mean and why there are so many. Before the first tool of a new design is built, count over the whole planned video how often its main
+  thing moves, and write what it means each time; after the build, look at the video once for that thing alone.
 - The brush came back in video after video, each time under a smaller allowance (a tenth of the video, one circle), until
   the owner: "Dont ever use the fucking bruch". An allowance does not carry a "no": when he sends a tool back a second
   time, take it out of the styles, their templates and the build. A project copied from an older video still holds its

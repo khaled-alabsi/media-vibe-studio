@@ -219,7 +219,7 @@
       "titleIsDefault": true,
       "context": "Answers what the opening left open: where the singer comes from.",
       "turn": "from the beginning, to what the singer carries through the whole life",
-      "template": "sea_wave",
+      "template": "sea_steps",
       "data": {
         "photos": [
           {
@@ -801,7 +801,7 @@
       "titleIsDefault": true,
       "context": "Takes up what the danger left open, and leads into the later years.",
       "turn": "from one person helped, to many",
-      "template": "sea_wave",
+      "template": "sea_steps",
       "data": {
         "photos": [
           {

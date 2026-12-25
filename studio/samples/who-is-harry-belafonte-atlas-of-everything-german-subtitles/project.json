@@ -228,7 +228,7 @@
    "titleIsDefault": true,
    "context": "The song of rebellion left open what he rebelled against; now the poor boy and the rule his mother gave him.",
    "turn": "from a boy in a poor family, to a boy with a rule for his life",
-   "template": "sea_wave",
+   "template": "sea_steps",
    "data": {
     "photos": [
      {
@@ -895,7 +895,7 @@
    "titleIsDefault": true,
    "context": "The two friends were through, and the viewer wonders whether King would be safe; now the insurance, King's death, and the next people Harry helps.",
    "turn": "from one family he helped, to help for a whole country",
-   "template": "sea_wave",
+   "template": "sea_steps",
    "data": {
     "photos": [
      {

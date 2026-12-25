@@ -115,6 +115,7 @@
 
 ## `duel_files`
 
+- `tag` stands over every page: it says the fight is imagined while the real people are shown.
 - Every fact is from the research, sourced, and about the real person in the past: nothing about the imagined fight stands on these pages.
 
 ## `duel_poster`
@@ -442,10 +443,16 @@
 - Mark a photo `night` only where the words speak of a night or of work before the morning, never to make a sad part darker.
 - One photo to a sentence, or two to a long one.
 
+## `sea_farewell`
+
+- The wave has one meaning here, the life that is gone and what stays: use it once in a video, and use no other wave near it.
+- Put `wave` at least 5.5 seconds after `remember`, so the name and the years can be read, and end the scene at least 5 seconds after it, so the wet sand is seen.
+- Choose a calm portrait a family could put on the funeral card.
+
 ## `sea_prints`
 
 - One print to a song or a moment; a print that lies longer than about 8 seconds needs its title or its smaller line in between.
-- Put a `title` at least 2 seconds after its `show`, so the wave has run off before the letters come.
+- Put a `title` at least 1.5 seconds after its `show`, so the camera rests before the letters come.
 - A song that holds a gold record is shown as a photo here, never as an award: tell the award in another look's tool.
 
 ## `sea_sand`
@@ -457,14 +464,14 @@
 
 ## `sea_shore`
 
-- Choose portraits whose chin stands above the middle of the frame: the water never covers a face, so a low chin leaves little water for the words.
-- One portrait to a sentence. The song stands on the portrait that is there when the voice names it, the name on the last one.
-- The water is the look's own colour: set none.
+- Choose portraits whose chin stands above the middle of the photo: the sand begins a little under the frame's middle and never covers a face.
+- One portrait to a sentence. One song and one name stand in the sand, whichever portrait they belong to.
+- The wave comes by itself, once, and has gone before the first word: add no other wave in the scenes after it but the farewell's.
 
-## `sea_wave`
+## `sea_steps`
 
-- One photo to a sentence, or two to a long one: a photo that stays longer than about 8 seconds needs another after it.
-- The wave covers the photo for about half a second: put `show` at least 2 seconds after the one before it.
+- One photo to a sentence, or two to a long one: a photo that lies longer than about 8 seconds needs another after it.
+- The walk to the next photo takes about two seconds: put `show` at least 3 seconds after the one before it, and a `place` or a `year` at least 2 seconds after its `show`.
 - Give a `place` and a `year` only where the voice says them.
 
 ## `set_take`

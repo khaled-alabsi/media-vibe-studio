@@ -224,7 +224,7 @@ const LIFE = {
   sound_string: PHOTO_RUN,
   sound_bars: NAMED_PORTRAITS,
   sea_shore: NAMED_PORTRAITS,
-  sea_wave: PHOTO_RUN,
+  sea_steps: PHOTO_RUN,
   sea_dawn: PHOTO_RUN,
   film_reel: {
     read: readLife("frames", (one) => ({year: one.year, label: one.caption, keep: one.keep})),
@@ -411,6 +411,8 @@ const writeMemorial = (entry, {items, photos, ...data}) => {
 };
 // the farewells of the comic, the jewel case, the pop-up book and the night train find the face by themselves, and their further photos stay with them
 const writeFarewell = (entry, {items, face, photos, ...data}) => ({data, events: [[{action: "remember", targets: []}]]});
+// the sand has room for the name and the years alone
+const writeSandFarewell = (entry, {place, ...content}) => writeFarewell(entry, content);
 
 const withJob = (job, lookDict) => Object.fromEntries(Object.entries(lookDict).map(([name, look]) => [name, {job, settings: [], ...look}]));
 
@@ -423,5 +425,6 @@ export const PHOTO_LOOKS = {
   ...withJob("who", WHO),
   ...withJob("memorial", {memorial_photo: {read: readMemorial, write: writeMemorial}, memorial_fade: {read: readMemorial, write: writeMemorial},
                           comic_farewell: {read: readMemorial, write: writeFarewell}, jewel_farewell: {read: readMemorial, write: writeFarewell},
-                          popup_farewell: {read: readMemorial, write: writeFarewell}, train_farewell: {read: readMemorial, write: writeFarewell}}),
+                          popup_farewell: {read: readMemorial, write: writeFarewell}, train_farewell: {read: readMemorial, write: writeFarewell},
+                          sea_farewell: {read: readMemorial, write: writeSandFarewell}}),
 };

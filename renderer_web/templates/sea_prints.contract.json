@@ -1,7 +1,7 @@
 {
   "template": "sea_prints",
   "hint": "Printed photos on a beach, their titles pressed into the sand",
-  "use_for": "a singer's best-known songs or works, or two or three moments with a title each, in the sea-and-daylight look: a printed photograph with a white border lies on pale sand, and its title is pressed into the sand under it letter after letter (`title`), then a smaller line (`foot`); at each `show` a wave from the side takes the print along and leaves the next one. Shows no record award. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). Other looks have `sound_wave`, `poster_wall`, and in the dark `gold_disc_wall`, which shows gold records",
+  "use_for": "a singer's best-known songs or works, or two or three moments with a title each, in the sea-and-daylight look: a printed photograph with a white border lies on pale sand, and its title is pressed into the sand under it letter after letter (`title`), then a smaller line (`foot`); at each `show` the camera goes on over the sand to the next print beside it. Shows no record award. Tall video only. Needs one to five photos as the request's pictures (`resource:<file>`). Other looks have `sound_wave`, `poster_wall`, and in the dark `gold_disc_wall`, which shows gold records",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 12},
   "data_schema": {
     "type": "object",
@@ -48,27 +48,27 @@
   "ids": {"print": "prints[].id"},
   "actions": {
     "show": {
-      "hint": "A wave leaves this print on the sand",
+      "hint": "The camera goes on to this print",
       "targets": "one print id",
       "target_ids": "print",
-      "does": "a wave from the side takes the print that lies there along and leaves the named one in about two seconds. The first print lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
+      "does": "the camera goes on over the sand to the named print in a little over a second. The first print lies there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
     },
     "title": {
       "hint": "The title is pressed into the sand",
       "targets": "one print id",
       "target_ids": "print",
-      "does": "the named print's title is pressed into the sand under it letter after letter in about a second and stays until the next wave. Put it on the word that says it"
+      "does": "the named print's title is pressed into the sand under it letter after letter in about a second and stays with its print. Put it on the word that says it"
     },
     "foot": {
       "hint": "The smaller line is pressed into the sand",
       "targets": "one print id",
       "target_ids": "print",
-      "does": "the named print's smaller line is pressed into the sand under its title and stays until the next wave. Put it on its word"
+      "does": "the named print's smaller line is pressed into the sand under its title and stays with its print. Put it on its word"
     }
   },
   "design_notes": [
     "One print to a song or a moment; a print that lies longer than about 8 seconds needs its title or its smaller line in between.",
-    "Put a `title` at least 2 seconds after its `show`, so the wave has run off before the letters come.",
+    "Put a `title` at least 1.5 seconds after its `show`, so the camera rests before the letters come.",
     "A song that holds a gold record is shown as a photo here, never as an award: tell the award in another look's tool."
   ],
   "example": {

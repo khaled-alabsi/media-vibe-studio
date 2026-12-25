@@ -1,7 +1,7 @@
 {
   "template": "sea_sand",
   "hint": "Somebody's own words pressed into the sand under a photo",
-  "use_for": "a person's own words in the sea-and-daylight look: the photo fills the frame while the narrator leads in to the words; at `open` a pale beach comes up from the lower edge with a thin sheet of clear water between it and the photo; at `print` the words are pressed into the sand letter after letter as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote",
+  "use_for": "a person's own words in the sea-and-daylight look: the photo fills the frame while the narrator leads in to the words; at `open` the sand of a beach comes up from the lower edge and buries the photo's lower part; at `print` the words are pressed into the sand letter after letter as the voice speaks them, then who said them. Tall video only. Needs one photo as the request's picture (`resource:<file>`). Other looks have `sound_quote`, `poster_quote`, and in the dark `text_card` of kind quote",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 12},
   "data_schema": {
     "type": "object",
@@ -32,7 +32,7 @@
     "open": {
       "hint": "The beach comes up under the photo",
       "targets": "none",
-      "does": "the photo draws back in about two seconds until it stands in the upper half, and pale sand with a thin sheet of water at its edge comes up under it. Put it on the last words before the quotation"
+      "does": "the photo draws back in about two seconds until it stands in the upper half, and dry sand comes up over its lower edge. Put it on the last words before the quotation"
     },
     "print": {
       "hint": "The words, or who said them, are pressed into the sand",

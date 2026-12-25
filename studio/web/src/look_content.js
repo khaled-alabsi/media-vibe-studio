@@ -255,7 +255,7 @@ const ITEM_LISTS = {
   train_life: "frames", train_roles: "frames", train_photo: "photos",
   poster_fold: "photos", poster_tear: "photos", poster_column: "photos", poster_wall: "posters", thread_cloth: "photos", book_pages: "pages",
   sound_bars: "photos", sound_rings: "photos", sound_string: "photos", sound_wave: "songs", spotlight_photo: "spots", brush_photo: "spots",
-  sea_shore: "photos", sea_wave: "photos", sea_dawn: "photos", sea_prints: "prints",
+  sea_shore: "photos", sea_steps: "photos", sea_dawn: "photos", sea_prints: "prints",
   face_tour: "faces", arcade_machine: "games", map: "places", globe: "places", bar_panels: "cases", racing_bars: "items", results_table: "rows",
   heat_map: "rows", data_structure: "values", linked_list: "values",
 };

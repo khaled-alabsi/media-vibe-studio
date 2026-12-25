@@ -518,7 +518,7 @@ class RenderSettings(_Overlayable):
         "train_roles", "train_photo", "train_life", "train_quote", "train_farewell",
         "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
         "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote",
-        "sea_shore", "sea_wave", "sea_dawn", "sea_prints", "sea_sand",
+        "sea_shore", "sea_steps", "sea_dawn", "sea_prints", "sea_sand", "sea_farewell",
         "thread_quote", "thread_cloth", "book_quote", "book_pages",
         "duel_poster", "duel_files", "duel_strip", "duel_verdict"])
     # the templates drawn for the tall frame alone: in a wide one the first two refuse a photo whose chin leaves no room under it, the
@@ -533,7 +533,7 @@ class RenderSettings(_Overlayable):
         "train_roles", "train_photo", "train_life", "train_quote", "train_farewell",
         "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
         "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote",
-        "sea_shore", "sea_wave", "sea_dawn", "sea_prints", "sea_sand",
+        "sea_shore", "sea_steps", "sea_dawn", "sea_prints", "sea_sand", "sea_farewell",
         "thread_quote", "thread_cloth", "book_quote", "book_pages",
         "duel_poster", "duel_files", "duel_strip", "duel_verdict"])
     # the templates whose picture fills the whole frame: their page is given no headline, which would lie over a face or a frame, and the
@@ -548,7 +548,7 @@ class RenderSettings(_Overlayable):
         "train_roles", "train_photo", "train_life", "train_quote", "train_farewell",
         "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
         "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote",
-        "sea_shore", "sea_wave", "sea_dawn", "sea_prints", "sea_sand",
+        "sea_shore", "sea_steps", "sea_dawn", "sea_prints", "sea_sand", "sea_farewell",
         "thread_quote", "thread_cloth", "book_quote", "book_pages",
         "duel_poster", "duel_files", "duel_strip", "duel_verdict"])
 

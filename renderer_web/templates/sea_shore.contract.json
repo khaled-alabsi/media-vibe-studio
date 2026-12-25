@@ -1,7 +1,7 @@
 {
   "template": "sea_shore",
-  "hint": "A singer's portrait with clear water standing under the chin",
-  "use_for": "a singer's opening in the sea-and-daylight look: the portrait fills the frame from the first moment and clear turquoise water stands under the chin, its foam moving a little; the song (`song`) and the name (`name`) come up on the water at their words and stay; at each `show` a wave from below runs over the portrait and leaves the next one. Tall video only. Needs one to three portraits as the request's pictures (`resource:<file>`), each face in the upper half. Other looks have `sound_bars`, `poster_print`, and in the dark `stage_bar`",
+  "hint": "A singer's portrait on a beach, the song and the name written into wet sand",
+  "use_for": "a singer's opening in the sea-and-daylight look: the portrait stands large in the sand of a beach from the first moment, while one wave runs back and leaves the sand under it smooth, dark and wet; into it the song (`song`) and the name (`name`) are pressed at their words and stay; at each `show` the next portrait comes softly in the first one's place. Tall video only. Needs one to three portraits as the request's pictures (`resource:<file>`), each face in the upper half. Other looks have `sound_bars`, `poster_print`, and in the dark `stage_bar`",
   "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 12},
   "data_schema": {
     "type": "object",
@@ -48,28 +48,28 @@
   "ids": {"photo": "photos[].id"},
   "actions": {
     "show": {
-      "hint": "A wave leaves this portrait",
+      "hint": "This portrait comes in",
       "targets": "one portrait id",
       "target_ids": "photo",
-      "does": "a wave runs up over the portrait that is there and leaves the named one in about two seconds. The first portrait stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
+      "does": "the named portrait comes softly in the place of the one before it, in a second; the words in the sand stay. The first portrait stands there by itself; name it in a `show` of the first animation when no word comes there, since a scene's first animation needs an action"
     },
     "song": {
-      "hint": "The song's name comes up on the water",
+      "hint": "The song's name is pressed into the wet sand",
       "targets": "one portrait id",
       "target_ids": "photo",
-      "does": "the song comes up in large foam-white letters on the water under the chin and stays until the next portrait. Put it on the word that says it"
+      "does": "the song is pressed in large letters into the sand the wave has left, letter after letter, and stays to the scene's end. Put it on the word that says it"
     },
     "name": {
-      "hint": "The singer's name comes up on the water",
+      "hint": "The singer's name is pressed into the wet sand",
       "targets": "one portrait id",
       "target_ids": "photo",
-      "does": "the name comes up in the colour of sunlight, under the song when both stand on one portrait, and stays. Put it on the word that says it"
+      "does": "the name is pressed into the sand under the song, smaller, and stays. Put it on the word that says it"
     }
   },
   "design_notes": [
-    "Choose portraits whose chin stands above the middle of the frame: the water never covers a face, so a low chin leaves little water for the words.",
-    "One portrait to a sentence. The song stands on the portrait that is there when the voice names it, the name on the last one.",
-    "The water is the look's own colour: set none."
+    "Choose portraits whose chin stands above the middle of the photo: the sand begins a little under the frame's middle and never covers a face.",
+    "One portrait to a sentence. One song and one name stand in the sand, whichever portrait they belong to.",
+    "The wave comes by itself, once, and has gone before the first word: add no other wave in the scenes after it but the farewell's."
   ],
   "example": {
     "data": {
