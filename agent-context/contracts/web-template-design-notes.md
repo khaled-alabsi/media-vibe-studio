@@ -316,6 +316,19 @@
 - A speed that changes (a spill, the dial) replaces the one big number: give it in `spills[].speed` or in the dial position's `speed`; the screen with the number is shown by itself when it is not up.
 - Tall: the file sits on top, the laptop under it, the stack of blocks inside the deck and the dial under that, all inside the area a phone's player leaves free.
 
+## `letter_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- Take a calm photo of head and shoulders on a light, plain background: a dark one prints a grey square on the paper.
+- At the end of the video use the same photo and the same words with `still`.
+
+## `letter_table`
+
+- What comes with the post is what happens next in the story: a face the words name, a message somebody got. Never a photo of a place seen from a street or of a crowd; that belongs on a full screen photo.
+- Write only words a source quotes on a letter or a telegram, and open it at the sentence that tells of it.
+- Let the post fall only where the words say that many people wrote.
+- Give every sentence of more than about 6 seconds two things, or tell it on full screen photos.
+
 ## `lobby_wall`
 
 - Read each photo before you set its crop: `focus_x` and `focus_y` are the place of the photo, in percent, that stays in the frame's middle (a face: its middle), and `zoom` crops tighter round it. The frame is almost square, so a tall photo of a figure needs a zoom of 1.3 to 1.6 on the face, and a wide photo of a crowd a zoom of 3 or more on the one face that matters.

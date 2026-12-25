@@ -1646,6 +1646,46 @@ Actions:
 {"template":"layer_stack","header":"Layer stack","web_data":{"layers":[{"id":"app","name":"Application","note":"HTTP: GET /home"},{"id":"transport","name":"Transport","note":"TCP: port 443"},{"id":"internet","name":"Internet","note":"IP: 10.0.0.7"},{"id":"link","name":"Link","note":"Ethernet frame"}],"labels":["Phone"]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"down","targets":["GET /home","transport"]}]},{"animation":3,"events":[{"action":"down","targets":["GET /home","internet"]}]},{"animation":4,"events":[{"action":"down","targets":["GET /home"]}]}]}
 ```
 
+## `letter_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the letters look: an old letter lies open on a wooden desk by a window, the person's portrait is printed on its head, and under it each word comes up in ink while the voice says it. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), head and shoulders, best on a plain light background, and the words as they are spoken. In any other look use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, head and shoulders of the person who said the words; the letter shows a square part of it in grey ink, with the face whole, and its sides fade into the paper"},"words":{"type":"string","minLength":2,"maxLength":130,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"still":{"type":"boolean","description":"true for the letter that brings the words back at the end of the video: every word stands on the paper, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `write` (targets: none): the person's words come up on the letter one by one in ink, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"letter_quote","header":"Letter quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great."},"animations":[{"animation":1,"events":[{"action":"write","targets":[]}]}]}
+```
+
+## `letter_table`
+
+Use for: a part of a story told over photos, in the letters look: envelopes slide onto a wooden desk by a window and open, a photo comes out of each, and a telegram or a letter unfolds with its words. The post can fall until the desk is full, for many people who wrote. The viewer comes close to each thing once it lies open. Subtitles stand under it. Tall video only. One scene can hold up to 10 things. Needs photos as the request's pictures (`resource:<file>`), and the words of a telegram or letter as its source has them. For a film clip use `footage_mix`; for photos with no post in the story use `footage_mix` or `year_ruler`.
+
+`web_data` shape:
+
+```json
+{"required":["things"],"properties":{"things":{"type":"array","minItems":1,"maxItems":10,"description":"the photos, letters and telegrams in the order the voice tells them","items":{"required":["id","kind"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"kind":{"enum":["photo","letter","telegram"],"description":"photo: an envelope opens and the photo comes out of it. letter, telegram: a folded paper opens and its words come up"},"src":{"type":"string","description":"`resource:<file>`, for a photo: one of the request's pictures; the print shows a tall part of it, 3 wide to 4 high, with the face whole"},"words":{"type":"string","maxLength":130,"description":"for a letter or a telegram: its real words as the source has them, cut to the sentence the voice speaks of. Never invented words"}}}},"post_count":{"type":"integer","minimum":6,"maximum":30,"description":"the envelopes `post` lets fall; about 26 fill the desk"}}}
+```
+
+Ids:
+- thing: things[].id
+
+Actions:
+- `open` (targets: one thing id): what lay on the desk slides away, and this thing comes and opens within about 2 seconds, so its photo or its first words are there as its word is said. The viewer comes close when it stays longer than about 4 seconds. The scene's first thing is on its way as the scene opens. At least 2.6 seconds after the action before it; each thing is opened once
+- `post` (targets: none): closed envelopes fall onto the desk one after the other for up to 5 seconds and lie over each other; the next `open` takes them away. For many people who wrote, never as a way to change the picture
+
+```json
+{"template":"letter_table","header":"Letter table","web_data":{"things":[{"id":"young","kind":"photo","src":"sample:example-young-tall.jpg"},{"id":"news","kind":"telegram","words":"COME HOME AT ONCE. THE SHOW IS YOURS."}]},"animations":[{"animation":1,"events":[{"action":"open","targets":["young"]}]},{"animation":2,"events":[{"action":"open","targets":["news"],"at":0.3}]},{"animation":3,"events":[{"action":"post","targets":[],"at":0.3}]}]}
+```
+
 ## `lineup`
 
 Use for: two to five contenders set against each other at once, side by side or one after another full screen (parade, slideshow): several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders facing each other with a VS between them use versus.

@@ -184,6 +184,15 @@ const MIRROR_RUN = {
   },
 };
 
+// The letters show the photos alone, each out of an envelope; the words of a letter or a telegram and the falling post stay with the look.
+const LETTER_RUN = {
+  read: (data) => ({items: data.things.filter((one) => one.kind === "photo").map(({id, src}) => ({id, src}))}),
+  write: (entry, content) => {
+    const things = writeItems(listLimits(entry, "things"), content.items, (item) => ({kind: "photo", src: item.src ?? NO_PICTURE}), () => ({kind: "photo", ...sparePicture()}));
+    return {data: {things}, events: placeOneByOne(things, content.items, (one) => [{action: "open", targets: [one.id]}])};
+  },
+};
+
 // The comic look, the jewel case look and the pop-up book look tell a life with the same data: events with years that end on the whole page
 // or necklace, a run of roles with no words, and photos with a name.
 const YEARS_THEN_WHOLE = {
@@ -245,6 +254,7 @@ const LIFE = {
   book_pages: BOOK_RUN,
   card_table: CARD_RUN,
   mirror_table: MIRROR_RUN,
+  letter_table: LETTER_RUN,
   poster_fold: PHOTO_RUN,
   poster_tear: PHOTO_RUN,
   poster_column: PHOTO_RUN,
@@ -399,6 +409,11 @@ const WORDS = {
     settings: ["rank", "suit", "still"],
   },
   mirror_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
+    settings: ["still"],
+  },
+  letter_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words}),
     write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
     settings: ["still"],
