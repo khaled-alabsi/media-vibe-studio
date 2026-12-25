@@ -116,6 +116,13 @@ def test_the_farewell_shows_the_name_and_the_years_and_then_the_ride_goes_on():
     harness.check("the name and both years stand after them", "Ada Example" in _list_texts(rest) and any("1931" in text and "2019" in text for text in _list_texts(rest)), str(rest["wordList"]))
     harness.check("they stand inside what a phone shows", all(_is_inside(word) for word in rest["wordList"]), str(rest["wordList"]))
     harness.check("at the end the ride has gone on", end["isLeaving"] and end["photoId"] is None, str(end))
+    harness.check("no word is read off a billboard the ride has left", _list_texts(end) == [], str(end["wordList"]))
+
+
+def test_the_years_never_lie_on_a_face():
+    data = {"src": _write_photo(1220), "name": "Ada Example", "born": 1931, "died": 2019}
+    [result] = page_probe.probe_results([_make_case("highway_farewell", data, [(1, _event("remember", at=0.5))], 5.0, [{"x": 0.1, "y": 0.3, "w": 0.8, "h": 0.65}])])
+    harness.check("a face as low as the plate on both sides is refused", "would lie on a face" in str(result.get("error")), str(result))
 
 
 def test_a_sign_with_neither_a_thing_nor_a_drawing_is_refused():

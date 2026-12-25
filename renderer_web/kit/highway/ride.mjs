@@ -42,9 +42,10 @@ export function planRide({ boardList = [], signList = [], duration, light, isRol
   const spare = Math.floor((LAST_BOARD - FIRST_BOARD) / BOARD_GAP) + 1 - boardList.length;     // the ride starts further along the road from scene to scene
   const first = FIRST_BOARD + BOARD_GAP * (spare > 0 ? startSeed % (spare + 1) : 0);
   BOARDS = boardList.map((board, number) => Object.assign(board, { z: first + number * BOARD_GAP, x: 6.4 }));
+  if (isLeaving) BOARDS.at(-1).until = LEAVE_AT;     // what stands on a board is read, and judged, only while the ride rests before it
   KEYS = []; SIGNS = [];
   BOARDS.forEach((board, number) => {
-    const rest = board.z - BOARD.stop, until = Math.min(board.until, LEAVE_AT), creep = clamp(0.08 * (until - board.at), 0.1, 0.7);
+    const rest = board.z - BOARD.stop, { until } = board, creep = clamp(0.08 * (until - board.at), 0.1, 0.7);
     if (number === 0 && isRollingIn) KEYS.push({ t: 0, z: rest - ROLL_IN.metres, v: ROLL_IN.speed, x: LANE + 1.6, hor: 1010 });
     if (number > 0) {
       const last = KEYS.at(-1), long = board.at - last.t;

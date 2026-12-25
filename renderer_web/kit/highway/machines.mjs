@@ -40,12 +40,13 @@ export function makeMotorcycle(colour = "#b3301c") {
   bike.add(put(makeWheel(0.33, 0.085), -0.72, 0.33, 0), put(makeWheel(0.35, 0.05), 1.18, 0.35, 0));
   for (const z of [-0.085, 0.085]) {
     bike.add(tube([V(1.18, 0.35, z), V(0.42, 1.12, z)], 0.021, chrome, { smoothness: 8 }));
-    bike.add(tube([V(0.36, 1.1, z), V(0.3, 1.3, z * 2.2), V(0.18, 1.52, z * 4.4), V(-0.02, 1.5, z * 5)], 0.014, chrome));
+    bike.add(tube([V(0.44, 1.1, z), V(0.32, 1.3, z * 2.2), V(0.18, 1.52, z * 4.4), V(-0.02, 1.5, z * 5)], 0.014, chrome));
     bike.add(put(cylinder(0.02, 0.02, 0.13, rubber), -0.08, 1.49, z * 5, [0, 0, Math.PI / 2 - 0.15]));
     bike.add(tube([V(-0.72, 0.33, z * 1.4), V(-0.3, 0.33, z * 1.6), V(0.02, 0.3, z * 1.3)], 0.018, chrome));
     bike.add(tube([V(-0.72, 0.33, z * 1.4), V(-0.5, 0.62, z * 1.2), V(-0.12, 0.72, z * 0.6), V(0.38, 1.02, 0)], 0.018, paint));
     bike.add(tube([V(-0.62, 0.62, z * 1.3), V(-0.8, 1.05, z * 1.3), V(-0.86, 1.36, z * 0.7), V(-0.87, 1.42, 0)], 0.012, chrome));
   }
+  bike.add(put(cylinder(0.026, 0.026, 0.23, chrome), 0.44, 1.1, 0, [Math.PI / 2, 0, 0]), put(cylinder(0.026, 0.026, 0.23, chrome), 0.52, 1.02, 0, [Math.PI / 2, 0, 0]));     // the clamps that hold fork and bars together
   bike.add(tube([V(0.38, 1.02, 0), V(0.26, 0.6, 0), V(0.2, 0.26, 0), V(-0.1, 0.24, 0), V(-0.34, 0.34, 0)], 0.022, paint));
   // the tank: a drop with a cream side
   const tank = put(ball(1, paint), 0.12, 0.93, 0, [0, 0, 0.16], [0.33, 0.145, 0.135]);
