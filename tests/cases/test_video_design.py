@@ -36,8 +36,8 @@ def _run_pick_design(project_file: Path | None = None,
 
 def test_every_design_of_the_singer_style_says_its_atmosphere_and_its_themes():
     name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style=STYLE)
-    harness.check("the three accepted designs are there to choose from",
-                  {"stage-and-records", "concert-poster", "sound-picture"} <= set(name_list), str(name_list))
+    harness.check("the four designs are there to choose from",
+                  {"stage-and-records", "concert-poster", "sound-picture", "sea-and-daylight"} <= set(name_list), str(name_list))
     theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style=STYLE, design_name=name)
                   for name in name_list]
     thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]

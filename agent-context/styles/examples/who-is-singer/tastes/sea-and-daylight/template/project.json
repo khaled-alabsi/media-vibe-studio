@@ -1,0 +1,1054 @@
+{
+  "name": "Who is singer, sea and daylight: template",
+  "kind": "short",
+  "concept": "who-is",
+  "videoStyle": "who-is-singer",
+  "language": "en",
+  "style": "whiteboard",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "face": "young-woman",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "pictures": [
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-beginning-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-turning-point-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-songs-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-songs-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-songs-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-people-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-people-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-people-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-own-voice-clip.mp4",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-danger-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s08-late-years-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s09-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s10-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s11-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01-opening",
+      "title": "Opening: the singer's face above the water",
+      "titleIsDefault": true,
+      "context": "The first seconds: the singer's face, the best-known song, the surprising fact and the name.",
+      "turn": "from a song everybody knows, to the person behind it",
+      "template": "sea_shore",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s01-opening-1.jpg",
+            "song": "Best-Known Song",
+            "name": "Full Name"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "The best-known song, by its title.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "song",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.78
+            }
+          ]
+        },
+        {
+          "words": "The singer's name, and the most surprising true fact about the song or the singer.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "name",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.2
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s02-beginning",
+      "title": "Where it began",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the singer comes from.",
+      "turn": "from the beginning, to what the singer carries through the whole life",
+      "template": "sea_wave",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s02-beginning-1.jpg",
+            "place": "City",
+            "year": 1900,
+            "aim": {
+              "x": 0.33,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s02-beginning-2.jpg",
+            "place": "City"
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s02-beginning-3.jpg"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where and when the singer was born, joined to what the opening left open.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "year",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.28
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.8
+            }
+          ]
+        },
+        {
+          "words": "The moment of the childhood that the story comes back to.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.1
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "words": "\"What somebody told the singer then, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.0
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s03-turning-point",
+      "title": "The turning point, on prints in the sand",
+      "titleIsDefault": true,
+      "context": "Takes up what the childhood left open, and tells how the big thing began.",
+      "turn": "from nobody, to somebody on a stage",
+      "template": "sea_prints",
+      "data": {
+        "prints": [
+          {
+            "id": "print-1",
+            "src": "resource:template-s03-turning-point-1.jpg",
+            "title": "A few words",
+            "aim": {
+              "x": 0.45,
+              "y": 0.6
+            }
+          },
+          {
+            "id": "print-2",
+            "src": "resource:template-s03-turning-point-2.jpg",
+            "title": "A few words"
+          },
+          {
+            "id": "print-3",
+            "src": "resource:template-s03-turning-point-3.jpg"
+          },
+          {
+            "id": "print-4",
+            "src": "resource:template-s03-turning-point-4.jpg"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the singer lived from, and what changed it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "title",
+              "targets": [
+                "print-1"
+              ],
+              "at": 0.33
+            },
+            {
+              "action": "show",
+              "targets": [
+                "print-2"
+              ],
+              "at": 0.56
+            },
+            {
+              "action": "title",
+              "targets": [
+                "print-2"
+              ],
+              "at": 0.88
+            }
+          ]
+        },
+        {
+          "words": "What the singer did next, and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "print-3"
+              ],
+              "at": 0.27
+            },
+            {
+              "action": "show",
+              "targets": [
+                "print-4"
+              ],
+              "at": 0.66
+            }
+          ],
+          "hold": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s04-songs",
+      "title": "The songs, from the night into the day",
+      "titleIsDefault": true,
+      "context": "The best-known songs, each with one detail of what it tells or how it came to be.",
+      "turn": "from a singer among others, to a voice of one's own",
+      "template": "sea_dawn",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s04-songs-1.jpg",
+            "aim": {
+              "x": 0.62,
+              "y": 0.45
+            }
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s04-songs-2.jpg",
+            "night": true,
+            "place": "Song Title",
+            "aim": {
+              "x": 0.55,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s04-songs-3.jpg",
+            "place": "Song Title",
+            "aim": {
+              "x": 0.62,
+              "y": 0.5
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What the singer wanted to sing about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The best-known song, by its title, and what it tells; the day comes at the word that brings it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.08
+            },
+            {
+              "action": "dawn",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "words": "The next song or album, by its title, and what came of it.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05-people",
+      "title": "The person who changes the story",
+      "titleIsDefault": true,
+      "context": "Takes up what the success left open: whom the singer meets, and what this person asks.",
+      "turn": "from a known singer, to somebody with a task",
+      "template": "sea_prints",
+      "data": {
+        "prints": [
+          {
+            "id": "print-1",
+            "src": "resource:template-s05-people-1.jpg",
+            "title": "Full Name",
+            "foot": "1900"
+          },
+          {
+            "id": "print-2",
+            "src": "resource:template-s05-people-2.jpg",
+            "aim": {
+              "x": 0.65,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "print-3",
+            "src": "resource:template-s05-people-3.jpg",
+            "aim": {
+              "x": 0.62,
+              "y": 0.5
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Who came, when, and what this person wanted.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "foot",
+              "targets": [
+                "print-1"
+              ],
+              "at": 0.12
+            },
+            {
+              "action": "title",
+              "targets": [
+                "print-1"
+              ],
+              "at": 0.36
+            },
+            {
+              "action": "show",
+              "targets": [
+                "print-2"
+              ],
+              "at": 0.78
+            }
+          ]
+        },
+        {
+          "words": "What the two did, and what the singer decided.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "print-3"
+              ],
+              "at": 0.3
+            }
+          ],
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "id": "s06-own-voice",
+      "title": "In their own words: the clip on a TV",
+      "titleIsDefault": true,
+      "context": "What the viewer has just heard, told now in the singer's own speaking voice, never a song.",
+      "turn": "from the narrator's words, to the singer's own voice",
+      "template": "screen_recording",
+      "data": {
+        "src": "resource:template-s06-own-voice-clip.mp4",
+        "recording_width": 1280,
+        "recording_height": 720,
+        "layout": "tv",
+        "clip_start": 0,
+        "speed": 1,
+        "film_sound": false
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When and where the singer said it, and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "pause",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "The exact words heard in the clip.",
+          "mood": "neutral",
+          "recording": "resource:template-s06-own-voice-clip.mp4@0-6.0",
+          "events": [
+            {
+              "action": "clear",
+              "targets": [],
+              "at": 0.0
+            },
+            {
+              "action": "play",
+              "targets": [],
+              "at": 0.0
+            }
+          ],
+          "hold": 1.2
+        }
+      ]
+    },
+    {
+      "id": "s07-danger",
+      "title": "The best moment, told step by step",
+      "titleIsDefault": true,
+      "context": "The event a viewer tells to somebody else: a danger that ends as the morning comes.",
+      "turn": "from safety, to a risk that is outlived",
+      "template": "sea_dawn",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s07-danger-1.jpg",
+            "place": "Place",
+            "year": 1900,
+            "aim": {
+              "x": 0.6,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s07-danger-2.jpg",
+            "aim": {
+              "x": 0.42,
+              "y": 0.5
+            }
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s07-danger-3.jpg"
+          },
+          {
+            "id": "photo-4",
+            "src": "resource:template-s07-danger-4.jpg",
+            "aim": {
+              "x": 0.42,
+              "y": 0.4
+            }
+          },
+          {
+            "id": "photo-5",
+            "src": "resource:template-s07-danger-5.jpg"
+          },
+          {
+            "id": "photo-6",
+            "src": "resource:template-s07-danger-6.jpg",
+            "night": true
+          },
+          {
+            "id": "photo-7",
+            "src": "resource:template-s07-danger-7.jpg",
+            "aim": {
+              "x": 0.35,
+              "y": 0.5
+            }
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Where and when it happened, and what was wrong there.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "year",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.03
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.3
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.53
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.77
+            }
+          ]
+        },
+        {
+          "words": "What the singer chose to do, and what could be lost.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.48
+            }
+          ]
+        },
+        {
+          "words": "Who came along.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-5"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What happened in the night.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-6"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What brought the help; the day comes at this word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "dawn",
+              "targets": [
+                "photo-6"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-7"
+              ],
+              "at": 0.66
+            }
+          ],
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "id": "s08-late-years",
+      "title": "What came of it",
+      "titleIsDefault": true,
+      "context": "Takes up what the danger left open, and leads into the later years.",
+      "turn": "from one person helped, to many",
+      "template": "sea_wave",
+      "data": {
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s08-late-years-1.jpg",
+            "aim": {
+              "x": 0.6,
+              "y": 0.4
+            }
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s08-late-years-2.jpg"
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s08-late-years-3.jpg",
+            "place": "Full Name",
+            "year": 1900
+          },
+          {
+            "id": "photo-4",
+            "src": "resource:template-s08-late-years-4.jpg",
+            "place": "Full Name"
+          }
+        ]
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "What was still in danger, and what the singer did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What happened then, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.55
+            }
+          ]
+        },
+        {
+          "words": "What the singer did for others later, with its year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.24
+            },
+            {
+              "action": "year",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.38
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.58
+            }
+          ]
+        },
+        {
+          "words": "What came of that.",
+          "mood": "neutral",
+          "take": 44,
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "place",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09-quote",
+      "title": "A quote, pressed into the sand",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what the singer did, to what the singer says of it",
+      "template": "sea_sand",
+      "data": {
+        "src": "resource:template-s09-quote-1.jpg",
+        "words": "The quote, word for word.",
+        "who": "Full Name"
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "When, where and about what the singer said this.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "open",
+              "targets": [],
+              "at": 0.66
+            }
+          ]
+        },
+        {
+          "words": "\"The quote, word for word.\"",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "print",
+              "targets": [
+                "words"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "print",
+              "targets": [
+                "who"
+              ],
+              "at": 0.72
+            }
+          ],
+          "hold": 2.6
+        }
+      ]
+    },
+    {
+      "id": "s10-death",
+      "title": "The death, only when the singer died",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from a singer who went on, to what the singer left behind",
+      "template": "memorial_fade",
+      "data": {
+        "src": "resource:template-s10-death-1.jpg",
+        "face": {
+          "x": 0.34,
+          "y": 0.14,
+          "w": 0.21,
+          "h": 0.44
+        },
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "Of what and when the singer died.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.32,
+              "seconds": 5
+            }
+          ]
+        },
+        {
+          "words": "Whom and what the singer left behind.",
+          "mood": "neutral",
+          "events": []
+        }
+      ]
+    },
+    {
+      "id": "s11-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the singer's last good photo, then the closing question alone.",
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s11-question-1.jpg",
+        "face": {
+          "x": 0.3,
+          "y": 0.18,
+          "w": 0.48,
+          "h": 0.6
+        }
+      },
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.2
+        }
+      ]
+    }
+  ],
+  "taste": "sea-and-daylight",
+  "tasteReason": ""
+}
