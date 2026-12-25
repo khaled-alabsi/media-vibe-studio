@@ -8,6 +8,14 @@ is the actor's photo with a plain name label, the life runs under a ruler of yea
 paper. The flow of the scenes, the words, the voice and the music stay the style's. The style as it is written, with
 its film strip and its reel on black, is the taste `film-reel`.
 
+Atmosphere: a film set in daylight. White pages, black ink, one red, photos that fill the frame and a ruler of years: clear,
+warm and plain.
+
+Themes: actors known for their craft, for comedy, or for warm and everyday parts; a life told over many years and many places;
+long work that was seen late; family, friends and colleagues.
+
+Not for: a dark or frightening story, or a star whose life was glamour and jewels.
+
 Example and template: `agent-context/styles/examples/who-is-actor/tastes/film-set/` (`README.md` lists them). The example is the
 Studio sample "Who was Chuck Norris (film set)" (`studio/samples/who-is-chuck-norris-film-set/`); start a new video of
 this taste as a copy of that folder's `template/`, never of the style's own template.

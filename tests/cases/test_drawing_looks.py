@@ -56,6 +56,8 @@ def test_the_film_set_taste_names_the_three_looks_and_each_one_exists():
     harness.check("every painting a look names can be painted", unpainted_list == [], str(unpainted_list))
     comic_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "comic"})
     harness.check("the comic taste draws in the comic look alone", comic_list == ["comic"] and "comic" in look_dict, str(comic_list))
+    jewel_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "jewel-case"})
+    harness.check("the jewel case taste draws gold signs alone", jewel_list == ["gold-sign"] and "gold-sign" in look_dict, str(jewel_list))
     reel_list = studio_project_service.list_drawing_look_names({**ACTOR_PROJECT, "taste": "film-reel"})
     harness.check("the film reel taste has its own negative look and draws from no list", reel_list == [], str(reel_list))
 

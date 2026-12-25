@@ -1,0 +1,38 @@
+{
+  "template": "jewel_quote",
+  "hint": "A person's own words engraved in an open locket under their photo",
+  "use_for": "the person's own words in the jewel case look: the photo comes together in one large locket while the voice leads into the quote; at `show` the locket opens downward on its hinges, the photo in its upper half, and the words come line by line onto the gold plate of the lower half. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half. In the comic look use `comic_quote`; for words with no photo, or in another look, `text_card`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "text"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A photo of the person who said the words",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person who said the words, at least 500 x 700 pixels, a little taller than wide, with room round the face: the open locket shows a part of it that is a little wider than high"
+      },
+      "text": {"title": "Words of the quote", "type": "string", "minLength": 8, "maxLength": 180, "description": "the person's exact words, without quotation marks: the plate writes them itself"}
+    }
+  },
+  "ids": {},
+  "actions": {
+    "show": {
+      "hint": "The locket opens and the words come line by line",
+      "targets": "none",
+      "does": "the locket draws up into the upper part and opens downward on its hinges, and from about 0.8 seconds on the words come in line by line on the gold plate over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken",
+      "event_fields": {"seconds": {"title": "How long the lines take to come in", "type": "number", "minimum": 0.5, "maximum": 8, "default": 2.4}}
+    }
+  },
+  "design_notes": [
+    "Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.",
+    "The closed locket carries the lead-in, which says who said the words, when and to whom. Keep it on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.",
+    "Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail."
+  ],
+  "example": {
+    "data": {"src": "sample:example-photo.jpg", "text": "I never learned to stand still, and I never wanted to."},
+    "events": [{"animation": 1, "action": "show", "targets": []}]
+  }
+}

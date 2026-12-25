@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>jewel_roles</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/jewel_kit.css">
+<style>
+  /* A person's best known roles as cut stones in a jewel case, with no words: one stone after the other lands on dark violet velvet in
+     its gold setting, each with the gold sign of one role in it, and when all lie there the last one opens until it fills the frame. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #12041d; }
+  #runCanvas { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="runCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/jewel_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, stone, cut}]}, in the order they land, the best known role last.
+  // events: run (none: every stone lands once, then the last one opens). Its seconds are the whole run's length.
+  const {STONE_COLOURS, clamp, mix, findShare, smoothstep, settle, loadPicture, drawVelvet, findEdge, traceCut, drawSetting, drawStone, drawGlint, findTwinkle} = JewelKit;
+  const STONES_IN_A_ROW = 2;
+  const STONE_ORDER = ["ruby", "sapphire", "topaz", "amethyst", "diamond", "emerald"];   // the stone of a role that names none, by its place
+  const CUT_ORDER = ["cushion", "oval", "emerald", "round", "hexagon", "emerald"];       // and its cut, as in the draft the owner accepted
+  const ROW_SHARE = 0.77;                  // a stone takes this share of its row's height ...
+  const MOST_STONE_PX = 560;               // ... at most this many pixels
+  const STONE_ASPECT = 0.8;                // width by height
+  const RIM_SHARE = 0.067;                 // the gold setting's width, as a share of the stone's width
+  const SIGN_SHARE = 0.74;                 // the sign takes this share of the stone's width
+  const OPEN_SIGN_PX = 760;                // and is this wide once its stone fills the frame
+  const LAND_ZOOM = 2.1;                   // a stone falls from this much nearer to the eye
+  const LAND_TURN = 0.7;                   // and turns this far (radians) as it lands
+  const OPEN_SHARE = 0.2;                  // the last stone opens in this last share of the run
+  const REST_ZOOM = 1.05;                  // how far the camera closes in on the last sign by the scene's end
+  const CLEAR_ALPHA = 128;                 // a picture whose corner is more see-through than this is a sign; any other fills its stone
+  const SECONDS = {run: 4};                // how long `run` takes when its event gives no length (the style's 4 seconds of roles)
+  const MIN_SECONDS = {run: 3};            // the shortest: under it a sign cannot be read before the next lands
+  const MAX_SECONDS = {run: 8};            // the longest an event may ask for
+
+  // tell a sign on a clear ground from a whole picture, by the picture's corner
+  function isSignPicture(picture) {
+    const probe = document.createElement("canvas");
+    probe.width = 1;
+    probe.height = 1;
+    const probeContext = probe.getContext("2d");
+    probeContext.drawImage(picture.image, 0, 0, 1, 1, 0, 0, 1, 1);
+
+    return probeContext.getImageData(0, 0, 1, 1).data[3] < CLEAR_ALPHA;
+  }
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+
+    // 1. The stones and their places on the velvet.
+    const rowCount = Math.ceil(data.frames.length / STONES_IN_A_ROW);
+    const rowHeight = FRAME_H / rowCount;
+    const stoneHeight = Math.min(rowHeight * ROW_SHARE, MOST_STONE_PX);
+    const stoneWidth = stoneHeight * STONE_ASPECT;
+    const rimPx = stoneWidth * RIM_SHARE;
+    const stoneList = [];
+    for (const [number, frame] of data.frames.entries()) {
+      const picture = await loadPicture(frame.src);
+      const isLast = number === data.frames.length - 1;
+      const isAlone = isLast && data.frames.length % STONES_IN_A_ROW === 1;
+      stoneList.push({...frame, picture, isSign: isSignPicture(picture), isLast, cut: frame.cut || (isLast ? "emerald" : CUT_ORDER[number % CUT_ORDER.length]),
+                      colourList: STONE_COLOURS[frame.stone || STONE_ORDER[number % STONE_ORDER.length]],
+                      x: isAlone ? FRAME_W / 2 : FRAME_W * (number % STONES_IN_A_ROW + 0.5) / STONES_IN_A_ROW, y: rowHeight * (Math.floor(number / STONES_IN_A_ROW) + 0.5)});
+    }
+    // how much larger the last stone must be so that it covers the frame's corners
+    const last = stoneList.at(-1);
+    const [cornerX, cornerY] = [FRAME_W / stoneWidth, FRAME_H / stoneHeight];
+    const openScale = 1.04 * Math.hypot(cornerX, cornerY) / Math.hypot(...findEdge(last.cut, Math.atan2(cornerY, cornerX)));
+
+    const canvas = document.getElementById("runCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 2. When each stone lands, and when the last one opens.
+    const run = timeline.events.filter((event) => event.action === "run")
+      .map((event) => ({start: kit.findEventStart(timeline, event), event,
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.run), MIN_SECONDS.run, MAX_SECONDS.run)}))[0]
+      || {start: 0, duration: SECONDS.run, event: null};
+    const openSeconds = run.duration * OPEN_SHARE;
+    const openStart = run.start + run.duration - openSeconds;
+    const landSeconds = (run.duration - openSeconds) / stoneList.length;
+    const findLandStart = (number) => run.start + landSeconds * number;
+    const showMarks = kit.makeMarkLayer(canvas);
+
+    // 3. One moment.
+    const drawRole = (stone, scale, signPx, time) => {
+      context.save();
+      context.scale(scale, scale);
+      drawSetting(context, stone.cut, stoneWidth, stoneHeight, rimPx, time);
+      if (stone.isSign) {
+        drawStone(context, stone.cut, stoneWidth, stoneHeight, stone.colourList, time);
+      } else {
+        traceCut(context, stone.cut, stoneWidth, stoneHeight);
+        context.clip();
+        const cover = Math.max(stoneWidth / stone.picture.width, stoneHeight / stone.picture.height);
+        context.drawImage(stone.picture.image, -stone.picture.width * cover / 2, -stone.picture.height * cover / 2, stone.picture.width * cover, stone.picture.height * cover);
+      }
+      context.restore();
+      if (stone.isSign) {
+        const fit = signPx / Math.max(stone.picture.width, stone.picture.height);
+        context.shadowColor = "rgba(20,4,30,.8)";
+        context.shadowBlur = signPx * 0.05;
+        context.drawImage(stone.picture.image, -stone.picture.width * fit / 2, -stone.picture.height * fit / 2, stone.picture.width * fit, stone.picture.height * fit);
+        context.shadowColor = "transparent";
+      }
+    };
+    const drawMoment = (time) => {
+      const opened = smoothstep(findShare(time, openStart, openSeconds));
+      const rest = 1 + (REST_ZOOM - 1) * findShare(time, openStart, Math.max(0.1, sceneEnd - openStart));
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      drawVelvet(context, FRAME_W, FRAME_H, FRAME_W / 2, FRAME_H * 0.47);
+      const markList = [];
+      stoneList.forEach((stone, number) => {
+        const share = findShare(time, findLandStart(number), landSeconds);
+        if (share <= 0) {
+          return;
+        }
+        const landed = settle(share);
+        const grown = stone.isLast ? opened : 0;
+        const fall = mix(LAND_ZOOM, 1, landed) * (stone.isLast ? rest : 1);
+        context.save();
+        context.globalAlpha = clamp(share * 4);
+        context.translate(mix(stone.x, FRAME_W / 2, grown), mix(stone.y, FRAME_H / 2, grown));
+        context.scale(fall, fall);
+        context.rotate((1 - landed) * (number % 2 ? LAND_TURN : -LAND_TURN));
+        const shade = context.createRadialGradient(stoneWidth * 0.04, stoneHeight * 0.07, stoneWidth * 0.26, stoneWidth * 0.04, stoneHeight * 0.07, stoneHeight * 0.68);
+        shade.addColorStop(0, "rgba(6,0,12,.75)");
+        shade.addColorStop(1, "rgba(6,0,12,0)");
+        context.fillStyle = shade;
+        context.fillRect(-stoneHeight, -stoneHeight, stoneHeight * 2, stoneHeight * 2);
+        drawRole(stone, mix(1, openScale, grown), mix(stoneWidth * SIGN_SHARE, OPEN_SIGN_PX, grown), time);
+        context.restore();
+        drawGlint(context, stone.x - stoneWidth * 0.31, stone.y - stoneHeight * 0.35, stoneWidth * 0.39, findTwinkle(time, findLandStart(number) + landSeconds * 0.6, 0.7) * (1 - opened));
+        markList.push({field: `frames.${number}`, textField: `frames.${number}.src`,
+                       box: {left: stone.x - stoneWidth / 2, top: stone.y - stoneHeight / 2, width: stoneWidth, height: stoneHeight}});
+      });
+      drawGlint(context, FRAME_W * 0.7, FRAME_H * 0.27, 420, findTwinkle(time, openStart + openSeconds * 0.8, 0.6));
+      showMarks(opened > 0.5 ? [{field: `frames.${stoneList.length - 1}`, textField: `frames.${stoneList.length - 1}.src`, box: {left: 0, top: 0, width: FRAME_W, height: FRAME_H}}] : markList);
+      // what a test or a reviewer reads off the page
+      window.jewelRolesState = {time, landedCount: stoneList.filter((_, number) => time >= findLandStart(number) + landSeconds - 0.001).length, opened, openScale,
+                                stoneList: stoneList.map((stone) => ({id: stone.id, isSign: stone.isSign, left: stone.x - stoneWidth / 2 - rimPx, right: stone.x + stoneWidth / 2 + rimPx,
+                                                                      top: stone.y - stoneHeight / 2 - rimPx, bottom: stone.y + stoneHeight / 2 + rimPx})),
+                                frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`jewel_roles: ${stoneList.length} stones, one lands every ${landSeconds.toFixed(2)} s, the last opens from ${openStart.toFixed(2)} s`);
+
+    // 4. The second each stone has landed: the Studio shows it while that picture is edited.
+    stoneList.forEach((_, number) => {
+      const at = findLandStart(number) + landSeconds;
+      kit.addFieldMoment(`frames.${number}`, (timeline.animations.find((one) => at < one.end) || timeline.animations.at(-1)).index, at);
+    });
+
+    // 5. The layout report looks at the stone that fills the frame.
+    kit.addLayoutMoment((run.event || {animation: timeline.animations[0].index}).animation, Math.min(sceneEnd - 0.1, openStart + openSeconds + 0.1));
+  });
+</script>
+</body>
+</html>

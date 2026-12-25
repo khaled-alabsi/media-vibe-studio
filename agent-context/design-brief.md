@@ -20,7 +20,9 @@ right. He should never have to repeat himself.
   layout and check that no other scene of the video and no earlier sample used it.
 - Colours are the theme's colours (headings, cards, backgrounds, accents). They are never a code for the two models
   being compared; a chart uses two of the theme's colours only where it must tell two things apart.
-- The light look. Never dark, never gold.
+- The light look. A dark or gold design is made only when the subject's own world is dark or gold, and is built only after the
+  owner accepted its draft. He refused both for a comparison of models, and of a violet and gold jewel case for a film star he
+  said "Wow".
 
 ## What a good design shows
 

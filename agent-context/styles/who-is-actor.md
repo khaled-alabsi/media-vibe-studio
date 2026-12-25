@@ -7,27 +7,32 @@ current one to actors."
 
 Concept: `who-is` (`agent-context/concepts/who-is.md`). Tastes: `film-reel`, the style as it
 is written here, on black with the film strip and the reel, `film-set`, a light look set on a film set in
-daylight, with its own tools for five scenes, and `comic`, the life as a printed comic page, with its own tools for six
-scenes (`agent-context/tastes/who-is-actor/`).
+daylight, with its own tools for five scenes, `comic`, the life as a printed comic page, with its own tools for six
+scenes, and `jewel-case`, the life as a necklace on violet velvet, with its own tools for six scenes
+(`agent-context/tastes/who-is-actor/`).
 
-Choose the taste by the actor's character before you write the story, unless the owner names one: set the project's
-`taste` to it, and read that taste's file with this one. The owner: "The worker can choose between each design depending on
-the character." Think of the roles a viewer knows the actor by and of how the actor lived, and take the taste whose world is
-closest to both:
+Choose the design of every new video by the actor's character, never at random and never because the last video had it or
+had another. The owner: "The worker can choose between each design depending on the character." Do it when the story is
+written, before the scene plan:
 
-- `comic`: fighters, action and adventure heroes, masked heroes, and a life full of blows and comebacks.
-- `film-set`: actors known for their craft, for comedy, for warm or everyday roles, and a life told over many places.
-- `film-reel`: actors of dark, quiet or old films, and a life that calls for a dark cinema.
+1. Run `mvs pick-design who-is-actor`. It prints each design's atmosphere, the themes it fits and the stories it is not for.
+2. Write in one sentence the roles a viewer knows the actor by, how the actor lived, and the feeling the story's `thread` leaves.
+3. Take the design whose atmosphere has that feeling and whose themes hold that life, and none whose "Not for" names it.
+   ❌ "It has not been used for a while." ✅ "She was the star the whole world photographed, and this design is about glamour and
+   what it was worth."
+4. Run `mvs pick-design who-is-actor --project <project.json> --design <name> --why "<what of the life it fits>"`, and read
+   that taste's file with this one. The build refuses a new video with no design or no reason.
 
-When two fit, take the one the last finished video of this style does not use. Write the taste and the reason in one line at
-the top of the story file.
+When the owner names a design, take that one, and write that as the reason. A new version of a finished video keeps the design
+it has. A new design joins the list (`video_designs` in `who-is-actor.workflow.json`) once the owner accepted its draft, with
+its own `Atmosphere:`, `Themes:` and `Not for:` lines, which name stories no other design names.
 
 Default taste: `film-set`, only for a project that names none.
 
 Example and template: `agent-context/styles/examples/who-is-actor/` (`README.md` lists them). The example is the Studio
 sample "Who was Patrick Stewart" (`studio/samples/who-is-patrick-stewart-v4/`); read its `project.json` before you plan.
-Start a new video as a copy of its taste's template (constitution rule 39): the film set and the comic taste's
-`tastes/<taste>/template/` in that folder, or the folder's own `template/` for the film reel taste. Seven steps take something
+Start a new video as a copy of its taste's template (constitution rule 39): `tastes/<taste>/template/` in that folder, or the
+folder's own `template/` for the film reel taste. A taste with no template yet says in its own file what to start from. Seven steps take something
 from them again, each as its own part below says: the story, the scriptwriter, the scene plan, the words-against-plan
 check, the drawing of the strip's pictures, the scene designer and the scene review. The other steps take nothing from them.
 

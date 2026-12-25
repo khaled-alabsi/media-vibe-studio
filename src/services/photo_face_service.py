@@ -21,6 +21,7 @@ MIN_FACE_SCORE = 0.7                                           # the actor video
 PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")            # the picture files a face is searched in
 FACE_READING_TOOLS = ("spotlight_photo", "film_reel", "tour_photos", "stage_bar", "year_ruler", "footage_mix",
                       "comic_roles", "comic_photo", "comic_page", "comic_quote", "comic_farewell",
+                      "jewel_photo", "jewel_necklace", "jewel_quote", "jewel_farewell",
                       "poster_print", "poster_fold", "poster_tear", "poster_column", "poster_wall", "poster_quote",
                       "sound_bars", "sound_rings", "sound_string", "sound_wave", "sound_quote", "thread_quote", "thread_cloth",
                       "brush_photo", "role_run", "lobby_wall", "sketch_strip", "depth_photo", "face_tour")  # the tools whose page reads `photo_faces`: they place a photo so its faces stay whole in the frame

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>jewel_necklace</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/jewel_kit.css">
+<style>
+  /* A life's events as one necklace on dark velvet: every event is a locket on a gold chain, in time order down the left side, over the
+     pendant and up the right side. The camera stands before one locket, whose photo comes together out of facets while a gold plate
+     gives its year; it follows the chain to the next, and at the end it draws back until the whole necklace fills the frame. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #12041d; }
+  #necklaceCanvas { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="necklaceCanvas"></canvas></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/jewel_kit.js"></script>
+<script>
+  // data: {frames: [{id, src, year, caption}]}: the events' photos in time order; an event whose year the voice never says has no `year`.
+  // events: show (one frame: the camera follows the chain to its locket, the photo comes out of its facets, the year's plate opens; the
+  // first photo is there from the scene's start), caption (one frame: a second plate opens), whole (none: the camera draws back).
+  // Lengths called "world" are measured on the velvet; the whole necklace is `world.width` wide and as high as the frame's shape asks for.
+  const {STONE_COLOURS, CLOSED_STONE, PLATE_SECONDS, mix, findShare, smoothstep, loadPicture, listFaces, drawVelvet, traceCut, drawFacetPhoto, drawSetting, drawStone, drawPearl,
+         drawLink, drawGlint, findTwinkle, listCurvePoints, makePlate, placePlate, loadLetters} = JewelKit;
+  // sizes on the velvet, as in the draft the owner accepted
+  const LOCKET = {width: 850, height: 1250};
+  const PENDANT = {width: 1060, height: 1430};
+  const DROP = {width: 420, height: 640};          // the stones beside the pendant
+  const LAST_DROP = {width: 760, height: 1120};    // the stone in the pendant's place when the number of events is even
+  const RIM = 58;
+  const ROW_STEP = 1700;                           // from one locket to the next down a side
+  const FIRST_ROW_Y = 960;
+  const PENDANT_TO_ROW = 1420;                     // the pendant's middle lies this far under the last row's
+  const PENDANT_TO_END = 912;                      // and this far above the world's end
+  const LEAST_WORLD_WIDTH = 2200;                  // two lockets side by side with their settings
+  const COLUMN_SHARE = 0.2;                        // a side's lockets lie at this share of the world's width ...
+  const LEAST_COLUMN_X = 560;                      // ... or here, so a locket stands whole beside the world's edge
+  const LOCKET_VIEW_SCALE = 1.045;                 // the camera before a locket ...
+  const PENDANT_VIEW_SCALE = 0.86;                 // ... and before the pendant
+  const VIEW_LIFT = 30;                            // the camera looks this much above a locket's middle, where the year's plate is
+  const MOVE_SECONDS = 0.95;                       // the camera's way to the next locket
+  const WHOLE_SECONDS = 1.9;                       // and back to the whole necklace
+  const OPEN_DELAY_SECONDS = 0.45;                 // a photo's facets start to settle while the camera still moves
+  const OPEN_SECONDS = 1.25;
+  const LATE_OPEN_STEP_SECONDS = 0.25;             // lockets no `show` named open one after the other as the camera draws back
+  const YEAR_DELAY_SECONDS = 0.7;                  // the year's plate opens this long after its `show`
+  const LEAVE_SECONDS = 0.25;                      // a locket's plates fade in this long as the camera leaves it
+  const PUSH_IN_SHARE = 0.04;                      // a photo comes this much closer while the camera stands before it
+  const REST_MIDDLE = {x: 0.5, y: 0.42};
+  const ROUND_ROOM_SHARE = 0.9;                    // the locket's round corners take this much off: a face stays inside the rest
+  const YEAR_PX = 126;                             // the year's letters before a locket ...
+  const WHOLE_YEAR_PX = 50;                        // ... and in the whole view, where their capitals stand 35 px tall (constitution rule 8: 34)
+  const YEAR_TOP_PX = 120;                         // a year's plate stands this far from the frame's top at least
+  const YEAR_OVER_RIM_SHARE = 0.3;                 // this share of the plate lies on the locket's setting
+  const CAPTION_SIZE_LIST = [84, 76, 68, 60, 52];  // a caption's letters, the largest first that fits
+  const PLATE_ROOM_PX = 20;                        // the room kept between a plate and a face
+  const PLACE_COUNT = 6;                           // how many heights are tried for a caption, from low to the locket's middle
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const area = kit.contentArea();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const room = document.getElementById("room");
+    const canvas = document.getElementById("necklaceCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 1. The necklace: as many lockets down one side as up the other, the middle event of an odd number in the pendant.
+    const count = data.frames.length;
+    const rowCount = Math.floor(count / 2);
+    const isPendantLocket = count % 2 === 1;
+    const fullHeight = FIRST_ROW_Y + ROW_STEP * (rowCount - 1) + PENDANT_TO_ROW + PENDANT_TO_END;
+    const world = {width: Math.max(LEAST_WORLD_WIDTH, fullHeight * FRAME_W / FRAME_H)};
+    world.height = world.width * FRAME_H / FRAME_W;
+    const pendantY = world.height - PENDANT_TO_END;
+    const lastRowY = pendantY - PENDANT_TO_ROW;
+    const columnX = Math.max(LEAST_COLUMN_X, world.width * COLUMN_SHARE);
+    const findRowY = (row) => lastRowY - ROW_STEP * (rowCount - 1 - row);
+    const findSpot = (number) => {
+      if (isPendantLocket && number === rowCount) {
+        return {x: world.width / 2, y: pendantY, ...PENDANT, viewScale: PENDANT_VIEW_SCALE};
+      }
+      const isLeft = number < rowCount;
+
+      return {x: isLeft ? columnX : world.width - columnX, y: findRowY(isLeft ? number : count - 1 - number), ...LOCKET, viewScale: LOCKET_VIEW_SCALE};
+    };
+    const wholeView = {x: world.width / 2, y: world.height / 2, scale: FRAME_W / world.width};
+
+    // the chain runs down one side, behind the pendant's top and up the other; strands of pearls hang between the sides
+    const mirror = ([x, y]) => [world.width - x, y];
+    const halfChain = [[world.width * 0.42, -260], [columnX + 140, -120], [columnX, 300], [columnX, (300 + lastRowY) / 2 + 200], [columnX + 80, lastRowY + 440],
+                       [mix(columnX, world.width / 2, 0.52), lastRowY + 820]];
+    const linkList = listCurvePoints([...halfChain, [world.width / 2, lastRowY + 760], ...halfChain.map(mirror).reverse()], 50);
+    const pearlList = Array.from({length: rowCount}, (_, row) => [findRowY(row) - 570, findRowY(row) + 60]).flat().flatMap((top) => {
+      const halfStrand = [[columnX + 260, top], [mix(columnX + 260, world.width / 2, 0.5), top + 340]];
+
+      return listCurvePoints([...halfStrand, [world.width / 2, top + 450], ...halfStrand.map(mirror).reverse()], 88);
+    });
+    const besidePendant = PENDANT.width / 2 + RIM;
+    const dropList = world.width / 2 - besidePendant > DROP.width + 2 * RIM + 40
+      ? [[-1, "amethyst"], [1, "emerald"]].map(([side, stone]) => ({x: world.width / 2 + side * (besidePendant + (world.width / 2 - besidePendant) / 2), y: pendantY + 120, ...DROP, rim: 34, stone}))
+      : [];
+    if (!isPendantLocket) {
+      dropList.push({x: world.width / 2, y: pendantY - 40, ...LAST_DROP, rim: 50, stone: "ruby"});
+    }
+
+    // 2. The lockets: each photo covers its locket, its faces whole where the camera stands.
+    const frameList = [];
+    for (const [number, frame] of data.frames.entries()) {
+      const picture = await loadPicture(frame.src);
+      const spot = findSpot(number);
+      const baseScale = kit.findCoverScale(picture.width, picture.height, spot.width * spot.viewScale, spot.height * spot.viewScale, frame.src) / spot.viewScale;
+      const shownAt = (scale) => ({x: Math.min(1, spot.width * ROUND_ROOM_SHARE / (picture.width * scale)), y: Math.min(1, spot.height * ROUND_ROOM_SHARE / (picture.height * scale))});
+      const faceList = listFaces(data, frame.src);
+      const middle = PhotoCameraKit.holdFacesWhole({toolName: "jewel_necklace", photoName: `the photo of ${frame.id}`, move: {from: REST_MIDDLE, to: REST_MIDDLE}, faceList,
+                                                    wideShown: shownAt(baseScale), closeShown: shownAt(baseScale * (1 + PUSH_IN_SHARE))}).to;
+      frameList.push({...frame, ...picture, number, spot, baseScale, faceList, middle, start: Infinity, end: sceneEnd, openAt: Infinity, yearAt: Infinity, captionAt: Infinity,
+                      view: {x: spot.x, y: spot.y - VIEW_LIFT, scale: spot.viewScale}});
+    }
+    // where a photo stands from its locket's middle, `zoom` times as large as it covers the locket
+    const placeInLocket = (frame, zoom) => {
+      const place = PhotoCameraKit.placePhoto({photoWidth: frame.width, photoHeight: frame.height, scale: frame.baseScale * zoom, middleX: frame.middle.x, middleY: frame.middle.y,
+                                               areaWidth: frame.spot.width, areaHeight: frame.spot.height});
+
+      return {...place, left: place.left - frame.spot.width / 2, top: place.top - frame.spot.height / 2};
+    };
+
+    // 3. The camera's stops, in time order. The first photo is there from the scene's start; its `show` brings its year.
+    const frameById = new Map(frameList.map((frame) => [frame.id, frame]));
+    const first = frameList[0];
+    Object.assign(first, {start: 0, openAt: -OPEN_SECONDS / 2, yearAt: YEAR_DELAY_SECONDS});
+    const stopList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "whole") {
+        stopList.push({start, seconds: WHOLE_SECONDS, view: wholeView, isWhole: true});
+        continue;
+      }
+      const frame = frameById.get(event.targets[0]);
+      if (event.action === "caption") {
+        frame.captionAt = start;
+      } else if (frame === first && stopList.length === 0) {
+        frame.yearAt = start;
+      } else {
+        stopList.push({start, seconds: MOVE_SECONDS, view: frame.view, frame, isWhole: false});
+        if (frame.start === Infinity) {
+          Object.assign(frame, {start, openAt: start + OPEN_DELAY_SECONDS, yearAt: start + YEAR_DELAY_SECONDS});
+        }
+      }
+    }
+    stopList.sort((one, other) => one.start - other.start);
+    const wholeStart = stopList.find((stop) => stop.isWhole)?.start ?? Infinity;
+    frameList.filter((frame) => frame.openAt === Infinity).forEach((frame, order) => { frame.openAt = wholeStart + LATE_OPEN_STEP_SECONDS * (order + 1); });
+    let standing = first;
+    for (const stop of stopList) {
+      if (standing) {
+        standing.end = stop.start;
+      }
+      standing = stop.isWhole ? null : stop.frame;
+      if (standing) {
+        standing.end = sceneEnd;
+      }
+    }
+    const findView = (time) => {
+      let view = {...first.view, wholeShare: 0};
+      for (const stop of stopList) {
+        const share = smoothstep(findShare(time, stop.start, stop.seconds));
+        if (share > 0) {
+          view = {x: mix(view.x, stop.view.x, share), y: mix(view.y, stop.view.y, share), wholeShare: mix(view.wholeShare, stop.isWhole ? 1 : 0, share),
+                  scale: Math.exp(mix(Math.log(view.scale), Math.log(stop.view.scale), share))};
+        }
+      }
+
+      return view;
+    };
+    const toScreen = (view, x, y) => ({x: FRAME_W / 2 + (x - view.x) * view.scale, y: FRAME_H / 2 + (y - view.y) * view.scale});
+    const findZoom = (frame, time) => 1 + PUSH_IN_SHARE * (frame.start === Infinity ? 0 : findShare(time, frame.start, Math.max(0.1, frame.end - frame.start)));
+
+    // 4. The plates' places on the screen: a year on the upper edge of its locket, a caption low on the photo and never on a face.
+    const listFaceBoxes = (frame, view, zoom) => {
+      const place = placeInLocket(frame, zoom);
+
+      return frame.faceList.map((face) => {
+        const corner = toScreen(view, frame.spot.x + place.left + face.x * place.width, frame.spot.y + place.top + face.y * place.height);
+
+        return {left: corner.x, top: corner.y, right: corner.x + face.w * place.width * view.scale, bottom: corner.y + face.h * place.height * view.scale};
+      });
+    };
+    const isApart = (one, other) => one.right + PLATE_ROOM_PX <= other.left || other.right + PLATE_ROOM_PX <= one.left || one.bottom + PLATE_ROOM_PX <= other.top
+      || other.bottom + PLATE_ROOM_PX <= one.top;
+    const findYearPlace = (frame, view, size) => {
+      const top = toScreen(view, frame.spot.x, frame.spot.y - frame.spot.height / 2 - RIM);
+
+      return {left: Math.min(FRAME_W - area.left - size.width, Math.max(area.left, top.x - size.width / 2)), top: Math.max(YEAR_TOP_PX, top.y - size.height * (1 - YEAR_OVER_RIM_SHARE))};
+    };
+    for (const frame of frameList) {
+      if (frame.year !== undefined && frame.yearAt < Infinity) {
+        const yearPlate = makePlate(room, String(frame.year), YEAR_PX);
+        const size = {width: yearPlate.offsetWidth, height: yearPlate.offsetHeight};
+        const wholeScale = WHOLE_YEAR_PX / YEAR_PX;
+        Object.assign(frame, {yearPlate, wholeScale, yearPlace: findYearPlace(frame, frame.view, size),
+                              wholeYearPlace: findYearPlace(frame, wholeView, {width: size.width * wholeScale, height: size.height * wholeScale})});
+        kit.registerText(`year-${frame.id}`, yearPlate);
+        kit.markField(yearPlate, `frames.${frame.number}`, `frames.${frame.number}.year`);
+      }
+      if (frame.caption && frame.captionAt < frame.end) {
+        const captionPlate = makePlate(room, frame.caption, CAPTION_SIZE_LIST[0]);
+        const isFitting = CAPTION_SIZE_LIST.some((sizePx) => {
+          captionPlate.style.fontSize = `${sizePx}px`;
+
+          return captionPlate.offsetWidth <= area.width;
+        });
+        if (!isFitting) {
+          throw new Error(`jewel_necklace: the caption "${frame.caption}" is wider than the frame between its side margins in the smallest letters; shorten it`);
+        }
+        const [width, height] = [captionPlate.offsetWidth, captionPlate.offsetHeight];
+        const left = (FRAME_W - width) / 2;
+        const blockedList = [...listFaceBoxes(frame, frame.view, 1), ...listFaceBoxes(frame, frame.view, 1 + PUSH_IN_SHARE)];
+        const lowest = area.bottom - height;
+        const top = Array.from({length: PLACE_COUNT}, (_, number) => mix(lowest, FRAME_H / 2, number / (PLACE_COUNT - 1)))
+          .find((one) => blockedList.every((face) => isApart({left, top: one, right: left + width, bottom: one + height}, face)));
+        if (top === undefined) {
+          throw new Error(`jewel_necklace: the caption of ${frame.id} finds no place under the faces of its photo; choose a photo cut wider round the person, or leave the caption out`);
+        }
+        Object.assign(frame, {captionPlate, captionPlace: {left, top}});
+        kit.registerText(`caption-${frame.id}`, captionPlate);
+        kit.markField(captionPlate, `frames.${frame.number}`, `frames.${frame.number}.caption`);
+      }
+    }
+
+    // 5. One moment.
+    const showMarks = kit.makeMarkLayer(canvas);
+    const drawLocket = (frame, time) => {
+      const {width, height} = frame.spot;
+      const opened = findShare(time, frame.openAt, OPEN_SECONDS);
+      const reach = height * 0.72;
+      const shade = context.createRadialGradient(24, 50, width * 0.4, 24, 50, reach + 130);
+      shade.addColorStop(0, "rgba(6,0,12,.85)");
+      shade.addColorStop(1, "rgba(6,0,12,0)");
+      context.fillStyle = shade;
+      context.fillRect(-reach - 130, -reach - 80, 2 * reach + 260, 2 * reach + 260);
+      drawSetting(context, "cushion", width, height, RIM, time);
+      context.save();
+      traceCut(context, "cushion", width, height);
+      context.clip();
+      if (opened <= 0) {
+        drawStone(context, "cushion", width, height, CLOSED_STONE, time);
+      } else {
+        drawFacetPhoto(context, frame, {width, height, place: placeInLocket(frame, findZoom(frame, time)), opened, time});
+        // one light runs over the glass once the photo is whole
+        const sweep = mix(-1.4, 1.6, findShare(time, frame.openAt + OPEN_SECONDS, 1.1)) * width;
+        const light = context.createLinearGradient(sweep - 160, -160, sweep + 160, 160);
+        [[0, 0], [0.5, 0.32], [1, 0]].forEach(([at, alpha]) => light.addColorStop(at, `rgba(255,255,255,${alpha})`));
+        context.fillStyle = light;
+        context.fillRect(-width / 2, -height / 2, width, height);
+      }
+      context.restore();
+    };
+    const drawMoment = (time) => {
+      const view = findView(time);
+      const isInView = (x, y, halfWidth, halfHeight) => {
+        const at = toScreen(view, x, y);
+
+        return at.x + halfWidth * view.scale > 0 && at.x - halfWidth * view.scale < FRAME_W && at.y + halfHeight * view.scale > 0 && at.y - halfHeight * view.scale < FRAME_H;
+      };
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      drawVelvet(context, FRAME_W, FRAME_H);
+      context.setTransform(view.scale, 0, 0, view.scale, FRAME_W / 2 - view.x * view.scale, FRAME_H / 2 - view.y * view.scale);
+      pearlList.filter(([x, y]) => isInView(x, y, 60, 60)).forEach(([x, y]) => drawPearl(context, x, y, 46));
+      linkList.forEach(([x, y], number) => {
+        if (!isInView(x, y, 60, 60)) {
+          return;
+        }
+        const next = linkList[Math.min(linkList.length - 1, number + 1)];
+        const before = linkList[Math.max(0, number - 1)];
+        drawLink(context, x, y, Math.atan2(next[1] - before[1], next[0] - before[0]), number % 2 === 1);
+      });
+      for (const drop of dropList.filter((one) => isInView(one.x, one.y, one.width, one.height))) {
+        context.save();
+        context.translate(drop.x, drop.y);
+        drawSetting(context, "pear", drop.width, drop.height, drop.rim, time);
+        drawStone(context, "pear", drop.width, drop.height, STONE_COLOURS[drop.stone], time);
+        context.restore();
+      }
+      const markList = [];
+      const shownIdList = [];
+      for (const frame of frameList) {
+        const {x, y, width, height} = frame.spot;
+        if (isInView(x, y, width / 2 + RIM, height / 2 + RIM)) {
+          context.save();
+          context.translate(x, y);
+          drawLocket(frame, time);
+          context.restore();
+          const upper = toScreen(view, x - width / 2, y - height / 2);
+          markList.push({field: `frames.${frame.number}`, textField: `frames.${frame.number}.src`, box: {left: upper.x, top: upper.y, width: width * view.scale, height: height * view.scale}});
+          shownIdList.push(frame.id);
+        }
+        // before its locket a plate stands still on the screen; as the camera leaves it fades, and in the whole view the years come back
+        const isVisited = time >= frame.start && time < frame.end + LEAVE_SECONDS;
+        const leaving = 1 - findShare(time, frame.end, LEAVE_SECONDS);
+        if (frame.yearPlate) {
+          if (view.wholeShare > 0.6 && time >= wholeStart) {
+            placePlate(frame.yearPlate, {...frame.wholeYearPlace, share: 1, scale: frame.wholeScale, opacity: findShare(view.wholeShare, 0.6, 0.4)});
+          } else {
+            placePlate(frame.yearPlate, {...frame.yearPlace, share: isVisited ? findShare(time, frame.yearAt, PLATE_SECONDS) : 0, opacity: leaving});
+          }
+        }
+        if (frame.captionPlate) {
+          placePlate(frame.captionPlate, {...frame.captionPlace, share: isVisited ? findShare(time, frame.captionAt, PLATE_SECONDS) : 0, opacity: leaving});
+        }
+      }
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      const visited = frameList.find((frame) => time >= frame.start && time < frame.end);
+      if (visited) {
+        drawGlint(context, FRAME_W * 0.82, FRAME_H * 0.19, 260, findTwinkle(time, visited.openAt + OPEN_SECONDS, 0.9));
+      }
+      if (wholeStart < Infinity) {
+        [[0.23, 0.26], [0.77, 0.22], [0.5, 0.69], [0.22, 0.59], [0.76, 0.56]].forEach(([x, y], number) =>
+          drawGlint(context, FRAME_W * x, FRAME_H * y, 200, findTwinkle(time, wholeStart + WHOLE_SECONDS + 0.2 + number * 0.45, 0.8)));
+      }
+      showMarks(markList);
+      // what a test or a reviewer reads off the page
+      window.jewelNecklaceState = {time, view, rowCount, visitedId: visited?.id ?? null, shownIdList,
+                                   locketList: frameList.map((frame) => {
+                                     const upper = toScreen(view, frame.spot.x - frame.spot.width / 2, frame.spot.y - frame.spot.height / 2);
+                                     const lower = toScreen(view, frame.spot.x + frame.spot.width / 2, frame.spot.y + frame.spot.height / 2);
+
+                                     return {id: frame.id, left: upper.x, top: upper.y, right: lower.x, bottom: lower.y, opened: findShare(time, frame.openAt, OPEN_SECONDS),
+                                             faceBoxList: listFaceBoxes(frame, view, findZoom(frame, time))};
+                                   }),
+                                   frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`jewel_necklace: ${count} lockets, ${rowCount} a side, ${stopList.length} camera moves`);
+
+    // 6. The layout report looks at the page once each locket is open, once each caption stands and once the whole necklace is in view.
+    const settleSeconds = {show: OPEN_DELAY_SECONDS + OPEN_SECONDS, caption: PLATE_SECONDS, whole: WHOLE_SECONDS};
+    for (const event of timeline.events) {
+      kit.addLayoutMoment(event.animation, Math.min(sceneEnd - 0.1, kit.findEventStart(timeline, event) + settleSeconds[event.action] + 0.1));
+    }
+    if (timeline.events.length === 0) {
+      kit.addLayoutMoment(timeline.animations[0].index, Math.min(sceneEnd - 0.1, YEAR_DELAY_SECONDS + PLATE_SECONDS + 0.1));
+    }
+  });
+</script>
+</body>
+</html>

@@ -42,8 +42,9 @@ def wanted_marks(data: dict, list_paths: list[str]) -> list[str]:
     return [found for list_path in list_paths for found in walk(data, list_path.split("."), [])]
 
 
-# the second a line is read at where it is gone at the scene's end: a photo's pass is pulled up about three seconds after it came
-LINE_MOMENTS = {"tour_photos": 2.0}
+# the second a line is read at where it is gone at the scene's end: a photo's pass is pulled up about three seconds after it came, and a
+# locket's plate closes when the camera goes on along the necklace
+LINE_MOMENTS = {"tour_photos": 2.0, "jewel_necklace": 2.0}
 # tool: the lists and the single words its picture shows
 MARKED = {
     "agenda": ["stops"],
@@ -102,6 +103,11 @@ MARKED_AT_THE_END = {
     "comic_page": ["frames.0", "frames.0.year", "frames.3", "frames.3.year"],
     "comic_quote": ["src", "text"],
     "comic_farewell": ["photos.0", "name", "born", "died", "place"],
+    "jewel_roles": ["frames.3"],
+    "jewel_photo": ["photos.1", "photos.1.caption"],
+    "jewel_necklace": ["frames.0", "frames.0.year", "frames.2", "frames.2.year"],
+    "jewel_quote": ["src", "text"],
+    "jewel_farewell": ["photos.0", "name", "born", "died", "place"],
     "poster_print": ["src", "song", "name"],
     "poster_fold": ["photos.2"],
     "poster_tear": ["photos.2"],
@@ -190,10 +196,11 @@ def test_a_line_added_in_the_bar_is_drawn_with_a_place_of_its_own():
                 tool = contract["template"]
                 # words an action writes (`writes`) come with that action, as the page adds it; written with a brush they are marked and hold no text
                 writer = next((name for name, action in contract["actions"].items() if action.get("writes") == box), None)
-                if writer:
-                    events = [*events, (3, {"action": writer, "targets": [item_list[0]["id"]]})]
-                    written_list.append(f"{tool}: {line['words']}")
                 moment = LINE_MOMENTS.get(tool, 8.7)
+                if writer:
+                    # written in the part of the scene that is looked at
+                    events = [*events, (1 if tool in LINE_MOMENTS else 3, {"action": writer, "targets": [item_list[0]["id"]]})]
+                    written_list.append(f"{tool}: {line['words']}")
                 cases.append(make_case(tool, {**example["data"], list_key: item_list}, events, script, time=moment, resolution=find_frame(tool)))
                 name_list.append((f"{tool}: {line['words']}", str(start)))
     for (name, start), found in zip(name_list, probe(cases)):

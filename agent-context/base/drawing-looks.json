@@ -20,6 +20,11 @@
       "name": "comic",
       "sentence": "A panel of a printed comic: large simple shapes with thick black ink outlines, flat areas of warm paper, yellow, red and dark teal, and round print dots for the shadows, clearly a drawing and not a photo. The picture runs to all four edges with no border and no margin. No text, no letters, no numbers, no signature.",
       "paint": ""
+    },
+    {
+      "name": "gold-sign",
+      "sentence": "One single object as a jeweller's gold sign: a large simple closed shape in shining gold from pale to deep yellow, with a dark violet outline and few dark lines inside it, seen straight from the front, alone in the middle of a clear, empty ground, clearly a drawing and not a photo. No people, no text, no letters, no numbers, no signature.",
+      "paint": ""
     }
   ]
 }

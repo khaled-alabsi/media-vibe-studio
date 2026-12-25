@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>jewel_quote</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<link rel="stylesheet" href="../kit/jewel_kit.css">
+<style>
+  /* A person's own words engraved in a locket: the photo comes together in one large locket while the voice leads in; then the locket
+     opens downward on its hinges, the photo in its upper half, and the words come line by line onto the gold plate of the lower one. */
+  #room { position: absolute; inset: 0; width: var(--frame-w, 1080px); height: var(--frame-h, 1920px); overflow: hidden; background: #12041d; }
+  #quoteCanvas { position: absolute; inset: 0; }
+  #words { position: absolute; left: 0; width: 100%; text-align: center; color: #3a1d05; font-family: "Playfair Display", "Inter", serif; font-weight: 700; line-height: 1.32;
+           text-shadow: 2px 3px 0 rgba(255, 250, 225, .8); }
+  #words > div { width: fit-content; margin: 0 auto; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="room"><canvas id="quoteCanvas"></canvas><div id="words"></div></div></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/photo_camera_kit.js"></script>
+<script src="../kit/jewel_kit.js"></script>
+<script>
+  // data: {src, text}: the photo and the person's words.
+  // events: show (none: the locket opens and the words come line by line over the event's seconds).
+  const {QUOTE_FACE, clamp, mix, findShare, smoothstep, settle, loadPicture, listFaces, drawVelvet, makeGold, traceCut, drawFacetPhoto, drawSetting, drawGlint, findTwinkle, loadLetters} = JewelKit;
+  const CLOSED = {width: 860, height: 1290, y: 940};       // the closed locket: its size and its middle's height in the frame
+  const UPPER = {width: 840, height: 730, y: 462};         // its upper half once it is open, as in the draft the owner accepted
+  const LOWER = {width: 900, height: 650, y: 1246};        // and its lower half
+  const RIM = 44;
+  const HINGE_Y = 846;
+  const HINGE_X_LIST = [420, 660];
+  const PLATE_STOPS = [[0, "#c9983a"], [0.3, "#f3dc98"], [0.55, "#e2bd62"], [0.8, "#f7e6b0"], [1, "#b98426"]];
+  const COME_SECONDS = 1.2;                // the photo's facets take this long to settle
+  const OPEN_SECONDS = 0.9;
+  const FIRST_LINE_SECONDS = 0.8;          // the first line comes this long after the `show`
+  const LINE_SECONDS = 0.35;
+  const PUSH_IN_SHARE = 0.04;
+  const REST_MIDDLE = {x: 0.5, y: 0.42};
+  const ROUND_ROOM_SHARE = 0.92;           // the locket's round corners take this much off: a face stays inside the rest
+  const LETTER_SIZE_LIST = [104, 96, 88, 80, 74, 68, 62, 56, 50];  // the words' letters, the largest first whose lines fit the plate
+  const LINE_HEIGHT = 1.32;
+  const WORDS_WIDTH_PX = 780;              // the widest a line may be, so it stands inside the plate's round corners
+  const WORDS_HEIGHT_PX = 480;             // the highest the lines together may be
+  const SECONDS = {show: 2.4};             // from the first line to the last when the event gives no length
+  const MIN_SECONDS = {show: 0.5};
+  const MAX_SECONDS = {show: 8};
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    kit.keepWholeFrame();
+    await loadLetters();
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const data = timeline.data;
+    const sceneEnd = timeline.duration || Math.max(...timeline.animations.map((one) => one.end));
+    const canvas = document.getElementById("quoteCanvas");
+    canvas.width = FRAME_W;
+    canvas.height = FRAME_H;
+    kit.markField(canvas, "src", "src");
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+
+    // 1. The words: broken into lines in the largest letters that fit the plate.
+    const measureContext = document.createElement("canvas").getContext("2d");
+    const quoteText = `“${data.text.replace(/^[“"]|[”"]$/g, "")}”`;
+    const breakLines = (sizePx) => {
+      measureContext.font = `700 ${sizePx}px "${QUOTE_FACE}"`;
+      const lineList = [""];
+      for (const word of quoteText.split(/\s+/)) {
+        const longer = lineList.at(-1) ? `${lineList.at(-1)} ${word}` : word;
+        if (measureContext.measureText(longer).width <= WORDS_WIDTH_PX) {
+          lineList[lineList.length - 1] = longer;
+        } else {
+          lineList.push(word);
+        }
+      }
+
+      return lineList;
+    };
+    const letterSize = LETTER_SIZE_LIST.find((sizePx) => {
+      const lineList = breakLines(sizePx);
+
+      return lineList.length * sizePx * LINE_HEIGHT <= WORDS_HEIGHT_PX && lineList.every((line) => measureContext.measureText(line).width <= WORDS_WIDTH_PX);
+    });
+    if (!letterSize) {
+      throw new Error(`jewel_quote: the words (${data.text.length} letters) do not fit the plate in the smallest letters; choose a shorter passage`);
+    }
+    const lineList = breakLines(letterSize);
+    const words = document.getElementById("words");
+    words.style.fontSize = `${letterSize}px`;
+    const lineElementList = lineList.map((line) => {
+      const element = Object.assign(document.createElement("div"), {textContent: line});
+      words.append(element);
+
+      return element;
+    });
+    words.style.top = `${LOWER.y - words.offsetHeight / 2}px`;
+    kit.registerText("quote", words);
+    kit.markField(words, "text", "text");
+
+    // 2. The photo: it fills the closed locket, then the upper half, its face whole in both.
+    const picture = await loadPicture(data.src);
+    const faceList = listFaces(data, data.src);
+    kit.findCoverScale(picture.width, picture.height, CLOSED.width, CLOSED.height, data.src);
+    const holdFace = ({width, height}) => {
+      const scale = Math.max(width / picture.width, height / picture.height) * (1 + PUSH_IN_SHARE);
+      const shown = {x: Math.min(1, width * ROUND_ROOM_SHARE / (picture.width * scale)), y: Math.min(1, height * ROUND_ROOM_SHARE / (picture.height * scale))};
+
+      return PhotoCameraKit.holdFacesWhole({toolName: "jewel_quote", photoName: "the photo", move: {from: REST_MIDDLE, to: REST_MIDDLE}, faceList, wideShown: shown, closeShown: shown}).to;
+    };
+    const closedMiddle = holdFace(CLOSED);
+    const upperMiddle = holdFace(UPPER);
+
+    const show = timeline.events.filter((event) => event.action === "show")
+      .map((event) => ({event, start: kit.findEventStart(timeline, event),
+                        duration: clamp(kit.readEventSeconds(event, SECONDS.show), MIN_SECONDS.show, MAX_SECONDS.show)}))[0]
+      || {event: null, start: Infinity, duration: SECONDS.show};
+    const lineStep = lineList.length > 1 ? show.duration / (lineList.length - 1) : 0;
+
+    // 3. One moment.
+    const drawMoment = (time) => {
+      const opened = smoothstep(findShare(time, show.start, OPEN_SECONDS));
+      const size = {width: mix(CLOSED.width, UPPER.width, opened), height: mix(CLOSED.height, UPPER.height, opened), y: mix(CLOSED.y, UPPER.y, opened)};
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      drawVelvet(context, FRAME_W, FRAME_H, FRAME_W / 2, FRAME_H * 0.36);
+
+      // the lower half unfolds from the hinges
+      const unfolded = settle(findShare(time, show.start + OPEN_SECONDS * 0.35, OPEN_SECONDS * 0.65));
+      if (unfolded > 0) {
+        context.save();
+        context.translate(FRAME_W / 2, HINGE_Y + 34);
+        context.scale(1, unfolded);
+        context.translate(0, LOWER.y - HINGE_Y - 34);
+        drawSetting(context, "cushion", LOWER.width, LOWER.height, RIM, time);
+        const plate = context.createLinearGradient(-LOWER.width / 2, -LOWER.height / 2, LOWER.width / 2, LOWER.height / 2);
+        PLATE_STOPS.forEach(([at, colour]) => plate.addColorStop(at, colour));
+        traceCut(context, "cushion", LOWER.width, LOWER.height);
+        context.fillStyle = plate;
+        context.fill();
+        context.restore();
+      }
+
+      // the photo's half
+      const scale = Math.max(size.width / picture.width, size.height / picture.height) * (1 + PUSH_IN_SHARE * findShare(time, 0, sceneEnd));
+      const place = PhotoCameraKit.placePhoto({photoWidth: picture.width, photoHeight: picture.height, scale, middleX: mix(closedMiddle.x, upperMiddle.x, opened),
+                                               middleY: mix(closedMiddle.y, upperMiddle.y, opened), areaWidth: size.width, areaHeight: size.height});
+      context.save();
+      context.translate(FRAME_W / 2, size.y);
+      drawSetting(context, "cushion", size.width, size.height, RIM, time);
+      traceCut(context, "cushion", size.width, size.height);
+      context.clip();
+      drawFacetPhoto(context, picture, {width: size.width, height: size.height, place: {...place, left: place.left - size.width / 2, top: place.top - size.height / 2},
+                                        opened: findShare(time, -COME_SECONDS / 3, COME_SECONDS), time});
+      context.restore();
+      if (unfolded > 0) {
+        context.globalAlpha = unfolded;
+        for (const x of HINGE_X_LIST) {
+          context.beginPath();
+          context.roundRect(x - 46, HINGE_Y, 92, 44, 18);
+          context.fillStyle = makeGold(context, x - 46, HINGE_Y, x + 46, HINGE_Y + 44);
+          context.fill();
+          context.strokeStyle = "#5b360a";
+          context.lineWidth = 5;
+          context.stroke();
+        }
+        context.globalAlpha = 1;
+      }
+      drawGlint(context, 880, mix(330, 200, opened), 240, Math.max(findTwinkle(time, COME_SECONDS, 0.9), findTwinkle(time, show.start + OPEN_SECONDS, 0.9)));
+
+      words.style.visibility = time >= show.start + FIRST_LINE_SECONDS ? "visible" : "hidden";
+      lineElementList.forEach((element, number) => { element.style.opacity = String(findShare(time, show.start + FIRST_LINE_SECONDS + lineStep * number, LINE_SECONDS)); });
+      const faceTop = size.y - size.height / 2;
+      const faceLeft = FRAME_W / 2 - size.width / 2;
+      // what a test or a reviewer reads off the page
+      window.jewelQuoteState = {time, opened, letterSize, lineList, plate: {left: FRAME_W / 2 - LOWER.width / 2, right: FRAME_W / 2 + LOWER.width / 2, top: LOWER.y - LOWER.height / 2, bottom: LOWER.y + LOWER.height / 2},
+                                photoBox: {left: faceLeft, top: faceTop, right: faceLeft + size.width, bottom: faceTop + size.height},
+                                faceBoxList: faceList.map((face) => ({left: faceLeft + place.left + face.x * place.width, top: faceTop + place.top + face.y * place.height,
+                                                                      right: faceLeft + place.left + (face.x + face.w) * place.width, bottom: faceTop + place.top + (face.y + face.h) * place.height})),
+                                shownLineCount: lineElementList.filter((element) => Number(element.style.opacity) === 1).length, frame: {width: FRAME_W, height: FRAME_H}};
+    };
+    kit.onSeek(drawMoment);
+    drawMoment(0);
+    console.log(`jewel_quote: ${lineList.length} lines of ${letterSize} px`);
+
+    // 4. The layout report looks at the page once every line stands.
+    kit.addLayoutMoment((show.event || {animation: timeline.animations[0].index}).animation,
+                        Math.min(sceneEnd - 0.1, show.event ? show.start + FIRST_LINE_SECONDS + show.duration + LINE_SECONDS + 0.1 : 0.3));
+  });
+</script>
+</body>
+</html>

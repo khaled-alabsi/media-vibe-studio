@@ -1,0 +1,15 @@
+/* The jewel case look's letters and its gold plate, for the pages that load jewel_kit.js. */
+@font-face { font-family: "Cinzel"; src: url("../../assets/downloaded/fonts/Cinzel-Variable.ttf"); font-weight: 400 900; }
+@font-face { font-family: "Playfair Display"; src: url("../../assets/downloaded/fonts/PlayfairDisplay-Variable.ttf"); font-weight: 400 900; }
+
+/* words in polished gold with a dark shadow, so they stand on any photo; jewel_kit.js uncovers them from left to right */
+.jewel-gold { font-family: "Cinzel", "Inter", serif; font-weight: 800; line-height: 1.12; white-space: nowrap; color: transparent;
+              background: linear-gradient(135deg, #b27a1e 0%, #f6dc8c 16%, #d09a38 34%, #fff3c0 52%, #cf9836 70%, #f0cf77 86%, #b27a1e 100%);
+              -webkit-background-clip: text; background-clip: text;
+              filter: drop-shadow(0 3px 0 #3a2206) drop-shadow(0 4px 12px rgba(8, 0, 16, .95)) drop-shadow(0 0 22px rgba(8, 0, 16, .8)); }
+
+/* a small gold plate with dark engraved letters */
+.jewel-plate { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; line-height: 1; color: #3a1d05;
+               font-family: "Cinzel", "Inter", serif; font-weight: 800; padding: 0.12em 0.36em 0.14em; border: 0.05em solid #5b360a; border-radius: 0.22em;
+               background: linear-gradient(135deg, #b98426 0%, #f6dc8c 18%, #d6a548 36%, #fff3c0 54%, #d09a38 72%, #f0cf77 88%, #b98426 100%);
+               text-shadow: 0.016em 0.024em 0 rgba(255, 246, 208, .85); box-shadow: 0 0.05em 0.12em rgba(8, 0, 16, .8); will-change: transform; }

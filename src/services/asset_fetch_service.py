@@ -76,6 +76,13 @@ ASSET_FILES = (
     AssetFileSpec("fonts/Bangers-Regular.ttf",
                   "https://github.com/google/fonts/raw/main/ofl/bangers/Bangers-Regular.ttf",
                   "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824"),
+    # the letters of the jewel case look (`renderer_web/kit/jewel_kit.css`): Cinzel for names and years, Playfair Display for a quote, OFL-1.1
+    AssetFileSpec("fonts/Cinzel-Variable.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf",
+                  "f4d83d34d1f6c741193e4acf4b3dff9531e5a67b6aa65228d00a7db72a4e0f34"),
+    AssetFileSpec("fonts/PlayfairDisplay-Variable.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
+                  "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"),
     # the letters of an Arabic video's subtitles and on-screen words (Inter has none): Amiri (OFL-1.1, The Amiri Project
     # Authors), which holds every joined letter form the subtitle pictures are drawn with
     AssetFileSpec("fonts/Amiri-Regular.ttf",

@@ -7,6 +7,14 @@ onto one page, every photo is printed in growing dots of ink, the life is one co
 to panel, the quote stands in a speech balloon, and at the death the print goes back into dots until bare paper is left.
 The flow of the scenes, the words, the voice and the music stay the style's.
 
+Atmosphere: a printed comic on warm paper. Slanted panels, thick ink, yellow boxes and print dots: fast, bold and playful, with
+a blow in every picture.
+
+Themes: fighters, action and adventure heroes, masked heroes; a life full of blows, falls and comebacks; somebody the big
+studios turned away who came back stronger.
+
+Not for: a quiet life, a great love story, or an actor known for calm and serious parts.
+
 Example and template: `agent-context/styles/examples/who-is-actor/tastes/comic/` (`README.md` lists them). Start a new video
 of this taste as a copy of that folder's `template/`, never of the style's own template.
 

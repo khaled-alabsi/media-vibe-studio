@@ -189,6 +189,40 @@
 - Open a `hologram` from the speaker's hand when the words describe a thing or a step the shows cover, with a 1 to 4 word `text`, and close it with `hologram_off` or the next `hologram`; `hologram_move` to `middle` when both hosts look at it.
 - Cut between a `two-shot` for the exchange, a `medium` on the host who holds a hologram, and a `close` for a strong reaction. Frame every animation whose words the hologram explains as a `medium` on its holder: in a `two-shot` a hologram is small, and planets and orbits could not be told apart there. A `close` on one host leaves the other host and their hologram out.
 
+## `jewel_farewell`
+
+- Choose a photo with the face in its upper half and the chest under it: the photo stays in the light only down to the middle of the frame, and a chin below that is refused.
+- Every year on the screen is a year the voice says: give `born` only when the video has said the year of birth.
+- Use it once in a video, for the death of the video's own person. Give each sentence after the death its own photo in `photos`; with none, keep at most one short sentence after the death.
+
+## `jewel_necklace`
+
+- One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a locket of another year.
+- Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the locket a `caption` instead. A photo taken in another year than its event is not shown with that event.
+- End the scene with `whole`: the viewer sees all events on one chain, and the necklace is what makes this tool. A locket no `show` named opens only then and has no year, so name every event.
+- Five or seven events look best: the turning point of the life then hangs in the pendant, so choose the events until it is the middle one. A life of more than nine events is told on two necklaces, with another scene between them.
+- Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. No plate ever stands on a face: a portrait so close that no place is left is refused, so cut such a photo wider round the person.
+- An event the voice stays on for more than about 8 seconds is told as two events with two photos.
+
+## `jewel_photo`
+
+- For a person's opening, give one photo of the face or two, and put the name's `caption` on the very word that says the name.
+- A photo the voice stays on for more than about 8 seconds needs a second photo with its own `show`.
+- The words never stand on a face: a portrait so close that the face fills every height is refused, so cut such a photo wider or give it no caption.
+
+## `jewel_quote`
+
+- Give the exact words of the source, at most about 25 words: the letters grow smaller with a longer quote, and one that does not fit is refused.
+- The closed locket carries the lead-in, which says who said the words, when and to whom. Keep it on the screen at most about 6 seconds. Speak the lead-in in the same animation as the quote, with `show` at the lead-in's last words: a scene's first animation with no event is refused.
+- Leave the words at least 1.5 seconds on the screen after the voice has ended: this frame is also the video's thumbnail.
+
+## `jewel_roles`
+
+- A sign is one thing of the role, drawn large and simple in gold with a dark edge: a horseshoe for a film about a race horse, a boat, an oil derrick, a telephone. No person, no letters, and nothing that only the film's own poster shows.
+- Each sign must be told apart from the others at a glance, so give no two of them the same outline.
+- Six signs in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.
+- Put the best known role last and give it the sign with the most to see, since it fills the frame.
+
 ## `laptop_xray`
 
 - Every gigabyte comes from a measurement of that machine, one decimal. One part can stand for the model and its context and working memory together ("On the card 2.6 GB"); never invent a split nobody measured, leave the part out.

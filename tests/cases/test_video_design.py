@@ -63,6 +63,24 @@ def test_a_quotation_video_has_two_designs_with_their_atmosphere_and_the_build_r
         harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
 
 
+def test_an_actor_video_has_four_designs_with_their_atmosphere_and_the_build_refuses_one_nobody_chose():
+    name_list = video_design_service.list_design_names(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor")
+    harness.check("the four accepted designs are there to choose from", set(name_list) == {"film-set", "film-reel", "comic", "jewel-case"}, str(name_list))
+    theme_list = [video_design_service.load_design_themes(context_dir=config.AGENT_CONTEXT_DIR, style="who-is-actor", design_name=name)
+                  for name in name_list]
+    thin_list = [name for name, theme_dict in zip(name_list, theme_list) if min(len(text.split()) for text in theme_dict.values()) < 8]
+    harness.check("each one says its atmosphere, its themes and those it is not for", thin_list == [], str(thin_list))
+    harness.check("no two fit the same actors", len({theme_dict["themes"] for theme_dict in theme_list}) == len(name_list), "")
+    project = {"concept": "who-is", "videoStyle": "who-is-actor", "name": "Who is Bärbel", "taste": "jewel-case", "scenes": [{"id": "roles"}]}
+    with tempfile.TemporaryDirectory() as folder:
+        bare_list = studio_project_service.list_design_choice_refusals(project=project, project_dir=Path(folder))
+        harness.check("a design with no reason is refused, and told how to choose",
+                      len(bare_list) == 1 and "pick-design who-is-actor" in bare_list[0], str(bare_list))
+        chosen_project = {**project, "tasteReason": "the whole world photographed her, and this design is about glamour and what it was worth"}
+        chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=Path(folder))
+        harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
+
+
 def test_the_command_lists_the_designs_and_chooses_none_by_itself():
     with tempfile.TemporaryDirectory() as folder:
         project_file = Path(folder) / "project.json"
@@ -128,9 +146,9 @@ def test_the_build_refuses_a_new_singer_video_whose_design_nobody_chose():
         chosen_project = {**SINGER_PROJECT, "taste": "sound-picture", "tasteReason": REASON}
         chosen_list = studio_project_service.list_design_choice_refusals(project=chosen_project, project_dir=project_dir)
         harness.check("a chosen design with its reason passes", chosen_list == [], str(chosen_list))
-        actor_list = studio_project_service.list_design_choice_refusals(project={**SINGER_PROJECT, "videoStyle": "who-is-actor"},
-                                                                        project_dir=project_dir)
-        harness.check("a style with no such designs is not asked", actor_list == [], str(actor_list))
+        politician_list = studio_project_service.list_design_choice_refusals(project={**SINGER_PROJECT, "videoStyle": "who-is-politician"},
+                                                                             project_dir=project_dir)
+        harness.check("a style with no such designs is not asked", politician_list == [], str(politician_list))
         (project_dir / "flow").mkdir()
         (project_dir / "flow" / "version-of.md").write_text("video-1.mp4\n", encoding="utf-8")
         (project_dir / "video-1.mp4").write_bytes(b"finished")

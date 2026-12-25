@@ -1,0 +1,82 @@
+{
+  "template": "jewel_necklace",
+  "hint": "A life as one necklace: the camera follows the chain from locket to locket, then shows it whole",
+  "use_for": "the events of a life or of one part of it in time order, one photo to an event, in the jewel case look: every event is a locket on one gold necklace, in time order down the left side, over the pendant and up the right side; the camera stands before one locket, whose photo comes together out of facets while a gold plate opens with its year; at each `show` it follows the chain to the event's locket, at `caption` a second plate opens with a place or a name, and at `whole` it draws back until the whole necklace with its pearls fills the frame, every locket with its year. Tall video only. Needs two to nine photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one; with an odd number the middle event hangs in the large pendant. In a light look use `year_ruler`, in the comic look `comic_page`, in a dark look with no jewels `film_reel`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The events' photos",
+        "comes_with": "show, caption", "said_by": "show, caption", "pull_hint": "",
+        "item_name": {"word": "Event", "boxes": ["year", "caption"]},
+        "adds_line": {"words": "Add a place", "box": "caption"},
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 9,
+        "shown_text": "id",
+        "description": "the photos in time order, one to an event, which is also their order along the chain; the first is on screen from the scene's start",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The photo",
+              "type": "string",
+              "hint": "A photo of this event; it fills the event's locket",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a photo of this event of at least 480 x 660 pixels, a little taller than wide; a wide photo is cut around its subject first"
+            },
+            "year": {"title": "The year", "type": "integer", "minimum": 1000, "maximum": 2100, "description": "the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the locket then has no year"},
+            "caption": {"title": "Place or name", "type": "string", "maxLength": 22, "hint": "For example Rome", "description": "a place or a name of this event for its second plate: one the voice says over this photo or leaves out, never the sentence's own words"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "show": {
+      "hint": "The camera follows the chain to the event's locket and its photo opens",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the camera follows the chain to the named event's locket, its photo comes together out of facets, and the plate with its year opens at the locket's top a little later. Put it on the word that starts the event. The first event's photo is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)"
+    },
+    "caption": {
+      "hint": "The event's second plate opens",
+      "targets": "one frame id",
+      "target_ids": "frame",
+      "does": "the named event's second gold plate opens low on its photo with its place or name and leaves as the camera moves on. Put it on the word that names the place or the person"
+    },
+    "whole": {
+      "hint": "The camera draws back until the whole necklace fills the picture",
+      "targets": "none",
+      "does": "the camera draws back in about two seconds until the whole necklace fills the frame, each event with its year, and holds it while its stones and pearls glint. Use it once, on the scene's last sentence, which sums the events up or leads on from them; leave at least 4 seconds after it"
+    }
+  },
+  "design_notes": [
+    "One photo to an event, in time order, and every event of the scene's words gets its own `show` on its first word; an event with no photo of its time is spoken over the photo before it, and never gets a locket of another year.",
+    "Each event's `year` is the year the voice says over it; leave it out where the voice says none, and give the locket a `caption` instead. A photo taken in another year than its event is not shown with that event.",
+    "End the scene with `whole`: the viewer sees all events on one chain, and the necklace is what makes this tool. A locket no `show` named opens only then and has no year, so name every event.",
+    "Five or seven events look best: the turning point of the life then hangs in the pendant, so choose the events until it is the middle one. A life of more than nine events is told on two necklaces, with another scene between them.",
+    "Give a `caption` only where it adds a place or a name; it needs its own `caption` event or it never shows. No plate ever stands on a face: a portrait so close that no place is left is refused, so cut such a photo wider round the person.",
+    "An event the voice stays on for more than about 8 seconds is told as two events with two photos."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "start", "src": "sample:example-photo.jpg", "year": 1958, "caption": "Lisbon"},
+      {"id": "break", "src": "sample:example-young.jpg", "year": 1967},
+      {"id": "later", "src": "sample:example-later.jpg", "year": 1972, "caption": "Rome"}
+    ]},
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["start"]},
+      {"animation": 1, "action": "caption", "targets": ["start"]},
+      {"animation": 2, "action": "show", "targets": ["break"]},
+      {"animation": 2, "action": "show", "targets": ["later"]},
+      {"animation": 3, "action": "whole", "targets": []}
+    ]
+  }
+}

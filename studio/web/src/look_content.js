@@ -251,7 +251,7 @@ const ITEM_LISTS = {
   agenda: "stops", board_path: "stops", versus: "sides", face_off: "sides", lineup: "sides", score_screen: "rows", duel_rows: "rows", breakdown: "parts",
   lobby_wall: "frames", video_shelf: "boxes", film_archive: "cans", film_cans: "cans", record_crate: "records", gold_disc_wall: "records",
   film_reel: "frames", year_ruler: "frames", tour_photos: "stops", sketch_strip: "sketches", role_run: "frames", comic_page: "frames", comic_roles: "frames", comic_photo: "photos",
-  poster_fold: "photos", poster_tear: "photos", poster_column: "photos", poster_wall: "posters", thread_cloth: "photos",
+  jewel_necklace: "frames", jewel_roles: "frames", jewel_photo: "photos", poster_fold: "photos", poster_tear: "photos", poster_column: "photos", poster_wall: "posters", thread_cloth: "photos",
   sound_bars: "photos", sound_rings: "photos", sound_string: "photos", sound_wave: "songs", spotlight_photo: "spots", brush_photo: "spots",
   face_tour: "faces", arcade_machine: "games", map: "places", globe: "places", bar_panels: "cases", racing_bars: "items", results_table: "rows",
   heat_map: "rows", data_structure: "values", linked_list: "values",

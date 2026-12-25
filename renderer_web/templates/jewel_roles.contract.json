@@ -1,0 +1,63 @@
+{
+  "template": "jewel_roles",
+  "hint": "A person's best known roles with no words: cut stones land in a jewel case, each with the gold sign of a role",
+  "use_for": "the opening run over a person's best known roles in the jewel case look, with no words and only the music: one cut stone after the other lands on dark violet velvet in its gold setting, each in a colour of its own with the gold sign of one role in it, then the last stone, the best known role, opens until it fills the whole frame, and the camera closes in on its sign slowly to the scene's end. Tall video only. Needs four to eight signs made for this video as the request's pictures (`resource:<file>`), each on a clear ground, in the order they land, the best known role last. One animation with empty words; in a light look without stones use `role_run`, in the comic look `comic_roles`, in a dark look `sketch_strip`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["frames"],
+    "properties": {
+      "frames": {
+        "title": "The signs, in the order they land",
+        "item_name": {"word": "Sign"}, "pull_hint": "",
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 8,
+        "shown_text": "id",
+        "description": "the signs in the order their stones land, the best known role last; an even number fills the case's rows evenly",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "src"],
+          "properties": {
+            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+            "src": {
+              "title": "The picture",
+              "type": "string",
+              "hint": "The sign of one role in gold, with nothing round it",
+              "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+              "description": "`resource:<file>`: one of the request's pictures, a PNG of about 700 x 700 pixels with the sign of one role in gold on a clear (see-through) ground, made for this video; a picture with no clear ground fills its stone instead"
+            },
+            "stone": {"title": "The stone", "type": "string", "enum": ["ruby", "sapphire", "topaz", "amethyst", "diamond", "emerald"], "hint": "Leave it out for a new colour each time", "description": "the stone's colour: ruby red, sapphire blue, topaz orange, amethyst violet, diamond grey, emerald green; left out, each stone takes the next colour of this list"},
+            "cut": {"title": "The stone's shape", "type": "string", "enum": ["cushion", "oval", "emerald", "round", "hexagon"], "hint": "Leave it out for a new shape each time", "description": "the stone's shape: cushion is a soft box, emerald a box with its corners cut off; left out, each stone takes the next shape"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"frame": "frames[].id"},
+  "actions": {
+    "run": {
+      "hint": "Every stone lands in the case, then the last one opens to the whole picture",
+      "silent_seconds": {"rest": 1},
+      "targets": "none",
+      "does": "the stones land one after the other in their order, turning a little as they fall, two in a row, until the case is full; in the last fifth of the run's seconds the last stone opens to the whole frame and stays, while the camera closes in on its sign slowly until the scene ends. With six stones and 4 seconds one lands about every half second",
+      "event_fields": {"seconds": {"title": "How long the whole run takes", "type": "number", "minimum": 3, "maximum": 8, "default": 4}}
+    }
+  },
+  "design_notes": [
+    "A sign is one thing of the role, drawn large and simple in gold with a dark edge: a horseshoe for a film about a race horse, a boat, an oil derrick, a telephone. No person, no letters, and nothing that only the film's own poster shows.",
+    "Each sign must be told apart from the others at a glance, so give no two of them the same outline.",
+    "Six signs in 4 seconds is the pace the eye can follow; with eight, give the run 5 seconds.",
+    "Put the best known role last and give it the sign with the most to see, since it fills the frame."
+  ],
+  "example": {
+    "data": {"frames": [
+      {"id": "first", "src": "sample:example-photo.jpg"},
+      {"id": "second", "src": "sample:example-young.jpg"},
+      {"id": "third", "src": "sample:example-later.jpg"},
+      {"id": "fourth", "src": "sample:example-young.jpg", "stone": "emerald"}
+    ]},
+    "events": [{"animation": 1, "action": "run", "targets": []}]
+  }
+}

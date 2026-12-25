@@ -1168,6 +1168,109 @@ Actions:
 {"template":"isometric","header":"Isometric","web_data":{"tiles":[{"id":"laptop","label":"Your laptop","object":"laptop"},{"id":"server","label":"Web server","object":"server"}],"links":[{"from":"laptop","to":"server"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["laptop","laptop->server","server"]}]},{"animation":2,"events":[{"action":"send","targets":["laptop->server"]}]}]}
 ```
 
+## `jewel_farewell`
+
+Use for: the moment the voice tells that the person the video is about died, in the jewel case look: the photo fills the tall frame; at the words of the death (`remember`) its facets go dark one after the other from the bottom up while the face stays in the light, and on the dark facets the name, the years (born to died) and the place are uncovered in gold; after that up to two more photos (the funeral, a friend, the grave) may come out of their facets in the upper part at their `show`, while the name stays. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), with room under the chin. Fits only the death of the video's own person, once in a video; in the comic look use `comic_farewell`, in a light look `memorial_fade`, in a dark look with no jewels `memorial_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["src","name","died"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person that fills the tall frame, the face in its upper part: the photo stays in the light in the upper half of the frame"},"name":{"type":"string","maxLength":40,"description":"the person's name as the video calls them"},"born":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person was born; give it only when the voice says that year in this scene or the video has said it (a year on the screen is a year the voice says)"},"died":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year the person died, as the voice says it in this scene"},"place":{"type":"string","maxLength":28,"description":"where the person died, when the voice says it"},"photos":{"type":"array","minItems":1,"maxItems":2,"description":"up to two photos for the sentences after the death, in the order they come","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a little taller than wide, at least 550 x 660 pixels; what it shows stands in its upper three quarters"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `remember` (targets: none): the facets of the photo that fills the frame go dark one after the other from the bottom up while the camera draws back a little, until the lower part is dark; then a light uncovers the name, the years and the place in gold, one after the other, and they stay to the scene's end. Put it on the words of the death; before it the photo fills the frame. The words come in the last third of its seconds, so leave at least 3 seconds of the scene after them Event settings, optional: `seconds` (how long the facets take to go dark, 3.2 s without it).
+- `show` (targets: one photo id): the named photo comes over the photo before it in the upper part, out of its facets, while the name and the years stay. Put it on the word that starts what the photo shows, after the `remember` has ended; the page refuses one that comes sooner
+
+```json
+{"template":"jewel_farewell","header":"Jewel farewell","web_data":{"src":"sample:example-photo.jpg","name":"Ada Example","born":1931,"died":2019,"place":"Lisbon","photos":[{"id":"friend","src":"sample:example-later.jpg"}]},"animations":[{"animation":1,"events":[{"action":"remember","targets":[]}]},{"animation":3,"events":[{"action":"show","targets":["friend"]}]}]}
+```
+
+## `jewel_necklace`
+
+Use for: the events of a life or of one part of it in time order, one photo to an event, in the jewel case look: every event is a locket on one gold necklace, in time order down the left side, over the pendant and up the right side; the camera stands before one locket, whose photo comes together out of facets while a gold plate opens with its year; at each `show` it follows the chain to the event's locket, at `caption` a second plate opens with a place or a name, and at `whole` it draws back until the whole necklace with its pearls fills the frame, every locket with its year. Tall video only. Needs two to nine photos as the request's pictures (`resource:<file>`), each with the year the voice says over it, if it says one; with an odd number the middle event hangs in the large pendant. In a light look use `year_ruler`, in the comic look `comic_page`, in a dark look with no jewels `film_reel`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":2,"maxItems":9,"description":"the photos in time order, one to an event, which is also their order along the chain; the first is on screen from the scene's start","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of this event of at least 480 x 660 pixels, a little taller than wide; a wide photo is cut around its subject first"},"year":{"type":"integer","minimum":1000,"maximum":2100,"description":"the year of the event the voice tells over this photo, as the voice says it; left out when the voice says no year there, and the locket then has no year"},"caption":{"type":"string","maxLength":22,"description":"a place or a name of this event for its second plate: one the voice says over this photo or leaves out, never the sentence's own words"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `show` (targets: one frame id): the camera follows the chain to the named event's locket, its photo comes together out of facets, and the plate with its year opens at the locket's top a little later. Put it on the word that starts the event. The first event's photo is there from the scene's start; a `show` on it brings its year in at that word, so give it on the year's word whenever the voice says the year after the scene's first word (a year is never on screen before it is said)
+- `caption` (targets: one frame id): the named event's second gold plate opens low on its photo with its place or name and leaves as the camera moves on. Put it on the word that names the place or the person
+- `whole` (targets: none): the camera draws back in about two seconds until the whole necklace fills the frame, each event with its year, and holds it while its stones and pearls glint. Use it once, on the scene's last sentence, which sums the events up or leads on from them; leave at least 4 seconds after it
+
+```json
+{"template":"jewel_necklace","header":"Jewel necklace","web_data":{"frames":[{"id":"start","src":"sample:example-photo.jpg","year":1958,"caption":"Lisbon"},{"id":"break","src":"sample:example-young.jpg","year":1967},{"id":"later","src":"sample:example-later.jpg","year":1972,"caption":"Rome"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["start"]},{"action":"caption","targets":["start"]}]},{"animation":2,"events":[{"action":"show","targets":["break"]},{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"whole","targets":[]}]}]}
+```
+
+## `jewel_photo`
+
+Use for: one to six photos that each fill the tall frame in the jewel case look, the opening on the person's face above all: a photo comes together out of large facets, each showing a turned-away piece of it that settles into its place, then it comes slowly closer; the next photo comes over it the same way at its `show`; a name or a place is uncovered in gold letters by a light that runs over them at its `caption`. Tall video only. Needs photos as the request's pictures (`resource:<file>`), each large enough to fill the tall frame. For a life's events in time order use `jewel_necklace`; for a photo that a part of needs a closer look, `spotlight_photo`.
+
+`web_data` shape:
+
+```json
+{"required":["photos"],"properties":{"photos":{"type":"array","minItems":1,"maxItems":6,"description":"the photos in the order they come; the first comes as the scene starts","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, large enough to fill the tall frame (at least 540 x 960); a wide photo is cut tall around its subject first"},"caption":{"type":"string","maxLength":22,"description":"a name or a place for the photo's gold letters, as the voice says it; it shows only at its own `caption` event"}}}}}}
+```
+
+Ids:
+- photo: photos[].id
+
+Actions:
+- `show` (targets: one photo id): the named photo comes over the photo before it: its facets turn and settle in about two seconds until the photo is whole. The first photo comes as the scene starts; its `show` stands on the scene's first word. Put it on the word that starts what the photo shows
+- `caption` (targets: one photo id): a light runs from left to right and uncovers the named photo's name or place in gold letters, over a darker band of the photo, and they stay until the next photo comes; they stand low in the frame, above the subtitles, or higher when a face stands there. Put it on the word that says the name
+
+```json
+{"template":"jewel_photo","header":"Jewel photo","web_data":{"photos":[{"id":"young","src":"sample:example-young.jpg"},{"id":"later","src":"sample:example-later.jpg","caption":"Ada Example"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["young"]}]},{"animation":2,"events":[{"action":"show","targets":["later"]}]},{"animation":3,"events":[{"action":"caption","targets":["later"]}]}]}
+```
+
+## `jewel_quote`
+
+Use for: the person's own words in the jewel case look: the photo comes together in one large locket while the voice leads into the quote; at `show` the locket opens downward on its hinges, the photo in its upper half, and the words come line by line onto the gold plate of the lower half. Tall video only. Needs the exact words and one photo of the person who said them as one of the request's pictures (`resource:<file>`), the face in its upper half. In the comic look use `comic_quote`; for words with no photo, or in another look, `text_card`.
+
+`web_data` shape:
+
+```json
+{"required":["src","text"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, at least 500 x 700 pixels, a little taller than wide, with room round the face: the open locket shows a part of it that is a little wider than high"},"text":{"type":"string","minLength":8,"maxLength":180,"description":"the person's exact words, without quotation marks: the plate writes them itself"}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the locket draws up into the upper part and opens downward on its hinges, and from about 0.8 seconds on the words come in line by line on the gold plate over the event's seconds; all stay to the scene's end. Put it on the lead-in's last words, just before the quote is spoken, and give `seconds` about the time the quote takes to be spoken Event settings, optional: `seconds` (how long the lines take to come in, 2.4 s without it).
+
+```json
+{"template":"jewel_quote","header":"Jewel quote","web_data":{"src":"sample:example-photo.jpg","text":"I never learned to stand still, and I never wanted to."},"animations":[{"animation":1,"events":[{"action":"show","targets":[]}]}]}
+```
+
+## `jewel_roles`
+
+Use for: the opening run over a person's best known roles in the jewel case look, with no words and only the music: one cut stone after the other lands on dark violet velvet in its gold setting, each in a colour of its own with the gold sign of one role in it, then the last stone, the best known role, opens until it fills the whole frame, and the camera closes in on its sign slowly to the scene's end. Tall video only. Needs four to eight signs made for this video as the request's pictures (`resource:<file>`), each on a clear ground, in the order they land, the best known role last. One animation with empty words; in a light look without stones use `role_run`, in the comic look `comic_roles`, in a dark look `sketch_strip`.
+
+`web_data` shape:
+
+```json
+{"required":["frames"],"properties":{"frames":{"type":"array","minItems":4,"maxItems":8,"description":"the signs in the order their stones land, the best known role last; an even number fills the case's rows evenly","items":{"required":["id","src"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a PNG of about 700 x 700 pixels with the sign of one role in gold on a clear (see-through) ground, made for this video; a picture with no clear ground fills its stone instead"},"stone":{"type":"string","enum":["ruby","sapphire","topaz","amethyst","diamond","emerald"],"description":"the stone's colour: ruby red, sapphire blue, topaz orange, amethyst violet, diamond grey, emerald green; left out, each stone takes the next colour of this list"},"cut":{"type":"string","enum":["cushion","oval","emerald","round","hexagon"],"description":"the stone's shape: cushion is a soft box, emerald a box with its corners cut off; left out, each stone takes the next shape"}}}}}}
+```
+
+Ids:
+- frame: frames[].id
+
+Actions:
+- `run` (targets: none): the stones land one after the other in their order, turning a little as they fall, two in a row, until the case is full; in the last fifth of the run's seconds the last stone opens to the whole frame and stays, while the camera closes in on its sign slowly until the scene ends. With six stones and 4 seconds one lands about every half second Event settings, optional: `seconds` (how long the whole run takes, 4 s without it).
+
+```json
+{"template":"jewel_roles","header":"Jewel roles","web_data":{"frames":[{"id":"first","src":"sample:example-photo.jpg"},{"id":"second","src":"sample:example-young.jpg"},{"id":"third","src":"sample:example-later.jpg"},{"id":"fourth","src":"sample:example-young.jpg","stone":"emerald"}]},"animations":[{"animation":1,"events":[{"action":"run","targets":[]}]}]}
+```
+
 ## `kinetic_text`
 
 Use for: the narration's key phrase on its own, word by word, the important words large in the accent colour.
