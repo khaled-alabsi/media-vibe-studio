@@ -1,0 +1,850 @@
+{
+  "name": "Who is actor, highway: template",
+  "kind": "short",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "language": "en",
+  "face": "young-woman",
+  "style": "black",
+  "concept": "who-is",
+  "videoStyle": "who-is-actor",
+  "taste": "highway",
+  "tasteReason": "",
+  "voice": "zonos3:default_de4d191ca7574982",
+  "music": "",
+  "drawingLook": "road-sign",
+  "thread": "What the person wanted, what stood in the way, and what it cost, in one sentence.",
+  "scenes": [
+    {
+      "id": "s00-roles",
+      "title": "Opening: the roles as road signs the ride passes",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "The video's first seconds: a ride past the roles a viewer may know the person from, the best known one last.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "highway_roles",
+      "data": {
+        "frames": [
+          {
+            "id": "frame-1",
+            "thing": "camera"
+          },
+          {
+            "id": "frame-2",
+            "thing": "mask"
+          },
+          {
+            "id": "frame-3",
+            "thing": "ball"
+          },
+          {
+            "id": "frame-4",
+            "thing": "bus"
+          },
+          {
+            "id": "frame-5",
+            "thing": "motorcycle"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 4,
+          "events": [
+            {
+              "action": "run",
+              "targets": [],
+              "seconds": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s01-opening",
+      "title": "Opening: the person's face on two billboards",
+      "titleIsDefault": true,
+      "context": "After the roles: the face as it looked in the best known role's years, then the face with the name.",
+      "turn": "from a role everybody knows, to what the person paid for going their own way",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "highway_photo",
+      "data": {
+        "light": "morning",
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s01-opening-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s01-opening-2.jpg",
+            "caption": "Full Name"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The best known role, by its name. The person's full name, inside the most surprising true fact.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.4
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.5
+            }
+          ],
+          "hold": 0.2
+        }
+      ]
+    },
+    {
+      "id": "s02-start",
+      "title": "The start: full screen photos, one sliding to the next",
+      "titleIsDefault": true,
+      "context": "Answers what the opening left open: where the person comes from, and how they first refused to follow.",
+      "turn": "from a child far away from film, to an actor nobody wants",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s02-start-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s02-start-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s02-start-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s02-start-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s02-start-5.jpg"
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s02-start-6.jpg"
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "City, 1900"
+          },
+          {
+            "id": "label-2",
+            "text": "Full Name, 1900",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Where and when the person was born, and how they first met film.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.46
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "at": 0.74,
+              "how": "slide"
+            }
+          ]
+        },
+        {
+          "words": "How the work began, and what they thought of themselves.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "how": "slide",
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who told them what to do, and that they refused.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "how": "slide",
+              "at": 0.12
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.37
+            }
+          ]
+        },
+        {
+          "words": "What the other one did.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "how": "slide",
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How it ended that day.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "how": "slide",
+              "at": 0.25
+            }
+          ]
+        },
+        {
+          "words": "What it cost.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s03-way-back",
+      "title": "The way back: the ride goes on past the billboards",
+      "titleIsDefault": true,
+      "context": "The person had lost their place; now somebody takes them back, and the work of the road begins.",
+      "turn": "from an actor nobody wants, to the best known work",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "highway_photo",
+      "data": {
+        "light": "afternoon",
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s03-way-back-1.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s03-way-back-2.jpg",
+            "caption": "Full Name"
+          },
+          {
+            "id": "photo-3",
+            "src": "resource:template-s03-way-back-3.jpg"
+          },
+          {
+            "id": "photo-4",
+            "src": "resource:template-s03-way-back-4.jpg"
+          },
+          {
+            "id": "photo-5",
+            "src": "resource:template-s03-way-back-5.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "Who took the person back, when and why.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "Who asked for the best known work, and what it cost at home.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "caption",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.12
+            },
+            {
+              "action": "show",
+              "targets": [
+                "photo-3"
+              ],
+              "at": 0.75
+            }
+          ]
+        },
+        {
+          "words": "The best known work, by its title, and what it is about.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-4"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How it went, with the year.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-5"
+              ],
+              "at": 0.0
+            }
+          ],
+          "hold": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s04-second-fall",
+      "title": "The second fall and the second way back: full screen photos",
+      "titleIsDefault": true,
+      "context": "Takes up the success: what the person was then allowed to do, and what came of it.",
+      "turn": "from full control, to nothing, and to a part nobody else could play",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "footage_mix",
+      "data": {
+        "footage": [
+          {
+            "id": "shot-1",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-1.jpg"
+          },
+          {
+            "id": "shot-2",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-2.jpg"
+          },
+          {
+            "id": "shot-3",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-3.jpg"
+          },
+          {
+            "id": "shot-4",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-4.jpg"
+          },
+          {
+            "id": "shot-5",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-5.jpg"
+          },
+          {
+            "id": "shot-6",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-6.jpg"
+          },
+          {
+            "id": "shot-7",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-7.jpg"
+          },
+          {
+            "id": "shot-8",
+            "kind": "photo",
+            "src": "resource:template-s04-second-fall-8.jpg"
+          }
+        ],
+        "texts": [
+          {
+            "id": "label-1",
+            "text": "Place"
+          },
+          {
+            "id": "label-2",
+            "text": "Full Name, 1900",
+            "place": "bottom"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "What the person was allowed to do after the success, and how it failed.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-1"
+              ],
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-2"
+              ],
+              "how": "slide",
+              "at": 0.56
+            }
+          ]
+        },
+        {
+          "words": "How far down it went, by one event.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-3"
+              ],
+              "how": "slide",
+              "at": 0.0
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-1"
+              ],
+              "at": 0.56
+            }
+          ]
+        },
+        {
+          "words": "Who helped, and how.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-4"
+              ],
+              "how": "slide",
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "How the person asked for the next part, in their own words.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-5"
+              ],
+              "how": "slide",
+              "at": 0.2
+            },
+            {
+              "action": "text",
+              "targets": [
+                "label-2"
+              ],
+              "at": 0.42
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-6"
+              ],
+              "how": "slide",
+              "at": 0.82
+            }
+          ]
+        },
+        {
+          "words": "The part, and what the person does in it.",
+          "mood": "neutral",
+          "events": []
+        },
+        {
+          "words": "The next work, who the person is in it, and what it brought.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "shot-7"
+              ],
+              "how": "slide",
+              "at": 0.0
+            },
+            {
+              "action": "show",
+              "targets": [
+                "shot-8"
+              ],
+              "how": "slide",
+              "at": 0.68
+            }
+          ],
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "id": "s05-quote",
+      "title": "A quote, on the screen of a drive-in cinema at dusk",
+      "titleIsDefault": true,
+      "context": "The story the quote belongs to was just told: say what it is about, when and where it was said.",
+      "turn": "from what happened, to what the person says to it",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "highway_quote",
+      "data": {
+        "src": "resource:template-s05-quote-1.jpg",
+        "text": "The quote, word for word."
+      },
+      "animations": [
+        {
+          "words": "When and to whom the person said this, and what about. Then the quote, word for word.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [],
+              "at": 0.56,
+              "seconds": 2.6
+            }
+          ],
+          "hold": 1.3
+        }
+      ]
+    },
+    {
+      "id": "s06-death",
+      "title": "The death, only when the person died: another rider leaves into the evening",
+      "titleIsDefault": true,
+      "context": "The last event of the life; only the closing question's own scene may follow.",
+      "turn": "from the last honour, to what the person left behind",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "highway_farewell",
+      "data": {
+        "src": "resource:template-s06-death-1.jpg",
+        "name": "Full Name",
+        "born": 1900,
+        "died": 2000,
+        "photos": [
+          {
+            "id": "photo-1",
+            "src": "resource:template-s06-death-2.jpg"
+          },
+          {
+            "id": "photo-2",
+            "src": "resource:template-s06-death-3.jpg"
+          }
+        ]
+      },
+      "animations": [
+        {
+          "words": "The last good event. When and of what the person died.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "remember",
+              "targets": [],
+              "at": 0.56
+            }
+          ]
+        },
+        {
+          "words": "Who the person left behind.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-1"
+              ],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "What a friend said, and on what occasion.",
+          "mood": "neutral",
+          "events": [
+            {
+              "action": "show",
+              "targets": [
+                "photo-2"
+              ],
+              "at": 0.0
+            }
+          ],
+          "hold": 2.6
+        }
+      ]
+    },
+    {
+      "id": "s07-question",
+      "title": "The question to the viewer",
+      "titleIsDefault": true,
+      "musicInPauses": "up",
+      "context": "After the death: a pause on the person's last good photo, then the closing question alone.",
+      "avatar": {
+        "shape": "none",
+        "corner": "top-right",
+        "size": "small"
+      },
+      "template": "depth_photo",
+      "data": {
+        "src": "resource:template-s07-question-1.jpg",
+        "face": {
+          "x": 0.2064,
+          "y": 0.1474,
+          "w": 0.7507,
+          "h": 0.5772
+        }
+      },
+      "animations": [
+        {
+          "words": "",
+          "seconds": 1.5,
+          "events": [
+            {
+              "action": "pop",
+              "targets": [],
+              "at": 0.0
+            }
+          ]
+        },
+        {
+          "words": "One question to the viewer for the comments, such as their favourite film of the person.",
+          "mood": "neutral",
+          "events": [],
+          "hold": 2.6
+        }
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "file": "template-s01-opening-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s01-opening-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-start-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-start-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-start-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-start-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-start-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s02-start-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-way-back-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-way-back-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-way-back-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-way-back-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s03-way-back-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-4.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-5.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-6.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-7.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s04-second-fall-8.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s05-quote-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-death-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-death-2.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s06-death-3.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    },
+    {
+      "file": "template-s07-question-1.jpg",
+      "prompt": "template placeholder",
+      "credit": ""
+    }
+  ]
+}
