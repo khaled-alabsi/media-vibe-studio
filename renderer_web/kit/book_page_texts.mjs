@@ -15,12 +15,15 @@ export function addPageTexts({kit, parent, book, pageId, field, textField}) {
     Object.assign(line.style, {position: "absolute", whiteSpace: "pre", color: "transparent", font: `500 ${size}px "Libre Caslon Text"`, lineHeight: "1", left: `${x}px`, top: `${y - size * ASCENT_SHARE}px`,
                                width: `${width}px`});
     block.appendChild(line);
-    kit.markField(line, field, textField);
   });
   parent.appendChild(block);
   if (place.rowList.length) {
     kit.registerText(pageId, block);
   }
 
-  return {place, setShown(isShown) { block.style.visibility = isShown ? "visible" : "hidden"; }};
+  // a page that is not on the screen is not found by a click either
+  return {place, setShown(isShown) {
+    block.style.visibility = isShown ? "visible" : "hidden";
+    [...block.children].forEach((line) => kit.markField(line, isShown ? field : null, textField));
+  }};
 }

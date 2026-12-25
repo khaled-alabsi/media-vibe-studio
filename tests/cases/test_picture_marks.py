@@ -127,6 +127,8 @@ MARKED_AT_THE_END = {
     "thread_quote": ["src", "words"],
     "book_quote": ["src", "words"],
     "book_pages": ["pages.2", "pages.2.text"],
+    "card_quote": ["src", "words"],
+    "card_table": ["cards"],
     "thread_cloth": ["photos.2", "photos.2.src", "photos.2.items.0", "photos.2.items.0.text", "photos.2.items.1"],
     "sound_bars": ["photos.2", "photos.2.name"],
     "sound_rings": ["photos.2"],

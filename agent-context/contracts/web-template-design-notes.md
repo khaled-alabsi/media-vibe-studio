@@ -46,6 +46,24 @@
 - When the voice moves from one photo to another inside one scene (a biography: the first film, then the next), give `photos`: a list of `{src, from_animation}`, the first at animation 1 and each next at the animation where the voice moves on. The photo on screen changes at that animation's start: it is cut in, or, with a `paint_in` as the first event of that animation, painted in by the brush over the photo before. Each photo fills the tall frame by itself, so a landscape photo fills it too, and pushes in from its own start.
 - In a scene of `photos` every mark is drawn on the photo on screen at its animation and leaves when that photo is replaced: put a `circle` on a face of the second photo in an animation from the second photo's `from_animation` on. Read each spot's box off the photo it is drawn on, give each photo's things their own spot ids, and never name one spot on two photos. Each photo has its own `keep` boxes, and a photo with no mark may give a `focus` point, so a face off to one side is the middle of the push-in.
 
+## `card_quote`
+
+- Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.
+- Give the person here the rank and suit they have on every other card of the video.
+- Cut the paper rim, the stamp and the handwriting off a scanned photo first: on the card they look like a fault of the print.
+- Never write where or when the words were said here: the next card says it, at the sentence that names it.
+- Use it for the opening, and once more at the end with `still` true: the same `src`, `words`, `rank` and `suit`, one animation with `words` "", `seconds` 5 (7 for 80 characters or more) and `print` at 0.
+
+## `card_table`
+
+- What a card does says what happens: a card is turned face down only for a death or an end, leans only for closeness, leaves only for a journey or a parting. Where nothing of that happens, `deal` the next card.
+- Deal or join a new card at nearly every sentence: a table on which nothing moves for more than about 6 seconds needs a second card, a `look` or a shorter sentence.
+- A person keeps one rank and suit in the whole video, on every photo of them; a place, a thing or a page has none.
+- Use `face_down` for a person whose name comes a moment later: the card lands with its back up and is turned at the name.
+- No card ever lies on another photo. The fan is the one pile, and all its cards are empty.
+- Use `fan` and `reveal` once in a video, for a number of people the voice says and who never answered.
+- Let the light go once in a video, where the words themselves put it out or an evening ends.
+
 ## `chalkboard`
 
 - `web_data` describes the whole board as it stands at the end of the scene, and the events say which parts the teacher writes live in this scene.

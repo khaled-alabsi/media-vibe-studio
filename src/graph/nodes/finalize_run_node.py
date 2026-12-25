@@ -70,7 +70,7 @@ PHASE_ACTIONS = {output_kind.VIDEO: "assembling the video",   # what the phase's
                  output_kind.IMAGE: "exporting the picture"}
 # the tools that write a scene's spoken words on the picture themselves, so no subtitles are burned over them; the owner,
 # of a quote left to the subtitles: "Ah you showing it as subtitles. That is too stupid"
-WORD_WRITING_TEMPLATES = frozenset({"transcript_quote", "thread_quote", "book_quote", "book_pages"})
+WORD_WRITING_TEMPLATES = frozenset({"transcript_quote", "thread_quote", "book_quote", "book_pages", "card_quote"})
 
 
 def _end_phase(ctx: RunContext,

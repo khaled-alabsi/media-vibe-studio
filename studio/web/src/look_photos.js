@@ -166,6 +166,15 @@ const BOOK_RUN = {
   },
 };
 
+// The cards show the photos alone, dealt one after the other; ranks, suits and what a card does stay with the look.
+const CARD_RUN = {
+  read: readLife("cards", (one) => ({src: one.src ?? NO_PICTURE})),                              // a card may be empty
+  write: (entry, content) => {
+    const cards = writeItems(listLimits(entry, "cards"), content.items, (item) => ({src: item.src}), sparePicture);
+    return {data: {cards}, events: placeOneByOne(cards, content.items, (one) => [{action: "deal", targets: [one.id]}])};
+  },
+};
+
 // The comic look, the jewel case look and the pop-up book look tell a life with the same data: events with years that end on the whole page
 // or necklace, a run of roles with no words, and photos with a name.
 const YEARS_THEN_WHOLE = {
@@ -225,6 +234,7 @@ const LIFE = {
   role_run: ROLES_RUN,
   thread_cloth: CLOTH_RUN,
   book_pages: BOOK_RUN,
+  card_table: CARD_RUN,
   poster_fold: PHOTO_RUN,
   poster_tear: PHOTO_RUN,
   poster_column: PHOTO_RUN,
@@ -372,6 +382,11 @@ const WORDS = {
     read: (data) => ({src: data.src, items: [], words: data.words}),
     write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
     settings: ["title", "still"],
+  },
+  card_quote: {
+    read: (data) => ({src: data.src, items: [], words: data.words}),
+    write: (entry, content) => ({data: {src: content.src, words: content.words}, events: null}),
+    settings: ["rank", "suit", "still"],
   },
   sound_quote: {
     read: (data) => ({src: data.src, items: [], words: data.words, who: data.who}),

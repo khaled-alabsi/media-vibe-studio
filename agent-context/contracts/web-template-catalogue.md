@@ -285,6 +285,54 @@ Actions:
 {"template":"brush_photo","header":"Brush photo","web_data":{"src":"sample:example-poster.jpg","keep":[{"x":0.16,"y":0.54,"w":0.68,"h":0.09}],"spots":[{"id":"face","x":0.395,"y":0.16,"w":0.115,"h":0.21,"person":true,"note":"age 38"},{"id":"title","x":0.395,"y":0.545,"w":0.14,"h":0.078,"note":"1971"}]},"animations":[{"animation":1,"events":[{"action":"paint_in","targets":[]}]},{"animation":2,"events":[{"action":"circle","targets":["face"]}]},{"animation":3,"events":[{"action":"underline","targets":["title"]}]},{"animation":4,"events":[{"action":"scribble_note","targets":["face"]}]}]}
 ```
 
+## `card_quote`
+
+Use for: the opening of a video that starts on a person's own words, in the playing card look: the person's court card is thrown on a pale green cloth in the light of a window; it holds their photo over a white field, and there each word comes up out of the paper in ink while the voice says it. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), the head large, and the words as they are spoken. In any other look use `transcript_quote`.
+
+`web_data` shape:
+
+```json
+{"required":["src","words"],"properties":{"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures, a photo of the person who said the words, with no paper rim round it; the card shows a part nearly as wide as it is high, with the face whole"},"words":{"type":"string","minLength":2,"maxLength":170,"description":"the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"},"rank":{"type":"string","enum":["K","Q","J","A"],"description":"the person's own card in the whole video: K for a man, Q for a woman, J for somebody young. Left out: K"},"suit":{"type":"string","enum":["spade","heart","diamond","club"],"description":"the same suit the person has on every card of the video. Left out: spade"},"still":{"type":"boolean","description":"true for the card that brings the words back at the end of the video: it lies there with every word printed, nothing moves, and the narrator says nothing. Leave it out for the opening"}}}
+```
+
+Ids:
+
+Actions:
+- `print` (targets: none): the person's words come up on the card one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word
+
+```json
+{"template":"card_quote","header":"Card quote","web_data":{"src":"sample:example-young-tall.jpg","words":"I never wanted to be famous. I wanted to be great.","rank":"Q","suit":"heart"},"animations":[{"animation":1,"events":[{"action":"print","targets":[]}]}]}
+```
+
+## `card_table`
+
+Use for: a part of a story told over photos, in the playing card look: a pale green cloth in the light of a window, and on it real cards with a photo each. A card is dealt alone (`deal`), a second one is laid beside it (`join`), leans on it (`lean`), leaves (`leave`) or is turned face down or up (`turn`); the camera comes near to one of two (`look`). Up to 14 empty cards are dealt face down as open fans (`fan`) and turned, every one blank (`reveal`), for people who never answered; the daylight goes (`dim`) and comes back (`light`). People are court cards that keep their rank and suit in the whole video; a place or a thing has none. Subtitles stand under the cards. Tall video only. One scene can hold a whole story, up to 32 cards. Needs photos as the request's pictures (`resource:<file>`). For a film clip use `footage_mix`; for photos on no cards use `footage_mix` or `year_ruler`.
+
+`web_data` shape:
+
+```json
+{"required":["cards"],"properties":{"cards":{"type":"array","minItems":1,"maxItems":32,"description":"the cards in the order the voice tells them","items":{"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"src":{"type":"string","description":"`resource:<file>`: one of the request's pictures; the card shows a tall part of it, 2 wide to 3 high, with the face whole. Leave it out for a card that is empty"},"rank":{"type":"string","enum":["K","Q","J","A"],"description":"for a person: K for a man, Q for a woman, J for somebody young, the same on every card of that person. Leave it out for a place, a thing or several people"},"suit":{"type":"string","enum":["spade","heart","diamond","club"],"description":"the suit of that person in the whole video; people who belong together share a colour. It shows only beside a rank"},"face_down":{"type":"boolean","description":"true: the card lands with its back up, and a `turn` shows its photo at the word that names it"}}}},"fan_count":{"type":"integer","minimum":2,"maximum":14,"description":"the number the voice says, of people or things that never answered or are missing; up to 7 lie in one open fan, more in two. Only with `fan`"}}}
+```
+
+Ids:
+- card: cards[].id
+
+Actions:
+- `deal` (targets: one card id): whatever lies there is taken away and the card lands in the middle, large, as its word is said. The scene's first card is thrown at the scene's start
+- `join` (targets: one card id): the card lands over the lying one and the camera shows both; when two lie there already, the upper one is taken first. A card that left can come back with it
+- `lean` (targets: one card id): the upper of two cards slides down in 1.6 seconds until it touches the other and leans on it: for closeness. At least a second after its `join`
+- `leave` (targets: one card id): the card slides off the table in 1.7 seconds: for a journey or a parting; the other one stays where it lies
+- `turn` (targets: one card id): a card that lies face up is turned face down, slowly: for a death or an end; one that lies face down is turned up and shows its photo
+- `look` (targets: one card id): the camera comes near to the card, for a sentence about that person alone; the next `turn`, `lean` or `join` shows both again
+- `fan` (targets: none): the table is cleared and `fan_count` cards are dealt face down, one every 0.16 seconds, as one or two open fans. Put it on the first word of the sentence that names the number
+- `reveal` (targets: none): the cards of the fan are turned one after the other within 2 seconds, and nothing stands on any. At least 3.5 seconds after a `fan` of 14
+- `dim` (targets: none): the light on the table goes down to the last light of an evening in 3 seconds and stays so
+- `light` (targets: none): the light on the table is full again after 1.6 seconds
+
+```json
+{"template":"card_table","header":"Card table","web_data":{"cards":[{"id":"son","src":"sample:example-young-tall.jpg","rank":"J","suit":"spade"},{"id":"mother","src":"sample:example-later-tall.jpg","rank":"Q","suit":"heart","face_down":true}],"fan_count":5},"animations":[{"animation":1,"events":[{"action":"deal","targets":["son"]},{"action":"join","targets":["mother"],"at":0.6}]},{"animation":2,"events":[{"action":"turn","targets":["mother"],"at":0.2},{"action":"lean","targets":["mother"],"at":0.7}]},{"animation":3,"events":[{"action":"fan","targets":[]},{"action":"reveal","targets":[],"at":0.8}]}]}
+```
+
 ## `chalkboard`
 
 Use for: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene, so what earlier scenes wrote is already on it and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.

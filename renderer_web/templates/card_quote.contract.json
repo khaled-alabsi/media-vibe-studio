@@ -1,0 +1,77 @@
+{
+  "template": "card_quote",
+  "hint": "A person's own words on their playing card, coming up in ink while they are spoken",
+  "use_for": "the opening of a video that starts on a person's own words, in the playing card look: the person's court card is thrown on a pale green cloth in the light of a window; it holds their photo over a white field, and there each word comes up out of the paper in ink while the voice says it. No subtitles are burned over this scene, so the words stand once on the screen. Tall video only. Needs one photo of the person as one of the request's pictures (`resource:<file>`), the head large, and the words as they are spoken. In any other look use `transcript_quote`",
+  "graphics": {"needs_graphics_card": true, "render_seconds_per_second": 60},
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "words"],
+    "properties": {
+      "src": {
+        "title": "The photo",
+        "type": "string",
+        "hint": "A .jpg or .png file, printed on the card over the words",
+        "prefix_choices": [{"value": "resource:", "title": "A picture you gave"}],
+        "description": "`resource:<file>`: one of the request's pictures, a photo of the person who said the words, with no paper rim round it; the card shows a part nearly as wide as it is high, with the face whole"
+      },
+      "words": {
+        "title": "The person's words",
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 170,
+        "hint": "For example: I never wanted to be famous. I wanted to be great.",
+        "description": "the quotation as the voice says it in this scene, word for word, without the quotation marks. Never a lead-in sentence the narrator says before the words"
+      },
+      "rank": {
+        "title": "The card's rank",
+        "type": "string",
+        "enum": ["K", "Q", "J", "A"],
+        "enum_titles": {"K": "King", "Q": "Queen", "J": "Jack", "A": "Ace"},
+        "default": "K",
+        "description": "the person's own card in the whole video: K for a man, Q for a woman, J for somebody young. Left out: K"
+      },
+      "suit": {
+        "title": "The card's suit",
+        "type": "string",
+        "enum": ["spade", "heart", "diamond", "club"],
+        "enum_titles": {"spade": "Spades", "heart": "Hearts", "diamond": "Diamonds", "club": "Clubs"},
+        "default": "spade",
+        "description": "the same suit the person has on every card of the video. Left out: spade"
+      },
+      "still": {
+        "title": "All the words at once, with no voice",
+        "type": "boolean",
+        "hint": "For the end of the video, where the words come back once",
+        "description": "true for the card that brings the words back at the end of the video: it lies there with every word printed, nothing moves, and the narrator says nothing. Leave it out for the opening"
+      }
+    }
+  },
+  "ids": {},
+  "actions": {
+    "print": {
+      "hint": "The words start to come up in ink",
+      "targets": "none",
+      "plays_once": true,
+      "does": "the person's words come up on the card one by one, as they are spoken, to the scene's last line; they stay to the scene's end. Put it on the quote's first word"
+    }
+  },
+  "design_notes": [
+    "Write in `words` exactly the quotation the voice says in this scene, and nothing the narrator says around it.",
+    "Give the person here the rank and suit they have on every other card of the video.",
+    "Cut the paper rim, the stamp and the handwriting off a scanned photo first: on the card they look like a fault of the print.",
+    "Never write where or when the words were said here: the next card says it, at the sentence that names it.",
+    "Use it for the opening, and once more at the end with `still` true: the same `src`, `words`, `rank` and `suit`, one animation with `words` \"\", `seconds` 5 (7 for 80 characters or more) and `print` at 0."
+  ],
+  "example": {
+    "data": {
+      "src": "sample:example-young-tall.jpg",
+      "words": "I never wanted to be famous. I wanted to be great.",
+      "rank": "Q",
+      "suit": "heart"
+    },
+    "events": [
+      {"animation": 1, "action": "print", "targets": []}
+    ]
+  }
+}
