@@ -8,22 +8,25 @@ export const VIEW = {
   machine: {x: 0.02, y: -0.3, z: 1.2, far: 6.7, low: 0.2, side: 0.12},
   record: {x: 0.12, y: -0.1, z: 0.64, far: 3.7, low: 0.62, side: -0.32},
   photo: {x: -0.4, y: -1.2, z: 0.75, far: 4.9, low: 0.13, side: -0.02},
-  telegram: {x: -0.06, y: -0.3, z: 0.64, far: 5, low: 0.64, side: 0},
+  telegram: {x: -0.06, y: -0.3, z: 0.64, far: 5.4, low: 0.64, side: 0},
 };
 const VIEW_OF_ACTION = {show_machine: "machine", show_record: "record", play: "record", stop: "record"};
 
 // eventList: [{action, target, start}] in the order of the words; kindDict: {id: "photo" | "telegram"}. Gives {thingList: [{id, from, to}],
 // playList: [{from, on}], viewList: [{from, x, y, z, far, low, side, seconds?}]}.
-export function planGramophone({eventList, kindDict, startsSilent}) {
+export function planGramophone({eventList, kindDict, startsSilent, sceneEnd}) {
   if (!eventList.length) {
     throw new Error("gramophone_table: the scene shows nothing: put a \"place\", \"show_machine\" or \"show_record\" on the first word");
   }
   const thingList = [], playList = [{from: BEFORE, on: !startsSilent}], viewList = [];
-  const goTo = (view, from) => {
-    const last = viewList.at(-1), driftFrom = last && last.from + DRIFT.after;
-    if (last && from - driftFrom >= DRIFT.least) {
-      viewList.push({...last, from: driftFrom, far: last.far * DRIFT.part, seconds: from - driftFrom});
+  const drift = (to) => {
+    const last = viewList.at(-1), driftFrom = last && Math.max(0, last.from + DRIFT.after);
+    if (last && to - driftFrom >= DRIFT.least) {
+      viewList.push({...last, from: driftFrom, far: last.far * DRIFT.part, seconds: to - driftFrom});
     }
+  };
+  const goTo = (view, from) => {
+    drift(from);
     viewList.push({...VIEW[view], from});
   };
   const takeAway = (from) => {
@@ -61,6 +64,7 @@ export function planGramophone({eventList, kindDict, startsSilent}) {
     }
     goTo(VIEW_OF_ACTION[action], viewFrom);
   });
+  drift(sceneEnd);
 
   return {thingList, playList, viewList};
 }

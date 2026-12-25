@@ -64,7 +64,7 @@ The owner, of its first draft: "Okay, do this video. Save the design, but add a 
 
 - After a `stop`, a later `gramophone_table` scene opens with `starts_silent` true.
 - A sentence with no song, no blow and no new start in it is told by a full screen photo.
-- The words again: `gramophone_quote` with `still` true, 6 or 7 seconds; the record still turns. The closing question: `depth_photo`, as
+- The words again: `gramophone_quote` with `still` true, 7 seconds; the record still turns. The closing question: `depth_photo`, as
   the concept says.
 
 ## Scene review

@@ -26,7 +26,7 @@
   import {BEFORE, FOREVER, VIEW} from "../kit/gramophone_plan.mjs";
   import {inQuotationMarks} from "../kit/gramophone_sleeve.mjs";
 
-  const SLEEVE_ID = "words", CLOSER = {far: 4.6, seconds: 5}, SHOWN_AFTER = 0.35;
+  const SLEEVE_ID = "words", CLOSER = {far: 4.6, seconds: 3.6}, SHOWN_AFTER = 0.35;   // the opening shows the whole gramophone first, so the viewer sees what plays, then goes close to the words
 
   D2V.defineTemplate(async ({timeline, kit}) => {
     kit.keepWholeFrame();
@@ -43,7 +43,7 @@
     const faceList = photoFaces.find((entry) => entry.src === src)?.faces || [];
     const gramophone = await openGramophone({canvas, width, height, tool: "gramophone_quote", isQuick: isQuickView(timeline), seconds: sceneEnd,
                                              label: {singer: record.singer, titleLines: record.title_lines, year: record.year}, playList: [{from: BEFORE, on: true}],
-                                             viewList: [{...VIEW.photo, from: BEFORE}, {...VIEW.photo, ...CLOSER, from: 0}],
+                                             viewList: [{...(isStill ? VIEW.photo : VIEW.machine), from: BEFORE}, {...VIEW.photo, ...CLOSER, from: 0}],
                                              thingList: [{id: SLEEVE_ID, kind: "photo", from: BEFORE, to: FOREVER, src, faceList, textList: inQuotationMarks(words), momentList}]});
     const texts = addPageTexts({kit, parent: document.getElementById("texts"), book: gramophone, pageId: SLEEVE_ID, field: "words", textField: "words"});
     kit.markField(canvas, "src", "src");

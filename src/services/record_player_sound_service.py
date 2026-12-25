@@ -5,9 +5,10 @@ from __future__ import annotations
 
 GRAMOPHONE_TABLE = "gramophone_table"                          # the tool whose events lift the needle and put it down
 GRAMOPHONE_TOOLS = ("gramophone_quote", GRAMOPHONE_TABLE)
-# the music's level where the picture shows the record that plays: 6 dB under the voice between the sentences, and about 14 dB under it while a
-# word is spoken (the bed is pushed down there), the levels of the draft the owner accepted. At the library's level nobody would hear it stop.
-RECORD_LEVEL_DB = -6.0
+# the music's level where the picture shows the record that plays. Measured in the first video with it: a loud old record then lies about 6 dB under
+# the voice between the sentences and 16 dB under it while a word is spoken (the bed is pushed down there), near the draft the owner accepted (6 and
+# 14). At the library's level (-22) nobody would hear it stop.
+RECORD_LEVEL_DB = -8.0
 NEEDLE_UP_S = 0.2                                              # the music is off this long after the `stop`, and fades out before it while the needle rises
 NEEDLE_DOWN_S = 0.2                                            # the music fades in from this long after the `play`, when the needle lies on the record
 

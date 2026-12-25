@@ -44,7 +44,7 @@
     // 2. When each thing comes and goes and when the record turns, from the events in the order of the words.
     const eventList = timeline.events.filter((event) => ACTIONS.includes(event.action))
       .map((event) => ({event, action: event.action, target: event.targets[0], start: kit.findEventStart(timeline, event)})).sort((one, other) => one.start - other.start);
-    const plan = planGramophone({eventList, startsSilent, kindDict: Object.fromEntries(things.map(({id, kind}) => [id, kind]))});
+    const plan = planGramophone({eventList, startsSilent, sceneEnd, kindDict: Object.fromEntries(things.map(({id, kind}) => [id, kind]))});
     things.filter((thing) => !plan.thingList.some(({id}) => id === thing.id)).forEach((thing) => kit.sayNote(`"${thing.id}" never comes to the gramophone: give it a "place" on the word it belongs to.`));
     const thingList = plan.thingList.map((planned) => {
       const thing = things.find((one) => one.id === planned.id);
