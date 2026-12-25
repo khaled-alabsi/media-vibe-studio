@@ -1,9 +1,9 @@
 @echo off
-rem Draws loved songs' wide videos in 8K (7680x4320) on the PC one after the other, each with its watermarked copy for YouTube:
+rem Draws loved songs' wide videos in 8K (7680x4320) on the PC one after the other, with no watermark (mark_8k_video_pc.cmd makes the marked copy):
 rem   render_8k_queue_pc.cmd <queue> <5060 or 3060> <song>:<effect> ...
-rem A 180 s song takes about 1 h 33 min on the RTX 5060 Ti and about 2.2 GB. The files go to D:\song-videos-8k\<song>-<effect>-8k.mp4 and -8k-mvs.mp4.
+rem A 180 s song takes about 1 h 33 min on the RTX 5060 Ti and about 2.2 GB. The files go to D:\song-videos-8k\<song>-<effect>-8k.mp4.
 rem Runs in C:\Users\Khale\song-visualizer\ as a scheduled task; two queues, one per card, may run side by side. A video that has its .json record
-rem is not drawn again. The log queue8k-<queue>.log gets one DONE or FAILED line per video and one MARKED or MARK FAILED line, and ends with ALL DONE;
+rem is not drawn again. The log queue8k-<queue>.log gets one DONE or FAILED line per video, and ends with ALL DONE;
 rem what the programs print goes to queue8k-<queue>-drawing.log. A file named stop-drawing ends the queue after the video in work.
 setlocal enabledelayedexpansion
 cd /d C:\Users\Khale\song-visualizer
@@ -39,14 +39,6 @@ if not exist %OUT%.json (
   exit /b
 )
 echo %NAME% DONE !time! >> %LOG%
-if exist %OUT%-mvs.txt exit /b
-pushd C:\Users\Khale\mvs-server
-.venv\Scripts\python.exe works\watermark\add_watermark.py %OUT%.mp4 %OUT%-mvs.mp4 --text >> %DETAILS% 2>&1
-if errorlevel 1 (echo %NAME% MARK FAILED !time! >> %LOG%) else (
-  echo marked > %OUT%-mvs.txt
-  echo %NAME% MARKED !time! >> %LOG%
-)
-popd
 exit /b
 
 :stopped

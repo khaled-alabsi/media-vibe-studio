@@ -1,11 +1,11 @@
 @echo off
-rem Checks one song's watermarked 8K video on the PC itself, so nothing large is copied to the Mac: check_8k_video_pc.cmd <song>-<effect> <second>
+rem Checks one song's plain 8K video on the PC itself, so nothing large is copied to the Mac: check_8k_video_pc.cmd <song>-<effect> <second>
 rem Run it over SSH in the background. It prints the picture's size and the length, then a line for each black part or damage, and ends with CHECKED.
 rem It writes two pictures to look at: <song>-<effect>-check.jpg (one picture every 4 s) and -frame.jpg (the picture at <second>, 1920 wide).
 setlocal
 set PATH=%PATH%;C:\Users\Khale\AppData\Local\Microsoft\WinGet\Links
 cd /d D:\song-videos-8k
-set VIDEO=%1-8k-mvs.mp4
+set VIDEO=%1-8k.mp4
 if not exist %VIDEO% (
   echo STOPPED: %VIDEO% is missing
   exit /b 1

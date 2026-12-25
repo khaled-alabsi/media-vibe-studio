@@ -16,7 +16,7 @@ on_pc() { ssh -n -o ConnectTimeout=15 pc "$1" 2>/dev/null | tr -d '\r'; }
 # Waits until a log on the PC holds one of the words: wait_for_log <log> <words, as grep -E takes them> <hours>; leaves the log in `log`
 wait_for_log() {
   local end_second=$(( SECONDS + $3 * 3600 ))
-  until log="$(on_pc "type $pc_folder\\$1")"; printf '%s' "$log" | grep -qE "$2"; do
+  until log="$(on_pc "type $pc_folder\\$1")"; printf '%s' "$log" | grep -qE -- "$2"; do
     [ "$SECONDS" -gt "$end_second" ] && stop "$1 has no line with $2 after $3 hours"
     sleep 30
   done
@@ -34,8 +34,8 @@ wait_for_log "$song-marks.log" "MARKS DONE" 2
 bash "$folder/upload_loved_song.sh" "$song" "$effect" "$3" short "$4" || stop "the short is not up"
 
 # 3. The long video in 8K
-wait_for_log "queue8k-$song.log" "MARKED|FAILED" 12
+wait_for_log "queue8k-$song.log" "-8k DONE|FAILED" 12
 printf '%s\n' "$log" | tail -3
-printf '%s' "$log" | grep -q "MARKED" || stop "the PC did not draw $song in 8K"
+printf '%s' "$log" | grep -q -- "-8k DONE" || stop "the PC did not draw $song in 8K"
 echo "8K READY: $song $effect"
 date

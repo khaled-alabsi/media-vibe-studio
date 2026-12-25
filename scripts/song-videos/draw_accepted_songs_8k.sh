@@ -3,7 +3,7 @@
 # internal/works/song-visualizer: one line per song, "<song> <effect>". Add a line whenever he accepts a song: a running copy of this script takes it up by itself.
 # Usage: bash draw_accepted_songs_8k.sh <hours> [<card> ...]      (cards: 5060 and 3060, only 5060 when none is named)
 # It ends after that time; what the PC draws then goes on. Name only cards that ~/.agents/resources.md gives you.
-# It prints one line per event: STARTED, READY (drawn and watermarked: check and upload it), FAILED. Start one copy only.
+# It prints one line per event: STARTED, READY (drawn: check and upload it), FAILED, and DISK FULL when the PC's D: has no room. Start one copy only.
 # On the PC each song is a scheduled task `loved-8k-<song>` with the log queue8k-<song>.log (render_8k_queue_pc.cmd).
 set -u
 folder="$(cd "$(dirname "$0")" && pwd)"
@@ -24,7 +24,7 @@ tell() {
 }
 
 # Prints the cards of this list's songs that are still being drawn. A drawing that loads holds almost no card memory yet, so the
-# memory alone let a second song start on the same card. A song whose log says DONE has left its card and is only watermarked.
+# memory alone let a second song start on the same card. A song whose log says DONE has left its card.
 find_drawing_cards() {
   on_pc "cd /d $pc_folder & findstr /c:\"8K queue\" /c:\" DONE\" /c:\"FAILED\" /c:\"STOPPED\" queue8k-*.log" \
     | awk 'NR == FNR { is_listed["queue8k-" $1 ".log"] = 1; next }
@@ -55,19 +55,28 @@ has_memory_for_a_drawing() {
   [ -n "$free_gb" ] && [ "$free_gb" -ge 18 ]
 }
 
+# Two drawings write about 2.3 GB each and an upload's marked copy takes up to 3.6 GB (the files of 2026-12-23 to 25), so 15 GB leaves room for all three.
+has_disk_for_a_drawing() {
+  local free_gb
+  free_gb="$(on_pc 'powershell -NoProfile -Command "[int][math]::Floor((Get-PSDrive D).Free/1GB)"')"
+  [ -n "$free_gb" ] || return 1
+  [ "$free_gb" -ge 15 ] || { tell "DISK FULL" "$free_gb" "GB free on D: "; return 1; }
+}
+
 while [ "$(date +%s)" -lt "$end_second" ]; do
   # At most one start per round, so the card a drawing was just given is full before the next look. The PC not answering changes nothing.
   while read -r song effect; do
     [ -n "$song" ] || continue
     [ "$(on_pc 'echo here')" = "here" ] || break
     log="$(on_pc "type $pc_folder\\queue8k-$song.log")"
-    if printf '%s' "$log" | grep -q "MARKED"; then tell READY "$song"; continue; fi
+    if printf '%s' "$log" | grep -q -- "-8k DONE"; then tell READY "$song"; continue; fi
     if printf '%s' "$log" | grep -q "FAILED"; then tell FAILED "$song"; continue; fi
-    # A log with no end line: this song is being drawn or watermarked
+    # A log with no end line: this song is being drawn
     [ -z "$log" ] || continue
     card="$(find_free_card "$@")"
     [ -n "$card" ] || break
     has_memory_for_a_drawing || break
+    has_disk_for_a_drawing || break
     bash "$folder/hold_pc_awake.sh" > /dev/null || echo "WARNING: the PC may fall asleep during $song"
     on_pc "schtasks /create /f /tn loved-8k-$song /sc once /st 23:59 /tr \"$pc_folder\\render_8k_queue_pc.cmd $song $card $song:$effect\" & schtasks /run /tn loved-8k-$song & schtasks /change /tn loved-8k-$song /disable" > /dev/null
     tell STARTED "$song" "on the $card "
