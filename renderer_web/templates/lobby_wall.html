@@ -132,7 +132,9 @@
   const EVEN_LIGHT = 0.82;                 // how lit every frame is after `wide`
   const POP = 0.045;                       // a lit frame is this much larger than a dim one
   const CAMERA_ZOOM = 1.06;                // the camera's view on a lit frame
-  const CAMERA_FOLLOW = 0.85;              // how much of the way to the lit frame the camera moves
+  const WIDE_CAMERA_ZOOM = 1.6;            // the same in a wide frame, at most: at 1.06 the lit picture filled a fifth of the screen (constitution rule 4)
+  const WIDE_EDGE_PX = 40;                 // ... where the lit frame, its light and its sign keep this far from the frame's top and from the captions
+  const CAMERA_FOLLOW = 0.85;              // how much of the way to the lit frame the camera moves; in a wide frame all of it
   const CAMERA_PUSH = 0.02;                // the camera is this much closer at the scene's end than at its start
   const OPEN_SECONDS = 0.8;                // the room comes up out of the dark in this long
   const SECONDS = {light: 0.9, wide: 1.2};
@@ -167,7 +169,8 @@
     const columns = isTall ? (count <= 2 ? 1 : 2) : count;
     const rowCount = Math.ceil(count / columns);
     const top = isTall ? TALL_TOP_PX : area.top;
-    const bottom = isTall ? TALL_BOTTOM_PX : area.bottom;
+    const freeBottom = kit.findFilmBand().height;       // the row where burnt captions start, the frame's bottom when the video burns none
+    const bottom = isTall ? TALL_BOTTOM_PX : Math.min(area.bottom, freeBottom - WIDE_EDGE_PX);
     const cellW = (area.right - area.left - (columns - 1) * GAP_X_PX) / columns;
     const cellH = (bottom - top - (rowCount - 1) * GAP_Y_PX) / rowCount;
     const frameHMost = cellH - LAMP_PX - PLATE_GAP_PX - PLATE_H_PX;
@@ -316,13 +319,16 @@
       .map((event) => ({event, start: kit.findEventStart(timeline, event), duration: readDuration(event)})).sort((one, other) => one.start - other.start);
     const evenState = {lit: hangList.map(() => EVEN_LIGHT), cx: FRAME_W / 2, cy: FRAME_H / 2, zoom: 1};
     const darkState = {lit: hangList.map(() => 0), cx: FRAME_W / 2, cy: FRAME_H / 2, zoom: 1};
+    const largestGroupH = groupH * (1 + POP) * (1 + CAMERA_PUSH);
+    const wideZoom = Math.max(1, Math.min(WIDE_CAMERA_ZOOM, (freeBottom - 2 * WIDE_EDGE_PX) / largestGroupH));
     const stateOf = (event) => {
       if (event.action === "wide") {
         return evenState;
       }
       const target = hangById.get(event.targets[0]);
 
-      return {lit: hangList.map((hang) => (hang === target ? 1 : 0)), cx: target.centreX, cy: target.centreY, zoom: CAMERA_ZOOM};
+      return {lit: hangList.map((hang) => (hang === target ? 1 : 0)), cx: target.centreX, cy: isTall ? target.centreY : target.top + target.height / 2,
+              zoom: isTall ? CAMERA_ZOOM : wideZoom};
     };
     const startState = eventList.length === 0 ? evenState : darkState;
     const mixState = (from, to, share) => ({lit: from.lit.map((value, number) => mix(value, to.lit[number], share)),
@@ -351,8 +357,11 @@
       const zoom = state.zoom * (1 + CAMERA_PUSH * clamp(time / sceneEnd, 0, 1));
       const restX = FRAME_W * (1 - zoom) / 2;
       const restY = FRAME_H * (1 - zoom) / 2;
-      const wantX = mix(restX, FRAME_W / 2 - zoom * state.cx, CAMERA_FOLLOW);
-      const wantY = mix(restY, FRAME_H / 2 - zoom * state.cy, CAMERA_FOLLOW);
+      // a wide frame's camera goes all the way by the time it is as close as it comes, and not at all in the whole view
+      const follow = isTall ? CAMERA_FOLLOW : (wideZoom > 1 ? clamp((state.zoom - 1) / (wideZoom - 1), 0, 1) : 0);
+      const middleY = isTall ? FRAME_H / 2 : freeBottom / 2;
+      const wantX = mix(restX, FRAME_W / 2 - zoom * state.cx, follow);
+      const wantY = mix(restY, middleY - zoom * state.cy, follow);
       const lowestY = FRAME_H * (1 - zoom);
       const lowY = isTall ? Math.max(lowestY, SAFE_TOP_PX - contentTop * zoom) : lowestY;
       const highY = Math.min(0, isTall ? SAFE_BOTTOM_PX - contentBottom * zoom : 0);

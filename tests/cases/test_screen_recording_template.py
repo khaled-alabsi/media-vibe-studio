@@ -754,8 +754,12 @@ def test_a_tv_fills_most_of_a_wide_frame_defect() -> None:
                "return [rect.left, rect.top, rect.right, rect.bottom]; }; return {screen: read('.rec-frame'), set: read('.rec-tv-set')}; }")
     events = [{"animation": 1, "action": "play"}]
 
-    wide, tall = _probe([_build_job(data=data, events=events, seek=1.0, expression=set_box, resolution=frame) for frame in (RESOLUTION, TALL_FRAME)])
+    job_list = [_build_job(data=data, events=events, seek=1.0, expression=set_box, resolution=frame) for frame in (RESOLUTION, TALL_FRAME, RESOLUTION)]
+    caption_top = subtitle_image_service.find_caption_strip_top(video_format.LANDSCAPE)
+    job_list[2]["timeline"]["captionStrip"] = {"top": caption_top}
+    wide, tall, captioned = _probe(job_list)
 
+    assert 0.7 * RESOLUTION[1] <= captioned["screen"][3] <= caption_top, f"burnt captions never lie on the TV's screen: {captioned}"
     assert wide["screen"][3] - wide["screen"][1] >= 0.72 * RESOLUTION[1], f"the TV's screen fills the wide frame's height: {wide}"
     assert wide["set"][1] >= 8 and wide["set"][3] <= RESOLUTION[1] - 8, f"the whole set stands inside the frame: {wide}"
     assert abs((tall["screen"][2] - tall["screen"][0]) - 0.86 * TALL_FRAME[0]) <= 2, f"a Short's TV is as wide as before: {tall}"
